@@ -1185,6 +1185,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "nsmetry"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "af276faced021a9b34d191574b326a03ad5654808823edd9ed6a7506a5046dcd"
+dependencies = [
+ "nsh-core",
+]
+
+[[package]]
 name = "num-traits"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1379,6 +1388,7 @@ dependencies = [
  "mlua-sys",
  "nsh-core",
  "nsh-icon-lucide",
+ "nsmetry",
  "roxmltree 0.21.2",
  "serde",
  "serde_json",

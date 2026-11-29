@@ -9,6 +9,7 @@ publish = false
 [workspace]
 
 [dependencies]
+nsmetry = "0.1.0"
 nsh-icon-lucide = "0.2.2"
 nsh-core = "0.7.0"
 log = "0.4"

@@ -7,7 +7,9 @@ import { Pob, PobCanvas } from "pobt/native";
 import title from "../assets/ui/title.png";
 import { GATE } from "./gate";
 import { BODY, BrassButton as Button, C, DISPLAY, ENGRAVED, Gate, GoldCheckbox, GoldRule as Rule, Plaque, PressButton, PrimaryButton, textIn } from "./ui/launcher";
-import { BuildEditor, editorBack, editorBackLabel } from "./editor/BuildEditor";
+import { BuildEditor, editorBack, editorBackLabel, editorScreen } from "./editor/BuildEditor";
+import { useNsMetry, useScreenTracking } from "nsmetry";
+import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
 import { ChevronDown, ChevronLeft, ChevronRight } from "nsh-icon-lucide";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
@@ -1725,6 +1727,7 @@ export function App() {
     if (!p.loaded && running()) setTimeout(watchLoading, 80);
   };
   const start = () => {
+    if (!running()) nsmetry.track("classic_start", { game: (JSON.parse(Pob.settings()) as Settings).game === "Poe2" ? "poe2" : "poe1" });
     progress.set({ loaded: false, steps: 0, expected: null, message: "" });
     running.set(true);
     watchLoading();
@@ -1757,6 +1760,18 @@ export function App() {
   // The translation check, over the build editor (not its title bar).
   const translating = signal(false);
   if (editor()) useLanguageOnce();
+  // Analytics: one screen view per screen (overlays first, as they show over the rest); sent when the app goes to the
+  // background or quits.
+  useNsMetry(nsmetry);
+  useScreenTracking(nsmetry, () => {
+    if (characters()) return "/characters";
+    if (analysis()) return "/analysis";
+    if (market()) return "/market";
+    if (running()) return "/classic";
+    if (!editor()) return "/launcher";
+    if (translating()) return "/translation_check";
+    return `/editor/${editorScreen()}`;
+  });
   const openEditor = () => {
     useLanguageOnce();
     characters.set(false);

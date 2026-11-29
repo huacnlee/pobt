@@ -15,6 +15,7 @@ import { TreePage } from "./pages/Tree";
 import { Pob } from "pobt/native";
 import { build, exportCode, openBuild, saveBuild, service, startService, type Game } from "./session";
 import { Sidebar } from "./Sidebar";
+import { nsmetry } from "../analytics";
 import { loadArt } from "./art";
 import { ColoredText } from "./ColoredText";
 
@@ -34,6 +35,8 @@ export function editorBack(): boolean {
 }
 /** What the title bar's back leads to, when it is not the launcher. */
 export const editorBackLabel = (): string | undefined => (view() === "list" ? undefined : t("backToBuilds"));
+/** The screen the editor shows, for analytics: the builds, the import, or the open build's page. */
+export const editorScreen = (): string => (view() === "list" ? "builds" : view() === "import" ? "import" : page());
 
 function Starting() {
   return (
@@ -67,6 +70,7 @@ function OpenBuild(props: { onCancel: () => void }) {
     error.set("");
     try {
       await openBuild(text());
+      nsmetry.track("build_import", { game: service.game() ?? "" });
       view.set("build");
     } catch (e) {
       error.set(String((e as Error).message ?? e));
@@ -162,6 +166,7 @@ function Header() {
   const sum = () => build.sidebar()?.summary;
   const copy = async () => {
     await Clipboard.writeText(await exportCode());
+    nsmetry.track("build_code_copy", { game: service.game() ?? "" });
     copied.set(true);
     setTimeout(() => copied.set(false), 1500);
   };
@@ -170,6 +175,7 @@ function Header() {
     saveState.set("saving");
     try {
       await saveBuild();
+      nsmetry.track("build_save", { game: service.game() ?? "" });
       saveState.set("saved");
       setTimeout(() => saveState.set(""), 1500);
     } catch (e) {
