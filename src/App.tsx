@@ -1807,6 +1807,12 @@ export function App() {
     watchLoading();
   };
   const t = () => strings((JSON.parse(Pob.settings()) as Settings).language);
+  // POBT_BENCH=tree-classic (scripts/bench-tree.sh): the classic Path of Building starts at once and its tree is dragged.
+  if (Pob.devEnv("POBT_BENCH") === "tree-classic") {
+    const err = Pob.benchTree();
+    if (err) console.log(`BENCH FAILED ${err}`);
+    else start();
+  }
   // Back to the launcher: POB quits as it would on closing (asking about unsaved changes first: it may stay, or quit
   // once the user answers), then the launcher shows.
   const back = () => {

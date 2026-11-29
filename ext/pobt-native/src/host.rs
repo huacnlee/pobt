@@ -67,9 +67,97 @@ pub struct Shared {
     pub last_input: Mutex<Instant>,
     /// What POB's frames cost so far, for the FPS overlay (`Pob.pobPerf`).
     pub perf: Mutex<Perf>,
-    /// Lua for the Lua thread to run before its next frame (the tests').
-    #[cfg(test)]
+    /// Lua for the Lua thread to run before its next frame (the tests', and the benchmark's).
     pub run_lua: Mutex<Vec<String>>,
+}
+
+/// The passive tree's benchmark (`POBT_BENCH=tree-classic`, scripts/bench-tree.sh): once POB has loaded, opens a new
+/// build's tree, then sends POB the input a user would: the left button held while the pointer goes round a circle
+/// for the first half of `seconds`, then a wheel notch every 80 ms between zoom levels 0 and 12 for the second half.
+/// Logs `BENCH START tree-classic` and `BENCH END tree-classic` around it. It sends ordinary input and so needs no
+/// change when the drag is taken natively.
+pub fn bench_tree(shared: Arc<Shared>, seconds: f64) {
+    const RADIUS: f32 = 300.0;
+    const LAP: f64 = 2.0;
+    const WHEEL: Duration = Duration::from_millis(80);
+    const MAX_LEVEL: i32 = 12;
+    let fail = |why: &str| eprintln!("BENCH FAILED {why}");
+    let begin = Instant::now();
+    while !shared.loaded.load(Ordering::SeqCst) && begin.elapsed() < Duration::from_secs(180) {
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    if !shared.loaded.load(Ordering::SeqCst) {
+        return fail("POB did not load in 180 s");
+    }
+    const READY: &str = "POBT-BENCH-TREE";
+    *shared.error.lock().unwrap() = None;
+    shared.run_lua.lock().unwrap().push(r#"main:SetMode("BUILD", false, "Profile")"#.into());
+    // Until the build is the mode and shows its tree, which it then tells by the window's title.
+    let probe = r#"local b = main.modes["BUILD"]
+if main.mode == "BUILD" and b and b.viewMode then b.viewMode = "TREE"; SetWindowTitle("POBT-BENCH-TREE") end"#;
+    let begin = Instant::now();
+    loop {
+        if let Some(e) = shared.error.lock().unwrap().clone() {
+            return fail(&format!("opening the build: {e}"));
+        }
+        if *shared.title.lock().unwrap() == READY {
+            break;
+        }
+        if begin.elapsed() > Duration::from_secs(60) || shared.exited.load(Ordering::SeqCst) {
+            return fail("the build's tree did not show in 60 s");
+        }
+        shared.run_lua.lock().unwrap().push(probe.into());
+        shared.poke.store(true, Ordering::SeqCst);
+        std::thread::sleep(Duration::from_millis(250));
+    }
+    // a few frames of the tree before the run
+    std::thread::sleep(Duration::from_secs(2));
+    let (w, h) = *shared.screen.lock().unwrap();
+    let (cx, cy) = (w / 2.0, h / 2.0);
+    let poke = |at: (f32, f32)| {
+        *shared.cursor.lock().unwrap() = at;
+        *shared.last_input.lock().unwrap() = Instant::now();
+        shared.poke.store(true, Ordering::SeqCst);
+    };
+    let notch = |name: &str| {
+        shared.send(Input::KeyDown(name.into(), false));
+        shared.send(Input::KeyUp(name.into()));
+    };
+    poke((cx, cy));
+    // To zoom level 0 first (the wheel's range is 0 to 12), where the run's zoom starts.
+    for _ in 0..MAX_LEVEL {
+        notch("WHEELDOWN");
+    }
+    std::thread::sleep(Duration::from_millis(500));
+    eprintln!("BENCH START tree-classic");
+    let start = Instant::now();
+    let half = Duration::from_secs_f64(seconds / 2.0);
+    shared.set_key("LEFTBUTTON", true);
+    shared.send(Input::KeyDown("LEFTBUTTON".into(), false));
+    while start.elapsed() < half && !shared.exited.load(Ordering::SeqCst) {
+        let a = start.elapsed().as_secs_f64() / LAP * std::f64::consts::TAU;
+        poke((cx + RADIUS * (a.cos() as f32 - 1.0), cy + RADIUS * a.sin() as f32));
+        std::thread::sleep(Duration::from_millis(8));
+    }
+    shared.set_key("LEFTBUTTON", false);
+    shared.send(Input::KeyUp("LEFTBUTTON".into()));
+    poke((cx, cy));
+    let (mut level, mut dir, mut notches) = (0, 1, 0u64);
+    let wheel_start = Instant::now();
+    while wheel_start.elapsed() < Duration::from_secs_f64(seconds / 2.0) && !shared.exited.load(Ordering::SeqCst) {
+        let due = (wheel_start.elapsed().as_millis() / WHEEL.as_millis()) as u64;
+        while notches < due {
+            if level + dir < 0 || level + dir > MAX_LEVEL {
+                dir = -dir;
+            }
+            level += dir;
+            notch(if dir > 0 { "WHEELUP" } else { "WHEELDOWN" });
+            notches += 1;
+        }
+        poke((cx, cy));
+        std::thread::sleep(Duration::from_millis(8));
+    }
+    eprintln!("BENCH END tree-classic");
 }
 
 /// Running totals of POB's frames: the overlay shows the change over each second.
@@ -108,7 +196,6 @@ impl Shared {
             poke: AtomicBool::new(false),
             last_input: Mutex::new(Instant::now()),
             perf: Mutex::new(Perf::default()),
-            #[cfg(test)]
             run_lua: Mutex::new(Vec::new()),
         })
     }
@@ -267,7 +354,6 @@ fn run_once(pob_dir: &Path, shared: &Arc<Shared>, rx: mpsc::Receiver<Input>) -> 
         while let Ok(input) = rx.try_recv() {
             dispatch(l, shared, &input);
         }
-        #[cfg(test)]
         for code in std::mem::take(&mut *shared.run_lua.lock().unwrap()) {
             if let Err(e) = l.load(code.as_bytes(), "test").and_then(|_| l.pcall(0, 0)) {
                 report(shared, "test Lua", e);

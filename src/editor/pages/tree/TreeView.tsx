@@ -10,6 +10,8 @@ import { tr } from "../../i18n";
 import { ART_SCALE, type Art, connectorBounds, drawConnector, drawSized, drawSprite, type NodeSprites, spriteExtent } from "./art";
 import { type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
 import { type TreeKey, tt } from "./strings";
+import { benchSeconds, DRAG_LAP, DRAG_RADIUS, MAX_LEVEL, runTreeBench, WHEEL_MS } from "./bench";
+import { Pob } from "pobt/native";
 
 /** A line of POB's node tooltip (PassiveTreeView:AddNodeTooltip). */
 export type TipLine = { text?: string; size?: number; sep?: boolean };
@@ -134,6 +136,42 @@ export function TreeView(props: TreeViewProps) {
     const s = Math.min(max, Math.max(Math.min(min, view.s), view.s * factor));
     const k = s / view.s;
     setView(px - (px - view.x) * k, py - (py - view.y) * k, s);
+  };
+
+  // POBT_BENCH=tree-new: once the tree is open, drag it round a circle, then zoom it between levels 0 and 12
+  const benchOn = Pob.devEnv("POBT_BENCH") === "tree-new";
+  let benching = false;
+  const bench = () => {
+    benching = true;
+    // after a few seconds, once the art has loaded and the first frames' hitches are over
+    setTimeout(runBench, 3000);
+  };
+  const runBench = () => {
+    // the classic bench's workload: zoom level 0, from the middle of the view
+    zoomAbout(size.width / 2, size.height / 2, pobScale(0) / view.s);
+    const from = { ...view };
+    const half = benchSeconds() / 2;
+    let level = 0;
+    let dir = 1;
+    let notches = 0;
+    runTreeBench(
+      "tree-new",
+      (t) => {
+        if (t < half) {
+          const a = (t / DRAG_LAP) * TAU;
+          setView(from.x + DRAG_RADIUS * (Math.cos(a) - 1), from.y + DRAG_RADIUS * Math.sin(a), from.s);
+          return;
+        }
+        if (notches === 0 && level === 0) zoomAbout(size.width / 2, size.height / 2, pobScale(0) / view.s);
+        const due = Math.floor(((t - half) * 1000) / WHEEL_MS);
+        for (; notches < due; notches++) {
+          if (level + dir < 0 || level + dir > MAX_LEVEL) dir = -dir;
+          level += dir;
+          zoomAbout(size.width / 2, size.height / 2, dir > 0 ? 1.2 : 1 / 1.2);
+        }
+      },
+      () => {},
+    );
   };
 
   const zoomButtons = (how: "in" | "out") => zoomAbout(size.width / 2, size.height / 2, how === "in" ? 1.4 : 1 / 1.4);
@@ -536,6 +574,7 @@ export function TreeView(props: TreeViewProps) {
           // a newly loaded tree (not a change of the same tree) fits the view; a chosen search result comes into view
           const m = props.model;
           if (m && fitted !== m.key.split(":")[0]) openView();
+          if (m && benchOn && !benching) bench();
           const f = props.focus;
           if (f && f.seq !== focused) {
             focused = f.seq;

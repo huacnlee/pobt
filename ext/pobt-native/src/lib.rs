@@ -349,6 +349,23 @@ impl Pob {
         }
     }
 
+    /// The classic tree's benchmark (`POBT_BENCH=tree-classic`): starts the chosen game's classic Path of Building
+    /// and has a thread drag and zoom its tree (`host::bench_tree`); "" once it runs, or why not.
+    pub fn bench_tree() -> String {
+        let s = Settings::load();
+        let Some(dir) = (if s.game == Game::Poe2 { s.poe2_dir } else { s.poe1_dir }) else {
+            return "Path of Building is not installed".into();
+        };
+        let err = Self::start(dir.display().to_string(), s.language.unwrap_or_default());
+        if !err.is_empty() {
+            return err;
+        }
+        let Some(shared) = session() else { return "Path of Building did not start".into() };
+        let seconds = std::env::var("POBT_BENCH_SECONDS").ok().and_then(|v| v.parse().ok()).unwrap_or(10.0);
+        std::thread::spawn(move || host::bench_tree(shared, seconds));
+        String::new()
+    }
+
     /// The `Assets` folder of an installed Path of Building, with forward
     /// slashes: Path of Exile's own interface art, which the launcher
     /// draws with. "" when there is none.
