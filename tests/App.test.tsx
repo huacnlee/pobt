@@ -26,7 +26,7 @@ test("opens on the launcher", async () => {
   const app = await open("../App.tsx", { width: 1280, height: 820 });
   expect(app.texts()).toContain("POBT");
   await home(app);
-  expect(app.texts()).toContain("使用经典版 Path of Building（旧版）");
+  expect(app.texts()).toContain("经典版 PoB");
 });
 
 test("starts the build editor from the launcher, and back", async () => {

@@ -9,6 +9,7 @@ import "../../assets/fonts/Cinzel-SemiBold.woff2";
 import plaques from "../../assets/ui/plaques.png";
 import title from "../../assets/ui/title.png";
 import { GATE, GATE_MOTION } from "../gate";
+import { TooltipBubble } from "./button";
 
 // Path of Exile 2's look: aged gold trim, plaques with pointed ends, cold light through a gothic door.
 export const C = {
@@ -190,8 +191,10 @@ export function Subtitle(props: { children: string }) {
 }
 
 /** A checkbox in the launcher's look: a small trimmed square, a gold check while checked, its label in the gold body face. */
-export function GoldCheckbox(props: { checked: boolean; onChange: (on: boolean) => void; label: string }) {
+/** `hint`: what it does, shown on hover. */
+export function GoldCheckbox(props: { checked: boolean; onChange: (on: boolean) => void; label: string; hint?: string }) {
   return (
+    <View tooltip={props.hint ? <TooltipBubble text={props.hint} /> : undefined}>
     <Checkbox
       checked={props.checked}
       onChange={({ checked }) => props.onChange(checked)}
@@ -211,5 +214,6 @@ export function GoldCheckbox(props: { checked: boolean; onChange: (on: boolean) 
     >
       <Text style={{ fontFamily: BODY, fontSize: 14, color: props.checked ? C.goldHi : C.text, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>{props.label}</Text>
     </Checkbox>
+    </View>
   );
 }

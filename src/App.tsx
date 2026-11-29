@@ -229,6 +229,8 @@ const UI: Record<string, Strings> = {
 const editorLabel = () => (void useLanguageOnce(), editorT("goPob"));
 const legacyLabel = () => (void useLanguageOnce(), editorT("legacy"));
 const githubProxyLabel = () => (void useLanguageOnce(), editorT("githubProxy"));
+const legacyHint = () => (void useLanguageOnce(), editorT("legacyHint"));
+const githubProxyHint = () => (void useLanguageOnce(), editorT("githubProxyHint"));
 const launcherLabel = () => (void useLanguageOnce(), editorT("launcher"));
 const marketLabel = () => (void useLanguageOnce(), marketT("nav.tool"));
 let languageSet: string | null | undefined;
@@ -827,22 +829,26 @@ function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnal
 
         {/* Start: POBT's build editor, or the classic Path of Building */}
         <View style={{ alignItems: "center", gap: 10 }}>
-          <GoldCheckbox
-            checked={!!settings().legacy}
-            onChange={(on) => {
-              update({ legacy: on });
-              Pob.saveSettings(JSON.stringify(settings()));
-            }}
-            label={legacyLabel()}
-          />
-          <GoldCheckbox
-            checked={!!settings().github_proxy}
-            onChange={(on) => {
-              update({ github_proxy: on });
-              Pob.saveSettings(JSON.stringify(settings()));
-            }}
-            label={githubProxyLabel()}
-          />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 28 }}>
+            <GoldCheckbox
+              checked={!!settings().legacy}
+              onChange={(on) => {
+                update({ legacy: on });
+                Pob.saveSettings(JSON.stringify(settings()));
+              }}
+              label={legacyLabel()}
+              hint={legacyHint()}
+            />
+            <GoldCheckbox
+              checked={!!settings().github_proxy}
+              onChange={(on) => {
+                update({ github_proxy: on });
+                Pob.saveSettings(JSON.stringify(settings()));
+              }}
+              label={githubProxyLabel()}
+              hint={githubProxyHint()}
+            />
+          </View>
           <PrimaryButton label={t().start} onPress={start} />
         </View>
       </View>
