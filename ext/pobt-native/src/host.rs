@@ -65,6 +65,26 @@ pub struct Shared {
     /// Set by the UI to have the Lua thread repaint and process input now.
     pub poke: AtomicBool,
     pub last_input: Mutex<Instant>,
+    /// What POB's frames cost so far, for the FPS overlay (`Pob.pobPerf`).
+    pub perf: Mutex<Perf>,
+    /// Lua for the Lua thread to run before its next frame (the tests').
+    #[cfg(test)]
+    pub run_lua: Mutex<Vec<String>>,
+}
+
+/// Running totals of POB's frames: the overlay shows the change over each second.
+#[derive(Debug, Clone, Copy, Default, serde::Serialize)]
+pub struct Perf {
+    /// Frames POB drew (`OnFrame`), and the microseconds they took.
+    pub frames: u64,
+    pub frame_us: u64,
+    /// Of those, the microseconds spent publishing them (sorting, comparing with the last, handing over).
+    pub publish_us: u64,
+    /// Frames that differed from the one before: the canvas draws only these.
+    pub published: u64,
+    /// The last frame's draw commands, and of them the images clipped to a quad (a layer each on Windows).
+    pub items: usize,
+    pub clipped: usize,
 }
 
 impl Shared {
@@ -87,6 +107,9 @@ impl Shared {
             loaded: AtomicBool::new(false),
             poke: AtomicBool::new(false),
             last_input: Mutex::new(Instant::now()),
+            perf: Mutex::new(Perf::default()),
+            #[cfg(test)]
+            run_lua: Mutex::new(Vec::new()),
         })
     }
 
@@ -244,6 +267,12 @@ fn run_once(pob_dir: &Path, shared: &Arc<Shared>, rx: mpsc::Receiver<Input>) -> 
         while let Ok(input) = rx.try_recv() {
             dispatch(l, shared, &input);
         }
+        #[cfg(test)]
+        for code in std::mem::take(&mut *shared.run_lua.lock().unwrap()) {
+            if let Err(e) = l.load(code.as_bytes(), "test").and_then(|_| l.pcall(0, 0)) {
+                report(shared, "test Lua", e);
+            }
+        }
         if shared.quit.load(Ordering::SeqCst) {
             // POB says no while there are unsaved changes, and asks about them itself.
             let can = callback(l, "CanExit", &[]);
@@ -258,7 +287,13 @@ fn run_once(pob_dir: &Path, shared: &Arc<Shared>, rx: mpsc::Receiver<Input>) -> 
 
         run_subscripts(l);
 
+        let drawn = Instant::now();
         frame(l, shared);
+        {
+            let mut perf = shared.perf.lock().unwrap();
+            perf.frames += 1;
+            perf.frame_us += drawn.elapsed().as_micros() as u64;
+        }
         // Loaded once its first frame is out: the launcher's loading screen gives way to it.
         shared.loaded.store(true, Ordering::SeqCst);
         frames += 1;
@@ -462,7 +497,9 @@ fn frame(l: Lua, shared: &Shared) {
     if let Err(e) = callback(l, "OnFrame", &[]) {
         report(shared, "Error in OnFrame", e);
     }
+    let begin = Instant::now();
     publish(shared);
+    shared.perf.lock().unwrap().publish_us += begin.elapsed().as_micros() as u64;
 }
 
 fn idle_until_input(shared: &Shared, rx: &mpsc::Receiver<Input>) {
@@ -528,11 +565,18 @@ fn publish(shared: &Shared) {
         }
     });
     let Some(frame) = frame else { return };
+    let clipped = frame.items.iter().filter(|i| matches!(i.cmd, Cmd::ImageAffine { clip: Some(_), .. })).count();
+    let items = frame.items.len();
     let mut current = shared.frame.lock().unwrap();
-    if **current != frame {
+    let changed = **current != frame;
+    if changed {
         *current = Arc::new(frame);
         shared.generation.fetch_add(1, Ordering::SeqCst);
     }
+    drop(current);
+    let mut perf = shared.perf.lock().unwrap();
+    perf.published += u64::from(changed);
+    (perf.items, perf.clipped) = (items, clipped);
 }
 
 // ===========
@@ -1508,6 +1552,77 @@ mod tests {
         assert!(needs_clip([1.0, 1.0, 0.0, p, 0.0, 0.0, p, 0.0], kite));
         // Its rectangle's texture coordinates on a quad that is not their parallelogram.
         assert!(needs_clip([0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0], [0.0, 0.0, 64.0, 0.0, 80.0, 30.0, 0.0, 16.0]));
+    }
+
+    /// What the passive tree costs while it is dragged, a frame at a time: POB's `OnFrame`, publishing the frame, and
+    /// recording it for the canvas. `POB_DIR=<folder> cargo test --release --lib tree_drag_costs -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "runs the whole of POB"]
+    fn tree_drag_costs() {
+        use std::{sync::atomic::Ordering, time::{Duration, Instant}};
+        let Some(dir) = std::env::var_os("POB_DIR").map(PathBuf::from) else { return };
+        let shared = Shared::new();
+        *shared.screen.lock().unwrap() = (1600.0, 1000.0);
+        let thread = super::start(dir, shared.clone()).unwrap();
+        let begin = Instant::now();
+        while !shared.loaded.load(Ordering::SeqCst) && begin.elapsed().as_secs() < 120 {
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        std::thread::sleep(Duration::from_secs(2));
+        shared.run_lua.lock().unwrap().push(r#"main:SetMode("BUILD", false, "Profile")"#.into());
+        std::thread::sleep(Duration::from_secs(6));
+        let measure = |what: &str, drag: bool| {
+            let before = *shared.perf.lock().unwrap();
+            let (mut records, mut record_us) = (0u64, 0u128);
+            let start = Instant::now();
+            let mut i = 0;
+            if drag {
+                *shared.cursor.lock().unwrap() = (900.0, 500.0);
+                shared.set_key("LEFTBUTTON", true);
+                shared.send(Input::KeyDown("LEFTBUTTON".into(), false));
+            }
+            while start.elapsed() < Duration::from_secs(4) {
+                i += 1;
+                if drag {
+                    let t = i as f32 * 0.05;
+                    *shared.cursor.lock().unwrap() = (900.0 + 200.0 * t.sin(), 500.0 + 150.0 * t.cos());
+                }
+                *shared.last_input.lock().unwrap() = Instant::now();
+                shared.poke.store(true, Ordering::SeqCst);
+                let frame = shared.frame.lock().unwrap().clone();
+                let r = Instant::now();
+                let _ = crate::record(&frame, 2.0);
+                record_us += r.elapsed().as_micros();
+                records += 1;
+                std::thread::sleep(Duration::from_millis(16));
+            }
+            if drag {
+                shared.set_key("LEFTBUTTON", false);
+                shared.send(Input::KeyUp("LEFTBUTTON".into()));
+            }
+            let after = *shared.perf.lock().unwrap();
+            let frames = (after.frames - before.frames).max(1);
+            let secs = start.elapsed().as_secs_f64();
+            let frame = shared.frame.lock().unwrap().clone();
+            let texts = frame.items.iter().filter(|i| matches!(i.cmd, crate::frame::Cmd::Text { .. })).count();
+            eprintln!(
+                "{what}: POB {:.1} fps, a frame {:.2} ms (publishing {:.2} ms), {} published; record {:.2} ms; {} items, {} clipped, {} texts, {} images known",
+                frames as f64 / secs,
+                (after.frame_us - before.frame_us) as f64 / frames as f64 / 1000.0,
+                (after.publish_us - before.publish_us) as f64 / frames as f64 / 1000.0,
+                after.published - before.published,
+                record_us as f64 / records as f64 / 1000.0,
+                after.items,
+                after.clipped,
+                texts,
+                frame.images.len(),
+            );
+        };
+        measure("still", false);
+        measure("dragged", true);
+        assert_eq!(shared.error.lock().unwrap().clone(), None);
+        shared.exited.store(true, Ordering::SeqCst);
+        let _ = thread;
     }
 
     /// The prelude loads in POB's LuaJIT: a syntax error in it would stop

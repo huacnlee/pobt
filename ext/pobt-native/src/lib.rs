@@ -28,7 +28,7 @@ mod wegame;
 
 use std::{
     path::PathBuf,
-    sync::{Arc, Mutex, atomic::Ordering},
+    sync::{Arc, Mutex, atomic::{AtomicU64, Ordering}},
     time::Duration,
 };
 
@@ -235,6 +235,17 @@ impl Pob {
             Some(d) => host::service::start(d),
             None => "Path of Building is not installed".into(),
         }
+    }
+
+    /// The classic Path of Building's running totals, for the FPS overlay, as JSON: POB's frames (`host::Perf`), and
+    /// the canvas drawings made of them (`paints`, `paint_us`). Null while it does not run.
+    pub fn pob_perf() -> String {
+        let Some(shared) = session() else { return "null".into() };
+        let perf = *shared.perf.lock().unwrap();
+        let mut json = serde_json::to_value(perf).unwrap_or_default();
+        json["paints"] = PAINTS.load(Ordering::Relaxed).into();
+        json["paint_us"] = PAINT_US.load(Ordering::Relaxed).into();
+        json.to_string()
     }
 
     /// A development switch from the environment (`POBT_EDITOR`, `POBT_BUILD`), or ""; only names starting `POBT_`.
@@ -679,10 +690,23 @@ fn src_rect(s: [f32; 4]) -> Bounds<ScaledPixels> {
     }
 }
 
-/// Records POB's frame as a canvas drawing.
+/// The canvas drawings `paint` made, and the microseconds it took (`Pob.pobPerf`).
+static PAINTS: AtomicU64 = AtomicU64::new(0);
+static PAINT_US: AtomicU64 = AtomicU64::new(0);
+
+/// Records POB's frame as a canvas drawing, counted for the FPS overlay.
 fn paint(frame: &Frame) -> Painter {
+    let begin = std::time::Instant::now();
+    let p = record(frame, pixel_ratio());
+    PAINTS.fetch_add(1, Ordering::Relaxed);
+    PAINT_US.fetch_add(begin.elapsed().as_micros() as u64, Ordering::Relaxed);
+    p
+}
+
+/// POB's frame as a canvas drawing.
+pub(crate) fn record(frame: &Frame, ratio: f32) -> Painter {
     // Text starts on whole device pixels: its stems then land on pixels, not across two.
-    let ratio = pixel_ratio().max(1.0);
+    let ratio = ratio.max(1.0);
     let snap = |v: f32| (v * ratio).round() / ratio;
     let mut p = Painter::new()
         .fill_color(rgba(frame.clear))
