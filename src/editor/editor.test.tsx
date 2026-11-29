@@ -82,3 +82,28 @@ test("shows the AI analysis tab after Calcs", async () => {
   await app.press("text:AI analysis");
   await app.waitUntil(() => app.texts().some((t) => t.startsWith("Press Analyse") || t === "No AI found"), { timeout: 10000 });
 });
+
+// Panning moves the view's animated values only: the tree is not recorded again (NSH pans the recording, by its tiles).
+test("tree_draw_does_not_rerun_on_pan", async () => {
+  const app = await open("./tree.fixture.tsx", { width: 1000, height: 700 });
+  await app.waitUntil(() => app.texts().some((t) => /^draws [1-9]/.test(t)), { timeout: 10000 });
+  await app.wait(300);
+  const before = app.texts().find((t) => t.startsWith("draws "));
+  await app.press("text:Pan");
+  await app.waitFor("text:pans 50", { timeout: 5000 });
+  await app.wait(300);
+  expect(app.texts().find((t) => t.startsWith("draws "))).toBe(before);
+});
+
+// NSH draws a canvas from tiles only when its drawing is save → translate(pan) → scale(zoom) → … → restore, with nothing
+// painting before the translate and at least 512 operations after it (nsh_core::canvas::tiles::MIN_TILED_OPS). nsh/test
+// shows no recorded operations, so the fixture spies on the calls the tree makes on its context.
+test("tree_drawing_is_shaped_for_tiles", async () => {
+  const app = await open("./tree.fixture.tsx", { width: 1000, height: 700 });
+  await app.waitUntil(() => app.texts().some((t) => t.startsWith("shape ")), { timeout: 10000 });
+  const shape = app.texts().find((t) => t.startsWith("shape "))!;
+  const m = /^shape (.*) before (\d+) after (\d+)$/.exec(shape);
+  expect(m?.[1]).toBe("save|translate(slot,slot)|scale(zoom)|…|restore");
+  expect(Number(m?.[2])).toBe(0);
+  expect(Number(m?.[3])).toBeGreaterThanOrEqual(512);
+});

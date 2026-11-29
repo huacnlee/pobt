@@ -5,6 +5,10 @@
 # injected in host.rs (`bench_tree`). POBT_BENCH_SECONDS (default 10): the first half drags, the second zooms.
 # Only a package counts: `nsh run --release` still runs a debug host. Exits non-zero over the thresholds (the worst second's
 # p95 of the frame interval <= 8.33 ms, dropped frames < 1 %, longest <= 16.7 ms). macOS only for now.
+# NSH (default `nsh`): the nsh CLI that packages it. To bench a checkout of NSH: build its CLI there (`cargo build -p
+# nsh-cli --release`), point ext/pobt-native's nsh-core (the dependency and the patch) at its crates/nsh-core for the
+# run (the host is built from the checkout the app's nsh-core is in), and run with NSH=<checkout>/target/release/nsh
+# and NSH_HOME=<a scratch directory> (its nshm then stay out of ~/.nsh).
 set -euo pipefail
 
 name="${1:-}"
@@ -26,7 +30,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 seconds="${POBT_BENCH_SECONDS:-10}"
 
-nsh package --target "$target" >&2
+"${NSH:-nsh}" package --target "$target" >&2
 exe="$root/.nsh/out/POBT.app/Contents/MacOS/POBT"
 [ -x "$exe" ] || { echo "bench-tree.sh: no $exe after nsh package" >&2; exit 1; }
 
