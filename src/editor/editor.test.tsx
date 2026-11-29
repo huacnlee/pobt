@@ -1,4 +1,5 @@
 import { expect, open, test } from "nsh/test";
+import { wheelAction } from "./pages/tree/wheel";
 
 // Needs an installed Path of Building (the launcher's settings).
 test("opens a build on the official Path of Building and shows its sidebar", async () => {
@@ -106,4 +107,14 @@ test("tree_drawing_is_shaped_for_tiles", async () => {
   expect(m?.[1]).toBe("save|translate(slot,slot)|scale(zoom)|…|restore");
   expect(Number(m?.[2])).toBe(0);
   expect(Number(m?.[3])).toBeGreaterThanOrEqual(512);
+});
+
+// A trackpad's two-finger scroll zooms the tree, as the classic one does; nsh/test cannot send a wheel, so the mapping is tested.
+test("trackpad_scroll_zooms_tree", async () => {
+  const pixel = (y: number) => wheelAction({ deltaMode: "pixels", delta: { x: 30, y } });
+  expect(pixel(-50).zoom).toBeGreaterThan(1);
+  expect(pixel(50).zoom).toBeLessThan(1);
+  expect(wheelAction({ deltaMode: "lines", delta: { x: 0, y: -3 } }).zoom).toBeGreaterThan(1);
+  expect(wheelAction({ deltaMode: "lines", delta: { x: 0, y: 3 } }).zoom).toBeLessThan(1);
+  for (const y of [-50, 0, 50]) expect(Object.keys(pixel(y))).toEqual(["zoom"]);
 });

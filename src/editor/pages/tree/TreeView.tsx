@@ -1,5 +1,5 @@
 // The passive tree drawn on one canvas from Path of Building's own layout: connections (lines and orbit arcs), nodes
-// by kind, the allocated ones lit; drag to pan, wheel / pinch / buttons to zoom, hover for POB's node tooltip, click to
+// by kind, the allocated ones lit; drag to pan, wheel / two-finger swipe / pinch / buttons to zoom (as the classic tree), hover for POB's node tooltip, click to
 // allocate or deallocate. Panning and zooming move animated values the drawing reads, so the tree is recorded again
 // only when what it shows changes; hover, path and search marks are a second, light canvas on top.
 import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, signal, token, View } from "nsh";
@@ -9,6 +9,7 @@ import { TipLines } from "../../PobTip";
 import { tr } from "../../i18n";
 import { ART_SCALE, type Art, drawConnector, drawSized, drawSprite, type NodeSprites, spriteExtent } from "./art";
 import { type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
+import { wheelAction } from "./wheel";
 import { type TreeKey, tt } from "./strings";
 import { benchSeconds, DRAG_LAP, DRAG_RADIUS, MAX_LEVEL, runTreeBench, WHEEL_MS } from "./bench";
 import { Pob } from "pobt/native";
@@ -543,9 +544,8 @@ export function TreeView(props: TreeViewProps) {
           setView(e.value?.x ?? view.x, e.value?.y ?? view.y, view.s);
         }}
         onWheel={(e) => {
-          if (e.deltaMode === "lines") zoomAbout(e.position.x, e.position.y, Math.pow(1.15, -e.delta.y));
-          else if (e.modifiers.control || e.modifiers.platform) zoomAbout(e.position.x, e.position.y, Math.exp(-e.delta.y * 0.01));
-          else setView(view.x - e.delta.x, view.y - e.delta.y, view.s);
+          const a = wheelAction(e);
+          zoomAbout(e.position.x, e.position.y, a.zoom);
           hover(e.position);
         }}
         onPinch={(e) => zoomAbout(e.position.x, e.position.y, 1 + e.delta)}
