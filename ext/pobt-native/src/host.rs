@@ -661,6 +661,7 @@ fn launch_subscript(script: Vec<u8>, funcs: String, subs: String, args: Vec<Valu
                 l.push_str(&format!("{path};lua/?.lua;lua/?/init.lua"));
                 l.set_field(-2, "path");
                 l.pop(1);
+                native_sha1(l);
                 for (list, f) in [(&funcs, sub_func as lua::lua_CFunction), (&subs, sub_sub)] {
                     for name in list.split(',').map(str::trim).filter(|n| !n.is_empty()) {
                         l.push_str(name);
@@ -685,6 +686,26 @@ fn launch_subscript(script: Vec<u8>, funcs: String, subs: String, args: Vec<Valu
 }
 
 native!(sub_os_exit, |_l| { 0 });
+
+/// POB's `sha1` module computing in Rust: its update check hashes every file of POB (some 860 MB) with the module's
+/// pure Lua SHA-1 as it starts, a core's worth of work for 20 s or more. The module stays POB's (`sha1.binary`,
+/// `hmac`, calling it): only `sha1.sha1`, which they all go through, is replaced. Nothing changes without the module.
+fn native_sha1(l: Lua) {
+    l.push_fn(n_sha1);
+    l.set_global("__pobt_sha1");
+    let code = b"local ok, m = pcall(require, 'sha1') if ok and type(m) == 'table' then m.sha1 = __pobt_sha1 end";
+    if let Err(e) = l.load(code, "pobt/sha1").and_then(|_| l.pcall(0, 0)) {
+        log::warn!("native sha1: {e}");
+    }
+}
+
+native!(n_sha1, |l| {
+    use sha1::Digest;
+    let digest = sha1::Sha1::digest(l.bytes(1).unwrap_or_default());
+    let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+    l.push_str(&hex);
+    1
+});
 
 native!(sub_func, |l| {
     let name = l.string(lua::upvalue_index(1)).unwrap_or_default();
@@ -1552,6 +1573,36 @@ mod tests {
         assert!(needs_clip([1.0, 1.0, 0.0, p, 0.0, 0.0, p, 0.0], kite));
         // Its rectangle's texture coordinates on a quad that is not their parallelogram.
         assert!(needs_clip([0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0], [0.0, 0.0, 64.0, 0.0, 80.0, 30.0, 0.0, 16.0]));
+    }
+
+    /// POB's `sha1` module hashes as before once `native_sha1` replaces its `sha1.sha1`: called, `.sha1`, `.binary`.
+    /// Needs a Path of Building for the module: `POB_DIR=<folder> cargo test --lib native_sha1`.
+    #[test]
+    fn native_sha1_hashes_as_pobs_module() {
+        let Some(dir) = std::env::var_os("POB_DIR").map(PathBuf::from) else { return };
+        crate::lua::init(&dir).unwrap();
+        let l = Lua::new().unwrap();
+        let lua = dir.join("lua");
+        let code = format!(
+            "package.path = {:?} .. ';' .. package.path
+             local m = require('sha1')
+             local big = string.rep('POB\\r\\n', 100000)
+             return m('abc'), m.sha1(big), m.binary('x'), m.hmac('k', 'text')",
+            format!("{0}/?.lua;{0}/?/init.lua", lua.display())
+        );
+        let run = || {
+            l.load(code.as_bytes(), "test").unwrap();
+            l.pcall(0, 4).unwrap();
+            let out: Vec<Vec<u8>> = (1..=4).map(|i| l.bytes(-5 + i).unwrap().to_vec()).collect();
+            l.set_top(0);
+            out
+        };
+        let pure = run();
+        super::native_sha1(l);
+        let native = run();
+        assert_eq!(native, pure);
+        assert_eq!(native[0], b"a9993e364706816aba3e25717850c26c9cd0d89d");
+        l.close();
     }
 
     /// What the passive tree costs while it is dragged, a frame at a time: POB's `OnFrame`, publishing the frame, and
