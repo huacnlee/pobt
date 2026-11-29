@@ -42,3 +42,8 @@ opt-level = 2
 
 [profile.dev.package.pobt-native]
 opt-level = 1
+
+# NSH's `nightly` tag for nsh-core, the crates that use it too (nsh-icon) included: `scripts/setup-nsh.sh` installs the
+# nsh CLI of the commit Cargo.lock locks, in CI and the release. `cargo update -p nsh-core` takes the latest nightly.
+[patch.crates-io]
+nsh-core = { git = "https://github.com/longbridge/nsh", tag = "nightly" }

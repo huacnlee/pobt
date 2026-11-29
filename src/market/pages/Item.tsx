@@ -220,7 +220,7 @@ export function Item(props: { id: string; name: string }) {
   return (
     <Page
       title={itemName(props.name)}
-      subtitle={shown() ? `${categoryLabel(shown()!.row.category)}${shown()!.row.itemLevel ? ` · ${t("common.level", { level: shown()!.row.itemLevel })}` : ""}${shown()!.row.influence ? ` · ${influenceLabel(shown()!.row.influence!)}` : ""}` : undefined}
+      subtitle={shown() ? `${categoryLabel(shown()!.row.category)}${shown()!.row.itemLevel ? ` · ${t("common.level", { level: shown()!.row.itemLevel ?? 0 })}` : ""}${shown()!.row.influence ? ` · ${influenceLabel(shown()!.row.influence!)}` : ""}` : undefined}
       onBack={() => stack.pop()}
       actions={
         <If when={shown()}>

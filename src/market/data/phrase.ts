@@ -1,7 +1,7 @@
 // An opportunity's words: its title and the lines of its reasons and steps, from the keys the market computation
 // (core/market.ts, run on this device) gives them in.
 import type { Opportunity, Phrase } from "./types";
-import { itemName, t } from "./i18n";
+import { itemName, t, tx } from "./i18n";
 import { price } from "../ui/format";
 
 const ITEM_VALUES = new Set(["item", "from", "to"]);
@@ -15,7 +15,7 @@ export function phrase(p: Phrase, divine?: number): string {
     if (k === "key") continue;
     values[k] = ITEM_VALUES.has(k) ? itemName(v) : PRICE_VALUES.has(k) && Number.isFinite(Number(v)) ? price(Number(v), divine) : v;
   }
-  return t(`phrase.${p.key}`, values);
+  return tx(`phrase.${p.key}`, values);
 }
 
 /** An opportunity's title: the dip's item, or the cycle's path. */
