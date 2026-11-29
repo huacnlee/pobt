@@ -74,7 +74,9 @@ export function HoverCard(props: {
       }}
     >
       {props.children}
+      {/* the card's anchor: under the pointer, so it takes none (a press there is the content's) */}
       <View
+        class="pointer-events-none"
         style={{ position: "absolute", left: at().x, top: at().y, width: 1, height: 1 }}
         tooltip={
           <Tooltip
