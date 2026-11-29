@@ -21,13 +21,16 @@ pub mod reverse;
 pub mod settings;
 pub mod text;
 pub mod translate;
+pub mod tree_layer;
 pub mod trfill;
 pub mod trs;
 pub mod trs_update;
 mod wegame;
 
 use std::{
+    cell::{Cell, RefCell},
     path::PathBuf,
+    rc::Rc,
     sync::{Arc, Mutex, atomic::{AtomicU64, Ordering}},
     time::Duration,
 };
@@ -43,9 +46,10 @@ use nsh_core::{
 };
 
 use crate::{
-    frame::{Cmd, Frame},
-    host::{Input, Shared},
+    frame::{Cmd, Frame, TreeItems},
+    host::{Input, Pointer, Shared},
     settings::{Game, Settings},
+    tree_layer::{Move as TreeMove, TreeInput},
 };
 
 #[native_module("pobt/native")]
@@ -712,100 +716,180 @@ static PAINTS: AtomicU64 = AtomicU64::new(0);
 static PAINT_US: AtomicU64 = AtomicU64::new(0);
 
 /// Records POB's frame as a canvas drawing, counted for the FPS overlay.
-fn paint(frame: &Frame) -> Painter {
+fn paint(frame: &Frame, hide_tips: bool) -> Painter {
     let begin = std::time::Instant::now();
-    let p = record(frame, pixel_ratio());
+    let p = record(frame, pixel_ratio(), hide_tips);
     PAINTS.fetch_add(1, Ordering::Relaxed);
     PAINT_US.fetch_add(begin.elapsed().as_micros() as u64, Ordering::Relaxed);
     p
 }
 
-/// POB's frame as a canvas drawing.
-pub(crate) fn record(frame: &Frame, ratio: f32) -> Painter {
-    // Text starts on whole device pixels: its stems then land on pixels, not across two.
-    let ratio = ratio.max(1.0);
-    let snap = |v: f32| (v * ratio).round() / ratio;
-    let mut p = Painter::new()
-        .fill_color(rgba(frame.clear))
-        .fill_rect(0.0, 0.0, frame.width, frame.height)
-        .text_baseline(CanvasTextBaseline::Alphabetic);
+/// POB's frame as a canvas drawing. With the tree on its own canvas, under this one, its viewport is left empty: what
+/// POB drew under the tree is drawn around it.
+pub(crate) fn record(frame: &Frame, ratio: f32, hide_tips: bool) -> Painter {
+    let mut p = Painter::new().text_baseline(CanvasTextBaseline::Alphabetic);
     // Every image drawn so far, first and out of sight: the canvas keeps
     // only the images a drawing names, and finds them early in the list.
     for uri in frame.images.iter() {
         p = p.draw_image(uri, rect(-8.0, -8.0, 1.0, 1.0));
     }
+    let hole = frame.tree.as_ref().map(|t| t.viewport);
+    if let Some([x, y, w, h]) = hole {
+        // The screen but the tree's viewport, as four rectangles.
+        let (sw, sh) = (frame.width.max(x + w), frame.height.max(y + h));
+        p = p
+            .save()
+            .begin_path()
+            .rect(rect(0.0, 0.0, sw, y))
+            .rect(rect(0.0, y + h, sw, sh - y - h))
+            .rect(rect(0.0, y, x, h))
+            .rect(rect(x + w, y, sw - x - w, h))
+            .clip();
+    }
+    p = p.fill_color(rgba(frame.clear)).fill_rect(0.0, 0.0, frame.width, frame.height);
+    let (under, over) = ui_items(frame, hide_tips);
+    p = draw_items(p, &under, ratio);
+    if hole.is_some() {
+        p = p.restore();
+    }
+    draw_items(p, &over, ratio)
+}
+
+/// The items of the canvas over the tree: those POB drew under the tree, and the rest; the tree's tooltips left out
+/// when `hide_tips` (the tree moves natively, and they are where it was).
+fn ui_items(frame: &Frame, hide_tips: bool) -> (Vec<&frame::Item>, Vec<&frame::Item>) {
+    let under = if frame.tree.is_some() { frame.under_tree.min(frame.items.len()) } else { 0 };
+    let tips: std::collections::HashSet<usize> =
+        if hide_tips { frame.tree_tips.iter().copied().collect() } else { Default::default() };
+    let (mut below, mut above) = (Vec::new(), Vec::new());
+    for (i, item) in frame.items.iter().enumerate() {
+        if tips.contains(&i) {
+            continue;
+        }
+        if i < under { below.push(item) } else { above.push(item) }
+    }
+    (below, above)
+}
+
+/// The classic tree's items (in its coordinates) as a canvas drawing, panned by `pan_x`, `pan_y` and zoomed by
+/// `zoom`: NSH composites it from its tiles while those change, and draws it anew only when the items do.
+pub(crate) fn record_tree(tree: &TreeItems, pan_x: &AnimatedValue, pan_y: &AnimatedValue, zoom: &AnimatedValue) -> Painter {
+    let mut p = Painter::new().save().translate(pan_x, pan_y).scale(zoom, zoom).text_baseline(CanvasTextBaseline::Alphabetic);
+    let mut state = DrawState::default();
+    let inv = 1.0 / tree.scale.max(1e-6);
+    for item in &tree.items {
+        p = match &item.cmd {
+            // Text keeps the size POB gave it on the screen at the tree's scale then.
+            Cmd::Text { x, y, baseline, font, text, color } => state
+                .alpha(p, 1.0)
+                .save()
+                .translate(*x, *y)
+                .scale(inv, inv)
+                .font(font)
+                .fill_color(rgba(*color))
+                .fill_text(text, 0.0, *baseline)
+                .restore(),
+            cmd => draw_cmd(p, cmd, &mut state, 1.0),
+        };
+    }
+    p.restore()
+}
+
+/// What the drawing has set so far, to set it only when it changes.
+struct DrawState {
+    alpha: f32,
+    font: Option<Arc<str>>,
+}
+
+impl Default for DrawState {
+    fn default() -> Self {
+        Self { alpha: 1.0, font: None }
+    }
+}
+
+impl DrawState {
+    fn alpha(&mut self, p: Painter, a: f32) -> Painter {
+        if (a - self.alpha).abs() > f32::EPSILON {
+            self.alpha = a;
+            p.global_alpha(a)
+        } else {
+            p
+        }
+    }
+}
+
+/// `items`, each in its viewport (offset to its corner and clipped to it).
+fn draw_items(mut p: Painter, items: &[&frame::Item], ratio: f32) -> Painter {
     let mut viewport: Option<[f32; 4]> = None;
-    let mut alpha = 1.0f32;
-    let mut font: Option<&str> = None;
-    for item in &frame.items {
+    let mut state = DrawState::default();
+    for item in items {
         if viewport != Some(item.viewport) {
             if viewport.is_some() {
                 p = p.restore();
-                font = None;
-                alpha = 1.0;
+                state = DrawState::default();
             }
             let [x, y, w, h] = item.viewport;
             p = p.save().begin_path().rect(rect(x, y, w, h)).clip().translate(x, y);
             viewport = Some(item.viewport);
         }
-        let mut set_alpha = |p: Painter, a: f32| {
-            if (a - alpha).abs() > f32::EPSILON {
-                alpha = a;
-                p.global_alpha(a)
-            } else {
-                p
-            }
-        };
-        p = match &item.cmd {
-            Cmd::Rect { rect: r, color } => {
-                let p = set_alpha(p, 1.0);
-                p.fill_color(rgba(*color)).fill_rect(r[0], r[1], r[2], r[3])
-            }
-            Cmd::Poly { pts, color } => {
-                let p = set_alpha(p, 1.0);
-                p.fill_color(rgba(*color))
-                    .begin_path()
-                    .move_to(pts[0], pts[1])
-                    .line_to(pts[2], pts[3])
-                    .line_to(pts[4], pts[5])
-                    .line_to(pts[6], pts[7])
-                    .close_path()
-                    .fill()
-            }
-            Cmd::Image { uri, src, dst, alpha: a } => {
-                let p = set_alpha(p, *a);
-                p.draw_image_part(uri, Some(src_rect(*src)), rect(dst[0], dst[1], dst[2], dst[3]))
-            }
-            Cmd::ImageAffine { uri, src, dst, m, clip, alpha: a } => {
-                let mut p = set_alpha(p, *a).save();
-                if let Some(clip) = clip {
-                    p = p
-                        .begin_path()
-                        .move_to(clip[0], clip[1])
-                        .line_to(clip[2], clip[3])
-                        .line_to(clip[4], clip[5])
-                        .line_to(clip[6], clip[7])
-                        .close_path()
-                        .clip();
-                }
-                p.transform(*m)
-                    .draw_image_part(uri, Some(src_rect(*src)), rect(dst[0], dst[1], dst[2], dst[3]))
-                    .restore()
-            }
-            Cmd::Text { x, y, baseline, font: f, text, color } => {
-                let mut p = set_alpha(p, 1.0);
-                if font != Some(f.as_ref()) {
-                    p = p.font(f);
-                    font = Some(f.as_ref());
-                }
-                p.fill_color(rgba(*color)).fill_text(text, snap(*x), snap(*y + *baseline))
-            }
-        };
+        p = draw_cmd(p, &item.cmd, &mut state, ratio);
     }
     if viewport.is_some() {
         p = p.restore();
     }
     p
+}
+
+/// One draw command. Text starts on whole device pixels (`ratio` of them a point): its stems then land on pixels, not
+/// across two.
+fn draw_cmd(p: Painter, cmd: &Cmd, state: &mut DrawState, ratio: f32) -> Painter {
+    let ratio = ratio.max(1.0);
+    let snap = |v: f32| (v * ratio).round() / ratio;
+    match cmd {
+        Cmd::Rect { rect: r, color } => {
+            let p = state.alpha(p, 1.0);
+            p.fill_color(rgba(*color)).fill_rect(r[0], r[1], r[2], r[3])
+        }
+        Cmd::Poly { pts, color } => {
+            let p = state.alpha(p, 1.0);
+            p.fill_color(rgba(*color))
+                .begin_path()
+                .move_to(pts[0], pts[1])
+                .line_to(pts[2], pts[3])
+                .line_to(pts[4], pts[5])
+                .line_to(pts[6], pts[7])
+                .close_path()
+                .fill()
+        }
+        Cmd::Image { uri, src, dst, alpha: a } => {
+            let p = state.alpha(p, *a);
+            p.draw_image_part(uri, Some(src_rect(*src)), rect(dst[0], dst[1], dst[2], dst[3]))
+        }
+        Cmd::ImageAffine { uri, src, dst, m, clip, alpha: a } => {
+            let mut p = state.alpha(p, *a).save();
+            if let Some(clip) = clip {
+                p = p
+                    .begin_path()
+                    .move_to(clip[0], clip[1])
+                    .line_to(clip[2], clip[3])
+                    .line_to(clip[4], clip[5])
+                    .line_to(clip[6], clip[7])
+                    .close_path()
+                    .clip();
+            }
+            p.transform(*m)
+                .draw_image_part(uri, Some(src_rect(*src)), rect(dst[0], dst[1], dst[2], dst[3]))
+                .restore()
+        }
+        Cmd::Text { x, y, baseline, font: f, text, color } => {
+            let mut p = state.alpha(p, 1.0);
+            if state.font.as_deref() != Some(f.as_ref()) {
+                p = p.font(f);
+                state.font = Some(f.clone());
+            }
+            p.fill_color(rgba(*color)).fill_text(text, snap(*x), snap(*y + *baseline))
+        }
+    }
 }
 
 /// POB's name for a key the platform reports, if POB has one.
@@ -853,18 +937,194 @@ fn sync_modifiers(shared: &Shared, m: &Modifiers) {
     shared.set_key("ALT", m.alt);
 }
 
+/// The classic tree's canvas on the UI thread: the pointer's input it takes ([`TreeInput`]), and the animated values
+/// that pan and zoom the canvas.
+#[derive(Clone)]
+struct TreeUi {
+    input: Rc<RefCell<TreeInput>>,
+    pan_x: AnimatedValue,
+    pan_y: AnimatedValue,
+    zoom: AnimatedValue,
+    /// The wheel's turns so far: it settles once no other came for [`WHEEL_SETTLE`].
+    wheel_turns: Rc<Cell<u64>>,
+    /// Whether the tree's tooltips are hidden (the tree moves natively): the canvas over it reads it.
+    hide_tips: Signal<bool>,
+}
+
+/// How long the wheel's zoom animates to where a notch takes it.
+const WHEEL_MS: f32 = 120.0;
+/// How long after the wheel's last turn its zoom goes to POB.
+const WHEEL_SETTLE: Duration = Duration::from_millis(160);
+
+impl TreeUi {
+    fn new(shared: Arc<Shared>) -> Self {
+        Self {
+            input: Rc::new(RefCell::new(TreeInput::new(shared))),
+            pan_x: animated_value(0.0),
+            pan_y: animated_value(0.0),
+            zoom: animated_value(1.0),
+            wheel_turns: Rc::new(Cell::new(0)),
+            hide_tips: signal(false),
+        }
+    }
+
+    /// Moves the canvas's values as the input says.
+    fn apply(&self) {
+        let hide = self.input.borrow().hides_tips();
+        if hide != self.hide_tips.get_untracked() {
+            self.hide_tips.set(hide);
+        }
+        let Some(m) = self.input.borrow_mut().take_move() else { return };
+        match m {
+            TreeMove::Set(v) => {
+                self.pan_x.set(v.pan_x);
+                self.pan_y.set(v.pan_y);
+                self.zoom.set(v.zoom);
+            }
+            TreeMove::Animate(v) => {
+                // The same timing for all three: the pan is affine in the zoom, so the point under the pointer stays.
+                drop(self.pan_x.timing(v.pan_x, WHEEL_MS, Easing::EaseOut));
+                drop(self.pan_y.timing(v.pan_y, WHEEL_MS, Easing::EaseOut));
+                drop(self.zoom.timing(v.zoom, WHEEL_MS, Easing::EaseOut));
+            }
+        }
+    }
+
+    fn frame(&self, frame: &Frame) {
+        self.input.borrow_mut().frame(frame.tree.as_deref());
+        self.apply();
+    }
+
+    fn pointer(&self, x: f32, y: f32) {
+        self.input.borrow_mut().pointer(x, y);
+        self.apply();
+    }
+
+    /// The left button down: POB's, unless the tree takes it.
+    fn down(&self, s: &Shared, x: f32, y: f32, double: bool) {
+        let taken = self.input.borrow_mut().press(x, y, double);
+        if !taken {
+            s.set_key("LEFTBUTTON", true);
+            s.send(Input::KeyDown("LEFTBUTTON".into(), double));
+        }
+        *s.last_input.lock().unwrap() = std::time::Instant::now();
+        s.poke.store(true, Ordering::SeqCst);
+    }
+
+    /// The pointer taken away from the canvas (the responder terminated): the gesture ends, and POB's left button
+    /// goes up if POB had it down.
+    fn cancel(&self, s: &Shared) {
+        self.input.borrow_mut().cancel();
+        self.apply();
+        if s.keys.lock().unwrap().contains("LEFTBUTTON") {
+            s.set_key("LEFTBUTTON", false);
+            s.send(Input::KeyUp("LEFTBUTTON".into()));
+            s.poke.store(true, Ordering::SeqCst);
+        }
+    }
+
+    /// The right button down: the wheel's zoom to POB first, then the button, where it went down.
+    fn context(&self, s: &Shared, x: f32, y: f32) {
+        self.input.borrow_mut().context(x, y);
+        self.apply();
+        s.set_key("RIGHTBUTTON", true);
+        s.send(Input::KeyDown("RIGHTBUTTON".into(), false));
+        s.poke.store(true, Ordering::SeqCst);
+    }
+
+    fn up(&self, s: &Shared, x: f32, y: f32) {
+        let taken = self.input.borrow_mut().release(x, y);
+        self.apply();
+        if !taken && s.keys.lock().unwrap().contains("LEFTBUTTON") {
+            s.set_key("LEFTBUTTON", false);
+            s.send(Input::KeyUp("LEFTBUTTON".into()));
+            s.poke.store(true, Ordering::SeqCst);
+        }
+    }
+
+    /// The wheel by `dy` notches (down positive): the tree's zoom, or POB's wheel.
+    fn wheel(&self, s: &Shared, x: f32, y: f32, dy: f32, shift: bool) {
+        if dy == 0.0 {
+            return;
+        }
+        let count = (dy.abs().round().max(1.0) as usize).min(5);
+        self.pointer(x, y);
+        let notches = if dy > 0.0 { -(count as i32) } else { count as i32 };
+        if self.input.borrow_mut().wheel(x, y, notches, shift) {
+            self.apply();
+            let turn = self.wheel_turns.get() + 1;
+            self.wheel_turns.set(turn);
+            let ui = self.clone();
+            set_timeout(WHEEL_SETTLE, move || {
+                if ui.wheel_turns.get() == turn {
+                    ui.input.borrow_mut().settle();
+                    ui.apply();
+                }
+            });
+            return;
+        }
+        // nsh-core follows the DOM: positive y scrolls down.
+        let name = if dy > 0.0 { "WHEELDOWN" } else { "WHEELUP" };
+        for _ in 0..count {
+            s.send(Input::KeyDown(name.into(), false));
+            s.send(Input::KeyUp(name.into()));
+        }
+        s.poke.store(true, Ordering::SeqCst);
+    }
+
+    /// The benchmark's pointer, as the user's.
+    fn synthetic(&self, s: &Shared, p: Pointer) {
+        match p {
+            Pointer::Down(x, y) => {
+                self.pointer(x, y);
+                self.down(s, x, y, false);
+            }
+            Pointer::Move(x, y) => self.pointer(x, y),
+            Pointer::Up(x, y) => self.up(s, x, y),
+            Pointer::Wheel(x, y, dy) => self.wheel(s, x, y, dy, false),
+        }
+        *s.last_input.lock().unwrap() = std::time::Instant::now();
+        s.poke.store(true, Ordering::SeqCst);
+    }
+}
+
 fn pob_view(shared: Arc<Shared>) -> impl IntoElement {
     let frame = signal(Arc::new(Frame::default()));
     let error = signal(None::<String>);
     let title = signal(String::new());
+    let tree = TreeUi::new(shared.clone());
+    // The tree's items, changed only when they are; and where it is.
+    let tree_items = signal(None::<Arc<TreeItems>>);
+    let tree_viewport = signal(None::<[f32; 4]>);
+    let tree_shown = signal(false);
     {
         let shared = shared.clone();
+        let tree = tree.clone();
         let seen = std::cell::Cell::new(0u64);
         set_interval(Duration::from_millis(8), move || {
+            for p in std::mem::take(&mut *shared.pointer.lock().unwrap()) {
+                tree.synthetic(&shared, p);
+            }
             let generation = shared.generation.load(Ordering::SeqCst);
             if generation != seen.get() {
                 seen.set(generation);
-                frame.set(shared.frame.lock().unwrap().clone());
+                let next = shared.frame.lock().unwrap().clone();
+                // The tree's new items and its view in the same turn: the canvas never shows one without the other.
+                tree.frame(&next);
+                let items = next.tree.as_ref().map(|t| t.items.clone());
+                if items.as_ref().map(|i| i.version) != tree_items.with_untracked(|i| i.as_ref().map(|i| i.version)) {
+                    tree_items.set(items);
+                }
+                let viewport = next.tree.as_ref().map(|t| t.viewport);
+                if viewport != tree_viewport.get_untracked() {
+                    tree_viewport.set(viewport);
+                }
+                if viewport.is_some() != tree_shown.get_untracked() {
+                    tree_shown.set(viewport.is_some());
+                }
+                if !frame.with_untracked(|f| f.same_ui(&next)) {
+                    frame.set(next);
+                }
                 let e = shared.error.lock().unwrap().clone();
                 if e != error.get_untracked() {
                     error.set(e);
@@ -894,49 +1154,43 @@ fn pob_view(shared: Arc<Shared>) -> impl IntoElement {
         s.poke.store(true, Ordering::SeqCst);
     };
     let s = shared.clone();
+    let t = tree.clone();
     let on_move = move |e: &MouseEvent| {
-        *s.cursor.lock().unwrap() = (e.position.x.0, e.position.y.0);
+        t.pointer(e.position.x.0, e.position.y.0);
         sync_modifiers(&s, &e.modifiers);
         *s.last_input.lock().unwrap() = std::time::Instant::now();
         s.poke.store(true, Ordering::SeqCst);
     };
     let s = shared.clone();
+    let t = tree.clone();
     // The left button through the responder system, so a drag keeps
-    // reporting where the pointer is (POB pans the tree from it).
+    // reporting where the pointer is (the tree pans from it).
     let last_click = std::cell::Cell::new((f64::MIN, 0.0f32, 0.0f32));
     let on_down = move |e: &ResponderEvent| {
         let (x, y) = (e.location.x.0, e.location.y.0);
-        let (t, lx, ly) = last_click.get();
-        let double = e.timestamp - t < 450.0 && (x - lx).abs() < 5.0 && (y - ly).abs() < 5.0;
+        let (time, lx, ly) = last_click.get();
+        let double = e.timestamp - time < 450.0 && (x - lx).abs() < 5.0 && (y - ly).abs() < 5.0;
         last_click.set(if double { (f64::MIN, 0.0, 0.0) } else { (e.timestamp, x, y) });
-        *s.cursor.lock().unwrap() = (x, y);
+        t.pointer(x, y);
         sync_modifiers(&s, &e.modifiers);
-        s.set_key("LEFTBUTTON", true);
-        s.send(Input::KeyDown("LEFTBUTTON".into(), double));
-        s.poke.store(true, Ordering::SeqCst);
+        t.down(&s, x, y, double);
     };
     let s = shared.clone();
+    let t = tree.clone();
     let on_drag = move |e: &ResponderEvent| {
-        *s.cursor.lock().unwrap() = (e.location.x.0, e.location.y.0);
+        t.pointer(e.location.x.0, e.location.y.0);
         *s.last_input.lock().unwrap() = std::time::Instant::now();
         s.poke.store(true, Ordering::SeqCst);
     };
     let s = shared.clone();
-    let on_up = move |e: &ResponderEvent| {
-        *s.cursor.lock().unwrap() = (e.location.x.0, e.location.y.0);
-        if s.keys.lock().unwrap().contains("LEFTBUTTON") {
-            s.set_key("LEFTBUTTON", false);
-            s.send(Input::KeyUp("LEFTBUTTON".into()));
-            s.poke.store(true, Ordering::SeqCst);
-        }
-    };
+    let t = tree.clone();
+    let on_up = move |e: &ResponderEvent| t.up(&s, e.location.x.0, e.location.y.0);
     let s = shared.clone();
-    let on_context = move |e: &ContextMenuEvent| {
-        *s.cursor.lock().unwrap() = (e.position.x.0, e.position.y.0);
-        s.set_key("RIGHTBUTTON", true);
-        s.send(Input::KeyDown("RIGHTBUTTON".into(), false));
-        s.poke.store(true, Ordering::SeqCst);
-    };
+    let t = tree.clone();
+    let on_context = move |e: &ContextMenuEvent| t.context(&s, e.position.x.0, e.position.y.0);
+    let s = shared.clone();
+    let t = tree.clone();
+    let on_terminate = move |_: &ResponderEvent| t.cancel(&s);
     let s = shared.clone();
     let on_mouse_up = move |e: &MouseEvent| {
         let name = match e.button {
@@ -949,23 +1203,14 @@ fn pob_view(shared: Arc<Shared>) -> impl IntoElement {
         s.poke.store(true, Ordering::SeqCst);
     };
     let s = shared.clone();
+    let t = tree.clone();
     let on_wheel = move |e: &WheelEvent| {
         let dy = match e.delta {
             WheelDelta::Lines(p) => p.y,
             WheelDelta::Points(p) => p.y.0 / 40.0,
         };
-        if dy == 0.0 {
-            return;
-        }
-        *s.cursor.lock().unwrap() = (e.position.x.0, e.position.y.0);
         sync_modifiers(&s, &e.modifiers);
-        // nsh-core follows the DOM: positive y scrolls down.
-        let name = if dy > 0.0 { "WHEELDOWN" } else { "WHEELUP" };
-        for _ in 0..(dy.abs().round().max(1.0) as usize).min(5) {
-            s.send(Input::KeyDown(name.into(), false));
-            s.send(Input::KeyUp(name.into()));
-        }
-        s.poke.store(true, Ordering::SeqCst);
+        t.wheel(&s, e.position.x.0, e.position.y.0, dy, e.modifiers.shift);
     };
     let s = shared.clone();
     let on_key_down = move |e: &KeyEvent| key_down(&s, e, frame.with_untracked(|f| f.text_input.is_none()));
@@ -1022,6 +1267,7 @@ fn pob_view(shared: Arc<Shared>) -> impl IntoElement {
         input()
             .element_ref(&sink_ref)
             .absolute()
+            .z_index(2)
             .left(move || Length::from(px(at(0))))
             .top(move || Length::from(px(at(1))))
             .w(move || Length::from(px(at(2))))
@@ -1077,12 +1323,52 @@ fn pob_view(shared: Arc<Shared>) -> impl IntoElement {
         }
     };
 
+    // The tree on a canvas of its own, under POB's: panned and zoomed by the animated values, drawn anew only when its
+    // items change.
+    let tree_canvas = {
+        let tree = tree.clone();
+        let at = move |i: usize| tree_viewport.with(|v| v.map_or(0.0, |v| v[i]));
+        move || {
+            let tree = tree.clone();
+            tree_shown.get().then(move || {
+                view()
+                    .absolute()
+                    .left(move || Length::from(px(at(0))))
+                    .top(move || Length::from(px(at(1))))
+                    .w(move || Length::from(px(at(2))))
+                    .h(move || Length::from(px(at(3))))
+                    .overflow_hidden()
+                    // POB's clear colour, until the tree's first drawing is there.
+                    .bg(rgb(0x000000))
+                    .pointer_events(PointerEvents::None)
+                    .z_index(0)
+                    .child(
+                        canvas(move || {
+                            tree_items.with(|t| match t {
+                                Some(t) => record_tree(t, &tree.pan_x, &tree.pan_y, &tree.zoom),
+                                None => Painter::new(),
+                            })
+                        })
+                        .size_full(),
+                    )
+            })
+        }
+    };
+
     view()
         .flex_1()
+        .child(dynamic(tree_canvas))
         .child(
-            canvas(move || frame.with(|f| paint(f)))
+            canvas(move || {
+                let hide = tree.hide_tips.get();
+                frame.with(|f| paint(f, hide))
+            })
                 .element_ref(&canvas_ref)
-                .flex_1()
+                .absolute()
+                .left(px(0.0))
+                .top(px(0.0))
+                .size_full()
+                .z_index(1)
                 .focusable(true)
                 .capture_keys(KeyCapture::All)
                 .on_layout(on_layout)
@@ -1092,6 +1378,7 @@ fn pob_view(shared: Arc<Shared>) -> impl IntoElement {
                 .on_responder_grant(on_down)
                 .on_responder_move(on_drag)
                 .on_responder_release(on_up)
+                .on_responder_terminate(on_terminate)
                 .on_context_menu(on_context)
                 .on_mouse_up(on_mouse_up)
                 .on_wheel(on_wheel)
@@ -1107,6 +1394,7 @@ fn pob_view(shared: Arc<Shared>) -> impl IntoElement {
                 view()
                     .absolute()
                     .left(px(rect[0]))
+                    .z_index(2)
                     .top(px(rect[1]))
                     .w(px(rect[2]))
                     .h(px(rect[3]))
@@ -1130,6 +1418,7 @@ fn pob_view(shared: Arc<Shared>) -> impl IntoElement {
                 view()
                     .absolute()
                     .left(px(8.0))
+                    .z_index(2)
                     .bottom(px(8.0))
                     .max_w(px(900.0))
                     .p_3()
@@ -1215,7 +1504,7 @@ fn inserted<'a>(before: &str, now: &'a str) -> &'a str {
 
 #[cfg(test)]
 mod tests {
-    use super::{inserted, manifest_version};
+    use super::{Arc, Cmd, Frame, inserted, manifest_version};
 
     #[test]
     fn sink_insertions() {
@@ -1225,6 +1514,39 @@ mod tests {
         assert_eq!(inserted("ab", "ab腾讯"), "腾讯");
         assert_eq!(inserted("abc", "ab"), "");
         assert_eq!(inserted("aa", "aaa"), "a");
+    }
+
+    /// The tree's tooltips are left off the canvas over it while the tree moves natively, and only they.
+    #[test]
+    fn tree_tooltips_hide_while_the_tree_moves() {
+        use crate::frame::{Item, TreeItems, TreeLayer};
+        let item = |x: f32| Item { viewport: [0.0; 4], cmd: Cmd::Rect { rect: [x, 0.0, 1.0, 1.0], color: [1.0; 4] } };
+        let frame = Frame {
+            items: (0..5).map(|i| item(i as f32)).collect(),
+            under_tree: 1,
+            tree_tips: vec![2, 3],
+            tree: Some(Arc::new(TreeLayer {
+                viewport: [0.0; 4],
+                scale: 1.0,
+                offset: [0.0; 2],
+                items: Arc::new(TreeItems::default()),
+                version: 0,
+                zoom_level: 0,
+                zoom_x: 0.0,
+                zoom_y: 0.0,
+                seq: 0,
+                free: true,
+                session: 1,
+            })),
+            ..Frame::default()
+        };
+        let xs = |items: Vec<&Item>| -> Vec<f32> {
+            items.iter().map(|i| match i.cmd { Cmd::Rect { rect, .. } => rect[0], _ => -1.0 }).collect()
+        };
+        let (under, over) = super::ui_items(&frame, false);
+        assert_eq!((xs(under), xs(over)), (vec![0.0], vec![1.0, 2.0, 3.0, 4.0]));
+        let (under, over) = super::ui_items(&frame, true);
+        assert_eq!((xs(under), xs(over)), (vec![0.0], vec![1.0, 4.0]));
     }
 
     #[test]
