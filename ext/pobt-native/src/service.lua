@@ -292,6 +292,58 @@ function ops.deleteEntry(a)
 	return { }
 end
 
+-- Every folder of the builds folder, by its sub path ("Act/", "Act/Sub/"), folders before their own: where a build or
+-- a folder can be moved to.
+function ops.folders()
+	local out = { }
+	local function scan(sub)
+		local handle = NewFileSearch(main.buildPath .. sub .. "*", true)
+		local names = { }
+		while handle do
+			names[#names + 1] = handle:GetFileName()
+			if not handle:NextFile() then
+				break
+			end
+		end
+		table.sort(names, function(a, b) return a:lower() < b:lower() end)
+		for _, name in ipairs(names) do
+			out[#out + 1] = sub .. name .. "/"
+			scan(sub .. name .. "/")
+		end
+	end
+	scan("")
+	return { folders = out }
+end
+
+-- Moves a build or a folder (`{ path, folder }`) into the folder `to` ("" the top) under its own name, as dragging it
+-- onto a folder or cutting and pasting it in POB's build list does; a build's AI report goes with it. Answers its new
+-- path.
+function ops.moveEntry(a)
+	local path = entryPath(a.path)
+	local to = tostring(a.to or "")
+	assert(not to:find("..", 1, true), "not in the builds folder")
+	local name = path:match("[^/\\]+$")
+	local target = main.buildPath .. to .. name
+	if target:lower() == path:lower() then
+		return { path = target }
+	end
+	-- never into itself, or a folder inside it
+	assert(not a.folder or (target .. "/"):lower():sub(1, #path + 1) ~= (path .. "/"):lower(), "a folder cannot go into itself")
+	local existing = io.open(target, "r")
+	if existing then
+		existing:close()
+		error("there is already one named " .. name .. " there", 0)
+	end
+	local ok, msg = os.rename(path, target)
+	assert(ok, tostring(msg))
+	local report = not a.folder and io.open(aiReport(path), "r")
+	if report then
+		report:close()
+		os.rename(aiReport(path), aiReport(target))
+	end
+	return { path = target }
+end
+
 -- Tests only: points POB at another builds folder, so tests never touch the user's.
 function ops.__buildPath(a)
 	main.buildPath = a.path

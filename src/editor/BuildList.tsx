@@ -1,14 +1,14 @@
 // The editor's first screen: the builds Path of Building keeps, in its own builds folder and as its build list shows
 // them (Modules/BuildListHelpers.lua: folders first, POB's sort and search). Opening one and saving writes the same
 // file, so Path of Building and POBT share every build.
-import { type ContextMenuEvent, effect, resource, signal, untracked, View } from "nsh";
+import { type ContextMenuEvent, effect, type PanEvent, resource, signal, untracked, View } from "nsh";
 import { Tree, type TreeEntry, type TreeItem } from "nsh/base";
 import { Menu } from "nsh/desktop";
 import { Button, Empty, Icon, Modal, Select, Text, Input } from "../ui";
 import { BODY, BrassButton, C, DISPLAY, Gate, GoldRule, Plaque, Subtitle, textIn, Title } from "../ui/launcher";
 import { WASH } from "../ui/motion";
 import { t, tr } from "./i18n";
-import { applyPobUpdate, build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, newBuild, newFolder, openFile, pobUpdate, renameEntry, type SortMode } from "./session";
+import { applyPobUpdate, build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openFile, pobUpdate, renameEntry, type SortMode } from "./session";
 
 /** The folders expanded and the sort: kept while the editor is open, as POB keeps them. */
 const expanded = signal<string[]>([]);
@@ -24,14 +24,33 @@ function ago(seconds?: number): string {
 /** A folder's id in the tree: its sub path ("Act/" for Builds/Act). */
 const folderId = (e: BuildEntry) => `${e.subPath}${e.folder}/`;
 
-function Row(props: { entry?: BuildEntry; tree: TreeEntry; onMenu?: (e: ContextMenuEvent) => void }) {
+/** A row's height in the list: where a drag ends is a row by it. */
+const ROW = 40;
+
+/** A row of the list. `drag`: dragging it moves it onto a folder, as in POB's build list (`dragging` while it is
+ * dragged, `target` while one is dragged over this folder and can go into it; `onHover`: the mouse is `y` down it). */
+type Drag = { onStart: (e: PanEvent) => void; onEnd: (e: PanEvent) => void; onHover: (y: number) => void; dragging: boolean; target: boolean };
+
+function Row(props: { entry?: BuildEntry; tree: TreeEntry; onMenu?: (e: ContextMenuEvent) => void; drag: Drag }) {
   const e = () => props.entry;
   const cls = () => {
     const a = e()?.ascendClassName;
     return tr(a && a !== "None" ? a : (e()?.className ?? ""));
   };
   return (
-    <View class="h-10 flex-1 flex-row items-center gap-3 pr-4" style={{ paddingLeft: 12 + props.tree.depth * 18 }} onContextMenu={props.onMenu}>
+    <View
+      class="h-10 flex-1 flex-row items-center gap-3 pr-4"
+      style={{
+        paddingLeft: 12 + props.tree.depth * 18,
+        opacity: props.drag.dragging ? 0.5 : 1,
+        backgroundColor: props.drag.target ? "rgba(177,141,78,0.30)" : undefined,
+        boxShadow: props.drag.target ? `inset 0 0 0 1px ${C.trimHi}` : undefined,
+      }}
+      onContextMenu={props.onMenu}
+      onPanStart={(ev) => e() && props.drag.onStart(ev)}
+      onPanEnd={(ev) => props.drag.onEnd(ev)}
+      onMouseMove={(ev) => props.drag.onHover(ev.position.y)}
+    >
       <View class="w-4 items-center">
         <If when={props.tree.folder} else={<View style={{ width: 5, height: 5, backgroundColor: C.trim, transform: [{ rotate: "45deg" }] }} />}>
           <View class="transition-transform duration-180 group-aria-expanded:rotate-90 motion-reduce:transition-none">
@@ -210,6 +229,80 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
     refresh();
     selected.set(d.entry.folder ? `${d.entry.subPath}${name}/` : path);
   };
+  // Moves a build or a folder into the folder `to` ("" the top): what was open in a folder stays open under its new place.
+  const move = async (e: BuildEntry, to: string) => {
+    error.set("");
+    try {
+      const path = await moveEntry(e, to);
+      if (e.folder) {
+        const was = folderId(e);
+        const now = `${to}${e.folder}/`;
+        expanded.set(expanded().map((id) => (id.startsWith(was) ? now + id.slice(was.length) : id)));
+        refresh(to || undefined);
+        selected.set(now);
+      } else {
+        refresh(to || undefined);
+        selected.set(path);
+      }
+    } catch (err) {
+      error.set(String((err as Error).message ?? err));
+    }
+  };
+  // Where an entry can go: the top and every folder, but where it is and (a folder) itself and the folders in it.
+  const destinations = (e: BuildEntry, folders: string[]) =>
+    ["", ...folders].filter((to) => to !== e.subPath && !(e.folder && to.startsWith(folderId(e))));
+  // The rows shown, in order: a drag ends on the row it is moved to, by the rows' height.
+  const rows = () => {
+    const out: string[] = [];
+    const walk = (list: TreeItem[]) => {
+      for (const item of list) {
+        out.push(item.id);
+        if (item.children && expanded().includes(item.id)) walk(item.children);
+      }
+    };
+    walk(items());
+    return out;
+  };
+  // The entry dragged, from its row (`from`, `grab` down it, `y` on the page), and the folder (its id) it is over.
+  const dragged = signal<BuildEntry | null>(null);
+  const over = signal<string | null>(null);
+  let from = 0;
+  let grab = ROW / 2;
+  let startY = 0;
+  const rowAt = (dy: number) => rows()[from + Math.floor((grab + dy) / ROW)] ?? null;
+  const canDrop = (id: string | null) => {
+    const d = dragged();
+    const f = id ? byId.get(id) : undefined;
+    return !!d && !!f?.folder && destinations(d, [folderId(f)]).includes(folderId(f));
+  };
+  const drag = (id: string): Drag => ({
+    onStart: (ev) => {
+      const e = byId.get(id);
+      if (!e) return;
+      from = rows().indexOf(id);
+      startY = ev.origin.y;
+      dragged.set(e);
+    },
+    onEnd: (ev) => {
+      const d = dragged();
+      const at = ev.cancelled ? null : rowAt(ev.translation.y);
+      const to = canDrop(at) ? folderId(byId.get(at!)!) : null;
+      dragged.set(null);
+      over.set(null);
+      grab = ROW / 2;
+      if (d && to) void move(d, to);
+    },
+    // where the mouse is down the row it presses (a touch: its middle)
+    onHover: (y) => {
+      if (!dragged()) grab = y;
+    },
+    get dragging() {
+      return dragged() === byId.get(id);
+    },
+    get target() {
+      return over() === id && canDrop(id);
+    },
+  });
   const remove = async (e: BuildEntry) => {
     await deleteEntry(e);
     if (e.folder) expanded.set(expanded().filter((id) => !id.startsWith(folderId(e))));
@@ -217,8 +310,9 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
     selected.set(null);
   };
   // The right-click menu of a build, of a folder, or (no entry) of the list's empty space: POB's build list's actions.
-  const menu = (e: BuildEntry | undefined, ev: ContextMenuEvent) => {
+  const menu = async (e: BuildEntry | undefined, ev: ContextMenuEvent) => {
     if (e) selected.set(e.folder ? folderId(e) : e.path);
+    const folders = e ? await listFolders().catch(() => []) : [];
     const newHere = { label: t("newFolder"), onSelect: () => dialog.set({ kind: "newFolder", parent: e ? (e.folder ? folderId(e) : e.subPath) : "" }) };
     void Menu.popup(
       e
@@ -227,6 +321,10 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
             !e.folder && { type: "separator" as const },
             { label: t("rename"), onSelect: () => dialog.set({ kind: "rename", entry: e }) },
             { label: t("copy"), onSelect: () => dialog.set({ kind: "copy", entry: e }) },
+            destinations(e, folders).length > 0 && {
+              label: t("moveTo"),
+              submenu: destinations(e, folders).map((to) => ({ label: to ? to.slice(0, -1) : t("topFolder"), onSelect: () => void move(e, to) })),
+            },
             { label: t("delete"), onSelect: () => dialog.set({ kind: "delete", entry: e }) },
             { type: "separator" as const },
             newHere,
@@ -278,7 +376,8 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
         <View class="flex-1" style={{ paddingTop: 22 }}>
           <View
             class="flex-1 overflow-hidden"
-            onContextMenu={(ev) => menu(undefined, ev)}
+            onContextMenu={(ev) => void menu(undefined, ev)}
+            onMouseMove={(ev) => dragged() && over.set(rowAt(ev.pagePosition.y - startY))}
             style={{
               borderWidth: 1,
               borderColor: C.trimHi,
@@ -300,7 +399,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
               accessibilityLabel={t("builds")}
               class="flex-1"
               itemClass={`group ${WASH} hover:bg-[rgba(177,141,78,0.10)] selected:bg-[rgba(177,141,78,0.22)] focus-visible:bg-[rgba(177,141,78,0.16)] disabled:opacity-60`}
-              renderItem={(e) => <Row entry={byId.get(e.id)} tree={e} onMenu={(ev) => menu(byId.get(e.id), ev)} />}
+              renderItem={(e) => <Row entry={byId.get(e.id)} tree={e} onMenu={(ev) => void menu(byId.get(e.id), ev)} drag={drag(e.id)} />}
               empty={<Empty class="flex-1" title={top.loading() ? "" : t("emptyFolder")} description={top.loading() ? "" : t("emptyFolderHint")} />}
             />
           </View>

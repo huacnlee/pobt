@@ -82,6 +82,16 @@ export async function renameEntry(entry: BuildEntry, name: string, copy = false)
   return (await pob<{ path: string }>("renameEntry", args)).path;
 }
 
+/** Moves a build or a folder into the folder `to` ("" the top) of POB's builds folder; its new path. */
+export async function moveEntry(entry: BuildEntry, to: string): Promise<string> {
+  return (await pob<{ path: string }>("moveEntry", { path: entry.path, folder: !!entry.folder, to })).path;
+}
+
+/** Every folder of POB's builds folder, by its sub path ("Act/", "Act/Sub/"): where an entry can be moved to. */
+export async function listFolders(): Promise<string[]> {
+  return (await pob<{ folders: string[] }>("folders")).folders;
+}
+
 /** Deletes a build, or a folder with all it holds, from POB's builds folder. */
 export async function deleteEntry(entry: BuildEntry): Promise<void> {
   await pob("deleteEntry", { path: entry.path, folder: !!entry.folder });
