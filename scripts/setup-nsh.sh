@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Installs the NSH CLI of the nsh-core `ext/pobt-native/Cargo.lock` locks, into `.nsh/cli`, and adds its `bin` to GitHub
-# Actions' PATH: the release of its version when it comes from crates.io; else the commit of NSH's `nightly` tag it is
-# locked to. nsh stops on an app whose nsh-core is from another commit, so the CLI must be exactly that one: the
-# prebuilt nightly while it is still that commit, else built from source.
+# Installs the NSH CLI into `.nsh/cli` and adds its `bin` to GitHub Actions' PATH. nsh stops on an app whose nsh-core is
+# from another commit, so the CLI and the nsh-core `ext/pobt-native/Cargo.lock` locks must be the same:
+# - nsh-core from crates.io: the release of its version.
+# - nsh-core from NSH's `nightly` tag: the prebuilt nightly, and Cargo.lock locked to the commit it was built from
+#   (`cargo update --precise`), whatever commit it locked before: CI and the release build with NSH's latest nightly.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -40,34 +41,22 @@ if [ -n "$release" ]; then
   exit 0
 fi
 
-revision=$(sed -n 's|^source = "git+https://github.com/longbridge/nsh?tag=nightly#\([0-9a-f]\{40\}\)"$|\1|p' \
-  ext/pobt-native/Cargo.lock | sort -u)
-[ "$(printf '%s\n' "$revision" | wc -l)" -eq 1 ] && [ -n "$revision" ] ||
-  { echo "Cargo.lock locks no single nsh revision: '$revision'" >&2; exit 1; }
-echo "NSH revision: $revision"
+grep -q '^source = "git+https://github.com/longbridge/nsh?tag=nightly#' ext/pobt-native/Cargo.lock ||
+  { echo "Cargo.lock locks nsh-core neither from crates.io nor from NSH's nightly tag" >&2; exit 1; }
 
-matches() { [ -x "$nsh" ] && "$nsh" --version | grep -q " (${revision:0:7} "; }
-
-if ! matches; then
-  nightly=$(curl -fsSL https://github.com/longbridge/nsh/releases/download/nightly/nsh-release.json | jq -r .commit || true)
-  if [ "$nightly" = "$revision" ]; then
-    echo "Installing the prebuilt nightly"
-    install nightly
+# The prebuilt nightly, and nsh-core locked to its commit; again if the nightly changed while it was installed.
+for _ in 1 2 3; do
+  commit=$(curl -fsSL https://github.com/longbridge/nsh/releases/download/nightly/nsh-release.json |
+    sed -n 's/.*"commit": *"\([0-9a-f]\{40\}\)".*/\1/p')
+  [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "No commit in the nightly's nsh-release.json: '$commit'" >&2; exit 1; }
+  echo "NSH nightly: $commit"
+  cargo update --quiet --manifest-path ext/pobt-native/Cargo.toml -p nsh-core --precise "$commit"
+  matches() { [ -x "$nsh" ] && "$nsh" --version | grep -q " (${commit:0:7} "; }
+  matches || install nightly
+  if matches; then
+    finish
+    exit 0
   fi
-fi
-
-if ! matches; then
-  echo "The prebuilt nightly is ${nightly:-unknown}: building $revision"
-  src="$PWD/.nsh/toolchain/$revision"
-  [ -d "$src/.git" ] || git init -q "$src"
-  git -C "$src" cat-file -e "$revision^{commit}" 2> /dev/null ||
-    git -C "$src" fetch -q --depth 1 https://github.com/longbridge/nsh.git "$revision"
-  git -C "$src" checkout -q --detach "$revision"
-  (cd "$src" && cargo build --locked --release -p nsh-cli --target-dir target)
-  rm -rf "$dir"
-  mkdir -p "$dir/bin"
-  cp "$src/target/release/nsh$($windows && echo .exe)" "$dir/bin/"
-fi
-
-matches || { echo "nsh is not $revision: $("$nsh" --version)" >&2; exit 1; }
-finish
+  echo "The nightly installed is not $commit: $("$nsh" --version)" >&2
+done
+exit 1

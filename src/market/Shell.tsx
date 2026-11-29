@@ -7,7 +7,7 @@ import { NavStack } from "nsh/base";
 import { startAlerts } from "./data/alerts";
 import { checkedAt, engine, startEngine, updateNow } from "./data/engine";
 import { installed, startFilterUpdates } from "./data/filter";
-import { followLanguage, t } from "./data/i18n";
+import { followLanguage, t, tx } from "./data/i18n";
 import { ledger, settings, watchlist } from "./data/local";
 import { go, type Route, SECTIONS, type Section, section, stack } from "./nav";
 import { Filter } from "./pages/Filter";
@@ -114,7 +114,7 @@ export function MarketView() {
       <View class="flex-1 bg-background">
         <Tabs
           label={t("common.navigation")}
-          items={SECTIONS.map((i) => ({ value: i.value, label: t(i.label), testID: `nav-${i.value}` }))}
+          items={SECTIONS.map((i) => ({ value: i.value, label: tx(i.label), testID: `nav-${i.value}` }))}
           value={section()}
           onChange={(s: Section) => go(s)}
           class="h-9 border-b border-border bg-background px-2"

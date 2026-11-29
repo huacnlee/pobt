@@ -8,17 +8,21 @@ import namesUrl from "./names.zh-CN.json?url";
 
 export { t };
 
+/** `t` of a key made at run time (a poe.ninja category's, a tier's, a phrase's), which the type check cannot know;
+ * one locales/ lacks shows as `<locale>.<key>`. */
+export const tx = t as (key: string, options?: Record<string, unknown>) => string;
+
 /** A market page's name (poe.ninja's category, such as `DivinationCard`) in the app's language. */
 export function categoryLabel(category: string): string {
   const key = `category.${category}`;
-  const label = t(key);
+  const label = tx(key);
   return label === key ? category : label;
 }
 
 /** An influence (`Shaper`…) in the app's language. */
 export function influenceLabel(influence: string): string {
   const key = `influence.${influence}`;
-  const label = t(key);
+  const label = tx(key);
   return label === key ? influence : label;
 }
 

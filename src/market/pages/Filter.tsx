@@ -3,7 +3,7 @@
 import { resource, signal, Text, View } from "nsh";
 import { engine } from "../data/engine";
 import { type FilterChoice, fileName, filterFolder, installed, installFilter, ruleCounts, soundFiles, type Stage, STAGES } from "../data/filter";
-import { t } from "../data/i18n";
+import { t, tx } from "../data/i18n";
 import { settings } from "../data/local";
 import { errorText } from "../data/ninja";
 import { ago, trim } from "../ui/format";
@@ -54,9 +54,9 @@ function Sounds() {
             <Each of={[0, 1, 2]} key="index">
               {(i) => (
                 <View class="flex-row items-center gap-3">
-                  <Text class="w-24 text-sm tabular-nums text-foreground">{t(`filter.soundTier${i() + 1}`)}</Text>
+                  <Text class="w-24 text-sm tabular-nums text-foreground">{tx(`filter.soundTier${i() + 1}`)}</Text>
                   <Select
-                    label={t(`filter.soundTier${i() + 1}`)}
+                    label={tx(`filter.soundTier${i() + 1}`)}
                     value={sounds()[i()]}
                     onChange={(v) => setSound(i(), v)}
                     class="flex-1"
@@ -124,7 +124,7 @@ export function Filter() {
             when={mode() === "custom"}
             else={
               <Text class="max-w-2xl text-sm text-muted-foreground">
-                {`${t(`filter.${mode()}Hint`)}${rules() ? ` · ${t("filter.rules", { n: rules() })}` : ""}`}
+                {`${tx(`filter.${mode()}Hint`)}${rules() ? ` · ${t("filter.rules", { n: rules() ?? 0 })}` : ""}`}
               </Text>
             }
           >
@@ -152,7 +152,7 @@ export function Filter() {
             {(tier) => (
               <View class="flex-row items-center gap-3">
                 <Text class="w-20 text-sm tabular-nums text-foreground">{tierLabel(tier().at)}</Text>
-                <Text class="text-sm text-muted-foreground">{t(tier().key)}</Text>
+                <Text class="text-sm text-muted-foreground">{tx(tier().key)}</Text>
               </View>
             )}
           </Each>

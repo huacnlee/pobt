@@ -42,7 +42,7 @@ jobs:
           key: nsh-target-${{ steps.toolchain.outputs.cachekey }}-${{ hashFiles('ext/pobt-native/Cargo.lock') }}
           restore-keys: nsh-target-${{ steps.toolchain.outputs.cachekey }}-
 
-      - name: Install the NSH CLI of the nsh-core Cargo.lock locks
+      - name: Install NSH's prebuilt nightly, nsh-core locked to its commit
         run: scripts/setup-nsh.sh
 
       - name: Check
