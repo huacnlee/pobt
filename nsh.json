@@ -23,13 +23,15 @@
   "theme": "theme.json",
   "dependencies": {
     "nsh-icon": "^0.2.2",
-    "nsh-icon-lucide": "^0.2.1"
+    "nsh-icon-lucide": "^0.2.1",
+    "nsmetry": "^0.1.0"
   },
   "capabilities": {
     "network": {
       "hosts": [
         "poe.ninja",
-        "web.poecdn.com"
+        "web.poecdn.com",
+        "nsmetry.huacnlee-account.workers.dev"
       ]
     },
     "openUrl": {

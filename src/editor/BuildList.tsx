@@ -8,7 +8,8 @@ import { Button, Empty, Icon, Modal, Select, Text, Input } from "../ui";
 import { BODY, BrassButton, C, DISPLAY, Gate, GoldRule, Plaque, Subtitle, textIn, Title } from "../ui/launcher";
 import { WASH } from "../ui/motion";
 import { t, tr } from "./i18n";
-import { applyPobUpdate, build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openFile, pobUpdate, renameEntry, type SortMode } from "./session";
+import { applyPobUpdate, build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openFile, pobUpdate, renameEntry, service, type SortMode } from "./session";
+import { nsmetry } from "../analytics";
 
 /** The folders expanded and the sort: kept while the editor is open, as POB keeps them. */
 const expanded = signal<string[]>([]);
@@ -186,6 +187,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
     // The build screen shows at once (loading); POB reads the file behind it.
     error.set("");
     props.onOpened();
+    nsmetry.track("build_open", { game: service.game() ?? "" });
     void openFile(e).catch((err) =>
       build.error.set(`${t("openFailed")}: ${String((err as Error).message ?? err)}`),
     );
@@ -339,6 +341,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
   };
   const create = () => {
     props.onOpened();
+    nsmetry.track("build_new", { game: service.game() ?? "" });
     void newBuild().catch((err) => build.error.set(String((err as Error).message ?? err)));
   };
   return (
