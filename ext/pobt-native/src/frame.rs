@@ -10,8 +10,10 @@ pub enum Cmd {
     Rect { rect: [f32; 4], color: Color },
     /// Part of an image (`src` in its pixels) into `dst`.
     Image { uri: Arc<str>, src: [f32; 4], dst: [f32; 4], alpha: f32 },
-    /// Part of an image mapped by an affine transform from its pixels.
-    ImageAffine { uri: Arc<str>, src: [f32; 4], dst: [f32; 4], m: [f32; 6], clip: [f32; 8], alpha: f32 },
+    /// Part of an image mapped by an affine transform from its pixels, clipped to the quadrilateral `clip` when the
+    /// mapped part would reach past it (a kite, as the tree's arcs). Without one, there is nothing to clip: a canvas
+    /// clip is a layer per draw on Windows, and the tree draws thousands of these each frame.
+    ImageAffine { uri: Arc<str>, src: [f32; 4], dst: [f32; 4], m: [f32; 6], clip: Option<[f32; 8]>, alpha: f32 },
     /// A filled quadrilateral of colour.
     Poly { pts: [f32; 8], color: Color },
     /// A run of text, its top-left at (`x`, `y`) and its baseline below.

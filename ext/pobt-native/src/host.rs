@@ -867,11 +867,9 @@ fn draw_image(h: &mut Host, id: u32, layer: u32, dst: [f32; 4], uv: [f32; 4], co
     quad_image(h, uri, w, hh, p, t, color[3]);
 }
 
-/// An image mapped onto a parallelogram through an affine transform from
-/// its pixels: corners `p` (x, y pairs) take texture coordinates `t`.
-fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32; 8], alpha: f32) {
-    // The affine map from the image's (unwrapped) pixels to the screen,
-    // fixed by three corners.
+/// The affine map from an image's (unwrapped) pixels, `w` by `hh`, to the screen that takes texture coordinates `t` to
+/// the corners `p`, fixed by three of them; none for a degenerate quad.
+fn affine(t: [f32; 8], p: [f32; 8], w: f32, hh: f32) -> Option<[f32; 6]> {
     let px = |i: usize| (t[i * 2] * w, t[i * 2 + 1] * hh);
     let sc = |i: usize| (p[i * 2], p[i * 2 + 1]);
     let (p0, p1, p3) = (px(0), px(1), px(3));
@@ -880,7 +878,7 @@ fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32
     let (e1, e3) = ((s1.0 - s0.0, s1.1 - s0.1), (s3.0 - s0.0, s3.1 - s0.1));
     let det = d1.0 * d3.1 - d3.0 * d1.1;
     if det.abs() < 1e-9 {
-        return;
+        return None;
     }
     let a = (e1.0 * d3.1 - e3.0 * d1.1) / det;
     let c = (-e1.0 * d3.0 + e3.0 * d1.0) / det;
@@ -888,7 +886,13 @@ fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32
     let d = (-e1.1 * d3.0 + e3.1 * d1.0) / det;
     let e = s0.0 - a * p0.0 - c * p0.1;
     let f = s0.1 - b * p0.0 - d * p0.1;
-    let m = [a, b, c, d, e, f];
+    Some([a, b, c, d, e, f])
+}
+
+/// An image mapped onto a parallelogram through an affine transform from
+/// its pixels: corners `p` (x, y pairs) take texture coordinates `t`.
+fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32; 8], alpha: f32) {
+    let Some(m) = affine(t, p, w, hh) else { return };
     let us = [t[0], t[2], t[4], t[6]];
     let vs = [t[1], t[3], t[5], t[7]];
     let (u0, u1) = (us.iter().copied().fold(f32::MAX, f32::min), us.iter().copied().fold(f32::MIN, f32::max));
@@ -896,6 +900,10 @@ fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32
     if u1 <= u0 || v1 <= v0 {
         return;
     }
+    // The tiles cover the texture coordinates' bounds, mapped onto the quad
+    // when those are its corners and the quad is the parallelogram `m` makes
+    // (the tree's lines, a mirrored image): then nothing needs a clip.
+    let clip = (!fills_quad(t, p, m, w, hh)).then_some(p);
     // Texture coordinates past 0..1 repeat the image: one draw per tile,
     // each clipped to the quad.
     let (ku0, ku1) = ((u0 + 1e-4).floor() as i32, (u1 - 1e-4).ceil() as i32);
@@ -915,9 +923,33 @@ fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32
             }
             let src = [(b0 - ku as f32) * w, (a0 - kv as f32) * hh, (b1 - b0) * w, (a1 - a0) * hh];
             let dst = [b0 * w, a0 * hh, (b1 - b0) * w, (a1 - a0) * hh];
-            emit(h, Cmd::ImageAffine { uri: uri.clone(), src, dst, m, clip: p, alpha });
+            emit(h, Cmd::ImageAffine { uri: uri.clone(), src, dst, m, clip, alpha });
         }
     }
+}
+
+/// Whether the affine map `m` takes the bounds of texture coordinates `t` (of an image `w` by `hh` pixels) exactly onto
+/// the quad `p`: `t` is those bounds' four corners, and `m` takes the fourth one onto `p`'s within a tenth of a point
+/// (it was fixed by the other three).
+fn fills_quad(t: [f32; 8], p: [f32; 8], m: [f32; 6], w: f32, hh: f32) -> bool {
+    const EPS: f32 = 1e-4;
+    let (us, vs) = ([t[0], t[2], t[4], t[6]], [t[1], t[3], t[5], t[7]]);
+    let (u0, u1) = (us.iter().copied().fold(f32::MAX, f32::min), us.iter().copied().fold(f32::MIN, f32::max));
+    let (v0, v1) = (vs.iter().copied().fold(f32::MAX, f32::min), vs.iter().copied().fold(f32::MIN, f32::max));
+    let mut corners = [false; 4];
+    for i in 0..4 {
+        let (hi_u, hi_v) = ((us[i] - u1).abs() < EPS, (vs[i] - v1).abs() < EPS);
+        if !(hi_u || (us[i] - u0).abs() < EPS) || !(hi_v || (vs[i] - v0).abs() < EPS) {
+            return false;
+        }
+        corners[usize::from(hi_u) * 2 + usize::from(hi_v)] = true;
+    }
+    if corners.contains(&false) {
+        return false;
+    }
+    let (x, y) = (t[4] * w, t[5] * hh);
+    let (mx, my) = (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]);
+    (mx - p[4]).abs() < 0.1 && (my - p[5]).abs() < 0.1
 }
 
 native!(n_draw_image_quad, |l| {
@@ -1455,6 +1487,29 @@ fn is_table(l: Lua, idx: i32) -> bool {
 
 #[cfg(test)]
 mod tests {
+    /// A quad its image's mapped bounds fill needs no clip: the tree's lines (a rotated rectangle, the texture
+    /// repeating along it) and a mirrored image. Its arcs, a kite, do: the mapped bounds reach past it.
+    #[test]
+    fn only_a_quad_the_image_overflows_is_clipped() {
+        let needs_clip = |t: [f32; 8], p: [f32; 8]| {
+            let m = super::affine(t, p, 64.0, 16.0).unwrap();
+            !super::fills_quad(t, p, m, 64.0, 16.0)
+        };
+        // PassiveTree.lua's line from (100, 100) to (400, 300), 2.6 tiles long.
+        let (nx, ny) = (-5.5f32, 8.3f32);
+        let line = [100.0 - ny, 100.0 + nx, 100.0 + ny, 100.0 - nx, 400.0 + ny, 300.0 - nx, 400.0 - ny, 300.0 + nx];
+        assert!(!needs_clip([0.0, 1.0, 0.0, 0.0, 2.6, 0.0, 2.6, 1.0], line));
+        // DrawImage mirrored across: its rectangle, the texture coordinates flipped.
+        let rect = [10.0, 10.0, 74.0, 10.0, 74.0, 26.0, 10.0, 26.0];
+        assert!(!needs_clip([1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0], rect));
+        // PassiveTree.lua's arc of less than 90 degrees: texture coordinates (1, 1), (0, p), (0, 0), (p, 0).
+        let p = 0.6;
+        let kite = [0.0, 0.0, 40.0 * p, 90.0, 60.0, 60.0, 90.0, 40.0 * p];
+        assert!(needs_clip([1.0, 1.0, 0.0, p, 0.0, 0.0, p, 0.0], kite));
+        // Its rectangle's texture coordinates on a quad that is not their parallelogram.
+        assert!(needs_clip([0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0], [0.0, 0.0, 64.0, 0.0, 80.0, 30.0, 0.0, 16.0]));
+    }
+
     /// The prelude loads in POB's LuaJIT: a syntax error in it would stop
     /// POB before its first frame. Needs a Path of Building for its
     /// `lua51.dll`: `POB_DIR=<folder> cargo test --lib prelude_loads`.

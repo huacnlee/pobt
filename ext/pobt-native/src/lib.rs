@@ -736,16 +736,18 @@ fn paint(frame: &Frame) -> Painter {
                 p.draw_image_part(uri, Some(src_rect(*src)), rect(dst[0], dst[1], dst[2], dst[3]))
             }
             Cmd::ImageAffine { uri, src, dst, m, clip, alpha: a } => {
-                let p = set_alpha(p, *a);
-                p.save()
-                    .begin_path()
-                    .move_to(clip[0], clip[1])
-                    .line_to(clip[2], clip[3])
-                    .line_to(clip[4], clip[5])
-                    .line_to(clip[6], clip[7])
-                    .close_path()
-                    .clip()
-                    .transform(*m)
+                let mut p = set_alpha(p, *a).save();
+                if let Some(clip) = clip {
+                    p = p
+                        .begin_path()
+                        .move_to(clip[0], clip[1])
+                        .line_to(clip[2], clip[3])
+                        .line_to(clip[4], clip[5])
+                        .line_to(clip[6], clip[7])
+                        .close_path()
+                        .clip();
+                }
+                p.transform(*m)
                     .draw_image_part(uri, Some(src_rect(*src)), rect(dst[0], dst[1], dst[2], dst[3]))
                     .restore()
             }
