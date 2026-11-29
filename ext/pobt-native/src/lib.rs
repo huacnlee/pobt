@@ -951,6 +951,13 @@ struct TreeUi {
     hide_tips: Signal<bool>,
 }
 
+/// A wheel's vertical turn, down positive: a mouse's notches, or a trackpad's points.
+#[derive(Clone, Copy)]
+enum Wheel {
+    Lines(f32),
+    Points(f32),
+}
+
 /// How long the wheel's zoom animates to where a notch takes it.
 const WHEEL_MS: f32 = 120.0;
 /// How long after the wheel's last turn its zoom goes to POB.
@@ -1042,15 +1049,25 @@ impl TreeUi {
         }
     }
 
-    /// The wheel by `dy` notches (down positive): the tree's zoom, or POB's wheel.
-    fn wheel(&self, s: &Shared, x: f32, y: f32, dy: f32, shift: bool) {
-        if dy == 0.0 {
+    /// The wheel by `dy` notches (a mouse's) or points (a trackpad's), down positive: the tree's zoom, or POB's
+    /// wheel. On the tree a notch is a level, and a trackpad a level per [`tree_layer::PIXELS_PER_LEVEL`].
+    fn wheel(&self, s: &Shared, x: f32, y: f32, dy: Wheel, shift: bool) {
+        let notches = match dy {
+            Wheel::Lines(n) => n,
+            Wheel::Points(p) => p / 40.0,
+        };
+        if notches == 0.0 {
             return;
         }
-        let count = (dy.abs().round().max(1.0) as usize).min(5);
+        let count = (notches.abs().round().max(1.0) as usize).min(5);
         self.pointer(x, y);
-        let notches = if dy > 0.0 { -(count as i32) } else { count as i32 };
-        if self.input.borrow_mut().wheel(x, y, notches, shift) {
+        let mut input = self.input.borrow_mut();
+        let taken = match dy {
+            Wheel::Lines(n) => input.wheel(x, y, if n > 0.0 { -(count as i32) } else { count as i32 }, shift),
+            Wheel::Points(p) => input.wheel_pixels(x, y, p, shift),
+        };
+        drop(input);
+        if taken {
             self.apply();
             let turn = self.wheel_turns.get() + 1;
             self.wheel_turns.set(turn);
@@ -1064,7 +1081,7 @@ impl TreeUi {
             return;
         }
         // nsh-core follows the DOM: positive y scrolls down.
-        let name = if dy > 0.0 { "WHEELDOWN" } else { "WHEELUP" };
+        let name = if notches > 0.0 { "WHEELDOWN" } else { "WHEELUP" };
         for _ in 0..count {
             s.send(Input::KeyDown(name.into(), false));
             s.send(Input::KeyUp(name.into()));
@@ -1081,7 +1098,7 @@ impl TreeUi {
             }
             Pointer::Move(x, y) => self.pointer(x, y),
             Pointer::Up(x, y) => self.up(s, x, y),
-            Pointer::Wheel(x, y, dy) => self.wheel(s, x, y, dy, false),
+            Pointer::Wheel(x, y, dy) => self.wheel(s, x, y, Wheel::Lines(dy), false),
         }
         *s.last_input.lock().unwrap() = std::time::Instant::now();
         s.poke.store(true, Ordering::SeqCst);
@@ -1206,8 +1223,8 @@ fn pob_view(shared: Arc<Shared>) -> impl IntoElement {
     let t = tree.clone();
     let on_wheel = move |e: &WheelEvent| {
         let dy = match e.delta {
-            WheelDelta::Lines(p) => p.y,
-            WheelDelta::Points(p) => p.y.0 / 40.0,
+            WheelDelta::Lines(p) => Wheel::Lines(p.y),
+            WheelDelta::Points(p) => Wheel::Points(p.y.0),
         };
         sync_modifiers(&s, &e.modifiers);
         t.wheel(&s, e.position.x.0, e.position.y.0, dy, e.modifiers.shift);

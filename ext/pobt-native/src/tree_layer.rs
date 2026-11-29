@@ -20,6 +20,8 @@ use crate::{
 
 /// POB's highest zoom level (`PassiveTreeView:Zoom` keeps it in 0 to 12).
 pub const MAX_LEVEL: i32 = 12;
+/// How far a trackpad scrolls, in points, for a level of POB's zoom: as the new tree's (1.2× per 90 px).
+pub const PIXELS_PER_LEVEL: f32 = 90.0;
 
 /// How far the pointer goes, in points, before a press on the tree is a drag (POB's: more than 5).
 pub const DRAG_PX: f32 = 5.0;
@@ -212,6 +214,9 @@ pub struct TreeInput {
     pointer: Option<(f32, f32)>,
     shown: Option<Slots>,
     out: Option<Move>,
+    /// A trackpad's scroll not yet a whole level ([`PIXELS_PER_LEVEL`]), down positive: dropped when the scroll turns
+    /// back or the wheel settles.
+    wheel_px: f32,
 }
 
 impl TreeInput {
@@ -229,6 +234,7 @@ impl TreeInput {
             pointer: None,
             shown: None,
             out: None,
+            wheel_px: 0.0,
         }
     }
 
@@ -419,8 +425,34 @@ impl TreeInput {
         true
     }
 
+    /// A trackpad scrolled `dy` points (down, zooming out, is positive) at `x`, `y`: a level for every
+    /// [`PIXELS_PER_LEVEL`] it goes one way, the rest kept for the next. Whether the tree takes it.
+    pub fn wheel_pixels(&mut self, x: f32, y: f32, dy: f32, shift: bool) -> bool {
+        self.pointer = Some((x, y));
+        if !self.free || self.view.is_none() || !self.geometry.is_some_and(|g| g.contains(x, y)) {
+            return false;
+        }
+        match self.gesture {
+            Gesture::Pressed { .. } | Gesture::Dragging { .. } => return true,
+            // Moved to another point: what went before goes to POB, and the scroll starts afresh.
+            Gesture::Wheel { cursor, .. } if cursor != (x.round() as i32, y.round() as i32) => self.settle(),
+            _ => {}
+        }
+        if self.wheel_px * dy < 0.0 {
+            self.wheel_px = 0.0;
+        }
+        self.wheel_px += dy;
+        let levels = (self.wheel_px / PIXELS_PER_LEVEL).trunc();
+        self.wheel_px -= levels * PIXELS_PER_LEVEL;
+        if levels != 0.0 {
+            self.wheel(x, y, -(levels as i32), shift);
+        }
+        true
+    }
+
     /// The wheel has stopped: its zoom goes to POB.
     pub fn settle(&mut self) {
+        self.wheel_px = 0.0;
         if let Gesture::Wheel { cursor, start, by } = self.gesture {
             self.gesture = Gesture::Idle;
             if by != 0 {
@@ -620,6 +652,52 @@ mod tests {
         t.settle();
         assert!(lua(&s).is_empty());
         assert_eq!(t.relative(), Some((0.0, 0.0, 1.0)));
+    }
+
+    #[test]
+    fn trackpad_wheel_accumulates_to_levels() {
+        let s = Shared::new();
+        let mut t = TreeInput::new(s.clone());
+        let pob = View { level: 3, x: 0.0, y: 0.0 };
+        t.frame(Some(&layer(pob, 0)));
+        t.take_move();
+        // 10 × 20 px up: 200 px, two full 90 px steps in, 20 px kept.
+        for _ in 0..10 {
+            assert!(t.wheel_pixels(700.0, 300.0, -20.0, false));
+        }
+        assert_eq!(t.view().unwrap().level, 5);
+        // 70 px more crosses the next level with the 20 kept.
+        assert!(t.wheel_pixels(700.0, 300.0, -70.0, false));
+        assert_eq!(t.view().unwrap().level, 6);
+        // A reversal starts afresh: 80 px down is not a level, 10 more is.
+        assert!(t.wheel_pixels(700.0, 300.0, -80.0, false));
+        assert!(t.wheel_pixels(700.0, 300.0, 80.0, false));
+        assert_eq!(t.view().unwrap().level, 6);
+        assert!(t.wheel_pixels(700.0, 300.0, 10.0, false));
+        assert_eq!(t.view().unwrap().level, 5);
+        // One hand-over when it settles, with the final level; the settle drops the remainder.
+        assert!(t.wheel_pixels(700.0, 300.0, 60.0, false));
+        t.settle();
+        assert_eq!(lua(&s), ["__pobt_treeZoom(5, 700, 300, 1)"]);
+        let at5 = t.view().unwrap();
+        t.take_move();
+        t.frame(Some(&layer(at5, 1)));
+        assert_eq!(t.take_move(), None, "POB's write-back matches the picture");
+        assert!(t.wheel_pixels(700.0, 300.0, 60.0, false));
+        assert_eq!(t.view().unwrap().level, 5);
+        t.settle();
+        assert!(lua(&s).is_empty());
+        // At 12, more scrolling in stays at 12.
+        for _ in 0..40 {
+            assert!(t.wheel_pixels(700.0, 300.0, -90.0, false));
+        }
+        assert_eq!(t.view().unwrap().level, MAX_LEVEL);
+        assert!(t.wheel_pixels(700.0, 300.0, -500.0, false));
+        assert_eq!(t.view().unwrap().level, MAX_LEVEL);
+        t.settle();
+        assert_eq!(lua(&s), ["__pobt_treeZoom(12, 700, 300, 2)"]);
+        // Off the tree: POB's.
+        assert!(!t.wheel_pixels(100.0, 300.0, -90.0, false));
     }
 
     #[test]

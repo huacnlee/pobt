@@ -112,9 +112,13 @@ test("tree_drawing_is_shaped_for_tiles", async () => {
 // A trackpad's two-finger scroll zooms the tree, as the classic one does; nsh/test cannot send a wheel, so the mapping is tested.
 test("trackpad_scroll_zooms_tree", async () => {
   const pixel = (y: number) => wheelAction({ deltaMode: "pixels", delta: { x: 30, y } });
-  expect(pixel(-50).zoom).toBeGreaterThan(1);
-  expect(pixel(50).zoom).toBeLessThan(1);
-  expect(wheelAction({ deltaMode: "lines", delta: { x: 0, y: -3 } }).zoom).toBeGreaterThan(1);
-  expect(wheelAction({ deltaMode: "lines", delta: { x: 0, y: 3 } }).zoom).toBeLessThan(1);
+  const near = (got: number, want: number) => expect(Math.abs(got - want)).toBeLessThan(0.001);
+  // A level (1.2×) per 90 px, as the classic tree's.
+  near(pixel(-90).zoom, 1.2);
+  near(pixel(90).zoom, 1 / 1.2);
+  near(pixel(-180).zoom, 1.44);
+  // A mouse wheel: 1.15× a notch.
+  near(wheelAction({ deltaMode: "lines", delta: { x: 0, y: -3 } }).zoom, Math.pow(1.15, 3));
+  near(wheelAction({ deltaMode: "lines", delta: { x: 0, y: 3 } }).zoom, Math.pow(1.15, -3));
   for (const y of [-50, 0, 50]) expect(Object.keys(pixel(y))).toEqual(["zoom"]);
 });
