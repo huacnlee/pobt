@@ -1,5 +1,5 @@
 // The passive tree drawn on one canvas from Path of Building's own layout: connections (lines and orbit arcs), nodes
-// by kind, the allocated ones lit; drag to pan, wheel / pinch / buttons to zoom, hover for POB's node tooltip, click to
+// by kind, the allocated ones lit; drag to pan, wheel / two-finger swipe / pinch / buttons to zoom (as the classic tree), hover for POB's node tooltip, click to
 // allocate or deallocate. Panning and zooming move animated values the drawing reads, so the tree is recorded again
 // only when what it shows changes; hover, path and search marks are a second, light canvas on top.
 import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, signal, token, View } from "nsh";
@@ -7,9 +7,12 @@ import { Button, Separator, Peek, Text } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
 import { tr } from "../../i18n";
-import { ART_SCALE, type Art, connectorBounds, drawConnector, drawSized, drawSprite, type NodeSprites, spriteExtent } from "./art";
+import { ART_SCALE, type Art, drawConnector, drawSized, drawSprite, type NodeSprites, spriteExtent } from "./art";
 import { type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
+import { wheelAction } from "./wheel";
 import { type TreeKey, tt } from "./strings";
+import { benchSeconds, DRAG_LAP, DRAG_RADIUS, MAX_LEVEL, runTreeBench, WHEEL_MS } from "./bench";
+import { Pob } from "pobt/native";
 
 /** A line of POB's node tooltip (PassiveTreeView:AddNodeTooltip). */
 export type TipLine = { text?: string; size?: number; sep?: boolean };
@@ -45,13 +48,32 @@ export type TreeViewProps = {
   action: string;
   /** A node to bring into view (a search result chosen from the list). */
   focus?: { id: number; seq: number };
+  /** Tests: `onDraw` hears each recording of the tree and may return the context to record it on instead (a spy
+   * around the one given); `setView` is handed the view's setter (pan x, y, scale). */
+  probe?: {
+    onDraw?: (cx: CanvasRenderingContext2D) => CanvasRenderingContext2D | void;
+    setView?: (set: (x: number, y: number, s: number) => void) => void;
+  };
 };
 
 const TAU = Math.PI * 2;
+
+/** The nodes POB has art for, with their sprites, per tree and art: they change with neither the allocation nor the
+ * view, so a recording does not look them up again. */
+const nodeArt = new WeakMap<TreeModel, { art: Art; nodes: { n: PlacedNode; s: NodeSprites }[] }>();
+function artNodes(m: TreeModel, art: Art): { n: PlacedNode; s: NodeSprites }[] {
+  const kept = nodeArt.get(m);
+  if (kept?.art === art) return kept.nodes;
+  const nodes: { n: PlacedNode; s: NodeSprites }[] = [];
+  for (const n of m.nodes) {
+    const s = art.byNode.get(n.id);
+    if (s) nodes.push({ n, s });
+  }
+  nodeArt.set(m, { art, nodes });
+  return nodes;
+}
 /** The time, in POB's units (GetTime × 0.00003), the jewel rings are drawn at: about 35° apart, a pair. */
 const RING_TIME = 0.25;
-
-type Rect = { x0: number; y0: number; x1: number; y1: number };
 
 export function TreeView(props: TreeViewProps) {
   // the view: screen = pan + scale × tree; animated values the canvases read natively, and their copy here for hit tests
@@ -71,18 +93,6 @@ export function TreeView(props: TreeViewProps) {
   /** Changes with the view, for what follows it outside the canvases (the tooltip's anchor). */
   const viewTick = signal(0);
   let ticks = 0;
-  /** The part of the tree recorded: the view and a view's width and height around it. */
-  const cull = signal<Rect | null>(null);
-  const recull = () => {
-    if (!size.width || !size.height) return;
-    const v = { x0: -view.x / view.s, y0: -view.y / view.s, x1: (size.width - view.x) / view.s, y1: (size.height - view.y) / view.s };
-    const c = cull();
-    const w = v.x1 - v.x0;
-    // kept while the view is inside it and not far smaller (zoomed in a long way, a smaller area records faster)
-    if (c && v.x0 >= c.x0 && v.y0 >= c.y0 && v.x1 <= c.x1 && v.y1 <= c.y1 && c.x1 - c.x0 <= w * 6) return;
-    const h = v.y1 - v.y0;
-    cull.set({ x0: v.x0 - w, y0: v.y0 - h, x1: v.x1 + w, y1: v.y1 + h });
-  };
 
   // PassiveTreeView's zoom: min(width, height) / tree.size × 1.2 ^ zoomLevel, zoomLevel 0 to 12 (its Zoom clamps there)
   const pobScale = (level: number) => {
@@ -100,8 +110,9 @@ export function TreeView(props: TreeViewProps) {
     panY.set(y);
     scale.set(s);
     viewTick.set(++ticks);
-    recull();
   };
+
+  props.probe?.setView?.(setView);
 
   const fit = () => {
     const m = props.model;
@@ -134,6 +145,42 @@ export function TreeView(props: TreeViewProps) {
     const s = Math.min(max, Math.max(Math.min(min, view.s), view.s * factor));
     const k = s / view.s;
     setView(px - (px - view.x) * k, py - (py - view.y) * k, s);
+  };
+
+  // POBT_BENCH=tree-new: once the tree is open, drag it round a circle, then zoom it between levels 0 and 12
+  const benchOn = Pob.devEnv("POBT_BENCH") === "tree-new";
+  let benching = false;
+  const bench = () => {
+    benching = true;
+    // after a few seconds, once the art has loaded and the first frames' hitches are over
+    setTimeout(runBench, 3000);
+  };
+  const runBench = () => {
+    // the classic bench's workload: zoom level 0, from the middle of the view
+    zoomAbout(size.width / 2, size.height / 2, pobScale(0) / view.s);
+    const from = { ...view };
+    const half = benchSeconds() / 2;
+    let level = 0;
+    let dir = 1;
+    let notches = 0;
+    runTreeBench(
+      "tree-new",
+      (t) => {
+        if (t < half) {
+          const a = (t / DRAG_LAP) * TAU;
+          setView(from.x + DRAG_RADIUS * (Math.cos(a) - 1), from.y + DRAG_RADIUS * Math.sin(a), from.s);
+          return;
+        }
+        if (notches === 0 && level === 0) zoomAbout(size.width / 2, size.height / 2, pobScale(0) / view.s);
+        const due = Math.floor(((t - half) * 1000) / WHEEL_MS);
+        for (; notches < due; notches++) {
+          if (level + dir < 0 || level + dir > MAX_LEVEL) dir = -dir;
+          level += dir;
+          zoomAbout(size.width / 2, size.height / 2, dir > 0 ? 1.2 : 1 / 1.2);
+        }
+      },
+      () => {},
+    );
   };
 
   const zoomButtons = (how: "in" | "out") => zoomAbout(size.width / 2, size.height / 2, how === "in" ? 1.4 : 1 / 1.4);
@@ -188,40 +235,36 @@ export function TreeView(props: TreeViewProps) {
     }
   };
 
-  /** Whether (`x`, `y`) ± `r` is inside the recorded area. */
-  const inside = (c: Rect, x: number, y: number, r: number) => x + r >= c.x0 && x - r <= c.x1 && y + r >= c.y0 && y - r <= c.y1;
-
   // what the tree shows, in PassiveTreeView:Draw's order with POB's own art: the background, the class's art, group
   // backgrounds; masteries and effects (layer 15); connectors (layer 20); the other nodes, socketed jewels and jewel
-  // radius rings (layer 25). Only what lies in the recorded area (the view and a view's width around it) is
-  // recorded; it is recorded again when the allocation, the art, the jewels, the class or that area changes, never
-  // while panning or zooming inside it.
+  // radius rings (layer 25). The whole tree is recorded, and only again when the allocation, the art, the jewels or
+  // the class changes: the drawing reads no view, so panning and zooming only move the animated values its
+  // `save → translate(pan) → scale(zoom) → … → restore` reads, and NSH moves its tiles (line widths follow the zoom
+  // through `inv`, shown once the zoom rests).
   const drawTree = (cx: CanvasRenderingContext2D) => {
     const m = props.model;
-    const c = cull();
-    if (!m || !c) return;
-    const art = props.art;
-    const alloc = props.alloc;
-    const own = new Set(props.ascendancies);
-
+    if (!m) return;
+    cx.save();
     cx.translate(panX, panY);
     cx.scale(scale, scale);
     cx.lineCap = "round";
+    const art = props.art;
+    if (art) drawArt(cx, m, art);
+    else drawPlain(cx, m);
+    cx.restore();
+  };
 
-    if (!art) {
-      drawPlain(cx, m, c);
-      return;
-    }
+  const drawArt = (cx: CanvasRenderingContext2D, m: TreeModel, art: Art) => {
+    const alloc = props.alloc;
+    const own = new Set(props.ascendancies);
 
     // the background, tiled from the tree's origin (bg.width × 1.33 × 2.5 a tile), over the tree only
     const bg = art.data.sprites[art.data.background - 1];
     if (bg) {
       const tile = bg[5] * (art.data.artScale ?? ART_SCALE) * 2.5;
       const b = m.bounds;
-      const x1 = Math.min(c.x1, b.x1);
-      const y1 = Math.min(c.y1, b.y1);
-      for (let tx = Math.floor(Math.max(c.x0, b.x0) / tile) * tile; tx < x1; tx += tile) {
-        for (let ty = Math.floor(Math.max(c.y0, b.y0) / tile) * tile; ty < y1; ty += tile) {
+      for (let tx = Math.floor(b.x0 / tile) * tile; tx < b.x1; tx += tile) {
+        for (let ty = Math.floor(b.y0 / tile) * tile; ty < b.y1; ty += tile) {
           drawSized(cx, art, art.data.background, tx + tile / 2, ty + tile / 2, tile, tile);
         }
       }
@@ -239,23 +282,24 @@ export function TreeView(props: TreeViewProps) {
         cx.restore();
       } else drawSprite(cx, art, s, x, y);
     }
+    // the alpha is set only where it changes: the whole tree is thousands of operations, recorded at once
+    let alpha = 1;
+    const setAlpha = (a: number) => {
+      if (a !== alpha) cx.globalAlpha = alpha = a;
+    };
     for (const g of art.data.groups) {
-      const ext = spriteExtent(art, g[2]);
-      if (!ext || !inside(c, g[0], g[1], Math.max(ext.hw, ext.hh * 2))) continue;
+      if (!spriteExtent(art, g[2])) continue;
       const asc = art.groupAsc(g);
-      cx.globalAlpha = asc && !own.has(asc) ? 0.5 : 1;
+      setAlpha(asc && !own.has(asc) ? 0.5 : 1);
       drawSprite(cx, art, g[2], g[0], g[1], g[3] === 1);
     }
-    cx.globalAlpha = 1;
+    setAlpha(1);
 
-    const nodes: { n: PlacedNode; s: NodeSprites; on: boolean }[] = [];
-    for (const n of m.nodes) {
-      const s = art.byNode.get(n.id);
-      if (s && inside(c, n.x, n.y, 400)) nodes.push({ n, s, on: alloc.has(n.id) });
-    }
+    const nodes = artNodes(m, art);
 
     // layer 15: masteries, and effect art
-    for (const { n, s, on } of nodes) {
+    for (const { n, s } of nodes) {
+      const on = alloc.has(n.id);
       if (s.effect > 0 || (s.effect < 0 && on)) drawSprite(cx, art, Math.abs(s.effect), n.x, n.y);
       if (s.under) drawSprite(cx, art, on ? s.baseOn : s.baseOff, n.x, n.y);
     }
@@ -265,18 +309,17 @@ export function TreeView(props: TreeViewProps) {
       const a = m.byId.get(k[0]!);
       const b = m.byId.get(k[1]!);
       if (!a || !b) continue;
-      const box = connectorBounds(k);
-      if (!inside(c, box.x, box.y, box.r)) continue;
       const foreign = !!a.ascendancy && !own.has(a.ascendancy);
-      cx.globalAlpha = foreign ? 0.75 : 1;
+      setAlpha(foreign ? 0.75 : 1);
       drawConnector(cx, art, k, alloc.has(k[0]!) && alloc.has(k[1]!) ? 2 : 0);
     }
-    cx.globalAlpha = 1;
+    setAlpha(1);
 
     // layer 25: the other nodes (icon, then frame), a socket's frame and its jewel
     const jewels = jewelsById();
-    for (const { n, s, on } of nodes) {
+    for (const { n, s } of nodes) {
       if (s.under) continue;
+      const on = alloc.has(n.id);
       drawSprite(cx, art, on ? s.baseOn : s.baseOff, n.x, n.y);
       drawSprite(cx, art, on ? s.frameOn : s.frameOff, n.x, n.y);
       const j = jewels.get(n.id);
@@ -290,7 +333,7 @@ export function TreeView(props: TreeViewProps) {
     cx.globalAlpha = 0.7;
     for (const j of props.jewels) {
       const [, , ring, outer, inner, x, y] = j;
-      if (!ring || !inside(c, x, y, outer)) continue;
+      if (!ring) continue;
       const named = art.data.named;
       // POB turns each ring art by `speed × time` (DrawImageRotated), the two of a pair opposite ways; drawn still, at
       // a fixed time, so they lie apart as POB's usually do rather than on top of each other
@@ -324,16 +367,11 @@ export function TreeView(props: TreeViewProps) {
   const jewelsById = () => new Map(props.jewels.map((j) => [j[0], j] as const));
 
   // without POB's art (until it has loaded): lines, arcs and circles
-  const drawPlain = (cx: CanvasRenderingContext2D, m: TreeModel, c: Rect) => {
+  const drawPlain = (cx: CanvasRenderingContext2D, m: TreeModel) => {
     const alloc = props.alloc;
     const on: Edge[] = [];
     const off: Edge[] = [];
-    for (const e of m.edges) {
-      const ex = e.arc ? e.cx : (e.x1 + e.x2) / 2;
-      const ey = e.arc ? e.cy : (e.y1 + e.y2) / 2;
-      const er = e.arc ? e.r : Math.hypot(e.x2 - e.x1, e.y2 - e.y1) / 2;
-      if (inside(c, ex, ey, er)) (alloc.has(e.a) && alloc.has(e.b) ? on : off).push(e);
-    }
+    for (const e of m.edges) (alloc.has(e.a) && alloc.has(e.b) ? on : off).push(e);
     for (const [list, colour, w] of [
       [off, token("muted-foreground"), width(1.5, 8)],
       [on, token("primary"), width(2, 14)],
@@ -345,7 +383,7 @@ export function TreeView(props: TreeViewProps) {
       cx.lineWidth = w;
       cx.stroke();
     }
-    const nodes = m.nodes.filter((n) => n.kind !== "classStart" && n.kind !== "ascStart" && inside(c, n.x, n.y, n.r));
+    const nodes = m.nodes.filter((n) => n.kind !== "classStart" && n.kind !== "ascStart");
     for (const lit of [false, true]) {
       const list = nodes.filter((n) => alloc.has(n.id) === lit);
       if (!list.length) continue;
@@ -506,9 +544,8 @@ export function TreeView(props: TreeViewProps) {
           setView(e.value?.x ?? view.x, e.value?.y ?? view.y, view.s);
         }}
         onWheel={(e) => {
-          if (e.deltaMode === "lines") zoomAbout(e.position.x, e.position.y, Math.pow(1.15, -e.delta.y));
-          else if (e.modifiers.control || e.modifiers.platform) zoomAbout(e.position.x, e.position.y, Math.exp(-e.delta.y * 0.01));
-          else setView(view.x - e.delta.x, view.y - e.delta.y, view.s);
+          const a = wheelAction(e);
+          zoomAbout(e.position.x, e.position.y, a.zoom);
           hover(e.position);
         }}
         onPinch={(e) => zoomAbout(e.position.x, e.position.y, 1 + e.delta)}
@@ -527,7 +564,6 @@ export function TreeView(props: TreeViewProps) {
         onLayout={({ bounds }) => {
           size = { width: bounds.size.width, height: bounds.size.height };
           canvasSize.set(size);
-          recull();
         }}
         style={{ cursor: props.hovered !== null ? "pointer" : "grab" }}
         class="absolute inset-0 focus-visible:border-2 focus-visible:border-ring"
@@ -536,12 +572,13 @@ export function TreeView(props: TreeViewProps) {
           // a newly loaded tree (not a change of the same tree) fits the view; a chosen search result comes into view
           const m = props.model;
           if (m && fitted !== m.key.split(":")[0]) openView();
+          if (m && benchOn && !benching) bench();
           const f = props.focus;
           if (f && f.seq !== focused) {
             focused = f.seq;
             centre(f.id);
           }
-          drawTree(cx);
+          drawTree(props.probe?.onDraw?.(cx) ?? cx);
         }}
       />
       <Canvas class="absolute inset-0" style={{ pointerEvents: "none" }} accessibilityElementsHidden draw={(cx) => drawMarks(cx)} />

@@ -166,13 +166,6 @@ function source(art: Art, s: number) {
   return { url, sx: sp[1] * img.w, sy: sp[2] * img.h, sw: (sp[3] - sp[1]) * img.w, sh: (sp[4] - sp[2]) * img.h };
 }
 
-/** Where a connector lies: a centre and a reach, in tree units, for culling. */
-export function connectorBounds(c: Connector): { x: number; y: number; r: number } {
-  const [ox, oy, ux, uy, vx, vy, t] = c.slice(3, 10) as [number, number, number, number, number, number, number];
-  if (c[2] === 0) return { x: ox + (ux * t + vx) / 2, y: oy + (uy * t + vy) / 2, r: Math.hypot(ux, uy) * t * 0.5 + Math.hypot(vx, vy) };
-  return { x: ox + (ux + vx) / 2, y: oy + (uy + vy) / 2, r: Math.hypot(ux, uy) + Math.hypot(vx, vy) };
-}
-
 export type ConnectorState = 0 | 1 | 2;
 
 /** Draws connector `c` in `state` (0 Normal, 1 Intermediate, 2 Active) as renderConnector does: its art mapped on
@@ -185,7 +178,13 @@ export function drawConnector(cx: CanvasRenderingContext2D, art: Art, c: Connect
   const src = sprite ? source(art, sprite) : undefined;
   if (!src) return false;
   const at = kind > 0 && state === 2 && c.length >= 17 ? 10 : 3;
-  const [ox, oy, ux, uy, vx, vy, t] = c.slice(at, at + 7) as [number, number, number, number, number, number, number];
+  const ox = c[at]!;
+  const oy = c[at + 1]!;
+  const ux = c[at + 2]!;
+  const uy = c[at + 3]!;
+  const vx = c[at + 4]!;
+  const vy = c[at + 5]!;
+  const t = c[at + 6]!;
   // texture pixels to tree units (the old host's ImageAffine): the image is drawn at its own pixel size, mapped by
   // the transform, so the renderer samples it as the screen shows it
   const { sw, sh } = src;

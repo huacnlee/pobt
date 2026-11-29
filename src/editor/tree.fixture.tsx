@@ -1,0 +1,132 @@
+// The passive tree view alone, on a made-up tree (a grid of nodes, no POB): for editor.test.tsx. It counts how often the
+// tree is recorded ("draws N"), shows the shape of the last recording as NSH's tiles need it ("shape …": its first
+// calls and its last, and the calls after the pan) and "Pan" moves the view 50 times as a drag does ("pans N").
+import { type CanvasRenderingContext2D, mount, signal, View } from "nsh";
+import { Button, Text } from "../ui";
+import { buildModel, type Geometry } from "./pages/tree/model";
+import { TreeView } from "./pages/tree/TreeView";
+
+const SIDE = 40;
+const STEP = 120;
+const ids: number[] = [];
+const xs: number[] = [];
+const ys: number[] = [];
+const edges: [number, number][] = [];
+for (let i = 0; i < SIDE; i++) {
+  for (let j = 0; j < SIDE; j++) {
+    const id = i * SIDE + j + 1;
+    ids.push(id);
+    xs.push(j * STEP);
+    ys.push(i * STEP);
+    if (j > 0) edges.push([id - 1, id]);
+    if (i > 0) edges.push([id - SIDE, id]);
+  }
+}
+const geo: Geometry = {
+  key: "grid",
+  nodes: { id: ids, x: xs, y: ys, t: ids.map(() => 0), r: ids.map(() => 20), hit: ids.map(() => 900), asc: ids.map(() => 0), name: ids.map((id) => `Node ${id}`) },
+  edges,
+  asc: [],
+  classes: [],
+  ring: 0,
+  size: SIDE * STEP,
+  bounds: [0, 0, (SIDE - 1) * STEP, (SIDE - 1) * STEP],
+};
+const model = buildModel(geo, undefined);
+
+const draws = signal(0);
+const shape = signal("");
+let calls: { name: string; args: unknown[] }[] = [];
+
+/** `cx` recording each call made on it (a method's name and arguments, or `name=` for a property set) in `calls`. */
+function spy(cx: CanvasRenderingContext2D): CanvasRenderingContext2D {
+  calls = [];
+  return new Proxy(cx, {
+    get(target, key) {
+      const value = Reflect.get(target, key, target);
+      if (typeof value !== "function") return value;
+      return (...args: unknown[]) => {
+        calls.push({ name: String(key), args });
+        return value.apply(target, args);
+      };
+    },
+    set(target, key, value) {
+      calls.push({ name: `${String(key)}=`, args: [value] });
+      return Reflect.set(target, key, value, target);
+    },
+  });
+}
+
+/** The recording's shape: "save|translate(slot,slot)|scale(zoom)|…|restore", an animated value being a slot and a
+ * scale by one animated value both ways the zoom; then "before N" (calls before the translate other than `save`) and
+ * "after N" (calls after it). */
+function describe(): string {
+  const arg = (a: unknown) => (typeof a === "number" ? "num" : "slot");
+  const show = (c: { name: string; args: unknown[] } | undefined) => {
+    if (!c) return "none";
+    if (c.name === "scale") return c.args[0] === c.args[1] && arg(c.args[0]) === "slot" ? "scale(zoom)" : `scale(${c.args.map(arg)})`;
+    return c.args.length ? `${c.name}(${c.args.map(arg)})` : c.name;
+  };
+  const at = calls.findIndex((c) => c.name === "translate");
+  const before = calls.slice(0, Math.max(at, 0)).filter((c) => c.name !== "save").length;
+  return `shape ${[calls[0], calls[at], calls[at + 1]].map(show).join("|")}|…|${show(calls[calls.length - 1])} before ${before} after ${calls.length - at - 1}`;
+}
+const pans = signal(0);
+let count = 0;
+let setView: ((x: number, y: number, s: number) => void) | undefined;
+let view = { x: 0, y: 0, s: 0.5 };
+
+mount(() => (
+  <View class="flex-1">
+    <View class="flex-row gap-2 p-2">
+      <Text>{`draws ${draws()}`}</Text>
+      <Text>{`pans ${pans()}`}</Text>
+      <Text>{shape()}</Text>
+      <Button
+        label="Pan"
+        onPress={() => {
+          if (!setView) return;
+          // a drag across several views' widths, as setView hears it
+          for (let i = 0; i < 50; i++) {
+            view = { ...view, x: view.x - 80 };
+            setView(view.x, view.y, view.s);
+          }
+          pans.set(pans() + 50);
+        }}
+      />
+    </View>
+    <TreeView
+      model={model}
+      alloc={new Set([1, 2, 3])}
+      className=""
+      classId={0}
+      art={undefined}
+      ascendancies={[]}
+      hoverPath={[]}
+      jewels={[]}
+      hoverDepends={[]}
+      matches={new Set()}
+      hovered={null}
+      tip={undefined}
+      onHover={() => {}}
+      onPick={() => {}}
+      action=""
+      probe={{
+        onDraw: (cx) => {
+          count++;
+          queueMicrotask(() => {
+            draws.set(count);
+            shape.set(describe());
+          });
+          return spy(cx);
+        },
+        setView: (set) => {
+          setView = (x, y, s) => {
+            view = { x, y, s };
+            set(x, y, s);
+          };
+        },
+      }}
+    />
+  </View>
+));

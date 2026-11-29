@@ -16,7 +16,7 @@ use std::{
 };
 
 use crate::{
-    frame::{Cmd, Frame, Item},
+    frame::{Cmd, Frame, Item, TreeItems, TreeLayer},
     images,
     lua::{self, LUA_TNUMBER, LUA_TSTRING, LUA_TTABLE, Lua, Value},
     native,
@@ -65,6 +65,133 @@ pub struct Shared {
     /// Set by the UI to have the Lua thread repaint and process input now.
     pub poke: AtomicBool,
     pub last_input: Mutex<Instant>,
+    /// What POB's frames cost so far, for the FPS overlay (`Pob.pobPerf`).
+    pub perf: Mutex<Perf>,
+    /// Lua for the Lua thread to run before its next frame (the tests', the benchmark's, the tree's pan and zoom).
+    pub run_lua: Mutex<Vec<String>>,
+    /// Whether the classic tree is drawn on a canvas of its own (`frame.tree`): unless `POBT_TREE_LAYER=0`.
+    pub tree_layer: AtomicBool,
+    /// What POB's Lua reported with `__sg.Report` (the tests read it).
+    pub reports: Mutex<Vec<String>>,
+    /// Pointer input for the UI to take as the user's (the benchmark's): it goes where the pointer's goes.
+    pub pointer: Mutex<Vec<Pointer>>,
+    /// POB's runs so far: one more each time it (re)starts.
+    pub session: AtomicU64,
+}
+
+/// The pointer, in the canvas's points, as the benchmark moves it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Pointer {
+    /// The left button.
+    Down(f32, f32),
+    Move(f32, f32),
+    Up(f32, f32),
+    /// The wheel by notches, down (zooming out) positive as the platform's.
+    Wheel(f32, f32, f32),
+}
+
+/// The passive tree's benchmark (`POBT_BENCH=tree-classic`, scripts/bench-tree.sh): once POB has loaded, opens a new
+/// build's tree, then sends POB the input a user would: the left button held while the pointer goes round a circle
+/// for the first half of `seconds`, then a wheel notch every 80 ms between zoom levels 0 and 12 for the second half.
+/// Logs `BENCH START tree-classic` and `BENCH END tree-classic` around it. The drag and the wheel go to the UI as the
+/// pointer's would (`Shared::pointer`): the tree's canvas takes them natively.
+pub fn bench_tree(shared: Arc<Shared>, seconds: f64) {
+    const RADIUS: f32 = 300.0;
+    const LAP: f64 = 2.0;
+    const WHEEL: Duration = Duration::from_millis(80);
+    const MAX_LEVEL: i32 = 12;
+    let fail = |why: &str| eprintln!("BENCH FAILED {why}");
+    let begin = Instant::now();
+    while !shared.loaded.load(Ordering::SeqCst) && begin.elapsed() < Duration::from_secs(180) {
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    if !shared.loaded.load(Ordering::SeqCst) {
+        return fail("POB did not load in 180 s");
+    }
+    const READY: &str = "POBT-BENCH-TREE";
+    *shared.error.lock().unwrap() = None;
+    shared.run_lua.lock().unwrap().push(r#"main:SetMode("BUILD", false, "Profile")"#.into());
+    // Until the build is the mode and shows its tree, which it then tells by the window's title.
+    let probe = r#"local b = main.modes["BUILD"]
+if main.mode == "BUILD" and b and b.viewMode then b.viewMode = "TREE"; SetWindowTitle("POBT-BENCH-TREE") end"#;
+    let begin = Instant::now();
+    loop {
+        if let Some(e) = shared.error.lock().unwrap().clone() {
+            return fail(&format!("opening the build: {e}"));
+        }
+        if *shared.title.lock().unwrap() == READY {
+            break;
+        }
+        if begin.elapsed() > Duration::from_secs(60) || shared.exited.load(Ordering::SeqCst) {
+            return fail("the build's tree did not show in 60 s");
+        }
+        shared.run_lua.lock().unwrap().push(probe.into());
+        shared.poke.store(true, Ordering::SeqCst);
+        std::thread::sleep(Duration::from_millis(250));
+    }
+    // a few frames of the tree before the run
+    std::thread::sleep(Duration::from_secs(2));
+    let (w, h) = *shared.screen.lock().unwrap();
+    let (cx, cy) = (w / 2.0, h / 2.0);
+    let poke = |at: (f32, f32)| {
+        *shared.cursor.lock().unwrap() = at;
+        *shared.last_input.lock().unwrap() = Instant::now();
+        shared.poke.store(true, Ordering::SeqCst);
+    };
+    let notch = |name: &str| {
+        shared.send(Input::KeyDown(name.into(), false));
+        shared.send(Input::KeyUp(name.into()));
+    };
+    poke((cx, cy));
+    // To zoom level 0 first (the wheel's range is 0 to 12), where the run's zoom starts.
+    for _ in 0..MAX_LEVEL {
+        notch("WHEELDOWN");
+    }
+    std::thread::sleep(Duration::from_millis(500));
+    eprintln!("BENCH START tree-classic");
+    let start = Instant::now();
+    let half = Duration::from_secs_f64(seconds / 2.0);
+    let pointer = |p: Pointer| shared.pointer.lock().unwrap().push(p);
+    pointer(Pointer::Down(cx, cy));
+    let mut at = (cx, cy);
+    while start.elapsed() < half && !shared.exited.load(Ordering::SeqCst) {
+        let a = start.elapsed().as_secs_f64() / LAP * std::f64::consts::TAU;
+        at = (cx + RADIUS * (a.cos() as f32 - 1.0), cy + RADIUS * a.sin() as f32);
+        pointer(Pointer::Move(at.0, at.1));
+        std::thread::sleep(Duration::from_millis(8));
+    }
+    pointer(Pointer::Up(at.0, at.1));
+    pointer(Pointer::Move(cx, cy));
+    let (mut level, mut dir, mut notches) = (0, 1, 0u64);
+    let wheel_start = Instant::now();
+    while wheel_start.elapsed() < Duration::from_secs_f64(seconds / 2.0) && !shared.exited.load(Ordering::SeqCst) {
+        let due = (wheel_start.elapsed().as_millis() / WHEEL.as_millis()) as u64;
+        while notches < due {
+            if level + dir < 0 || level + dir > MAX_LEVEL {
+                dir = -dir;
+            }
+            level += dir;
+            pointer(Pointer::Wheel(cx, cy, if dir > 0 { -1.0 } else { 1.0 }));
+            notches += 1;
+        }
+        std::thread::sleep(Duration::from_millis(8));
+    }
+    eprintln!("BENCH END tree-classic");
+}
+
+/// Running totals of POB's frames: the overlay shows the change over each second.
+#[derive(Debug, Clone, Copy, Default, serde::Serialize)]
+pub struct Perf {
+    /// Frames POB drew (`OnFrame`), and the microseconds they took.
+    pub frames: u64,
+    pub frame_us: u64,
+    /// Of those, the microseconds spent publishing them (sorting, comparing with the last, handing over).
+    pub publish_us: u64,
+    /// Frames that differed from the one before: the canvas draws only these.
+    pub published: u64,
+    /// The last frame's draw commands, and of them the images clipped to a quad (a layer each on Windows).
+    pub items: usize,
+    pub clipped: usize,
 }
 
 impl Shared {
@@ -87,6 +214,12 @@ impl Shared {
             loaded: AtomicBool::new(false),
             poke: AtomicBool::new(false),
             last_input: Mutex::new(Instant::now()),
+            perf: Mutex::new(Perf::default()),
+            run_lua: Mutex::new(Vec::new()),
+            tree_layer: AtomicBool::new(std::env::var_os("POBT_TREE_LAYER").is_none_or(|v| v != "0")),
+            reports: Mutex::new(Vec::new()),
+            pointer: Mutex::new(Vec::new()),
+            session: AtomicU64::new(0),
         })
     }
 
@@ -128,12 +261,50 @@ enum SubMsg {
     Done(Result<Vec<Value>, String>),
 }
 
+/// Where a draw command goes: the canvas over the tree, or the tree's (on the screen still, or in its coordinates).
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Space {
+    Ui,
+    TreeScreen,
+    Tree,
+    /// The tree's tooltips: on the canvas over the tree, hidden while the UI moves it.
+    TreeTip,
+}
+
+/// The tree's items' versions, over all of POB's runs: a restarted POB's are new too.
+static TREE_VERSION: AtomicU64 = AtomicU64::new(0);
+
+/// The tree being drawn: from which of the frame's items, on which layer, its background image, and its scale at
+/// zoom 1.
+struct TreeMark {
+    from: usize,
+    layer: i32,
+    background: Option<u32>,
+    base: f64,
+}
+
+/// How POB drew the tree this frame (`TreeEnd`'s arguments).
+struct TreeEnd {
+    scale: f64,
+    offset: [f64; 2],
+    viewport: [f32; 4],
+    zoom_level: i32,
+    zoom: [f64; 2],
+    seq: u64,
+    free: bool,
+}
+
 struct Host {
     shared: Arc<Shared>,
     pob_dir: PathBuf,
     user_dir: Option<PathBuf>,
     start: Instant,
-    items: Vec<((i32, i32), u32, Item)>,
+    items: Vec<((i32, i32), u32, Space, Item)>,
+    /// The tree POB is drawing (between `TreeBegin` and `TreeEnd`), and the one it drew this frame.
+    tree: Option<TreeMark>,
+    tree_end: Option<TreeEnd>,
+    /// The tree's items last published.
+    tree_items: Option<Arc<TreeItems>>,
     seq: u32,
     layer: (i32, i32),
     viewport: [f32; 4],
@@ -214,6 +385,7 @@ fn run_once(pob_dir: &Path, shared: &Arc<Shared>, rx: mpsc::Receiver<Input>) -> 
         report(shared, "Lua", "cannot create a Lua state".into());
         return false;
     };
+    shared.session.fetch_add(1, Ordering::SeqCst);
     enter(l, pob_dir, shared);
     let boot = l.load(PRELUDE.as_bytes(), "pobt/prelude.lua").and_then(|_| l.pcall(0, 0));
     let boot = boot.and_then(|_| match demo() {
@@ -244,6 +416,11 @@ fn run_once(pob_dir: &Path, shared: &Arc<Shared>, rx: mpsc::Receiver<Input>) -> 
         while let Ok(input) = rx.try_recv() {
             dispatch(l, shared, &input);
         }
+        for code in std::mem::take(&mut *shared.run_lua.lock().unwrap()) {
+            if let Err(e) = l.load(code.as_bytes(), "test").and_then(|_| l.pcall(0, 0)) {
+                report(shared, "test Lua", e);
+            }
+        }
         if shared.quit.load(Ordering::SeqCst) {
             // POB says no while there are unsaved changes, and asks about them itself.
             let can = callback(l, "CanExit", &[]);
@@ -258,7 +435,13 @@ fn run_once(pob_dir: &Path, shared: &Arc<Shared>, rx: mpsc::Receiver<Input>) -> 
 
         run_subscripts(l);
 
+        let drawn = Instant::now();
         frame(l, shared);
+        {
+            let mut perf = shared.perf.lock().unwrap();
+            perf.frames += 1;
+            perf.frame_us += drawn.elapsed().as_micros() as u64;
+        }
         // Loaded once its first frame is out: the launcher's loading screen gives way to it.
         shared.loaded.store(true, Ordering::SeqCst);
         frames += 1;
@@ -301,6 +484,9 @@ fn enter(l: Lua, pob_dir: &Path, shared: &Arc<Shared>) {
             user_dir: dirs::document_dir(),
             start: Instant::now(),
             items: Vec::new(),
+            tree: None,
+            tree_end: None,
+            tree_items: None,
             seq: 0,
             layer: (0, 0),
             viewport: [0.0, 0.0, 0.0, 0.0],
@@ -450,6 +636,8 @@ fn frame(l: Lua, shared: &Shared) {
     let screen = *shared.screen.lock().unwrap();
     with_host(|h| {
         h.items.clear();
+        h.tree = None;
+        h.tree_end = None;
         h.text_input = None;
         h.seq = 0;
         h.layer = (0, 0);
@@ -462,7 +650,9 @@ fn frame(l: Lua, shared: &Shared) {
     if let Err(e) = callback(l, "OnFrame", &[]) {
         report(shared, "Error in OnFrame", e);
     }
+    let begin = Instant::now();
     publish(shared);
+    shared.perf.lock().unwrap().publish_us += begin.elapsed().as_micros() as u64;
 }
 
 fn idle_until_input(shared: &Shared, rx: &mpsc::Receiver<Input>) {
@@ -488,17 +678,17 @@ fn callback(l: Lua, name: &str, args: &[Value]) -> Result<Vec<Value>, String> {
 fn publish(shared: &Shared) {
     let frame = with_host(|h| {
         let mut items = std::mem::take(&mut h.items);
-        items.sort_by_key(|(layer, seq, _)| (*layer, *seq));
+        items.sort_by_key(|(layer, seq, _, _)| (*layer, *seq));
         // Bring in at most NEW_IMAGES images the canvas has not seen; the
         // rest wait for the next frames.
         const NEW_IMAGES: usize = 96;
         let mut fresh = 0;
         let introduced = &mut h.introduced;
         let order = &mut h.introduced_order;
-        let items = items
+        let items: Vec<(Space, Item)> = items
             .into_iter()
-            .map(|(_, _, i)| i)
-            .filter(|i| {
+            .map(|(_, _, space, i)| (space, i))
+            .filter(|(_, i)| {
                 let uri = match &i.cmd {
                     Cmd::Image { uri, .. } | Cmd::ImageAffine { uri, .. } => uri,
                     _ => return true,
@@ -518,21 +708,66 @@ fn publish(shared: &Shared) {
         if fresh > 0 || h.images.len() != h.introduced_order.len() {
             h.images = Arc::from(h.introduced_order.as_slice());
         }
+        // The tree's items to its canvas; the canvas over it has the rest, and draws those under it around it.
+        let end = h.tree_end.take();
+        let (mut ui, mut tree, mut under_tree, mut tree_tips) = (Vec::with_capacity(items.len()), Vec::new(), None, Vec::new());
+        for (space, item) in items {
+            if space == Space::Tree && end.is_some() {
+                under_tree.get_or_insert(ui.len());
+                tree.push(item);
+            } else {
+                if space == Space::TreeTip && end.is_some() {
+                    tree_tips.push(ui.len());
+                }
+                ui.push(item);
+            }
+        }
+        let tree = end.map(|end| {
+            let scale = end.scale as f32;
+            let items = match &h.tree_items {
+                Some(last) if last.scale == scale && crate::tree_layer::same_items(&last.items, &tree) => last.clone(),
+                _ => Arc::new(TreeItems { items: tree, scale, version: TREE_VERSION.fetch_add(1, Ordering::SeqCst) + 1 }),
+            };
+            h.tree_items = Some(items.clone());
+            Arc::new(TreeLayer {
+                viewport: end.viewport,
+                scale: end.scale,
+                offset: end.offset,
+                version: items.version,
+                items,
+                zoom_level: end.zoom_level,
+                zoom_x: end.zoom[0],
+                zoom_y: end.zoom[1],
+                seq: end.seq,
+                free: end.free,
+                session: h.shared.session.load(Ordering::SeqCst),
+            })
+        });
         Frame {
             width: h.screen.0,
             height: h.screen.1,
             clear: h.clear,
-            items,
+            under_tree: if tree.is_some() { under_tree.unwrap_or(ui.len()) } else { 0 },
+            items: ui,
             images: h.images.clone(),
             text_input: h.text_input,
+            tree,
+            tree_tips,
         }
     });
     let Some(frame) = frame else { return };
+    let clipped = frame.items.iter().filter(|i| matches!(i.cmd, Cmd::ImageAffine { clip: Some(_), .. })).count();
+    let items = frame.items.len();
     let mut current = shared.frame.lock().unwrap();
-    if **current != frame {
+    let changed = **current != frame;
+    if changed {
         *current = Arc::new(frame);
         shared.generation.fetch_add(1, Ordering::SeqCst);
     }
+    drop(current);
+    let mut perf = shared.perf.lock().unwrap();
+    perf.published += u64::from(changed);
+    (perf.items, perf.clipped) = (items, clipped);
 }
 
 // ===========
@@ -617,6 +852,7 @@ fn launch_subscript(script: Vec<u8>, funcs: String, subs: String, args: Vec<Valu
                 l.push_str(&format!("{path};lua/?.lua;lua/?/init.lua"));
                 l.set_field(-2, "path");
                 l.pop(1);
+                native_sha1(l);
                 for (list, f) in [(&funcs, sub_func as lua::lua_CFunction), (&subs, sub_sub)] {
                     for name in list.split(',').map(str::trim).filter(|n| !n.is_empty()) {
                         l.push_str(name);
@@ -641,6 +877,26 @@ fn launch_subscript(script: Vec<u8>, funcs: String, subs: String, args: Vec<Valu
 }
 
 native!(sub_os_exit, |_l| { 0 });
+
+/// POB's `sha1` module computing in Rust: its update check hashes every file of POB (some 860 MB) with the module's
+/// pure Lua SHA-1 as it starts, a core's worth of work for 20 s or more. The module stays POB's (`sha1.binary`,
+/// `hmac`, calling it): only `sha1.sha1`, which they all go through, is replaced. Nothing changes without the module.
+fn native_sha1(l: Lua) {
+    l.push_fn(n_sha1);
+    l.set_global("__pobt_sha1");
+    let code = b"local ok, m = pcall(require, 'sha1') if ok and type(m) == 'table' then m.sha1 = __pobt_sha1 end";
+    if let Err(e) = l.load(code, "pobt/sha1").and_then(|_| l.pcall(0, 0)) {
+        log::warn!("native sha1: {e}");
+    }
+}
+
+native!(n_sha1, |l| {
+    use sha1::Digest;
+    let digest = sha1::Sha1::digest(l.bytes(1).unwrap_or_default());
+    let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+    l.push_str(&hex);
+    1
+});
 
 native!(sub_func, |l| {
     let name = l.string(lua::upvalue_index(1)).unwrap_or_default();
@@ -718,6 +974,9 @@ fn register(l: Lua) {
         ("LaunchSubScript", n_launch_subscript),
         ("AbortSubScript", n_abort_subscript),
         ("IsSubScriptRunning", n_is_subscript_running),
+        ("TreeBegin", n_tree_begin),
+        ("TreeEnd", n_tree_end),
+        ("Report", n_report),
     ];
     for (name, f) in fns {
         l.register(-1, name, *f);
@@ -727,7 +986,99 @@ fn register(l: Lua) {
 
 fn emit(h: &mut Host, cmd: Cmd) {
     h.seq += 1;
-    h.items.push((h.layer, h.seq, Item { viewport: h.viewport, cmd }));
+    let space = if h.tree.is_some() { Space::TreeScreen } else { Space::Ui };
+    h.items.push((h.layer, h.seq, space, Item { viewport: h.viewport, cmd }));
+}
+
+// ========
+// The tree
+// ========
+
+// `sg.TreeBegin(base, background)`: the prelude's `PassiveTreeView:Draw` is about to draw the classic tree, its
+// scale at zoom 1 `base`, its background the image `background` (-1: none).
+native!(n_tree_begin, |l| {
+    let (base, background) = (l.num(1), l.int(2));
+    with_host(|h| {
+        if !h.shared.tree_layer.load(Ordering::Relaxed) || base <= 0.0 {
+            return;
+        }
+        let background = u32::try_from(background).ok();
+        h.tree = Some(TreeMark { from: h.items.len(), layer: h.layer.0, background, base });
+    });
+    0
+});
+
+// `sg.TreeEnd(scale, offsetX, offsetY, x, y, width, height, zoomLevel, zoomX, zoomY, seq, free)`: the tree is drawn,
+// placed on the screen as `tree × scale + offset`, in the viewport (`x` to `height`); POB's view of it; the last
+// native pan or zoom it took; whether a press on it reaches it. What it drew under the tooltips' sublayer (99) goes
+// into the tree's coordinates.
+native!(n_tree_end, |l| {
+    let f = |i: i32| l.num(i);
+    let end = TreeEnd {
+        scale: f(1),
+        offset: [f(2), f(3)],
+        viewport: [f(4) as f32, f(5) as f32, f(6) as f32, f(7) as f32],
+        zoom_level: l.int(8) as i32,
+        zoom: [f(9), f(10)],
+        seq: l.int(11).max(0) as u64,
+        free: l.bool(12),
+    };
+    with_host(|h| {
+        let Some(mark) = h.tree.take() else { return };
+        if !(end.scale > 0.0 && end.scale.is_finite()) {
+            for item in &mut h.items[mark.from..] {
+                item.2 = Space::Ui;
+            }
+            return;
+        }
+        for (layer, _, space, item) in &mut h.items[mark.from..] {
+            if *space != Space::TreeScreen {
+                continue;
+            }
+            if layer.0 == mark.layer && layer.1 < 99 {
+                item.cmd = crate::tree_layer::to_tree(&item.cmd, [item.viewport[0], item.viewport[1]], end.scale, end.offset);
+                item.viewport = [0.0; 4];
+                *space = Space::Tree;
+            } else {
+                *space = Space::TreeTip;
+            }
+        }
+        h.tree_end = Some(end);
+    });
+    0
+});
+
+native!(n_report, |l| {
+    if let Some(s) = l.string(1) {
+        shared().reports.lock().unwrap().push(s);
+    }
+    0
+});
+
+/// The tree's background, which POB draws as an image repeated over the viewport from the tree's centre, a square of
+/// `width × 1.33 × 2.5` units of the tree a time: drawn in the tree's coordinates instead, over everywhere POB's clamp
+/// lets the viewport go (at zoom 1, the farthest out, half the viewport plus two thirds of it each way), so it pans
+/// and zooms with the tree.
+fn tree_background(h: &mut Host, id: u32, layer: u32, viewport: [f32; 4], color: Color, base: f64) {
+    let Some((uri, w, hh)) = images::uri(id, layer, [color[0], color[1], color[2]]) else { return };
+    if w == 0 || hh == 0 || color[3] <= 0.0 {
+        return;
+    }
+    let tile = w as f64 * 1.33 * 2.5;
+    let reach = |side: f32| (side as f64 * (0.5 + 2.0 / 3.0) / base / tile).ceil() as i32 + 1;
+    let (nx, ny) = (reach(viewport[2]), reach(viewport[3]));
+    if (2 * nx as i64) * (2 * ny as i64) > 4000 {
+        return;
+    }
+    let src = [0.0, 0.0, w as f32, hh as f32];
+    for j in -ny..ny {
+        for i in -nx..nx {
+            let dst = [(i as f64 * tile) as f32, (j as f64 * tile) as f32, tile as f32, tile as f32];
+            h.seq += 1;
+            let cmd = Cmd::Image { uri: uri.clone(), src, dst, alpha: color[3] };
+            h.items.push((h.layer, h.seq, Space::Tree, Item { viewport: [0.0; 4], cmd }));
+        }
+    }
 }
 
 native!(n_set_draw_layer, |l| {
@@ -810,6 +1161,10 @@ native!(n_draw_image, |l| {
     with_host(|h| {
         let color = h.color;
         let dst = [xy[0], xy[1], xy[2], xy[3]];
+        if let Some(mark) = h.tree.as_ref().filter(|m| img.is_some() && m.background == img) {
+            let base = mark.base;
+            return tree_background(h, img.unwrap(), layer, dst, color, base);
+        }
         match img {
             None => emit(h, Cmd::Rect { rect: dst, color }),
             Some(id) => draw_image(h, id, layer, dst, [uv[0], uv[1], uv[2], uv[3]], color),
@@ -867,11 +1222,9 @@ fn draw_image(h: &mut Host, id: u32, layer: u32, dst: [f32; 4], uv: [f32; 4], co
     quad_image(h, uri, w, hh, p, t, color[3]);
 }
 
-/// An image mapped onto a parallelogram through an affine transform from
-/// its pixels: corners `p` (x, y pairs) take texture coordinates `t`.
-fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32; 8], alpha: f32) {
-    // The affine map from the image's (unwrapped) pixels to the screen,
-    // fixed by three corners.
+/// The affine map from an image's (unwrapped) pixels, `w` by `hh`, to the screen that takes texture coordinates `t` to
+/// the corners `p`, fixed by three of them; none for a degenerate quad.
+fn affine(t: [f32; 8], p: [f32; 8], w: f32, hh: f32) -> Option<[f32; 6]> {
     let px = |i: usize| (t[i * 2] * w, t[i * 2 + 1] * hh);
     let sc = |i: usize| (p[i * 2], p[i * 2 + 1]);
     let (p0, p1, p3) = (px(0), px(1), px(3));
@@ -880,7 +1233,7 @@ fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32
     let (e1, e3) = ((s1.0 - s0.0, s1.1 - s0.1), (s3.0 - s0.0, s3.1 - s0.1));
     let det = d1.0 * d3.1 - d3.0 * d1.1;
     if det.abs() < 1e-9 {
-        return;
+        return None;
     }
     let a = (e1.0 * d3.1 - e3.0 * d1.1) / det;
     let c = (-e1.0 * d3.0 + e3.0 * d1.0) / det;
@@ -888,7 +1241,13 @@ fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32
     let d = (-e1.1 * d3.0 + e3.1 * d1.0) / det;
     let e = s0.0 - a * p0.0 - c * p0.1;
     let f = s0.1 - b * p0.0 - d * p0.1;
-    let m = [a, b, c, d, e, f];
+    Some([a, b, c, d, e, f])
+}
+
+/// An image mapped onto a parallelogram through an affine transform from
+/// its pixels: corners `p` (x, y pairs) take texture coordinates `t`.
+fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32; 8], alpha: f32) {
+    let Some(m) = affine(t, p, w, hh) else { return };
     let us = [t[0], t[2], t[4], t[6]];
     let vs = [t[1], t[3], t[5], t[7]];
     let (u0, u1) = (us.iter().copied().fold(f32::MAX, f32::min), us.iter().copied().fold(f32::MIN, f32::max));
@@ -896,6 +1255,10 @@ fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32
     if u1 <= u0 || v1 <= v0 {
         return;
     }
+    // The tiles cover the texture coordinates' bounds, mapped onto the quad
+    // when those are its corners and the quad is the parallelogram `m` makes
+    // (the tree's lines, a mirrored image): then nothing needs a clip.
+    let clip = (!fills_quad(t, p, m, w, hh)).then_some(p);
     // Texture coordinates past 0..1 repeat the image: one draw per tile,
     // each clipped to the quad.
     let (ku0, ku1) = ((u0 + 1e-4).floor() as i32, (u1 - 1e-4).ceil() as i32);
@@ -915,9 +1278,33 @@ fn quad_image(h: &mut Host, uri: Arc<str>, w: f32, hh: f32, p: [f32; 8], t: [f32
             }
             let src = [(b0 - ku as f32) * w, (a0 - kv as f32) * hh, (b1 - b0) * w, (a1 - a0) * hh];
             let dst = [b0 * w, a0 * hh, (b1 - b0) * w, (a1 - a0) * hh];
-            emit(h, Cmd::ImageAffine { uri: uri.clone(), src, dst, m, clip: p, alpha });
+            emit(h, Cmd::ImageAffine { uri: uri.clone(), src, dst, m, clip, alpha });
         }
     }
+}
+
+/// Whether the affine map `m` takes the bounds of texture coordinates `t` (of an image `w` by `hh` pixels) exactly onto
+/// the quad `p`: `t` is those bounds' four corners, and `m` takes the fourth one onto `p`'s within a tenth of a point
+/// (it was fixed by the other three).
+fn fills_quad(t: [f32; 8], p: [f32; 8], m: [f32; 6], w: f32, hh: f32) -> bool {
+    const EPS: f32 = 1e-4;
+    let (us, vs) = ([t[0], t[2], t[4], t[6]], [t[1], t[3], t[5], t[7]]);
+    let (u0, u1) = (us.iter().copied().fold(f32::MAX, f32::min), us.iter().copied().fold(f32::MIN, f32::max));
+    let (v0, v1) = (vs.iter().copied().fold(f32::MAX, f32::min), vs.iter().copied().fold(f32::MIN, f32::max));
+    let mut corners = [false; 4];
+    for i in 0..4 {
+        let (hi_u, hi_v) = ((us[i] - u1).abs() < EPS, (vs[i] - v1).abs() < EPS);
+        if !(hi_u || (us[i] - u0).abs() < EPS) || !(hi_v || (vs[i] - v0).abs() < EPS) {
+            return false;
+        }
+        corners[usize::from(hi_u) * 2 + usize::from(hi_v)] = true;
+    }
+    if corners.contains(&false) {
+        return false;
+    }
+    let (x, y) = (t[4] * w, t[5] * hh);
+    let (mx, my) = (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]);
+    (mx - p[4]).abs() < 0.1 && (my - p[5]).abs() < 0.1
 }
 
 native!(n_draw_image_quad, |l| {
@@ -1455,6 +1842,130 @@ fn is_table(l: Lua, idx: i32) -> bool {
 
 #[cfg(test)]
 mod tests {
+    /// A quad its image's mapped bounds fill needs no clip: the tree's lines (a rotated rectangle, the texture
+    /// repeating along it) and a mirrored image. Its arcs, a kite, do: the mapped bounds reach past it.
+    #[test]
+    fn only_a_quad_the_image_overflows_is_clipped() {
+        let needs_clip = |t: [f32; 8], p: [f32; 8]| {
+            let m = super::affine(t, p, 64.0, 16.0).unwrap();
+            !super::fills_quad(t, p, m, 64.0, 16.0)
+        };
+        // PassiveTree.lua's line from (100, 100) to (400, 300), 2.6 tiles long.
+        let (nx, ny) = (-5.5f32, 8.3f32);
+        let line = [100.0 - ny, 100.0 + nx, 100.0 + ny, 100.0 - nx, 400.0 + ny, 300.0 - nx, 400.0 - ny, 300.0 + nx];
+        assert!(!needs_clip([0.0, 1.0, 0.0, 0.0, 2.6, 0.0, 2.6, 1.0], line));
+        // DrawImage mirrored across: its rectangle, the texture coordinates flipped.
+        let rect = [10.0, 10.0, 74.0, 10.0, 74.0, 26.0, 10.0, 26.0];
+        assert!(!needs_clip([1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0], rect));
+        // PassiveTree.lua's arc of less than 90 degrees: texture coordinates (1, 1), (0, p), (0, 0), (p, 0).
+        let p = 0.6;
+        let kite = [0.0, 0.0, 40.0 * p, 90.0, 60.0, 60.0, 90.0, 40.0 * p];
+        assert!(needs_clip([1.0, 1.0, 0.0, p, 0.0, 0.0, p, 0.0], kite));
+        // Its rectangle's texture coordinates on a quad that is not their parallelogram.
+        assert!(needs_clip([0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0], [0.0, 0.0, 64.0, 0.0, 80.0, 30.0, 0.0, 16.0]));
+    }
+
+    /// POB's `sha1` module hashes as before once `native_sha1` replaces its `sha1.sha1`: called, `.sha1`, `.binary`.
+    /// Needs a Path of Building for the module: `POB_DIR=<folder> cargo test --lib native_sha1`.
+    #[test]
+    fn native_sha1_hashes_as_pobs_module() {
+        let Some(dir) = std::env::var_os("POB_DIR").map(PathBuf::from) else { return };
+        crate::lua::init(&dir).unwrap();
+        let l = Lua::new().unwrap();
+        let lua = dir.join("lua");
+        let code = format!(
+            "package.path = {:?} .. ';' .. package.path
+             local m = require('sha1')
+             local big = string.rep('POB\\r\\n', 100000)
+             return m('abc'), m.sha1(big), m.binary('x'), m.hmac('k', 'text')",
+            format!("{0}/?.lua;{0}/?/init.lua", lua.display())
+        );
+        let run = || {
+            l.load(code.as_bytes(), "test").unwrap();
+            l.pcall(0, 4).unwrap();
+            let out: Vec<Vec<u8>> = (1..=4).map(|i| l.bytes(-5 + i).unwrap().to_vec()).collect();
+            l.set_top(0);
+            out
+        };
+        let pure = run();
+        super::native_sha1(l);
+        let native = run();
+        assert_eq!(native, pure);
+        assert_eq!(native[0], b"a9993e364706816aba3e25717850c26c9cd0d89d");
+        l.close();
+    }
+
+    /// What the passive tree costs while it is dragged, a frame at a time: POB's `OnFrame`, publishing the frame, and
+    /// recording it for the canvas. `POB_DIR=<folder> cargo test --release --lib tree_drag_costs -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "runs the whole of POB"]
+    fn tree_drag_costs() {
+        use std::{sync::atomic::Ordering, time::{Duration, Instant}};
+        let Some(dir) = std::env::var_os("POB_DIR").map(PathBuf::from) else { return };
+        let shared = Shared::new();
+        *shared.screen.lock().unwrap() = (1600.0, 1000.0);
+        let thread = crate::host::start(dir, shared.clone()).unwrap();
+        let begin = Instant::now();
+        while !shared.loaded.load(Ordering::SeqCst) && begin.elapsed().as_secs() < 120 {
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        std::thread::sleep(Duration::from_secs(2));
+        shared.run_lua.lock().unwrap().push(r#"main:SetMode("BUILD", false, "Profile")"#.into());
+        std::thread::sleep(Duration::from_secs(6));
+        let measure = |what: &str, drag: bool| {
+            let before = *shared.perf.lock().unwrap();
+            let (mut records, mut record_us) = (0u64, 0u128);
+            let start = Instant::now();
+            let mut i = 0;
+            if drag {
+                *shared.cursor.lock().unwrap() = (900.0, 500.0);
+                shared.set_key("LEFTBUTTON", true);
+                shared.send(Input::KeyDown("LEFTBUTTON".into(), false));
+            }
+            while start.elapsed() < Duration::from_secs(4) {
+                i += 1;
+                if drag {
+                    let t = i as f32 * 0.05;
+                    *shared.cursor.lock().unwrap() = (900.0 + 200.0 * t.sin(), 500.0 + 150.0 * t.cos());
+                }
+                *shared.last_input.lock().unwrap() = Instant::now();
+                shared.poke.store(true, Ordering::SeqCst);
+                let frame = shared.frame.lock().unwrap().clone();
+                let r = Instant::now();
+                let _ = crate::record(&frame, 2.0, false);
+                record_us += r.elapsed().as_micros();
+                records += 1;
+                std::thread::sleep(Duration::from_millis(16));
+            }
+            if drag {
+                shared.set_key("LEFTBUTTON", false);
+                shared.send(Input::KeyUp("LEFTBUTTON".into()));
+            }
+            let after = *shared.perf.lock().unwrap();
+            let frames = (after.frames - before.frames).max(1);
+            let secs = start.elapsed().as_secs_f64();
+            let frame = shared.frame.lock().unwrap().clone();
+            let texts = frame.items.iter().filter(|i| matches!(i.cmd, crate::frame::Cmd::Text { .. })).count();
+            eprintln!(
+                "{what}: POB {:.1} fps, a frame {:.2} ms (publishing {:.2} ms), {} published; record {:.2} ms; {} items, {} clipped, {} texts, {} images known",
+                frames as f64 / secs,
+                (after.frame_us - before.frame_us) as f64 / frames as f64 / 1000.0,
+                (after.publish_us - before.publish_us) as f64 / frames as f64 / 1000.0,
+                after.published - before.published,
+                record_us as f64 / records as f64 / 1000.0,
+                after.items,
+                after.clipped,
+                texts,
+                frame.images.len(),
+            );
+        };
+        measure("still", false);
+        measure("dragged", true);
+        assert_eq!(shared.error.lock().unwrap().clone(), None);
+        shared.exited.store(true, Ordering::SeqCst);
+        let _ = thread;
+    }
+
     /// The prelude loads in POB's LuaJIT: a syntax error in it would stop
     /// POB before its first frame. Needs a Path of Building for its
     /// `lua51.dll`: `POB_DIR=<folder> cargo test --lib prelude_loads`.
@@ -1485,7 +1996,7 @@ b\"", "broken.lua");
             return;
         };
         let shared = Shared::new();
-        let thread = super::start(dir, shared.clone()).unwrap();
+        let thread = crate::host::start(dir, shared.clone()).unwrap();
         let begin = std::time::Instant::now();
         while !shared.loaded.load(std::sync::atomic::Ordering::SeqCst) && begin.elapsed().as_secs() < 120 {
             std::thread::sleep(std::time::Duration::from_millis(100));
@@ -1813,5 +2324,413 @@ b\"", "broken.lua");
         d.press("BACK");
         assert_eq!(d.edit("gem"), ("寒".into(), 4));
         assert_eq!(d.string("demo.controls.gem.list[1]"), "Default:Frostbolt");
+    }
+
+    /// The classic tree on its own canvas, in the whole of POB (`POB_DIR`); one POB for all, the tests taking turns:
+    /// `POB_DIR=<folder> cargo test --release --lib tree_`.
+    mod tree_pob {
+        use std::{path::PathBuf, sync::Arc};
+
+        use crate::{frame::Cmd, host::Shared};
+
+
+        /// One Path of Building for the tree's tests, its tree tab open on a new build, with the UI's input of the tree
+        /// ([`crate::tree_layer::TreeInput`]) fed its frames as the UI feeds it. The tests take turns.
+        struct TreePob {
+            shared: Arc<Shared>,
+            input: crate::tree_layer::TreeInput,
+        }
+
+        fn tree_pob() -> Option<std::sync::MutexGuard<'static, TreePob>> {
+            use std::sync::{Mutex, OnceLock};
+            static POB: OnceLock<Option<Mutex<TreePob>>> = OnceLock::new();
+            let pob = POB.get_or_init(|| {
+                let Some(dir) = std::env::var_os("POB_DIR").map(PathBuf::from) else {
+                    eprintln!("POB_DIR not set: skipped");
+                    return None;
+                };
+                let shared = Shared::new();
+                *shared.screen.lock().unwrap() = (1600.0, 1000.0);
+                let _thread = crate::host::start(dir, shared.clone()).unwrap();
+                let pob = TreePob { input: crate::tree_layer::TreeInput::new(shared.clone()), shared };
+                pob.wait(|| pob.shared.loaded.load(std::sync::atomic::Ordering::SeqCst), "POB to load");
+                pob.lua(r#"main:SetMode("BUILD", false, "Profile")"#);
+                pob.wait(
+                    || {
+                        pob.lua(r#"local b = main.modes["BUILD"] if main.mode == "BUILD" and b and b.viewMode then b.viewMode = "TREE" end"#);
+                        pob.shared.frame.lock().unwrap().tree.is_some()
+                    },
+                    "the tree",
+                );
+                Some(Mutex::new(pob))
+            });
+            pob.as_ref().map(|m| m.lock().unwrap_or_else(|e| e.into_inner()))
+        }
+
+        impl TreePob {
+            fn wait(&self, mut done: impl FnMut() -> bool, what: &str) {
+                let begin = std::time::Instant::now();
+                while !done() {
+                    assert!(begin.elapsed().as_secs() < 120, "waited too long for {what}");
+                    if let Some(e) = self.shared.error.lock().unwrap().clone() {
+                        panic!("{e}");
+                    }
+                    *self.shared.last_input.lock().unwrap() = std::time::Instant::now();
+                    self.shared.poke.store(true, std::sync::atomic::Ordering::SeqCst);
+                    std::thread::sleep(std::time::Duration::from_millis(5));
+                }
+            }
+
+            fn lua(&self, code: &str) {
+                self.shared.run_lua.lock().unwrap().push(code.into());
+                self.shared.poke.store(true, std::sync::atomic::Ordering::SeqCst);
+            }
+
+            /// `n` frames more, the UI's input fed the last.
+            fn frames(&mut self, n: u64) {
+                let start = self.shared.perf.lock().unwrap().frames;
+                self.wait(|| self.shared.perf.lock().unwrap().frames > start + n, "frames");
+                self.sync();
+            }
+
+            fn sync(&mut self) {
+                let frame = self.shared.frame.lock().unwrap().clone();
+                self.input.frame(frame.tree.as_deref());
+            }
+
+            fn tree(&self) -> Arc<crate::frame::TreeLayer> {
+                self.shared.frame.lock().unwrap().tree.clone().expect("the tree")
+            }
+
+            /// The Lua expression `expr`, as `tostring` gives it, evaluated before a frame.
+            fn eval(&self, expr: &str) -> String {
+                self.shared.reports.lock().unwrap().clear();
+                self.lua(&format!("__sg.Report(tostring({expr}))"));
+                self.wait(|| !self.shared.reports.lock().unwrap().is_empty(), expr);
+                self.shared.reports.lock().unwrap().remove(0)
+            }
+
+            fn num(&self, expr: &str) -> f64 {
+                let s = self.eval(expr);
+                s.parse().unwrap_or_else(|_| panic!("{expr}: {s}"))
+            }
+
+            /// The tree's view reset to `level`, centred, and shown.
+            fn reset_view(&mut self, level: i32) {
+                self.lua(&format!(
+                    "local v = main.modes.BUILD.treeTab.viewer v.zoomLevel = {level} v.zoom = 1.2 ^ {level} v.zoomX = 0 v.zoomY = 0"
+                ));
+                self.wait(
+                    || self.shared.frame.lock().unwrap().tree.as_ref().is_some_and(|t| t.zoom_level == level && t.zoom_x == 0.0),
+                    "the view",
+                );
+                self.frames(1);
+                self.input.take_move();
+                self.settled();
+            }
+
+            /// Until the tree has drawn the same for a few frames (a build recalculates over several after a change).
+            fn settled(&mut self) {
+                let begin = std::time::Instant::now();
+                let mut same = 0;
+                let mut version = self.tree().version;
+                while same < 4 {
+                    assert!(begin.elapsed().as_secs() < 30, "the tree kept changing");
+                    self.frames(1);
+                    let now = self.tree().version;
+                    same = if now == version { same + 1 } else { 0 };
+                    version = now;
+                }
+            }
+
+            /// Until POB has taken the native pan or zoom handed to it last.
+            fn handed_over(&mut self) {
+                let begin = std::time::Instant::now();
+                while self.input.holding() {
+                    assert!(begin.elapsed().as_secs() < 20, "POB did not take the pan");
+                    self.frames(1);
+                }
+                self.frames(1);
+            }
+
+            /// The viewport's centre.
+            fn centre(&self) -> (f32, f32) {
+                let [x, y, w, h] = self.tree().viewport;
+                (x + w / 2.0, y + h / 2.0)
+            }
+
+            /// A node a click allocates (a small passive with a path, no mastery or ascendancy), well inside the
+            /// viewport: its id, and where it is on the screen.
+            fn allocatable(&self) -> (u32, f32, f32) {
+                let t = self.tree();
+                self.allocatable_where(|x, y| ((x * t.scale + t.offset[0]) as f32, (y * t.scale + t.offset[1]) as f32), |_, _| true)
+            }
+
+            /// Such a node, placed on the screen by `place`, and where `keep` takes it.
+            fn allocatable_where(&self, place: impl Fn(f64, f64) -> (f32, f32), keep: impl Fn(f32, f32) -> bool) -> (u32, f32, f32) {
+                let list = self.eval(
+                    r#"(function() local out = {} for id, n in pairs(main.modes.BUILD.spec.nodes) do
+                        if n.path and not n.alloc and (n.type == "Normal" or n.type == "Notable") and not n.ascendancyName
+                            and not n.isProxy and n.group and not n.group.isProxy and n.x then
+                            out[#out + 1] = id .. " " .. n.x .. " " .. n.y .. " " .. #n.path end end
+                        return table.concat(out, ";") end)()"#,
+                );
+                let [vx, vy, w, h] = self.tree().viewport;
+                list.split(';')
+                    .filter_map(|n| {
+                        let v: Vec<f64> = n.split(' ').map(|p| p.parse().unwrap()).collect();
+                        let (x, y) = place(v[1], v[2]);
+                        (x > vx + 100.0 && x < vx + w - 100.0 && y > vy + 100.0 && y < vy + h - 100.0 && keep(x, y))
+                            .then_some((v[3], (v[0] as u32, x, y)))
+                    })
+                    .min_by(|a, b| a.0.total_cmp(&b.0))
+                    .map(|(_, n)| n)
+                    .expect("an allocatable node in view")
+            }
+        }
+
+        /// A click within the wheel's settle time lands on the node the tree shows under the pointer: the zoom goes to
+        /// POB before the click.
+        #[test]
+        fn click_right_after_wheel_hits_the_shown_node() {
+            let Some(mut pob) = tree_pob() else { return };
+            pob.reset_view(3);
+            let [vx, vy, ..] = pob.tree().viewport;
+            let wheel_at = (vx + 150.0, vy + 150.0);
+            pob.input.pointer(wheel_at.0, wheel_at.1);
+            assert!(pob.input.wheel(wheel_at.0, wheel_at.1, 1, false));
+            let shown = pob.input.slots().unwrap();
+            let (id, x, y) = pob.allocatable_where(
+                |x, y| ((vx as f64 + shown.pan_x as f64 + x * shown.zoom as f64) as f32, (vy as f64 + shown.pan_y as f64 + y * shown.zoom as f64) as f32),
+                |x, y| (x - wheel_at.0).hypot(y - wheel_at.1) > 300.0,
+            );
+            assert!(pob.input.holding(), "still in the wheel's settle time");
+            assert!(pob.input.press(x, y, false));
+            assert!(pob.input.release(x, y));
+            pob.handed_over();
+            assert_eq!(pob.num("main.modes.BUILD.treeTab.viewer.zoomLevel"), 4.0);
+            assert_eq!(pob.eval(&format!("main.modes.BUILD.spec.allocNodes[{id}] ~= nil")), "true");
+        }
+
+        /// The tree's tooltips (its sublayers 99 and 100) are marked, for the UI to hide while it moves the tree.
+        #[test]
+        fn tree_tooltips_are_marked() {
+            let Some(mut pob) = tree_pob() else { return };
+            pob.reset_view(3);
+            let (_, x, y) = pob.allocatable();
+            pob.input.pointer(x, y);
+            pob.frames(3);
+            let frame = pob.shared.frame.lock().unwrap().clone();
+            assert!(!frame.tree_tips.is_empty(), "a node's tooltip");
+            assert!(frame.tree_tips.iter().all(|&i| i >= frame.under_tree && i < frame.items.len()));
+            pob.input.pointer(-1.0, -1.0);
+            pob.frames(3);
+            assert!(pob.shared.frame.lock().unwrap().tree_tips.is_empty());
+        }
+
+        /// The tree's items are in its coordinates: mapped back through the frame's scale and offset, each image lands
+        /// where POB draws it on the screen without the tree's canvas, within half a point.
+        #[test]
+        fn tree_items_are_in_tree_space() {
+            let Some(mut pob) = tree_pob() else { return };
+            pob.input.pointer(-1.0, -1.0);
+            pob.reset_view(3);
+            pob.shared.tree_layer.store(false, std::sync::atomic::Ordering::SeqCst);
+            pob.frames(3);
+            let screen = pob.shared.frame.lock().unwrap().clone();
+            pob.shared.tree_layer.store(true, std::sync::atomic::Ordering::SeqCst);
+            pob.frames(3);
+            assert!(screen.tree.is_none());
+            let t = pob.tree();
+            let [vx, vy, w, h] = t.viewport;
+            let (mut matched, mut checked) = (0, 0);
+            for item in &t.items.items {
+                let Cmd::Image { uri, dst, .. } = &item.cmd else { continue };
+                let s = [
+                    (dst[0] as f64 * t.scale + t.offset[0]) as f32,
+                    (dst[1] as f64 * t.scale + t.offset[1]) as f32,
+                    (dst[2] as f64 * t.scale) as f32,
+                    (dst[3] as f64 * t.scale) as f32,
+                ];
+                if s[0] < vx || s[1] < vy || s[0] + s[2] > vx + w || s[1] + s[3] > vy + h {
+                    continue;
+                }
+                checked += 1;
+                let found = screen.items.iter().any(|i| match &i.cmd {
+                    Cmd::Image { uri: u, dst: d, .. } => {
+                        u == uri && (0..4).all(|k| (d[k] + if k < 2 { i.viewport[k] } else { 0.0 } - s[k]).abs() <= 0.5)
+                    }
+                    _ => false,
+                });
+                matched += usize::from(found);
+                if !found {
+                    let near: Vec<_> = screen
+                        .items
+                        .iter()
+                        .filter_map(|i| match &i.cmd {
+                            Cmd::Image { uri: u, dst: d, .. } if u == uri => Some((i.viewport, *d)),
+                            _ => None,
+                        })
+                        .filter(|(_, d)| (d[0] - s[0]).abs() < 50.0 && (d[1] - s[1]).abs() < 50.0)
+                        .collect();
+                    panic!("{uri} at {s:?} (tree {dst:?}) is not where POB draws it; near: {near:?}");
+                }
+            }
+            let background = t.items.items.iter().filter(|i| matches!(&i.cmd, Cmd::Image { dst, .. } if dst[2] > 1000.0)).count();
+            let ui = pob.shared.frame.lock().unwrap().clone();
+            eprintln!(
+                "{matched} of {checked} images in view where POB draws them; {} tree items, {background} of them the background's; {} items over the tree, {} under it",
+                t.items.items.len(),
+                ui.items.len(),
+                ui.under_tree,
+            );
+            assert!(matched > 100);
+        }
+
+        /// While nothing changes, the tree's items stay the same (its jewels' rings stand still): its version too.
+        #[test]
+        fn tree_layer_is_stable_while_idle() {
+            let Some(mut pob) = tree_pob() else { return };
+            pob.input.pointer(-1.0, -1.0);
+            pob.reset_view(3);
+            pob.frames(2);
+            let before = pob.tree();
+            let perf = *pob.shared.perf.lock().unwrap();
+            pob.frames(3);
+            let after = pob.tree();
+            let now = *pob.shared.perf.lock().unwrap();
+            let frames = (now.frames - perf.frames).max(1) as f64;
+            eprintln!(
+                "a frame of the tree: {:.2} ms, publishing it {:.2} ms",
+                (now.frame_us - perf.frame_us) as f64 / frames / 1000.0,
+                (now.publish_us - perf.publish_us) as f64 / frames / 1000.0
+            );
+            if let Some((a, b)) = before.items.items.iter().zip(&after.items.items).find(|(a, b)| a != b) {
+                eprintln!("first change: {a:?}\n  then {b:?}");
+            }
+            eprintln!("{} items then {}", before.items.items.len(), after.items.items.len());
+            assert_eq!(before.version, after.version);
+            assert!(Arc::ptr_eq(&before.items, &after.items));
+        }
+
+        /// A press on a node that moves 3 points before it goes up is a click: the node is allocated.
+        #[test]
+        fn press_without_drag_reaches_pob_as_click() {
+            let Some(mut pob) = tree_pob() else { return };
+            pob.reset_view(3);
+            let (id, x, y) = pob.allocatable();
+            pob.input.pointer(x, y);
+            pob.frames(2);
+            assert!(pob.tree().free, "nothing over the tree");
+            assert!(pob.input.press(x, y, false));
+            pob.input.pointer(x + 3.0, y);
+            assert!(!pob.input.dragging());
+            assert!(pob.input.release(x + 3.0, y));
+            pob.frames(2);
+            assert_eq!(pob.eval(&format!("main.modes.BUILD.spec.allocNodes[{id}] ~= nil")), "true");
+        }
+
+        /// A drag pans natively: POB sees no pointer move while it goes on, and takes the pan, (120, -40), when it ends;
+        /// what shows does not move when it does.
+        #[test]
+        fn drag_writes_pan_back() {
+            let Some(mut pob) = tree_pob() else { return };
+            pob.reset_view(3);
+            pob.lua(
+                "if not __t_cursor then __t_cursor = GetCursorPos GetCursorPos = function() local x, y = __t_cursor() \
+                 if __t_last and (x ~= __t_last[1] or y ~= __t_last[2]) then __t_moves = __t_moves + 1 end \
+                 __t_last = { x, y } return x, y end end __t_moves = 0",
+            );
+            let (x, y) = pob.centre();
+            pob.input.pointer(x, y);
+            pob.frames(2);
+            let (x0, y0) = (pob.num("main.modes.BUILD.treeTab.viewer.zoomX"), pob.num("main.modes.BUILD.treeTab.viewer.zoomY"));
+            assert!(pob.input.press(x, y, false));
+            pob.lua("__t_moves = 0");
+            for i in 1..=10 {
+                pob.input.pointer(x + 12.0 * i as f32, y - 4.0 * i as f32);
+                pob.frames(1);
+            }
+            assert!(pob.input.dragging());
+            assert_eq!(pob.input.relative(), Some((120.0, -40.0, 1.0)));
+            assert_eq!(pob.num("__t_moves"), 0.0, "POB saw the pointer move");
+            assert_eq!(pob.num("main.modes.BUILD.treeTab.viewer.zoomX"), x0, "POB dragged too");
+            let shown = pob.input.slots();
+            assert!(pob.input.release(x + 120.0, y - 40.0));
+            pob.input.take_move();
+            pob.handed_over();
+            assert_eq!(pob.num("main.modes.BUILD.treeTab.viewer.zoomX") - x0, 120.0);
+            assert_eq!(pob.num("main.modes.BUILD.treeTab.viewer.zoomY") - y0, -40.0);
+            assert_eq!(pob.input.relative(), Some((0.0, 0.0, 1.0)));
+            assert_eq!(pob.input.slots(), shown);
+            assert_eq!(pob.input.take_move(), None, "the tree jumped as POB took the pan");
+            assert_eq!(pob.eval("main.modes.BUILD.spec.allocNodes ~= nil"), "true");
+        }
+
+        /// The tree drawn anew in the middle of a drag (a node allocated) leaves the drag where it is.
+        #[test]
+        fn pan_survives_tree_redraw() {
+            let Some(mut pob) = tree_pob() else { return };
+            pob.reset_view(3);
+            let (x, y) = pob.centre();
+            pob.input.pointer(x, y);
+            pob.frames(1);
+            let x0 = pob.num("main.modes.BUILD.treeTab.viewer.zoomX");
+            assert!(pob.input.press(x, y, false));
+            pob.input.pointer(x + 60.0, y);
+            pob.frames(1);
+            let (shown, version) = (pob.input.slots(), pob.tree().version);
+            pob.lua(
+                r#"local b = main.modes.BUILD for id, n in pairs(b.spec.nodes) do
+                    if n.path and not n.alloc and n.type == "Normal" and not n.ascendancyName then
+                        b.spec:AllocNode(n) b.spec:AddUndoState() b.buildFlag = true break end end"#,
+            );
+            pob.wait(|| pob.tree().version != version, "the tree drawn anew");
+            pob.sync();
+            assert!(pob.input.dragging());
+            assert_eq!(pob.input.slots(), shown);
+            pob.input.pointer(x + 90.0, y);
+            assert!(pob.input.release(x + 90.0, y));
+            pob.handed_over();
+            assert_eq!(pob.num("main.modes.BUILD.treeTab.viewer.zoomX") - x0, 90.0);
+        }
+
+        /// At zoom level 12 the wheel zooms no further in: the tree's zoom stays POB's, and POB's level 12.
+        #[test]
+        fn wheel_clamps_to_pob_levels() {
+            let Some(mut pob) = tree_pob() else { return };
+            pob.reset_view(12);
+            let (x, y) = pob.centre();
+            pob.input.pointer(x, y);
+            for _ in 0..3 {
+                assert!(pob.input.wheel(x + 50.0, y + 20.0, 1, false));
+            }
+            assert_eq!(pob.input.relative().map(|r| r.2), Some(1.0));
+            pob.input.settle();
+            pob.frames(2);
+            assert_eq!(pob.input.relative(), Some((0.0, 0.0, 1.0)));
+            assert_eq!(pob.num("main.modes.BUILD.treeTab.viewer.zoomLevel"), 12.0);
+        }
+
+        /// The wheel zooms natively as POB's does: once POB has taken the zoom, it shows what the tree showed.
+        #[test]
+        fn tree_wheel_zoom_matches_pob() {
+            let Some(mut pob) = tree_pob() else { return };
+            pob.reset_view(3);
+            let (x, y) = pob.centre();
+            pob.input.pointer(x + 200.0, y - 100.0);
+            assert!(pob.input.wheel(x + 200.0, y - 100.0, 1, false));
+            assert!(pob.input.wheel(x + 200.0, y - 100.0, 1, false));
+            pob.frames(1);
+            let shown = pob.input.slots().unwrap();
+            pob.input.settle();
+            pob.input.take_move();
+            pob.handed_over();
+            assert_eq!(pob.num("main.modes.BUILD.treeTab.viewer.zoomLevel"), 5.0);
+            let pob_shows = pob.input.slots().unwrap();
+            assert!((pob_shows.pan_x - shown.pan_x).abs() < 0.01 && (pob_shows.pan_y - shown.pan_y).abs() < 0.01);
+            assert!((pob_shows.zoom / shown.zoom - 1.0).abs() < 1e-5, "{pob_shows:?} {shown:?}");
+            assert_eq!(pob.input.take_move(), None);
+        }
     }
 }

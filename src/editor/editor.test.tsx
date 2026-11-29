@@ -1,4 +1,5 @@
 import { expect, open, test } from "nsh/test";
+import { wheelAction } from "./pages/tree/wheel";
 
 // Needs an installed Path of Building (the launcher's settings).
 test("opens a build on the official Path of Building and shows its sidebar", async () => {
@@ -81,4 +82,43 @@ test("shows the AI analysis tab after Calcs", async () => {
   expect(texts.indexOf("AI analysis")).toBe(texts.indexOf("Calcs") + 1);
   await app.press("text:AI analysis");
   await app.waitUntil(() => app.texts().some((t) => t.startsWith("Press Analyse") || t === "No AI found"), { timeout: 10000 });
+});
+
+// Panning moves the view's animated values only: the tree is not recorded again (NSH pans the recording, by its tiles).
+test("tree_draw_does_not_rerun_on_pan", async () => {
+  const app = await open("./tree.fixture.tsx", { width: 1000, height: 700 });
+  await app.waitUntil(() => app.texts().some((t) => /^draws [1-9]/.test(t)), { timeout: 10000 });
+  await app.wait(300);
+  const before = app.texts().find((t) => t.startsWith("draws "));
+  await app.press("text:Pan");
+  await app.waitFor("text:pans 50", { timeout: 5000 });
+  await app.wait(300);
+  expect(app.texts().find((t) => t.startsWith("draws "))).toBe(before);
+});
+
+// NSH draws a canvas from tiles only when its drawing is save → translate(pan) → scale(zoom) → … → restore, with nothing
+// painting before the translate and at least 512 operations after it (nsh_core::canvas::tiles::MIN_TILED_OPS). nsh/test
+// shows no recorded operations, so the fixture spies on the calls the tree makes on its context.
+test("tree_drawing_is_shaped_for_tiles", async () => {
+  const app = await open("./tree.fixture.tsx", { width: 1000, height: 700 });
+  await app.waitUntil(() => app.texts().some((t) => t.startsWith("shape ")), { timeout: 10000 });
+  const shape = app.texts().find((t) => t.startsWith("shape "))!;
+  const m = /^shape (.*) before (\d+) after (\d+)$/.exec(shape);
+  expect(m?.[1]).toBe("save|translate(slot,slot)|scale(zoom)|…|restore");
+  expect(Number(m?.[2])).toBe(0);
+  expect(Number(m?.[3])).toBeGreaterThanOrEqual(512);
+});
+
+// A trackpad's two-finger scroll zooms the tree, as the classic one does; nsh/test cannot send a wheel, so the mapping is tested.
+test("trackpad_scroll_zooms_tree", async () => {
+  const pixel = (y: number) => wheelAction({ deltaMode: "pixels", delta: { x: 30, y } });
+  const near = (got: number, want: number) => expect(Math.abs(got - want)).toBeLessThan(0.001);
+  // A level (1.2×) per 90 px, as the classic tree's.
+  near(pixel(-90).zoom, 1.2);
+  near(pixel(90).zoom, 1 / 1.2);
+  near(pixel(-180).zoom, 1.44);
+  // A mouse wheel: 1.15× a notch.
+  near(wheelAction({ deltaMode: "lines", delta: { x: 0, y: -3 } }).zoom, Math.pow(1.15, 3));
+  near(wheelAction({ deltaMode: "lines", delta: { x: 0, y: 3 } }).zoom, Math.pow(1.15, -3));
+  for (const y of [-50, 0, 50]) expect(Object.keys(pixel(y))).toEqual(["zoom"]);
 });

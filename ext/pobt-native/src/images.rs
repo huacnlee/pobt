@@ -42,7 +42,12 @@ fn registry() -> std::sync::MutexGuard<'static, Registry> {
 }
 
 pub fn cache_dir() -> PathBuf {
-    let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
+    // In the user's home (`%LOCALAPPDATA%`, `~/Library/Caches`, `~/.cache`), which `nsh.json` lets the canvas read
+    // (`${homeDir}`): the canvas leaves out an image anywhere else, as the system's temporary folder on macOS.
+    let base = std::env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .or_else(dirs::cache_dir)
+        .unwrap_or_else(std::env::temp_dir);
     let dir = base.join("pobt").join("cache");
     let _ = std::fs::create_dir_all(&dir);
     dir

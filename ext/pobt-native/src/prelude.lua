@@ -406,6 +406,93 @@ function __pobt_hookClasses()
 	end
 	__pobt_hookEdit(classes)
 	__pobt_hookGemSelect(classes)
+	__pobt_hookTree(classes)
+end
+
+-- The classic tree on a canvas of its own: what the tree tab's PassiveTreeView draws goes between sg.TreeBegin and
+-- sg.TreeEnd, which take it into the tree's coordinates, with how POB placed it (scale = min(w, h) / tree.size * zoom,
+-- offset = zoomX + viewPort.x + viewPort.width / 2). The UI pans and zooms it natively, and hands the change back with
+-- __pobt_treePan and __pobt_treeZoom; __pobt_treeSeq numbers the last it handed back, which TreeEnd reports. The
+-- jewels' rings stand still (GetTime is 0 while the tree draws), so the tree draws the same while nothing changes.
+__pobt_treeSeq = 0
+local treeShown
+
+local function mouseOverControl(host)
+	if type(host) ~= "table" or type(host.GetMouseOverControl) ~= "function" then
+		return false
+	end
+	local ok, over = pcall(host.GetMouseOverControl, host)
+	return ok and over ~= nil
+end
+
+local function clampTree(view, viewPort)
+	local c = view.zoom * 2 / 3
+	view.zoomX = math.min(math.max(view.zoomX, -viewPort.width * c), viewPort.width * c)
+	view.zoomY = math.min(math.max(view.zoomY, -viewPort.height * c), viewPort.height * c)
+end
+
+function __pobt_hookTree(classes)
+	local view = classes.PassiveTreeView
+	if not view or rawget(view, "__pobt") or type(view.Draw) ~= "function" then
+		return
+	end
+	local draw = view.Draw
+	view.Draw = function(self, build, viewPort, ...)
+		local treeTab = type(build) == "table" and build.treeTab
+		local tree = treeTab and treeTab.viewer == self and type(viewPort) == "table" and build.spec and build.spec.tree
+		if not tree or type(tree.size) ~= "number" or tree.size <= 0 then
+			return draw(self, build, viewPort, ...)
+		end
+		local base = math.min(viewPort.width, viewPort.height) / tree.size
+		local bg = tree.assets and (tree.assets.Background2 or tree.assets.Background1)
+		sg.TreeBegin(base, bg and bg.handle and bg.handle.id or -1)
+		local getTime = GetTime
+		GetTime = function() return 0 end
+		local r = pack(pcall(draw, self, build, viewPort, ...))
+		GetTime = getTime
+		treeShown = { view = self, viewPort = viewPort }
+		local zoom, zoomX, zoomY = self.zoom or 1, self.zoomX or 0, self.zoomY or 0
+		local free = not (main and main.popups and main.popups[1]) and not mouseOverControl(treeTab) and not mouseOverControl(build)
+		sg.TreeEnd(base * zoom, zoomX + viewPort.x + viewPort.width / 2, zoomY + viewPort.y + viewPort.height / 2,
+			viewPort.x, viewPort.y, viewPort.width, viewPort.height, self.zoomLevel or 0, zoomX, zoomY, __pobt_treeSeq, free)
+		if not r[1] then
+			error(r[2], 0)
+		end
+		return unpack(r, 2, r.n)
+	end
+	view.__pobt = true
+end
+
+-- A drag the UI made natively: the tree's pan by dx, dy, clamped as POB clamps it; no drag of POB's own goes on.
+function __pobt_treePan(dx, dy, seq)
+	__pobt_treeSeq = seq or __pobt_treeSeq
+	local shown = treeShown
+	if not shown then
+		return
+	end
+	local view = shown.view
+	view.zoomX = (view.zoomX or 0) + dx
+	view.zoomY = (view.zoomY or 0) + dy
+	clampTree(view, shown.viewPort)
+	view.dragX, view.dragY, view.dragging = nil, nil, false
+end
+
+-- The wheel the UI turned natively: the tree's zoom to level, about the point x, y, as POB's wheel zooms it.
+function __pobt_treeZoom(level, x, y, seq)
+	__pobt_treeSeq = seq or __pobt_treeSeq
+	local shown = treeShown
+	if not shown then
+		return
+	end
+	local view = shown.view
+	local getCursorPos = GetCursorPos
+	GetCursorPos = function() return x, y end
+	local ok, err = pcall(view.Zoom, view, level - view.zoomLevel, shown.viewPort)
+	GetCursorPos = getCursorPos
+	if not ok then
+		error(err, 0)
+	end
+	clampTree(view, shown.viewPort)
 end
 
 function __pobt_hookEdit(classes)

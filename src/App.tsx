@@ -1,4 +1,4 @@
-import { Clipboard, Image, type JSX, Scroll, Shader, signal, Text, View, type ViewStyle } from "nsh";
+import { Clipboard, effect, Image, type JSX, perfStats, Scroll, setFpsEnabled, Shader, signal, Text, View, type ViewStyle } from "nsh";
 import { t as marketT } from "nsh/i18n";
 import { currentWindow } from "nsh/desktop";
 import { checkForUpdate, downloadUpdate, installAndRestart, installOnQuit, shellInfo, type AppUpdate } from "nsh/updater";
@@ -9,7 +9,7 @@ import { GATE } from "./gate";
 import { BODY, BrassButton as Button, C, DISPLAY, ENGRAVED, Gate, GoldCheckbox, GoldRule as Rule, Plaque, PressButton, PrimaryButton, textIn } from "./ui/launcher";
 import { BuildEditor, editorBack, editorBackLabel } from "./editor/BuildEditor";
 import { Icon } from "nsh-icon";
-import { ChevronDown, ChevronLeft, ChevronRight } from "nsh-icon-lucide";
+import { Check, ChevronDown, ChevronLeft, ChevronRight } from "nsh-icon-lucide";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
 import { MarketStatus, MarketView } from "./market/Shell";
 import { Toaster, toast } from "./ui";
@@ -229,6 +229,7 @@ const UI: Record<string, Strings> = {
 const editorLabel = () => (void useLanguageOnce(), editorT("goPob"));
 const legacyLabel = () => (void useLanguageOnce(), editorT("legacy"));
 const githubProxyLabel = () => (void useLanguageOnce(), editorT("githubProxy"));
+const fpsLabel = () => (void useLanguageOnce(), editorT("fps"));
 const legacyHint = () => (void useLanguageOnce(), editorT("legacyHint"));
 const githubProxyHint = () => (void useLanguageOnce(), editorT("githubProxyHint"));
 const launcherLabel = () => (void useLanguageOnce(), editorT("launcher"));
@@ -406,12 +407,86 @@ interface InstallProgress {
   message: string;
 }
 
-function CardMenuItem(props: { label: string; color?: string; onSelect: () => void }) {
+function CardMenuItem(props: { label: string; color?: string; checked?: boolean; onSelect: () => void }) {
   const active = { backgroundColor: "rgba(177,141,78,0.18)" };
   return (
-    <MenuItem onSelect={props.onSelect} style={{ paddingHorizontal: 12, paddingVertical: 6 }} hoverStyle={active} focusStyle={active}>
-      <Text style={{ fontFamily: BODY, fontSize: 13, color: props.color ?? C.text }}>{props.label}</Text>
+    <MenuItem onSelect={props.onSelect} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 6 }} hoverStyle={active} focusStyle={active}>
+      <Text style={{ flex: 1, fontFamily: BODY, fontSize: 13, color: props.color ?? C.text }}>{props.label}</Text>
+      <If when={props.checked}>
+        <Icon icon={Check} size={12} strokeWidth={3} class={textIn(C.gold)} />
+      </If>
     </MenuItem>
+  );
+}
+
+/** Whether the FPS overlay shows (the Tools menu's switch; POBT_FPS=1 at the start), for as long as POBT runs. */
+const fpsOn = signal(!!Pob.devEnv("POBT_FPS"));
+if (fpsOn()) setFpsEnabled(true);
+const toggleFps = () => {
+  fpsOn.set(!fpsOn());
+  setFpsEnabled(fpsOn());
+};
+
+/** POB's running totals (`Pob.pobPerf`). */
+type PobPerf = { frames: number; frame_us: number; published: number; items: number; clipped: number; paints: number; paint_us: number };
+
+/**
+ * The FPS overlay, at the window's top right under the title bar: the frames the window shows (NSH's monitor), and
+ * while the classic Path of Building runs, what its frames cost each second: POB's own (`OnFrame` in Lua), the canvas
+ * drawings made of them, and how many draw commands and clipped images (a layer each on Windows) a frame has.
+ */
+function FpsOverlay() {
+  const pob = signal<{ fps: number; lua: number; paints: number; paint: number; items: number; clipped: number } | null>(null);
+  let last: PobPerf | null = null;
+  // A run of ticks per switch on: one switched off and on again within the second stops.
+  let run = 0;
+  const tick = (mine: number) => {
+    if (!fpsOn() || mine !== run) return;
+    const now = JSON.parse(Pob.pobPerf()) as PobPerf | null;
+    if (now && last) {
+      const frames = now.frames - last.frames;
+      const paints = now.paints - last.paints;
+      pob.set({
+        fps: frames,
+        lua: frames ? (now.frame_us - last.frame_us) / frames / 1000 : 0,
+        paints,
+        paint: paints ? (now.paint_us - last.paint_us) / paints / 1000 : 0,
+        items: now.items,
+        clipped: now.clipped,
+      });
+    } else if (!now) {
+      pob.set(null);
+    }
+    last = now;
+    setTimeout(() => tick(mine), 1000);
+  };
+  effect(() => {
+    if (fpsOn()) {
+      last = null;
+      tick(++run);
+    }
+  });
+  const line = { fontFamily: "monospace", fontSize: 11, color: "#d8f0c0" } as const;
+  return (
+    <If when={fpsOn()}>
+      <View style={{ position: "absolute", top: TITLE_BAR + 8, right: 12, paddingHorizontal: 8, paddingVertical: 5, gap: 2, borderRadius: 4, backgroundColor: "rgba(0,0,0,0.72)", pointerEvents: "none" }}>
+        <Text style={line}>
+          {(() => {
+            const s = perfStats();
+            return s ? `UI ${Math.round(s.fps)} fps  dropped ${Math.round(s.dropped * 100)}%` : "UI …";
+          })()}
+        </Text>
+        <If when={pob()}>
+          {(p) => (
+            <>
+              <Text style={line}>{`PoB ${p().fps} fps  Lua ${p().lua.toFixed(1)} ms`}</Text>
+              <Text style={line}>{`canvas ${p().paints}/s  record ${p().paint.toFixed(1)} ms`}</Text>
+              <Text style={line}>{`${p().items} draws  ${p().clipped} clipped`}</Text>
+            </>
+          )}
+        </If>
+      </View>
+    </If>
   );
 }
 
@@ -671,6 +746,8 @@ function TitleBar(props: {
             <If when={props.onAnalysis}>{(analyse) => <CardMenuItem label={analysisStrings(currentLanguage()).open} onSelect={() => analyse()()} />}</If>
             <If when={props.onTranslate}>{(check) => <CardMenuItem label={trCheckStrings(currentLanguage()).open} onSelect={() => check()()} />}</If>
             <If when={props.onMarket}>{(market) => <CardMenuItem label={marketLabel()} onSelect={() => market()()} />}</If>
+            <MenuSeparator />
+            <CardMenuItem label={fpsLabel()} checked={fpsOn()} onSelect={toggleFps} />
             <If when={props.onEditor}>
               {(editor) => (
                 <>
@@ -1730,6 +1807,12 @@ export function App() {
     watchLoading();
   };
   const t = () => strings((JSON.parse(Pob.settings()) as Settings).language);
+  // POBT_BENCH=tree-classic (scripts/bench-tree.sh): the classic Path of Building starts at once and its tree is dragged.
+  if (Pob.devEnv("POBT_BENCH") === "tree-classic") {
+    const err = Pob.benchTree();
+    if (err) console.log(`BENCH FAILED ${err}`);
+    else start();
+  }
   // Back to the launcher: POB quits as it would on closing (asking about unsaved changes first: it may stay, or quit
   // once the user answers), then the launcher shows.
   const back = () => {
@@ -1810,6 +1893,7 @@ export function App() {
           <MarketView />
         </View>
       </If>
+      <FpsOverlay />
       <Toaster />
     </View>
   );

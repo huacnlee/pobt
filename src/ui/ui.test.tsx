@@ -12,3 +12,17 @@ test("ui Checkbox reports presses", async () => {
   await app.press("text:Remember");
   await app.press("text:Remember");
 });
+
+// A HoverCard places its card from a 1-point view that follows the pointer until the card shows, so it lies right under
+// the pointer when the user clicks. It must take no pointer: on macOS it took the click, and a press on a row under a
+// hover card (a socket group of the Skills page) did nothing until the pointer moved. Headless, a tooltip's trigger
+// never covers a press, so only `nsh test --target macos` shows the failure; headless, this checks the press still
+// chooses the row under the card.
+test("a row under a hover card is chosen by the first press where the pointer rests", async () => {
+  const app = await open("./hovercard.fixture.tsx", { width: 400, height: 300, platform: "macos" });
+  await app.waitFor("text:chosen 0");
+  await app.hover("id:row2");
+  await app.waitFor("text:Card 2");
+  await app.press("id:row2");
+  await app.waitFor("text:chosen 2", { timeout: 2000 });
+});
