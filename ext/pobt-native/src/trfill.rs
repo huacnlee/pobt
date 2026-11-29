@@ -68,7 +68,9 @@ fn fill(req: &Request) -> Result<(Value, String), String> {
         return Err("nothingMissing".into());
     }
     let folder = crate::trs::dir(&req.language).filter(|d| d.is_dir()).ok_or("noDictionary")?;
-    let text = ai::run_agent(&JOB, &req.agent, &prompt(req), Some(&folder))?;
+    let skill = std::fs::read_to_string(folder.join(SKILL)).unwrap_or_default();
+    let refs = references(&dictionary_rows(&req.language), &req.lines);
+    let text = ai::run_agent(&JOB, &req.agent, &prompt(req, &skill, &refs), Some(&folder))?;
     JOB.update(|p| p.step = "parsing".into());
     let file = folder.join(FILE);
     let known = rows_of(&std::fs::read(&file).unwrap_or_default()).into_iter().map(|(en, _)| en).collect::<HashSet<_>>();
@@ -90,29 +92,115 @@ fn language_name(language: &str) -> &str {
     }
 }
 
-pub fn prompt(req: &Request) -> String {
+pub fn prompt(req: &Request, skill: &str, refs: &[(String, String)]) -> String {
     let lang = language_name(&req.language);
     let lines: String = req.lines.iter().map(|l| format!("{l}\n")).collect();
+    let skill = if skill.trim().is_empty() { String::new() } else { format!("=== How the dictionary words the game ===\n{}\n\n", skill.trim()) };
+    let refs = if refs.is_empty() {
+        String::new()
+    } else {
+        let mut w = csv::WriterBuilder::new().quote_style(csv::QuoteStyle::Always).from_writer(Vec::new());
+        for (en, zh) in refs {
+            let _ = w.write_record([en, zh]);
+        }
+        format!("=== The dictionary's rows closest to the lines ===\n{}\n", String::from_utf8_lossy(&w.into_inner().unwrap_or_default()))
+    };
     format!(
         "You translate Path of Exile text for POBT (Path of Building with its screens translated) into {lang}.\n\
          \n\
-         The folder you are in is POBT's dictionary in that language: CSV files of \"English\",\"translation\" rows; \
-         tencent/game.csv has the game's own words for its mods, bases, uniques, gems and passives. Before you \
-         translate a line, search those files (Grep) for its words and names, and translate as they do: the same \
-         names for skills, items, passives, keywords and stats, the same wording for the same kind of mod, their \
-         punctuation and spacing. You only read; change nothing.\n\
+         Word each line as POBT's dictionary does: the guide and the dictionary's closest rows below show how. The \
+         folder you are in is that dictionary (CSV files of \"English\",\"translation\" rows; tencent/game.csv has the \
+         game's own words for its mods, bases, uniques, gems and passives): search it (Grep) only for a name or a \
+         wording the rows below do not settle. You only read; change nothing.\n\
          \n\
          Answer with one JSON object and nothing else: {{\"rows\": [{{\"en\": \"...\", \"zh\": \"...\"}}]}}\n\
          - en: the line as it is, or, when it has numbers that change from item to item (a mod's values), the line \
          with each such number as {{0}}, {{1}}… in order (\"Gain {{0}} Life per Enemy Killed\"); zh then has the same \
          holes.\n\
          - zh: the translation, whatever the language (the key is only named zh).\n\
+         - Translate only the game's words: mods, items, bases, passives, skills and gems, their names and \
+         descriptions. Leave out flavour text (a unique's lore, quotes, poems), tips and help about Path of Building \
+         itself.\n\
          - Leave out a line you are not sure of. Never make up the name of a unique, a base, a skill or a passive \
-         that the files do not have: leave that line out.\n\
+         that the dictionary does not have: leave that line out.\n\
          \n\
-         The lines, one per line, from the build \"{build}\":\n{lines}",
+         {skill}{refs}=== The lines, one per line, from the build \"{build}\" ===\n{lines}",
         build = req.build,
     )
+}
+
+/// The guide to the dictionary's wording, in `trs/<language>/`, for the agent (none for a language without one).
+const SKILL: &str = "SKILL.md";
+/// How many of the dictionary's rows the agent is given per line, and how many characters of them in all.
+const PER_LINE: usize = 6;
+const BUDGET: usize = 6000;
+
+/// The rows of the dictionary of `language`, as `Dictionary::load` reads them (its CSVs, then the game's words), each
+/// English once: what `references` chooses from.
+fn dictionary_rows(language: &str) -> Vec<(String, String)> {
+    let game = crate::trs::files(&format!("{language}/tencent")).into_iter().filter(|(name, _)| name == "game.csv");
+    let mut seen = HashSet::new();
+    crate::trs::files(language)
+        .into_iter()
+        .chain(game)
+        .flat_map(|(_, data)| rows_of(&data))
+        .filter(|(en, zh)| !en.starts_with("##") && !zh.trim().is_empty() && en.len() <= 160 && en.bytes().any(|c| c.is_ascii_alphabetic()))
+        .filter(|(en, _)| seen.insert(en.clone()))
+        .collect()
+}
+
+/// The words of English text that tell rows apart: lower case, three letters or more, not the commonest.
+fn words(text: &str) -> HashSet<String> {
+    const COMMON: &[&str] = &["the", "and", "for", "with", "you", "your", "are", "per", "from", "that", "have", "has", "its", "while", "when", "into", "can", "all", "not", "any"];
+    text.split(|c: char| !c.is_ascii_alphabetic())
+        .filter(|w| w.len() >= 3)
+        .map(str::to_ascii_lowercase)
+        .filter(|w| !COMMON.contains(&w.as_str()))
+        .collect()
+}
+
+/// Of `rows`, those closest to `lines`: for each line the rows sharing its rarest words (each word weighs by how few
+/// rows have it), shorter first when as close, at most `PER_LINE`; taken a line at a time, best first, up to `BUDGET`
+/// characters.
+pub fn references(rows: &[(String, String)], lines: &[String]) -> Vec<(String, String)> {
+    let mut index: std::collections::HashMap<String, Vec<usize>> = std::collections::HashMap::new();
+    for (i, (en, _)) in rows.iter().enumerate() {
+        for w in words(en) {
+            index.entry(w).or_default().push(i);
+        }
+    }
+    let n = rows.len().max(1) as f64;
+    let per_line: Vec<Vec<usize>> = lines
+        .iter()
+        .map(|line| {
+            let mut score: std::collections::HashMap<usize, f64> = std::collections::HashMap::new();
+            for w in words(line) {
+                let Some(hits) = index.get(&w) else { continue };
+                let weight = (n / hits.len() as f64).ln();
+                for &i in hits {
+                    *score.entry(i).or_default() += weight;
+                }
+            }
+            let mut best: Vec<(usize, f64)> = score.into_iter().filter(|(i, _)| rows[*i].0 != *line).collect();
+            best.sort_by(|a, b| b.1.total_cmp(&a.1).then(rows[a.0].0.len().cmp(&rows[b.0].0.len())).then(a.0.cmp(&b.0)));
+            best.into_iter().take(PER_LINE).map(|(i, _)| i).collect()
+        })
+        .collect();
+    let (mut out, mut taken, mut size) = (Vec::new(), HashSet::new(), 0);
+    for rank in 0..PER_LINE {
+        for best in &per_line {
+            let Some(&i) = best.get(rank) else { continue };
+            let (en, zh) = &rows[i];
+            if size + en.len() + zh.len() > BUDGET {
+                return out;
+            }
+            if taken.insert(i) {
+                size += en.len() + zh.len();
+                out.push((en.clone(), zh.clone()));
+            }
+        }
+    }
+    out
 }
 
 /// The rows in the agent's answer: its JSON object, from its first `{` to its last `}`.
@@ -357,10 +445,42 @@ mod tests {
 
     #[test]
     fn asks_for_the_lines_in_the_language() {
-        let p = prompt(&Request { agent: "claude".into(), language: "zh-rCN".into(), build: "Xiaobo".into(), lines: s(&["Storm Mitts", "Gain 24 Life"]) });
+        let req = Request { agent: "claude".into(), language: "zh-rCN".into(), build: "Xiaobo".into(), lines: s(&["Storm Mitts", "Gain 24 Life"]) };
+        let p = prompt(&req, "# Guide\nLife is 生命.", &[("Life".into(), "生命".into())]);
         assert!(p.contains("Simplified Chinese"));
-        assert!(p.contains("\"Xiaobo\":\nStorm Mitts\nGain 24 Life\n"));
+        assert!(p.contains("\"Xiaobo\" ===\nStorm Mitts\nGain 24 Life\n"));
         assert!(p.contains("{0}"));
+        assert!(p.contains("=== How the dictionary words the game ===\n# Guide\nLife is 生命.\n"));
+        assert!(p.contains("closest to the lines ===\n\"Life\",\"生命\"\n"));
+        // without a guide or rows, no empty sections
+        let bare = prompt(&req, "", &[]);
+        assert!(!bare.contains("How the dictionary words") && !bare.contains("closest to the lines"));
+    }
+
+    /// The rows sharing a line's rarest words come first; each row once, within the budget.
+    #[test]
+    fn chooses_the_closest_rows() {
+        let rows: Vec<(String, String)> = [
+            ("Gain {0} Life per Enemy Killed", "每击败一个敌人获得 {0} 生命"),
+            ("Gain {0} Mana per Enemy Killed", "每击败一个敌人获得 {0} 魔力"),
+            ("{0}% increased maximum Life", "生命上限提高 {0}%"),
+            ("Blind you inflict is permanent", "你施加的致盲为永久效果"),
+            ("Life", "生命"),
+        ]
+        .iter()
+        .map(|(a, b)| (a.to_string(), b.to_string()))
+        .collect();
+        let refs = references(&rows, &s(&["Gain 24 Life per Enemy Hit", "Blind Enemies on Hit"]));
+        assert_eq!(refs[0].0, "Gain {0} Life per Enemy Killed");
+        assert_eq!(refs[1].0, "Blind you inflict is permanent");
+        assert_eq!(refs.iter().map(|r| &r.0).collect::<HashSet<_>>().len(), refs.len());
+        assert!(references(&rows, &s(&["Nothing alike"])).is_empty());
+        // the real dictionary: a few thousand characters at most
+        let real = dictionary_rows("zh-rCN");
+        let refs = references(&real, &s(&["Gain a random Shrine Buff for 15 seconds when you Blind a", "Bottomless Quartz Flask of the Cheetah"]));
+        let size: usize = refs.iter().map(|(a, b)| a.len() + b.len()).sum();
+        assert!(!refs.is_empty() && size <= BUDGET, "{size}");
+        assert!(refs.iter().any(|(en, _)| en.contains("Shrine")), "{refs:?}");
     }
 
     /// The agent on this machine (`POBT_AGENT`, "claude" by default) translating lines of a build; its rows are kept in

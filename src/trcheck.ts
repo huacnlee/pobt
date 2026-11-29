@@ -17,12 +17,16 @@ export interface FillRow {
 export type FillProgress = Omit<AiProgress, "report"> & { report: { rows: FillRow[]; file: string; kept: number } | null };
 
 const COLOUR = /\^(x[0-9A-Fa-f]{6}|[0-9])/g;
+/** The colours of what is not the game's words to translate: a unique's flavour text (and its name, read apart), and
+ * POB's tips ("Tip: Press Ctrl+D…"), as POB's colorCodes UNIQUE and TIP. */
+const NOT_GAME = /^\s*\^x(AF6025|80A080)/i;
 
 /** `text` without POB's colour codes. */
 export const plainText = (text: string) => text.replace(COLOUR, "").trim();
 
 /** The text of the open build the screens show, as POB writes it (colours kept, for the dictionary reads them): its
- * items' names, bases and tooltips' lines, and its skills' gems and what grants them. */
+ * items' names, bases and tooltips' lines (their mods and descriptions, not flavour text or tips), and its skills'
+ * gems and what grants them. */
 export async function buildTexts(): Promise<string[]> {
   const out: string[] = [];
   const add = (text?: string) => {
@@ -34,7 +38,7 @@ export async function buildTexts(): Promise<string[]> {
     add(item.name);
     add(item.base);
     const tip = await tooltipOf(item.id).catch(() => null);
-    for (const line of tip?.lines ?? []) add(line.text);
+    for (const line of tip?.lines ?? []) if (line.text && !NOT_GAME.test(line.text)) add(line.text);
   }
   const first = await readSkills(1).catch(() => null);
   for (let group = 1; group <= (first?.groups.length ?? 0); group++) {
@@ -92,9 +96,9 @@ const STRINGS: Record<string, TrCheckStrings> = {
     },
     kept: (n, file) => `${n} rows kept in ${file}; the screens use them already.`,
     why: { "": "Kept", holes: "Its {0} holes differ", noLine: "Translates no line of the build", known: "Already there" },
-    submit: "Offer them to POBT (pull request)",
-    submitting: "Opening a pull request with gh…",
-    submitted: "Pull request opened",
+    submit: "Submit PR",
+    submitting: "Submitting the PR with gh…",
+    submitted: "PR submitted",
     noGh: "Sign in to GitHub's gh to offer them to POBT; they are kept here meanwhile.",
   },
   "zh-rCN": {
@@ -120,9 +124,9 @@ const STRINGS: Record<string, TrCheckStrings> = {
     },
     kept: (n, file) => `已保存 ${n} 行到 ${file}，界面已经在用了。`,
     why: { "": "已保存", holes: "{0} 占位符对不上", noLine: "翻译不了构筑里的任何一行", known: "已有" },
-    submit: "提交给 POBT（Pull Request）",
-    submitting: "正在用 gh 提交 Pull Request…",
-    submitted: "Pull Request 已提交",
+    submit: "提交 PR",
+    submitting: "正在用 gh 提交 PR…",
+    submitted: "PR 已提交",
     noGh: "登录 GitHub 的 gh 后可提交给 POBT；在此之前只在本机生效。",
   },
   "zh-rTW": {
@@ -148,9 +152,9 @@ const STRINGS: Record<string, TrCheckStrings> = {
     },
     kept: (n, file) => `已儲存 ${n} 行到 ${file}，介面已經在用了。`,
     why: { "": "已儲存", holes: "{0} 佔位符對不上", noLine: "翻譯不了構築裡的任何一行", known: "已有" },
-    submit: "提交給 POBT（Pull Request）",
-    submitting: "正在用 gh 提交 Pull Request…",
-    submitted: "Pull Request 已提交",
+    submit: "提交 PR",
+    submitting: "正在用 gh 提交 PR…",
+    submitted: "PR 已提交",
     noGh: "登入 GitHub 的 gh 後可提交給 POBT；在此之前只在本機生效。",
   },
   "ko-KR": {
@@ -176,9 +180,9 @@ const STRINGS: Record<string, TrCheckStrings> = {
     },
     kept: (n, file) => `${n}줄을 ${file}에 저장했습니다. 화면에 이미 적용되었습니다.`,
     why: { "": "저장됨", holes: "{0} 자리 표시자가 다름", noLine: "빌드의 어떤 줄도 번역하지 않음", known: "이미 있음" },
-    submit: "POBT에 제출 (Pull Request)",
-    submitting: "gh로 Pull Request를 여는 중…",
-    submitted: "Pull Request를 열었습니다",
+    submit: "PR 제출",
+    submitting: "gh로 PR을 제출하는 중…",
+    submitted: "PR을 제출했습니다",
     noGh: "GitHub의 gh에 로그인하면 POBT에 제출할 수 있습니다. 그 전에는 이 컴퓨터에서만 적용됩니다.",
   },
 };
