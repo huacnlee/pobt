@@ -226,12 +226,17 @@ return function(s)
 			end
 			local k = layer or 0
 			if byLayer[k] == nil then
-				local path, w, h, absolute = not layer and files[handle], 0, 0, nil
-				if path and handle.ImageSize then
-					w, h = handle:ImageSize()
-				elseif uriOf and handle.id then
+				-- Prefer ImgUri: it points at the host's cache under ${homeDir}, which the canvas may read. PoB's own
+				-- TreeData path (relative `files[handle]` → root/…) is outside capabilities.fs.read and is refused.
+				local path, w, h, absolute = nil, 0, 0, nil
+				if uriOf and handle.id then
 					path, w, h = uriOf(handle.id, k)
 					absolute = true
+				else
+					path = not layer and files[handle]
+					if path and handle.ImageSize then
+						w, h = handle:ImageSize()
+					end
 				end
 				if path and (w or 0) > 0 then
 					images[#images + 1] = { path = path, w = w, h = h, absolute = absolute }

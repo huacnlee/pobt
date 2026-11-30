@@ -251,14 +251,16 @@ function BuildView() {
               {build.error()}
             </Text>
           </If>
-          {/* Each page stays mounted once shown, so its state (scroll, selection) survives switching tabs. */}
+          {/* Pages stay mounted and sized when hidden so state survives and the tree canvas keeps its
+              recording (display:none collapses it and forces a full re-record on show). */}
           <View class="flex-1">
             <Each of={Object.keys(PAGES) as PageKey[]}>
               {(key) => (
                 <View
-                  class={`absolute inset-0 ${FADE}`}
+                  class={`absolute inset-0 flex ${FADE}`}
                   classList={{ "opacity-0": page() !== key(), "opacity-100": page() === key() }}
-                  style={{ display: page() === key() ? "flex" : "none" }}
+                  style={{ pointerEvents: page() === key() ? "auto" : "none", zIndex: page() === key() ? 1 : 0 }}
+                  accessibilityElementsHidden={page() !== key()}
                 >
                   {PAGES[key()]()}
                 </View>

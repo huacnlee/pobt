@@ -1,4 +1,5 @@
 "Socketed Gems are Supported by Level {0} {1} Support","此物品上的技能石受到 {0} 级的 {1} 辅助"
+"Socketed Gems are Supported by Level {0} Blind","此物品上的技能石受到 {0} 级的 盲目 辅助"
 "{0} ({1} variants)","{0} (共 {1} 个变种)"
 "Drops from {0}","由 {0} 掉落"
 "Drops from {0} in {1}","在 {1} 中由 {0} 掉落"
@@ -43,3 +44,10 @@
 "{0} to {1} base Cold damage","{0} - {1} 基础冰霜伤害"
 "{0} to {1} base Lightning damage","{0} - {1} 基础闪电伤害"
 "Foulborn {name}","秽生{name}"
+"Upgrades Radius to Very Large",将范围升级为极大型
+"Upgrades Radius to Medium",将范围升级为中型
+"Upgrades Radius to Large",将范围升级为大型
+"^x7F7F7FRadius: ^7Very Large","^x7F7F7F范围: ^7极大型"
+"Notable Passive Skills in Radius also grant {0}% increased Critical Hit Chance for Attacks","范围内的核心天赋还会使攻击暴击率提高 {0}%"
+"Notable Passive Skills in Radius also grant {0}% increased Critical Damage Bonus for Attack Damage","范围内的核心天赋还会使攻击伤害的暴击伤害加成 {0}%"
+"Notable Passive Skills in Radius also grant {0}% increased Critical Damage Bonus with Spears","范围内的核心天赋还会使战矛的暴击伤害加成提高 {0}%"

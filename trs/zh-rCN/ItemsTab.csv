@@ -87,6 +87,8 @@ Radius,范围
 Large,大
 Medium,中
 Small,小
+Very Large,极大型
+Variable,可变
 Attributes in Radius,范围内属性
 Split,已分裂
 Flask effect modifier: {0}%,^8药剂效果修正: ^7{0}%
