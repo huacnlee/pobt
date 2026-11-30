@@ -2349,6 +2349,12 @@ b\"", "broken.lua");
                     eprintln!("POB_DIR not set: skipped");
                     return None;
                 };
+                // POB's main loads the latest passive tree as it starts: CI's Path of Building
+                // (scripts/fetch-pob.mjs) has no TreeData, and no main without it.
+                if !dir.join("TreeData").is_dir() {
+                    eprintln!("POB_DIR has no TreeData: skipped");
+                    return None;
+                }
                 let shared = Shared::new();
                 *shared.screen.lock().unwrap() = (1600.0, 1000.0);
                 let _thread = crate::host::start(dir, shared.clone()).unwrap();
