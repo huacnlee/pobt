@@ -428,3 +428,71 @@ settings:
 
 names:
   foulborn: "Foulborn %{name}"
+
+atlas:
+  tool: Atlas tree
+  import: Import
+  export: Export
+  reset: Reset
+  resetTitle: Free every point of this tree?
+  resetAction: Free all
+  points: "%{used} / %{total}"
+  pointsLabel: Points
+  over: "%{count} over"
+  search: Search nodes
+  found: "%{count} found"
+  summary: Summary
+  notables: Notables and keystones
+  stats: Stats
+  choices: Choices
+  choose: Effect
+  nothing: Nothing allocated
+  nothingHint: Click a node to allocate the way to it; click an allocated one to free it and what hangs on it.
+  importTitle: Import an Atlas tree
+  importHint: Paste a link to an Atlas tree from pathofexile.com, or from Tencent's, Taiwan's or Kakao's site (poeplanner and other planners export to them), or its code.
+  importPlaceholder: https://www.pathofexile.com/atlas-skill-tree/…
+  paste: Paste
+  importInvalid: That is not an Atlas tree link or code
+  importedOk: "Imported %{count} points"
+  importDropped: "%{count} of its nodes are not in this league's tree and were left out"
+  exportTitle: Export the Atlas tree
+  exportHint: The link opens the tree on the site, and imports into poeplanner and the other planners.
+  site: Site
+  siteOfficial: pathofexile.com
+  siteTencent: Tencent (poe.game.qq.com)
+  siteTaiwan: Taiwan (pathofexile.tw)
+  siteKakao: Kakao (poe.kakaogames.com)
+  link: Link
+  code: Code
+  copyLink: Copy link
+  copyCode: Copy code
+  openSite: Open on the site
+  linkCopied: The link was copied
+  codeCopied: The code was copied
+  kindNormal: Atlas passive
+  kindNotable: Notable
+  kindKeystone: Keystone
+  kindMastery: Mastery
+  kindWormhole: Wormhole
+  kindStart: Start
+  allocated: Allocated
+  clickAllocate: "Click to allocate: %{count} points"
+  clickFree: "Click to free: %{count} points"
+  unreachable: Cannot be allocated
+  chooseHint: Choose its effect in the summary
+  treeLabel: The Atlas passive tree
+  treeHint: Drag to move, scroll to zoom, click a node to allocate or free it
+  zoomIn: Zoom in
+  zoomOut: Zoom out
+  fit: Fit
+  source: "The tree of the official site (%{source})."
+  popular: poe.ninja's popular trees
+  league: League
+  accounts: "%{count} accounts"
+  rank: "#%{rank}"
+  popularHint: The trees most players of the league allocate, from poe.ninja. Choose one to see it on the tree.
+  popularLoaded: "Showing poe.ninja's #%{rank} tree"
+  popularFailed: poe.ninja could not be reached
+  openNinja: Open on poe.ninja
+  refresh: Refresh
+  noKeystone: No keystone

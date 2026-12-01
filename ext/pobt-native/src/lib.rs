@@ -217,6 +217,18 @@ impl Pob {
         serde_json::to_string(&out).unwrap_or_default()
     }
 
+    /// The texts of the Atlas passive tree (its nodes' names and stats) in a JSON array, translated as `tr` does but by
+    /// the Atlas tree's own words first (`trs/<language>/atlas`), as a JSON array in the same order.
+    pub fn tr_atlas(json: String) -> String {
+        let texts: Vec<String> = serde_json::from_str(&json).unwrap_or_default();
+        let dict = TR_DICT.read().unwrap().clone();
+        let out: Vec<String> = match dict {
+            Some(d) => texts.into_iter().map(|t| d.translate_atlas(&t).unwrap_or(t)).collect(),
+            None => texts,
+        };
+        serde_json::to_string(&out).unwrap_or_default()
+    }
+
     /// The names of a JSON array of items' and gems' English names as `game` (`"poe1"`, `"poe2"`) shows them in
     /// `language` (a `trs` folder, "" for English), to find them on its market: Tencent's in Simplified Chinese, else
     /// the dictionary `tr_load` loaded; a JSON array in the same order.

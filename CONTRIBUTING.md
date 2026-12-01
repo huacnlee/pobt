@@ -42,6 +42,7 @@ POBT links its own LuaJIT and stands in for the modules POB uses (lcurl, lzip, l
 | `ext/pobt-native/src/reverse.rs` | The dictionary the other way: Tencent's Chinese items back to the English POB reads |
 | `src/App.tsx`, `src/gate.ts`, `src/accounts.ts` | The launcher, its backdrop shader, the update check and the Characters page (`App.tsx` mounts it) |
 | `src/ui/` | The controls every screen but the launcher is drawn with (DESIGN.md "Components") |
+| `src/atlas/`, `scripts/atlas-data.mjs` | The Atlas tree (Tools menu): `core/` places the tree, finds the way to a node, reads and writes the official sites' links, adds up the stats, with no NSH in it (`bun test src/atlas/core`); `data/atlas.json` is the tree of Grinding Gear Games' export, and `trs/<language>/atlas/atlas.csv` its words on Tencent's, Taiwan's and Kakao's sites, both written by `node scripts/atlas-data.mjs` when a league changes the tree; `POBT_ATLAS=1 nsh run` opens it at once |
 | `src/market/` | The market and loot filter (Tools menu): `core/` computes (poe.ninja's pages parsed, rows, opportunities and cycles, the overview, the filter) with no NSH in it; `data/` fetches, keeps and schedules (`engine.ts`); `pages/` and `ui/` show it; its words are `locales/` |
 
 ## Developing

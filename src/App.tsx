@@ -14,6 +14,7 @@ import { Icon } from "nsh-icon";
 import { Check, ChevronDown, ChevronLeft, ChevronRight } from "nsh-icon-lucide";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
 import { MarketStatus, MarketView } from "./market/Shell";
+import { AtlasView } from "./atlas/AtlasView";
 import { Toaster, toast } from "./ui";
 import {
   accountLabel,
@@ -236,6 +237,7 @@ const legacyHint = () => (void useLanguageOnce(), editorT("legacyHint"));
 const githubProxyHint = () => (void useLanguageOnce(), editorT("githubProxyHint"));
 const launcherLabel = () => (void useLanguageOnce(), editorT("launcher"));
 const marketLabel = () => (void useLanguageOnce(), marketT("nav.tool"));
+const atlasLabel = () => (void useLanguageOnce(), marketT("atlas.tool"));
 let languageSet: string | null | undefined;
 /** Puts the build editor in the launcher's language (its dictionary loads off the UI thread). */
 function useLanguageOnce() {
@@ -637,6 +639,8 @@ function TitleBar(props: {
   /** The build editor's, in a language other than English: the translation check of the open build. */
   onTranslate?: () => void;
   onMarket?: () => void;
+  /** The Atlas tree tool (src/atlas). */
+  onAtlas?: () => void;
   onEditor?: () => void;
   /** What shows at its end in place of the version (the market's state). */
   end?: JSX.Element;
@@ -748,6 +752,7 @@ function TitleBar(props: {
             <If when={props.onAnalysis}>{(analyse) => <CardMenuItem label={analysisStrings(currentLanguage()).open} onSelect={() => analyse()()} />}</If>
             <If when={props.onTranslate}>{(check) => <CardMenuItem label={trCheckStrings(currentLanguage()).open} onSelect={() => check()()} />}</If>
             <If when={props.onMarket}>{(market) => <CardMenuItem label={marketLabel()} onSelect={() => market()()} />}</If>
+            <If when={props.onAtlas}>{(open) => <CardMenuItem label={atlasLabel()} onSelect={() => open()()} />}</If>
             <MenuSeparator />
             <CardMenuItem label={fpsLabel()} checked={fpsOn()} onSelect={toggleFps} />
             <If when={props.onEditor}>
@@ -782,7 +787,7 @@ function TitleBar(props: {
   );
 }
 
-function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnalysis: () => void; onMarket: () => void; onEditor: () => void }) {
+function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnalysis: () => void; onMarket: () => void; onAtlas: () => void; onEditor: () => void }) {
   const settings = signal<Settings>(JSON.parse(Pob.settings()));
   const available = new Set<string>(JSON.parse(Pob.languages()).map((l: { value: string }) => l.value));
   const languages = LANGUAGES.filter((l) => l.value === null || available.has(l.value));
@@ -856,7 +861,7 @@ function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnal
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Gate />
 
-      <TitleBar t={t} onCharacters={props.onCharacters} onAnalysis={props.onAnalysis} onMarket={props.onMarket} onEditor={props.onEditor} />
+      <TitleBar t={t} onCharacters={props.onCharacters} onAnalysis={props.onAnalysis} onMarket={props.onMarket} onAtlas={props.onAtlas} onEditor={props.onEditor} />
 
       <View style={{ flex: 1, paddingHorizontal: 72, paddingBottom: 16, gap: 24, justifyContent: "center" }}>
         {/* Title */}
@@ -1829,13 +1834,18 @@ export function App() {
   };
   // The Characters page, over whatever shows: the launcher, or Path of Building, which goes on under it.
   const characters = signal(false);
-  const openCharacters = () => (analysis.set(false), market.set(false), characters.set(true));
+  const openCharacters = () => (analysis.set(false), market.set(false), atlasOpen.set(false), characters.set(true));
   // The Analysis page, as the Characters page is.
   const analysis = signal(false);
-  const openAnalysis = () => (characters.set(false), market.set(false), analysis.set(true));
+  const openAnalysis = () => (characters.set(false), market.set(false), atlasOpen.set(false), analysis.set(true));
   // The market (src/market), as the Characters page is; in the launcher's language.
   const market = signal(false);
-  const openMarket = () => (useLanguageOnce(), characters.set(false), analysis.set(false), market.set(true));
+  const openMarket = () => (useLanguageOnce(), characters.set(false), analysis.set(false), atlasOpen.set(false), market.set(true));
+  // The Atlas tree (src/atlas), as the market is; in the launcher's language. POBT_ATLAS=1 opens it at once
+  // (development).
+  const atlasOpen = signal(!!Pob.devEnv("POBT_ATLAS"));
+  if (atlasOpen()) useLanguageOnce();
+  const openAtlas = () => (useLanguageOnce(), characters.set(false), analysis.set(false), market.set(false), atlasOpen.set(true));
   // The launcher is the way in: Start opens POBT's build editor (it runs the chosen game's Path of Building with no
   // window), or, with "classic" checked, the classic Lua Path of Building. The editor's Tools menu goes back to it.
   // POBT_EDITOR=1 opens the editor at once (development: POBT_BUILD names a build file to open).
@@ -1850,6 +1860,7 @@ export function App() {
     if (characters()) return "/characters";
     if (analysis()) return "/analysis";
     if (market()) return "/market";
+    if (atlasOpen()) return "/atlas";
     if (running()) return "/classic";
     if (!editor()) return "/launcher";
     if (translating()) return "/translation_check";
@@ -1860,6 +1871,7 @@ export function App() {
     characters.set(false);
     analysis.set(false);
     market.set(false);
+    atlasOpen.set(false);
     editor.set(true);
   };
   return (
@@ -1867,9 +1879,9 @@ export function App() {
       <If
         when={running()}
         else={
-          <If when={editor()} else={<Launcher onStart={start} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onEditor={openEditor} />}>
+          <If when={editor()} else={<Launcher onStart={start} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onEditor={openEditor} />}>
             <View style={{ flex: 1 }}>
-              <TitleBar t={t} solid onBack={() => editorBack() || editor.set(false)} backLabel={editorBackLabel()} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onLegacy={() => editor.set(false)} legacyText={launcherLabel()} onTranslate={editorLanguage() ? () => translating.set(true) : undefined} />
+              <TitleBar t={t} solid onBack={() => editorBack() || editor.set(false)} backLabel={editorBackLabel()} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onLegacy={() => editor.set(false)} legacyText={launcherLabel()} onTranslate={editorLanguage() ? () => translating.set(true) : undefined} />
               <View style={{ flex: 1 }}>
                 <BuildEditor file={(Pob.devEnv("POBT_BUILD") || undefined)} game={(JSON.parse(Pob.settings()) as Settings).game === "Poe2" ? "poe2" : "poe1"} onBack={() => editor.set(false)} />
                 <If when={translating()}>
@@ -1883,7 +1895,7 @@ export function App() {
         }
       >
         <View style={{ flex: 1 }}>
-          <TitleBar t={t} solid onBack={back} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} />
+          <TitleBar t={t} solid onBack={back} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} />
           <View style={{ flex: 1 }}>
             <PobCanvas style={{ flex: 1 }} />
             <If when={!progress().loaded}>
@@ -1904,8 +1916,14 @@ export function App() {
       </If>
       <If when={market()}>
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-          <TitleBar t={t} solid onBack={() => market.set(false)} onCharacters={openCharacters} onAnalysis={openAnalysis} end={<MarketStatus />} />
+          <TitleBar t={t} solid onBack={() => market.set(false)} onCharacters={openCharacters} onAnalysis={openAnalysis} onAtlas={openAtlas} end={<MarketStatus />} />
           <MarketView />
+        </View>
+      </If>
+      <If when={atlasOpen()}>
+        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
+          <TitleBar t={t} solid onBack={() => atlasOpen.set(false)} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} />
+          <AtlasView />
         </View>
       </If>
       <FpsOverlay />
