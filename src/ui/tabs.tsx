@@ -2,6 +2,7 @@
 // selected tab natively (a spring; at once with reduced motion). The caller keeps which is selected.
 import { Text, View } from "nsh";
 import { Tab, Tabs as BaseTabs } from "nsh/base";
+import { Icon, type IconName } from "./icon";
 import { WASH } from "./motion";
 
 export interface TabItem<T extends string> {
@@ -9,6 +10,24 @@ export interface TabItem<T extends string> {
   label: string;
   /** Its test id (the app's sections: `nav-…`). */
   testID?: string;
+  /** A small gold icon before its name (a crown: POBT Pro's, not opened by the account). */
+  icon?: IconName;
+}
+
+/** A tab's name, after its icon when it has one. */
+function Label(props: { icon?: IconName; class: string; classList: Record<string, boolean>; children: string }) {
+  return (
+    <If when={props.icon} else={<Text class={props.class} classList={props.classList}>{props.children}</Text>}>
+      {(icon) => (
+        <View class="flex-row items-center gap-1">
+          <Icon name={icon()} size="xs" tone="primary" />
+          <Text class={props.class} classList={props.classList}>
+            {props.children}
+          </Text>
+        </View>
+      )}
+    </If>
+  );
 }
 
 /** A segmented choice among a few values: a framed strip, a raised pill sliding to the chosen one. */
@@ -32,12 +51,13 @@ export function Segmented<T extends string>(props: { items: TabItem<T>[]; value:
               testID={item().testID}
               class="select-none justify-center rounded-(--radius) px-2.5 focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Text
+              <Label
+                icon={item().icon}
                 class={`text-xs ${WASH}`}
                 classList={{ "font-medium text-foreground": props.value === item().value, "text-muted-foreground": props.value !== item().value }}
               >
                 {item().label}
-              </Text>
+              </Label>
             </Tab>
           )}
         </Each>
@@ -63,12 +83,13 @@ export function Tabs<T extends string>(props: { items: TabItem<T>[]; value: T; o
             testID={item().testID}
             class={`select-none justify-center rounded-t-(--radius) px-3 ${WASH} hover:bg-accent/60 focus-visible:bg-accent`}
           >
-            <Text
+            <Label
+              icon={item().icon}
               class={`text-sm ${WASH}`}
               classList={{ "font-semibold text-foreground": props.value === item().value, "text-muted-foreground": props.value !== item().value }}
             >
               {item().label}
-            </Text>
+            </Label>
           </Tab>
         )}
       </Each>

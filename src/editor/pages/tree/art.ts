@@ -2,6 +2,7 @@
 // DrawAsset): POB's own image files from its TreeData folder, the sprites in them, and which sprite each node shows in
 // each state. Kept once per tree (and cluster jewel layout); the canvas loads each image file once.
 import type { CanvasRenderingContext2D } from "nsh";
+import { Pob } from "pobt/native";
 import { pob } from "../../session";
 import { edgeKey } from "./model";
 
@@ -164,6 +165,57 @@ function source(art: Art, s: number) {
   const url = sp && art.urls[sp[0] - 1];
   if (!sp || !img || !url) return undefined;
   return { url, sx: sp[1] * img.w, sy: sp[2] * img.h, sw: (sp[3] - sp[1]) * img.w, sh: (sp[4] - sp[2]) * img.h };
+}
+
+/** Sprites multiplied by a colour, as POB's SetDrawColor tints a node's base art (the node power heat map, the trees
+ * compared), by `tintKey`: their part of the pages the host made of them (images::tinted). A canvas could only
+ * multiply them in with a composite operation a node, which the Windows canvas chains into an effect a node. */
+export type Tinted = Map<string, { url: string; sx: number; sy: number; sw: number; sh: number }>;
+
+/** Sprite `s` multiplied by `colour` ("#rrggbb"). */
+export const tintKey = (s: number, colour: string) => `${s}${colour}`;
+
+const tintings = new Map<string, Promise<Tinted>>();
+
+/** The sprites of `wants` (`[sprite, "#rrggbb"]`) multiplied by their colours, made by the host off the UI thread once
+ * for each set asked. */
+export function loadTinted(art: Art, wants: [number, string][]): Promise<Tinted> {
+  const cells: [string, number, number, number, number, number][] = [];
+  const keys: string[] = [];
+  for (const [s, colour] of wants) {
+    const src = source(art, s);
+    if (!src) continue;
+    cells.push([src.url, Math.round(src.sx), Math.round(src.sy), Math.round(src.sw), Math.round(src.sh), parseInt(colour.slice(1), 16)]);
+    keys.push(tintKey(s, colour));
+  }
+  const request = JSON.stringify(cells);
+  let t = tintings.get(request);
+  if (!t) {
+    // the heat maps of a few stats and depths, and the trees compared
+    if (tintings.size >= 16) tintings.clear();
+    t = Pob.treeTint(request).then((json) => {
+      if (!json) throw new Error("the tinted tree art could not be made");
+      const made = JSON.parse(json) as { pages: { uri: string }[]; cells: ([number, number, number, number, number] | null)[] };
+      const out: Tinted = new Map();
+      made.cells.forEach((c, i) => {
+        const page = c && made.pages[c[0] - 1];
+        if (c && page) out.set(keys[i]!, { url: page.uri, sx: c[1], sy: c[2], sw: c[3], sh: c[4] });
+      });
+      return out;
+    });
+    t.catch(() => tintings.delete(request));
+    tintings.set(request, t);
+  }
+  return t;
+}
+
+/** Draws sprite `s` multiplied by `colour` as `drawSprite` draws it, from `tinted`; whether it was there to draw. */
+export function drawTinted(cx: CanvasRenderingContext2D, art: Art, tinted: Tinted | undefined, s: number, colour: string, x: number, y: number): boolean {
+  const t = tinted?.get(tintKey(s, colour));
+  const ext = t && spriteExtent(art, s);
+  if (!t || !ext) return false;
+  cx.drawImage(t.url, t.sx, t.sy, t.sw, t.sh, x - ext.hw, y - ext.hh, ext.hw * 2, ext.hh * 2);
+  return true;
 }
 
 export type ConnectorState = 0 | 1 | 2;

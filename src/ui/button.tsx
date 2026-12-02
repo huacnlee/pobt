@@ -6,7 +6,7 @@ import { Icon, type IconName, type Tone } from "./icon";
 import { POPUP, POPUP_END, POPUP_START, PRESS, WASH } from "./motion";
 import { Spinner } from "./spinner";
 
-export type ButtonVariant = "primary" | "default" | "outline" | "ghost" | "destructive";
+export type ButtonVariant = "primary" | "gold" | "default" | "outline" | "ghost" | "destructive";
 export type ButtonSize = "sm" | "md";
 
 const SECONDARY = { box: "border border-border bg-secondary hover:bg-accent active:bg-accent/80", text: "text-secondary-foreground", tone: "foreground" as Tone };
@@ -16,6 +16,12 @@ const VARIANT: Record<ButtonVariant, { box: string; text: string; tone: Tone }> 
     box: "border border-trim-hi bg-linear-to-b from-banner-hi to-banner hover:border-gold hover:from-banner-hi hover:to-banner-hi/80 active:from-banner active:to-banner",
     text: "font-display font-semibold tracking-wide text-banner-foreground",
     tone: "banner",
+  },
+  // gold trim on a faint gold wash: what should stand out without being the screen's action (POBT Pro's way in)
+  gold: {
+    box: "border border-gold/70 bg-primary/10 hover:border-gold hover:bg-primary/20 active:bg-primary/25",
+    text: "font-display font-semibold tracking-wide text-primary",
+    tone: "primary",
   },
   default: SECONDARY,
   outline: SECONDARY,

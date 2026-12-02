@@ -119,6 +119,31 @@ fn remember(account: &Account) {
     save_accounts(&list);
 }
 
+/// Keeps `sessid` as the POESESSID of Tencent's site (its trade site's prices and the Characters page's Tencent
+/// account read it), once the site takes it: asked for the account's characters, it answers its login page to one it
+/// does not know. The Tencent account kept first takes it, else a new one. Err `login` (the site refused it),
+/// `rateLimited:<seconds>` or `network: …`.
+pub fn keep_tencent_session(sessid: &str) -> Result<(), String> {
+    let sessid = sessid.trim();
+    if sessid.is_empty() {
+        return Err("login".into());
+    }
+    let probe = Account { realm: "tencent".into(), sessid: sessid.into(), ..Default::default() };
+    match get(&probe, "character-window/get-characters") {
+        Ok(_) => {}
+        Err(e) if e == "login" || e == "private" => return Err("login".into()),
+        Err(e) => return Err(e),
+    }
+    let mut list = accounts();
+    let account = match list.iter().position(Account::tencent) {
+        Some(i) => Account { sessid: sessid.into(), ..list.remove(i) },
+        None => probe,
+    };
+    list.insert(0, account);
+    save_accounts(&list);
+    Ok(())
+}
+
 /// The account's token as last kept: the launcher's copy may be older, renewed since.
 fn kept_token(account: &mut Account) {
     if let Some(kept) = accounts().into_iter().find(|a| a.key() == account.key() && !a.token.is_empty()) {

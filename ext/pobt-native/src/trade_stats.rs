@@ -4,7 +4,7 @@
 //! Trade's, which writes "+#" as "#" and leaves out "(Local)"; the official site's text, as Path of Building keeps it,
 //! is matched as it is, then without those.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 static POE1: OnceLock<HashMap<String, String>> = OnceLock::new();
@@ -34,6 +34,44 @@ fn table(game: &str) -> &'static HashMap<String, String> {
         POE2.get_or_init(|| read("zh-rCN/tencent-poe2"))
     } else {
         POE1.get_or_init(|| read("zh-rCN/tencent"))
+    }
+}
+
+static IDS: OnceLock<HashSet<String>> = OnceLock::new();
+static IDS_POE2: OnceLock<HashSet<String>> = OnceLock::new();
+
+/// The stat ids Tencent's trade site lists for `game` (`stat-ids.csv`, `scripts/tencent-trade.mjs`): the official
+/// site's, less some of its newest, which a search there fails on. None without the list.
+pub fn tencent_stat_ids(game: &str) -> Option<&'static HashSet<String>> {
+    let (cell, folder) = if game == "poe2" { (&IDS_POE2, "zh-rCN/tencent-poe2") } else { (&IDS, "zh-rCN/tencent") };
+    let ids = cell.get_or_init(|| {
+        let file = crate::trs::files(folder).into_iter().find(|(name, _)| name == "stat-ids.csv");
+        file.map(|(_, data)| String::from_utf8_lossy(&data).lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).collect()).unwrap_or_default()
+    });
+    (!ids.is_empty()).then_some(ids)
+}
+
+static STATUSES: OnceLock<Vec<String>> = OnceLock::new();
+static STATUSES_POE2: OnceLock<Vec<String>> = OnceLock::new();
+
+/// The listing statuses Tencent's site of `game` (`"poe1"`, `"poe2"`) searches by, in its order (`statuses.csv`,
+/// scripts/tencent-trade.mjs); None when unknown.
+pub fn tencent_statuses(game: &str) -> Option<&'static Vec<String>> {
+    let (cell, folder) = if game == "poe2" { (&STATUSES_POE2, "zh-rCN/tencent-poe2") } else { (&STATUSES, "zh-rCN/tencent") };
+    let list = cell.get_or_init(|| {
+        let file = crate::trs::files(folder).into_iter().find(|(name, _)| name == "statuses.csv");
+        file.map(|(_, data)| String::from_utf8_lossy(&data).lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).collect()).unwrap_or_default()
+    });
+    (!list.is_empty()).then_some(list)
+}
+
+/// The status a search of Tencent's site of `game` takes for `wanted`: it, when the site lists it, else the site's
+/// first (Tencent's list only "securable", instant buyout, which offline sellers' merchant listings answer too: a
+/// search by a status it does not list finds nothing).
+pub fn tencent_status(game: &str, wanted: &str) -> String {
+    match tencent_statuses(game) {
+        Some(list) if !list.iter().any(|s| s == wanted) => list[0].clone(),
+        _ => wanted.to_string(),
     }
 }
 

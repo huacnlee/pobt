@@ -56,7 +56,7 @@ export function GroupView(props: { group: GroupKey; label: string; value: Signal
   return (
     <GroupPage<string>
       label={props.label}
-      items={pages().map((p) => ({ value: p.key, label: p.label() }))}
+      items={pages().map((p) => ({ value: p.key, label: p.label(), icon: p.locked?.() ? ("crown" as const) : undefined }))}
       value={groupPage(props.group)}
       onChange={(k) => props.value.set(k)}
       pages={Object.fromEntries(pages().map((p) => [p.key, p.render]))}

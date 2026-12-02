@@ -494,7 +494,25 @@ function __pobt_register(name, module)
 	end
 end
 
+-- POB opens every build in the same build object, its calculations counted from 1 again (Build.lua's Init): here they
+-- go on from the last build's, so a revision (what the screens and the pages' modules know "the build as calculated"
+-- by) is never another build's.
+local function continueRevisions()
+	local mode = main and main.modes and main.modes["BUILD"]
+	if not mode or rawget(mode, "__pobtInit") then
+		return
+	end
+	local init = mode.Init
+	mode.__pobtInit = init
+	mode.Init = function(self, ...)
+		local last = self.outputRevision or 0
+		init(self, ...)
+		self.outputRevision = self.outputRevision + last
+	end
+end
+
 return function(op, args)
+	continueRevisions()
 	local f
 	if op == "__after" then
 		f, after = after, nil

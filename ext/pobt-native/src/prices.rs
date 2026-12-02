@@ -84,6 +84,12 @@ pub fn site(realm: &str) -> Option<Site> {
 }
 
 impl Site {
+    /// The listing status a search of this site takes for `wanted`: Tencent's list only instant buyout ("securable"),
+    /// and a status a site does not list finds nothing.
+    fn status(&self, wanted: &str) -> String {
+        if self.host.contains("qq.com") { crate::trade_stats::tencent_status(self.game, wanted) } else { wanted.to_string() }
+    }
+
     fn url(&self, call: &str, league: &str) -> String {
         format!("{}api/{}/{call}/{}", self.host, self.api, encode(league))
     }
@@ -427,12 +433,12 @@ fn listings(r: &PriceRequest) -> Result<Value, Failure> {
             .ok_or("unknown-name")?
     };
     let poe2 = site.game == "poe2";
-    let mut status = "online";
-    let mut found = call(&site, "search", &site.url("search", &r.league), Some(&search_body(name.as_deref(), &base, disc.as_deref(), &r.variant, status, poe2)))?;
-    if found["result"].as_array().is_none_or(|a| a.is_empty()) {
+    let mut status = site.status("online");
+    let mut found = call(&site, "search", &site.url("search", &r.league), Some(&search_body(name.as_deref(), &base, disc.as_deref(), &r.variant, &status, poe2)))?;
+    if found["result"].as_array().is_none_or(|a| a.is_empty()) && site.status("any") != status {
         // none online: a thin market's offline sellers still say what it costs
-        status = "any";
-        found = call(&site, "search", &site.url("search", &r.league), Some(&search_body(name.as_deref(), &base, disc.as_deref(), &r.variant, status, poe2)))?;
+        status = site.status("any");
+        found = call(&site, "search", &site.url("search", &r.league), Some(&search_body(name.as_deref(), &base, disc.as_deref(), &r.variant, &status, poe2)))?;
     }
     let ids: Vec<&str> = found["result"].as_array().into_iter().flatten().filter_map(Value::as_str).take(r.limit.unwrap_or(10).min(10)).collect();
     let mut out = Vec::new();
@@ -497,11 +503,11 @@ pub fn offers_of(answer: &Value, have: &str, want: &str) -> Vec<Offer> {
 pub fn exchange(json: &str) -> String {
     let result = serde_json::from_str::<ExchangeRequest>(json).map_err(|e| format!("network: {e}")).and_then(|r| {
         let site = site(&r.realm).ok_or("unsupported")?;
-        let mut status = "online";
-        let mut answer = call(&site, "exchange", &site.url("exchange", &r.league), Some(&exchange_body(&r.have, &r.want, status)))?;
-        if offers_of(&answer, &r.have, &r.want).is_empty() {
-            status = "any";
-            answer = call(&site, "exchange", &site.url("exchange", &r.league), Some(&exchange_body(&r.have, &r.want, status)))?;
+        let mut status = site.status("online");
+        let mut answer = call(&site, "exchange", &site.url("exchange", &r.league), Some(&exchange_body(&r.have, &r.want, &status)))?;
+        if offers_of(&answer, &r.have, &r.want).is_empty() && site.status("any") != status {
+            status = site.status("any");
+            answer = call(&site, "exchange", &site.url("exchange", &r.league), Some(&exchange_body(&r.have, &r.want, &status)))?;
         }
         Ok(json!({ "offers": offers_of(&answer, &r.have, &r.want), "total": answer["total"], "status": status }))
     });

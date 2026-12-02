@@ -286,7 +286,12 @@ function BuildView() {
     { value: "trade", label: t("tabTrade") },
     { value: "compare", label: t("tabCompare") },
   ];
-  const tabs = () => all().filter((tab) => !GROUP_TABS.has(tab.value) || groupPages(tab.value as GroupKey).length > 0);
+  // a group whose every page is POBT Pro's, not opened by the account, has a crown on its tab
+  const locked = (key: PageKey) => GROUP_TABS.has(key) && groupPages(key as GroupKey).every((p) => p.locked?.());
+  const tabs = () =>
+    all()
+      .filter((tab) => !GROUP_TABS.has(tab.value) || groupPages(tab.value as GroupKey).length > 0)
+      .map((tab) => (locked(tab.value) ? { ...tab, icon: "crown" as const } : tab));
   // a group with no page (POBT_PAGE) shows the tree
   const shown = () => (tabs().some((tab) => tab.value === page()) ? page() : "tree");
   // The pages shown at least once: one is made the first time it is shown, then kept (not every page at once).

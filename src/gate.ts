@@ -474,7 +474,7 @@ fn doorway(p: vec2f, cx: f32) -> f32 {
 fn shade(uv: vec2f) -> vec4f {
   let aspect = nsh.size.x / nsh.size.y;
   let p = vec2f(uv.x * aspect, uv.y);
-  let t = uniforms.time; // seconds, at a low frame rate (see App.tsx)
+  let t = uniforms.time; // seconds, at a low frame rate (see Launcher.tsx)
   let cx = 0.5 * aspect;
   let toSun = normalize(vec2f(0.27, -1.0));
   let dd = doorway(p, cx);

@@ -2,12 +2,12 @@
 // by kind, the allocated ones lit; drag to pan, wheel / two-finger swipe / pinch / buttons to zoom (as the classic tree), hover for POB's node tooltip, click to
 // allocate or deallocate. Panning and zooming move animated values the drawing reads, so the tree is recorded again
 // only when what it shows changes; hover, path and search marks are a second, light canvas on top.
-import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, signal, token, View } from "nsh";
+import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, resource, signal, token, View } from "nsh";
 import { Button, Separator, Peek, Text } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
 import { tr } from "../../i18n";
-import { ART_SCALE, type Art, drawConnector, drawSized, drawSprite, type NodeSprites, spriteExtent } from "./art";
+import { ART_SCALE, type Art, drawConnector, drawSized, drawSprite, drawTinted, loadTinted, type NodeSprites, spriteExtent } from "./art";
 import { type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
 import { wheelAction } from "./wheel";
 import { type TreeKey, tt } from "./strings";
@@ -118,6 +118,37 @@ export function TreeView(props: TreeViewProps) {
   };
 
   props.probe?.setView?.(setView);
+
+  /** Drawn in its allocated art: allocated, or lit by the heat map or the tree compared. */
+  const shownOn = (n: PlacedNode) => {
+    const lit = props.lit;
+    return props.alloc.has(n.id) || (lit === "all" ? n.kind !== "classStart" && n.kind !== "ascStart" : !!lit?.has(n.id));
+  };
+  // POB's SetDrawColor before a node's base art: the tinted nodes' base art multiplied by their colours, made by the
+  // host (drawn plain until it is made)
+  const tinted = resource(
+    () => {
+      const m = props.model;
+      const art = props.art;
+      const tint = props.tint;
+      if (!m || !art || !tint?.size) return undefined;
+      const wants = new Set<string>();
+      for (const { n, s } of artNodes(m, art)) {
+        const c = tint.get(n.id);
+        if (c) wants.add(`${shownOn(n) ? s.baseOn : s.baseOff} ${c}`);
+      }
+      // another tree's art numbers its sprites anew
+      return `${art.data.key}|${[...wants].sort().join(",")}`;
+    },
+    (key) =>
+      loadTinted(
+        props.art!,
+        key.slice(key.lastIndexOf("|") + 1).split(",").map((w) => {
+          const [s, c] = w.split(" ");
+          return [Number(s), c!] as [number, string];
+        }),
+      ),
+  );
 
   const fit = () => {
     const m = props.model;
@@ -262,20 +293,11 @@ export function TreeView(props: TreeViewProps) {
   const drawArt = (cx: CanvasRenderingContext2D, m: TreeModel, art: Art) => {
     const alloc = props.alloc;
     const tint = props.tint;
-    const lit = props.lit;
-    // drawn in its allocated art: allocated, or lit by the heat map or the tree compared
-    const shownOn = (n: PlacedNode) =>
-      alloc.has(n.id) || (lit === "all" ? n.kind !== "classStart" && n.kind !== "ascStart" : !!lit?.has(n.id));
-    // POB's SetDrawColor before a node's base art: its colour multiplied in, over the node
-    const tinted = (n: PlacedNode) => {
+    const tints = tint?.size ? tinted() : undefined;
+    // a node's base art, in its colour where POB tints it
+    const base = (n: PlacedNode, sprite: number) => {
       const c = tint?.get(n.id);
-      if (!c) return;
-      cx.globalCompositeOperation = "multiply";
-      cx.beginPath();
-      cx.arc(n.x, n.y, n.r, 0, TAU);
-      cx.fillStyle = c;
-      cx.fill();
-      cx.globalCompositeOperation = "source-over";
+      if (!c || !drawTinted(cx, art, tints, sprite, c, n.x, n.y)) drawSprite(cx, art, sprite, n.x, n.y);
     };
     const own = new Set(props.ascendancies);
 
@@ -322,10 +344,7 @@ export function TreeView(props: TreeViewProps) {
     for (const { n, s } of nodes) {
       const on = shownOn(n);
       if (s.effect > 0 || (s.effect < 0 && on)) drawSprite(cx, art, Math.abs(s.effect), n.x, n.y);
-      if (s.under) {
-        drawSprite(cx, art, on ? s.baseOn : s.baseOff, n.x, n.y);
-        tinted(n);
-      }
+      if (s.under) base(n, on ? s.baseOn : s.baseOff);
     }
 
     // layer 20: connectors, Active between allocated nodes; other ascendancies' greyed (POB tints them 0.75)
@@ -344,8 +363,7 @@ export function TreeView(props: TreeViewProps) {
     for (const { n, s } of nodes) {
       if (s.under) continue;
       const on = shownOn(n);
-      drawSprite(cx, art, on ? s.baseOn : s.baseOff, n.x, n.y);
-      tinted(n);
+      base(n, on ? s.baseOn : s.baseOff);
       drawSprite(cx, art, on ? s.frameOn : s.frameOff, n.x, n.y);
       const j = jewels.get(n.id);
       if (j && j[1]) {

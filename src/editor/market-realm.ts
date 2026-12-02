@@ -36,7 +36,7 @@ export function realmFor(realms: Realm[]): string {
 
 /** A realm's name: 国际服, 腾讯服, 台服, 韩服. */
 export function realmName(r: Realm): string {
-  if (r.host.includes("qq.com")) return s("realmTencent");
+  if (isTencent(r)) return s("realmTencent");
   if (r.host.includes("pathofexile.tw")) return s("realmTaiwan");
   if (r.host.includes("kakaogames")) return s("realmKorea");
   return s("realmOfficial");
@@ -47,6 +47,19 @@ export const realmNameOf = (id: string) => realmName(realmsOf(id.endsWith("poe2"
 
 /** A trade site's own page (its search, empty). */
 export const siteUrl = (r: Realm) => `${r.host}${r.realm === "poe2" ? "trade2" : "trade"}`;
+
+/** Whether a realm is Tencent's: its sites name items in Chinese. */
+export const isTencent = (r: Realm) => r.host.includes("qq.com");
+
+/** A trade search made for the official site (its JSON `{ query, sort }`: English names, the official stat ids) as
+ * realm `r`'s site takes it: Tencent's finds nothing by an English name or by a stat it does not list, so there its
+ * names are Tencent's and those stats are left out (Pob.tencentQuery). */
+export const siteQuery = (r: Realm, query: string): string =>
+  isTencent(r) ? Pob.tencentQuery(r.realm === "poe2" ? "poe2" : "poe1", query) : query;
+
+/** The language realm `r`'s market names items in, as `Pob.gameNames` takes it: Tencent's Chinese, the official
+ * site's English, another realm's the language in use. */
+export const marketLanguage = (r: Realm): string => (isTencent(r) ? "zh-rCN" : r.host === "https://www.pathofexile.com/" ? "" : (language() ?? ""));
 
 /** The leagues a site lists for its realm (its /api/trade/data/leagues). The official site may answer an app with a
  * Cloudflare check: Kakao's site serves the same realm, so its list (the same league ids) stands in for it. */

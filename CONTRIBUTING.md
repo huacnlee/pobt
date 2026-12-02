@@ -44,7 +44,7 @@ POBT links its own LuaJIT and stands in for the modules POB uses (lcurl, lzip, l
 | `ext/pobt-native/src/host/service.rs`, `service/*.lua` | The official POB with no window behind the build editor: each request runs one operation of a service module on the build it holds; the build's pages, the overview (`overview`), the tree's node power and timeless jewels (`power`, `timeless`), the support optimiser and minion library (`gems`, `minions`) and config scenes (`configsets`); more modules can be given at run time (`Pob.serviceRegister`: POBT Pro's); the tests in `ext/pobt-native/tests` drive them on a real POB |
 | `ext/pobt-native/src/bridge.rs`, `prices.rs` | Native parts POBT Pro uses: the browser extension's bridge (an HTTP server on `127.0.0.1:49270`, started by `Pob.bridgeStart`), and prices in a realm (poe.ninja's, and Kakao's, Tencent's and Garena's trade sites' own, within their rate limits) |
 | `ext/pobt-native/src/proxy.rs` | The launcher's Network proxy: the system's proxy (or the one entered) made the process's, for NSH's `fetch` and POBT's own requests |
-| `src/App.tsx`, `src/gate.ts`, `src/accounts.ts` | The launcher, its backdrop shader, the update check and the Characters page (`App.tsx` mounts it) |
+| `src/Launcher.tsx`, `src/gate.ts`, `src/accounts.ts` | The launcher, its backdrop shader, the update check and the Characters page (`App.tsx` mounts it) |
 | `src/ui/` | The controls every screen but the launcher is drawn with (DESIGN.md "Components") |
 | `src/editor/` | The build editor: `session.ts` holds the build in the service, `BuildEditor.tsx` and `pages/` draw it; Overview, the Tree's node power and timeless jewels (`pages/tree/`), the Skills' optimiser and minions (`pages/skills/`), Config's scenes (`pages/config/`), the groups of tools (`pages/Group.tsx`: Analysis, Trade, Compare, their pages registered, a group with none hidden); `BuildPicker.tsx` (Recent and Folders), `market-realm.ts` (the market the timeless jewels' trade links follow) |
 | `src/pro/` | Where POBT Pro plugs in: `registry.ts` (the groups' pages, the Tools menu's tools, the launcher's entries, the editor's header, the Items page's market search, hooks), `index.tsx` (`registerPro`, a no-op here: POBT Pro's private repository puts its own), `Pro.tsx`, `account.ts` and `config.ts` (the Tools menu's and launcher's POBT Pro: what it is, signing in to a Pro account (email and password) on the Pro server, and its install as a signed package from the `pro-v<version>` release of this repository) |
@@ -85,7 +85,12 @@ The market's Chinese item names (`src/market/data/names.zh-CN.json`) are Tencent
 by `bun scripts/tencent-game.mjs`; its Path of Exile 2 uniques, bases and gems, which searches on Tencent's trade site
 are named by (`trs/zh-rCN/tencent-poe2/game.csv`), by `bun scripts/tencent-poe2-names.mjs "<流放之路：降临 folder>"`,
 from Tencent's client: it reads the English and Chinese of the same rows of its data, and keeps what Tencent's trade
-site lists.
+site lists. A search POBT opens on Tencent's Path of Exile site names its uniques, bases and gems as that site lists
+them (`trs/zh-rCN/tencent/names.csv`) and leaves out the stats neither of Tencent's sites lists
+(`stat-ids.csv` beside each), both made by `bun scripts/tencent-trade.mjs` when a league comes out.
+The names of the timeless jewels' passives that neither Tencent's files nor POB's translation have
+(`trs/zh-rCN/tree_legion.csv`, `trs/zh-rTW/tree_legion.csv`) are the game clients' own, from poedb's Timeless Jewel
+page, made by `bun scripts/legion-names.mjs` when a league adds some.
 
 The art in `assets/ui` and `icon.png` is drawn by scripts (`bun add @resvg/resvg-js` first): `bun scripts/ui-art.mjs` (the plaques), `bun scripts/title-art.mjs <Cinzel.ttf>` (the title) and `bun scripts/icon-art.mjs <Cinzel.ttf>` (the icon), with [Cinzel](https://github.com/google/fonts/tree/main/ofl/cinzel).
 

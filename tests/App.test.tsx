@@ -120,12 +120,17 @@ test("opens the AI analysis page from the Tools menu, and back", async () => {
 });
 
 
-// POBT Pro, from the launcher's footer: what it adds and its sign-in; nothing is sent or installed.
+// POBT Pro, from the title bar: what it adds and its sign-in; nothing is sent or installed.
 test("opens POBT Pro from the launcher, and back", async () => {
   const app = await open("../App.tsx", { width: 1280, height: 820 });
   await home(app);
-  await app.press("text:POBT Pro");
+  await app.press("label:POBT Pro");
   await app.waitFor("text:还没有账号？注册一个");
+  // the product page: its price, the way to buy it, and the free POBT beside it
+  expect(app.texts()).toContain("US$19.90");
+  expect(app.texts()).toContain("购买 Pro");
+  expect(app.texts()).toContain("免费版与 Pro");
   await app.press("text:返回");
   await home(app);
 });
+

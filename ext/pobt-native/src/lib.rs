@@ -23,6 +23,7 @@ pub mod prices;
 pub mod proxy;
 pub mod reverse;
 pub mod settings;
+pub mod tencent_query;
 pub mod text;
 pub mod trade_stats;
 pub mod translate;
@@ -196,6 +197,18 @@ impl Pob {
         format!("[{w},{h}]")
     }
 
+    /// Parts of POB's tree art multiplied by a colour each (the node power heat map, the trees compared), as
+    /// SimpleGraphic's draw colour multiplies them, packed into pages in the cache off the UI thread: for a JSON
+    /// array of `[file, x, y, w, h, 0xRRGGBB]`, `images::tinted`'s JSON (`""` when the pages cannot be made).
+    pub async fn tree_tint(json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let cells: Vec<(String, u32, u32, u32, u32, u32)> = serde_json::from_str(&json).unwrap_or_default();
+            let _ = tx.send(crate::images::tinted(&cells).unwrap_or_default());
+        });
+        rx.await.unwrap_or_default()
+    }
+
     /// Loads the dictionary of `language` ("" for none) for POBT's own build screens, off the UI thread; whether one
     /// is in use once it returns.
     pub async fn tr_load(language: String) -> bool {
@@ -271,6 +284,14 @@ impl Pob {
         serde_json::to_string(&out).unwrap_or_default()
     }
 
+    /// A trade search for the official site (its JSON `{ query, sort }`, English names and its stat ids) as Tencent's
+    /// site of `game` (`"poe1"`, `"poe2"`) takes it: its names in Tencent's words, without the stats Tencent has not
+    /// (`tencent_query.rs`).
+    pub fn tencent_query(game: String, query: String) -> String {
+        let dict = TR_DICT.read().unwrap().clone().filter(|d| d.language == "zh-rCN");
+        tencent_query::tencent_query(&game, &query, |s| dict.as_ref().and_then(|d| d.translate(s)))
+    }
+
     /// An item's cheapest listings on the trade site of a realm whose market is its own (Tencent's, which needs the
     /// POESESSID the Characters page keeps, and Garena's; `prices.rs`), off the UI thread. `json`: `{ realm, league,
     /// kind ("unique" | "gem" | "base"), name (English), siteName?, variant?: { level, quality, corrupted, links },
@@ -305,6 +326,16 @@ impl Pob {
     /// realm priced from poe.ninja.
     pub fn price_session(realm: String) -> bool {
         prices::has_session(&realm)
+    }
+
+    /// Keeps `sessid` as the POESESSID of Tencent's site once the site takes it (`account.rs`), off the UI thread: ""
+    /// when kept, else why not (`login`: refused, `rateLimited:<seconds>`, `network: …`).
+    pub async fn keep_tencent_session(sessid: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(account::keep_tencent_session(&sessid).err().unwrap_or_default());
+        });
+        rx.await.unwrap_or_else(|_| "network: stopped".into())
     }
 
     /// Starts the official Path of Building of `game` (`"poe1"` or `"poe2"`) with no window, for POBT's own build
@@ -382,6 +413,18 @@ impl Pob {
         bridge::start();
     }
 
+    /// Listens again after the bridge could not (its port taken), as "true" or "false": whether it listens now.
+    pub async fn bridge_retry() -> String {
+        bridge::retry().await.to_string()
+    }
+
+    /// Takes the bridge's port over from another POBT holding it (it gives it up when asked: `/v1/release`), as "true"
+    /// or "false": whether it listens now. An older POBT that cannot give it up, or a program that is not POBT, is never
+    /// stopped: `bridge_info`'s `holder` then says what it is.
+    pub async fn bridge_take_over() -> String {
+        bridge::take_port().await.to_string()
+    }
+
     /// The manifest of the POBT Pro package the release ships beside the program (`preset.rs`), served on this machine
     /// for this run, for `checkForPackage`'s `url`: "" when the release ships none (a development run included).
     pub fn pro_preset() -> String {
@@ -394,8 +437,10 @@ impl Pob {
         host::service::request(op, args).await
     }
 
-    /// The browser extension's bridge (`bridge.rs`, POBT Pro's browser/PROTOCOL.md), as JSON `{ listening, port, error, lastSeen,
-    /// client, extensionDir, busy, log }`: whether it listens on `port` (else `error`), when the extension last asked
+    /// The browser extension's bridge (`bridge.rs`, POBT Pro's browser/PROTOCOL.md), as JSON `{ listening, port, released,
+    /// error, holder, lastSeen, client, extensionDir, busy, log }`: whether it listens on `port` (else `error`; `released`
+    /// when another POBT took the port over; `holder`, when the port is taken, `{ kind ("unknown" | "pobt" | "old" |
+    /// "other"), version, process }`: what holds it, as far as POBT found out), when the extension last asked
     /// (unix ms) and its name, the extension's folder to load in the browser ("" when none), the evaluation under way
     /// (`{ site, realm, total, done, search }`, null when none), and the items it sent or POBT equipped, newest first
     /// (the last 200), each `{ seq, at, kind ("evaluate" | "equip"), state ("pending" | "done" | "error"), search, site,

@@ -1,249 +1,30 @@
-// POBT Pro, from the Tools menu and the launcher: what it adds, the Pro account (account.ts: an email and a password),
-// and its install. Pro is a signed package of the app's code (`nsh/updater`'s runtime packages, `nsh.json`
-// "updater.packages"), published beside POBT's releases (config.ts): the package for this POBT's version is checked
-// against the roots the app trusts, downloaded, and run from the next start. Everyone runs it: what it opens is the
-// account's (its own gate), and without Pro its pages show on a demo build. A release ships the Pro package of its
-// version beside the program (`Pob.proPreset`, preset.rs), installed at its first start; each start then looks for a
-// newer Pro package in the background, signed in or not.
-import { type JSX, Shader, signal, Storage, Text, View } from "nsh";
+// POBT Pro, from the title bar's Pro button: what it is and has (offer.ts), its price, the
+// demo, the Pro account (account.ts: an email and a password), and its install. Pro is a signed package of the app's
+// code (`nsh/updater`'s runtime packages, `nsh.json` "updater.packages"), published beside POBT's releases (config.ts):
+// the package for this POBT's version is checked against the roots the app trusts, downloaded, and run from the next
+// start. Everyone runs it: what it opens is the account's (its own gate), and without Pro its pages show on a demo
+// build. A release ships the Pro package of its version beside the program (`Pob.proPreset`, preset.rs), installed at
+// its first start; each start then looks for a newer Pro package in the
+// background, signed in or not. Pro is bought on the Pro server's /buy page, in the browser.
+import { Scroll, Shader, signal, Storage, Text, View, type JSX } from "nsh";
 import { checkForPackage, downloadPackage, restartToPackage, runningPackage, shellInfo } from "nsh/updater";
 import { Pob } from "pobt/native";
 import { PANEL, SmallButton } from "../AnalysisView";
 import { language } from "../editor/i18n";
 import { GATE } from "../gate";
-import { toast } from "../ui";
-import { BODY, BrassButton as Button, C, DISPLAY, Field, GoldRule as Rule } from "../ui/launcher";
+import { Icon, toast } from "../ui";
+import { BODY, BrassButton as Button, C, DISPLAY, Field, GoldRule as Rule, TextLink } from "../ui/launcher";
 import { account, isPro, login, me, ProError, register, signOut } from "./account";
-import { proManifestUrl } from "./config";
+import { buyUrl, PRO_PRICE, proManifestUrl } from "./config";
 import { IS_PRO } from "./index";
+import { type Compared, type FeatureGroup, strings } from "./offer";
+import { proDemo } from "./registry";
 
-type ProStrings = {
-  title: string;
-  back: string;
-  intro: string;
-  features: [string, string][];
-  free: string;
-  active: (version: string, build: number) => string;
-  /** Running Pro's code without a Pro account: its pages on the demo build. */
-  preview: string;
-  /** The Pro package shipped with POBT, being put in place at its first start. */
-  presetting: string;
-  email: string;
-  password: string;
-  login: string;
-  register: string;
-  toRegister: string;
-  toLogin: string;
-  show: [string, string];
-  signedInAs: (email: string) => string;
-  pro: (until: string | null) => string;
-  notPro: string;
-  signOut: string;
-  install: string;
-  update: string;
-  checking: string;
-  downloading: (percent: number) => string;
-  restarting: string;
-  none: string;
-  upToDate: string;
-  unavailable: string;
-  ready: (version: string) => string;
-  /** By the account's error codes (account.ts `ProError`); `server` for any other. */
-  errors: Record<string, string>;
-  failed: (why: string) => string;
-};
-
-const STRINGS: Record<string, ProStrings> = {
-  en: {
-    title: "POBT Pro",
-    back: "Back",
-    intro: "POBT Pro adds tools for trading and for taking a build apart to POBT. It runs on the POBT you have, with the same builds and settings; everything in the free POBT stays as it is.",
-    features: [
-      ["Trade", "The trade link and its browser extension, gear-up lists, alternatives and uniques for each slot, one-click upgrades, weighted market searches and prices in your realm."],
-      ["Analysis", "Damage multipliers, skill depth, what each affix is worth, a defence lab and an extended AI analysis."],
-      ["Compare", "Ladder matches, a diagnosis of the gap to another build, and several builds compared side by side."],
-    ],
-    free: "The free POBT keeps the overview, the tree's node power, the support gem optimiser, timeless jewels, config scenes and the AI analysis.",
-    active: (v, b) => `POBT Pro is running: ${v} (build ${b}).`,
-    preview: "You are previewing POBT Pro: each Pro page can be tried on a demo build. Sign in with a Pro account to use them on your own builds, with prices, trade searches and the browser extension.",
-    presetting: "Setting up POBT Pro: POBT starts again in a moment…",
-    email: "Email",
-    password: "Password",
-    login: "Sign in",
-    register: "Create account",
-    toRegister: "No account yet? Create one",
-    toLogin: "Have an account? Sign in",
-    show: ["Show", "Hide"],
-    signedInAs: (e) => `Signed in as ${e}`,
-    pro: (until) => (until ? `POBT Pro until ${until}` : "POBT Pro"),
-    notPro: "This account has no POBT Pro.",
-    signOut: "Sign out",
-    install: "Install POBT Pro",
-    update: "Check for Pro updates",
-    checking: "Checking…",
-    downloading: (p) => `Downloading POBT Pro… ${p}%`,
-    restarting: "Restarting into POBT Pro…",
-    none: "There is no POBT Pro for this version of POBT yet: update POBT, or try again later.",
-    upToDate: "POBT Pro is up to date.",
-    unavailable: "POBT Pro installs into a packaged POBT, not a development run.",
-    ready: (v) => `POBT Pro ${v} is downloaded: it runs from the next start.`,
-    errors: {
-      invalid_email: "That is not an email address.",
-      invalid_password: "The password needs at least 8 characters.",
-      invalid_credentials: "Wrong email or password.",
-      email_taken: "An account with this email exists: sign in.",
-      rate_limited: "Too many tries: wait a few minutes.",
-      signed_out: "You were signed out: sign in again.",
-      not_pro: "This account has no POBT Pro.",
-      network: "The POBT Pro server cannot be reached.",
-      server: "The POBT Pro server had a problem: try again later.",
-    },
-    failed: (why) => `POBT Pro could not be installed: ${why}`,
-  },
-  "zh-rCN": {
-    title: "POBT Pro",
-    back: "返回",
-    intro: "POBT Pro 为 POBT 加上交易与拆解构筑的工具。它运行在你已安装的 POBT 上，构筑与设置不变；免费版 POBT 的功能保持原样。",
-    features: [
-      ["交易", "交易联动与浏览器扩展、成装清单、各部位的替代装备与传奇、一键升级、加权市集搜索，以及你所在服务器的价格。"],
-      ["分析", "伤害乘区、技能深度、每条词缀的价值、防御实验室，以及增强的 AI 分析。"],
-      ["对比", "天梯匹配、与另一构筑的差距诊断，以及多个构筑并排对比。"],
-    ],
-    free: "免费版 POBT 保留总览、天赋树节点强度、辅助宝石优化、永恒珠宝、配置场景与 AI 分析。",
-    active: (v, b) => `POBT Pro 运行中：${v}（构建 ${b}）。`,
-    preview: "你正在预览 POBT Pro：每个 Pro 页面都可以用演示构筑试用。登录 Pro 账号后，即可用于你自己的构筑，并使用价格、市集搜索与浏览器扩展。",
-    presetting: "正在启用 POBT Pro，POBT 即将重新启动…",
-    email: "邮箱",
-    password: "密码",
-    login: "登录",
-    register: "注册账号",
-    toRegister: "还没有账号？注册一个",
-    toLogin: "已有账号？登录",
-    show: ["显示", "隐藏"],
-    signedInAs: (e) => `已登录：${e}`,
-    pro: (until) => (until ? `POBT Pro 有效期至 ${until}` : "POBT Pro"),
-    notPro: "这个账号没有 POBT Pro。",
-    signOut: "退出登录",
-    install: "安装 POBT Pro",
-    update: "检查 Pro 更新",
-    checking: "正在检查…",
-    downloading: (p) => `正在下载 POBT Pro… ${p}%`,
-    restarting: "正在重启进入 POBT Pro…",
-    none: "这个版本的 POBT 还没有对应的 POBT Pro：请更新 POBT，或稍后再试。",
-    upToDate: "POBT Pro 已是最新。",
-    unavailable: "POBT Pro 只能安装到打包的 POBT，开发运行不行。",
-    ready: (v) => `POBT Pro ${v} 已下载，下次启动时运行。`,
-    errors: {
-      invalid_email: "这不是有效的邮箱地址。",
-      invalid_password: "密码至少需要 8 个字符。",
-      invalid_credentials: "邮箱或密码不对。",
-      email_taken: "这个邮箱已有账号，请直接登录。",
-      rate_limited: "尝试次数太多，请过几分钟再试。",
-      signed_out: "登录已失效，请重新登录。",
-      not_pro: "这个账号没有 POBT Pro。",
-      network: "连不上 POBT Pro 服务器。",
-      server: "POBT Pro 服务器出了问题，请稍后再试。",
-    },
-    failed: (why) => `POBT Pro 安装失败：${why}`,
-  },
-  "zh-rTW": {
-    title: "POBT Pro",
-    back: "返回",
-    intro: "POBT Pro 為 POBT 加上交易與拆解構築的工具。它執行在你已安裝的 POBT 上，構築與設定不變；免費版 POBT 的功能維持原樣。",
-    features: [
-      ["交易", "交易連動與瀏覽器擴充功能、成裝清單、各部位的替代裝備與傳奇、一鍵升級、加權市集搜尋，以及你所在伺服器的價格。"],
-      ["分析", "傷害乘區、技能深度、每條詞綴的價值、防禦實驗室，以及加強的 AI 分析。"],
-      ["比較", "天梯匹配、與另一構築的差距診斷，以及多個構築並排比較。"],
-    ],
-    free: "免費版 POBT 保留總覽、天賦樹節點強度、輔助寶石最佳化、永恆珠寶、設定場景與 AI 分析。",
-    active: (v, b) => `POBT Pro 執行中：${v}（建置 ${b}）。`,
-    preview: "你正在預覽 POBT Pro：每個 Pro 頁面都可以用示範構築試用。登入 Pro 帳號後，即可用於你自己的構築，並使用價格、市集搜尋與瀏覽器擴充功能。",
-    presetting: "正在啟用 POBT Pro，POBT 即將重新啟動…",
-    email: "電子郵件",
-    password: "密碼",
-    login: "登入",
-    register: "註冊帳號",
-    toRegister: "還沒有帳號？註冊一個",
-    toLogin: "已有帳號？登入",
-    show: ["顯示", "隱藏"],
-    signedInAs: (e) => `已登入：${e}`,
-    pro: (until) => (until ? `POBT Pro 有效至 ${until}` : "POBT Pro"),
-    notPro: "這個帳號沒有 POBT Pro。",
-    signOut: "登出",
-    install: "安裝 POBT Pro",
-    update: "檢查 Pro 更新",
-    checking: "正在檢查…",
-    downloading: (p) => `正在下載 POBT Pro… ${p}%`,
-    restarting: "正在重新啟動進入 POBT Pro…",
-    none: "這個版本的 POBT 還沒有對應的 POBT Pro：請更新 POBT，或稍後再試。",
-    upToDate: "POBT Pro 已是最新。",
-    unavailable: "POBT Pro 只能安裝到封裝的 POBT，開發執行不行。",
-    ready: (v) => `POBT Pro ${v} 已下載，下次啟動時執行。`,
-    errors: {
-      invalid_email: "這不是有效的電子郵件地址。",
-      invalid_password: "密碼至少需要 8 個字元。",
-      invalid_credentials: "電子郵件或密碼不對。",
-      email_taken: "這個信箱已有帳號，請直接登入。",
-      rate_limited: "嘗試次數太多，請過幾分鐘再試。",
-      signed_out: "登入已失效，請重新登入。",
-      not_pro: "這個帳號沒有 POBT Pro。",
-      network: "連不上 POBT Pro 伺服器。",
-      server: "POBT Pro 伺服器出了問題，請稍後再試。",
-    },
-    failed: (why) => `POBT Pro 安裝失敗：${why}`,
-  },
-  "ko-KR": {
-    title: "POBT Pro",
-    back: "뒤로",
-    intro: "POBT Pro는 POBT에 거래와 빌드 분석 도구를 더합니다. 설치된 POBT 위에서 같은 빌드와 설정으로 실행되며, 무료 POBT의 기능은 그대로입니다.",
-    features: [
-      ["거래", "거래 연동과 브라우저 확장, 장비 목록, 슬롯별 대체 장비와 고유 아이템, 원클릭 업그레이드, 가중치 시장 검색, 내 서버의 가격."],
-      ["분석", "피해 배율, 스킬 심층 분석, 각 속성의 가치, 방어 실험실, 확장된 AI 분석."],
-      ["비교", "래더 매칭, 다른 빌드와의 격차 진단, 여러 빌드 나란히 비교."],
-    ],
-    free: "무료 POBT에는 개요, 패시브 트리 노드 파워, 보조 젬 최적화, 시간의 보석, 설정 장면, AI 분석이 그대로 있습니다.",
-    active: (v, b) => `POBT Pro 실행 중: ${v} (빌드 ${b}).`,
-    preview: "POBT Pro를 미리 보고 있습니다. 각 Pro 페이지는 데모 빌드로 체험할 수 있습니다. Pro 계정으로 로그인하면 내 빌드에서 가격, 거래 검색, 브라우저 확장과 함께 사용할 수 있습니다.",
-    presetting: "POBT Pro를 준비하는 중입니다. 곧 POBT가 다시 시작됩니다…",
-    email: "이메일",
-    password: "비밀번호",
-    login: "로그인",
-    register: "계정 만들기",
-    toRegister: "계정이 없나요? 만들기",
-    toLogin: "계정이 있나요? 로그인",
-    show: ["보기", "숨기기"],
-    signedInAs: (e) => `로그인: ${e}`,
-    pro: (until) => (until ? `POBT Pro (${until}까지)` : "POBT Pro"),
-    notPro: "이 계정에는 POBT Pro가 없습니다.",
-    signOut: "로그아웃",
-    install: "POBT Pro 설치",
-    update: "Pro 업데이트 확인",
-    checking: "확인 중…",
-    downloading: (p) => `POBT Pro 다운로드 중… ${p}%`,
-    restarting: "POBT Pro로 다시 시작하는 중…",
-    none: "이 버전의 POBT용 POBT Pro가 아직 없습니다. POBT를 업데이트하거나 나중에 다시 시도하세요.",
-    upToDate: "POBT Pro가 최신입니다.",
-    unavailable: "POBT Pro는 패키지된 POBT에만 설치할 수 있습니다(개발 실행 불가).",
-    ready: (v) => `POBT Pro ${v}를 내려받았습니다. 다음 시작부터 실행됩니다.`,
-    errors: {
-      invalid_email: "올바른 이메일 주소가 아닙니다.",
-      invalid_password: "비밀번호는 8자 이상이어야 합니다.",
-      invalid_credentials: "이메일 또는 비밀번호가 틀렸습니다.",
-      email_taken: "이 이메일의 계정이 이미 있습니다. 로그인하세요.",
-      rate_limited: "시도가 너무 많습니다. 몇 분 후에 다시 시도하세요.",
-      signed_out: "로그인이 만료되었습니다. 다시 로그인하세요.",
-      not_pro: "이 계정에는 POBT Pro가 없습니다.",
-      network: "POBT Pro 서버에 연결할 수 없습니다.",
-      server: "POBT Pro 서버에 문제가 있습니다. 나중에 다시 시도하세요.",
-    },
-    failed: (why) => `POBT Pro를 설치하지 못했습니다: ${why}`,
-  },
-};
-
-const strings = (): ProStrings => STRINGS[language() ?? "en"] ?? STRINGS.en!;
-
-/** The Tools menu's and the launcher's name for it. */
+/** The Tools menu's and the title bar's name for it. */
 export const proLabel = () => strings().title;
+
+/** Opens the Pro server's purchase page in the browser, in the app's language. */
+export const openBuy = () => Pob.openUrl(buyUrl(language()));
 
 /** What went wrong, in words: a Pro account's error by its code, else its message. */
 const errorText = (e: unknown) => (e instanceof ProError ? (strings().errors[e.code] ?? strings().errors.server!) : String((e as Error)?.message ?? e));
@@ -270,7 +51,8 @@ const PRESET_KEY = "pro.preset";
 
 /** The Pro package shipped beside the program (`Pob.proPreset`), when it is newer than the code running: checked and
  * installed as a download is (the manifest's signature, then the package's against the roots in nsh.json), then POBT
- * starts again into it, so a new install opens on Pro's pages. False when there is none to put in place. */
+ * starts again into it, so a new install opens on Pro's pages. False when there is
+ * none to put in place. */
 async function installPreset(): Promise<boolean> {
   const url = Pob.proPreset();
   if (!url) return false;
@@ -311,8 +93,113 @@ export function checkProInBackground() {
   })();
 }
 
-/** What POBT Pro is, the account, and its install: `titleBar` is the app's, given its back label. */
-export function ProScreen(props: { titleBar: (backLabel: string) => JSX.Element }) {
+/** A heading of the screen, in the display face. */
+function Heading(props: { children: string; size?: number }) {
+  return <Text style={{ fontFamily: DISPLAY, fontSize: props.size ?? 13, fontWeight: "700", letterSpacing: 2, color: C.goldHi }}>{props.children}</Text>;
+}
+
+/** One kind of Pro's features: its icon and name, what it gets you, then its features in two columns. */
+function Group(props: { group: FeatureGroup }) {
+  const g = () => props.group;
+  const column = (odd: number) => g().items.filter((_, i) => i % 2 === odd);
+  return (
+    <View style={{ ...PANEL, padding: 16, gap: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <View style={{ width: 34, height: 34, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.trimHi, backgroundColor: "rgba(216,189,133,0.08)" }}>
+          <Icon name={g().icon} size="lg" tone="primary" />
+        </View>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Heading size={15}>{g().title}</Heading>
+          <Text style={{ fontFamily: BODY, fontSize: 13, color: C.text, lineHeight: 19 }}>{g().gets}</Text>
+        </View>
+      </View>
+      <View style={{ flexDirection: "row", gap: 18 }}>
+        <Each of={[0, 1]}>
+          {(odd) => (
+            <View style={{ flex: 1, gap: 10 }}>
+              <Each of={column(odd())}>
+                {(f) => (
+                  <View style={{ gap: 2 }}>
+                    <Text style={{ fontFamily: BODY, fontSize: 13, fontWeight: "700", color: C.gold }}>{f()[0]}</Text>
+                    <Text style={{ fontFamily: BODY, fontSize: 12, color: C.text, lineHeight: 18 }}>{f()[1]}</Text>
+                  </View>
+                )}
+              </Each>
+            </View>
+          )}
+        </Each>
+      </View>
+    </View>
+  );
+}
+
+/** A cell of the comparison: a check, a dash, or how much. */
+function Cell(props: { value: boolean | string; pro?: boolean }) {
+  return (
+    <View style={{ width: 110, alignItems: "center" }}>
+      <If
+        when={typeof props.value === "string"}
+        else={
+          <If when={props.value} else={<Text style={{ fontFamily: BODY, fontSize: 13, color: C.dim }}>—</Text>}>
+            <Icon name="check" size="sm" tone={props.pro ? "primary" : "muted"} />
+          </If>
+        }
+      >
+        <Text style={{ fontFamily: BODY, fontSize: 12, fontWeight: props.pro ? "700" : "400", color: props.pro ? C.goldHi : C.muted, textAlign: "center" }}>{props.value as string}</Text>
+      </If>
+    </View>
+  );
+}
+
+/** The free POBT beside Pro, a row each. */
+function Comparison(props: { rows: Compared[] }) {
+  const s = strings;
+  return (
+    <View style={{ ...PANEL, padding: 16, gap: 0 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", paddingBottom: 8 }}>
+        <View style={{ flex: 1 }}>
+          <Heading>{s().compareTitle}</Heading>
+        </View>
+        <Text style={{ width: 110, textAlign: "center", fontFamily: BODY, fontSize: 12, color: C.muted }}>{s().free}</Text>
+        <View style={{ width: 110, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 }}>
+          <Icon name="crown" size="xs" tone="primary" />
+          <Text style={{ fontFamily: DISPLAY, fontSize: 12, fontWeight: "700", color: C.goldHi }}>{s().proColumn}</Text>
+        </View>
+      </View>
+      <Each of={props.rows}>
+        {(row) => (
+          <View style={{ flexDirection: "row", alignItems: "center", minHeight: 34, paddingVertical: 6, borderTopWidth: 1, borderColor: "rgba(107,82,44,0.45)" }}>
+            <Text style={{ flex: 1, fontFamily: BODY, fontSize: 12, color: C.text, lineHeight: 18 }}>{row()[0]}</Text>
+            <Cell value={row()[1]} />
+            <Cell value={row()[2]} pro />
+          </View>
+        )}
+      </Each>
+    </View>
+  );
+}
+
+/** The offer, beside the features: the price and its terms, buying it, and trying the demo. */
+function Offer() {
+  const s = strings;
+  return (
+    <View style={{ ...PANEL, gap: 12, borderColor: C.trimHi }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Icon name="crown" size="md" tone="primary" />
+        <Heading>{s().title}</Heading>
+      </View>
+      <Text style={{ fontFamily: DISPLAY, fontSize: 34, fontWeight: "700", color: "#f6e6c2" }}>{PRO_PRICE}</Text>
+      <Text style={{ fontFamily: BODY, fontSize: 12, color: C.gold }}>{s().terms}</Text>
+      <Button label={s().buy} onPress={openBuy} />
+      <If when={proDemo()}>{(demo) => <Button dark label={s().tryDemo} onPress={() => demo().open()} />}</If>
+      <Text style={{ fontFamily: BODY, fontSize: 11, color: C.muted, lineHeight: 17 }}>{proDemo() ? `${s().payNote}\n${s().demoNote}` : s().payNote}</Text>
+    </View>
+  );
+}
+
+/** What POBT Pro is and has, its price, the account and its install: `titleBar` is the app's, given its back label;
+ * `onClose` leaves the screen. With Pro, a thank-you and what it includes instead of the offer. */
+export function ProScreen(props: { titleBar: (backLabel: string) => JSX.Element; onClose?: () => void }) {
   const s = strings;
   const email = signal("");
   const password = signal("");
@@ -360,66 +247,98 @@ export function ProScreen(props: { titleBar: (backLabel: string) => JSX.Element 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Shader source={GATE} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.45)" }} />
+      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.55)" }} />
       {props.titleBar(s().back)}
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, paddingBottom: 24 }}>
-        <View style={{ ...PANEL, width: 620 }}>
-          <Text style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: "700", letterSpacing: 3, color: C.goldHi }}>{s().title}</Text>
-          <Rule width={580} />
-          <Text style={{ fontFamily: BODY, fontSize: 13, color: C.text, lineHeight: 21 }}>{s().intro}</Text>
-          <View style={{ gap: 8 }}>
-            <Each of={s().features}>
-              {(f) => (
-                <View style={{ flexDirection: "row", gap: 12 }}>
-                  <Text style={{ width: 64, fontFamily: BODY, fontSize: 13, fontWeight: "700", color: C.gold }}>{f()[0]}</Text>
-                  <Text style={{ flex: 1, fontFamily: BODY, fontSize: 13, color: C.text, lineHeight: 20 }}>{f()[1]}</Text>
-                </View>
-              )}
-            </Each>
-          </View>
-          <Text style={{ fontFamily: BODY, fontSize: 12, color: C.muted, lineHeight: 18 }}>{s().free}</Text>
-          <If when={running}>{(p) => <Text style={{ fontFamily: BODY, fontSize: 13, fontWeight: "700", color: C.unique }}>{s().active(p().version, p().build)}</Text>}</If>
-          <If when={IS_PRO && !isPro()}>
-            <Text style={{ fontFamily: BODY, fontSize: 13, color: C.text, lineHeight: 20 }}>{s().preview}</Text>
-          </If>
-          <Rule width={580} dim />
-          {/* the account: signed in (and whether it has Pro), or its email and password to sign in or register */}
-          <If
-            when={account()}
-            else={
-              <View style={{ gap: 10 }}>
-                <Field label={s().email} placeholder="name@example.com" value={email} onChange={email.set} onSubmit={() => void enter()} />
-                <Field label={s().password} value={password} onChange={password.set} onSubmit={() => void enter()} secret={s().show} />
-                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 10 }}>
-                  <SmallButton label={making() ? s().toLogin : s().toRegister} disabled={busy()} onPress={() => making.set(!making())} />
-                  <Button label={making() ? s().register : s().login} onPress={() => void enter()} />
-                </View>
+      <Scroll style={{ flex: 1 }}>
+        <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 24, paddingHorizontal: 40, paddingTop: 12, paddingBottom: 32 }}>
+          {/* what Pro is and has */}
+          <View style={{ flex: 1, gap: 16 }}>
+            <View style={{ gap: 10, paddingBottom: 4 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Icon name="crown" size="lg" tone="primary" />
+                <Text style={{ fontFamily: DISPLAY, fontSize: 14, fontWeight: "700", letterSpacing: 5, color: C.goldHi }}>POBT PRO</Text>
               </View>
-            }
-          >
-            {(who) => (
-              <View style={{ gap: 10 }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                  <View style={{ flex: 1, gap: 3 }}>
-                    <Text style={{ fontFamily: BODY, fontSize: 13, color: C.text }}>{s().signedInAs(who().email)}</Text>
-                    <Text style={{ fontFamily: BODY, fontSize: 13, fontWeight: "700", color: isPro() ? C.unique : C.muted }}>{isPro() ? s().pro(until()) : s().notPro}</Text>
-                  </View>
-                  <SmallButton label={s().signOut} disabled={busy()} onPress={() => void act(signOut)} />
-                </View>
+              <Text style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: "700", color: "#f6e6c2", lineHeight: 36, textShadow: "0 1px 3px #000" }}>
+                {isPro() ? s().thanks : s().headline}
+              </Text>
+              <Rule width={420} />
+              <Text style={{ fontFamily: BODY, fontSize: 14, color: C.text, lineHeight: 22 }}>{isPro() ? s().thanksText : s().promise}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Icon name="globe" size="sm" tone="primary" />
+                <Text style={{ flex: 1, fontFamily: BODY, fontSize: 12, color: C.muted, lineHeight: 18 }}>{s().realms}</Text>
               </View>
-            )}
-          </If>
-          {/* the package, for anyone: without a Pro account its pages show on the demo build */}
-          <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
-            <If when={IS_PRO} else={<Button label={s().install} onPress={() => void install()} />}>
-              <SmallButton label={s().update} disabled={busy()} accent onPress={() => void install()} />
+            </View>
+            <If when={isPro()}>
+              <Heading>{s().included}</Heading>
+            </If>
+            <Each of={s().groups}>{(g) => <Group group={g()} />}</Each>
+            <If when={!isPro()}>
+              <Comparison rows={s().compare} />
             </If>
           </View>
-          <If when={status()}>
-            {(st) => <Text style={{ fontFamily: BODY, fontSize: 12, color: st().error ? C.unique : C.muted, lineHeight: 18 }}>{st().text}</Text>}
-          </If>
+          {/* the offer (or, with Pro, none), then the account and the package */}
+          <View style={{ width: 360, gap: 16 }}>
+            <If when={!isPro()}>
+              <Offer />
+            </If>
+            <View style={{ ...PANEL, gap: 12 }}>
+              <Heading>{s().account}</Heading>
+              <Rule width={320} dim />
+              {/* the account: signed in (and whether it has Pro), or its email and password to sign in or register */}
+              <If
+                when={account()}
+                else={
+                  <View style={{ gap: 10 }}>
+                    <Field label={s().email} placeholder="name@example.com" value={email} onChange={email.set} onSubmit={() => void enter()} />
+                    <Field label={s().password} value={password} onChange={password.set} onSubmit={() => void enter()} secret={s().show} />
+                    <TextLink label={making() ? s().toLogin : s().toRegister} onPress={() => !busy() && making.set(!making())} />
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 10 }}>
+                      <If when={props.onClose}>{(close) => <Button dark label={s().cancel} onPress={() => close()()} />}</If>
+                      <Button label={making() ? s().register : s().login} onPress={() => void enter()} />
+                    </View>
+                  </View>
+                }
+              >
+                {(who) => (
+                  <View style={{ gap: 10 }}>
+                    <Text style={{ fontFamily: BODY, fontSize: 13, color: C.text }}>{s().signedInAs(who().email)}</Text>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                      <Icon name={isPro() ? "crown" : "info"} size="sm" tone={isPro() ? "primary" : "muted"} />
+                      <Text style={{ flex: 1, fontFamily: BODY, fontSize: 13, fontWeight: "700", color: isPro() ? C.goldHi : C.muted }}>{isPro() ? s().pro(until()) : s().notPro}</Text>
+                    </View>
+                    <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8 }}>
+                      {/* after paying on the web, the account says Pro once asked again */}
+                      <If when={!isPro()}>
+                        <SmallButton label={s().refresh} disabled={busy()} onPress={() => void act(() => me(true))} />
+                      </If>
+                      <SmallButton label={s().signOut} disabled={busy()} onPress={() => void act(signOut)} />
+                    </View>
+                  </View>
+                )}
+              </If>
+              <Rule width={320} dim />
+              {/* the package, for anyone: without a Pro account its pages show on the demo build. Running, the version
+                  and its update check on one row; else its install */}
+              <If
+                when={IS_PRO}
+                else={
+                  <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
+                    <Button dark label={s().install} onPress={() => void install()} />
+                  </View>
+                }
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <Text style={{ flex: 1, fontFamily: BODY, fontSize: 12, color: C.muted }}>{running ? s().active(running.version, running.build) : ""}</Text>
+                  <SmallButton label={s().update} accent disabled={busy()} onPress={() => void install()} />
+                </View>
+              </If>
+              <If when={status()}>
+                {(st) => <Text style={{ fontFamily: BODY, fontSize: 12, color: st().error ? C.unique : C.muted, lineHeight: 18 }}>{st().text}</Text>}
+              </If>
+            </View>
+          </View>
         </View>
-      </View>
+      </Scroll>
     </View>
   );
 }

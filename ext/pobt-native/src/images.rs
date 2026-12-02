@@ -222,6 +222,95 @@ pub fn atlas(id: u32) -> Option<String> {
     Some(json)
 }
 
+/// Parts of image files multiplied by a colour each, as SimpleGraphic multiplies what it draws by the draw colour:
+/// the tree page's node power heat map and trees compared (PassiveTreeView's SetDrawColor before a node's base art),
+/// which a canvas drawing could only make with a composite operation a node. `cells` are `[file, x, y, w, h,
+/// 0xRRGGBB]` (the file's pixels, the file a canvas URI); JSON `{ pages: [{ uri, w, h }], cells: [[page, x, y, w, h]
+/// | null] }`, a cell each in order (`page` 1-based; null for a file that cannot be read), packed in rows into pages
+/// under 4096 a side, made once into the cache, named by what they hold.
+pub fn tinted(cells: &[(String, u32, u32, u32, u32, u32)]) -> Option<String> {
+    // the files' times too: a file changed (another POB) makes them again
+    let stamps: Vec<_> = {
+        let mut files: Vec<&str> = cells.iter().map(|c| c.0.as_str()).collect();
+        files.sort_unstable();
+        files.dedup();
+        files.into_iter().map(|f| (f, std::fs::metadata(f).and_then(|m| m.modified()).ok())).collect()
+    };
+    let key = hash_of(("tint-v1", cells, stamps));
+    let index = cache_dir().join(format!("tinted-{key:016x}.json"));
+    if let Ok(json) = std::fs::read_to_string(&index) {
+        return Some(json);
+    }
+    let mut sources: HashMap<&str, Option<RgbaImage>> = HashMap::new();
+    for c in cells {
+        sources.entry(c.0.as_str()).or_insert_with(|| decode(Path::new(&c.0)));
+    }
+    // the part of its file each cell is, within the file
+    let parts: Vec<Option<(u32, u32, u32, u32)>> = cells
+        .iter()
+        .map(|(file, x, y, w, h, _)| {
+            let src = sources.get(file.as_str())?.as_ref()?;
+            let (x, y) = ((*x).min(src.width()), (*y).min(src.height()));
+            let (w, h) = ((*w).min(src.width() - x), (*h).min(src.height() - y));
+            (w > 0 && h > 0).then_some((x, y, w, h))
+        })
+        .collect();
+    // rows of cells, tallest first, 2 pixels apart so the canvas's filtering keeps to a cell
+    const MAX: u32 = 4095;
+    const PAD: u32 = 2;
+    let mut order: Vec<usize> = (0..cells.len()).filter(|&i| parts[i].is_some()).collect();
+    order.sort_by_key(|&i| std::cmp::Reverse(parts[i].unwrap().3));
+    let mut placed: Vec<Option<(usize, u32, u32)>> = vec![None; cells.len()];
+    let mut sizes: Vec<(u32, u32)> = Vec::new();
+    let (mut page, mut x, mut y, mut row) = (0usize, 0u32, 0u32, 0u32);
+    for &i in &order {
+        let (_, _, w, h) = parts[i].unwrap();
+        let (w, h) = (w.min(MAX), h.min(MAX));
+        if x > 0 && x + w > MAX {
+            (x, y, row) = (0, y + row + PAD, 0);
+        }
+        if y > 0 && y + h > MAX {
+            (page, x, y, row) = (page + 1, 0, 0, 0);
+        }
+        if sizes.len() <= page {
+            sizes.push((0, 0));
+        }
+        placed[i] = Some((page, x, y));
+        sizes[page] = (sizes[page].0.max(x + w), sizes[page].1.max(y + h));
+        x += w + PAD;
+        row = row.max(h);
+    }
+    let mut pages: Vec<RgbaImage> = sizes.iter().map(|&(w, h)| RgbaImage::new(w.max(1), h.max(1))).collect();
+    let mut out_cells = Vec::with_capacity(cells.len());
+    for (i, (file, _, _, _, _, rgb)) in cells.iter().enumerate() {
+        let (Some((sx, sy, w, h)), Some((p, x, y))) = (parts[i], placed[i]) else {
+            out_cells.push(serde_json::Value::Null);
+            continue;
+        };
+        let (w, h) = (w.min(MAX), h.min(MAX));
+        let src = sources[file.as_str()].as_ref()?;
+        let m = [rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255].map(|c| c as f32 / 255.0);
+        let mut part = imageops::crop_imm(src, sx, sy, w, h).to_image();
+        for px in part.pixels_mut() {
+            for c in 0..3 {
+                px.0[c] = (px.0[c] as f32 * m[c]).round() as u8;
+            }
+        }
+        imageops::replace(&mut pages[p], &part, x as i64, y as i64);
+        out_cells.push(serde_json::json!([p + 1, x, y, w, h]));
+    }
+    let mut out_pages = Vec::with_capacity(pages.len());
+    for (p, img) in pages.iter().enumerate() {
+        let out = cache_dir().join(format!("tinted-{key:016x}-{p}.png"));
+        img.save(&out).ok()?;
+        out_pages.push(serde_json::json!({ "uri": &*uri_of(&out), "w": img.width(), "h": img.height() }));
+    }
+    let json = serde_json::json!({ "pages": out_pages, "cells": out_cells }).to_string();
+    // written last: a page missing makes them again
+    let _ = std::fs::write(&index, &json);
+    Some(json)
+}
+
 /// `NewArtHandle`: CPU-side pixels to slice images from.
 pub fn art_load(path: &Path) -> Option<(u32, u32, u32)> {
     let img = decode(path)?;
@@ -400,4 +489,40 @@ fn worker() -> mpsc::Sender<Job> {
         .lock()
         .unwrap()
         .clone()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tinted_cells_are_their_parts_multiplied_by_their_colours() {
+        let dir = std::env::temp_dir().join(format!("pobt-tinted-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("sheet.png");
+        let mut sheet = RgbaImage::new(8, 4);
+        for (x, _, p) in sheet.enumerate_pixels_mut() {
+            *p = if x < 4 { image::Rgba([200, 100, 50, 255]) } else { image::Rgba([255, 255, 255, 128]) };
+        }
+        sheet.save(&file).unwrap();
+        let uri = uri_of(&file).to_string();
+        let cells = vec![
+            (uri.clone(), 0, 0, 4, 4, 0xff0000),
+            (uri.clone(), 4, 0, 4, 4, 0x808080),
+            (dir.join("missing.png").to_string_lossy().into_owned(), 0, 0, 4, 4, 0xffffff),
+        ];
+        let json: serde_json::Value = serde_json::from_str(&tinted(&cells).unwrap()).unwrap();
+        assert!(json["cells"][2].is_null());
+        let page = image::open(json["pages"][0]["uri"].as_str().unwrap()).unwrap().to_rgba8();
+        let at = |i: usize| {
+            let c = &json["cells"][i];
+            assert_eq!((c[0].as_u64(), c[3].as_u64(), c[4].as_u64()), (Some(1), Some(4), Some(4)));
+            *page.get_pixel(c[1].as_u64().unwrap() as u32 + 1, c[2].as_u64().unwrap() as u32 + 1)
+        };
+        assert_eq!(at(0).0, [200, 0, 0, 255]);
+        assert_eq!(at(1).0, [128, 128, 128, 128]);
+        // made once: asked again, the same pages
+        assert_eq!(tinted(&cells), tinted(&cells));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

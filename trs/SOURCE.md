@@ -20,3 +20,9 @@ and contributors.
 `zh-rCN/POBT-items.csv` is POBT's too: the Items tab's tooltip text, and fixes to a few lines of
 `statDescriptions.csv` (such as damage ranges missing their "-"). Files load in name order and the first line for an
 English text wins, so its fixes apply.
+
+`*/tree_legion.csv` 是永恒珠宝天赋的名称，取自 [poedb](https://poedb.tw) 的 Timeless Jewel 页面（游戏客户端自身的简体、繁体中文），
+由 `bun scripts/legion-names.mjs` 生成，只收其他文件（包括腾讯的 `tencent/game.csv`）没有的名称，不来自 PoeCharm2。
+`*/tree_legion.csv` holds the timeless jewels' passives' names from poedb's Timeless Jewel page (the game clients' own
+Simplified and Traditional Chinese), made by `bun scripts/legion-names.mjs`, only those no other file (Tencent's
+`tencent/game.csv` included) has; it does not come from PoeCharm2.

@@ -1,9 +1,11 @@
 //! Item and gem names as the game itself writes them, for finding them on its market: in Simplified Chinese, Path of
-//! Exile's are Tencent's (`trs/zh-rCN/tencent/game.csv`, `scripts/tencent-game.mjs`), which POB's own translation
-//! words differently here and there ("附加火焰伤害(辅)"), and so are Path of Exile 2's (`trs/zh-rCN/tencent-poe2/game.csv`,
+//! Exile's are Tencent's, first as its trade site lists them (`trs/zh-rCN/tencent/names.csv`,
+//! `scripts/tencent-trade.mjs`), then as the game's files word them (`tencent/game.csv`, `scripts/tencent-game.mjs`),
+//! which POB's own translation words differently here and there ("附加火焰伤害(辅)") and Tencent's site at times does
+//! too ("刺客之装", not "暗影之装"); so are Path of Exile 2's (`trs/zh-rCN/tencent-poe2/game.csv`,
 //! `scripts/tencent-poe2-names.mjs`); anything else is the translation of POB's screens.
 //!
-//! A name may be two things with their own words ("Briarpatch", a unique and a gem): Path of Exile 2's rows say which
+//! A name may be two things with their own words ("Briarpatch", a unique and a gem): the trade sites' rows say which
 //! (a third column, `unique`, `base` or `gem`), and a caller that knows asks for one (`type` for a base or a gem, as a
 //! trade search's type is).
 
@@ -18,10 +20,13 @@ type Names = HashMap<String, Vec<(String, String)>>;
 
 const KINDS: [&str; 3] = ["unique", "base", "gem"];
 
-/// The names of `dir`'s game.csv, read once, in the order of their rows.
+/// The names of `dir`'s names.csv (its trade site's), then of its game.csv, read once, in the order of their rows.
 fn read(dir: &str) -> Names {
     let mut names = Names::new();
-    for (_, data) in crate::trs::files(dir).into_iter().filter(|(name, _)| name == "game.csv") {
+    let mut files = crate::trs::files(dir);
+    files.retain(|(name, _)| name == "names.csv" || name == "game.csv");
+    files.sort_by_key(|(name, _)| name != "names.csv");
+    for (_, data) in files {
         let mut reader = csv::ReaderBuilder::new().has_headers(false).flexible(true).from_reader(data.as_slice());
         for record in reader.records().flatten() {
             // a third column is a name's kind, or a mod template's holes: a template is not a name
@@ -60,15 +65,16 @@ fn is(kind: &str, wanted: Option<&str>) -> bool {
 
 /// The name the game of `game` (`"poe1"`, `"poe2"`) shows in `language` (a `trs` folder, "" for English) for
 /// `english`, an item's or a gem's, of `kind` when the caller knows it (`unique`, `base`, `gem`, or `type` for a
-/// base or a gem): the row of that kind, else the first row of the name; `translate` is the translation of POB's
-/// screens, for what Tencent's list has not.
+/// base or a gem): the row of that kind, else one that says no kind, else the first row of the name; `translate` is
+/// the translation of POB's screens, for what Tencent's lists have not.
 pub fn game_name(game: &str, language: &str, english: &str, kind: Option<&str>, translate: impl Fn(&str) -> Option<String>) -> String {
     if language.is_empty() {
         return english.to_string();
     }
     if language == "zh-rCN" {
         if let Some(rows) = tencent(game).and_then(|names| names.get(english)) {
-            if let Some((_, zh)) = rows.iter().find(|(k, _)| is(k, kind)).or(rows.first()) {
+            let row = rows.iter().find(|(k, _)| is(k, kind)).or_else(|| rows.iter().find(|(k, _)| k.is_empty()));
+            if let Some((_, zh)) = row.or(rows.first()) {
                 return zh.clone();
             }
         }
@@ -83,12 +89,25 @@ mod tests {
     #[test]
     fn tencent_names_first() {
         let none = |_: &str| None;
-        assert_eq!(game_name("poe1", "zh-rCN", "Added Fire Damage Support", None, none), "附加火焰伤害(辅)");
+        // as Tencent's trade site lists it, its mark in full-width brackets
+        assert_eq!(game_name("poe1", "zh-rCN", "Added Fire Damage Support", None, none), "附加火焰伤害（辅）");
         assert_eq!(game_name("poe1", "zh-rCN", "Leather Belt", Some("base"), none), "皮革腰带");
         // English is not Tencent's list
         assert_eq!(game_name("poe1", "", "Leather Belt", None, none), "Leather Belt");
         // what the list has not, the screens' translation names
         assert_eq!(game_name("poe1", "zh-rCN", "No Such Thing", None, |_| Some("译名".into())), "译名");
+    }
+
+    #[test]
+    fn tencent_trade_site_names_first() {
+        let none = |_: &str| None;
+        // the site's names, where the game's files word them as Tencent once did, or as the official client does
+        assert_eq!(game_name("poe1", "zh-rCN", "Assassin's Garb", Some("base"), none), "刺客之装");
+        assert_eq!(game_name("poe1", "zh-rCN", "Impale Support", Some("type"), none), "穿刺（辅）");
+        assert_eq!(game_name("poe1", "zh-rCN", "Tidebreaker", Some("unique"), none), "碎潮者");
+        assert_eq!(game_name("poe1", "zh-rCN", "Vaal Double Strike", Some("gem"), none), "瓦尔：双重打击");
+        // a kind the site's names have not: the game's word
+        assert_eq!(game_name("poe1", "zh-rCN", "Leather Belt", Some("unique"), none), "皮革腰带");
     }
 
     #[test]

@@ -102,3 +102,50 @@ True,是
 "Distance to start: {0}","距起点: {0}"
 "Is the enemy Rare?",敌人是稀有怪物吗?
 "Are you Sprinting?",你是否正在冲刺?
+"# of Brands attached to enemy (if not maximum):",附着于敌人的烙印数(如果不是最大值):
+"Instant buyout",立即购买
+"Instant buyout and in person",立即购买与面交
+"In person (online in league)",面交（赛季内在线）
+"In person (online)",面交（在线）
+"Any (includes offline)",任意（含离线）
+"Corrupted Mods",污染词缀
+"Mirrored Items",已复制物品
+"Scourge Mods",天灾腐化词缀
+"Talisman Mods",魔符词缀
+"Eldritch Mods",古神词缀
+"Copy Current",沿用当前
+"Keep regular",保留常规词缀
+"Keep regular+presence",保留常规+面前词缀
+"Anoint Behaviour",涂油处理
+"Enchant Behaviour",附魔处理
+"Keep anoints",保留涂油
+"Copy current anoints",沿用当前涂油
+"Remove anoints",移除涂油
+"Keep enchants",保留附魔
+"Copy current enchants",沿用当前附魔
+"Remove enchants",移除附魔
+"Jewel Type",珠宝类型
+"Jewel Slot",珠宝插槽
+"Ring Slot",戒指栏位
+"Max Price",最高价格
+"Currency",通货
+"Chaos Orb Equivalent",等值混沌石
+"Chaos Orb",混沌石
+"Divine Orb",神圣石
+"Orb of Alchemy",点金石
+"Orb of Alteration",改造石
+"Chromatic Orb",幻色石
+"Exalted Orb",崇高石
+"Blessed Orb",祝福石
+"Cartographer's Chisel",制图钉
+"Gemcutter's Prism",宝石匠的棱镜
+"Jeweller's Orb",工匠石
+"Orb of Scouring",重铸石
+"Orb of Regret",后悔石
+"Orb of Fusing",链结石
+"Orb of Chance",机会石
+"Regal Orb",富豪石
+"Vaal Orb",瓦尔宝珠
+"Max Level",最高等级
+"# of Empty Sockets",空插槽数
+"# of Links",连接数

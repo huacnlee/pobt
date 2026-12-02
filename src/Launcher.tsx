@@ -15,7 +15,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight } from "nsh-icon-lucide";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
 import { MarketStatus, MarketView } from "./market/Shell";
 import { AtlasView } from "./atlas/AtlasView";
-import { Toaster, toast } from "./ui";
+import { Button as UiButton, Toaster, toast } from "./ui";
 import { TooltipBubble } from "./ui/button";
 import {
   accountLabel,
@@ -37,6 +37,7 @@ import { analysisStrings, type BuildEntry } from "./analysis";
 import { PANEL, SmallButton } from "./AnalysisView";
 import { AnalysisScreen } from "./AnalysisScreen";
 import { trCheckStrings } from "./trcheck";
+import { SessionDialogHost } from "./SessionDialog";
 import { TranslationCheck } from "./TranslationCheck";
 import { registerPro } from "./pro";
 import { checkProInBackground, ProScreen, proLabel } from "./pro/Pro";
@@ -749,9 +750,22 @@ function TitleBar(props: {
             onPress={() => back()()}
             onMouseEnter={() => backHover.set(true)}
             onMouseLeave={() => backHover.set(false)}
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, marginLeft: 18, paddingVertical: 4 }}
+            // a framed plate, so the way back reads as a button over any screen's background
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              marginLeft: 18,
+              paddingVertical: 5,
+              paddingLeft: 8,
+              paddingRight: 12,
+              borderWidth: 1,
+              borderRadius: 3,
+              borderColor: backHover() ? C.gold : C.trim,
+              backgroundColor: backHover() ? "rgba(216,189,133,0.12)" : "rgba(0,0,0,0.45)",
+            }}
           >
-            <Icon icon={ChevronLeft} size={12} strokeWidth={3} class={textIn(backHover() ? "#fff3d0" : C.trimHi)} />
+            <Icon icon={ChevronLeft} size={14} strokeWidth={3} class={textIn(backHover() ? "#fff3d0" : C.gold)} />
             <Text
               style={{
                 fontFamily: DISPLAY,
@@ -816,9 +830,8 @@ function TitleBar(props: {
               <If when={props.onAtlas}>{(open) => <CardMenuItem label={atlasLabel()} onSelect={() => open()()} />}</If>
               <ToolItems group="plan" tool={props.tool} onTool={props.onTool} />
             </If>
-            {/* Then POBT Pro, the way to the other interface, and the preferences */}
+            {/* Then the way to the other interface, and the preferences (POBT Pro has its button on the bar) */}
             <MenuSeparator style={{ height: 1, marginVertical: 4, backgroundColor: C.trim }} />
-            <If when={props.onPro}>{(pro) => <CardMenuItem label={proLabel()} onSelect={() => pro()()} />}</If>
             <If when={props.onEditor}>{(editor) => <CardMenuItem label={editorLabel()} onSelect={() => editor()()} />}</If>
             <If when={props.onLegacy}>{(legacy) => <CardMenuItem label={props.legacyText ?? legacyLabel()} onSelect={() => legacy()()} />}</If>
             <CardMenuItem label={fpsLabel()} checked={fpsOn()} onSelect={toggleFps} />
@@ -826,6 +839,8 @@ function TitleBar(props: {
         )}
       </If>
       <View style={{ flex: 1 }} />
+      {/* POBT Pro, on the bar of every screen but its own: quiet, as its pages are where it is shown */}
+      <If when={props.onPro}>{(pro) => <UiButton variant="ghost" size="sm" icon="crown" label="Pro" accessibilityLabel={proLabel()} onPress={() => pro()()} />}</If>
       {props.end}
       {/* The update and the packaged version, on the launcher only; a development run has no version to show. */}
       <If when={!props.solid}>
@@ -1017,8 +1032,6 @@ function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnal
             </>
           )}
         </Each>
-        <TextLink label={proLabel()} size={13} onPress={props.onPro} />
-        <Dot />
         <Link label="POBT" url={SITE} />
         <Dot />
         <Link label="GitHub" url={REPO} />
@@ -1772,10 +1785,12 @@ export function App() {
       </If>
       <If when={proOpen()}>
         <View selectable style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-          <ProScreen titleBar={(label) => <TitleBar t={t} onBack={() => proOpen.set(false)} backLabel={label} />} />
+          <ProScreen titleBar={(label) => <TitleBar t={t} onBack={() => proOpen.set(false)} backLabel={label} />} onClose={() => proOpen.set(false)} />
         </View>
       </If>
+      {/* once, after the Pro package shipped with POBT is first put in place: what it adds */}
       <FpsOverlay />
+      <SessionDialogHost />
       <Toaster />
     </View>
   );

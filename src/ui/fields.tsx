@@ -20,6 +20,8 @@ export function Input(props: {
   autoComplete?: "email" | "one-time-code" | "off";
   autoFocus?: boolean;
   maxLength?: number;
+  /** Its text hidden (a secret). */
+  masked?: boolean;
   invalid?: boolean;
   class?: string;
   testID?: string;
@@ -41,6 +43,7 @@ export function Input(props: {
         autoComplete={props.autoComplete}
         autoFocus={props.autoFocus}
         maxLength={props.maxLength}
+        masked={props.masked}
         autoCapitalize="none"
         autoCorrect={false}
         testID={props.testID}

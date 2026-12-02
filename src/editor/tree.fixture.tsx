@@ -1,9 +1,14 @@
 // The passive tree view alone, on a made-up tree (a grid of nodes, no POB): for editor.test.tsx. It counts how often the
 // tree is recorded ("draws N"), shows the shape of the last recording as NSH's tiles need it ("shape …": its first
-// calls and its last, and the calls after the pan) and "Pan" moves the view 50 times as a drag does ("pans N").
+// calls and its last, and the calls after the pan) and "Pan" moves the view 50 times as a drag does ("pans N"). "Heat"
+// draws it in art (a piece of the launcher's Path of Building's art a node, "no art" without one) with every node
+// tinted a colour of its own, as the node power heat map tints it, and counts the composite operations of the
+// recording and the tinted art it draws ("heat …").
 import { type CanvasRenderingContext2D, mount, signal, View } from "nsh";
 import { Button, Text } from "../ui";
+import { type Art, makeArt } from "./pages/tree/art";
 import { buildModel, type Geometry } from "./pages/tree/model";
+import { Pob } from "pobt/native";
 import { TreeView } from "./pages/tree/TreeView";
 
 const SIDE = 40;
@@ -33,6 +38,41 @@ const geo: Geometry = {
   bounds: [0, 0, (SIDE - 1) * STEP, (SIDE - 1) * STEP],
 };
 const model = buildModel(geo, undefined);
+
+// a sprite of 40 × 44 pixels of POB's art, the base and the frame of every node
+const assets = Pob.assetsDir();
+const fakeArt = makeArt({
+  key: "grid",
+  root: "",
+  images: [{ path: `${assets}/keystonepassiveheaderleft.png`, w: 79, h: 88, absolute: true }],
+  sprites: [
+    [1, 0, 0, 0.5, 0.5, 15, 15],
+    [1, 0.5, 0.5, 1, 1, 15, 15],
+  ],
+  background: 0,
+  classArt: [],
+  groups: [],
+  asc: [],
+  nodes: {
+    id: ids,
+    baseOn: ids.map(() => 1),
+    basePath: ids.map(() => 1),
+    baseOff: ids.map(() => 1),
+    baseHover: ids.map(() => 1),
+    frameOn: ids.map(() => 2),
+    framePath: ids.map(() => 2),
+    frameOff: ids.map(() => 2),
+    effect: ids.map(() => 0),
+    under: ids.map(() => 0),
+  },
+  connectors: [],
+  connArt: [],
+  named: {},
+  radii: [],
+});
+const heatTint = new Map(ids.map((id) => [id, `#${((id * 2654435761) >>> 8).toString(16).padStart(6, "0").slice(-6)}`] as const));
+const art = signal<Art | undefined>(undefined);
+const heat = signal("");
 
 const draws = signal(0);
 const shape = signal("");
@@ -94,13 +134,15 @@ mount(() => (
           pans.set(pans() + 50);
         }}
       />
+      <Text>{assets ? heat() : `no art ${heat()}`}</Text>
+      <Button label="Heat" onPress={() => art.set(fakeArt)} />
     </View>
     <TreeView
       model={model}
       alloc={new Set([1, 2, 3])}
       className=""
       classId={0}
-      art={undefined}
+      art={art()}
       ascendancies={[]}
       hoverPath={[]}
       jewels={[]}
@@ -111,12 +153,19 @@ mount(() => (
       onHover={() => {}}
       onPick={() => {}}
       action=""
+      tint={art() ? heatTint : undefined}
+      lit={art() ? "all" : undefined}
       probe={{
         onDraw: (cx) => {
           count++;
           queueMicrotask(() => {
             draws.set(count);
             shape.set(describe());
+            if (art()) {
+              const composites = calls.filter((c) => c.name === "globalCompositeOperation=" && c.args[0] !== "source-over").length;
+              const tinted = calls.filter((c) => c.name === "drawImage" && String(c.args[0]).includes("/tinted-")).length;
+              heat.set(`heat composites ${composites} tinted ${tinted}`);
+            }
           });
           return spy(cx);
         },

@@ -163,7 +163,15 @@ fn per_divine(best: &mut Value, price_divine: Option<f64>) {
 #[derive(Default)]
 struct State {
     listening: bool,
+    /// The port listened on, or tried.
+    port: u16,
+    /// Each listening (and each giving it up) is a new one: the accepting thread of an older one stops.
+    generation: u64,
+    /// Another POBT took the port over (`/v1/release`).
+    released: bool,
     error: String,
+    /// What holds the port when POBT cannot listen on it (`holder_json`); None for another error.
+    holder: Option<Value>,
     last_seen: Option<u64>,
     client: Option<String>,
     seq: u64,
@@ -208,7 +216,8 @@ fn now_ms() -> u64 {
 
 impl Bridge {
     fn new() -> Self {
-        Self { state: Mutex::default(), changes: watch::Sender::new(0), equips: watch::Sender::new(0) }
+        let state = State { port: PORT, ..State::default() };
+        Self { state: Mutex::new(state), changes: watch::Sender::new(0), equips: watch::Sender::new(0) }
     }
 
     fn changed(&self) {
@@ -236,7 +245,8 @@ impl Bridge {
     fn info(&self) -> String {
         let s = self.state.lock().unwrap();
         json!({
-            "listening": s.listening, "port": PORT, "error": s.error, "lastSeen": s.last_seen, "client": s.client,
+            "listening": s.listening, "port": s.port, "released": s.released, "error": s.error, "holder": s.holder,
+            "lastSeen": s.last_seen, "client": s.client,
             "busy": s.busy.as_ref().map(|(_, b)| b.clone()),
             "log": s.log.iter().map(Entry::info).collect::<Vec<_>>(),
         })
@@ -254,30 +264,204 @@ impl Bridge {
     }
 }
 
-/// Starts listening, once, on a thread of its own; a port already taken is kept as `bridge_info`'s error.
+/// Starts listening, once; a port already taken is kept as `bridge_info`'s error (`retry`, `take_over`).
 pub fn start() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
-        let spawned = std::thread::Builder::new().name("pobt-bridge".into()).spawn(|| {
-            let listener = match TcpListener::bind(("127.0.0.1", PORT)) {
-                Ok(l) => l,
-                Err(e) => {
-                    log::warn!("the browser extension's bridge cannot listen on 127.0.0.1:{PORT}: {e}");
-                    BRIDGE.state.lock().unwrap().error = format!("127.0.0.1:{PORT}: {e}");
-                    BRIDGE.changed();
-                    return;
-                }
-            };
-            BRIDGE.state.lock().unwrap().listening = true;
-            BRIDGE.changed();
-            for stream in listener.incoming().flatten() {
-                let _ = std::thread::Builder::new().name("pobt-bridge-conn".into()).spawn(move || serve(&BRIDGE, &Live, stream));
+        let _ = std::thread::Builder::new().name("pobt-bridge-start".into()).spawn(|| listen(&BRIDGE, &Live, PORT));
+    });
+}
+
+/// `Pob::bridge_retry`: listens again, if it does not; whether it listens.
+pub async fn retry() -> bool {
+    off_thread(|| listen(&BRIDGE, &Live, PORT)).await.unwrap_or(false)
+}
+
+/// `Pob::bridge_take_over`: `take_over` of POBT's own port; whether it listens.
+pub async fn take_port() -> bool {
+    off_thread(|| take_over(&BRIDGE, &Live, PORT)).await.unwrap_or(false)
+}
+
+async fn off_thread<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(f());
+    });
+    rx.await.ok()
+}
+
+/// What holds the port, as `bridge_info`'s `holder`: `kind` `"unknown"` before POBT asked it what it is, `"pobt"`
+/// another POBT (that gives the port up when asked), `"old"` an older POBT that cannot (`version`), `"other"` a program
+/// that is not POBT; `process`, the name of the program holding it when the system tells it.
+fn holder_json(kind: &str, version: Option<&str>, port: u16) -> Value {
+    json!({ "kind": kind, "version": version, "process": owner_process(port) })
+}
+
+/// Listens on `port` (if it does not yet), the connections served on threads of their own until another POBT takes the
+/// port over; whether it listens. A port taken is kept as the error, with what holds it.
+fn listen(bridge: &'static Bridge, backend: &'static dyn Backend, port: u16) -> bool {
+    if bridge.state.lock().unwrap().listening {
+        return true;
+    }
+    let listener = match TcpListener::bind(("127.0.0.1", port)) {
+        Ok(l) => l,
+        Err(e) => {
+            log::warn!("the browser extension's bridge cannot listen on 127.0.0.1:{port}: {e}");
+            let holder = (e.kind() == std::io::ErrorKind::AddrInUse).then(|| holder_json("unknown", None, port));
+            let mut s = bridge.state.lock().unwrap();
+            (s.port, s.error) = (port, format!("127.0.0.1:{port}: {e}"));
+            // what `take_over` found out about the holder stays
+            let known = s.holder.as_ref().is_some_and(|h| h["kind"] != "unknown");
+            if holder.is_none() || !known {
+                s.holder = holder;
             }
-        });
-        if let Err(e) = spawned {
-            BRIDGE.state.lock().unwrap().error = e.to_string();
+            drop(s);
+            bridge.changed();
+            return false;
+        }
+    };
+    let generation = {
+        let mut s = bridge.state.lock().unwrap();
+        s.generation += 1;
+        (s.listening, s.released, s.port, s.holder) = (true, false, port, None);
+        s.error.clear();
+        s.generation
+    };
+    bridge.changed();
+    let spawned = std::thread::Builder::new().name("pobt-bridge".into()).spawn(move || {
+        for stream in listener.incoming() {
+            if bridge.state.lock().unwrap().generation != generation {
+                break;
+            }
+            if let Ok(stream) = stream {
+                let _ = std::thread::Builder::new().name("pobt-bridge-conn".into()).spawn(move || serve(bridge, backend, stream));
+            }
         }
     });
+    if let Err(e) = spawned {
+        let mut s = bridge.state.lock().unwrap();
+        (s.listening, s.error) = (false, e.to_string());
+    }
+    true
+}
+
+/// `/v1/release`: stops listening, for the POBT that asks to take the port over; the page says another POBT has it.
+fn release(bridge: &Bridge) -> Response {
+    let port = {
+        let mut s = bridge.state.lock().unwrap();
+        s.generation += 1;
+        (s.listening, s.released, s.holder) = (false, true, None);
+        s.error.clear();
+        s.port
+    };
+    // the accepting thread waits for a connection: one wakes it, it sees it is no longer the one, and closes the port
+    let _ = TcpStream::connect_timeout(&(std::net::Ipv4Addr::LOCALHOST, port).into(), Duration::from_secs(1));
+    bridge.changed();
+    log::info!("the browser extension's bridge gave 127.0.0.1:{port} up to another POBT");
+    Response::json(200, json!({ "ok": true }))
+}
+
+/// How long POBT waits for what holds the port to answer.
+const ASK_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// An HTTP request of POBT's own to `127.0.0.1:port` (as PROTOCOL.md's "POBT to POBT"): its status and body; None when
+/// nothing listens there, Some((0, "")) when what does gives no HTTP answer.
+fn ask(port: u16, method: &str, path: &str) -> Option<(u16, String)> {
+    let addr = (std::net::Ipv4Addr::LOCALHOST, port).into();
+    let mut s = TcpStream::connect_timeout(&addr, Duration::from_secs(1)).ok()?;
+    let _ = s.set_read_timeout(Some(ASK_TIMEOUT));
+    let _ = s.set_write_timeout(Some(ASK_TIMEOUT));
+    let version = env!("CARGO_PKG_VERSION");
+    // X-POBT-Client too: an older POBT answers nothing without it
+    let head = format!(
+        "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-POBT-App: {version}\r\nX-POBT-Client: POBT/{version}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+    );
+    if s.write_all(head.as_bytes()).is_err() {
+        return Some((0, String::new()));
+    }
+    let mut raw = Vec::new();
+    let _ = s.take(1 << 20).read_to_end(&mut raw);
+    let text = String::from_utf8_lossy(&raw);
+    let Some((head, body)) = text.split_once("\r\n\r\n") else { return Some((0, String::new())) };
+    let status = head.split(' ').nth(1).and_then(|c| c.parse().ok()).unwrap_or(0);
+    Some((status, body.to_string()))
+}
+
+/// Takes `port` over from another POBT: listens if it is free; else asks what holds it whether it is POBT, and if it is,
+/// asks it to give the port up (`/v1/release`) and listens once it has. An older POBT without `/v1/release`, or a
+/// program that is not POBT, is left alone (never stopped), and named in `holder`. Whether it listens.
+fn take_over(bridge: &'static Bridge, backend: &'static dyn Backend, port: u16) -> bool {
+    if listen(bridge, backend, port) {
+        return true;
+    }
+    let holder = match ask(port, "GET", "/v1/status") {
+        // freed meanwhile
+        None => return listen(bridge, backend, port),
+        Some((200, body)) => serde_json::from_str::<Value>(&body).ok().filter(|v| v["app"] == "POBT").map(|v| v["version"].as_str().unwrap_or("").to_string()),
+        Some(_) => None,
+    };
+    let found = match holder {
+        None => holder_json("other", None, port),
+        Some(version) => match ask(port, "POST", "/v1/release") {
+            Some((200, _)) | None => {
+                // the port closes as soon as the other POBT's accepting thread wakes
+                for _ in 0..30 {
+                    if listen(bridge, backend, port) {
+                        return true;
+                    }
+                    std::thread::sleep(Duration::from_millis(100));
+                }
+                holder_json("pobt", Some(&version), port)
+            }
+            Some(_) => holder_json("old", Some(&version), port),
+        },
+    };
+    bridge.state.lock().unwrap().holder = Some(found);
+    bridge.changed();
+    false
+}
+
+/// The name of the program listening on `port` of 127.0.0.1 (its executable's, "POBT.exe"), as Windows tells it
+/// (`GetExtendedTcpTable`'s owner); None elsewhere, or when it does not.
+#[cfg(windows)]
+fn owner_process(port: u16) -> Option<String> {
+    use windows_sys::Win32::{
+        Foundation::CloseHandle,
+        NetworkManagement::IpHelper::{GetExtendedTcpTable, MIB_TCPROW_OWNER_PID, TCP_TABLE_OWNER_PID_LISTENER},
+        Networking::WinSock::AF_INET,
+        System::Threading::{OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW},
+    };
+    let mut size = 0u32;
+    // SAFETY: a size query (null table), then the table into a buffer of the size asked for (u32s, as the table's
+    // fields are), read as the documented MIB_TCPTABLE_OWNER_PID: a count, then that many rows.
+    let pid = unsafe {
+        GetExtendedTcpTable(std::ptr::null_mut(), &mut size, 0, AF_INET as u32, TCP_TABLE_OWNER_PID_LISTENER, 0);
+        let mut buf = vec![0u32; (size as usize).div_ceil(4) + 1];
+        if GetExtendedTcpTable(buf.as_mut_ptr().cast(), &mut size, 0, AF_INET as u32, TCP_TABLE_OWNER_PID_LISTENER, 0) != 0 {
+            return None;
+        }
+        let count = buf[0] as usize;
+        let rows = std::slice::from_raw_parts(buf.as_ptr().add(1).cast::<MIB_TCPROW_OWNER_PID>(), count);
+        rows.iter().find(|r| u16::from_be(r.dwLocalPort as u16) == port).map(|r| r.dwOwningPid)?
+    };
+    // SAFETY: a handle of the process, closed once its name is read into a buffer of the length given.
+    unsafe {
+        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if process.is_null() {
+            return None;
+        }
+        let mut name = [0u16; 1024];
+        let mut len = name.len() as u32;
+        let ok = QueryFullProcessImageNameW(process, PROCESS_NAME_WIN32, name.as_mut_ptr(), &mut len) != 0;
+        CloseHandle(process);
+        let path = String::from_utf16_lossy(&name[..len as usize]);
+        ok.then(|| path.rsplit(['\\', '/']).next().unwrap_or(&path).to_string())
+    }
+}
+
+#[cfg(not(windows))]
+fn owner_process(_port: u16) -> Option<String> {
+    None
 }
 
 // ====
@@ -482,6 +666,9 @@ fn handle(bridge: &Bridge, backend: &dyn Backend, req: &Request) -> Response {
     }
     let mut resp = if req.method == "OPTIONS" {
         Response { status: 204, body: None, origin: None, preflight: true }
+    } else if req.header("x-pobt-app").is_some_and(|a| !a.is_empty()) {
+        // another POBT (PROTOCOL.md "POBT to POBT"): never a page, nor the extension, which send an Origin
+        if origin.is_some() { Response::error("forbidden", "POBT's own requests carry no Origin") } else { app_route(bridge, req) }
     } else {
         match req.header("x-pobt-client").filter(|c| !c.is_empty()) {
             None => Response::error("forbidden", "a request needs X-POBT-Client"),
@@ -505,9 +692,19 @@ fn handle(bridge: &Bridge, backend: &dyn Backend, req: &Request) -> Response {
     resp
 }
 
+/// A request of another POBT's: who answers (`/v1/status`), and giving the port up to it (`/v1/release`).
+fn app_route(bridge: &Bridge, req: &Request) -> Response {
+    match (req.method.as_str(), req.path.as_str()) {
+        ("GET", "/v1/status") => Response::json(200, json!({ "app": "POBT", "version": env!("CARGO_PKG_VERSION"), "protocol": PROTOCOL })),
+        ("POST", "/v1/release") => release(bridge),
+        _ => Response::error("not_found", "no such request"),
+    }
+}
+
 fn route(bridge: &Bridge, backend: &dyn Backend, req: &Request) -> Response {
     let method = match req.path.as_str() {
         "/v1/status" => "GET",
+        "/v1/release" => return Response::error("forbidden", "only POBT itself asks this"),
         "/v1/evaluate" | "/v1/equip" | "/v1/crafts" => "POST",
         _ => return Response::error("not_found", "no such request"),
     };
@@ -1649,6 +1846,141 @@ Hubris Circlet"), true));
         fake.rates.lock().unwrap().push(("pc", Some("Covens"), 200.0, vec![("divine", 200.0)], "poe.ninja", 1));
         let v = ask("pc", json!([listing("z", "Covens", 0.0, "divine"), listing("s", "Standard", 1.0, "divine")]));
         assert!(v["results"][0]["priceChaos"].is_null() && v["results"][1]["priceChaos"].is_null());
+    }
+
+    /// A port nothing listens on.
+    fn free_port() -> u16 {
+        TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
+    }
+
+    fn info_of(bridge: &Bridge) -> Value {
+        serde_json::from_str(&bridge.info()).unwrap()
+    }
+
+    /// Another program on a port of its own: it answers each request (its method and path) with the raw HTTP `answer`
+    /// gives, and keeps what it was asked.
+    fn stand_in(answer: fn(&str, &str) -> String) -> (u16, std::sync::Arc<Mutex<Vec<String>>>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let asked = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let kept = asked.clone();
+        std::thread::spawn(move || {
+            for mut s in listener.incoming().flatten() {
+                let mut lines = BufReader::new(s.try_clone().unwrap()).lines();
+                let start = lines.next().and_then(Result::ok).unwrap_or_default();
+                while lines.next().and_then(Result::ok).is_some_and(|l| !l.is_empty()) {}
+                let mut parts = start.split(' ');
+                let (method, path) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));
+                kept.lock().unwrap().push(format!("{method} {path}"));
+                let _ = s.write_all(answer(method, path).as_bytes());
+            }
+        });
+        (port, asked)
+    }
+
+    #[test]
+    fn another_pobt_takes_the_port_over() {
+        static A: LazyLock<Bridge> = LazyLock::new(Bridge::new);
+        static B: LazyLock<Bridge> = LazyLock::new(Bridge::new);
+        static F: LazyLock<Fake> = LazyLock::new(|| Fake::new(|_, _| json!({ "ok": { "ready": false } })));
+        let port = free_port();
+        assert!(listen(&A, &*F, port));
+        // the second cannot listen: the port is taken, by this program
+        assert!(!listen(&B, &*F, port));
+        let b = info_of(&B);
+        assert_eq!((b["listening"].as_bool(), b["port"].as_u64(), b["holder"]["kind"].as_str()), (Some(false), Some(port as u64), Some("unknown")));
+        assert!(b["error"].as_str().unwrap().starts_with(&format!("127.0.0.1:{port}: ")), "{b}");
+        // it takes it over: the first gave it up, and says so
+        assert!(take_over(&B, &*F, port));
+        let (a, b) = (info_of(&A), info_of(&B));
+        assert_eq!((b["listening"].as_bool(), b["released"].as_bool(), b["error"].as_str()), (Some(true), Some(false), Some("")));
+        assert!(b["holder"].is_null());
+        assert_eq!((a["listening"].as_bool(), a["released"].as_bool()), (Some(false), Some(true)));
+        // the second answers on the port now
+        let (status, body) = ask(port, "GET", "/v1/status").unwrap();
+        assert_eq!(status, 200, "{body}");
+        // and the first takes it back
+        assert!(take_over(&A, &*F, port));
+        assert_eq!((info_of(&A)["listening"].as_bool(), info_of(&B)["released"].as_bool()), (Some(true), Some(true)));
+        assert!(take_over(&A, &*F, port), "listening already");
+    }
+
+    #[test]
+    fn leaves_an_older_pobt_alone() {
+        static B: LazyLock<Bridge> = LazyLock::new(Bridge::new);
+        static F: LazyLock<Fake> = LazyLock::new(|| Fake::new(|_, _| json!({ "ok": { "ready": false } })));
+        // POBT 0.8.0: a status, and no /v1/release
+        let (port, asked) = stand_in(|_, path| {
+            let (status, body) = if path == "/v1/status" { ("200 OK", r#"{"app":"POBT","version":"0.8.0","protocol":1}"#) } else { ("404 Not Found", r#"{"code":"not_found"}"#) };
+            format!("HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
+        });
+        assert!(!take_over(&B, &*F, port));
+        let holder = &info_of(&B)["holder"];
+        assert_eq!((holder["kind"].as_str(), holder["version"].as_str()), (Some("old"), Some("0.8.0")));
+        assert_eq!(*asked.lock().unwrap(), ["GET /v1/status", "POST /v1/release"]);
+        // still there, and still holding the port
+        assert!(TcpStream::connect(("127.0.0.1", port)).is_ok());
+        // what was found out stays when trying again
+        assert!(!listen(&B, &*F, port));
+        assert_eq!(info_of(&B)["holder"]["kind"], "old");
+    }
+
+    #[test]
+    fn leaves_another_program_alone() {
+        static B: LazyLock<Bridge> = LazyLock::new(Bridge::new);
+        static F: LazyLock<Fake> = LazyLock::new(|| Fake::new(|_, _| json!({ "ok": { "ready": false } })));
+        let (port, asked) = stand_in(|_, _| "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}".into());
+        assert!(!take_over(&B, &*F, port));
+        let holder = info_of(&B)["holder"].clone();
+        assert_eq!(holder["kind"], "other");
+        // asked what it is, never to give the port up
+        assert_eq!(*asked.lock().unwrap(), ["GET /v1/status"]);
+        // the program holding it, by name: this test's own
+        if cfg!(windows) {
+            let exe = std::env::current_exe().unwrap();
+            assert_eq!(holder["process"].as_str(), exe.file_name().and_then(|n| n.to_str()), "{holder}");
+        }
+        // one that gives no HTTP answer at all
+        let silent = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = silent.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for s in silent.incoming().flatten() {
+                drop(s);
+            }
+        });
+        assert!(!take_over(&B, &*F, port));
+        assert_eq!(info_of(&B)["holder"]["kind"], "other");
+    }
+
+    #[test]
+    fn gives_the_port_up_to_pobt_only() {
+        let (bridge, fake) = (Bridge::new(), Fake::new(|_, _| json!({ "ok": { "ready": false } })));
+        // nothing to wake on the user's own port
+        bridge.state.lock().unwrap().port = free_port();
+        bridge.state.lock().unwrap().listening = true;
+        // POBT's own identity: no Path of Building asked, the extension not counted as seen
+        let v = body(&handle(&bridge, &fake, &request("GET", "/v1/status", &[("x-pobt-app", "0.9.0")], "")));
+        assert_eq!((v["app"].as_str(), v["protocol"].as_u64()), (Some("POBT"), Some(1)));
+        assert!(fake.ops().is_empty() && info_of(&bridge)["client"].is_null());
+        // the extension's header is not POBT's
+        assert_eq!(handle(&bridge, &fake, &client("POST", "/v1/release", "")).status, 403);
+        assert_eq!(handle(&bridge, &fake, &request("POST", "/v1/release", &[], "")).status, 403);
+        // POBT's, from a page or the extension (an Origin): refused
+        for origin in ["https://evil.example", "chrome-extension://abc"] {
+            let r = handle(&bridge, &fake, &request("POST", "/v1/release", &[("x-pobt-app", "0.9.0"), ("origin", origin)], ""));
+            assert_eq!(r.status, 403, "{origin}");
+        }
+        // a name resolving here: refused
+        let mut rebound = request("POST", "/v1/release", &[("x-pobt-app", "0.9.0")], "");
+        rebound.headers[0].1 = "evil.example:49270".into();
+        assert_eq!(handle(&bridge, &fake, &rebound).status, 403);
+        assert_eq!(handle(&bridge, &fake, &request("GET", "/v1/release", &[("x-pobt-app", "0.9.0")], "")).status, 404);
+        assert_eq!(info_of(&bridge)["listening"], true);
+        // another POBT
+        let r = handle(&bridge, &fake, &request("POST", "/v1/release", &[("x-pobt-app", "0.9.0")], ""));
+        assert_eq!(r.status, 200);
+        let info = info_of(&bridge);
+        assert_eq!((info["listening"].as_bool(), info["released"].as_bool()), (Some(false), Some(true)));
     }
 
     /// The server over a real socket, on a port of its own.

@@ -22,7 +22,7 @@ function tradeUrl(league: string, row: MarketRow): string {
   const base = "https://www.pathofexile.com/trade";
   if (row.kind === "currency" || row.kind === "card") return `${base}/exchange/${encodeURIComponent(league)}`;
   const query = row.kind === "unique" ? { name: row.name, type: row.baseType } : { type: row.baseType };
-  return `${base}/search/${encodeURIComponent(league)}?q=${encodeURIComponent(JSON.stringify({ query: { status: { option: "online" }, ...query } }))}`;
+  return `${base}/search/${encodeURIComponent(league)}?q=${encodeURIComponent(JSON.stringify({ query: { status: { option: "any" }, ...query } }))}`;
 }
 
 function WatchButton(props: { row: MarketRow }) {

@@ -122,3 +122,42 @@ test("trackpad_scroll_zooms_tree", async () => {
   near(wheelAction({ deltaMode: "lines", delta: { x: 0, y: 3 } }).zoom, Math.pow(1.15, -3));
   for (const y of [-50, 0, 50]) expect(Object.keys(pixel(y))).toEqual(["zoom"]);
 });
+
+// Needs an installed Path of Building. "Show Node Power" on the Tree page: POB's calculation runs a step a request, the
+// editor answers in between (another page and back, the tree kept as it was drawn), and the heat map and the report
+// are there once it is done. The heat map tints every node not allocated, each in its own colour: as a composite
+// operation a node, the Windows canvas chained them into an effect a node and the window froze, then overflowed its
+// stack (tree_heat_map_draws_without_composites).
+test("tree_node_power_stays_responsive", async () => {
+  const app = await open("./editor.fixture.tsx", WIDE);
+  await app.waitFor("text:Total Life", { timeout: 25000 });
+  await app.press("text:Tree");
+  await app.waitFor("label:Show Node Power", { timeout: 15000 });
+  const started = Date.now();
+  await app.press("label:Show Node Power");
+  await app.waitFor("text:Hide Power Report", { timeout: 5000 });
+  // the other pages answer while POB calculates, and the tree is as it was on coming back
+  await app.press("text:Items");
+  await app.waitFor("label:Weapon 1: Empty", { timeout: 5000 });
+  await app.press("text:Tree");
+  await app.waitFor("label:Show Node Power", { timeout: 5000 });
+  // POB's first stat, "Offence/Defence", has a heat map and no report
+  await app.waitUntil(() => app.texts().some((t) => t.endsWith("not supported.  Select a specific stat from the dropdown.")), { timeout: 15000 });
+  await app.waitUntil(() => !app.texts().some((t) => t.startsWith("Building Power Report")), { timeout: 15000 });
+  expect(Date.now() - started).toBeLessThan(20000);
+});
+
+// The heat map's tints are POB's SetDrawColor: the base art multiplied by the colour, made by the host, with no composite
+// operation in the recording (each one, on Windows, an effect over all that was drawn before it). Its art is the
+// launcher's Path of Building's: without one, only the recording is looked at.
+test("tree_heat_map_draws_without_composites", async () => {
+  const app = await open("./tree.fixture.tsx", { width: 1000, height: 700 });
+  await app.waitUntil(() => app.texts().some((t) => /^draws [1-9]/.test(t)), { timeout: 10000 });
+  await app.press("text:Heat");
+  await app.waitUntil(() => app.texts().some((t) => /^(no art )?heat /.test(t)), { timeout: 10000 });
+  if (app.texts().some((t) => t.startsWith("no art "))) {
+    expect(app.texts()).toContain("no art heat composites 0 tinted 0");
+    return;
+  }
+  await app.waitFor("text:heat composites 0 tinted 1600", { timeout: 15000 });
+});

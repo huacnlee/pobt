@@ -948,6 +948,40 @@ mod tests {
         assert_eq!(t("Foulborn The Gull").as_deref(), Some("秽生鸥喙"));
     }
 
+    /// The timeless jewels' passives, by the game's own names (`tree_legion.csv`, `scripts/legion-names.mjs`).
+    #[test]
+    fn timeless_passive_names() {
+        let cn = Dictionary::load("zh-rCN");
+        assert_eq!(cn.translate("Gemling Inquisition").as_deref(), Some("璀璨审判"));
+        assert_eq!(cn.translate("With Eyes Open").as_deref(), Some("天眼开"));
+        // Tencent's client's word, not the official client's ("天道数学")
+        assert_eq!(cn.translate("Celestial Mathematics").as_deref(), Some("星体算术"));
+        let tw = Dictionary::load("zh-rTW");
+        assert_eq!(tw.translate("Gemling Inquisition").as_deref(), Some("古靈審判所"));
+        assert_eq!(tw.translate("With Eyes Open").as_deref(), Some("睜大雙眼"));
+    }
+
+    /// Every timeless passive's name in POB's `LegionPassives.lua` (`POB_DIR`, whose CI copy has no timeless jewel
+    /// data: skipped without it) is translated; the names of what a jewel adds to a notable ("Add Strength") are not
+    /// the game's, which names them nowhere, so they are only counted.
+    #[test]
+    fn timeless_passive_coverage() {
+        let Some(pob) = std::env::var_os("POB_DIR").map(std::path::PathBuf::from) else { return };
+        let Ok(lua) = std::fs::read_to_string(pob.join("Data/TimelessJewelData/LegionPassives.lua")) else { return };
+        let nodes = lua.find("\t[\"nodes\"]").expect("nodes");
+        let names = |s: &str| -> std::collections::BTreeSet<String> {
+            s.split("[\"dn\"] = \"").skip(1).filter_map(|p| p.split_once('"')).map(|(n, _)| n.to_string()).collect()
+        };
+        let (passives, all) = (names(&lua[nodes..]), names(&lua));
+        for language in ["zh-rCN", "zh-rTW"] {
+            let d = Dictionary::load(language);
+            let missed: Vec<_> = passives.iter().filter(|n| d.translate(n).is_none()).collect();
+            let named = all.iter().filter(|n| d.translate(n).is_some()).count();
+            println!("{language}: {} of {} timeless names translated, {} of {} passives", named, all.len(), passives.len() - missed.len(), passives.len());
+            assert!(missed.is_empty(), "{language}: {missed:?}");
+        }
+    }
+
     /// A dictionary whose files changed since it was read is read again in its place, and says so.
     #[test]
     fn watch_reads_again() {

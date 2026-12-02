@@ -117,7 +117,8 @@ return function(s)
 	local function calculator(group)
 		local b = s.build()
 		local key = tostring(b.outputRevision) .. "|" .. group
-		if kept and kept.key == key then
+		-- (each build POB opens has its own Calcs tab, its revisions counted from 1 again)
+		if kept and kept.calcsTab == b.calcsTab and kept.key == key then
 			return kept.calcFunc, kept.base
 		end
 		local saved = b.mainSocketGroup
@@ -128,7 +129,7 @@ return function(s)
 		if not ok then
 			error(calcFunc, 0)
 		end
-		kept = { key = key, calcFunc = calcFunc, base = base }
+		kept = { calcsTab = b.calcsTab, key = key, calcFunc = calcFunc, base = base }
 		return calcFunc, base
 	end
 

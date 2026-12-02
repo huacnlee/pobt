@@ -1,6 +1,6 @@
 # POBT design
 
-POBT has two faces. The **launcher** (src/App.tsx) is drawn in Path of Exile 2's own look — gold trim, plaques, the
+POBT has two faces. The **launcher** (src/Launcher.tsx) is drawn in Path of Exile 2's own look — gold trim, plaques, the
 gate shader — with its art and colours inline, as it always was. The **build editor** (src/editor/) is POBT's own
 desktop interface over the official Path of Building, which runs with no window (ext/pobt-native/src/host/service.rs)
 and does every calculation: the editor shows POB's own numbers and text, never computes or formats a game number.
@@ -42,10 +42,10 @@ a dialog has a line under its title, fields share one frame.
 
 | Component | Look |
 | --- | --- |
-| `Button` | 28pt (`h-7`), `sm` with `text-xs`. `primary`: the red banner (`banner-hi → banner`), `trim-hi` edge brightening to `gold` on hover, label in Cinzel; `default` / `outline`: bordered `secondary`; `ghost`; `destructive`. An `icon` (and `trailingIcon`); `busy` turns a Spinner in its place; `selected` keeps a toggle lit; `tooltip` for one with only an icon |
+| `Button` | 28pt (`h-7`), `sm` with `text-xs`. `primary`: the red banner (`banner-hi → banner`), `trim-hi` edge brightening to `gold` on hover, label in Cinzel; `gold`: a `gold` edge on a faint `primary` wash, gold Cinzel label, for what must stand out but isn't the screen's action; `default` / `outline`: bordered `secondary`; `ghost`; `destructive`. An `icon` (and `trailingIcon`); `busy` turns a Spinner in its place; `selected` keeps a toggle lit; `tooltip` for one with only an icon |
 | `ButtonGroup` | A few actions of one kind as icon buttons in one 28pt frame (`secondary`, a rule between them), each named by its hint; a toolbar for the keyboard (Tab enters, arrows move) |
 | `IconButton`, `Hint`, `TooltipBubble` | 28pt (`sm` 24pt) square ghost with a 14pt icon, its label its hint; hints are a popover box after 500 ms, POPUP |
-| `Tabs`, `Segmented` | Tabs: 36pt, a rule under them, a 2pt gold underline sliding to the chosen one. Segmented: 28pt, a `muted` groove, the chosen pill `background` with a border, sliding |
+| `Tabs`, `Segmented` | Tabs: 36pt, a rule under them, a 2pt gold underline sliding to the chosen one. Segmented: 28pt, a `muted` groove, the chosen pill `background` with a border, sliding. An item's `icon` (12pt, gold) goes before its name: a crown marks a POBT Pro page the account does not open |
 | `Card`, `Section`, `Separator`, `Badge` | Card: rounded, bordered `card`; with a `title`, a 36pt title row with a rule; `bodyClass` pads it (`p-3`). Section: a small muted group label over its content. Badge: a 20pt pill, its tone at 15% fill and 40% edge (`neutral`, `primary`, `warning`, `destructive`, `up`, `down`), with an optional icon |
 | `Row` | `min-h-8`, `rounded-sm`, hover `accent/60`, pressed and selected `accent`; `choose` chooses as the pointer goes down (a list's selection) |
 | `Input`, `TextArea`, `NumberField`, `Field`, `FieldRow` | 28pt, `border-input` on `background`, the border `ring` while focused; an input may start with an icon; a number's steppers stacked at its right end. Field: label above, hint or error under; FieldRow: label left, control right |
@@ -73,6 +73,23 @@ marks its other parts selectable itself.
 show the game's pictures (`src/editor/art.tsx`: RePoE's lists lead a name to its art, the picture is the official
 site's), at a fixed size so rows never move when one loads. The market's items show the pictures poe.ninja names
 (`src/market/ui/ItemArt.tsx`), downloaded once into its cache: 32pt in lists, 40pt on opportunities, 64pt on an item.
+
+## POBT Pro
+
+Pro is shown where it helps, never in the way: no pop-up on a page, no nag after one is closed.
+
+- **Its screen** (src/pro/Pro.tsx, words in src/pro/offer.ts): the launcher's look (the gate behind, `PANEL`s, gold
+  Cinzel). A product page: "POBT PRO" with a crown, the headline and the promise in a line, the realms; then Pro's
+  features in four groups (an icon in a trimmed square, the group's name, what it gets you in a line, its features in
+  two columns, each named as its page is); then the free POBT beside Pro (a check, a dash, or how much). At the side
+  the offer (the price and its terms exactly as the Pro server's /buy charges them, **Buy Pro** in brass opening /buy in
+  the browser, **Try it on demo data** dark when Pro's code has a demo) and the account (sign in or register, who is
+  signed in and until when, the package). With Pro: a thank-you in the headline's place, "Your Pro includes" over the
+  features, and no offer or comparison.
+- **The title bar**: a quiet `ghost` "Pro" button with a crown on every screen but Pro's own: the pages are where Pro is shown.
+- **The build editor**: a Pro page the account does not open has a crown before its name in the group's strip, and a
+  group whose every page is such, on its tab too. Its locked panel and its demo banner say in a line what Pro opens
+  on that page, with **Sign in** (signed out), **About Pro** (its screen) and **Buy Pro** (/buy).
 
 ## Motion
 
