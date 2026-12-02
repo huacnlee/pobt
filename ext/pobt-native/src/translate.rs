@@ -26,6 +26,9 @@ pub struct Dictionary {
     /// Its language, and its files' `trs::stamp` as they were read, for `watch`.
     pub(crate) language: String,
     stamp: u64,
+    /// The Atlas passive tree's words (`trs/<language>/atlas`, `scripts/atlas-data.mjs`), apart: they are the
+    /// realm's own words for the Atlas tree, which another screen's same English should not take.
+    atlas: Option<Box<Dictionary>>,
 }
 
 const NAME: &str = "{name}";
@@ -153,6 +156,10 @@ impl Dictionary {
                 }
                 dict.insert(en, zh);
             }
+        }
+        if !language.contains('/') {
+            let atlas = Dictionary::load(&format!("{language}/atlas"));
+            dict.atlas = (!atlas.exact.is_empty()).then(|| Box::new(atlas));
         }
         log::info!("dictionary {language}: {} entries, {} templates", dict.exact.len(), dict.templates.len());
         dict
@@ -488,6 +495,11 @@ impl Dictionary {
         Some(if t.trim_start().starts_with('^') { t } else { format!("{lead}{t}") })
     }
 
+    /// Translates `s`, a text of the Atlas passive tree: by the Atlas tree's own words, then as `translate` does.
+    pub fn translate_atlas(&self, s: &str) -> Option<String> {
+        self.atlas.as_ref().and_then(|a| a.translate(s)).or_else(|| self.translate(s))
+    }
+
     /// Translates `s`, keeping its colour escapes; `None` if nothing changed.
     pub fn translate(&self, s: &str) -> Option<String> {
         // Part by part, its colours kept, when every part is known.
@@ -654,6 +666,20 @@ mod tests {
         assert_eq!(d.translate("^7# of Gale Force:").as_deref(), Some("^7【飓风之力】个数"));
         assert_eq!(d.translate("Are you always on Full ^xE05030Life?").as_deref(), Some("^xFFFFFF是否处于满^xE05030血^7状态?"));
         assert_eq!(d.translate("Current build:").as_deref(), Some("当前 BD:"));
+    }
+
+    /// The Atlas tree's words (`trs/zh-rCN/atlas`): its own first, a stat of two lines by its lines, and the
+    /// rest of the dictionary for what it has not.
+    #[test]
+    fn atlas_words() {
+        let d = Dictionary::load("zh-rCN");
+        assert_eq!(d.translate_atlas("Thorough Exploration").as_deref(), Some("全面探险"));
+        assert_eq!(d.translate_atlas("2% increased effect of Explicit Modifiers on your Maps").as_deref(), Some("你地图上外延词缀的效果提高 2%"));
+        assert_eq!(
+            d.translate_atlas("If there are fewer than 50 monsters remaining in your Maps, Final Map Bosses\nare Empowered by Wildwood Wisps").as_deref(),
+            Some("若你的地图中的剩余怪物少于 50 个，\n地图最终首领被荒林鬼灵强化")
+        );
+        assert_eq!(d.translate_atlas("Level:").as_deref(), Some("等级:"));
     }
 
     /// Text POB builds around known words, as the screens show it.

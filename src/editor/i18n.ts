@@ -57,6 +57,26 @@ export function tr(text: string | undefined | null): string {
   return lookup(text);
 }
 
+const atlasCache = new Map<string, string>();
+let atlasLoaded = -1;
+
+/** A text of the Atlas passive tree (src/atlas), English as the official site has it, in the language in use: by the
+ * Atlas tree's own words (`trs/<language>/atlas`), then the rest of the dictionary; reactive. */
+export function trAtlas(text: string | undefined | null): string {
+  const n = loaded();
+  if (!text || language() === null) return text ?? "";
+  if (atlasLoaded !== n) {
+    atlasCache.clear();
+    atlasLoaded = n;
+  }
+  let t = atlasCache.get(text);
+  if (t === undefined) {
+    t = (JSON.parse(Pob.trAtlas(JSON.stringify([text]))) as string[])[0] ?? text;
+    atlasCache.set(text, t);
+  }
+  return t;
+}
+
 type PobtKey = keyof (typeof POBT_STRINGS)["en"];
 
 /** What POBT says itself, in the language in use; reactive. */
