@@ -238,6 +238,9 @@ const githubProxyHint = () => (void useLanguageOnce(), editorT("githubProxyHint"
 const launcherLabel = () => (void useLanguageOnce(), editorT("launcher"));
 const marketLabel = () => (void useLanguageOnce(), marketT("nav.tool"));
 const atlasLabel = () => (void useLanguageOnce(), marketT("atlas.tool"));
+const toolsBuildLabel = () => (void useLanguageOnce(), editorT("toolsBuild"));
+const toolsTradeLabel = () => (void useLanguageOnce(), editorT("toolsTrade"));
+const toolsPlanLabel = () => (void useLanguageOnce(), editorT("toolsPlan"));
 let languageSet: string | null | undefined;
 /** Puts the build editor in the launcher's language (its dictionary loads off the UI thread). */
 function useLanguageOnce() {
@@ -409,6 +412,26 @@ interface InstallProgress {
   done: number;
   total: number;
   message: string;
+}
+
+/** A group's name among a menu's items: small, dim, spaced capitals, not an item (it takes no focus). */
+function MenuGroupLabel(props: { label: string; first?: boolean }) {
+  return (
+    <Text
+      style={{
+        paddingHorizontal: 12,
+        paddingTop: props.first ? 4 : 10,
+        paddingBottom: 3,
+        fontFamily: DISPLAY,
+        fontSize: 10,
+        fontWeight: "600",
+        letterSpacing: 2,
+        color: C.dim,
+      }}
+    >
+      {props.label.toUpperCase()}
+    </Text>
+  );
 }
 
 function CardMenuItem(props: { label: string; color?: string; checked?: boolean; onSelect: () => void }) {
@@ -748,29 +771,32 @@ function TitleBar(props: {
               </View>
             }
           >
+            {/* The tools by what they are for, each group under its name; a tool of the screen open is not listed */}
+            <MenuGroupLabel label={toolsBuildLabel()} first />
             <CardMenuItem label={accountStrings(currentLanguage()).open} onSelect={() => open()()} />
             <If when={props.onAnalysis}>{(analyse) => <CardMenuItem label={analysisStrings(currentLanguage()).open} onSelect={() => analyse()()} />}</If>
             <If when={props.onTranslate}>{(check) => <CardMenuItem label={trCheckStrings(currentLanguage()).open} onSelect={() => check()()} />}</If>
-            <If when={props.onMarket}>{(market) => <CardMenuItem label={marketLabel()} onSelect={() => market()()} />}</If>
-            <If when={props.onAtlas}>{(open) => <CardMenuItem label={atlasLabel()} onSelect={() => open()()} />}</If>
-            <MenuSeparator />
+            <If when={props.onMarket}>
+              {(market) => (
+                <>
+                  <MenuGroupLabel label={toolsTradeLabel()} />
+                  <CardMenuItem label={marketLabel()} onSelect={() => market()()} />
+                </>
+              )}
+            </If>
+            <If when={props.onAtlas}>
+              {(open) => (
+                <>
+                  <MenuGroupLabel label={toolsPlanLabel()} />
+                  <CardMenuItem label={atlasLabel()} onSelect={() => open()()} />
+                </>
+              )}
+            </If>
+            {/* Then the way to the other interface, and the preferences */}
+            <MenuSeparator style={{ height: 1, marginVertical: 4, backgroundColor: C.trim }} />
+            <If when={props.onEditor}>{(editor) => <CardMenuItem label={editorLabel()} onSelect={() => editor()()} />}</If>
+            <If when={props.onLegacy}>{(legacy) => <CardMenuItem label={props.legacyText ?? legacyLabel()} onSelect={() => legacy()()} />}</If>
             <CardMenuItem label={fpsLabel()} checked={fpsOn()} onSelect={toggleFps} />
-            <If when={props.onEditor}>
-              {(editor) => (
-                <>
-                  <MenuSeparator />
-                  <CardMenuItem label={editorLabel()} onSelect={() => editor()()} />
-                </>
-              )}
-            </If>
-            <If when={props.onLegacy}>
-              {(legacy) => (
-                <>
-                  <MenuSeparator />
-                  <CardMenuItem label={props.legacyText ?? legacyLabel()} onSelect={() => legacy()()} />
-                </>
-              )}
-            </If>
           </Menu>
         )}
       </If>
