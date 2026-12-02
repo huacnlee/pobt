@@ -9,9 +9,10 @@ publish = false
 [workspace]
 
 [dependencies]
-nsmetry = "0.1.0"
-nsh-icon-lucide = "0.2.2"
-nsh-core = "0.7.0"
+nsmetry = "0.1.1"
+nsh-icon-lucide = "0.2.3"
+nsh-icon = "0.2.3"
+nsh-core = "0.8.0"
 log = "0.4"
 ab_glyph = "0.2"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"] }
@@ -44,8 +45,3 @@ opt-level = 2
 
 [profile.dev.package.pobt-native]
 opt-level = 1
-
-# NSH's `nightly` tag for nsh-core, the crates that use it too (nsh-icon) included: `scripts/setup-nsh.sh` installs the
-# nsh CLI of the commit Cargo.lock locks, in CI and the release. `cargo update -p nsh-core` takes the latest nightly.
-[patch.crates-io]
-nsh-core = { git = "https://github.com/longbridge/nsh", tag = "nightly" }

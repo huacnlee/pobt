@@ -48,7 +48,7 @@ POBT links its own LuaJIT and stands in for the modules POB uses (lcurl, lzip, l
 ## Developing
 
 You need Windows, Rust and the [nsh CLI](https://nsh.dev/docs/installation), and Path of Building Community installed.
-The nsh CLI must be the version of `nsh-core` in `ext/pobt-native/Cargo.lock` (0.7.0, from crates.io);
+The nsh CLI must be the version of `nsh-core` in `ext/pobt-native/Cargo.lock` (0.8.0, from crates.io);
 `scripts/setup-nsh.sh` installs it in `.nsh/cli`, as CI does. It also takes an `nsh-core` from NSH's `nightly` tag, and
 installs the CLI of the commit `Cargo.lock` locks it to.
 
