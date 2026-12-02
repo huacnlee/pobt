@@ -1615,7 +1615,8 @@ registerPro();
 
 export function App() {
   checkUpdates();
-  // With a Pro token kept: its newer package, downloaded to run from the next start.
+  // POBT Pro's package: the one shipped with POBT put in place at its first start, else a newer one downloaded to run
+  // from the next start (src/pro/Pro.tsx).
   checkProInBackground();
   // No system title bar: the app draws its own (TitleBar).
   currentWindow().set({ titleBar: { style: "hidden", height: TITLE_BAR } });

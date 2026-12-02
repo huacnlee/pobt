@@ -12,6 +12,8 @@
 #
 # Each build's number is its version's, times 1000 (0.8.1: 801000): POBT Pro's packages for that version take the
 # numbers after it (801001, ...), so they run on it, and a newer POBT, whose number is above them, replaces them.
+# The Pro package of the version, published before the tag on the release `pro-v<version>`, ships in each archive
+# (`pro/`), for the app to put in place at its first start; POBT Pro's code is never built here.
 name: Release
 on:
   push:
@@ -86,6 +88,43 @@ jobs:
       - name: Test
         run: cargo test --lib --manifest-path ext/pobt-native/Cargo.toml
 
+      # POBT Pro is built from a private repository and never here. Its package for this version, already signed and
+      # published on this repository's release `pro-v<version>` (CONTRIBUTING.md "Releasing"), ships beside the
+      # program in `pro/`, with its manifest and the manifest's signature: the app puts it in place at its first start,
+      # through the updater's own checks (src/pro/Pro.tsx, ext/pobt-native/src/preset.rs). With none published for this
+      # version, POBT ships without it, and the app finds Pro's package once it is published.
+      - name: Fetch the POBT Pro package of this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version="$(node -p "require('./nsh.json').version")"
+          [ "$GITHUB_REF_TYPE" != tag ] || version="${GITHUB_REF_NAME#v}"
+          pro="$RUNNER_TEMP/pro"
+          mkdir -p "$pro"
+          if ! gh release download "pro-v$version" --dir "$pro" --pattern latest.json --pattern latest.json.sig; then
+            echo "::warning title=No POBT Pro package::Nothing is published on the release pro-v$version: POBT $version ships without POBT Pro. Publish it first (pobt-pro: bun scripts/build.mjs --ref v$version --check --test --publish --upload), then build the release again."
+            rm -rf "$pro"
+            exit 0
+          fi
+          # the package the manifest names beside it, as its hash says, and for this version: its build after POBT's
+          pkg="$(jq -r '.package.url // ""' "$pro/latest.json")"
+          if [ -z "$pkg" ] || [[ "$pkg" == */* ]]; then
+            echo "::error::pro-v$version's latest.json must name its package by a file name beside it, not '$pkg'"
+            exit 1
+          fi
+          gh release download "pro-v$version" --dir "$pro" --pattern "$pkg"
+          sha="$(jq -r '.package.sha256' "$pro/latest.json")"
+          (cd "$pro" && echo "$sha  $pkg" | sha256sum -c)
+          IFS=. read -r major minor patch <<< "${version%%[-+]*}"
+          shell=$(( (major * 10000 + minor * 100 + patch) * 1000 ))
+          build="$(jq -r '.package.build' "$pro/latest.json")"
+          if [ "$build" -le "$shell" ] || [ "$build" -ge $(( shell + 1000 )) ]; then
+            echo "::error::pro-v$version's package is build $build: a POBT Pro package of $version is a build after $shell, below $(( shell + 1000 ))"
+            exit 1
+          fi
+          ls -l "$pro"
+
       # `nsh package` writes the app and `POBT-<version>-<os>-<arch>.<ext>`, the archive the updater takes. The
       # translations go into both, not into the program, so anyone can edit them: beside POBT.exe and the Linux
       # program, in the macOS bundle's Contents/Resources. Each versioned archive is then copied as $ASSET: the two
@@ -100,15 +139,23 @@ jobs:
           IFS=. read -r major minor patch <<< "${version%%[-+]*}"
           args=(--build "$(( (major * 10000 + minor * 100 + patch) * 1000 ))" --app-version "$version")
           out="$RUNNER_TEMP/out"
+          # POBT Pro's package, when one was fetched, goes in `pro/` beside `trs/`
+          pro="$RUNNER_TEMP/pro"
           case "${{ matrix.platform }}" in
             windows)
               nsh package --target windows -o "$out" "${args[@]}"
               cp -r trs "$out/POBT/trs"
-              (cd "$out" && 7z a -tzip POBT-*.zip POBT/trs > /dev/null)
+              extra=(POBT/trs)
+              if [ -d "$pro" ]; then
+                cp -r "$pro" "$out/POBT/pro"
+                extra+=(POBT/pro)
+              fi
+              (cd "$out" && 7z a -tzip POBT-*.zip "${extra[@]}" > /dev/null)
               ;;
             macos)
               nsh package --target macos --arch aarch64 -o "$out" "${args[@]}"
               cp -r trs "$out/POBT.app/Contents/Resources/trs"
+              [ ! -d "$pro" ] || cp -r "$pro" "$out/POBT.app/Contents/Resources/pro"
               # Adding files breaks the bundle's ad hoc signature: sign it again.
               codesign --force --sign - --timestamp=none "$out/POBT.app"
               test "$(lipo -archs "$out/POBT.app/Contents/MacOS/POBT")" = arm64
@@ -119,6 +166,7 @@ jobs:
             linux)
               nsh package --target linux -o "$out" "${args[@]}"
               cp -r trs "$out/POBT/trs"
+              [ ! -d "$pro" ] || cp -r "$pro" "$out/POBT/pro"
               for f in "$out"/POBT-*.tar.gz; do
                 tar -czf "$f" -C "$out" POBT
               done
@@ -148,6 +196,7 @@ jobs:
           POBT_BASE_URL=http://127.0.0.1:8765 powershell -NoProfile -ExecutionPolicy Bypass -File website/public/install.ps1
           test -f "$LOCALAPPDATA/Programs/POBT/POBT.exe"
           test -f "$LOCALAPPDATA/Programs/POBT/trs/languages.json"
+          [ ! -d "$RUNNER_TEMP/pro" ] || test -f "$LOCALAPPDATA/Programs/POBT/pro/latest.json"
           rm dist/sha256sums
 
       - name: Check the archive
@@ -155,6 +204,7 @@ jobs:
         run: |
           tar -tzf "dist/$ASSET" > "$RUNNER_TEMP/listing"
           grep -q '/trs/languages.json$' "$RUNNER_TEMP/listing"
+          [ ! -d "$RUNNER_TEMP/pro" ] || grep -q '/pro/latest.json$' "$RUNNER_TEMP/listing"
           grep -qx "${{ matrix.platform == 'macos' && 'POBT.app/Contents/MacOS/POBT' || 'POBT/POBT' }}" "$RUNNER_TEMP/listing"
 
       - uses: actions/upload-artifact@v4

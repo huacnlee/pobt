@@ -18,6 +18,7 @@ pub mod lua;
 pub mod modules;
 pub mod names;
 mod oauth;
+pub mod preset;
 pub mod prices;
 pub mod proxy;
 pub mod reverse;
@@ -379,6 +380,12 @@ impl Pob {
     /// run; asked by the code that serves it, so a POBT without it opens no port.
     pub fn bridge_start() {
         bridge::start();
+    }
+
+    /// The manifest of the POBT Pro package the release ships beside the program (`preset.rs`), served on this machine
+    /// for this run, for `checkForPackage`'s `url`: "" when the release ships none (a development run included).
+    pub fn pro_preset() -> String {
+        preset::feed().unwrap_or_default()
     }
 
     /// Runs operation `op` of the build screens' Path of Building (`service.lua`, `service/*.lua`) with `args` (JSON);

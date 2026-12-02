@@ -1,10 +1,13 @@
 // POBT Pro, from the Tools menu and the launcher: what it adds, the Pro account (account.ts: an email and a password),
 // and its install. Pro is a signed package of the app's code (`nsh/updater`'s runtime packages, `nsh.json`
-// "updater.packages"), published beside POBT's releases (config.ts): for an account with Pro, the package for this POBT's
-// version is checked against the roots the app trusts, downloaded, and run from the next start. Signed in to a Pro
-// account, each start looks for a newer Pro package in the background.
-import { type JSX, Shader, signal, Text, View } from "nsh";
+// "updater.packages"), published beside POBT's releases (config.ts): the package for this POBT's version is checked
+// against the roots the app trusts, downloaded, and run from the next start. Everyone runs it: what it opens is the
+// account's (its own gate), and without Pro its pages show on a demo build. A release ships the Pro package of its
+// version beside the program (`Pob.proPreset`, preset.rs), installed at its first start; each start then looks for a
+// newer Pro package in the background, signed in or not.
+import { type JSX, Shader, signal, Storage, Text, View } from "nsh";
 import { checkForPackage, downloadPackage, restartToPackage, runningPackage, shellInfo } from "nsh/updater";
+import { Pob } from "pobt/native";
 import { PANEL, SmallButton } from "../AnalysisView";
 import { language } from "../editor/i18n";
 import { GATE } from "../gate";
@@ -21,6 +24,10 @@ type ProStrings = {
   features: [string, string][];
   free: string;
   active: (version: string, build: number) => string;
+  /** Running Pro's code without a Pro account: its pages on the demo build. */
+  preview: string;
+  /** The Pro package shipped with POBT, being put in place at its first start. */
+  presetting: string;
   email: string;
   password: string;
   login: string;
@@ -58,6 +65,8 @@ const STRINGS: Record<string, ProStrings> = {
     ],
     free: "The free POBT keeps the overview, the tree's node power, the support gem optimiser, timeless jewels, config scenes and the AI analysis.",
     active: (v, b) => `POBT Pro is running: ${v} (build ${b}).`,
+    preview: "You are previewing POBT Pro: each Pro page can be tried on a demo build. Sign in with a Pro account to use them on your own builds, with prices, trade searches and the browser extension.",
+    presetting: "Setting up POBT Pro: POBT starts again in a moment…",
     email: "Email",
     password: "Password",
     login: "Sign in",
@@ -102,6 +111,8 @@ const STRINGS: Record<string, ProStrings> = {
     ],
     free: "免费版 POBT 保留总览、天赋树节点强度、辅助宝石优化、永恒珠宝、配置场景与 AI 分析。",
     active: (v, b) => `POBT Pro 运行中：${v}（构建 ${b}）。`,
+    preview: "你正在预览 POBT Pro：每个 Pro 页面都可以用演示构筑试用。登录 Pro 账号后，即可用于你自己的构筑，并使用价格、市集搜索与浏览器扩展。",
+    presetting: "正在启用 POBT Pro，POBT 即将重新启动…",
     email: "邮箱",
     password: "密码",
     login: "登录",
@@ -146,6 +157,8 @@ const STRINGS: Record<string, ProStrings> = {
     ],
     free: "免費版 POBT 保留總覽、天賦樹節點強度、輔助寶石最佳化、永恆珠寶、設定場景與 AI 分析。",
     active: (v, b) => `POBT Pro 執行中：${v}（建置 ${b}）。`,
+    preview: "你正在預覽 POBT Pro：每個 Pro 頁面都可以用示範構築試用。登入 Pro 帳號後，即可用於你自己的構築，並使用價格、市集搜尋與瀏覽器擴充功能。",
+    presetting: "正在啟用 POBT Pro，POBT 即將重新啟動…",
     email: "電子郵件",
     password: "密碼",
     login: "登入",
@@ -190,6 +203,8 @@ const STRINGS: Record<string, ProStrings> = {
     ],
     free: "무료 POBT에는 개요, 패시브 트리 노드 파워, 보조 젬 최적화, 시간의 보석, 설정 장면, AI 분석이 그대로 있습니다.",
     active: (v, b) => `POBT Pro 실행 중: ${v} (빌드 ${b}).`,
+    preview: "POBT Pro를 미리 보고 있습니다. 각 Pro 페이지는 데모 빌드로 체험할 수 있습니다. Pro 계정으로 로그인하면 내 빌드에서 가격, 거래 검색, 브라우저 확장과 함께 사용할 수 있습니다.",
+    presetting: "POBT Pro를 준비하는 중입니다. 곧 POBT가 다시 시작됩니다…",
     email: "이메일",
     password: "비밀번호",
     login: "로그인",
@@ -236,20 +251,59 @@ const errorText = (e: unknown) => (e instanceof ProError ? (strings().errors[e.c
 /** The newest Pro package for this POBT, or null. */
 const findPackage = () => checkForPackage({ url: proManifestUrl(shellInfo().version ?? ""), locale: language() ?? "en" });
 
+/** Runs `op` of the updater, again a little later while POBT's own update check or download holds it (the updater
+ * runs one operation at a time, and POBT's own check starts with the app too). */
+async function whenUpdaterFree<T>(op: () => Promise<T>): Promise<T> {
+  for (let tries = 0; ; tries++) {
+    try {
+      return await op();
+    } catch (e) {
+      if (tries >= 360 || !String((e as Error)?.message ?? e).includes("already in progress")) throw e;
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+}
+
+/** The build of the Pro package shipped with POBT last put in place: each is put in place once, so one that does not
+ * start (the launcher then goes back to POBT's own code) is not started again and again. */
+const PRESET_KEY = "pro.preset";
+
+/** The Pro package shipped beside the program (`Pob.proPreset`), when it is newer than the code running: checked and
+ * installed as a download is (the manifest's signature, then the package's against the roots in nsh.json), then POBT
+ * starts again into it, so a new install opens on Pro's pages. False when there is none to put in place. */
+async function installPreset(): Promise<boolean> {
+  const url = Pob.proPreset();
+  if (!url) return false;
+  const found = await whenUpdaterFree(() => checkForPackage({ url, locale: language() ?? "en" }));
+  if (!found) return false;
+  if ((await Storage.getItem(PRESET_KEY).catch(() => null)) === String(found.build)) return false;
+  await whenUpdaterFree(() => downloadPackage());
+  await Storage.setItem(PRESET_KEY, String(found.build)).catch(() => {});
+  toast(strings().presetting, "info");
+  await new Promise((r) => setTimeout(r, 1200));
+  await restartToPackage();
+  return true;
+}
+
 let checked = false;
 
-/** Signed in to a Pro account, once a run: a newer Pro package for this POBT's version is downloaded, to run from the
- * next start (a free update of POBT removes the Pro package it had: this brings Pro back). Silent when there is none. */
+/** Once a run, signed in or not: the Pro package shipped with POBT put in place at its first start, else a newer Pro
+ * package for this POBT's version downloaded, to run from the next start (a free update of POBT leaves the Pro package
+ * it had behind: this brings Pro back). Silent when there is none, and in a development run. */
 export function checkProInBackground() {
   if (checked) return;
   checked = true;
   void (async () => {
     if (!shellInfo().packages) return;
     try {
-      if (!(await me())?.pro) return;
-      const found = await findPackage();
+      if (await installPreset()) return;
+    } catch (e) {
+      console.error("POBT Pro, shipped with POBT:", e);
+    }
+    try {
+      const found = await whenUpdaterFree(findPackage);
       if (!found) return;
-      await downloadPackage();
+      await whenUpdaterFree(() => downloadPackage());
       toast(strings().ready(found.version), "info");
     } catch {
       // the next start asks again
@@ -325,6 +379,9 @@ export function ProScreen(props: { titleBar: (backLabel: string) => JSX.Element 
           </View>
           <Text style={{ fontFamily: BODY, fontSize: 12, color: C.muted, lineHeight: 18 }}>{s().free}</Text>
           <If when={running}>{(p) => <Text style={{ fontFamily: BODY, fontSize: 13, fontWeight: "700", color: C.unique }}>{s().active(p().version, p().build)}</Text>}</If>
+          <If when={IS_PRO && !isPro()}>
+            <Text style={{ fontFamily: BODY, fontSize: 13, color: C.text, lineHeight: 20 }}>{s().preview}</Text>
+          </If>
           <Rule width={580} dim />
           {/* the account: signed in (and whether it has Pro), or its email and password to sign in or register */}
           <If
@@ -349,16 +406,15 @@ export function ProScreen(props: { titleBar: (backLabel: string) => JSX.Element 
                   </View>
                   <SmallButton label={s().signOut} disabled={busy()} onPress={() => void act(signOut)} />
                 </View>
-                <If when={isPro()}>
-                  <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
-                    <If when={IS_PRO} else={<Button label={s().install} onPress={() => void install()} />}>
-                      <SmallButton label={s().update} disabled={busy()} accent onPress={() => void install()} />
-                    </If>
-                  </View>
-                </If>
               </View>
             )}
           </If>
+          {/* the package, for anyone: without a Pro account its pages show on the demo build */}
+          <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
+            <If when={IS_PRO} else={<Button label={s().install} onPress={() => void install()} />}>
+              <SmallButton label={s().update} disabled={busy()} accent onPress={() => void install()} />
+            </If>
+          </View>
           <If when={status()}>
             {(st) => <Text style={{ fontFamily: BODY, fontSize: 12, color: st().error ? C.unique : C.muted, lineHeight: 18 }}>{st().text}</Text>}
           </If>

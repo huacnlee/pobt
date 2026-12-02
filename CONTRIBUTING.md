@@ -91,9 +91,24 @@ The art in `assets/ui` and `icon.png` is drawn by scripts (`bun add @resvg/resvg
 
 ## Releasing
 
-Bump `version` in `nsh.json` and `Cargo.toml`, then push a tag `vX.Y.Z`. The Release workflow packages Windows,
-macOS and Linux, writes the updater's `latest.json` and its signature, and publishes the GitHub release; installed apps
-update from it. Each build's number is its version's times 1000 (0.8.1: 801000).
+1. Bump `version` in `nsh.json` and `Cargo.toml`, and push it to `main`.
+2. Build and publish POBT Pro for that version **before** tagging it, from POBT Pro's private repository
+   (`bun scripts/build.mjs --ref main --check --test --publish --upload`, its README's "Releasing"): it makes the
+   release `pro-vX.Y.Z` here with the signed package, `latest.json` and `latest.json.sig`.
+3. Push a tag `vX.Y.Z` on the commit Pro was built on. The Release workflow packages Windows, macOS and Linux, writes the updater's `latest.json` and
+   its signature, and publishes the GitHub release; installed apps update from it. Each build's number is its
+   version's times 1000 (0.8.1: 801000).
+
+The Release workflow never builds POBT Pro (its code is private): it downloads what step 2 published on
+`pro-vX.Y.Z` (the package, its manifest and the manifest's signature), checks that the manifest names that package
+and its hash and a build of that version (801001 to 801999 for 0.8.1), and puts the three files in `pro/` beside the
+program (`Contents/Resources/pro` in the macOS bundle). At its first start the app serves that folder on 127.0.0.1
+(`Pob.proPreset`, `ext/pobt-native/src/preset.rs`) and installs the package through NSH's updater as it installs a
+download (`checkForPackage` with that URL, then `downloadPackage`: the manifest's signature against `publicKey`, the
+package's against `packages.roots`), then starts again into it (`src/pro/Pro.tsx`): NSH has no way to ship a package
+inside the app, and runs only one in the app's data folder. With nothing published on `pro-vX.Y.Z`, the workflow
+warns and the release ships without Pro; the app then downloads Pro's package once it is published, as every start
+looks for a newer one.
 
 The app trusts two keys, in `nsh.json`'s `"updater"`, made once with `nsh keygen` and kept offline:
 
@@ -106,7 +121,8 @@ The app trusts two keys, in `nsh.json`'s `"updater"`, made once with `nsh keygen
 Until they are set (`REPLACE_WITH_…`), the Release workflow stops. The `.secret` files never go in the repository.
 
 POBT Pro's packages are published from its private repository as releases of this one, `pro-v<version>`: prereleases,
-never "latest", so POBT's own updates never take them, and their tags are not the Release workflow's (`v*`).
+never "latest", so POBT's own updates never take them, and their tags are not the Release workflow's (`v*`). Every
+installed POBT runs the Pro package, signed in or not: its pages show on a demo build until the account has Pro.
 
 ## Commits and pull requests
 
