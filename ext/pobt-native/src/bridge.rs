@@ -508,7 +508,7 @@ fn handle(bridge: &Bridge, backend: &dyn Backend, req: &Request) -> Response {
 fn route(bridge: &Bridge, backend: &dyn Backend, req: &Request) -> Response {
     let method = match req.path.as_str() {
         "/v1/status" => "GET",
-        "/v1/evaluate" | "/v1/equip" => "POST",
+        "/v1/evaluate" | "/v1/equip" | "/v1/crafts" => "POST",
         _ => return Response::error("not_found", "no such request"),
     };
     if req.method != method {
@@ -521,7 +521,11 @@ fn route(bridge: &Bridge, backend: &dyn Backend, req: &Request) -> Response {
         Some(v @ Value::Object(_)) => v,
         _ => return Response::error("bad_request", "the body is not a JSON object"),
     };
-    if req.path == "/v1/evaluate" { evaluate(bridge, backend, &body) } else { equip_request(bridge, backend, &body) }
+    match req.path.as_str() {
+        "/v1/evaluate" => evaluate(bridge, backend, &body),
+        "/v1/crafts" => crafts(backend, &body),
+        _ => equip_request(bridge, backend, &body),
+    }
 }
 
 // ========
@@ -984,6 +988,50 @@ fn equip_request(bridge: &Bridge, backend: &dyn Backend, body: &Value) -> Respon
     }
 }
 
+/// PROTOCOL.md's crafts: what the crafting bench could add to `item` for the build (Path of Building's `bridge.crafts`),
+/// its labels and lines in POBT's language. Not logged: nothing of the build changes.
+fn crafts(backend: &dyn Backend, body: &Value) -> Response {
+    let realm = body["realm"].as_str().unwrap_or("pc").to_string();
+    let mut item = body["item"].clone();
+    if !item.is_object() {
+        return Response::error("bad_request", "item is missing");
+    }
+    if let Some((code, why)) = refuse(backend, &realm) {
+        return Response::error(code, &why);
+    }
+    if is_tencent(&realm) {
+        backend.english(&mut item);
+    }
+    let mut v = match answer(&backend.request("bridge.crafts", &json!({ "item": item }).to_string())) {
+        Ok(v) if v.is_object() => v,
+        Ok(_) => return Response::error("pob", "Path of Building answered nothing for this item"),
+        Err(e) => {
+            let (code, e) = failure(e);
+            return Response::error(code, &backend.tr(&e));
+        }
+    };
+    if let Some(label) = v["label"].as_str() {
+        v["label"] = backend.tr(label).into();
+    }
+    if !v["crafts"].is_array() {
+        v["crafts"] = json!([]);
+    }
+    for craft in v["crafts"].as_array_mut().into_iter().flatten() {
+        for line in craft["lines"].as_array_mut().into_iter().flatten() {
+            if let Some(text) = line.as_str() {
+                *line = backend.tr(text).into();
+            }
+        }
+        for key in ["dps", "ehp"] {
+            if let Some(label) = craft[key]["label"].as_str() {
+                craft[key]["label"] = backend.tr(label).into();
+            }
+        }
+    }
+    v["ok"] = true.into();
+    Response::json(200, v)
+}
+
 // ===========
 // POBT's page
 // ===========
@@ -1229,6 +1277,30 @@ mod tests {
         let many = json!({ "items": vec![json!({ "id": "a", "item": {} }); MAX_ITEMS + 1] }).to_string();
         assert_eq!(handle(&bridge, &fake, &client("POST", "/v1/evaluate", &many)).status, 413);
         assert!(fake.ops().is_empty());
+    }
+
+    #[test]
+    fn answers_crafts() {
+        let bridge = Bridge::new();
+        let fake = Fake::new(|op, args| {
+            assert_eq!(op, "bridge.crafts");
+            // a Tencent item reaches Path of Building in English
+            assert_eq!(args["item"]["typeLine"], "Hubris Circlet");
+            json!({ "ok": {
+                "slot": "Helmet", "label": "Helmet", "stat": "dps", "flags": ["fractured"], "craftable": true,
+                "used": { "prefix": 2, "suffix": 3 }, "limit": { "prefix": 3, "suffix": 3 },
+                "crafts": [{ "lines": ["+25 to maximum Life"], "affix": "prefix",
+                    "dps": { "stat": "FullDPS", "label": "Full DPS", "diff": 10.0, "percent": 1.5, "better": true }, "ehp": null }],
+            } })
+        });
+        let v = body(&handle(&bridge, &fake, &client("POST", "/v1/crafts", &json!({ "realm": "tencent", "item": { "typeLine": "傲慢之冠" } }).to_string())));
+        assert_eq!((v["ok"].as_bool(), v["label"].as_str()), (Some(true), Some("头部")));
+        assert_eq!(v["crafts"][0]["dps"]["label"], "全部 DPS");
+        assert_eq!(v["crafts"][0]["lines"], json!(["+25 to maximum Life"]));
+        assert_eq!(handle(&bridge, &fake, &client("POST", "/v1/crafts", "{}")).status, 400);
+        assert_eq!(handle(&bridge, &fake, &client("GET", "/v1/crafts", "")).status, 404);
+        // nothing of the build changes, so nothing is logged
+        assert!(bridge.state.lock().unwrap().log.is_empty());
     }
 
     #[test]
