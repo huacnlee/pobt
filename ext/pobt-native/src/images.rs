@@ -122,14 +122,28 @@ fn convert(path: &Path) -> Vec<(PathBuf, u32, u32)> {
     result
 }
 
+/// A canvas-loadable file under the granted cache (`${homeDir}/…/pobt/cache`): PoB's TreeData lives outside
+/// `capabilities.fs.read`, and the canvas refuses those paths (connectors, jewel rings, …).
+fn mirror_for_canvas(path: &Path) -> Option<(PathBuf, u32, u32)> {
+    let (w, h) = image::image_dimensions(path).ok()?;
+    let cache = cache_dir();
+    if path.starts_with(&cache) {
+        return Some((path.to_path_buf(), w, h));
+    }
+    let stamp = std::fs::metadata(path).and_then(|m| m.modified()).ok();
+    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("png");
+    let out = cache.join(format!("file-{:016x}.{ext}", hash_of((path, stamp))));
+    if !out.exists() {
+        std::fs::copy(path, &out).ok()?;
+    }
+    Some((out, w, h))
+}
+
 /// `imgHandle:Load`: the handle id (1-based), its size (0 if missing) and
 /// its number of array layers.
 pub fn load(path: &Path) -> (u32, u32, u32, u32) {
     let files = if canvas_loads(path) {
-        match image::image_dimensions(path) {
-            Ok((w, h)) => vec![(path.to_path_buf(), w, h)],
-            Err(_) => Vec::new(),
-        }
+        mirror_for_canvas(path).into_iter().collect()
     } else {
         convert(path)
     };

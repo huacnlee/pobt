@@ -33,6 +33,7 @@ pub struct Dictionary {
 
 const NAME: &str = "{name}";
 
+#[derive(Clone)]
 struct Template {
     text: String,
 }
@@ -118,13 +119,19 @@ fn template_key(en: &str) -> Option<String> {
 impl Dictionary {
     /// The dictionary of `language`: the CSV files of `trs/<language>`, then, for what they have not, the game's own
     /// words of `trs/<language>/tencent/game.csv` (`scripts/tencent-game.mjs`: every mod, base, unique, gem and
-    /// passive). Its rows whose one hole holds a name (a third column, "Allocates {0}") are `{name}` entries; those
-    /// with numbers too are left to `supported`.
+    /// passive), then Path of Exile 2's trade-site mods (`tencent-poe2/stats.csv`). Its rows whose one hole holds a
+    /// name (a third column, "Allocates {0}") are `{name}` entries; those with numbers too are left to `supported`.
     pub fn load(language: &str) -> Self {
         let mut dict = Dictionary { language: language.to_string(), stamp: crate::trs::stamp(language), ..Default::default() };
-        let game =crate::trs::files(&format!("{language}/tencent")).into_iter().filter(|(name, _)| name == "game.csv");
+        let game = crate::trs::files(&format!("{language}/tencent")).into_iter().filter(|(name, _)| name == "game.csv");
+        // PoE2 jewel/item mods the top-level CSVs and PoE1's game.csv lack (e.g. Time-Lost jewel notables).
+        let poe2 = crate::trs::files(&format!("{language}/tencent-poe2")).into_iter().filter(|(name, _)| name == "stats.csv");
         let files = crate::trs::files(language).into_iter().map(|(name, d)| (name, d, false));
-        for (name, data, game) in files.chain(game.map(|(name, d)| (name, d, true))) {
+        let extra = game.chain(poe2).map(|(name, d)| {
+            let is_game = name == "game.csv";
+            (name, d, is_game)
+        });
+        for (name, data, game) in files.chain(extra) {
             let words = !game && name.starts_with("stats_words_");
             let mut reader = csv::ReaderBuilder::new()
                 .has_headers(false)
@@ -185,7 +192,12 @@ impl Dictionary {
             return;
         }
         if let Some(key) = template_key(en_t) {
-            self.templates.entry(key).or_insert(Template { text: zh.trim().to_string() });
+            let t = Template { text: zh.trim().to_string() };
+            self.templates.entry(key.clone()).or_insert_with(|| t.clone());
+            // Alias in lower case: jewel-granted lines may change word case
+            // ("Critical Hit chance For Attacks") without losing distinct rows that only differ by case
+            // ("Supported" vs Tencent's "supported") when the exact key is tried first.
+            self.templates.entry(key.to_lowercase()).or_insert(t);
         }
         // Exact too: a `#` may be the text's own ("# of Power Charges:"), not a number's.
         self.exact.entry(en_t.to_string()).or_insert_with(|| zh.trim().to_string());
@@ -237,7 +249,7 @@ impl Dictionary {
         if nums.is_empty() {
             return None;
         }
-        let t = self.templates.get(&key)?;
+        let t = self.templates.get(&key).or_else(|| self.templates.get(&key.to_lowercase()))?;
         Some(fill(&t.text, &nums))
     }
 
@@ -865,6 +877,55 @@ mod tests {
         // A range only in brackets of its own, and only in a known line.
         assert_eq!(t("We met (1-2) people"), None);
         assert_eq!(t("Drops from"), None);
+    }
+
+    /// Time-Lost jewel tooltip lines: PoE2 mods from `tencent-poe2`, radius size, and tree distance.
+    #[test]
+    fn time_lost_jewel_tooltip() {
+        let d = Dictionary::load("zh-rCN");
+        let t = |s: &str| d.translate(s);
+        assert_eq!(
+            t("Notable Passive Skills in Radius also grant 7% increased Critical Hit Chance for Attacks").as_deref(),
+            Some("范围内的核心天赋还会使攻击暴击率提高 7%")
+        );
+        assert_eq!(
+            t("Notable Passive Skills in Radius also grant 2% increased Projectile Speed").as_deref(),
+            Some("范围内的核心天赋还会使投射物速度提高 2%")
+        );
+        assert_eq!(
+            t("Notable Passive Skills in Radius also grant 10% increased Critical Damage Bonus for Attack Damage").as_deref(),
+            Some("范围内的核心天赋还会使攻击伤害的暴击伤害加成 10%")
+        );
+        assert_eq!(
+            t("Notable Passive Skills in Radius also grant 8% increased Critical Damage Bonus with Spears").as_deref(),
+            Some("范围内的核心天赋还会使战矛的暴击伤害加成提高 8%")
+        );
+        assert_eq!(t("Upgrades Radius to Very Large").as_deref(), Some("将范围升级为极大型"));
+        assert_eq!(t("Radius: Very Large").as_deref(), Some("半径: 极大型"));
+        assert_eq!(t("Distance to start: 22").as_deref(), Some("距起点: 22"));
+        // A PoE2 mod only in tencent-poe2/stats.csv (not the few lines in statDescriptions).
+        assert_eq!(
+            t("Notable Passive Skills in Radius also grant 5% increased Attack Speed with Spears").as_deref(),
+            Some("范围内的核心天赋同时提供 战矛的攻击速度提高 5%")
+        );
+        // Jewel-granted line on a notable: POB changes word case ("chance For" vs "Chance for").
+        assert_eq!(t("7% increased Critical Hit chance For Attacks").as_deref(), Some("攻击暴击率提高 7%"));
+    }
+
+    /// Skills tab: PoE2 gem/ascendancy names and the gem-group limit warning.
+    #[test]
+    fn skills_tab_poe2_names_and_warning() {
+        let d = Dictionary::load("zh-rCN");
+        let t = |s: &str| d.translate(s);
+        assert_eq!(t("Virtuous Barrier").as_deref(), Some("美德壁垒"));
+        assert_eq!(t("Essence of Virtue").as_deref(), Some("美德精华"));
+        assert_eq!(t("Gemling Legionnaire").as_deref(), Some("古灵使徒斗士"));
+        assert_eq!(t("Active Skill #1").as_deref(), Some("主动技能 #1"));
+        assert_eq!(t("You have too many gem groups allocated.").as_deref(), Some("你配置了过多的宝石组。"));
+        assert_eq!(
+            t("Max allowed is 11. You have 16 non-item/non-granted gem groups allocated.").as_deref(),
+            Some("最多允许 11 个。你当前有 16 个非物品/非授予的宝石组。")
+        );
     }
 
     /// What PoeCharm's files have not, by the game's own words (`tencent/game.csv`), and the names POB writes.
