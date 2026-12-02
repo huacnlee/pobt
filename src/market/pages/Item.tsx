@@ -4,7 +4,7 @@ import { categoryLabel, influenceLabel, itemName, t } from "../data/i18n";
 import { ItemArt } from "../ui/ItemArt";
 import { createMotion, openUrl, resource, signal, Text, View } from "nsh";
 import { Popover } from "nsh/base";
-import { errorText } from "../data/ninja";
+import { errorDetail, errorText } from "../data/ninja";
 import { isWatched, toggleWatch, updateWatch, watchlist } from "../data/local";
 import { engine } from "../data/engine";
 import { fetchItem, retry } from "../data/market";
@@ -236,7 +236,7 @@ export function Item(props: { id: string; name: string }) {
       footer={<Disclaimer />}
       testID="page-item"
     >
-      <If when={!detail.error()} else={<ErrorState message={errorText(detail.error())} onRetry={() => retry(detail)} />}>
+      <If when={!detail.error()} else={<ErrorState message={errorText(detail.error())} detail={errorDetail(detail.error())} onRetry={() => retry(detail)} />}>
         <If when={shown()} else={<Skeleton class="h-96 rounded-(--radius-lg)" />}>
           {(d) => <Detail detail={d()} compare={compare()} onCompare={(league) => compare.set(league)} />}
         </If>

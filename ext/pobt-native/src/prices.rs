@@ -1,0 +1,744 @@
+//! Prices on the trade sites of the realms poe.ninja does not cover: Tencent's (poe.game.qq.com, Path of Exile and
+//! Path of Exile 2, which answers only with the `POESESSID` of an account the Characters page keeps) and Garena's
+//! (pathofexile.tw, which answers without one). Kakao's site lists the official realm's leagues and listings: its
+//! prices are poe.ninja's, and it is not asked here.
+//!
+//! An item is searched as the site's own trade page would (`search_body`), cheapest first, and its cheapest listings
+//! fetched (`/api/trade/fetch`); a currency's rate comes from the site's bulk exchange (`/api/trade/exchange`). What
+//! is given back is the listings as they are: `src/prices/core` drops the outliers, takes the median and converts
+//! with the realm's own rates, which it gives back here (`set_rates`) for the browser extension's bridge to value a
+//! listing with (`convert`).
+//!
+//! The sites limit how often an address may ask, and say so on every answer (`X-Rate-Limit-<rule>: max:period:penalty`
+//! and `X-Rate-Limit-<rule>-State: hits:period:restricted`, one triple a window): each kind of call (search, fetch,
+//! exchange, the item list) of a site is a queue of one, which waits before a call until the site's last answer and
+//! the calls made since leave room in every window, one call short of its limit (the user's browser shares the
+//! address); a call that would wait longer than a minute is not made.
+
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex};
+use std::time::{Duration, Instant};
+
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+/// What a page of POBT asks for (`Pob.tradePrice`): an item of `realm`'s `league` by its English `name`.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PriceRequest {
+    pub realm: String,
+    pub league: String,
+    /// "unique", "gem", "base" (a currency's price is `exchange`'s).
+    pub kind: String,
+    pub name: String,
+    /// The name as the site writes it, when the caller knows it: tried first.
+    #[serde(default)]
+    pub site_name: Option<String>,
+    #[serde(default)]
+    pub variant: Variant,
+    /// How many of the cheapest listings to fetch (at most 10, the site's page).
+    #[serde(default)]
+    pub limit: Option<usize>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Variant {
+    pub level: Option<u32>,
+    pub quality: Option<u32>,
+    pub corrupted: Option<bool>,
+    pub links: Option<u32>,
+}
+
+/// `Pob.tradeExchange`: `want` bought with `have` on `realm`'s bulk exchange (trade ids: "divine", "chaos").
+#[derive(Debug, Clone, Deserialize)]
+pub struct ExchangeRequest {
+    pub realm: String,
+    pub league: String,
+    pub have: String,
+    pub want: String,
+}
+
+/// A trade site POBT prices from.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Site {
+    pub host: &'static str,
+    /// `trade` or `trade2`.
+    pub api: &'static str,
+    /// Whether it answers only with an account's `POESESSID`.
+    pub login: bool,
+    /// The language of its names, as `trs` names it.
+    pub language: &'static str,
+    pub game: &'static str,
+}
+
+/// The site of `realm`, for the realms whose prices are their site's own; None for poe.ninja's (pc, kakao, poe2…).
+pub fn site(realm: &str) -> Option<Site> {
+    let (host, language, login) = match realm.strip_suffix("-poe2").unwrap_or(realm) {
+        "tencent" => ("https://poe.game.qq.com/", "zh-rCN", true),
+        "garena" => ("https://pathofexile.tw/", "zh-rTW", false),
+        _ => return None,
+    };
+    let poe2 = realm.ends_with("-poe2");
+    Some(Site { host, api: if poe2 { "trade2" } else { "trade" }, login, language, game: if poe2 { "poe2" } else { "poe1" } })
+}
+
+impl Site {
+    fn url(&self, call: &str, league: &str) -> String {
+        format!("{}api/{}/{call}/{}", self.host, self.api, encode(league))
+    }
+}
+
+/// Percent-encodes `s` for a URL's path or query.
+fn encode(s: &str) -> String {
+    s.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// The search of an item named `name` (a unique's) of base `base` (its `type`, a gem's or a base's name; a transfigured
+/// gem's with its discriminator `disc`), cheapest first, with the variant's filters: a gem's level and quality at
+/// least, corrupted or not, a Path of Exile item's links at least.
+pub fn search_body(name: Option<&str>, base: &str, disc: Option<&str>, variant: &Variant, status: &str, poe2: bool) -> Value {
+    let ty = match disc {
+        Some(d) => json!({ "option": base, "discriminator": d }),
+        None => base.into(),
+    };
+    let mut query = json!({ "status": { "option": status }, "type": ty, "stats": [{ "type": "and", "filters": [] }] });
+    if let Some(n) = name {
+        query["name"] = n.into();
+    }
+    let mut misc = serde_json::Map::new();
+    if let Some(l) = variant.level {
+        misc.insert("gem_level".into(), json!({ "min": l }));
+    }
+    if let Some(q) = variant.quality {
+        misc.insert("quality".into(), json!({ "min": q }));
+    }
+    if let Some(c) = variant.corrupted {
+        misc.insert("corrupted".into(), json!({ "option": c.to_string() }));
+    }
+    if !misc.is_empty() {
+        query["filters"]["misc_filters"] = json!({ "filters": misc });
+    }
+    if let Some(links) = variant.links.filter(|_| !poe2) {
+        query["filters"]["socket_filters"] = json!({ "filters": { "links": { "min": links } } });
+    }
+    json!({ "query": query, "sort": { "price": "asc" } })
+}
+
+/// The bulk exchange's offers of `want` for `have`, cheapest first.
+pub fn exchange_body(have: &str, want: &str, status: &str) -> Value {
+    json!({ "query": { "status": { "option": status }, "have": [have], "want": [want] }, "sort": { "have": "asc" }, "engine": "new" })
+}
+
+// ---- rate limits
+
+/// One window of a rule: at most `max` calls in `period` seconds, else `penalty` seconds refused.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Rule {
+    pub max: u32,
+    pub period: u32,
+    pub penalty: u32,
+}
+
+/// One window's state: `hits` in its last `period` seconds, and the seconds still `restricted` (0 when not).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct State {
+    pub hits: u32,
+    pub period: u32,
+    pub restricted: u32,
+}
+
+fn triples(s: &str) -> Vec<[u32; 3]> {
+    s.split(',')
+        .filter_map(|t| {
+            let n: Vec<u32> = t.trim().split(':').map(|x| x.trim().parse().ok()).collect::<Option<_>>()?;
+            (n.len() == 3).then(|| [n[0], n[1], n[2]])
+        })
+        .collect()
+}
+
+pub fn parse_rules(s: &str) -> Vec<Rule> {
+    triples(s).into_iter().map(|[max, period, penalty]| Rule { max, period, penalty }).collect()
+}
+
+pub fn parse_states(s: &str) -> Vec<State> {
+    triples(s).into_iter().map(|[hits, period, restricted]| State { hits, period, restricted }).collect()
+}
+
+/// A site's limits as one answer says them: every rule it names (`X-Rate-Limit-Rules: Ip,Account`), each window
+/// with its state.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Limits {
+    pub windows: Vec<(Rule, Option<State>)>,
+    /// `Retry-After`, on a 429.
+    pub retry_after: Option<u32>,
+}
+
+pub fn limits_of(header: impl Fn(&str) -> Option<String>) -> Limits {
+    let mut windows = Vec::new();
+    for rule in header("X-Rate-Limit-Rules").unwrap_or_default().split(',').map(str::trim).filter(|r| !r.is_empty()) {
+        let rules = parse_rules(&header(&format!("X-Rate-Limit-{rule}")).unwrap_or_default());
+        let states = parse_states(&header(&format!("X-Rate-Limit-{rule}-State")).unwrap_or_default());
+        for r in rules {
+            windows.push((r, states.iter().find(|s| s.period == r.period).copied()));
+        }
+    }
+    Limits { windows, retry_after: header("Retry-After").and_then(|s| s.trim().parse().ok()) }
+}
+
+/// Before a site has said its limits: four calls in ten seconds, under every limit its trade API has had.
+const DEFAULT_RULES: [Rule; 1] = [Rule { max: 4, period: 10, penalty: 60 }];
+
+/// The seconds to wait before the next call, `since` seconds after the answer that said `limits`, the calls made
+/// (by this queue) `sent` seconds ago, newest first. Each window keeps one call short of its limit.
+pub fn wait_secs(limits: &Limits, since: f64, sent: &[f64]) -> f64 {
+    let mut wait: f64 = 0.0;
+    if let Some(r) = limits.retry_after {
+        wait = wait.max(r as f64 - since);
+    }
+    let defaults: Vec<(Rule, Option<State>)> = DEFAULT_RULES.iter().map(|r| (*r, None)).collect();
+    let windows = if limits.windows.is_empty() { &defaults } else { &limits.windows };
+    for (rule, state) in windows {
+        let room = rule.max.saturating_sub(1).max(1) as usize;
+        let period = rule.period as f64;
+        if let Some(s) = state {
+            if s.restricted > 0 {
+                wait = wait.max(s.restricted as f64 - since);
+            } else if s.hits as usize >= room {
+                wait = wait.max(period - since);
+            }
+        }
+        let recent: Vec<f64> = sent.iter().copied().filter(|ago| *ago < period).collect();
+        if recent.len() >= room {
+            wait = wait.max(period - recent[room - 1]);
+        }
+    }
+    wait.max(0.0)
+}
+
+#[derive(Default)]
+struct Queue {
+    limits: Limits,
+    answered: Option<Instant>,
+    sent: Vec<Instant>,
+}
+
+/// One queue per site and kind of call; a call holds its queue's lock from its wait to its answer.
+static QUEUES: LazyLock<Mutex<HashMap<String, std::sync::Arc<Mutex<Queue>>>>> = LazyLock::new(Default::default);
+
+/// A call waits at most this long for its turn; longer, it is not made.
+const MAX_WAIT: f64 = 60.0;
+
+fn queue(key: &str) -> std::sync::Arc<Mutex<Queue>> {
+    QUEUES.lock().unwrap().entry(key.to_string()).or_default().clone()
+}
+
+/// What a call failed with, as the TS side words it: `needs-login`, `unknown-name`, `rate-limited:<seconds>`,
+/// `network: …`.
+type Failure = String;
+
+fn session() -> Option<String> {
+    crate::account::accounts().into_iter().find(|a| a.realm == "tencent").map(|a| a.sessid.trim().to_string()).filter(|s| !s.is_empty())
+}
+
+/// Whether a `POESESSID` is kept for `realm`'s site, when it needs one (always true for one that does not).
+pub fn has_session(realm: &str) -> bool {
+    site(realm).is_some_and(|s| !s.login || session().is_some())
+}
+
+/// One call to `site`: `body` posted, or a GET; its JSON. Queued and paced by the site's limits.
+fn call(site: &Site, kind: &str, url: &str, body: Option<&Value>) -> Result<Value, Failure> {
+    let sessid = if site.login { Some(session().ok_or("needs-login")?) } else { None };
+    let q = queue(&format!("{}{}:{kind}", site.host, site.api));
+    let mut q = q.lock().unwrap();
+    let now = Instant::now();
+    q.sent.retain(|t| now.duration_since(*t) < Duration::from_secs(3600));
+    let since = q.answered.map_or(f64::MAX, |t| now.duration_since(t).as_secs_f64());
+    let sent: Vec<f64> = q.sent.iter().rev().map(|t| now.duration_since(*t).as_secs_f64()).collect();
+    let wait = wait_secs(&q.limits, if q.answered.is_some() { since } else { 0.0 }, &sent);
+    if wait > MAX_WAIT {
+        return Err(format!("rate-limited:{}", wait.ceil() as u64));
+    }
+    if wait > 0.0 {
+        log::info!("prices: waiting {wait:.1} s for {}", site.host);
+        std::thread::sleep(Duration::from_secs_f64(wait));
+    }
+    // Tencent's site is for browsers, as account.rs asks it.
+    let agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
+    let req = if body.is_some() { crate::proxy::post(url) } else { crate::proxy::get(url) };
+    let mut req = req
+        .timeout(Duration::from_secs(30))
+        .set("User-Agent", agent)
+        .set("Accept", "application/json")
+        .set("Referer", &format!("{}{}", site.host, site.api));
+    if let Some(s) = &sessid {
+        req = req.set("Cookie", &format!("POESESSID={s}"));
+    }
+    log::info!("prices: {} {}", if body.is_some() { "POST" } else { "GET" }, url.split('?').next().unwrap_or(""));
+    q.sent.push(Instant::now());
+    let answer = match body {
+        Some(b) => req.set("Content-Type", "application/json").send_string(&b.to_string()),
+        None => req.call(),
+    };
+    let response = match answer {
+        Ok(r) => r,
+        Err(ureq::Error::Status(code, r)) => {
+            q.limits = limits_of(|h| r.header(h).map(str::to_string));
+            q.answered = Some(Instant::now());
+            return Err(match code {
+                401 | 403 if site.login => "needs-login".into(),
+                429 => format!("rate-limited:{}", q.limits.retry_after.unwrap_or(60)),
+                // the site's error, in its JSON ("Unknown item name" is code 2)
+                _ => match r.into_string().ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) {
+                    Some(v) if v["error"]["code"] == 2 => "unknown-name".into(),
+                    Some(v) => format!("network: HTTP {code} {}", v["error"]["message"].as_str().unwrap_or("")),
+                    None => format!("network: HTTP {code}"),
+                },
+            });
+        }
+        Err(e) => return Err(format!("network: {e}")),
+    };
+    q.limits = limits_of(|h| response.header(h).map(str::to_string));
+    q.answered = Some(Instant::now());
+    let text = response.into_string().map_err(|e| format!("network: {e}"))?;
+    // a login page in place of JSON: the POESESSID expired
+    if text.trim_start().starts_with('<') {
+        return Err(if site.login { "needs-login".into() } else { "network: not JSON".into() });
+    }
+    serde_json::from_str(&text).map_err(|e| format!("network: {e}"))
+}
+
+// ---- names
+
+/// The site's items (`/api/<trade>/data/items`): uniques' `[name, type]`, and every base and gem name. Asked once a
+/// run for each site.
+#[derive(Default)]
+struct Items {
+    uniques: HashMap<String, String>,
+    types: std::collections::HashSet<String>,
+    /// A transfigured gem (Tencent's `{"type":"电弧","text":"震荡之电弧","disc":"alt_y"}`) by its `text`: its type and
+    /// discriminator, which its search names.
+    alternates: HashMap<String, (String, String)>,
+}
+
+/// The items of a site's `data/items` answer.
+fn items_of(list: &Value) -> Items {
+    let mut items = Items::default();
+    for group in list["result"].as_array().into_iter().flatten() {
+        for e in group["entries"].as_array().into_iter().flatten() {
+            let Some(ty) = e["type"].as_str() else { continue };
+            match (e["name"].as_str(), e["disc"].as_str(), e["text"].as_str()) {
+                (Some(n), _, _) if e["flags"]["unique"] == true => {
+                    items.uniques.entry(n.to_string()).or_insert_with(|| ty.to_string());
+                }
+                (None, Some(disc), Some(text)) => {
+                    items.alternates.entry(text.to_string()).or_insert_with(|| (ty.to_string(), disc.to_string()));
+                }
+                _ => {
+                    items.types.insert(ty.to_string());
+                }
+            }
+        }
+    }
+    items
+}
+
+static ITEMS: LazyLock<Mutex<HashMap<String, std::sync::Arc<Items>>>> = LazyLock::new(Default::default);
+
+fn items(site: &Site) -> Result<std::sync::Arc<Items>, Failure> {
+    let key = format!("{}{}", site.host, site.api);
+    if let Some(hit) = ITEMS.lock().unwrap().get(&key) {
+        return Ok(hit.clone());
+    }
+    let list = call(site, "data", &format!("{}api/{}/data/items", site.host, site.api), None)?;
+    let items = std::sync::Arc::new(items_of(&list));
+    ITEMS.lock().unwrap().insert(key, items.clone());
+    Ok(items)
+}
+
+static DICTS: LazyLock<Mutex<HashMap<String, std::sync::Arc<crate::translate::Dictionary>>>> = LazyLock::new(Default::default);
+
+fn dictionary(language: &str) -> std::sync::Arc<crate::translate::Dictionary> {
+    if let Some(d) = crate::translate::current().filter(|d| d.language == language) {
+        return d;
+    }
+    DICTS.lock().unwrap().entry(language.to_string()).or_insert_with(|| std::sync::Arc::new(crate::translate::Dictionary::load(language))).clone()
+}
+
+/// The names `english` (a `kind`: unique, gem, base) may have on `site`, the likeliest first: the caller's, Tencent's
+/// own list, then POB's translation in the site's language.
+fn candidates(site: &Site, english: &str, kind: &str, given: Option<&str>) -> Vec<String> {
+    let mut out: Vec<String> = given.map(str::to_string).into_iter().collect();
+    if site.language == "zh-rCN" {
+        out.push(crate::names::game_name(site.game, site.language, english, Some(kind), |_| None));
+    }
+    if let Some(t) = dictionary(site.language).translate(english) {
+        out.push(t);
+    }
+    out.push(english.to_string());
+    out.dedup();
+    out
+}
+
+// ---- calls
+
+#[derive(Debug, Serialize)]
+pub struct Listing {
+    pub amount: f64,
+    pub currency: String,
+    /// When it was listed (ISO).
+    pub indexed: String,
+    /// Its seller's account, so one seller's many listings count once.
+    pub seller: String,
+}
+
+/// `request`'s cheapest listings on its realm's site, as JSON `{ listings, total, status, siteName }` or
+/// `{ error }`.
+pub fn price(json: &str) -> String {
+    let result = serde_json::from_str::<PriceRequest>(json).map_err(|e| format!("network: {e}")).and_then(|r| listings(&r));
+    match result {
+        Ok(v) => v.to_string(),
+        Err(e) => json!({ "error": e }).to_string(),
+    }
+}
+
+fn listings(r: &PriceRequest) -> Result<Value, Failure> {
+    let site = site(&r.realm).ok_or("unsupported")?;
+    if site.login && session().is_none() {
+        return Err("needs-login".into());
+    }
+    let items = items(&site)?;
+    let names = candidates(&site, &r.name, &r.kind, r.site_name.as_deref());
+    let (name, base, disc) = if r.kind == "unique" {
+        names.iter().find_map(|n| items.uniques.get(n).map(|t| (Some(n.clone()), t.clone(), None))).ok_or("unknown-name")?
+    } else {
+        names
+            .iter()
+            .find_map(|n| match items.alternates.get(n) {
+                _ if items.types.contains(n) => Some((None, n.clone(), None)),
+                Some((t, d)) => Some((None, t.clone(), Some(d.clone()))),
+                None => None,
+            })
+            .ok_or("unknown-name")?
+    };
+    let poe2 = site.game == "poe2";
+    let mut status = "online";
+    let mut found = call(&site, "search", &site.url("search", &r.league), Some(&search_body(name.as_deref(), &base, disc.as_deref(), &r.variant, status, poe2)))?;
+    if found["result"].as_array().is_none_or(|a| a.is_empty()) {
+        // none online: a thin market's offline sellers still say what it costs
+        status = "any";
+        found = call(&site, "search", &site.url("search", &r.league), Some(&search_body(name.as_deref(), &base, disc.as_deref(), &r.variant, status, poe2)))?;
+    }
+    let ids: Vec<&str> = found["result"].as_array().into_iter().flatten().filter_map(Value::as_str).take(r.limit.unwrap_or(10).min(10)).collect();
+    let mut out = Vec::new();
+    if !ids.is_empty() {
+        let url = format!("{}api/{}/fetch/{}?query={}", site.host, site.api, ids.join(","), encode(found["id"].as_str().unwrap_or("")));
+        let fetched = call(&site, "fetch", &url, None)?;
+        for hit in fetched["result"].as_array().into_iter().flatten() {
+            let l = &hit["listing"];
+            let (Some(amount), Some(currency)) = (l["price"]["amount"].as_f64(), l["price"]["currency"].as_str()) else { continue };
+            out.push(Listing {
+                amount,
+                currency: currency.into(),
+                indexed: l["indexed"].as_str().unwrap_or("").into(),
+                seller: l["account"]["name"].as_str().unwrap_or("").into(),
+            });
+        }
+    }
+    Ok(json!({ "listings": out, "total": found["total"], "status": status, "siteName": name.unwrap_or(base) }))
+}
+
+/// One offer of the exchange: `pay` of `have` for `get` of `want`, `stock` of it there.
+#[derive(Debug, Serialize, PartialEq)]
+pub struct Offer {
+    pub pay: f64,
+    pub get: f64,
+    pub stock: f64,
+    pub seller: String,
+    pub indexed: String,
+}
+
+/// The offers in an exchange's answer (`result`: by id, each `listing.offers[]`, `exchange` what the seller asks and
+/// `item` what they give).
+pub fn offers_of(answer: &Value, have: &str, want: &str) -> Vec<Offer> {
+    let mut out = Vec::new();
+    let results: Vec<&Value> = match &answer["result"] {
+        Value::Object(m) => m.values().collect(),
+        Value::Array(a) => a.iter().collect(),
+        _ => vec![],
+    };
+    for r in results {
+        let l = &r["listing"];
+        for o in l["offers"].as_array().into_iter().flatten() {
+            if o["exchange"]["currency"] != have || o["item"]["currency"] != want {
+                continue;
+            }
+            let (Some(pay), Some(get)) = (o["exchange"]["amount"].as_f64(), o["item"]["amount"].as_f64()) else { continue };
+            if pay > 0.0 && get > 0.0 {
+                out.push(Offer {
+                    pay,
+                    get,
+                    stock: o["item"]["stock"].as_f64().unwrap_or(get),
+                    seller: l["account"]["name"].as_str().unwrap_or("").into(),
+                    indexed: l["indexed"].as_str().unwrap_or("").into(),
+                });
+            }
+        }
+    }
+    out
+}
+
+/// The bulk exchange's offers (`request`), as JSON `{ offers, total, status }` or `{ error }`.
+pub fn exchange(json: &str) -> String {
+    let result = serde_json::from_str::<ExchangeRequest>(json).map_err(|e| format!("network: {e}")).and_then(|r| {
+        let site = site(&r.realm).ok_or("unsupported")?;
+        let mut status = "online";
+        let mut answer = call(&site, "exchange", &site.url("exchange", &r.league), Some(&exchange_body(&r.have, &r.want, status)))?;
+        if offers_of(&answer, &r.have, &r.want).is_empty() {
+            status = "any";
+            answer = call(&site, "exchange", &site.url("exchange", &r.league), Some(&exchange_body(&r.have, &r.want, status)))?;
+        }
+        Ok(json!({ "offers": offers_of(&answer, &r.have, &r.want), "total": answer["total"], "status": status }))
+    });
+    match result {
+        Ok(v) => v.to_string(),
+        Err(e) => json!({ "error": e }).to_string(),
+    }
+}
+
+// ---- rates, for the bridge
+
+/// A realm's currency rates as src/prices gives them (`Pob.setPriceRates`): for one league, chaos per divine and
+/// chaos per unit of each currency by its trade id, where they came from and when (unix ms).
+#[derive(Debug, Clone, Deserialize)]
+pub struct Rates {
+    pub league: String,
+    pub divine: f64,
+    pub chaos: HashMap<String, f64>,
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub at: u64,
+}
+
+static RATES: LazyLock<Mutex<HashMap<String, Rates>>> = LazyLock::new(Default::default);
+
+/// Keeps `realm`'s rates (JSON as `Rates`; "" or anything else drops them); whether they are in use.
+pub fn set_rates(realm: &str, json: &str) -> bool {
+    let rates = serde_json::from_str::<Rates>(json).ok().filter(|r| r.divine > 0.0);
+    let mut all = RATES.lock().unwrap();
+    match rates {
+        Some(r) => {
+            all.insert(realm.to_string(), r);
+            true
+        }
+        None => {
+            all.remove(realm);
+            false
+        }
+    }
+}
+
+/// The realm whose market `realm`'s is: Kakao's site is the official realm's.
+fn market_of(realm: &str) -> &str {
+    match realm {
+        "kakao" => "pc",
+        "kakao-poe2" => "poe2",
+        r => r,
+    }
+}
+
+fn rates_of(realm: &str) -> Option<Rates> {
+    let all = RATES.lock().unwrap();
+    all.get(realm).or_else(|| all.get(market_of(realm))).cloned()
+}
+
+/// A listing's price, `amount` of `currency`, in chaos and in divines at the rates of `realm`'s own market; None when
+/// there are none for it, `league` (the item's, when it has one) is not theirs, or the currency has no rate.
+pub fn convert(realm: &str, league: Option<&str>, currency: &str, amount: f64) -> Option<(f64, f64)> {
+    let rates = rates_of(realm)?;
+    if league.is_some_and(|l| l != rates.league) || !(amount > 0.0) {
+        return None;
+    }
+    let rate = match currency {
+        "chaos" => 1.0,
+        "divine" => rates.divine,
+        c => rates.chaos.get(c).copied().filter(|r| *r > 0.0)?,
+    };
+    let chaos = amount * rate;
+    Some((chaos, chaos / rates.divine))
+}
+
+/// Where `realm`'s rates came from and when (unix ms): Kakao's are the official realm's, as `convert` takes them.
+pub fn rates_source(realm: &str) -> Option<(String, u64)> {
+    rates_of(realm).map(|r| (r.source, r.at))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sites_of_realms() {
+        let t = site("tencent").unwrap();
+        assert_eq!((t.host, t.api, t.login, t.game), ("https://poe.game.qq.com/", "trade", true, "poe1"));
+        let t2 = site("tencent-poe2").unwrap();
+        assert_eq!((t2.api, t2.game), ("trade2", "poe2"));
+        assert!(!site("garena").unwrap().login);
+        // poe.ninja's realms
+        for r in ["pc", "kakao", "poe2", "kakao-poe2", "xbox"] {
+            assert!(site(r).is_none(), "{r}");
+        }
+        assert_eq!(t.url("search", "S31赛季"), "https://poe.game.qq.com/api/trade/search/S31%E8%B5%9B%E5%AD%A3");
+    }
+
+    #[test]
+    fn reads_a_sites_items() {
+        // as poe.game.qq.com's data/items lists them
+        let list = json!({ "result": [{ "id": "gem", "entries": [
+            { "type": "电弧" },
+            { "type": "电弧", "text": "震荡之电弧", "disc": "alt_y" } ] },
+            { "id": "accessory", "entries": [
+            { "type": "红玉戒指", "text": "阿克莱的草原 红玉戒指", "name": "阿克莱的草原", "flags": { "unique": true } } ] }] });
+        let items = items_of(&list);
+        assert!(items.types.contains("电弧"));
+        assert_eq!(items.alternates.get("震荡之电弧"), Some(&("电弧".to_string(), "alt_y".to_string())));
+        assert_eq!(items.uniques.get("阿克莱的草原").map(String::as_str), Some("红玉戒指"));
+        let body = search_body(None, "电弧", Some("alt_y"), &Variant::default(), "online", false);
+        assert_eq!(body["query"]["type"], json!({ "option": "电弧", "discriminator": "alt_y" }));
+    }
+
+    #[test]
+    fn builds_searches() {
+        let unique = search_body(Some("猎首"), "皮革腰带", None, &Variant::default(), "online", false);
+        assert_eq!(
+            unique,
+            json!({ "query": { "status": { "option": "online" }, "name": "猎首", "type": "皮革腰带",
+                "stats": [{ "type": "and", "filters": [] }] }, "sort": { "price": "asc" } })
+        );
+        let v = Variant { level: Some(21), quality: Some(20), corrupted: Some(true), links: None };
+        let gem = search_body(None, "启蒙(辅)", None, &v, "any", false);
+        assert!(gem["query"].get("name").is_none());
+        assert_eq!(gem["query"]["status"]["option"], "any");
+        assert_eq!(
+            gem["query"]["filters"]["misc_filters"]["filters"],
+            json!({ "gem_level": { "min": 21 }, "quality": { "min": 20 }, "corrupted": { "option": "true" } })
+        );
+        let linked = Variant { links: Some(6), ..Variant::default() };
+        assert_eq!(search_body(Some("a"), "b", None, &linked, "online", false)["query"]["filters"]["socket_filters"]["filters"]["links"]["min"], 6);
+        // Path of Exile 2 has no links
+        assert!(search_body(Some("a"), "b", None, &linked, "online", true)["query"].get("filters").is_none());
+        assert_eq!(
+            exchange_body("chaos", "divine", "online"),
+            json!({ "query": { "status": { "option": "online" }, "have": ["chaos"], "want": ["divine"] }, "sort": { "have": "asc" }, "engine": "new" })
+        );
+    }
+
+    #[test]
+    fn parses_rate_limits() {
+        // as pathofexile.tw answered a search on 2026-12-02
+        let headers: HashMap<&str, &str> = [
+            ("X-Rate-Limit-Rules", "Ip"),
+            ("X-Rate-Limit-Ip", "5:10:60,15:60:300,30:300:1800,600:21600:3600"),
+            ("X-Rate-Limit-Ip-State", "1:10:0,1:60:0,1:300:0,1:21600:0"),
+        ]
+        .into();
+        let limits = limits_of(|h| headers.get(h).map(|s| s.to_string()));
+        assert_eq!(limits.windows.len(), 4);
+        assert_eq!(limits.windows[0], (Rule { max: 5, period: 10, penalty: 60 }, Some(State { hits: 1, period: 10, restricted: 0 })));
+        assert_eq!(limits.retry_after, None);
+        assert_eq!(wait_secs(&limits, 0.0, &[0.0]), 0.0);
+        // two rules: both read
+        let two: HashMap<&str, &str> = [
+            ("X-Rate-Limit-Rules", "Ip,Account"),
+            ("X-Rate-Limit-Ip", "8:10:60"),
+            ("X-Rate-Limit-Ip-State", "2:10:0"),
+            ("X-Rate-Limit-Account", "3:5:60"),
+            ("X-Rate-Limit-Account-State", "3:5:0"),
+            ("Retry-After", "7"),
+        ]
+        .into();
+        let limits = limits_of(|h| two.get(h).map(|s| s.to_string()));
+        assert_eq!(limits.windows.len(), 2);
+        assert_eq!(limits.retry_after, Some(7));
+        assert_eq!(parse_rules("garbage, 1:2"), vec![]);
+    }
+
+    #[test]
+    fn waits_for_room() {
+        let window = |max, period, hits, restricted| Limits {
+            windows: vec![(Rule { max, period, penalty: 60 }, Some(State { hits, period, restricted }))],
+            retry_after: None,
+        };
+        // room left: no wait
+        assert_eq!(wait_secs(&window(5, 10, 1, 0), 0.0, &[0.0]), 0.0);
+        // one short of the limit: the window must pass
+        assert_eq!(wait_secs(&window(5, 10, 4, 0), 3.0, &[]), 7.0);
+        // restricted: its seconds
+        assert_eq!(wait_secs(&window(5, 10, 0, 120), 20.0, &[]), 100.0);
+        // the calls made here count too: 4 in the window of 5, the 4th newest sent 6 s ago
+        assert_eq!(wait_secs(&window(5, 10, 0, 0), 0.0, &[1.0, 2.0, 3.0, 6.0]), 4.0);
+        // a 429's Retry-After
+        let mut l = window(5, 10, 0, 0);
+        l.retry_after = Some(30);
+        assert_eq!(wait_secs(&l, 10.0, &[]), 20.0);
+        // nothing said yet: four in ten seconds, one kept back
+        assert_eq!(wait_secs(&Limits::default(), 0.0, &[0.5, 1.0, 2.0]), 8.0);
+        assert_eq!(wait_secs(&Limits::default(), 0.0, &[0.5, 1.0]), 0.0);
+    }
+
+    #[test]
+    fn reads_exchange_offers() {
+        // the shape pathofexile.tw answered on 2026-12-02 (ids shortened)
+        let answer = json!({ "id": "q", "total": 2, "result": {
+            "a": { "listing": { "indexed": "2026-12-01T14:25:17+00:00", "account": { "name": "x" }, "offers": [
+                { "exchange": { "currency": "chaos", "amount": 270 }, "item": { "currency": "divine", "amount": 1, "stock": 6 } } ] } },
+            "b": { "listing": { "indexed": "2026-12-02T08:00:10+00:00", "account": { "name": "y" }, "offers": [
+                { "exchange": { "currency": "exalted", "amount": 1 }, "item": { "currency": "divine", "amount": 1, "stock": 1 } } ] } } } });
+        let offers = offers_of(&answer, "chaos", "divine");
+        assert_eq!(offers, vec![Offer { pay: 270.0, get: 1.0, stock: 6.0, seller: "x".into(), indexed: "2026-12-01T14:25:17+00:00".into() }]);
+    }
+
+    #[test]
+    fn converts_at_a_realms_rates() {
+        let rates = r#"{ "league": "S31赛季", "divine": 300, "chaos": { "exalted": 12 }, "source": "tencent-trade", "at": 1 }"#;
+        assert!(set_rates("tencent", rates));
+        assert_eq!(convert("tencent", Some("S31赛季"), "divine", 2.0), Some((600.0, 2.0)));
+        assert_eq!(convert("tencent", None, "chaos", 150.0), Some((150.0, 0.5)));
+        assert_eq!(convert("tencent", None, "exalted", 10.0), Some((120.0, 0.4)));
+        // another league, an unknown currency, another realm: none
+        assert_eq!(convert("tencent", Some("永久"), "chaos", 1.0), None);
+        assert_eq!(convert("tencent", None, "mirror", 1.0), None);
+        assert_eq!(convert("garena", None, "chaos", 1.0), None);
+        assert_eq!(rates_source("tencent"), Some(("tencent-trade".into(), 1)));
+        // Kakao's market is the official realm's
+        assert_eq!((market_of("kakao"), market_of("tencent")), ("pc", "tencent"));
+        assert!(set_rates("poe2", r#"{ "league": "Runes of Aldur", "divine": 7.76, "chaos": {}, "source": "poe.ninja", "at": 2 }"#));
+        assert_eq!(convert("kakao-poe2", Some("Runes of Aldur"), "chaos", 7.76), Some((7.76, 1.0)));
+        assert_eq!(rates_source("kakao-poe2"), Some(("poe.ninja".into(), 2)));
+        assert!(!set_rates("poe2", ""));
+        assert_eq!(convert("kakao-poe2", None, "divine", 1.0), None);
+    }
+
+    /// A live price on Garena's site (no login), with `POBT_TEST_LIVE_PRICES=1`.
+    #[test]
+    fn live_garena_price() {
+        if std::env::var("POBT_TEST_LIVE_PRICES").is_err() {
+            return;
+        }
+        let leagues: Value = serde_json::from_str(&ureq::get("https://pathofexile.tw/api/trade/data/leagues").call().unwrap().into_string().unwrap()).unwrap();
+        let league = leagues["result"][0]["id"].as_str().unwrap().to_string();
+        let request = json!({ "realm": "garena", "league": league, "kind": "base", "name": "Leather Belt", "siteName": "皮革腰帶" });
+        let answer: Value = serde_json::from_str(&price(&request.to_string())).unwrap();
+        eprintln!("{answer}");
+        assert!(answer["listings"].as_array().is_some_and(|l| !l.is_empty()), "{answer}");
+        let ex: Value = serde_json::from_str(&exchange(&json!({ "realm": "garena", "league": league, "have": "chaos", "want": "divine" }).to_string())).unwrap();
+        eprintln!("{ex}");
+        assert!(ex.get("offers").is_some(), "{ex}");
+    }
+}

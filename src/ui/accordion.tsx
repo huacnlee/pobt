@@ -22,7 +22,7 @@ export function AccordionItem(props: { value: string; header: JSX.Element; label
         <AccordionTrigger
           accessibilityLabel={props.label}
           testID={props.testID}
-          class={`group flex-row items-center gap-3 px-4 py-3 ${WASH} hover:bg-accent/60 active:bg-accent focus-visible:ring-2 focus-visible:ring-ring`}
+          class={`group select-none flex-row items-center gap-3 px-4 py-3 ${WASH} hover:bg-accent/60 active:bg-accent focus-visible:ring-2 focus-visible:ring-ring`}
         >
           {props.header}
           <View class="transition-transform duration-180 ease-out motion-reduce:transition-none group-aria-expanded:rotate-180">

@@ -31,7 +31,7 @@ fn source(file: &str, embedded: &'static str) -> std::borrow::Cow<'static, str> 
     embedded.into()
 }
 
-/// The pages' operations (`<page>.<op>`), each a module of its own.
+/// The pages' operations (`<page>.<op>`), each a module of its own; more are added at run time (`register`).
 const MODULES: &[(&str, &str)] = &[
     ("skills", include_str!("../service/skills.lua")),
     ("items", include_str!("../service/items.lua")),
@@ -39,6 +39,12 @@ const MODULES: &[(&str, &str)] = &[
     ("tree", include_str!("../service/tree.lua")),
     ("calcs", include_str!("../service/calcs.lua")),
     ("notes", include_str!("../service/notes.lua")),
+    ("power", include_str!("../service/power.lua")),
+    ("gems", include_str!("../service/gems.lua")),
+    ("minions", include_str!("../service/minions.lua")),
+    ("timeless", include_str!("../service/timeless.lua")),
+    ("configsets", include_str!("../service/configsets.lua")),
+    ("overview", include_str!("../service/overview.lua")),
 ];
 
 struct Job {
@@ -46,6 +52,13 @@ struct Job {
     args: String,
     reply: oneshot::Sender<String>,
 }
+
+/// The job that registers a module given at run time (`register`): its name is the job's `args`.
+const REGISTER: &str = "\0register";
+
+/// The modules given at run time (`register`), by name, in the order given: each service registers them as it starts,
+/// after the built-in ones.
+static REGISTERED: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
 
 struct Running {
     pob_dir: PathBuf,
@@ -127,6 +140,37 @@ pub fn apply_update() -> String {
     if loaded && crate::install::pending_runtime_update(&r.pob_dir).is_some() { "restart".into() } else { String::new() }
 }
 
+/// Adds module `name` of operations (`<name>.<op>`), `source` its Lua (a chunk returning `function(s)`, as
+/// `service/*.lua`), for the rest of the run: a module of that name given before is replaced. The service running
+/// registers it after the requests already sent; each service registers it as it starts. "" once kept, or why not.
+pub fn register(name: String, source: String) -> String {
+    if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+        return format!("not a module name: {name:?}");
+    }
+    {
+        let mut modules = REGISTERED.lock().unwrap();
+        match modules.iter_mut().find(|(n, _)| *n == name) {
+            Some(m) => m.1 = source,
+            None => modules.push((name.clone(), source)),
+        }
+    }
+    // Registering it again is harmless: a service still starting may register it twice.
+    if let Some(r) = RUNNING.lock().unwrap().as_ref() {
+        let (reply, _) = oneshot::channel();
+        let _ = r.jobs.send(Job { op: REGISTER.into(), args: name, reply });
+    }
+    String::new()
+}
+
+/// Registers module `name` with `__pobt_register`: `code` its Lua, `chunk` the name its errors give.
+fn register_module(l: Lua, name: &str, code: &str, chunk: &str) -> Result<(), String> {
+    l.get_global("__pobt_register");
+    l.push_str(name);
+    l.load(code.as_bytes(), chunk)?;
+    l.pcall(0, 1)?;
+    l.pcall(2, 0)
+}
+
 /// Runs operation `op` of `service.lua` with `args` (JSON); its answer as JSON `{ ok }` or `{ err }`.
 pub async fn request(op: String, args: String) -> String {
     let (reply, rx) = oneshot::channel();
@@ -135,6 +179,21 @@ pub async fn request(op: String, args: String) -> String {
         return serde_json::json!({ "err": "Path of Building is not running" }).to_string();
     }
     rx.await.unwrap_or_else(|_| serde_json::json!({ "err": "Path of Building stopped" }).to_string())
+}
+
+/// `request` for a thread that is not async (the browser extension's, `bridge.rs`): waits for the answer there.
+pub fn request_blocking(op: String, args: String) -> String {
+    let (reply, rx) = oneshot::channel();
+    let sent = RUNNING.lock().unwrap().as_ref().map(|r| r.jobs.send(Job { op, args, reply }).is_ok());
+    if sent != Some(true) {
+        return serde_json::json!({ "err": "Path of Building is not running" }).to_string();
+    }
+    rx.blocking_recv().unwrap_or_else(|_| serde_json::json!({ "err": "Path of Building stopped" }).to_string())
+}
+
+/// The folder of the Path of Building the service runs, if it runs one.
+pub fn pob_dir() -> Option<PathBuf> {
+    RUNNING.lock().unwrap().as_ref().map(|r| r.pob_dir.clone())
 }
 
 fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
@@ -163,12 +222,12 @@ fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
         l.pcall(0, 1)?;
         l.set_global("__pobt_service");
         for (name, code) in MODULES {
-            l.get_global("__pobt_register");
-            l.push_str(name);
             let file = format!("service/{name}.lua");
-            l.load(source(&file, code).as_bytes(), &format!("pobt/{file}"))?;
-            l.pcall(0, 1)?;
-            l.pcall(2, 0)?;
+            register_module(l, name, &source(&file, code), &format!("pobt/{file}"))?;
+        }
+        let given = REGISTERED.lock().unwrap().clone();
+        for (name, code) in &given {
+            register_module(l, name, code, &format!("pobt/service/{name}.lua"))?;
         }
         let version = run(l, &shared, "init", "{}")?;
         if let Some(e) = failed("starting") {
@@ -191,6 +250,17 @@ fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
         }
     }
     for job in jobs {
+        if job.op == REGISTER {
+            let code = REGISTERED.lock().unwrap().iter().find(|(n, _)| *n == job.args).map(|(_, c)| c.clone());
+            if let Some(code) = code {
+                let base = l.top();
+                if let Err(e) = register_module(l, &job.args, &code, &format!("pobt/service/{}.lua", job.args)) {
+                    log::warn!("registering the service module {}: {e}", job.args);
+                }
+                l.set_top(base);
+            }
+            continue;
+        }
         // What POB's sub scripts (its update check, its downloads) finished meanwhile, as its window's frames would.
         super::run_subscripts(l);
         let answer = run(l, &shared, &job.op, &job.args).unwrap_or_else(|e| serde_json::json!({ "err": e }).to_string());
@@ -314,6 +384,25 @@ mod tests {
             eprintln!("after the update: {after}");
             assert_eq!(after["available"], "", "{after}");
         }
+    }
+
+    /// A module given at run time: registered on the service running (after the requests sent before), and replaced
+    /// when given again (a service that starts registers it as it boots: the Pro tests, which give theirs first).
+    /// Needs `POB_DIR`; skipped without it.
+    #[test]
+    fn registers_modules_at_run_time() {
+        let Some(dir) = std::env::var_os("POB_DIR") else {
+            eprintln!("POB_DIR not set: skipped");
+            return;
+        };
+        assert!(!register("not a name".into(), String::new()).is_empty());
+        assert_eq!(start(PathBuf::from(&dir)), "");
+        let probe = |v: &str| format!("return function(s) local ops = {{}} function ops.hello() return {{ v = {v} }} end return ops end");
+        assert_eq!(register("probe".into(), probe("1")), "");
+        let hello = || block(request("probe.hello".into(), String::new()));
+        assert_eq!(hello(), r#"{"ok":{"v":1}}"#);
+        assert_eq!(register("probe".into(), probe("2")), "");
+        assert_eq!(hello(), r#"{"ok":{"v":2}}"#);
     }
 
     /// Needs `POB_DIR` (an installed Path of Building) and `POBT_TEST_BUILD` (a build's XML); skipped without them.

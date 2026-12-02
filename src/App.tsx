@@ -6,7 +6,7 @@ import { Input, Menu, MenuItem, MenuSeparator } from "nsh/base";
 import { Pob, PobCanvas } from "pobt/native";
 import title from "../assets/ui/title.png";
 import { GATE } from "./gate";
-import { BODY, BrassButton as Button, C, DISPLAY, ENGRAVED, Gate, GoldCheckbox, GoldRule as Rule, Plaque, PressButton, PrimaryButton, textIn } from "./ui/launcher";
+import { BODY, BrassButton as Button, C, DISPLAY, ENGRAVED, Field, Gate, GoldCheckbox, GoldRule as Rule, Plaque, PressButton, PrimaryButton, say, Segmented, TextLink, TreeRow, textIn, treeRows } from "./ui/launcher";
 import { BuildEditor, editorBack, editorBackLabel, editorScreen } from "./editor/BuildEditor";
 import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
@@ -16,6 +16,7 @@ import { t as editorT, language as editorLanguage, useLanguage } from "./editor/
 import { MarketStatus, MarketView } from "./market/Shell";
 import { AtlasView } from "./atlas/AtlasView";
 import { Toaster, toast } from "./ui";
+import { TooltipBubble } from "./ui/button";
 import {
   accountLabel,
   accountStrings,
@@ -32,10 +33,14 @@ import {
   type Character,
   type Realm,
 } from "./accounts";
-import { AGENT_SITES, aiErrorText, analysisStrings, reportText, whenText, type Agent, type AiProgress, type BuildEntry, type BuildRoot } from "./analysis";
-import { AnalysisFailed, AnalysisReport, AnalysisRunning, PANEL, SmallButton, watchAnalysis } from "./AnalysisView";
+import { analysisStrings, type BuildEntry } from "./analysis";
+import { PANEL, SmallButton } from "./AnalysisView";
+import { AnalysisScreen } from "./AnalysisScreen";
 import { trCheckStrings } from "./trcheck";
 import { TranslationCheck } from "./TranslationCheck";
+import { registerPro } from "./pro";
+import { checkProInBackground, ProScreen, proLabel } from "./pro/Pro";
+import { accountsWereChanged, launcherItems, provideApp, tools } from "./pro/registry";
 // The icon at the size the launcher shows it (icon.png is the app's, 1024 square).
 import icon from "../assets/ui/icon-64.png";
 type Game = "Poe1" | "Poe2";
@@ -49,6 +54,23 @@ interface Settings {
   legacy?: boolean;
   /** Download from GitHub through the gh-proxy.org mirror. */
   github_proxy?: boolean;
+  /** The proxy POBT's requests go through, applied as POBT starts: the system's (the default), none, or `proxy_address`. */
+  proxy?: ProxyMode;
+  proxy_address?: string;
+}
+
+type ProxyMode = "Auto" | "Off" | "Manual";
+
+/** `Pob.proxyStatus`: what the start applied for which choice, and what the automatic choice finds now. */
+interface ProxyStatus {
+  mode: ProxyMode | null;
+  address: string | null;
+  source: string;
+  proxy: string | null;
+  /** The user's own proxy variable (`NAME=value`), or "". */
+  env: string;
+  system: "proxy" | "pac" | "none";
+  systemProxy: string;
 }
 
 const REPO = "https://github.com/huacnlee/pobt";
@@ -235,6 +257,8 @@ const githubProxyLabel = () => (void useLanguageOnce(), editorT("githubProxy"));
 const fpsLabel = () => (void useLanguageOnce(), editorT("fps"));
 const legacyHint = () => (void useLanguageOnce(), editorT("legacyHint"));
 const githubProxyHint = () => (void useLanguageOnce(), editorT("githubProxyHint"));
+/** The build editor's words for the launcher's own controls, in the launcher's language. */
+const launcherT = (key: Parameters<typeof editorT>[0]) => (void useLanguageOnce(), editorT(key));
 const launcherLabel = () => (void useLanguageOnce(), editorT("launcher"));
 const marketLabel = () => (void useLanguageOnce(), marketT("nav.tool"));
 const atlasLabel = () => (void useLanguageOnce(), marketT("atlas.tool"));
@@ -664,6 +688,11 @@ function TitleBar(props: {
   onMarket?: () => void;
   /** The Atlas tree tool (src/atlas). */
   onAtlas?: () => void;
+  /** The tools registered (src/pro/registry.ts), by id; `tool` is the one open, not listed. */
+  onTool?: (id: string) => void;
+  tool?: string;
+  /** POBT Pro: what it is, and its install. */
+  onPro?: () => void;
   onEditor?: () => void;
   /** What shows at its end in place of the version (the market's state). */
   end?: JSX.Element;
@@ -776,24 +805,20 @@ function TitleBar(props: {
             <CardMenuItem label={accountStrings(currentLanguage()).open} onSelect={() => open()()} />
             <If when={props.onAnalysis}>{(analyse) => <CardMenuItem label={analysisStrings(currentLanguage()).open} onSelect={() => analyse()()} />}</If>
             <If when={props.onTranslate}>{(check) => <CardMenuItem label={trCheckStrings(currentLanguage()).open} onSelect={() => check()()} />}</If>
-            <If when={props.onMarket}>
-              {(market) => (
-                <>
-                  <MenuGroupLabel label={toolsTradeLabel()} />
-                  <CardMenuItem label={marketLabel()} onSelect={() => market()()} />
-                </>
-              )}
+            <ToolItems group="build" tool={props.tool} onTool={props.onTool} />
+            <If when={toolsOf("trade", props.tool).length || props.onMarket}>
+              <MenuGroupLabel label={toolsTradeLabel()} />
+              <ToolItems group="trade" tool={props.tool} onTool={props.onTool} />
+              <If when={props.onMarket}>{(market) => <CardMenuItem label={marketLabel()} onSelect={() => market()()} />}</If>
             </If>
-            <If when={props.onAtlas}>
-              {(open) => (
-                <>
-                  <MenuGroupLabel label={toolsPlanLabel()} />
-                  <CardMenuItem label={atlasLabel()} onSelect={() => open()()} />
-                </>
-              )}
+            <If when={toolsOf("plan", props.tool).length || props.onAtlas}>
+              <MenuGroupLabel label={toolsPlanLabel()} />
+              <If when={props.onAtlas}>{(open) => <CardMenuItem label={atlasLabel()} onSelect={() => open()()} />}</If>
+              <ToolItems group="plan" tool={props.tool} onTool={props.onTool} />
             </If>
-            {/* Then the way to the other interface, and the preferences */}
+            {/* Then POBT Pro, the way to the other interface, and the preferences */}
             <MenuSeparator style={{ height: 1, marginVertical: 4, backgroundColor: C.trim }} />
+            <If when={props.onPro}>{(pro) => <CardMenuItem label={proLabel()} onSelect={() => pro()()} />}</If>
             <If when={props.onEditor}>{(editor) => <CardMenuItem label={editorLabel()} onSelect={() => editor()()} />}</If>
             <If when={props.onLegacy}>{(legacy) => <CardMenuItem label={props.legacyText ?? legacyLabel()} onSelect={() => legacy()()} />}</If>
             <CardMenuItem label={fpsLabel()} checked={fpsOn()} onSelect={toggleFps} />
@@ -813,7 +838,18 @@ function TitleBar(props: {
   );
 }
 
-function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnalysis: () => void; onMarket: () => void; onAtlas: () => void; onEditor: () => void }) {
+/** The tools of a group of the Tools menu that are registered (src/pro/registry.ts), but the one open. */
+const toolsOf = (group: "build" | "trade" | "plan", open?: string) => tools().filter((t) => t.group === group && t.id !== open);
+
+function ToolItems(props: { group: "build" | "trade" | "plan"; tool?: string; onTool?: (id: string) => void }) {
+  return (
+    <If when={props.onTool}>
+      {(open) => <Each of={toolsOf(props.group, props.tool)}>{(tool) => <CardMenuItem label={tool().label()} onSelect={() => open()(tool().id)} />}</Each>}
+    </If>
+  );
+}
+
+function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnalysis: () => void; onMarket: () => void; onAtlas: () => void; onTool: (id: string) => void; onPro: () => void; onEditor: () => void }) {
   const settings = signal<Settings>(JSON.parse(Pob.settings()));
   const available = new Set<string>(JSON.parse(Pob.languages()).map((l: { value: string }) => l.value));
   const languages = LANGUAGES.filter((l) => l.value === null || available.has(l.value));
@@ -887,7 +923,7 @@ function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnal
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Gate />
 
-      <TitleBar t={t} onCharacters={props.onCharacters} onAnalysis={props.onAnalysis} onMarket={props.onMarket} onAtlas={props.onAtlas} onEditor={props.onEditor} />
+      <TitleBar t={t} onCharacters={props.onCharacters} onAnalysis={props.onAnalysis} onMarket={props.onMarket} onAtlas={props.onAtlas} onTool={props.onTool} onPro={props.onPro} onEditor={props.onEditor} />
 
       <View style={{ flex: 1, paddingHorizontal: 72, paddingBottom: 16, gap: 24, justifyContent: "center" }}>
         {/* Title */}
@@ -958,7 +994,9 @@ function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnal
               label={githubProxyLabel()}
               hint={githubProxyHint()}
             />
+            <ProxyChoice settings={settings} update={update} />
           </View>
+          <ProxyStatusLine settings={settings} update={update} />
           <PrimaryButton label={t().start} onPress={start} />
         </View>
       </View>
@@ -971,6 +1009,16 @@ function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnal
         <Dot />
         <Link label={LINKS[2].label} url={LINKS[2].url} />
         <View style={{ flex: 1 }} />
+        <Each of={launcherItems()}>
+          {(item) => (
+            <>
+              <TextLink label={item().label()} size={13} onPress={item().onPress} />
+              <Dot />
+            </>
+          )}
+        </Each>
+        <TextLink label={proLabel()} size={13} onPress={props.onPro} />
+        <Dot />
         <Link label="POBT" url={SITE} />
         <Dot />
         <Link label="GitHub" url={REPO} />
@@ -979,20 +1027,98 @@ function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnal
   );
 }
 
-// What the app has to say, as a toast in the bottom right corner of every screen for a while (an error in red, for
-// longer): `say` shows one, in the Toaster at the root (src/ui/toast.tsx).
-function say(text: string, error = false) {
-  toast(text, error ? "error" : "success");
+/** A proxy address `proxy::manual_url` takes: `http://host:port` or `socks5://host:port` (the scheme may be left out). */
+const PROXY_ADDRESS = /^\s*((http|socks5?):\/\/)?([^/@\s]+@)?[^/:@\s]+:\d{1,5}\/?\s*$/i;
+
+/** What the start applied, and what the automatic choice finds: read once, as the launcher shows. */
+const proxyStatus: ProxyStatus = JSON.parse(Pob.proxyStatus());
+
+/** The launcher's proxy choice, beside the GitHub mirror's: a menu of automatic (the system's), none and manual. */
+function ProxyChoice(props: { settings: () => Settings; update: (change: Partial<Settings>) => void }) {
+  const open = signal(false);
+  const mode = () => props.settings().proxy ?? "Auto";
+  const names: Record<ProxyMode, () => string> = {
+    Auto: () => launcherT("proxyAuto"),
+    Off: () => launcherT("proxyOff"),
+    Manual: () => launcherT("proxyManual"),
+  };
+  const choose = (m: ProxyMode) => {
+    props.update({ proxy: m });
+    Pob.saveSettings(JSON.stringify(props.settings()));
+  };
+  return (
+    <Menu
+      offset={4}
+      align="center"
+      open={open()}
+      onOpenChange={(e) => open.set(e.open)}
+      popupStyle={{ minWidth: 180, padding: 4, backgroundColor: C.panel, borderWidth: 1, borderColor: C.trim, boxShadow: "0 8px 24px rgba(0,0,0,0.7)" }}
+      trigger={
+        <View
+          role="button"
+          tooltip={<TooltipBubble text={launcherT("proxyHint")} />}
+          accessibilityLabel={launcherT("proxy")}
+          onPress={() => open.set(true)}
+          style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4 }}
+        >
+          <Text style={{ fontFamily: BODY, fontSize: 14, color: C.text, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>
+            {`${launcherT("proxy")}：${names[mode()]()}`}
+          </Text>
+          <Icon icon={ChevronDown} size={14} class={textIn(C.gold)} />
+        </View>
+      }
+    >
+      <Each of={["Auto", "Off", "Manual"] as ProxyMode[]}>
+        {(m) => <CardMenuItem label={names[m()]()} checked={mode() === m()} onSelect={() => choose(m())} />}
+      </Each>
+    </Menu>
+  );
 }
 
-/** A link in the text, as a help: underlined, lit under the pointer. */
-function TextLink(props: { label: string; onPress: () => void; size?: number }) {
-  const hover = signal(false);
+/** Under the start options: what the proxy choice amounts to (the system's proxy automatic finds, or a PAC script it
+ * cannot use), the manual address, and that a change takes effect when POBT starts again. */
+function ProxyStatusLine(props: { settings: () => Settings; update: (change: Partial<Settings>) => void }) {
+  const mode = () => props.settings().proxy ?? "Auto";
+  const address = () => props.settings().proxy_address ?? "";
+  const words = () => {
+    const s = proxyStatus;
+    if (mode() === "Off") return { text: launcherT("proxyDirect"), warn: false };
+    if (mode() === "Manual") return PROXY_ADDRESS.test(address()) ? null : { text: launcherT("proxyInvalid"), warn: !!address().trim() };
+    if (s.env) return { text: launcherT("proxyEnv").replace("{env}", s.env), warn: false };
+    if (s.system === "proxy") return { text: launcherT("proxySystem").replace("{proxy}", s.systemProxy.replace("http://", "")), warn: false };
+    if (s.system === "pac") return { text: launcherT("proxyPac"), warn: true };
+    return { text: launcherT("proxyNone"), warn: false };
+  };
+  // A choice other than the one this POBT started with: the HTTP stacks keep the proxy they were made with.
+  const changed = () =>
+    mode() !== (proxyStatus.mode ?? "Auto") || (mode() === "Manual" && address().trim() !== (proxyStatus.address ?? "").trim());
   return (
-    <View role="link" onPress={props.onPress} onMouseEnter={() => hover.set(true)} onMouseLeave={() => hover.set(false)}>
-      <Text style={{ fontFamily: BODY, fontSize: props.size ?? 12, color: hover() ? "#fff3d0" : C.unique, textDecorationLine: "underline" }}>
-        {props.label}
-      </Text>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 24 }}>
+      <If when={mode() === "Manual"}>
+        <View style={{ width: 300, backgroundColor: "rgba(0,0,0,0.6)", borderWidth: 1, borderColor: C.trim }}>
+          <Input
+            value={address()}
+            onChange={(e) => {
+              props.update({ proxy_address: e.value });
+              Pob.saveSettings(JSON.stringify(props.settings()));
+            }}
+            placeholder={launcherT("proxyAddress")}
+            accessibilityLabel={launcherT("proxy")}
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={{ height: 26, paddingHorizontal: 8, fontFamily: BODY, fontSize: 12, color: C.text, placeholderColor: C.dim, caretColor: C.goldHi }}
+          />
+        </View>
+      </If>
+      <If when={words()}>
+        {(w) => (
+          <Text style={{ fontFamily: BODY, fontSize: 12, color: w().warn ? C.unique : C.muted, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>{w().text}</Text>
+        )}
+      </If>
+      <If when={changed()}>
+        <Text style={{ fontFamily: BODY, fontSize: 12, color: C.gold, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>{launcherT("proxyRestart")}</Text>
+        <TextLink label={launcherT("proxyRestartNow")} onPress={() => Pob.relaunch()} />
+      </If>
     </View>
   );
 }
@@ -1023,53 +1149,6 @@ function GuideStep(props: { text: string }) {
   );
 }
 
-/** One choice among a few, side by side in one frame (a segmented tab): the chosen segment filled with brass. */
-function Segmented(props: { items: { value: string; label: string }[]; value: string; onChange: (value: string) => void }) {
-  return (
-    <View
-      role="tablist"
-      style={{ flexDirection: "row", borderWidth: 1, borderColor: C.trim, backgroundColor: "rgba(0,0,0,0.55)", padding: 2, gap: 2 }}
-    >
-      <Each of={props.items}>
-        {(item) => {
-          const selected = () => props.value === item().value;
-          const hover = signal(false);
-          return (
-            <View
-              role="tab"
-              testID={`tab-${item().value}`}
-              onPress={() => props.onChange(item().value)}
-              onMouseEnter={() => hover.set(true)}
-              onMouseLeave={() => hover.set(false)}
-              style={{
-                flex: 1,
-                height: 30,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundImage: selected() ? "linear-gradient(180deg, #d9b46c, #a57c3c 55%, #7a5826)" : "none",
-                backgroundColor: selected() ? "transparent" : hover() ? "rgba(177,141,78,0.14)" : "transparent",
-                boxShadow: selected() ? "inset 0 1px 0 rgba(255,236,190,0.45), 0 1px 3px rgba(0,0,0,0.6)" : "none",
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: BODY,
-                  fontSize: 12,
-                  fontWeight: selected() ? "700" : "400",
-                  color: selected() ? C.ink : hover() ? "#fff3d0" : C.muted,
-                  textShadow: selected() ? ENGRAVED : "none",
-                }}
-              >
-                {item().label}
-              </Text>
-            </View>
-          );
-        }}
-      </Each>
-    </View>
-  );
-}
-
 /** A choice among a few, as the language buttons: framed, the chosen one lit. */
 function Chip(props: { label: string; selected: boolean; onPress: () => void }) {
   const hover = signal(false);
@@ -1080,6 +1159,7 @@ function Chip(props: { label: string; selected: boolean; onPress: () => void }) 
       onMouseEnter={() => hover.set(true)}
       onMouseLeave={() => hover.set(false)}
       style={{
+        userSelect: "none",
         paddingHorizontal: 10,
         paddingVertical: 5,
         borderWidth: 1,
@@ -1090,118 +1170,6 @@ function Chip(props: { label: string; selected: boolean; onPress: () => void }) 
       <Text style={{ fontFamily: BODY, fontSize: 12, color: props.selected ? "#fff3d0" : C.muted }}>{props.label}</Text>
     </View>
   );
-}
-
-/** A labelled input. `secret`: its text hidden, but for a press on its words for showing it (`[show, hide]`). */
-function Field(props: {
-  label: string;
-  hint?: string;
-  value: () => string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-  onSubmit?: () => void;
-  link?: { label: string; onPress: () => void };
-  secret?: [string, string];
-}) {
-  const shown = signal(false);
-  const toggleHover = signal(false);
-  return (
-    <View style={{ gap: 5 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Text style={{ fontFamily: BODY, fontSize: 12, color: C.gold }}>{props.label}</Text>
-        <If when={props.link}>{(link) => <TextLink label={link().label} onPress={link().onPress} />}</If>
-      </View>
-      <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "rgba(0,0,0,0.6)", borderWidth: 1, borderColor: C.trim }}>
-        <Input
-          value={props.value()}
-          onChange={(e) => props.onChange(e.value)}
-          onSubmit={() => props.onSubmit?.()}
-          placeholder={props.placeholder}
-          masked={!!props.secret && !shown()}
-          autoCapitalize="none"
-          autoCorrect={false}
-          style={{
-            flex: 1,
-            height: 30,
-            paddingHorizontal: 10,
-            fontFamily: BODY,
-            fontSize: 13,
-            color: C.text,
-            placeholderColor: C.dim,
-            caretColor: C.goldHi,
-          }}
-        />
-        <If when={props.secret}>
-          {(words) => (
-            // The whole strip at the input's right end takes the press, not only its word: easy to hit.
-            <View
-              role="button"
-              onPress={() => shown.set(!shown())}
-              onMouseEnter={() => toggleHover.set(true)}
-              onMouseLeave={() => toggleHover.set(false)}
-              style={{
-                height: 30,
-                paddingHorizontal: 12,
-                justifyContent: "center",
-                borderLeftWidth: 1,
-                borderColor: C.trim,
-                backgroundColor: toggleHover() ? "rgba(177,141,78,0.18)" : "transparent",
-              }}
-            >
-              <Text style={{ fontFamily: BODY, fontSize: 12, color: toggleHover() ? "#fff3d0" : C.unique }}>{shown() ? words()[1] : words()[0]}</Text>
-            </View>
-          )}
-        </If>
-      </View>
-      <If when={props.hint}>
-        <Text style={{ fontFamily: BODY, fontSize: 11, color: C.dim }}>{props.hint}</Text>
-      </If>
-    </View>
-  );
-}
-
-/** A row of a tree of POB's builds: a folder, open or closed, or a build. */
-function TreeRow(row: { label: string; kind: "open" | "closed" | "build"; depth: number; selected: boolean; onPress: () => void }) {
-  const hover = signal(false);
-  return (
-    <View
-      role="button"
-      onPress={row.onPress}
-      onMouseEnter={() => hover.set(true)}
-      onMouseLeave={() => hover.set(false)}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 8,
-        paddingLeft: 8 + row.depth * 18,
-        paddingRight: 8,
-        paddingVertical: 5,
-        backgroundColor: row.selected ? "rgba(177,141,78,0.28)" : hover() ? "rgba(177,141,78,0.12)" : "transparent",
-      }}
-    >
-      <View style={{ width: 16, height: 16, alignItems: "center", justifyContent: "center" }}>
-        <If when={row.kind !== "build"} else={<View style={{ width: 6, height: 6, backgroundColor: C.trimHi, transform: [{ rotate: "45deg" }] }} />}>
-          <View style={{ width: 15, height: 15, borderWidth: 1, borderColor: C.trimHi, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ fontFamily: BODY, fontSize: 13, fontWeight: "700", lineHeight: 14, color: C.goldHi }}>{row.kind === "open" ? "−" : "+"}</Text>
-          </View>
-        </If>
-      </View>
-      <Text style={{ flex: 1, fontFamily: BODY, fontSize: 13, color: row.selected ? "#fff3d0" : C.text, numberOfLines: 1, textOverflow: "ellipsis-middle" }}>{row.label}</Text>
-    </View>
-  );
-}
-
-/** The rows of a tree of builds shown: the folders' contents under those `opened`, indented by depth from `depth`. */
-function treeRows(tree: BuildEntry[], opened: string[], depth: number): { entry: BuildEntry; depth: number }[] {
-  const out: { entry: BuildEntry; depth: number }[] = [];
-  const walk = (list: BuildEntry[], depth: number) => {
-    for (const entry of list) {
-      out.push({ entry, depth });
-      if (entry.dir && opened.includes(entry.path)) walk(entry.children ?? [], depth + 1);
-    }
-  };
-  walk(tree, depth);
-  return out;
 }
 
 /** Where to save the build just made, in POB's builds folder, shown as a tree: a folder for a new build (named
@@ -1364,12 +1332,15 @@ function Characters(props: { settings: Settings; t: () => Strings; onBack: () =>
       characters.set(got.characters ?? []);
       league.set(null);
       accounts.set(JSON.parse(Pob.accounts() || "[]"));
+      // A new POESESSID may let what asks Tencent's trade site ask it again.
+      accountsWereChanged();
     });
   };
 
   const forget = (acc: Account) => {
     accounts.set(accounts().filter((x) => !sameAccount(x, acc)));
     Pob.saveAccounts(JSON.stringify(accounts()));
+    accountsWereChanged();
   };
 
   const exportCharacter = (c: Character, action: "code" | "save") => {
@@ -1587,189 +1558,6 @@ function Characters(props: { settings: Settings; t: () => Strings; onBack: () =>
   );
 }
 
-/** A build analysed by an AI already on the user's computer, Claude Code or Codex: the agent, the build (one of
- * POB's, a file, or a build code) and a question of the user's; then the report, overall and by dimension (damage,
- * defence, recovery, ailments, utility, gear). The analysis goes on if the page is left, and shows on coming back. */
-function Analysis(props: { settings: Settings; t: () => Strings; onBack: () => void }) {
-  const s = () => analysisStrings(props.settings.language);
-  const agents = signal<Agent[]>(JSON.parse(Pob.aiAgents() || "[]"));
-  const agent = signal<string>(agents()[0]?.id ?? "");
-  const roots = signal<BuildRoot[]>(JSON.parse(Pob.aiBuilds() || "[]"));
-  const source = signal<"builds" | "code">("builds");
-  const opened = signal<string[]>(roots().length === 1 ? [roots()[0].root] : []);
-  // The build chosen: its file's whole path.
-  const build = signal<string | null>(null);
-  // Choosing a build shows the report kept beside it, if one (unless an analysis runs).
-  const choose = (path: string) => {
-    build.set(path);
-    if (running()) return;
-    const kept = Pob.aiSaved(path);
-    job.set(kept ? JSON.parse(kept) : null);
-  };
-  const code = signal("");
-  const question = signal("");
-  const job = signal<AiProgress | null>(null);
-  const seconds = signal(0);
-  const running = () => job()?.state === "running";
-
-  const lookAgain = () => {
-    agents.set(JSON.parse(Pob.aiAgents() || "[]"));
-    if (!agents().some((a) => a.id === agent())) agent.set(agents()[0]?.id ?? "");
-    roots.set(JSON.parse(Pob.aiBuilds() || "[]"));
-  };
-  const toggle = (path: string) => opened.set(opened().includes(path) ? opened().filter((x) => x !== path) : [...opened(), path]);
-  const pick = async () => {
-    const file = await Pob.pickBuild();
-    if (file) {
-      source.set("builds");
-      choose(file);
-    }
-  };
-
-  // Watches the analysis until it ends, counting the seconds it takes.
-  const watch = () =>
-    watchAnalysis((p, secs) => {
-      job.set(p);
-      seconds.set(secs);
-      if (p?.state === "failed") say(aiErrorText(s(), p.error), true);
-    });
-  // One running or done before: shown, and watched on.
-  const last = Pob.aiProgress();
-  if (last) {
-    job.set(JSON.parse(last));
-    if (running()) watch();
-  }
-
-  const analyse = () => {
-    if (running() || !agent()) return;
-    // A build's file keeps its report beside it (`<name>.ai.json`), for the editor too
-    const from = source() === "code" ? { code: code().trim() } : { path: build() ?? "", save_to: build() ?? "" };
-    if (!("code" in from ? from.code : from.path)) return;
-    const sent = Pob.aiStart(JSON.stringify({ agent: agent(), ...from, language: s().answerIn, question: question().trim() }));
-    if (sent) watch();
-  };
-
-  const report = () => (job()?.state === "done" ? job()!.report : null);
-  const copy = async () => {
-    const r = report();
-    await Clipboard.writeText(r ? reportText(s(), r) : job()?.raw ?? "");
-    say(s().copied);
-  };
-  const agentName = (id: string) => agents().find((a) => a.id === id)?.name ?? id;
-  const fileName = (path: string) => path.split(/[\\/]/).pop()!.replace(/\.xml$/i, "");
-
-  return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Shader source={GATE} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.45)" }} />
-      <TitleBar t={props.t} onBack={props.onBack} backLabel={s().back} />
-
-      <View style={{ flex: 1, flexDirection: "row", gap: 20, paddingHorizontal: 32, paddingTop: 12, paddingBottom: 24 }}>
-        {/* What to analyse, and with which AI */}
-        <View style={{ ...PANEL, width: 360 }}>
-          <Text style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: "700", letterSpacing: 3, color: C.goldHi }}>{s().title}</Text>
-          <Rule width={320} />
-          <If
-            when={agents().length > 0}
-            else={
-              <View style={{ gap: 10 }}>
-                <Text style={{ fontFamily: BODY, fontSize: 14, fontWeight: "700", color: C.unique }}>{s().noAgent.title}</Text>
-                <Text style={{ fontFamily: BODY, fontSize: 13, color: C.text, lineHeight: 20 }}>{s().noAgent.body}</Text>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                  <SmallButton label={s().noAgent.claude} onPress={() => Pob.openUrl(AGENT_SITES.claude)} />
-                  <SmallButton label={s().noAgent.codex} onPress={() => Pob.openUrl(AGENT_SITES.codex)} />
-                  <SmallButton label={s().noAgent.refresh} accent onPress={lookAgain} />
-                </View>
-              </View>
-            }
-          >
-            <View style={{ gap: 5 }}>
-              <Text style={{ fontFamily: BODY, fontSize: 12, color: C.gold }}>{s().agent}</Text>
-              <Segmented items={agents().map((a) => ({ value: a.id, label: a.name }))} value={agent()} onChange={agent.set} />
-            </View>
-          </If>
-          <Segmented
-            items={[
-              { value: "builds", label: s().source.builds },
-              { value: "code", label: s().source.code },
-            ]}
-            value={source()}
-            onChange={(v) => source.set(v as "builds" | "code")}
-          />
-          <If
-            when={source() === "builds"}
-            else={<Field label={s().codeLabel} hint={s().codeHint} placeholder="eNrtvVtz…" value={code} onChange={code.set} onSubmit={analyse} />}
-          >
-            <View style={{ flex: 1, minHeight: 120, borderWidth: 1, borderColor: C.trim, backgroundColor: "rgba(0,0,0,0.5)" }}>
-              <If
-                when={roots().length > 0}
-                else={
-                  <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 12 }}>
-                    <Text style={{ fontFamily: BODY, fontSize: 12, color: C.dim, textAlign: "center" }}>{s().noBuilds}</Text>
-                  </View>
-                }
-              >
-                <Scroll style={{ flex: 1 }}>
-                  <View style={{ paddingVertical: 4 }}>
-                    <Each of={roots()}>
-                      {(root) => (
-                        <View>
-                          <TreeRow label={root().root} kind={opened().includes(root().root) ? "open" : "closed"} depth={0} selected={false} onPress={() => toggle(root().root)} />
-                          <If when={opened().includes(root().root)}>
-                            {/* Folders opened are kept by their whole paths: each root's, from it */}
-                            <Each of={treeRows(root().tree, opened().filter((p) => p.startsWith(`${root().root}/`)).map((p) => p.slice(root().root.length + 1)), 1)}>
-                              {(row) => {
-                                const full = () => `${root().root}/${row().entry.path}`;
-                                return (
-                                  <TreeRow
-                                    label={row().entry.dir ? row().entry.name : row().entry.name.replace(/.xml$/i, "")}
-                                    kind={row().entry.dir ? (opened().includes(full()) ? "open" : "closed") : "build"}
-                                    depth={row().depth}
-                                    selected={!row().entry.dir && build() === full()}
-                                    onPress={() => (row().entry.dir ? toggle(full()) : choose(full()))}
-                                  />
-                                );
-                              }}
-                            </Each>
-                          </If>
-                        </View>
-                      )}
-                    </Each>
-                  </View>
-                </Scroll>
-              </If>
-            </View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Text style={{ flex: 1, fontFamily: BODY, fontSize: 12, color: build() ? C.unique : C.dim, numberOfLines: 1 }}>{build() ? fileName(build()!) : ""}</Text>
-              <SmallButton label={s().pickFile} onPress={pick} />
-            </View>
-          </If>
-          <Field label={s().question} placeholder={s().questionHint} value={question} onChange={question.set} onSubmit={analyse} />
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 10 }}>
-            <Button label={s().analyse} onPress={analyse} />
-          </View>
-        </View>
-
-        {/* The analysis running, how it ended, or its report */}
-        <View style={{ flex: 1 }}>
-          <If when={running() ? job() : null}>
-            {(j) => <AnalysisRunning s={s()} job={j()} seconds={seconds()} agentName={agentName(j().agent)} onStop={() => Pob.aiCancel()} />}
-          </If>
-          <If when={job()?.state === "failed" || job()?.state === "cancelled" ? job() : null}>{(j) => <AnalysisFailed s={s()} job={j()} />}</If>
-          <If when={!job()}>
-            <View style={{ ...PANEL, flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontFamily: BODY, fontSize: 13, color: C.dim, maxWidth: 420, textAlign: "center", lineHeight: 20 }}>{s().empty}</Text>
-            </View>
-          </If>
-          <If when={job()?.state === "done" ? job() : null}>
-            {(j) => <AnalysisReport s={s()} job={j()} meta={s().madeBy(agentName(j().agent), whenText(j().finished))} onCopy={copy} />}
-          </If>
-        </View>
-      </View>
-    </View>
-  );
-}
-
 // How far POB has loaded (`Pob.loadProgress`).
 interface LoadProgress {
   loaded: boolean;
@@ -1822,8 +1610,13 @@ function Loading(props: { t: () => Strings; progress: () => LoadProgress }) {
   );
 }
 
+// POBT Pro's pages, tools and service modules, before anything reads them (none in the free app).
+registerPro();
+
 export function App() {
   checkUpdates();
+  // With a Pro token kept: its newer package, downloaded to run from the next start.
+  checkProInBackground();
   // No system title bar: the app draws its own (TitleBar).
   currentWindow().set({ titleBar: { style: "hidden", height: TITLE_BAR } });
   const running = signal(false);
@@ -1860,18 +1653,27 @@ export function App() {
   };
   // The Characters page, over whatever shows: the launcher, or Path of Building, which goes on under it.
   const characters = signal(false);
-  const openCharacters = () => (analysis.set(false), market.set(false), atlasOpen.set(false), characters.set(true));
+  const openCharacters = () => (analysis.set(false), market.set(false), atlasOpen.set(false), tool.set(null), proOpen.set(false), characters.set(true));
   // The Analysis page, as the Characters page is.
   const analysis = signal(false);
-  const openAnalysis = () => (characters.set(false), market.set(false), atlasOpen.set(false), analysis.set(true));
+  const openAnalysis = () => (useLanguageOnce(), characters.set(false), market.set(false), atlasOpen.set(false), tool.set(null), proOpen.set(false), analysis.set(true));
   // The market (src/market), as the Characters page is; in the launcher's language.
   const market = signal(false);
-  const openMarket = () => (useLanguageOnce(), characters.set(false), analysis.set(false), atlasOpen.set(false), market.set(true));
+  const openMarket = () => (useLanguageOnce(), characters.set(false), analysis.set(false), atlasOpen.set(false), tool.set(null), proOpen.set(false), market.set(true));
   // The Atlas tree (src/atlas), as the market is; in the launcher's language. POBT_ATLAS=1 opens it at once
   // (development).
   const atlasOpen = signal(!!Pob.devEnv("POBT_ATLAS"));
   if (atlasOpen()) useLanguageOnce();
-  const openAtlas = () => (useLanguageOnce(), characters.set(false), analysis.set(false), market.set(false), atlasOpen.set(true));
+  const openAtlas = () => (useLanguageOnce(), characters.set(false), analysis.set(false), market.set(false), tool.set(null), proOpen.set(false), atlasOpen.set(true));
+  // The tools registered (src/pro/registry.ts), by id, as the Atlas tree is; a tool's own POBT_ switch opens it at once
+  // (development).
+  const tool = signal<string | null>(tools().find((t) => t.devEnv && Pob.devEnv(t.devEnv))?.id ?? null);
+  if (tool()) useLanguageOnce();
+  const openTool = (id: string) => (useLanguageOnce(), characters.set(false), analysis.set(false), market.set(false), atlasOpen.set(false), proOpen.set(false), tool.set(id));
+  const shownTool = () => tools().find((t) => t.id === tool()) ?? null;
+  // POBT Pro, as the Analysis page is.
+  const proOpen = signal(false);
+  const openPro = () => (useLanguageOnce(), characters.set(false), analysis.set(false), market.set(false), atlasOpen.set(false), tool.set(null), proOpen.set(true));
   // The launcher is the way in: Start opens POBT's build editor (it runs the chosen game's Path of Building with no
   // window), or, with "classic" checked, the classic Lua Path of Building. The editor's Tools menu goes back to it.
   // POBT_EDITOR=1 opens the editor at once (development: POBT_BUILD names a build file to open).
@@ -1887,6 +1689,8 @@ export function App() {
     if (analysis()) return "/analysis";
     if (market()) return "/market";
     if (atlasOpen()) return "/atlas";
+    if (tool()) return `/${tool()}`;
+    if (proOpen()) return "/pro";
     if (running()) return "/classic";
     if (!editor()) return "/launcher";
     if (translating()) return "/translation_check";
@@ -1898,16 +1702,20 @@ export function App() {
     analysis.set(false);
     market.set(false);
     atlasOpen.set(false);
+    tool.set(null);
+    proOpen.set(false);
     editor.set(true);
   };
+  // What Pro's parts lead to.
+  provideApp({ openCharacters, openEditor, openPro });
   return (
     <View style={{ flex: 1 }}>
       <If
         when={running()}
         else={
-          <If when={editor()} else={<Launcher onStart={start} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onEditor={openEditor} />}>
+          <If when={editor()} else={<Launcher onStart={start} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onTool={openTool} onPro={openPro} onEditor={openEditor} />}>
             <View style={{ flex: 1 }}>
-              <TitleBar t={t} solid onBack={() => editorBack() || editor.set(false)} backLabel={editorBackLabel()} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onLegacy={() => editor.set(false)} legacyText={launcherLabel()} onTranslate={editorLanguage() ? () => translating.set(true) : undefined} />
+              <TitleBar t={t} solid onBack={() => editorBack() || editor.set(false)} backLabel={editorBackLabel()} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onTool={openTool} onPro={openPro} onLegacy={() => editor.set(false)} legacyText={launcherLabel()} onTranslate={editorLanguage() ? () => translating.set(true) : undefined} />
               <View style={{ flex: 1 }}>
                 <BuildEditor file={(Pob.devEnv("POBT_BUILD") || undefined)} game={(JSON.parse(Pob.settings()) as Settings).game === "Poe2" ? "poe2" : "poe1"} onBack={() => editor.set(false)} />
                 <If when={translating()}>
@@ -1921,7 +1729,7 @@ export function App() {
         }
       >
         <View style={{ flex: 1 }}>
-          <TitleBar t={t} solid onBack={back} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} />
+          <TitleBar t={t} solid onBack={back} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onTool={openTool} onPro={openPro} />
           <View style={{ flex: 1 }}>
             <PobCanvas style={{ flex: 1 }} />
             <If when={!progress().loaded}>
@@ -1930,26 +1738,40 @@ export function App() {
           </View>
         </View>
       </If>
+      {/* the overlays' text is selected and copied as a web page's */}
       <If when={characters()}>
-        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
+        <View selectable style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
           <Characters settings={JSON.parse(Pob.settings()) as Settings} t={t} onBack={() => characters.set(false)} />
         </View>
       </If>
       <If when={analysis()}>
-        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-          <Analysis settings={JSON.parse(Pob.settings()) as Settings} t={t} onBack={() => analysis.set(false)} />
+        <View selectable style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
+          <AnalysisScreen language={(JSON.parse(Pob.settings()) as Settings).language ?? null} titleBar={(label) => <TitleBar t={t} onBack={() => analysis.set(false)} backLabel={label} />} />
         </View>
       </If>
       <If when={market()}>
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-          <TitleBar t={t} solid onBack={() => market.set(false)} onCharacters={openCharacters} onAnalysis={openAnalysis} onAtlas={openAtlas} end={<MarketStatus />} />
+          <TitleBar t={t} solid onBack={() => market.set(false)} onCharacters={openCharacters} onAnalysis={openAnalysis} onAtlas={openAtlas} onTool={openTool} onPro={openPro} end={<MarketStatus />} />
           <MarketView />
         </View>
       </If>
       <If when={atlasOpen()}>
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-          <TitleBar t={t} solid onBack={() => atlasOpen.set(false)} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} />
+          <TitleBar t={t} solid onBack={() => atlasOpen.set(false)} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onTool={openTool} onPro={openPro} />
           <AtlasView />
+        </View>
+      </If>
+      <If when={shownTool()}>
+        {(open) => (
+          <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
+            <TitleBar t={t} solid onBack={() => tool.set(null)} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onTool={openTool} tool={open().id} onPro={openPro} />
+            {open().render({ openEditor })}
+          </View>
+        )}
+      </If>
+      <If when={proOpen()}>
+        <View selectable style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
+          <ProScreen titleBar={(label) => <TitleBar t={t} onBack={() => proOpen.set(false)} backLabel={label} />} />
         </View>
       </If>
       <FpsOverlay />

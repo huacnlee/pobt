@@ -9,6 +9,7 @@ import { type TipLine, TipLines } from "../PobTip";
 import { page } from "../BuildEditor";
 import { language, t, tr } from "../i18n";
 import { build, change, type Control, pob } from "../session";
+import { Scenes } from "./config/Scenes";
 
 type Row = {
   /** Absent on a heading. */
@@ -168,34 +169,19 @@ export function ConfigPage() {
     return d ? configView(d, { q: q(), showAll: showAll(), modOnly: modOnly() }) : undefined;
   });
   const columns = computed(() => twoColumns(view()?.sections ?? []));
-  const sets = () => (data()?.sets ?? []).map((title, i) => ({ value: String(i + 1), title: tr(title) }));
 
   return (
     <If when={build.open()} else={<Empty class="flex-1" title={t("noBuild")} />}>
       <If when={view()} else={<Empty class="flex-1" title={data.error() ? String((data.error() as Error).message ?? data.error()) : t("calculating")} />}>
         {(v) => (
           <View class="flex-1">
+            {/* POB's config sets as scenes: switching, making, comparing them */}
+            <Scenes />
             <View class="flex-row flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3">
               <Input value={q()} onChange={(x) => q.set(x)} placeholder={s("filter")} accessibilityLabel={s("filter")} class="w-56" />
               <Checkbox checked={modOnly()} onChange={(on) => modOnly.set(on)} label={s("modifiedOnly")} />
               <Checkbox checked={showAll()} onChange={(on) => showAll.set(on)} label={s("showAll")} />
               <View class="flex-1" />
-              <If when={sets().length > 1}>
-                <View class="flex-row items-center gap-2">
-                  <Text variant="label" tone="muted">
-                    {s("configSet")}
-                  </Text>
-                  <Select
-                    options={sets()}
-                    value={String(data()?.activeSet ?? 1)}
-                    onChange={(i) => {
-                      if (Number(i) !== data()?.activeSet) void change("config.selectSet", { index: Number(i) });
-                    }}
-                    label={s("configSet")}
-                    class="w-44"
-                  />
-                </View>
-              </If>
               <Text variant="caption" tone="muted" accessibilityLiveRegion="polite">
                 {summary(v().shown, v().modified, v().total)}
               </Text>

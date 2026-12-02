@@ -3,7 +3,7 @@
 import { itemName, t } from "../data/i18n";
 import { createMotion, type JSX, reduceMotion, resource, signal, Text, token, View } from "nsh";
 import { Plot, Treemap } from "nsh/base/plot";
-import { errorText } from "../data/ninja";
+import { errorDetail, errorText } from "../data/ninja";
 import { engine } from "../data/engine";
 import { fetchRows, fetchSummary, kindLabel, KINDS, retry } from "../data/market";
 import type { Brief, HeatCell, Kind, Period, Summary } from "../data/types";
@@ -194,7 +194,7 @@ export function Market() {
       footer={<Disclaimer />}
       testID="page-market"
     >
-      <If when={!summary.error()} else={<ErrorState message={errorText(summary.error())} onRetry={() => retry(summary)} />}>
+      <If when={!summary.error()} else={<ErrorState message={errorText(summary.error())} detail={errorDetail(summary.error())} onRetry={() => retry(summary)} />}>
         <If when={summary()} else={<Skeleton class="h-[480px] rounded-(--radius-lg)" />}>
           {(s) => (
             <>

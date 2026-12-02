@@ -106,7 +106,8 @@ export function HoverCard(props: {
           trigger={<View class="pointer-events-none" style={{ position: "absolute", left: at().x, top: at().y, width: 1, height: 1 }} />}
           popupClass={box()}
         >
-          {props.content()}
+          {/* pinned, it stays: its text is selected and copied as a page's */}
+          <View selectable>{props.content()}</View>
         </Popover>
       </If>
     </View>

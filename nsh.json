@@ -5,7 +5,12 @@
   "version": "0.7.0",
   "build": 1,
   "updater": {
-    "github": "huacnlee/pobt"
+    "github": "huacnlee/pobt",
+    "publicKey": "uTEf2soMbeD+TX8S7DxbbUW2C3EQEdPZ3OCLvTEK790=",
+    "packages": {
+      "roots": ["6nJNzK8zGoiTPZq+gg7zyn0t399w5AnyBEgBjjAJfQY="],
+      "source": "runtime"
+    }
   },
   "appearance": "dark",
   "window": {
@@ -31,7 +36,12 @@
       "hosts": [
         "poe.ninja",
         "web.poecdn.com",
-        "nsmetry.huacnlee-account.workers.dev"
+        "nsmetry.huacnlee-account.workers.dev",
+        "www.pathofexile.com",
+        "poe.game.qq.com",
+        "pathofexile.tw",
+        "poe.kakaogames.com",
+        "pobt.madomd.com"
       ]
     },
     "openUrl": {

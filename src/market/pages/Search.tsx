@@ -2,7 +2,7 @@
 import { categoryLabel, influenceLabel, itemName, t } from "../data/i18n";
 import { ItemArt } from "../ui/ItemArt";
 import { List, resource, signal, Text, View } from "nsh";
-import { errorText } from "../data/ninja";
+import { errorDetail, errorText } from "../data/ninja";
 import { engine } from "../data/engine";
 import { fetchRows, kindLabel, KINDS, retry, search } from "../data/market";
 import type { Kind, Row as MarketRow } from "../data/types";
@@ -64,7 +64,7 @@ export function Search() {
         <Segmented class="self-center" label={t("search.label")} value={kind()} onChange={(k) => kind.set(k)} items={KINDS.map((k) => ({ value: k, label: kindLabel(k) }))} />
         <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("search.placeholder")} icon="search" class="flex-1" accessibilityLabel={t("search.label")} testID="search" />
       </View>
-      <If when={!rows.error()} else={<ErrorState message={errorText(rows.error())} onRetry={() => retry(rows)} />}>
+      <If when={!rows.error()} else={<ErrorState message={errorText(rows.error())} detail={errorDetail(rows.error())} onRetry={() => retry(rows)} />}>
         <If when={rows() && !rows.loading()} else={<View class="p-4"><SkeletonList rows={10} rowClass="h-10" /></View>}>
           <View class="flex-1 px-2 pt-1">
             <Header />

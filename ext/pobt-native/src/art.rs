@@ -41,7 +41,7 @@ fn list(poe2: bool, name: &str) -> Option<serde_json::Value> {
         .and_then(|m| m.modified())
         .is_ok_and(|t| SystemTime::now().duration_since(t).unwrap_or_default() < MAX_AGE);
     if !fresh {
-        let got = ureq::get(&format!("{}{name}", source(poe2)))
+        let got = crate::proxy::get(&format!("{}{name}", source(poe2)))
             .timeout(Duration::from_secs(60))
             .call()
             .ok()
@@ -134,7 +134,7 @@ fn fetch(url: &str) -> Option<PathBuf> {
     if file.exists() {
         return Some(file);
     }
-    let resp = ureq::get(url).timeout(Duration::from_secs(30)).call().ok()?;
+    let resp = crate::proxy::get(url).timeout(Duration::from_secs(30)).call().ok()?;
     let mut bytes = Vec::new();
     std::io::Read::read_to_end(&mut resp.into_reader(), &mut bytes).ok()?;
     let img = image::load_from_memory(&bytes).ok()?;
@@ -200,7 +200,7 @@ mod tests {
         // A support gem's single picture stays whole (its width divides by 3 too).
         let support = url(false, "Enlighten Support", "", false);
         let mut bytes = Vec::new();
-        std::io::Read::read_to_end(&mut ureq::get(&support).call().unwrap().into_reader(), &mut bytes).unwrap();
+        std::io::Read::read_to_end(&mut crate::proxy::get(&support).call().unwrap().into_reader(), &mut bytes).unwrap();
         let raw = image::load_from_memory(&bytes).unwrap();
         let img = image::open(picture(&support).expect("a support's picture")).unwrap();
         assert_eq!((img.width(), img.height()), (raw.width(), raw.height()), "{support}");

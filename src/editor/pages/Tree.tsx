@@ -11,6 +11,8 @@ import { build, type Control, pob, reload } from "../session";
 import { loadArt } from "./tree/art";
 import { buildModel, type Extra, loadGeometry, type TreeModel } from "./tree/model";
 import { tt } from "./tree/strings";
+import { Timeless } from "./tree/Timeless";
+import { createPower, PowerBar, PowerPanel, PowerTools } from "./tree/Power";
 import { type Jewel, type TipLine, TreeView } from "./tree/TreeView";
 
 type TreeState = {
@@ -79,6 +81,8 @@ export function TreePage() {
   );
   const alloc = computed(() => new Set([...(state()?.alloc ?? []), ...(state()?.granted ?? [])]));
   const ascendancies = computed(() => [state()?.ascendancy ?? "", state()?.secondary ?? ""].filter(Boolean));
+  // node power (POB's heat map and report) and the tree compared
+  const power = createPower();
 
   // the node under the pointer, and what POB says of it
   const hovered = signal<number | null>(null);
@@ -234,7 +238,9 @@ export function TreePage() {
             </Text>
             <ColoredText raw text={state()?.points ?? ""} class="font-mono text-xs" />
           </View>
+          <PowerTools power={power} />
           <View class="flex-1" />
+          <Timeless onShow={show} />
           <Input value={query()} onChange={search} placeholder={tt("searchPlaceholder")} accessibilityLabel={tt("searchLabel")} class="w-64" />
           <If when={query().trim()}>
             <Text variant="caption" tone="muted">
@@ -246,7 +252,7 @@ export function TreePage() {
         {/* TreeTab's line for an older tree version, with its two convert buttons */}
         <If when={state()?.convert}>
           {(c) => (
-            <View class="flex-row flex-wrap items-center gap-2 border-b border-border px-4 py-1.5" role="alert" accessibilityLiveRegion="polite">
+            <View selectable class="flex-row flex-wrap items-center gap-2 border-b border-border px-4 py-1.5" role="alert" accessibilityLiveRegion="polite">
               <Icon name="triangle-alert" size="sm" tone="warning" />
               <Text variant="caption" tone="warning" class="flex-1">
                 {tr(plain(c().text))}
@@ -256,6 +262,7 @@ export function TreePage() {
             </View>
           )}
         </If>
+        <PowerBar power={power} />
 
         <View class="flex-1 flex-row">
           <If
@@ -282,8 +289,11 @@ export function TreePage() {
               onPick={pick}
               action={action()}
               focus={focus()}
+              tint={power.tint(alloc())}
+              lit={power.lit()}
             />
           </If>
+          <PowerPanel power={power} onFocus={show} has={(id) => !!model()?.byId.has(id)} />
 
           <If when={query().trim() && results().length}>
             <View class="w-64 border-l border-border bg-card">

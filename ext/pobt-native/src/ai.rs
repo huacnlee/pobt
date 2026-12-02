@@ -1,7 +1,9 @@
 //! Builds analysed by an AI already on the user's machine: Claude Code (`claude`) or Codex (`codex`), found on the
 //! PATH. The build, a POB `.xml` or a build code, is boiled down to what an analyst reads (POB's computed stats,
-//! skills, items, configuration) and given to the agent on stdin, with no tools; its answer is a report by
-//! dimension (offence, defence, recovery…) as JSON, for the launcher's Analysis page.
+//! skills, items, tree, configuration, and the build editor's engine analyses when it sends them) and given to the
+//! agent on stdin, with no tools; its answer is a report as JSON: the facts POB gave, what is inferred from them, what
+//! is missing, a score by dimension, an analysis of each focus the user chose, and the actions to take. Each finished
+//! report is kept in the history (POBT's settings folder, `ai-history/`) and beside its build (`<name>.ai.json`).
 
 use std::{
     io::{Read, Write},
@@ -113,6 +115,27 @@ pub struct Request {
     /// The build's file to keep the report beside (`<name>.ai.json`, see [`saved_path`]) once done; "" for none.
     #[serde(default)]
     pub save_to: String,
+    /// The skill to analyse, as POB's sidebar names its socket group; "" for the main one.
+    #[serde(default)]
+    pub skill: String,
+    /// The focuses the user chose ([`FOCUSES`]' keys), each analysed in depth.
+    #[serde(default)]
+    pub focus: Vec<String>,
+    /// "fast" or "deep": the agent's model and how hard it thinks ([`depth_args`]).
+    #[serde(default)]
+    pub depth: String,
+    /// What POB's engine worked out of the open build, as the build editor sends it: `multipliers`
+    /// (`multipliers.analyze`), `affixes` (`{ dps, ehp }`, `affixes.analyze`'s), `tree` (`{ keystones, notables,
+    /// ascendancy }`), and `missing` (`{ <name>: why }`, those it could not get).
+    #[serde(default)]
+    pub facts: Value,
+    /// A report to write again in `language` (a translation) instead of analysing, kept under `id` as made at `finished`.
+    #[serde(default)]
+    pub translate: Value,
+    #[serde(default)]
+    pub id: String,
+    #[serde(default)]
+    pub finished: u64,
 }
 
 /// The analysis running or last run. `state`: "running", "done", "failed" or "cancelled"; `step`: "reading" (the
@@ -136,6 +159,11 @@ pub struct Progress {
     pub language: String,
     pub question: String,
     pub save_to: String,
+    /// The skill analysed ("" the main one), the focuses chosen, the depth, and the report's id in the history.
+    pub skill: String,
+    pub focus: Vec<String>,
+    pub depth: String,
+    pub id: String,
 }
 
 /// A job of an agent's, one at a time: how far it is, the agent's process while it runs (to stop it), and whether it
@@ -225,25 +253,123 @@ pub fn progress() -> Option<Progress> {
     ANALYSIS.progress()
 }
 
-/// Starts an analysis in the background; false while one runs.
+/// Starts an analysis (or, with `translate`, a translation of a report) in the background; false while one runs.
 pub fn start(request: Request) -> bool {
+    let translating = !request.translate.is_null();
     let first = Progress {
         agent: request.agent.clone(),
         build: request.name.clone(),
-        step: "reading".into(),
+        step: if translating { "starting" } else { "reading" }.into(),
         language: request.language.clone(),
         question: request.question.clone(),
         save_to: request.save_to.clone(),
+        skill: request.skill.clone(),
+        focus: request.focus.clone(),
+        depth: request.depth.clone(),
+        id: if translating && !request.id.is_empty() { request.id.clone() } else { new_id() },
         ..Default::default()
     };
-    ANALYSIS.start(first, move || analyse(&request), |p| {
-        // Kept beside its build, to be shown when the build is opened again
-        if p.state == "done" && !p.save_to.is_empty() {
-            if let Err(e) = save(Path::new(&p.save_to), p) {
+    let made = request.finished;
+    ANALYSIS.start(first, move || if translating { translate(&request) } else { analyse(&request) }, move |p| {
+        if p.state != "done" {
+            return;
+        }
+        // A translation is the same report: it keeps the time it was made
+        let mut p = p.clone();
+        if translating && made > 0 {
+            p.finished = made;
+            ANALYSIS.update(|q| q.finished = made);
+        }
+        if let Err(e) = remember(&p) {
+            log::warn!("ai: keeping the report in the history: {e}");
+        }
+        // Kept beside its build, to be shown when the build is opened again (a translation, when it is of the one there)
+        let build = Path::new(&p.save_to);
+        if !p.save_to.is_empty() && (!translating || saved(build).is_some_and(|k| k.id == p.id)) {
+            if let Err(e) = save(build, &p) {
                 log::warn!("ai: keeping the report beside {}: {e}", p.save_to);
             }
         }
     })
+}
+
+/// A new report's id in the history: when it began, in milliseconds.
+fn new_id() -> String {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0).to_string()
+}
+
+/// Where the history is kept: `ai-history/` in POBT's settings folder, one `<id>.json` per report.
+fn history_dir() -> Option<PathBuf> {
+    Some(dirs::config_dir()?.join("pobt").join("ai-history"))
+}
+
+/// Keeps a finished report in the history.
+fn remember(p: &Progress) -> Result<(), String> {
+    remember_in(&history_dir().ok_or("no settings folder")?, p)
+}
+
+fn remember_in(dir: &Path, p: &Progress) -> Result<(), String> {
+    if !valid_id(&p.id) {
+        return Err(format!("bad id {:?}", p.id));
+    }
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    let mut kept = p.clone();
+    kept.activity.clear();
+    let json = serde_json::to_string(&kept).map_err(|e| e.to_string())?;
+    std::fs::write(dir.join(format!("{}.json", p.id)), json).map_err(|e| e.to_string())
+}
+
+/// An id is a file's name in the history: digits only.
+fn valid_id(id: &str) -> bool {
+    !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// What the history is asked (`op` "list", "delete", "clear" or "put"): `build`, a build's file or name, limits it to that
+/// build's reports ("" all); `id`, the report deleted; `entry`, a report kept again (once POB has recalculated its
+/// actions). Each answers with the reports, newest first.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct HistoryRequest {
+    pub op: String,
+    pub build: String,
+    pub id: String,
+    pub entry: Option<Progress>,
+}
+
+/// Answers `req` from the history: the reports listed (after a delete or clear, those left).
+pub fn history(req: &HistoryRequest) -> Vec<Progress> {
+    history_dir().map(|dir| history_in(&dir, req)).unwrap_or_default()
+}
+
+fn history_in(dir: &Path, req: &HistoryRequest) -> Vec<Progress> {
+    if let ("put", Some(entry)) = (req.op.as_str(), &req.entry) {
+        if let Err(e) = remember_in(dir, entry) {
+            log::warn!("ai: keeping the report in the history: {e}");
+        }
+    }
+    let of_build = |p: &Progress| req.build.is_empty() || p.save_to == req.build || (p.save_to.is_empty() && p.build == req.build);
+    let mut all: Vec<Progress> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+        .filter_map(|e| serde_json::from_str::<Progress>(&std::fs::read_to_string(e.path()).ok()?).ok())
+        .filter(|p| valid_id(&p.id) && of_build(p))
+        .collect();
+    match req.op.as_str() {
+        "delete" if valid_id(&req.id) => {
+            let _ = std::fs::remove_file(dir.join(format!("{}.json", req.id)));
+            all.retain(|p| p.id != req.id);
+        }
+        "clear" => {
+            for p in all.drain(..) {
+                let _ = std::fs::remove_file(dir.join(format!("{}.json", p.id)));
+            }
+        }
+        _ => {}
+    }
+    all.sort_by(|a, b| b.finished.cmp(&a.finished).then_with(|| b.id.cmp(&a.id)));
+    all
 }
 
 /// Where the report of the build in `build` (`<name>.xml`) is kept: `<name>.ai.json` beside it.
@@ -289,13 +415,20 @@ fn analyse(req: &Request) -> Result<(Value, String), String> {
         ANALYSIS.update(|p| p.build = name.clone());
     }
     let digest = digest(&xml)?;
-    let prompt = prompt(&digest, &req.language, &req.question);
-    let text = run_agent(&ANALYSIS, &req.agent, &prompt, None)?;
+    let prompt = prompt(&digest, req);
+    let text = run_agent_at(&ANALYSIS, &req.agent, &prompt, None, &req.depth)?;
     ANALYSIS.update(|p| p.step = "parsing".into());
     Ok(match report(&text) {
         Some(report) => (report, text),
         None => (Value::Null, text),
     })
+}
+
+/// `req.translate`, a report, written again in `req.language` by the same kind of agent, at the fast depth.
+fn translate(req: &Request) -> Result<(Value, String), String> {
+    let text = run_agent_at(&ANALYSIS, &req.agent, &translate_prompt(&req.translate, &req.language), None, "fast")?;
+    ANALYSIS.update(|p| p.step = "parsing".into());
+    report(&text).map(|r| (r, text)).ok_or_else(|| "badTranslation".to_string())
 }
 
 /// The build's name and XML.
@@ -417,7 +550,7 @@ pub fn digest(xml: &str) -> Result<String, String> {
         let nodes = spec.attribute("nodes").map(|n| n.split(',').filter(|s| !s.is_empty()).count()).unwrap_or(0);
         let masteries = spec.attribute("masteryEffects").map(|m| m.matches('{').count()).unwrap_or(0);
         line(format!("{} ({}): {nodes} nodes allocated, {masteries} masteries", attr(spec, "title"), attr(spec, "treeVersion")));
-        line("Node names are not given: judge the tree by the stats above.".into());
+        line("Its keystones and notables: the engine's tree below, when given.".into());
     }
 
     if let Some(config) = child(root, "Config") {
@@ -437,6 +570,47 @@ pub fn digest(xml: &str) -> Result<String, String> {
     Ok(out)
 }
 
+/// A socket group of a build, as POB's sidebar lists it to choose the main skill: `group` its number there (1 the
+/// first), `label` its label or its active skills' names, `main` whether it is the main one.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SkillGroup {
+    pub group: usize,
+    pub label: String,
+    pub main: bool,
+}
+
+/// The socket groups of a POB build's skill set in use that have an active skill.
+pub fn skills(xml: &str) -> Vec<SkillGroup> {
+    let Ok(doc) = roxmltree::Document::parse(xml) else { return Vec::new() };
+    let root = doc.root_element();
+    let main: usize = child(root, "Build").and_then(|b| b.attribute("mainSocketGroup")).and_then(|v| v.parse().ok()).unwrap_or(1);
+    let Some(skills) = child(root, "Skills") else { return Vec::new() };
+    let active = skills.attribute("activeSkillSet").unwrap_or("1");
+    let set = skills.children().filter(|c| c.has_tag_name("SkillSet")).find(|s| s.attribute("id") == Some(active)).unwrap_or(skills);
+    set.children()
+        .filter(|c| c.has_tag_name("Skill"))
+        .enumerate()
+        .filter_map(|(i, skill)| {
+            let actives: Vec<&str> = skill
+                .children()
+                .filter(|g| g.has_tag_name("Gem") && !g.attribute("skillId").unwrap_or("").starts_with("Support") && !g.attribute("gemId").unwrap_or("").contains("SupportGem"))
+                .filter_map(|g| g.attribute("nameSpec").filter(|n| !n.is_empty()).or(g.attribute("skillId")))
+                .collect();
+            if actives.is_empty() {
+                return None;
+            }
+            let label = skill.attribute("label").map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).unwrap_or_else(|| actives.join(", "));
+            Some(SkillGroup { group: i + 1, label, main: i + 1 == main })
+        })
+        .collect()
+}
+
+/// The socket groups of the build at `path` (a POB `.xml`) or in the build `code`.
+pub fn skills_of(path: &str, code: &str) -> Vec<SkillGroup> {
+    let req = Request { path: path.into(), code: code.into(), ..Default::default() };
+    read_build(&req).map(|(_, xml)| skills(&xml)).unwrap_or_default()
+}
+
 /// `n`'s first child named `tag`.
 fn child<'a, 'i>(n: roxmltree::Node<'a, 'i>, tag: &str) -> Option<roxmltree::Node<'a, 'i>> {
     n.children().find(|c| c.has_tag_name(tag))
@@ -449,24 +623,47 @@ fn active_spec<'a, 'i>(tree: roxmltree::Node<'a, 'i>) -> Option<roxmltree::Node<
     specs.get(active.saturating_sub(1)).or(specs.first()).copied()
 }
 
-/// An item's text as POB shows it: no blank lines, no `{tags}` before its mods.
+/// An item's text as POB shows it: its rarity, name and base, item level, quality and sockets, then its mods (those
+/// of the variant chosen), each implicit, crafted, fractured or enchanted one marked so; no blank lines, no mod ids.
 fn item_text(item: roxmltree::Node<'_, '_>) -> Vec<String> {
     let text: String = item.children().filter(|c| c.is_text()).filter_map(|c| c.text()).collect();
-    text.lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .filter(|l| !["Unique ID:", "Item Level:", "LevelReq:", "Implicits:", "Prefix:", "Suffix:", "Catalyst"].iter().any(|p| l.starts_with(p)))
-        .map(|l| {
-            let mut l = l;
-            while l.starts_with('{') {
-                match l.find('}') {
-                    Some(end) => l = &l[end + 1..],
-                    None => break,
-                }
+    let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    let variant = lines.iter().find_map(|l| l.strip_prefix("Selected Variant:")).map(str::trim);
+    // The implicits left to come once POB's `Implicits: n` line has been passed, before which come no mods
+    let mut implicits: Option<usize> = None;
+    let mut out = Vec::new();
+    for l in lines {
+        if let Some(n) = l.strip_prefix("Implicits:") {
+            implicits = Some(n.trim().parse().unwrap_or(0));
+            continue;
+        }
+        if ["Unique ID:", "LevelReq:", "Prefix:", "Suffix:", "Catalyst", "Variant:", "Selected Variant:", "Has Alt Variant"].iter().any(|p| l.starts_with(p)) {
+            continue;
+        }
+        let mut tags: Vec<&str> = Vec::new();
+        let mut rest = l;
+        while rest.starts_with('{') {
+            let Some(end) = rest.find('}') else { break };
+            tags.push(&rest[1..end]);
+            rest = &rest[end + 1..];
+        }
+        let implicit = match implicits.as_mut() {
+            Some(n) if *n > 0 => {
+                *n -= 1;
+                true
             }
-            l.to_string()
-        })
-        .collect()
+            _ => false,
+        };
+        // A mod of another variant than the one chosen
+        if let (Some(v), Some(of)) = (variant, tags.iter().find_map(|t| t.strip_prefix("variant:"))) {
+            if !of.split(',').any(|x| x.trim() == v) {
+                continue;
+            }
+        }
+        let marks: Vec<&str> = implicit.then_some("implicit").into_iter().chain(["crafted", "fractured", "enchant"].into_iter().filter(|m| tags.contains(m))).collect();
+        out.push(if marks.is_empty() { rest.to_string() } else { format!("{rest} ({})", marks.join(", ")) });
+    }
+    out
 }
 
 /// POB's colour codes (`^7`, `^xRRGGBB`) out.
@@ -495,11 +692,117 @@ fn strip_colours(s: &str) -> String {
     out
 }
 
-/// The dimensions of a report, in their order.
+/// The dimensions of a report, in their order: each scored, together the overall evaluation.
 pub const DIMENSIONS: [&str; 6] = ["offence", "defence", "recovery", "ailments", "utility", "gear"];
 
-/// What the agent is asked: the report's JSON, then the build.
-pub fn prompt(digest: &str, language: &str, question: &str) -> String {
+/// The focuses the user may choose, each analysed in depth: its key, and what the agent is asked of it.
+pub const FOCUSES: [(&str, &str); 18] = [
+    ("mechanics", "Damage mechanics explained for a newcomer: how this skill's damage is made and scaled (base damage, added, increased vs more, crit, conversion, damage over time), with this build's own numbers as the examples."),
+    ("multipliers", "Balance of the DPS multipliers: which multiplier zones (base, added/extra, increased, more, crit, enemy damage taken, attack/cast rate) carry the damage and which are underinvested; where one more point of investment gives the most."),
+    ("survival", "Survivability: the life/ES pool, maximum hit taken by damage type, resistances and their overcap, armour, evasion, block, suppression, damage reduction and avoidance; the layers missing and the deaths most likely."),
+    ("gems", "Gem synergy: whether each support suits the skill (its tags and mechanics), wasted or conflicting supports, gem levels and quality, better supports or alternates."),
+    ("ailments", "Ailments in depth: the ailments the build inflicts (chance, effect, duration) and those it is exposed to (freeze, shock, ignite, bleed, poison, stun, curses), immunities and their sources."),
+    ("skill", "The analysed skill's mechanics: how it hits, repeats, chains, pierces, triggers or channels, its tags and the interactions this build relies on."),
+    ("levelling", "Upgrade priority: the order to improve the build in (gem levels, passive points, gear slots, cluster jewels, ascendancy), cheapest high-value first."),
+    ("recovery", "The recovery chain: life/ES regeneration, leech, recoup, on-hit/on-kill gains, flasks and their uptime, how fast the pool refills after a big hit."),
+    ("resources", "Life and mana cycle: reservation, mana cost per use and its sustain (regeneration, leech, cost reduction), life cost if any, flasks for mana."),
+    ("gear-efficiency", "Gear efficiency: slot by slot, how much each item contributes to damage and defence (the engine's per-slot numbers when given), the weakest slots."),
+    ("affix-room", "Affix headroom: which item lines are rolled low in their range and what reaching the top of the range would give (the engine's roll and to-max numbers when given), open affix slots."),
+    ("affix-choice", "Affix choices: for each slot, which affixes this build should look for and which present lines are wasted on it, in order of value."),
+    ("uniques", "Unique item recommendations: uniques that would fit this build better than what it wears, what each gives up and gains, for which slot."),
+    ("conversion", "The damage conversion chain: physical to elemental to chaos conversions and 'gained as extra' sources, and how they make modifiers of several types apply; gaps in the chain."),
+    ("triggers", "Trigger stability: triggered skills (cast on crit, cast while channelling, Cast when Damage Taken, Mjolner, totems, mines, traps…), their trigger rates, cooldowns and breakpoints, and how reliable they are."),
+    ("charges", "Charges and buff uptime: power, frenzy, endurance and other charges, auras, heralds, golems, banners, flasks and other buffs: how they are generated and kept, their uptime as configured."),
+    ("ascendancy", "Ascendancy synergy: how well each allocated ascendancy notable serves this build, and better choices."),
+    ("tree", "Passive tree efficiency: the keystones and notables taken, their value per point, paths and travel nodes wasted, better clusters within reach."),
+];
+
+/// Whether `req` asks for the full analysis (POBT Pro's: a skill, focuses, a depth or the engine's analyses given),
+/// else the plain one POBT asks for (POBT 0.7.0's: a summary, the six dimensions and the priorities).
+pub fn full_analysis(req: &Request) -> bool {
+    !req.skill.trim().is_empty() || !req.focus.is_empty() || !req.depth.trim().is_empty() || !req.facts.is_null()
+}
+
+/// What the agent is asked: the report's JSON, then the build. The plain analysis (`full_analysis` false): a summary,
+/// the six dimensions and the priorities. The full one: with an analysis of each focus in `req.focus`, the facts
+/// separated from inferences, the actions, and what POB's engine worked out of the build (`req.facts`).
+pub fn prompt(digest: &str, req: &Request) -> String {
+    if !full_analysis(req) {
+        return basic_prompt(digest, &req.language, &req.question);
+    }
+    let language = if req.language.trim().is_empty() { "English" } else { req.language.trim() };
+    let question = if req.question.trim().is_empty() {
+        String::new()
+    } else {
+        format!("\nThe player also asks; answer it in `evaluation` and where it concerns the rest: {}\n", req.question.trim())
+    };
+    let skill = if req.skill.trim().is_empty() {
+        "the build's main skill (marked * in the skills)".to_string()
+    } else {
+        format!("\"{}\" (POB's stats below are for the main skill marked *; the engine's analyses are for this one when given)", req.skill.trim())
+    };
+    let focuses: Vec<(&str, &str)> = req.focus.iter().filter_map(|k| FOCUSES.iter().find(|(key, _)| key == k).copied()).collect();
+    let focus = if focuses.is_empty() {
+        "The player chose no focus: give `analyses` as an empty array and spend the depth on the dimensions.".to_string()
+    } else {
+        let list: Vec<String> = focuses.iter().map(|(k, what)| format!("- \"{k}\": {what}")).collect();
+        format!(
+            "Give `analyses` one entry per focus the player chose, in this order, with these keys, each thorough (three to eight findings, one to five suggestions):\n{}",
+            list.join("\n")
+        )
+    };
+    let engine = engine_facts(&req.facts);
+    format!(
+        r#"You are an expert Path of Exile build analyst. Below is a character build from Path of Building (for Path of Exile, or Path of Exile 2 when its targetVersion says so): the stats POB computed for its main skill, its skills and gems, every item worn with its full text, its tree, its configuration, and what POB's engine worked out of it (the damage taken apart into multipliers, what each item line is worth) when given. Analyse {skill} for endgame play (red maps, pinnacle bosses) and answer with ONE JSON object only — no prose around it, no code fence — of this shape:
+
+{{
+  "title": "the build in a few words: main skill and ascendancy",
+  "summary": "two or three sentences: what the build does well and what holds it back",
+  "score": 0-100, how ready it is for the endgame,
+  "facts": [{{ "label": "what it is", "value": "the number exactly as the data gives it (e.g. 1.24M, 75%)", "source": "stats | multipliers | affixes | items | gems | tree | config" }}],
+  "inferences": [{{ "text": "a mechanic or consequence you infer", "basis": "the facts it rests on" }}],
+  "limits": ["data missing or uncertain, and what it keeps this analysis from saying"],
+  "dimensions": [
+    {{
+      "key": "offence",
+      "score": 0-10,
+      "verdict": "one sentence",
+      "metrics": [{{ "label": "a short name", "value": "a number from the data, formatted (e.g. 1.2M)" }}],
+      "strengths": ["…"],
+      "weaknesses": ["…"],
+      "suggestions": ["a concrete change: a gem, an item mod, a passive cluster, a config"]
+    }}
+  ],
+  "analyses": [{{ "key": "a focus key", "verdict": "one sentence", "findings": ["…"], "suggestions": ["…"] }}],
+  "evaluation": "the overall evaluation: a paragraph weighing it all",
+  "actions": [{{ "what": "the change", "why": "the problem it solves, with its number", "effect": "what it should give (an estimate unless the engine gave it)", "cost": "currency or effort it takes", "difficulty": "easy | medium | hard", "recalc": {{ "sources": {{ "<source id>": the new value }}, "zones": {{ "<part>.<zone>": strength }} }} }}]
+}}
+
+Rules:
+- `facts`: only numbers the data below states (POB's stats, the engine's analyses, item, gem, tree and config text), copied as given, eight to twenty of the most telling. Never a number you computed or estimated.
+- `inferences`: everything you conclude that the data does not state outright, each with its basis. Anything not engine-confirmed belongs here or in `limits`, never in `facts`.
+- `limits`: what is not in the data (e.g. the engine's analyses when absent, node names, enemy setup) and what it limits.
+- `dimensions`: all six, in this order, with these keys, scored together as the overall evaluation:
+  - "offence": damage — DPS against bosses and for clearing, hit and damage over time, crit, how it scales, what the configuration assumes.
+  - "defence": not dying to big hits — life/ES pool, maximum hit taken by type, resistances (and overcap), armour, evasion, block, suppression, damage taken as/reduction, layers missing.
+  - "recovery": regeneration, leech, recoup, life/ES/mana on hit or kill, flasks, mana sustain.
+  - "ailments": freeze, chill, shock, ignite, bleed, poison, stun, curses, corrupted blood, reflect — immune, avoided or exposed.
+  - "utility": movement speed, clear speed, auras and reservation, quality of life.
+  - "gear": the weakest slots, the upgrades that matter most, the jewels.
+  Two to four metrics, and one to four of each list, per dimension.
+- {focus}
+- `actions`: three to eight, the most impactful first, each concrete (which gem, which slot and mod, which passive, which config). Their effects are candidates POB has not recalculated. Give `recalc` only when the change is exactly a change of the engine's multiplier sources listed below (a source's value set to another, by its [id]) or a zone scaled (`strength` 1 as built, 0 without it, 1.2 a fifth more), so that POB can recalculate it; leave it out otherwise.
+- Base every judgement on the data; when something is not in it, say it is unknown rather than guess.
+- Write every text value in {language}; keep the names of skills, items and mods as the game's {language} client names them if you know them, else in English. Keep the JSON keys and the focus keys in English.
+{question}
+=== BUILD ===
+{digest}{engine}"#
+    )
+}
+
+/// The plain analysis's question: the report's JSON (`title`, `summary`, `score`, `dimensions`, `priorities`), then
+/// the build.
+fn basic_prompt(digest: &str, language: &str, question: &str) -> String {
     let language = if language.trim().is_empty() { "English" } else { language.trim() };
     let question = if question.trim().is_empty() { String::new() } else { format!("\nThe player also asks, answer it in `summary` and the dimensions it concerns: {}\n", question.trim()) };
     format!(
@@ -537,9 +840,133 @@ Two to four metrics, and one to four of each list, per dimension. Base every jud
     )
 }
 
+/// What POB's engine worked out of the build (`facts`, as [`Request::facts`] has it), as text for the agent; "" when
+/// the build editor sent none (the launcher's analyses), which the prompt's limits then name.
+pub fn engine_facts(facts: &Value) -> String {
+    let mut out = String::new();
+    let mut line = |s: String| {
+        out.push_str(&s);
+        out.push('\n');
+    };
+    let num = |v: &Value| v.as_f64().map(|n| format!("{}", (n * 100.0).round() / 100.0)).unwrap_or_else(|| v.as_str().unwrap_or("").to_string());
+    let text = |v: &Value, k: &str| v.get(k).map(|x| x.as_str().map(strip_colours).unwrap_or_else(|| num(x))).unwrap_or_default();
+    let list = |v: &Value, k: &str| v.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
+
+    if let Some(tree) = facts.get("tree").filter(|t| t.is_object()) {
+        line("\n# Passive tree, as the engine names it".into());
+        for (k, title) in [("ascendancy", "Ascendancy notables"), ("keystones", "Keystones"), ("notables", "Notables"), ("masteries", "Masteries")] {
+            let names: Vec<String> = list(tree, k).iter().filter_map(|n| n.as_str().map(str::to_string)).collect();
+            if !names.is_empty() {
+                line(format!("{title}: {}", names.join(", ")));
+            }
+        }
+    }
+
+    if let Some(m) = facts.get("multipliers").filter(|m| m.is_object()) {
+        line("\n# The engine's damage multipliers (POB's own calculation of the analysed skill)".into());
+        if let Some(skill) = m.get("skill").filter(|s| s.is_object()) {
+            line(format!("Skill: {} — {} {}", text(skill, "name"), text(skill, "label"), text(skill, "dps")));
+        }
+        line("Each zone: what it multiplies the DPS by, POB calculating again without its modifiers. Each source: [its id] what the DPS loses without it. A source's id is what `recalc` names.".into());
+        for part in list(m, "parts") {
+            line(format!("## {} ({})", text(&part, "label"), text(&part, "dps")));
+            for zone in list(&part, "zones") {
+                let value = if text(&zone, "text").is_empty() { text(&zone, "value") } else { text(&zone, "text") };
+                let gain = if text(&zone, "gainText").is_empty() { String::new() } else { format!(" ({})", text(&zone, "gainText")) };
+                line(format!("- {} [{}.{}]: {value}{gain}", text(&zone, "label"), text(&part, "key"), text(&zone, "key")));
+                let ranges: Vec<String> = list(&zone, "ranges").iter().map(|r| format!("{} {}", text(r, "type"), text(r, "text"))).collect();
+                if !ranges.is_empty() {
+                    line(format!("  base damage: {}", ranges.join(", ")));
+                }
+                // Its biggest sources (POB gives them biggest first), as POB names them
+                for s in list(&zone, "sources").iter().take(8) {
+                    let what = if text(s, "line").is_empty() { format!("{} {}{}", text(s, "stat"), text(s, "text"), text(s, "unit")) } else { text(s, "line") };
+                    let from = if text(s, "name").is_empty() { text(s, "source") } else { text(s, "name") };
+                    let diff = if text(s, "diffText").is_empty() { String::new() } else { format!(": without it {} DPS ({}%)", loss(&text(s, "diff")), text(s, "percent")) };
+                    line(format!("  - [{}] {what} — {from}{diff}", text(s, "id")));
+                }
+            }
+        }
+    }
+
+    if let Some(a) = facts.get("affixes").filter(|a| a.is_object()) {
+        for (key, a) in a.as_object().into_iter().flatten() {
+            let metric = a.get("metric").cloned().unwrap_or(Value::Null);
+            line(format!(
+                "\n# What each item and line is worth to {} ({} {}), as the engine recalculates without it ({key})",
+                text(&metric, "label"),
+                text(&metric, "stat"),
+                text(&metric, "value")
+            ));
+            // The items that matter most, and their lines that matter most: the prompt stays bounded
+            let groups = list(a, "groups");
+            for group in groups.iter().filter(|g| g.get("computed").and_then(Value::as_bool) != Some(false)).take(14) {
+                let item = group.get("item").cloned().unwrap_or(Value::Null);
+                let total = group.get("total").cloned().unwrap_or(Value::Null);
+                line(format!("## {}: {} — without it {} ({}%)", text(group, "label"), text(&item, "name"), loss(&text(&total, "diff")), text(&total, "percent")));
+                let mods = list(group, "mods");
+                let shown = mods.iter().filter(|m| m.get("affects").and_then(Value::as_bool) != Some(false) && m.get("computed").and_then(Value::as_bool) != Some(false));
+                for m in shown.take(8) {
+                    let mut extra = Vec::new();
+                    for (k, label) in [("roll", "roll"), ("perPoint", "per +1"), ("toMax", "at max")] {
+                        if m.get(k).is_some_and(|v| !v.is_null()) {
+                            extra.push(format!("{label} {}", text(m, k)));
+                        }
+                    }
+                    let extra = if extra.is_empty() { String::new() } else { format!("; {}", extra.join(", ")) };
+                    line(format!("- {} ({}): without it {} ({}%){extra}", text(m, "line"), text(m, "kind"), loss(&text(m, "diff")), text(m, "percent")));
+                }
+            }
+        }
+    }
+
+    if let Some(missing) = facts.get("missing").and_then(Value::as_object).filter(|m| !m.is_empty()) {
+        line("\n# The engine's analyses not available (name them in `limits`)".into());
+        for (k, why) in missing {
+            line(format!("- {k}: {}", why.as_str().unwrap_or("unavailable")));
+        }
+    }
+    if out.is_empty() {
+        out.push_str("\n# The engine's analyses\nNot available for this build (analysed from its file): no multiplier breakdown, no per-line item values, no node names. Name this in `limits`.\n");
+    }
+    out
+}
+
+/// What removing a thing costs (`diff`, as the engine gives it), as a change: "-1234.5".
+fn loss(diff: &str) -> String {
+    diff.parse::<f64>().map(|d| format!("{}", -(d * 100.0).round() / 100.0)).unwrap_or_else(|_| diff.to_string())
+}
+
+/// What the agent is asked to translate a report: the same JSON, every text in `language`.
+pub fn translate_prompt(report: &Value, language: &str) -> String {
+    let language = if language.trim().is_empty() { "English" } else { language.trim() };
+    format!(
+        "Below is a Path of Exile build analysis as JSON. Translate every human-readable text value into {language} and answer with ONE JSON object only — no prose around it, no code fence — of exactly the same shape: the same keys, arrays, numbers and focus keys, in the same order. Keep numbers as they are; give the names of skills, items and mods as the game's {language} client names them if you know them, else in English.\n\n{}",
+        serde_json::to_string_pretty(report).unwrap_or_default()
+    )
+}
+
+/// The command line options that make the agent fast (a quicker model, little thinking) or deep (the most capable
+/// model, thinking hard). Claude Code: `--model` (an alias) and `--effort`; Codex: its `model_reasoning_effort`
+/// setting through `-c`, keeping the model the user set it to.
+pub fn depth_args(agent: &str, depth: &str) -> Vec<&'static str> {
+    match (agent, depth) {
+        ("claude", "fast") => vec!["--model", "sonnet", "--effort", "low"],
+        ("claude", "deep") => vec!["--model", "opus", "--effort", "high"],
+        ("codex", "fast") => vec!["-c", "model_reasoning_effort=low"],
+        ("codex", "deep") => vec!["-c", "model_reasoning_effort=high"],
+        _ => Vec::new(),
+    }
+}
+
 /// The agent's answer, `prompt` on its stdin; its last message. With no `folder` it has no tools and starts somewhere
-/// of its own; with one, it starts there and may read it, and only read.
+/// of its own; with one, it starts there and may read it, and only read. At the agent's own model and effort.
 pub fn run_agent(job: &'static Job, agent: &str, prompt: &str, folder: Option<&Path>) -> Result<String, String> {
+    run_agent_at(job, agent, prompt, folder, "")
+}
+
+/// [`run_agent`] at `depth`: "fast", "deep" ([`depth_args`]), or "" for the agent's own settings.
+pub fn run_agent_at(job: &'static Job, agent: &str, prompt: &str, folder: Option<&Path>, depth: &str) -> Result<String, String> {
     let program = find_program(agent).ok_or("noAgent")?;
     // Somewhere of its own: the agents read the folder they start in.
     let work = std::env::temp_dir().join("pobt-ai");
@@ -555,9 +982,10 @@ pub fn run_agent(job: &'static Job, agent: &str, prompt: &str, folder: Option<&P
             if folder.is_some() {
                 cmd.args(["--allowedTools", tools]);
             }
+            cmd.args(depth_args(agent, depth));
         }
         "codex" => {
-            cmd.args(["exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral", "--color", "never", "--json", "-o"]).arg(&last).arg("-");
+            cmd.args(["exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral", "--color", "never", "--json"]).args(depth_args(agent, depth)).arg("-o").arg(&last).arg("-");
         }
         _ => return Err("noAgent".into()),
     }
@@ -758,7 +1186,7 @@ mod tests {
 	<Skills activeSkillSet="1">
 		<SkillSet id="1">
 			<Skill slot="Helmet" enabled="true" label=""><Gem nameSpec="Hatred" level="20" quality="0" enabled="true"/></Skill>
-			<Skill slot="Body Armour" enabled="true" label="Main"><Gem nameSpec="Fireball" level="21" quality="20" enabled="true"/><Gem nameSpec="Ignite Proliferation" level="20" quality="0" enabled="false"/></Skill>
+			<Skill slot="Body Armour" enabled="true" label="Main"><Gem nameSpec="Fireball" level="21" quality="20" enabled="true"/><Gem nameSpec="Ignite Proliferation" skillId="SupportIgniteProliferation" level="20" quality="0" enabled="false"/></Skill>
 		</SkillSet>
 	</Skills>
 	<Tree activeSpec="1">
@@ -773,6 +1201,9 @@ mod tests {
 			Hubris Circlet
 			Unique ID: abc
 			Item Level: 84
+			Quality: 20
+			Implicits: 1
+			+12% to Chaos Resistance
 			{range:0.5}+80 to maximum Life
 			{crafted}+30% to Fire Resistance
 		</Item>
@@ -794,7 +1225,7 @@ mod tests {
         assert!(d.contains("TotalDPS: 30440.36"), "{d}");
         assert!(d.contains("* [Body Armour] Main: Fireball 21/20, Ignite Proliferation 20/0 (off)"), "{d}");
         assert!(d.contains("- [Helmet] Hatred 20/0"), "{d}");
-        assert!(d.contains("## Helmet\nRarity: RARE\nDoom Visor\nHubris Circlet\n+80 to maximum Life\n+30% to Fire Resistance\n"), "{d}");
+        assert!(d.contains("## Helmet\nRarity: RARE\nDoom Visor\nHubris Circlet\nItem Level: 84\nQuality: 20\n+12% to Chaos Resistance (implicit)\n+80 to maximum Life\n+30% to Fire Resistance (crafted)\n"), "{d}");
         assert!(!d.contains("Unique ID"), "{d}");
         assert!(d.contains("## Tree jewel (node 26725)\nRarity: UNIQUE\nWatcher's Eye"), "{d}");
         assert!(d.contains("Lv 93 (3_25): 3 nodes allocated, 1 masteries"), "{d}");
@@ -898,13 +1329,176 @@ mod tests {
     }
 
     #[test]
-    fn asks_for_every_dimension_in_the_language() {
-        let p = prompt("DIGEST", "Simplified Chinese", "Can it do Uber Eater?");
+    fn asks_the_plain_analysis_without_pros_options() {
+        let req = Request { language: "Simplified Chinese".into(), question: "Can it do Uber Eater?".into(), ..Default::default() };
+        assert!(!full_analysis(&req));
+        let p = prompt("DIGEST", &req);
         for d in DIMENSIONS {
             assert!(p.contains(&format!("\"{d}\"")), "{d}");
         }
+        assert!(p.contains("\"priorities\""));
+        for key in ["\"facts\"", "\"inferences\"", "\"analyses\"", "\"actions\"", "engine"] {
+            assert!(!p.contains(key), "{key}");
+        }
         assert!(p.contains("in Simplified Chinese"));
         assert!(p.contains("Uber Eater"));
-        assert!(p.ends_with("DIGEST"));
+        assert!(p.ends_with("=== BUILD ===
+DIGEST"), "{p}");
+    }
+
+    #[test]
+    fn asks_for_every_dimension_in_the_language() {
+        let req = Request { language: "Simplified Chinese".into(), question: "Can it do Uber Eater?".into(), depth: "fast".into(), ..Default::default() };
+        assert!(full_analysis(&req));
+        let p = prompt("DIGEST", &req);
+        for d in DIMENSIONS {
+            assert!(p.contains(&format!("\"{d}\"")), "{d}");
+        }
+        for key in ["\"facts\"", "\"inferences\"", "\"limits\"", "\"analyses\"", "\"evaluation\"", "\"actions\"", "\"difficulty\""] {
+            assert!(p.contains(key), "{key}");
+        }
+        assert!(p.contains("in Simplified Chinese"));
+        assert!(p.contains("Uber Eater"));
+        assert!(p.contains("chose no focus"));
+        assert!(p.contains("the build's main skill"));
+        // No engine analyses (the launcher's): the limits say so
+        assert!(p.contains("=== BUILD ===\nDIGEST\n# The engine's analyses\nNot available"), "{p}");
+    }
+
+    #[test]
+    fn asks_for_the_focuses_and_skill_chosen() {
+        let req = Request {
+            skill: "Arc (Body Armour)".into(),
+            focus: vec!["triggers".into(), "multipliers".into(), "nonsense".into()],
+            ..Default::default()
+        };
+        let p = prompt("DIGEST", &req);
+        assert!(p.contains("Analyse \"Arc (Body Armour)\""), "{p}");
+        let (t, m) = (p.find("- \"triggers\": Trigger stability").unwrap(), p.find("- \"multipliers\": Balance").unwrap());
+        assert!(t < m, "in the order chosen");
+        assert!(!p.contains("nonsense"));
+        assert!(p.contains("in English"));
+        // Every focus has its words
+        assert_eq!(FOCUSES.len(), 18);
+        assert!(FOCUSES.iter().all(|(k, what)| !k.is_empty() && what.len() > 40));
+    }
+
+    #[test]
+    fn gives_the_engine_facts() {
+        let facts = serde_json::json!({
+            "tree": { "keystones": ["Elemental Overload"], "notables": ["Heart of Thunder", "Stormweaver"], "ascendancy": ["Shaper of Storms"] },
+            "multipliers": {
+                "skill": { "name": "Arc", "group": 3, "dps": 6950.912, "stat": "CombinedDPS", "label": "Combined DPS" },
+                "parts": [{ "key": "hit", "label": "Hit DPS", "dps": 6950.91, "zones": [
+                    { "key": "inc", "label": "Increased and Reduced", "value": 2.84, "text": "2.8400×", "gainText": "+184%", "sources": [
+                        { "id": "hit.inc.1", "source": "Tree:1", "name": "Heart of Thunder", "line": "40% increased Lightning Damage", "value": 40, "diff": 700.25, "diffText": "+700.3", "percent": 10.1 },
+                        { "id": "hit.inc.2", "source": "Item:3:Spiral Spire", "name": "Spiral Spire", "line": "^x8888FF21% increased Cold Damage", "value": 21 }
+                    ] },
+                    { "key": "base", "label": "Base damage", "value": 1, "text": "1.0000×", "ranges": [{ "type": "Lightning", "text": "1 – 103" }], "sources": [] }
+                ] }]
+            },
+            "affixes": { "dps": { "metric": { "stat": "CombinedDPS", "label": "Combined DPS", "value": 140904 }, "groups": [
+                { "slot": "Weapon 1", "label": "Weapon 1", "item": { "name": "Nebuloch" }, "computed": true, "total": { "diff": 62624, "percent": 44.4 }, "mods": [
+                    { "line": "^x8888FFAdds 10 to 20 Lightning Damage", "kind": "explicit", "computed": true, "affects": true, "diff": 1200.5, "percent": 0.85, "roll": 0.4, "perPoint": 12, "toMax": 300 },
+                    { "line": "+10 to Strength", "kind": "explicit", "affects": false, "diff": 0, "percent": 0 }
+                ] },
+                { "slot": "Ring 1", "label": "Ring 1", "item": { "name": "Not yet" }, "computed": false, "mods": [] }
+            ] } },
+            "missing": { "affixes.ehp": "unknown op" }
+        });
+        let e = engine_facts(&facts);
+        assert!(e.contains("Keystones: Elemental Overload"), "{e}");
+        assert!(e.contains("Ascendancy notables: Shaper of Storms"), "{e}");
+        assert!(e.contains("Skill: Arc — Combined DPS 6950.91"), "{e}");
+        assert!(
+            e.contains("- Increased and Reduced [hit.inc]: 2.8400× (+184%)\n  - [hit.inc.1] 40% increased Lightning Damage — Heart of Thunder: without it -700.25 DPS (10.1%)\n  - [hit.inc.2] 21% increased Cold Damage — Spiral Spire\n"),
+            "{e}"
+        );
+        assert!(e.contains("  base damage: Lightning 1 – 103"), "{e}");
+        assert!(e.contains("Combined DPS (CombinedDPS 140904)"), "{e}");
+        assert!(e.contains("## Weapon 1: Nebuloch — without it -62624 (44.4%)"), "{e}");
+        assert!(e.contains("- Adds 10 to 20 Lightning Damage (explicit): without it -1200.5 (0.85%); roll 0.4, per +1 12, at max 300"), "{e}");
+        assert!(!e.contains("Strength"), "lines that change nothing are left out: {e}");
+        assert!(!e.contains("Not yet"), "items not computed are left out: {e}");
+        assert!(!e.contains("^x"), "no colour codes: {e}");
+        assert!(e.contains("- affixes.ehp: unknown op"), "{e}");
+        assert!(!e.contains("Not available for this build"));
+        // Whatever shape the engine's analyses take, never a panic
+        let odd = engine_facts(&serde_json::json!({ "multipliers": { "parts": "x", "skill": 3 }, "affixes": { "dps": 3 } }));
+        assert!(odd.contains("damage multipliers"));
+    }
+
+    #[test]
+    fn keeps_only_the_variant_chosen() {
+        let xml = "<Item>\n Rarity: UNIQUE\n Watcher's Eye\n Prismatic Jewel\n Variant: Pre 3.8\n Variant: Current\n Selected Variant: 2\n Implicits: 0\n {variant:1}+5% to maximum Life\n {variant:2}+4% to maximum Life\n {fractured}+30% to Cold Resistance\n</Item>";
+        let doc = roxmltree::Document::parse(xml).unwrap();
+        assert_eq!(item_text(doc.root_element()), ["Rarity: UNIQUE", "Watcher's Eye", "Prismatic Jewel", "+4% to maximum Life", "+30% to Cold Resistance (fractured)"]);
+    }
+
+    #[test]
+    fn lists_the_skills_as_pobs_sidebar() {
+        assert_eq!(
+            skills(BUILD),
+            [SkillGroup { group: 1, label: "Hatred".into(), main: false }, SkillGroup { group: 2, label: "Main".into(), main: true }]
+        );
+        assert!(skills("not xml").is_empty());
+    }
+
+    #[test]
+    fn chooses_the_depth_by_each_agents_own_flags() {
+        assert_eq!(depth_args("claude", "fast"), ["--model", "sonnet", "--effort", "low"]);
+        assert_eq!(depth_args("claude", "deep"), ["--model", "opus", "--effort", "high"]);
+        assert_eq!(depth_args("codex", "deep"), ["-c", "model_reasoning_effort=high"]);
+        assert!(depth_args("claude", "").is_empty());
+    }
+
+    #[test]
+    fn reads_the_new_report() {
+        let r = report(
+            r#"{"title":"Arc","score":72,"facts":[{"label":"Hit DPS","value":"6950.91","source":"multipliers"}],"inferences":[{"text":"Shock is reliable","basis":"crit chance"}],"limits":["no enemy setup"],"dimensions":[{"key":"offence","score":7,"verdict":"ok"}],"analyses":[{"key":"triggers","verdict":"stable","findings":["…"]}],"evaluation":"Good","actions":[{"what":"Swap a support","why":"…","effect":"+10%","cost":"1c","difficulty":"easy"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(r["actions"][0]["difficulty"], "easy");
+        assert_eq!(r["analyses"][0]["key"], "triggers");
+        let t = translate_prompt(&r, "Simplified Chinese");
+        assert!(t.contains("into Simplified Chinese") && t.contains("\"evaluation\": \"Good\""), "{t}");
+    }
+
+    #[test]
+    fn keeps_a_history_of_reports() {
+        let dir = std::env::temp_dir().join(format!("pobt-ai-history-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let entry = |id: &str, finished: u64, build: &str, save_to: &str| Progress {
+            state: "done".into(),
+            id: id.into(),
+            finished,
+            build: build.into(),
+            save_to: save_to.into(),
+            focus: vec!["tree".into()],
+            depth: "deep".into(),
+            activity: "…".into(),
+            ..Default::default()
+        };
+        remember_in(&dir, &entry("1", 10, "Arc", "C:/b/Arc.xml")).unwrap();
+        remember_in(&dir, &entry("2", 20, "Arc", "C:/b/Arc.xml")).unwrap();
+        remember_in(&dir, &entry("3", 30, "Pasted", "")).unwrap();
+        assert!(remember_in(&dir, &entry("../x", 1, "", "")).is_err());
+        let list = |op: &str, build: &str, id: &str| -> Vec<String> {
+            history_in(&dir, &HistoryRequest { op: op.into(), build: build.into(), id: id.into(), entry: None }).into_iter().map(|p| p.id).collect()
+        };
+        assert_eq!(list("list", "", ""), ["3", "2", "1"]);
+        assert_eq!(list("list", "C:/b/Arc.xml", ""), ["2", "1"]);
+        assert_eq!(list("list", "Pasted", ""), ["3"]);
+        let back = history_in(&dir, &HistoryRequest::default());
+        assert!(back[0].activity.is_empty() && back[0].depth == "deep" && back[0].focus == ["tree"]);
+        assert_eq!(list("delete", "", "2"), ["3", "1"]);
+        assert_eq!(list("clear", "C:/b/Arc.xml", ""), Vec::<String>::new());
+        assert_eq!(list("list", "", ""), ["3"]);
+        // Kept again once POB has recalculated its actions
+        let mut again = entry("3", 30, "Pasted", "");
+        again.report = serde_json::json!({ "dimensions": [], "actions": [{ "what": "x", "verified": { "dps": 2.0 } }] });
+        let back = history_in(&dir, &HistoryRequest { op: "put".into(), entry: Some(again), ..Default::default() });
+        assert_eq!(back[0].report["actions"][0]["verified"]["dps"], 2.0);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -37,6 +37,14 @@ const STRINGS = {
     equip: "Equip",
     candidates: "Items for this slot",
     compareHint: "Point at or focus an item to compare it with this slot; press it to equip it.",
+    market: "Search the market",
+    marketHint: "A trade site search for items that would improve this slot, each mod weighted by what it adds to this build, as Path of Building's weighted search makes it.",
+    realmOfficial: "International",
+    realmTencent: "China",
+    realmTaiwan: "Taiwan",
+    realmKorea: "Korea",
+    league: "League",
+    copyLink: "Copy link",
   },
   "zh-rCN": {
     itemSet: "装备套装",
@@ -73,6 +81,14 @@ const STRINGS = {
     equip: "装备",
     candidates: "可放入此栏位的物品",
     compareHint: "指向或聚焦一件物品，与此栏位比较；按下即可装备。",
+    market: "在市集搜索",
+    marketHint: "在交易市集搜索能提升此栏位的物品：每条词缀按它给此 Build 带来的提升加权，与 Path of Building 的加权搜索相同。",
+    realmOfficial: "国际服",
+    realmTencent: "腾讯服",
+    realmTaiwan: "台服",
+    realmKorea: "韩服",
+    league: "赛季",
+    copyLink: "复制链接",
   },
   "zh-rTW": {
     itemSet: "裝備套裝",
@@ -108,7 +124,15 @@ const STRINGS = {
     newItem: "新物品",
     equip: "裝備",
     candidates: "可放入此欄位的物品",
-    compareHint: "指向或聚焦一件物品，與此欄位比較；按下即可裝備。"
+    compareHint: "指向或聚焦一件物品，與此欄位比較；按下即可裝備。",
+    market: "在市集搜尋",
+    marketHint: "在交易市集搜尋能提升此欄位的物品：每條詞綴依它為此 Build 帶來的提升加權，與 Path of Building 的加權搜尋相同。",
+    realmOfficial: "國際服",
+    realmTencent: "騰訊服",
+    realmTaiwan: "台服",
+    realmKorea: "韓服",
+    league: "聯盟",
+    copyLink: "複製連結",
   },
   "ko-KR": {
     itemSet: "아이템 세트",
@@ -144,15 +168,35 @@ const STRINGS = {
     newItem: "새 아이템",
     equip: "장착",
     candidates: "이 슬롯에 넣을 수 있는 아이템",
-    compareHint: "아이템을 가리키거나 포커스하면 이 슬롯과 비교합니다. 누르면 장착합니다."
+    compareHint: "아이템을 가리키거나 포커스하면 이 슬롯과 비교합니다. 누르면 장착합니다.",
+    market: "거래소에서 검색",
+    marketHint: "이 슬롯을 개선할 아이템을 거래소에서 검색합니다. 각 옵션은 이 빌드에 더해 주는 만큼 가중치가 붙으며, Path of Building의 가중치 검색과 같습니다.",
+    realmOfficial: "인터내셔널",
+    realmTencent: "중국(텐센트)",
+    realmTaiwan: "대만",
+    realmKorea: "한국",
+    league: "리그",
+    copyLink: "링크 복사",
   },
 } as const;
 
-type Key = keyof (typeof STRINGS)["en"];
+/** The keys of words added at run time (`addItemStrings`): POBT Pro declares its own here, by augmenting this module. */
+export interface ExtraItemKeys {}
+
+type Key = keyof (typeof STRINGS)["en"] | keyof ExtraItemKeys;
+
+/** Words added at run time (POBT Pro's market search), by language as STRINGS: `s` finds them after the page's own. */
+const added: Record<string, Record<string, string>> = {};
+
+/** Adds words for `s`, by language (`en` the fallback). */
+export function addItemStrings(table: Record<string, Record<string, string>>) {
+  for (const [lang, words] of Object.entries(table)) added[lang] = { ...added[lang], ...words };
+}
 
 /** What the Items page says itself, in the language in use; reactive. `{n}` takes `n`. */
 export function s(key: Key, n?: number): string {
   const lang = language();
-  const text: string = (lang && STRINGS[lang as keyof typeof STRINGS]?.[key]) || STRINGS.en[key];
+  const own = STRINGS as Record<string, Record<string, string> | undefined>;
+  const text: string = (lang && (own[lang]?.[key] || added[lang]?.[key])) || own.en?.[key] || added.en?.[key] || key;
   return n === undefined ? text : text.replace("{n}", String(n));
 }

@@ -88,7 +88,7 @@ time:
   daysAgo: "%{n} d ago"
 
 error:
-  network: Could not reach poe.ninja; check your connection.
+  network: "POBT can't reach poe.ninja. If your browser opens it, POBT may need your proxy: set it under Network proxy on the launcher, then restart POBT."
   busy: poe.ninja asked to slow down; POBT tries again later.
   server: "poe.ninja failed (%{status})"
 
@@ -381,8 +381,8 @@ update:
   done: The market is updated
   refresh: Update the market
   offline: "Offline · updated %{ago}"
-  offlineEmpty: "Offline: poe.ninja can't be reached"
-  offlineToast: Offline; showing the market kept on this device
+  offlineEmpty: "Offline: poe.ninja can't be reached (a proxy may be needed)"
+  offlineToast: "Can't reach poe.ninja; showing the market kept on this device. A proxy may be needed: Network proxy on the launcher."
   stale: "The update failed · updated %{ago}"
 
 settings:

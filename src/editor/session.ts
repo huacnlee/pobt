@@ -4,6 +4,8 @@
 import { batch, signal } from "nsh";
 import { Pob } from "pobt/native";
 import type { AiProgress } from "../analysis";
+import { serviceStarted } from "../pro/registry";
+import { noteOpen } from "./recent/opened";
 
 export type Game = "poe1" | "poe2";
 
@@ -100,6 +102,7 @@ export async function deleteEntry(entry: BuildEntry): Promise<void> {
 /** Opens a build file of POB's builds folder; saving writes it back. */
 export async function openFile(entry: BuildEntry): Promise<void> {
   await run(() => pob("openFile", { path: entry.path, name: entry.name }), entry.name);
+  noteOpen(entry.path);
 }
 
 /** A new, empty build, as POB's New makes it. */
@@ -113,6 +116,7 @@ export type SaveResult = { path?: string; exists?: string; needsName?: boolean }
 export async function saveBuild(as?: { name: string; subPath?: string; overwrite?: boolean }): Promise<SaveResult> {
   const before = build.sidebar()?.summary.path ?? null;
   const r = await pob<SaveResult>("save", as ?? {});
+  if (r.path) noteOpen(r.path);
   // The AI's report goes beside the file (ai.rs: `<name>.ai.json`): one made before the build had a file, or (Save
   // as) the one kept beside its file before
   const report = build.aiReport() ?? (before && r.path && r.path !== before ? Pob.aiSaved(before) : "");
@@ -212,6 +216,8 @@ export async function startService(game: Game): Promise<void> {
         service.state.set(s.state === "ready" ? "ready" : "failed");
       });
       watchPobUpdate();
+      // what Pro runs beside the service (src/pro/registry.ts)
+      if (s.state === "ready") serviceStarted();
       resolve();
     };
     poll();

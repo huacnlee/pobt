@@ -24,7 +24,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 zstd = "0.13"
 texture2ddecoder = "0.1"
-ureq = "2"
+ureq = { version = "2", features = ["socks-proxy"] }
 base64 = "0.22"
 getrandom = "0.2"
 sha2 = "0.10"
@@ -36,6 +36,7 @@ sha1 = "0.10"
 # POB ships its LuaJIT for Windows only (`lua51.dll`): elsewhere POBT builds its own in.
 [target.'cfg(windows)'.dependencies]
 libloading = "0.8"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Registry"] }
 
 [target.'cfg(not(windows))'.dependencies]
 mlua-sys = { version = "0.14", features = ["luajit", "vendored"] }

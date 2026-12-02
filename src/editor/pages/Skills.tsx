@@ -26,6 +26,8 @@ import {
   tipOf,
 } from "./skills/data";
 import { PobHover } from "./skills/Tip";
+import { GemOptimiser } from "./skills/Gems";
+import { MinionLibrary } from "./skills/Spectres";
 
 /** A POB label as a field's name: its colour codes and trailing colon dropped, translated. */
 const labelText = (label: string | undefined) => tr(plain(label ?? "").replace(/:\s*$/, ""));
@@ -85,6 +87,10 @@ export function SkillsPage() {
   });
   const imbuedValue = () => (imbuedChoices() ?? []).find((g) => g.name === detail()?.imbued?.text)?.id ?? null;
   const showCount = () => (detail()?.gems ?? []).some((g) => g.controls.count.shown);
+
+  // the support gem optimiser (on this group) and the minion library, opened from the group's card
+  const optimising = signal<number | null>(null);
+  const minions = signal(false);
 
   const confirming = signal(false);
   function choose(i: number) {
@@ -166,14 +172,18 @@ export function SkillsPage() {
                 bodyClass=""
                 title={groupTitle(group() ?? NO_GROUP)}
                 actions={
-                  <Button
-                    size="sm"
-                    variant={isMain() ? "primary" : "default"}
-                    icon={isMain() ? "star" : undefined}
-                    label={isMain() ? s("isMain") : s("setMain")}
-                    disabled={isMain()}
-                    onPress={() => void edit("setMain")}
-                  />
+                  <View class="flex-row items-center gap-1.5">
+                    <Button size="sm" variant="ghost" icon="sparkles" label={t("gemOptButton")} disabled={locked()} onPress={() => optimising.set(shown())} />
+                    <Button size="sm" variant="ghost" label={t("spectreButton")} onPress={() => minions.set(true)} />
+                    <Button
+                      size="sm"
+                      variant={isMain() ? "primary" : "default"}
+                      icon={isMain() ? "star" : undefined}
+                      label={isMain() ? s("isMain") : s("setMain")}
+                      disabled={isMain()}
+                      onPress={() => void edit("setMain")}
+                    />
+                  </View>
                 }
               >
                 <View class="h-7 flex-row items-center gap-1.5 border-b border-border px-3">
@@ -333,6 +343,8 @@ export function SkillsPage() {
           </If>
         </Scroll>
       </View>
+      <GemOptimiser group={optimising()} onClose={() => optimising.set(null)} onApplied={bump} />
+      <MinionLibrary open={minions()} group={shown()} onClose={() => minions.set(false)} onApplied={bump} />
     </If>
   );
 }
@@ -571,7 +583,7 @@ function GemRow(props: {
           </If>
         </PobHover>
         <If when={props.gem.known}>
-          <CopyName english={props.gem.name} />
+          <CopyName english={props.gem.name} kind="gem" />
         </If>
         <GemNumber control={c().level} label={`${name()} ${tr("Level")}`} onAct={(v) => props.edit("setGemLevel", { value: v })} />
         <GemNumber

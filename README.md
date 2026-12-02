@@ -26,7 +26,9 @@ Chinese, Traditional Chinese and Korean are included.
 - POBT updates itself when a new version is out, and its translations in between: a fix to them reaches you within a few hours, with no new version, in POBT's settings folder (`%APPDATA%\pobt\trs`), which it then reads instead of the `trs` beside `POBT.exe`.
 - Path of Building's own updates (its game data and calculations) come as in Path of Building: once it has downloaded one, the build list shows **Update Path of Building**.
 - **Import characters** from an account, as a build code or a build saved in Path of Building: see below.
-- **AI build analysis**: from the Tools menu, choose one of your builds (or paste a build code) and have the AI already on your computer, Claude Code or Codex, rate it by damage, defence, recovery, ailments, utility and gear, with what to change first. POBT sends it no account and keeps no key: the agent runs as you signed it in.
+- **AI build analysis**: from the Tools menu (or the build editor's **Analysis** tab, for the build as it is now), choose one of your builds (or paste a build code) and have the AI already on your computer, Claude Code or Codex, rate it by damage, defence, recovery, ailments, utility and gear, with what to change first. POBT sends it no account and keeps no key: the agent runs as you signed it in.
+- **The build editor's tools**: an Overview, node power and timeless jewels on the tree, a support gem optimiser, and scenes of configuration. See below.
+- **Network proxy**: on the launcher, how POBT reaches poe.ninja, the trade sites and its downloads: **Automatic (system proxy)** (the proxy Clash, v2rayN and the like set), **None**, or **Manual** (`http://` or `socks5://` and an address). A change takes effect when POBT starts again.
 
 - **Copy for the market**: every item and gem of a build has a copy button for its name as the game writes it (a unique's name, another item's base, a gem's name; Tencent's names in Simplified Chinese), to paste into the game's trade search.
 - **Atlas tree** (Path of Exile): from the Tools menu, the Atlas passive tree with the official site's art, in your language: click a node to allocate the way to it, search, see the stats added up; import a link of pathofexile.com (or Tencent's, Taiwan's, Kakao's site, which poeplanner and other planners read and write too) and export one.
@@ -61,6 +63,37 @@ are named as on Tencent's servers.
 - What it keeps (prices, 60 days of history, poe.ninja's answers, item pictures) is in POBT's data folder; the
   market's Settings page shows where and how much, and clears it. The loot filter is written only where you install it.
 - Prices change all the time: the game's live price is what counts, and the opportunities are estimates, not promises.
+
+## The build editor
+
+Besides Path of Building's own pages, the build editor has these. Every number on them is Path of Building's, calculated
+on the open build; POBT only places them.
+
+- **Overview**: the build at a glance (class, level, main skill, Path of Building's headline numbers), what its data
+  points out (an unused weapon set, an empty jewel socket, a resistance under its cap, points to spend, Path of
+  Building's warnings), the gear, skills and keystones, and sharing: the build code, or Path of Building's Share to a
+  site.
+- **Tree**: Path of Building's **Show Node Power** (the heat map, its report of the nodes worth most, and **Compare:**
+  with another tree of the build), and its timeless jewel tool (Path of Exile only): what a jewel, conqueror and seed
+  do in a socket, and its weighted search of the seeds, each result with its trade search.
+- **Skills**: **Optimise supports** tries every support that can link to a group's skill, added or in place of one,
+  ranked by what it adds; **Minions** lists the spectres (Path of Exile 2's beasts for a companion) or a skill's
+  minions by what each gives the build.
+- **Config**: **Scenes** are Path of Building's config sets: switch, make, copy and delete them, start one from a
+  preset (Training dummy, Mapping, Boss, Pinnacle boss, Uber pinnacle boss), copy one as JSON and import it, and
+  **Compare scenes**, the build calculated in each.
+- **Analysis**: the AI analysis of the build as it is now (see above).
+
+Where a build is to be chosen, the build list has **Recent** (every build, the last written or opened first) and
+**Folders** (as Path of Building's build list keeps them), and a search.
+
+## POBT Pro
+
+POBT Pro is an add-on to POBT for trading and for taking a build further apart: the trade sites' items tried on the
+build through a browser extension, gear-up lists, alternatives and uniques for a slot, weighted market searches and
+prices in your realm; damage multipliers, skill depth, affix values, a defence lab and an extended AI analysis; ladder
+matches, gap diagnosis and several builds compared. It runs on the POBT you have, installed from **Tools → POBT Pro**
+by signing in to a Pro account. Everything above stays free.
 
 ## Two interfaces: classic Lua and redrawn in NSH
 

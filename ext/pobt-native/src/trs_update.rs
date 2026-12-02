@@ -91,7 +91,7 @@ pub fn check(language: &str) -> Result<bool, String> {
 }
 
 fn get(url: &str) -> Result<Vec<u8>, String> {
-    let response = ureq::get(url).timeout(Duration::from_secs(120)).call().map_err(|e| format!("{url}: {e}"))?;
+    let response = crate::proxy::get(url).timeout(Duration::from_secs(120)).call().map_err(|e| format!("{url}: {e}"))?;
     let mut out = Vec::new();
     response.into_reader().take(256 << 20).read_to_end(&mut out).map_err(|e| format!("{url}: {e}"))?;
     Ok(out)

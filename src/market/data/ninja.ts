@@ -87,6 +87,10 @@ export async function request(url: string, kept: Validators = {}): Promise<Answe
 /** Whether an error is the network's (no connection, poe.ninja unreachable) rather than an answer's. */
 export const isOffline = (e: unknown) => e instanceof NinjaError && e.status === 0;
 
+/** Whether a failed request's message says the site was not reached at all rather than answered: NSH's `fetch` fails
+ * with "Network request failed: …" (a connect timeout, a refused connection, a name that does not resolve). */
+export const unreachable = (message: string) => /network request failed|timed? ?out|connection|host not found|dns/i.test(message);
+
 /** An error as the app says it: poe.ninja's failures in words, anything else as it came. */
 export function errorText(e: unknown): string {
   if (e instanceof NinjaError) {
@@ -96,3 +100,6 @@ export function errorText(e: unknown): string {
   }
   return e instanceof Error ? e.message : String(e);
 }
+
+/** The error as it came, for under `errorText`'s words of a network failure; none for the others, which say it. */
+export const errorDetail = (e: unknown): string | undefined => (isOffline(e) ? (e as NinjaError).message : undefined);

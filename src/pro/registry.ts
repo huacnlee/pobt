@@ -1,0 +1,109 @@
+// What POBT Pro adds to the app, where it adds it: the build editor's groups of pages (Analysis, Trade, Compare), the
+// Tools menu's tools, the launcher's entries, the build editor's header, the Items page's market search, and what
+// runs as the build service starts or the accounts change. The free app registers its own pages here too; a group
+// with no page is not shown. Pro registers its parts in `registerPro` (src/pro/index.tsx, a no-op in the free app).
+import { type JSX, signal } from "nsh";
+
+/** The build editor's groups of pages, each a tab. */
+export type GroupKey = "analysis" | "trade" | "compare";
+
+/** A page of a group: its key (the group's page signal holds it), its name in the segmented strip, its place (lower
+ * first) and what it shows. `ownSelection`: it marks its own selectable parts (it has sliders). */
+export type GroupPage = { key: string; label: () => string; order: number; render: () => JSX.Element; ownSelection?: boolean };
+
+/** A tool of the Tools menu, shown over the rest as the market and the Atlas tree are: the menu's group it is listed
+ * under, its name, its place, and its screen (`openEditor` leaves it for the build editor). `devEnv`: a POBT_ switch
+ * that opens it at once (development). */
+export type Tool = {
+  id: string;
+  group: "build" | "trade" | "plan";
+  label: () => string;
+  order: number;
+  render: (app: { openEditor: () => void }) => JSX.Element;
+  devEnv?: string;
+};
+
+/** An entry of the launcher's footer, beside POBT's own links. */
+export type LauncherItem = { id: string; label: () => string; onPress: () => void };
+
+/** The Items page's market search of a slot: the dialog it opens, `slot` null while closed. */
+export type ItemSearch = (props: { slot: { name: string; label: string } | null; onClose: () => void }) => JSX.Element;
+
+/** What the app lends to Pro's parts: its screens that they lead to (POBT Pro's own, to sign in). */
+export type AppActions = { openCharacters: () => void; openEditor: () => void; openPro: () => void };
+
+const groups = signal<Record<GroupKey, GroupPage[]>>({ analysis: [], trade: [], compare: [] });
+const toolList = signal<Tool[]>([]);
+const launcher = signal<LauncherItem[]>([]);
+const header = signal<((game: "poe1" | "poe2") => JSX.Element)[]>([]);
+const itemSearch = signal<{ dialog: ItemSearch } | null>(null);
+const serviceReady: (() => void)[] = [];
+const accountsChanged: (() => void)[] = [];
+let app: AppActions | null = null;
+
+const byOrder = <T extends { order: number }>(list: T[]) => [...list].sort((a, b) => a.order - b.order);
+
+/** Adds a page to a group, or replaces the one of the same key. */
+export function registerGroupPage(group: GroupKey, page: GroupPage) {
+  groups.update((all) => ({ ...all, [group]: byOrder([...all[group].filter((p) => p.key !== page.key), page]) }));
+}
+
+/** A group's pages, in their order; reactive. */
+export const groupPages = (group: GroupKey): GroupPage[] => groups()[group];
+
+/** Adds a tool to the Tools menu, or replaces the one of the same id. */
+export function registerTool(tool: Tool) {
+  toolList.update((all) => byOrder([...all.filter((t) => t.id !== tool.id), tool]));
+}
+
+/** The tools registered, in their order; reactive. */
+export const tools = (): Tool[] => toolList();
+
+/** Adds an entry to the launcher's footer. */
+export function registerLauncherItem(item: LauncherItem) {
+  launcher.update((all) => [...all.filter((i) => i.id !== item.id), item]);
+}
+
+export const launcherItems = (): LauncherItem[] => launcher();
+
+/** Adds something to the build editor's header, before its buttons (given the game POB plays). */
+export function registerEditorHeader(part: (game: "poe1" | "poe2") => JSX.Element) {
+  header.update((all) => [...all, part]);
+}
+
+export const editorHeader = () => header();
+
+/** Gives the Items page a market search: each slot gets a search button that opens `dialog` (null: none). */
+export function registerItemSearch(dialog: ItemSearch | null) {
+  itemSearch.set(dialog ? { dialog } : null);
+}
+
+export const itemSearchDialog = (): ItemSearch | null => itemSearch()?.dialog ?? null;
+
+/** Runs `run` each time the build service is ready (`startService`). */
+export function onServiceReady(run: () => void) {
+  serviceReady.push(run);
+}
+
+/** Called by the build service once it is ready. */
+export function serviceStarted() {
+  for (const run of serviceReady) run();
+}
+
+/** Runs `run` when the accounts kept change (a POESESSID entered or forgotten on the Characters page). */
+export function onAccountsChanged(run: () => void) {
+  accountsChanged.push(run);
+}
+
+/** Called by the Characters page when the accounts kept change. */
+export function accountsWereChanged() {
+  for (const run of accountsChanged) run();
+}
+
+/** The app's screens, for Pro's parts to lead to: given once by the app. */
+export function provideApp(actions: AppActions) {
+  app = actions;
+}
+
+/** The app's screens (null before the app is made). */
+export const appActions = (): AppActions | null => app;

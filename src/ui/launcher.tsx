@@ -1,7 +1,8 @@
-// The launcher's own art (the first screen of POBT), shared with the screens that wear it (the Builds list): Path of
-// Exile 2's palette and faces, plaques cut from the atlas, the jewelled rule, its buttons and the gate behind.
+// The launcher's own art (the first screen of POBT), shared with the screens that wear it (the Builds list, the
+// launcher's overlays): Path of Exile 2's palette and faces, plaques cut from the atlas, the jewelled rule, its buttons,
+// fields, segmented choices and build trees, and the gate behind.
 import { createAnimatedValue, Easing, Image, Shader, signal, Text, View, type ViewStyle } from "nsh";
-import { Checkbox } from "nsh/base";
+import { Checkbox, Input } from "nsh/base";
 import { Icon } from "nsh-icon";
 import { Check } from "nsh-icon-lucide";
 import Cinzel from "../../assets/fonts/Cinzel-Bold.woff2";
@@ -10,6 +11,7 @@ import plaques from "../../assets/ui/plaques.png";
 import title from "../../assets/ui/title.png";
 import { GATE, GATE_MOTION } from "../gate";
 import { TooltipBubble } from "./button";
+import { toast } from "./toast";
 
 // Path of Exile 2's look: aged gold trim, plaques with pointed ends, cold light through a gothic door.
 export const C = {
@@ -51,7 +53,8 @@ export function PressButton(props: { onPress: () => void; style: ViewStyle; chil
       onPressUp={() => {
         release = setTimeout(() => down.set(false), 120);
       }}
-      style={props.style}
+      // a control's words stay out of a selectable page's selection
+      style={{ userSelect: "none", ...props.style }}
       hoverStyle={down() ? undefined : HOVER}
     >
       {props.children(down)}
@@ -199,7 +202,7 @@ export function GoldCheckbox(props: { checked: boolean; onChange: (on: boolean) 
       checked={props.checked}
       onChange={({ checked }) => props.onChange(checked)}
       accessibilityLabel={props.label}
-      style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 }}
+      style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4, userSelect: "none" }}
       indicatorStyle={{
         width: 18,
         height: 18,
@@ -216,4 +219,182 @@ export function GoldCheckbox(props: { checked: boolean; onChange: (on: boolean) 
     </Checkbox>
     </View>
   );
+}
+
+// What the app has to say, as a toast in the bottom right corner of every screen for a while (an error in red, for
+// longer): `say` shows one, in the Toaster at the root (src/ui/toast.tsx).
+export function say(text: string, error = false) {
+  toast(text, error ? "error" : "success");
+}
+
+/** A link in the text, as a help: underlined, lit under the pointer. */
+export function TextLink(props: { label: string; onPress: () => void; size?: number }) {
+  const hover = signal(false);
+  return (
+    <View role="link" onPress={props.onPress} onMouseEnter={() => hover.set(true)} onMouseLeave={() => hover.set(false)}>
+      <Text style={{ fontFamily: BODY, fontSize: props.size ?? 12, color: hover() ? "#fff3d0" : C.unique, textDecorationLine: "underline" }}>
+        {props.label}
+      </Text>
+    </View>
+  );
+}
+
+/** One choice among a few, side by side in one frame (a segmented tab): the chosen segment filled with brass. */
+export function Segmented(props: { items: { value: string; label: string }[]; value: string; onChange: (value: string) => void }) {
+  return (
+    <View
+      role="tablist"
+      style={{ flexDirection: "row", borderWidth: 1, borderColor: C.trim, backgroundColor: "rgba(0,0,0,0.55)", padding: 2, gap: 2 }}
+    >
+      <Each of={props.items}>
+        {(item) => {
+          const selected = () => props.value === item().value;
+          const hover = signal(false);
+          return (
+            <View
+              role="tab"
+              testID={`tab-${item().value}`}
+              onPress={() => props.onChange(item().value)}
+              onMouseEnter={() => hover.set(true)}
+              onMouseLeave={() => hover.set(false)}
+              style={{
+                flex: 1,
+                height: 30,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundImage: selected() ? "linear-gradient(180deg, #d9b46c, #a57c3c 55%, #7a5826)" : "none",
+                backgroundColor: selected() ? "transparent" : hover() ? "rgba(177,141,78,0.14)" : "transparent",
+                boxShadow: selected() ? "inset 0 1px 0 rgba(255,236,190,0.45), 0 1px 3px rgba(0,0,0,0.6)" : "none",
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: BODY,
+                  fontSize: 12,
+                  fontWeight: selected() ? "700" : "400",
+                  color: selected() ? C.ink : hover() ? "#fff3d0" : C.muted,
+                  textShadow: selected() ? ENGRAVED : "none",
+                }}
+              >
+                {item().label}
+              </Text>
+            </View>
+          );
+        }}
+      </Each>
+    </View>
+  );
+}
+
+/** A labelled input. `secret`: its text hidden, but for a press on its words for showing it (`[show, hide]`). */
+export function Field(props: {
+  label: string;
+  hint?: string;
+  value: () => string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  onSubmit?: () => void;
+  link?: { label: string; onPress: () => void };
+  secret?: [string, string];
+}) {
+  const shown = signal(false);
+  const toggleHover = signal(false);
+  return (
+    <View style={{ gap: 5 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Text style={{ fontFamily: BODY, fontSize: 12, color: C.gold }}>{props.label}</Text>
+        <If when={props.link}>{(link) => <TextLink label={link().label} onPress={link().onPress} />}</If>
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "rgba(0,0,0,0.6)", borderWidth: 1, borderColor: C.trim }}>
+        <Input
+          value={props.value()}
+          onChange={(e) => props.onChange(e.value)}
+          onSubmit={() => props.onSubmit?.()}
+          placeholder={props.placeholder}
+          masked={!!props.secret && !shown()}
+          autoCapitalize="none"
+          autoCorrect={false}
+          style={{
+            flex: 1,
+            height: 30,
+            paddingHorizontal: 10,
+            fontFamily: BODY,
+            fontSize: 13,
+            color: C.text,
+            placeholderColor: C.dim,
+            caretColor: C.goldHi,
+          }}
+        />
+        <If when={props.secret}>
+          {(words) => (
+            // The whole strip at the input's right end takes the press, not only its word: easy to hit.
+            <View
+              role="button"
+              onPress={() => shown.set(!shown())}
+              onMouseEnter={() => toggleHover.set(true)}
+              onMouseLeave={() => toggleHover.set(false)}
+              style={{
+                height: 30,
+                paddingHorizontal: 12,
+                justifyContent: "center",
+                borderLeftWidth: 1,
+                borderColor: C.trim,
+                backgroundColor: toggleHover() ? "rgba(177,141,78,0.18)" : "transparent",
+              }}
+            >
+              <Text style={{ fontFamily: BODY, fontSize: 12, color: toggleHover() ? "#fff3d0" : C.unique }}>{shown() ? words()[1] : words()[0]}</Text>
+            </View>
+          )}
+        </If>
+      </View>
+      <If when={props.hint}>
+        <Text style={{ fontFamily: BODY, fontSize: 11, color: C.dim }}>{props.hint}</Text>
+      </If>
+    </View>
+  );
+}
+
+/** A row of a tree of POB's builds: a folder, open or closed, or a build. */
+export function TreeRow(row: { label: string; kind: "open" | "closed" | "build"; depth: number; selected: boolean; onPress: () => void }) {
+  const hover = signal(false);
+  return (
+    <View
+      role="button"
+      onPress={row.onPress}
+      onMouseEnter={() => hover.set(true)}
+      onMouseLeave={() => hover.set(false)}
+      style={{
+        userSelect: "none",
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        paddingLeft: 8 + row.depth * 18,
+        paddingRight: 8,
+        paddingVertical: 5,
+        backgroundColor: row.selected ? "rgba(177,141,78,0.28)" : hover() ? "rgba(177,141,78,0.12)" : "transparent",
+      }}
+    >
+      <View style={{ width: 16, height: 16, alignItems: "center", justifyContent: "center" }}>
+        <If when={row.kind !== "build"} else={<View style={{ width: 6, height: 6, backgroundColor: C.trimHi, transform: [{ rotate: "45deg" }] }} />}>
+          <View style={{ width: 15, height: 15, borderWidth: 1, borderColor: C.trimHi, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" }}>
+            <Text style={{ fontFamily: BODY, fontSize: 13, fontWeight: "700", lineHeight: 14, color: C.goldHi }}>{row.kind === "open" ? "−" : "+"}</Text>
+          </View>
+        </If>
+      </View>
+      <Text style={{ flex: 1, fontFamily: BODY, fontSize: 13, color: row.selected ? "#fff3d0" : C.text, numberOfLines: 1, textOverflow: "ellipsis-middle" }}>{row.label}</Text>
+    </View>
+  );
+}
+
+/** The rows of a tree of builds shown: the folders' contents under those `opened`, indented by depth from `depth`. */
+export function treeRows<E extends { path: string; dir?: boolean; children?: E[] }>(tree: E[], opened: string[], depth: number): { entry: E; depth: number }[] {
+  const out: { entry: E; depth: number }[] = [];
+  const walk = (list: E[], depth: number) => {
+    for (const entry of list) {
+      out.push({ entry, depth });
+      if (entry.dir && opened.includes(entry.path)) walk(entry.children ?? [], depth + 1);
+    }
+  };
+  walk(tree, depth);
+  return out;
 }

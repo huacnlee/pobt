@@ -14,34 +14,39 @@ export function Page(props: {
   children: JSX.Element;
   /** False for a page that scrolls itself (a List). */
   scroll?: boolean;
+  /** False for a page with a slider (a drag in a selectable view selects its text): it marks its texts itself. */
+  selectable?: boolean;
   footer?: JSX.Element;
   testID?: string;
 }) {
   return (
     <NavPage testID={props.testID} header={<View />} class="flex-1 bg-background">
-      <View class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-3">
-        <If when={props.onBack}>
-          {(back) => (
-            <>
-              <Button label={t("common.back")} icon="chevron-left" variant="ghost" size="sm" onPress={back()} />
-              <View class="h-6 w-px bg-border" />
-            </>
-          )}
+      {/* its text is selected and copied as a web page's */}
+      <View selectable={props.selectable !== false} class="flex-1">
+        <View class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-3">
+          <If when={props.onBack}>
+            {(back) => (
+              <>
+                <Button label={t("common.back")} icon="chevron-left" variant="ghost" size="sm" onPress={back()} />
+                <View class="h-6 w-px bg-border" />
+              </>
+            )}
+          </If>
+          <Text role="header" class="shrink truncate font-display text-lg tracking-widest text-primary">
+            {props.title}
+          </Text>
+          <Text class="flex-1 truncate text-sm text-muted-foreground">{props.subtitle ?? ""}</Text>
+          <If when={props.actions}>
+            <View class="flex-row items-center gap-2">{props.actions}</View>
+          </If>
+        </View>
+        <If when={props.scroll !== false} else={<View class="flex-1">{props.children}</View>}>
+          <Scroll class="flex-1" contentClass="gap-4 p-4" scrollbar>
+            {props.children}
+          </Scroll>
         </If>
-        <Text role="header" class="shrink truncate font-display text-lg tracking-widest text-primary">
-          {props.title}
-        </Text>
-        <Text class="flex-1 truncate text-sm text-muted-foreground">{props.subtitle ?? ""}</Text>
-        <If when={props.actions}>
-          <View class="flex-row items-center gap-2">{props.actions}</View>
-        </If>
+        {props.footer}
       </View>
-      <If when={props.scroll !== false} else={<View class="flex-1">{props.children}</View>}>
-        <Scroll class="flex-1" contentClass="gap-4 p-4" scrollbar>
-          {props.children}
-        </Scroll>
-      </If>
-      {props.footer}
     </NavPage>
   );
 }

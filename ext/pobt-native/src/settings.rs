@@ -43,6 +43,23 @@ pub struct Settings {
     /// Download from GitHub through a mirror (gh-proxy.org), for where GitHub cannot be reached.
     #[serde(default)]
     pub github_proxy: bool,
+    /// The proxy POBT's requests go through (`proxy.rs`), applied at the start.
+    #[serde(default)]
+    pub proxy: ProxyMode,
+    /// The proxy of `ProxyMode::Manual`: `http://host:port` or `socks5://host:port`.
+    #[serde(default)]
+    pub proxy_address: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum ProxyMode {
+    /// The system's proxy, unless the environment names one.
+    #[default]
+    Auto,
+    /// None: straight to every site, whatever the system or the environment say.
+    Off,
+    /// `Settings::proxy_address`.
+    Manual,
 }
 
 /// The mirror that serves a GitHub address put after it.

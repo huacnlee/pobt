@@ -146,7 +146,7 @@ fn challenged(r: ureq::Response) -> bool {
 }
 
 fn token_call(form: &[(&str, &str)]) -> Result<Value, String> {
-    let r = ureq::post(&format!("{SITE}oauth/token"))
+    let r = crate::proxy::post(&format!("{SITE}oauth/token"))
         .timeout(Duration::from_secs(30))
         .set("User-Agent", &agent())
         .send_form(form);
@@ -216,7 +216,7 @@ fn refresh(account: &mut Account) -> bool {
 /// One call with the token as it is; `Err("expired")` when the site no longer takes it.
 fn call(account: &Account, path: &str) -> Result<Value, String> {
     log::info!("oauth: GET {API}{path}");
-    let r = ureq::get(&format!("{API}{path}"))
+    let r = crate::proxy::get(&format!("{API}{path}"))
         .timeout(Duration::from_secs(30))
         .set("User-Agent", &agent())
         .set("Authorization", &format!("Bearer {}", account.token))

@@ -1,15 +1,17 @@
 // The editor's first screen: the builds Path of Building keeps, in its own builds folder and as its build list shows
 // them (Modules/BuildListHelpers.lua: folders first, POB's sort and search). Opening one and saving writes the same
 // file, so Path of Building and POBT share every build.
-import { type ContextMenuEvent, effect, type PanEvent, resource, signal, untracked, View } from "nsh";
+import { type ContextMenuEvent, effect, type PanEvent, resource, Scroll, signal, untracked, View } from "nsh";
 import { Tree, type TreeEntry, type TreeItem } from "nsh/base";
 import { Menu } from "nsh/desktop";
-import { Button, Empty, Icon, Modal, Select, Text, Input } from "../ui";
+import { Button, ButtonGroup, Empty, Icon, Modal, Segmented, Select, Text, Input } from "../ui";
 import { BODY, BrassButton, C, DISPLAY, Gate, GoldRule, Plaque, Subtitle, textIn, Title } from "../ui/launcher";
 import { WASH } from "../ui/motion";
 import { t, tr } from "./i18n";
 import { applyPobUpdate, build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openFile, pobUpdate, renameEntry, service, type SortMode } from "./session";
 import { nsmetry } from "../analytics";
+import { className, listingBuilds, loadEveryBuild, rememberedMode, shown, usedAgo } from "./BuildPicker";
+import { loadOpened } from "./recent/opened";
 
 /** The folders expanded and the sort: kept while the editor is open, as POB keeps them. */
 const expanded = signal<string[]>([]);
@@ -24,6 +26,45 @@ function ago(seconds?: number): string {
 
 /** A folder's id in the tree: its sub path ("Act/" for Builds/Act). */
 const folderId = (e: BuildEntry) => `${e.subPath}${e.folder}/`;
+
+/** A build in Recent: its name, its folder after it (muted), class, level and when it was last written or opened. */
+function RecentRow(props: { entry: BuildEntry; usedAt: number; opened?: boolean; onOpen: () => void; onMenu: (e: ContextMenuEvent) => void }) {
+  const e = () => props.entry;
+  const hover = signal(false);
+  return (
+    <View
+      role="button"
+      accessibilityLabel={e().name}
+      onPress={props.onOpen}
+      onContextMenu={props.onMenu}
+      onMouseEnter={() => hover.set(true)}
+      onMouseLeave={() => hover.set(false)}
+      class={`h-10 flex-row items-center gap-3 pr-4 pl-3 ${WASH}`}
+      style={{ backgroundColor: hover() ? "rgba(177,141,78,0.10)" : undefined }}
+    >
+      <View class="w-4 items-center">
+        <View style={{ width: 5, height: 5, backgroundColor: C.trim, transform: [{ rotate: "45deg" }] }} />
+      </View>
+      <View class="flex-1 flex-row items-baseline gap-2">
+        <Text class="shrink truncate" style={{ fontFamily: BODY, fontSize: 14, color: C.text }}>
+          {e().name ?? ""}
+        </Text>
+        <Text class="shrink truncate" style={{ fontFamily: BODY, fontSize: 12, color: C.dim }}>
+          {e().subPath.replace(/\/$/, "")}
+        </Text>
+      </View>
+      <Text class="w-40 truncate" style={{ fontFamily: BODY, fontSize: 13, color: C.gold }}>
+        {className(e())}
+      </Text>
+      <Text class="w-20 text-right" style={{ fontFamily: BODY, fontSize: 13, color: C.muted }}>
+        {e().level ? `${t("level")} ${e().level}` : ""}
+      </Text>
+      <Text class="w-36 text-right" style={{ fontFamily: BODY, fontSize: 12, color: C.dim }}>
+        {usedAgo(props.usedAt, props.opened)}
+      </Text>
+    </View>
+  );
+}
 
 /** A row's height in the list: where a drag ends is a row by it. */
 const ROW = 40;
@@ -136,6 +177,13 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
   const filter = signal("");
   const typed = signal("");
   const error = signal("");
+  // Recent (every build, the most recently written or opened first) or Folders (POB's tree): remembered
+  const { mode, set: setMode } = rememberedMode("builds.listMode");
+  void loadOpened();
+  effect(() => {
+    if (mode() === "recent") untracked(() => void loadEveryBuild());
+  });
+  const recent = () => shown("recent", typed());
   let timer: ReturnType<typeof setTimeout> | undefined;
   const search = (v: string) => {
     typed.set(v);
@@ -184,6 +232,9 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
   const open = (id: string) => {
     const e = byId.get(id);
     if (!e || e.folder) return;
+    openEntry(e);
+  };
+  const openEntry = (e: BuildEntry) => {
     // The build screen shows at once (loading); POB reads the file behind it.
     error.set("");
     props.onOpened();
@@ -209,6 +260,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
   // Reads the top again and the folders open; `open` (a folder's id) is opened too.
   const refresh = (open?: string) => {
     top.refetch();
+    void loadEveryBuild();
     if (open && !expanded().includes(open)) expanded.set([...expanded(), open]);
     for (const sub of expanded()) load(sub);
   };
@@ -319,7 +371,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
     void Menu.popup(
       e
         ? [
-            !e.folder && { label: t("openBuild"), onSelect: () => open(e.path) },
+            !e.folder && { label: t("openBuild"), onSelect: () => openEntry(e) },
             !e.folder && { type: "separator" as const },
             { label: t("rename"), onSelect: () => dialog.set({ kind: "rename", entry: e }) },
             { label: t("copy"), onSelect: () => dialog.set({ kind: "copy", entry: e }) },
@@ -355,21 +407,47 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
           <Subtitle>{t("buildsHint")}</Subtitle>
         </View>
         <View class="flex-row items-center gap-3">
-          <Input value={typed()} onChange={search} placeholder={t("searchBuilds")} accessibilityLabel={t("searchBuilds")} class="w-72" />
-          <Select
-            label={t("sortBy")}
-            options={sorts()}
-            value={top()?.sort ?? sort() ?? "NAME"}
-            onChange={(v) => sort.set(v as SortMode)}
-            class="w-36"
+          <Segmented
+            label={t("builds")}
+            items={[
+              { value: "recent", label: t("pickerRecent"), testID: "builds-recent" },
+              { value: "folders", label: t("pickerFolders"), testID: "builds-folders" },
+            ]}
+            value={mode()}
+            onChange={setMode}
           />
-          <If when={filter()}>
-            <Text style={{ fontFamily: BODY, fontSize: 12, color: C.muted }}>{`${entries().length}`}</Text>
+          {/* the search and, by folder, its order: one field */}
+          <View class="flex-row items-center">
+            <Input
+              value={typed()}
+              onChange={search}
+              icon="search"
+              placeholder={t("searchBuilds")}
+              accessibilityLabel={t("searchBuilds")}
+              class={mode() === "folders" ? "w-72 rounded-r-none" : "w-72"}
+            />
+            <If when={mode() === "folders"}>
+              <Select
+                label={t("sortBy")}
+                options={sorts()}
+                value={top()?.sort ?? sort() ?? "NAME"}
+                onChange={(v) => sort.set(v as SortMode)}
+                class="-ml-px w-28 rounded-l-none"
+              />
+            </If>
+          </View>
+          <If when={typed()}>
+            <Text style={{ fontFamily: BODY, fontSize: 12, color: C.muted }}>{`${mode() === "recent" ? recent().length : entries().length}`}</Text>
           </If>
           <View class="flex-1" />
           {/* importing is what is done most; a new build less so */}
-          <BrassButton label={t("newFolder")} dark onPress={() => dialog.set({ kind: "newFolder", parent: target() })} />
-          <BrassButton label={t("create")} dark onPress={create} />
+          <ButtonGroup
+            label={t("builds")}
+            items={[
+              { icon: "folder-plus", label: t("newFolder"), onPress: () => dialog.set({ kind: "newFolder", parent: target() }), testID: "builds-new-folder" },
+              { icon: "file-plus", label: t("create"), onPress: create, testID: "builds-new" },
+            ]}
+          />
           <BrassButton label={t("importCode")} onPress={props.onImport} />
         </View>
         <If when={error() || build.error() || top.error()}>
@@ -391,6 +469,21 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
               paddingBottom: 4,
             }}
           >
+            <If
+              when={mode() === "folders"}
+              else={
+                <If
+                  when={recent().length}
+                  else={<Empty class="flex-1" title={listingBuilds() ? "" : t(typed() ? "pickerNone" : "emptyFolder")} description={listingBuilds() || typed() ? "" : t("emptyFolderHint")} />}
+                >
+                  <Scroll class="flex-1" scrollbar>
+                    <Each of={recent()} key={(e: BuildEntry & { usedAt: number; opened?: boolean }) => e.path}>
+                      {(e) => <RecentRow entry={e()} usedAt={e().usedAt} opened={e().opened} onOpen={() => openEntry(e())} onMenu={(ev) => void menu(e(), ev)} />}
+                    </Each>
+                  </Scroll>
+                </If>
+              }
+            >
             <Tree
               items={items()}
               expanded={expanded()}
@@ -405,6 +498,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
               renderItem={(e) => <Row entry={byId.get(e.id)} tree={e} onMenu={(ev) => void menu(byId.get(e.id), ev)} drag={drag(e.id)} />}
               empty={<Empty class="flex-1" title={top.loading() ? "" : t("emptyFolder")} description={top.loading() ? "" : t("emptyFolderHint")} />}
             />
+            </If>
           </View>
           <View style={{ position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", pointerEvents: "box-none" }}>
             <View style={{ width: 260 }}>

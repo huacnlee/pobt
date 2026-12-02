@@ -160,7 +160,7 @@ fn install(game: Game) -> Result<PathBuf, String> {
 }
 
 fn download(url: &str, to: &Path) -> Result<(), String> {
-    let response = ureq::get(url).call().map_err(|e| format!("{url}: {e}"))?;
+    let response = crate::proxy::get(url).call().map_err(|e| format!("{url}: {e}"))?;
     let total = response.header("content-length").and_then(|s| s.parse().ok()).unwrap_or(0);
     set(|p| p.total = total);
     let mut reader = response.into_reader();

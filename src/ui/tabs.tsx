@@ -1,6 +1,6 @@
 // One of a few sections or modes: nsh/base's Tabs, whose indicator travels to the
 // selected tab natively (a spring; at once with reduced motion). The caller keeps which is selected.
-import { Text } from "nsh";
+import { Text, View } from "nsh";
 import { Tab, Tabs as BaseTabs } from "nsh/base";
 import { WASH } from "./motion";
 
@@ -12,33 +12,37 @@ export interface TabItem<T extends string> {
 }
 
 /** A segmented choice among a few values: a framed strip, a raised pill sliding to the chosen one. */
-/** `class` places it in its parent (default `self-start`: in a column it keeps its own width). */
+/** It keeps its own width and sits at the start of a column, and in a row on the row's line (centred in a row whose
+ * items are): a row of its own around it, so no `align-self` of it pulls it to a row's top. `class` places that row in
+ * its parent (`self-center` in a column). */
 export function Segmented<T extends string>(props: { items: TabItem<T>[]; value: T; onChange: (value: T) => void; label: string; class?: string }) {
   return (
-    <BaseTabs
-      orientation="horizontal"
-      accessibilityLabel={props.label}
-      class={`h-7 flex-row rounded-(--radius) border border-border bg-muted p-0.5 ${props.class ?? "self-start"}`}
-      indicatorClass="inset-y-0.5 rounded-(--radius) border border-border bg-background"
-    >
-      <Each of={props.items} key={(i: TabItem<T>) => i.value}>
-        {(item: () => TabItem<T>) => (
-          <Tab
-            selected={props.value === item().value}
-            onPress={() => props.onChange(item().value)}
-            testID={item().testID}
-            class="justify-center rounded-(--radius) px-2.5 focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Text
-              class={`text-xs ${WASH}`}
-              classList={{ "font-medium text-foreground": props.value === item().value, "text-muted-foreground": props.value !== item().value }}
+    <View class={`flex-row ${props.class ?? ""}`}>
+      <BaseTabs
+        orientation="horizontal"
+        accessibilityLabel={props.label}
+        class="h-7 flex-row rounded-(--radius) border border-border bg-muted p-0.5"
+        indicatorClass="inset-y-0.5 rounded-(--radius) border border-border bg-background"
+      >
+        <Each of={props.items} key={(i: TabItem<T>) => i.value}>
+          {(item: () => TabItem<T>) => (
+            <Tab
+              selected={props.value === item().value}
+              onPress={() => props.onChange(item().value)}
+              testID={item().testID}
+              class="select-none justify-center rounded-(--radius) px-2.5 focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {item().label}
-            </Text>
-          </Tab>
-        )}
-      </Each>
-    </BaseTabs>
+              <Text
+                class={`text-xs ${WASH}`}
+                classList={{ "font-medium text-foreground": props.value === item().value, "text-muted-foreground": props.value !== item().value }}
+              >
+                {item().label}
+              </Text>
+            </Tab>
+          )}
+        </Each>
+      </BaseTabs>
+    </View>
   );
 }
 
@@ -57,7 +61,7 @@ export function Tabs<T extends string>(props: { items: TabItem<T>[]; value: T; o
             selected={props.value === item().value}
             onPress={() => props.onChange(item().value)}
             testID={item().testID}
-            class={`justify-center rounded-t-(--radius) px-3 ${WASH} hover:bg-accent/60 focus-visible:bg-accent`}
+            class={`select-none justify-center rounded-t-(--radius) px-3 ${WASH} hover:bg-accent/60 focus-visible:bg-accent`}
           >
             <Text
               class={`text-sm ${WASH}`}

@@ -73,14 +73,14 @@ test("copies an item's and a gem's name for the game's market", async () => {
   expect(app.clipboard()?.length).toBeGreaterThan(0);
 });
 
-// Needs an installed Path of Building. The AI analysis tab, after Calcs: a build with no report yet asks for one (or
-// for an AI to be installed); no AI is run.
-test("shows the AI analysis tab after Calcs", async () => {
+// Needs an installed Path of Building. The AI analysis, the Analysis tab after Notes (its only page, with no strip of
+// pages): a build with no report yet asks for one (or for an AI to be installed); no AI is run.
+test("shows the AI analysis under the Analysis tab, after Notes", async () => {
   const app = await open("./editor.fixture.tsx", WIDE);
   await app.waitFor("text:Total Life", { timeout: 25000 });
   const texts = app.texts();
-  expect(texts.indexOf("AI analysis")).toBe(texts.indexOf("Calcs") + 1);
-  await app.press("text:AI analysis");
+  expect(texts.indexOf("Analysis")).toBe(texts.indexOf("Notes") + 1);
+  await app.press("text:Analysis");
   await app.waitUntil(() => app.texts().some((t) => t.startsWith("Press Analyse") || t === "No AI found"), { timeout: 10000 });
 });
 

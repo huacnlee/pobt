@@ -6,6 +6,7 @@
 mod art;
 pub mod account;
 pub mod ai;
+pub mod bridge;
 pub mod dds;
 pub mod frame;
 pub mod host;
@@ -17,9 +18,12 @@ pub mod lua;
 pub mod modules;
 pub mod names;
 mod oauth;
+pub mod prices;
+pub mod proxy;
 pub mod reverse;
 pub mod settings;
 pub mod text;
+pub mod trade_stats;
 pub mod translate;
 pub mod tree_layer;
 pub mod trfill;
@@ -56,8 +60,9 @@ use crate::{
 fn native(registry: &mut Registry) {
     // Before the launcher checks for an update, which removes what an earlier update moved aside.
     install::rescue_beside_program();
-    // Sets whether GitHub downloads go through the mirror, before anything downloads.
-    let _ = settings::Settings::load();
+    // Sets whether GitHub downloads go through the mirror, and the proxy every request goes through, before anything
+    // downloads or NSH makes its HTTP agents (on the first `fetch`, which reads the proxy then).
+    proxy::apply(&settings::Settings::load());
     registry.register::<PobCanvas>().module::<Pob>();
 }
 
@@ -141,6 +146,17 @@ impl Pob {
         if let Ok(s) = serde_json::from_str::<Settings>(&json) {
             s.save();
         }
+    }
+
+    /// The proxy POBT's requests go through, as JSON (`proxy::status`): what the start applied for which choice,
+    /// and what the automatic choice finds now.
+    pub fn proxy_status() -> String {
+        proxy::status()
+    }
+
+    /// Starts POBT again, as a new process, and ends this one: a new proxy choice is applied as it starts.
+    pub fn relaunch() {
+        relaunch();
     }
 
     /// Loads the names of items and gems that lead to their pictures, for `game` (`"poe1"`, `"poe2"`), off the UI
@@ -231,15 +247,63 @@ impl Pob {
 
     /// The names of a JSON array of items' and gems' English names as `game` (`"poe1"`, `"poe2"`) shows them in
     /// `language` (a `trs` folder, "" for English), to find them on its market: Tencent's in Simplified Chinese, else
-    /// the dictionary `tr_load` loaded; a JSON array in the same order.
+    /// the dictionary `tr_load` loaded; a JSON array in the same order. A name may come as `{ name, kind }`, its kind
+    /// `unique`, `base`, `gem` or `type` (a base or a gem), for a name that is two things ("Briarpatch").
     pub fn game_names(game: String, language: String, json: String) -> String {
-        let names: Vec<String> = serde_json::from_str(&json).unwrap_or_default();
+        let names: Vec<serde_json::Value> = serde_json::from_str(&json).unwrap_or_default();
         let dict = TR_DICT.read().unwrap().clone();
         let out: Vec<String> = names
             .iter()
-            .map(|n| names::game_name(&game, &language, n, |s| dict.as_ref().and_then(|d| d.translate(s))))
+            .map(|n| {
+                let name = n.as_str().or(n["name"].as_str()).unwrap_or("");
+                names::game_name(&game, &language, name, n["kind"].as_str(), |s| dict.as_ref().and_then(|d| d.translate(s)))
+            })
             .collect();
         serde_json::to_string(&out).unwrap_or_default()
+    }
+
+    /// The trade site's mod texts of a JSON array ("+# to maximum Life", "#" for the value) as Tencent's trade site
+    /// words them for `game` (`"poe1"`, `"poe2"`): a JSON array in the same order, "" where it has none.
+    pub fn tencent_stat_texts(game: String, json: String) -> String {
+        let texts: Vec<String> = serde_json::from_str(&json).unwrap_or_default();
+        let out: Vec<String> = texts.iter().map(|t| trade_stats::tencent_text(&game, t).unwrap_or_default()).collect();
+        serde_json::to_string(&out).unwrap_or_default()
+    }
+
+    /// An item's cheapest listings on the trade site of a realm whose market is its own (Tencent's, which needs the
+    /// POESESSID the Characters page keeps, and Garena's; `prices.rs`), off the UI thread. `json`: `{ realm, league,
+    /// kind ("unique" | "gem" | "base"), name (English), siteName?, variant?: { level, quality, corrupted, links },
+    /// limit? }`; JSON `{ listings: [{ amount, currency, indexed, seller }], total, status, siteName }`, or `{ error }`
+    /// (`needs-login`, `unknown-name`, `unsupported`, `rate-limited:<seconds>`, `network: …`).
+    pub async fn trade_price(json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(prices::price(&json));
+        });
+        rx.await.unwrap_or_default()
+    }
+
+    /// The bulk exchange's offers of a realm's trade site, as `trade_price` asks it: `json` `{ realm, league, have,
+    /// want }` (trade ids: "chaos", "divine"); JSON `{ offers: [{ pay, get, stock, seller, indexed }], total, status }`
+    /// (`pay` of `have` for `get` of `want`), or `{ error }`.
+    pub async fn trade_exchange(json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(prices::exchange(&json));
+        });
+        rx.await.unwrap_or_default()
+    }
+
+    /// Keeps a realm's currency rates (src/prices), as JSON `{ league, divine, chaos: { <trade id>: chaos per unit },
+    /// source, at }` ("" drops them), for the bridge to value a listing at its own realm's rates; whether they are kept.
+    pub fn set_price_rates(realm: String, json: String) -> bool {
+        prices::set_rates(&realm, &json)
+    }
+
+    /// Whether the trade site of `realm` can be asked for prices: Tencent's once a POESESSID is kept; false for a
+    /// realm priced from poe.ninja.
+    pub fn price_session(realm: String) -> bool {
+        prices::has_session(&realm)
     }
 
     /// Starts the official Path of Building of `game` (`"poe1"` or `"poe2"`) with no window, for POBT's own build
@@ -304,10 +368,60 @@ impl Pob {
         host::service::status()
     }
 
+    /// Adds a module of operations (`<name>.<op>`) to the build screens' Path of Building: `source`, a Lua chunk
+    /// returning `function(s)` as the built-in `service/*.lua` do. Kept for the rest of the run: registered now if the
+    /// service runs (after the requests already asked), and again each time it starts. "" once kept, or why not.
+    pub fn service_register(name: String, source: String) -> String {
+        host::service::register(name, source)
+    }
+
+    /// Starts answering the browser extension (`bridge.rs`, an HTTP server on 127.0.0.1): once, for the rest of the
+    /// run; asked by the code that serves it, so a POBT without it opens no port.
+    pub fn bridge_start() {
+        bridge::start();
+    }
+
     /// Runs operation `op` of the build screens' Path of Building (`service.lua`, `service/*.lua`) with `args` (JSON);
     /// its answer as JSON `{ ok }` or `{ err }`.
     pub async fn service_request(op: String, args: String) -> String {
         host::service::request(op, args).await
+    }
+
+    /// The browser extension's bridge (`bridge.rs`, POBT Pro's browser/PROTOCOL.md), as JSON `{ listening, port, error, lastSeen,
+    /// client, extensionDir, busy, log }`: whether it listens on `port` (else `error`), when the extension last asked
+    /// (unix ms) and its name, the extension's folder to load in the browser ("" when none), the evaluation under way
+    /// (`{ site, realm, total, done, search }`, null when none), and the items it sent or POBT equipped, newest first
+    /// (the last 200), each `{ seq, at, kind ("evaluate" | "equip"), state ("pending" | "done" | "error"), search, site,
+    /// realm, id, name, rarity, price, priceChaos, priceDivine, priceSource, ratesAt, ok, error, best, slots, raw, brief }`
+    /// (as PROTOCOL.md's results; `search`: `{ id, page? }` of the search it came from, or null; `raw`: the item as POB
+    /// made it, in its own text, for `bridge.tooltip`, null when POB read none; `brief`: the lines of POB's tooltip of
+    /// it that tell it apart, in POB's text).
+    pub fn bridge_info() -> String {
+        bridge::info()
+    }
+
+    /// Tells the bridge the market chosen for each game, as JSON `{ poe1, poe2 }` of realm ids (`pc`, `tencent`,
+    /// `poe2`, ...): its `/v1/status` gives the extension the one of the game POB plays.
+    pub fn bridge_market(realms: String) {
+        bridge::set_market(&realms);
+    }
+
+    /// How many times what `bridge_info` answers changed (but `lastSeen`), once that is more than `after` (both
+    /// numbers as text).
+    pub async fn bridge_changed(after: String) -> String {
+        bridge::changed(after).await
+    }
+
+    /// How many items the bridge equipped in the build, once that is more than `after` (both numbers as text): for the
+    /// build editor to show the build again.
+    pub async fn bridge_build_changed(after: String) -> String {
+        bridge::build_changed(after).await
+    }
+
+    /// Equips the item `seq` of `bridge_info`'s log in the open build, in `slot` ("" where its `best` says), as JSON
+    /// `{ ok, slot, label, error }` (`label` in POBT's language).
+    pub async fn bridge_equip(seq: String, slot: String) -> String {
+        bridge::equip_from_page(seq, slot).await
     }
 
     /// The translations available, as JSON `[{ name, value }]`.
@@ -666,6 +780,21 @@ impl Pob {
             Ok(p) if path.extension().and_then(|e| e.to_str()) == Some("xml") => ai::save(&path, &p).is_ok(),
             _ => false,
         }
+    }
+
+    /// The socket groups of a build (`json`: `{ path | code }`), as POB's sidebar lists them, as JSON
+    /// `[{ group, label, main }]`: the skills the AI analysis may analyse.
+    pub fn ai_skills(json: String) -> String {
+        let v: serde_json::Value = serde_json::from_str(&json).unwrap_or_default();
+        let field = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+        serde_json::to_string(&ai::skills_of(&field("path"), &field("code"))).unwrap_or_default()
+    }
+
+    /// The AI's reports kept (`json`: `ai::HistoryRequest`, `{ op: "list" | "delete" | "clear", build, id }`), newest
+    /// first, as `ai_progress` gives each one; after a delete or clear, those left.
+    pub fn ai_history(json: String) -> String {
+        let req: ai::HistoryRequest = serde_json::from_str(&json).unwrap_or_default();
+        serde_json::to_string(&ai::history(&req)).unwrap_or_default()
     }
 
     /// Switches the translation on or off while POB runs.

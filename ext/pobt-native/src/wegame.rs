@@ -29,7 +29,7 @@ pub fn share_code(text: &str) -> Option<String> {
 
 fn post(method: &str, body: &Value) -> Result<Value, String> {
     log::info!("wegame: POST {method}");
-    let r = ureq::post(&format!("{API}{method}"))
+    let r = crate::proxy::post(&format!("{API}{method}"))
         .timeout(std::time::Duration::from_secs(30))
         .set("Content-Type", "application/json")
         .send_string(&body.to_string());

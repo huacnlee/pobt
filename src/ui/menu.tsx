@@ -25,7 +25,7 @@ export function MenuItem(props: { label: string; icon?: IconName; onSelect: () =
     <BaseMenuItem
       onSelect={props.onSelect}
       accessibilityLabel={props.label}
-      class={`flex-row items-center gap-2 rounded-sm px-2 py-1 ${WASH} hover:bg-accent focus:bg-accent`}
+      class={`select-none flex-row items-center gap-2 rounded-sm px-2 py-1 ${WASH} hover:bg-accent focus:bg-accent`}
     >
       <If when={props.icon}>{(name) => <Icon name={name()} size="sm" tone={props.destructive ? "destructive" : "muted"} />}</If>
       <Text class={`text-sm ${props.destructive ? "text-destructive" : "text-popover-foreground"}`}>{props.label}</Text>

@@ -41,11 +41,13 @@ export interface Page {
 export function cacheName(url: string): string {
   const u = new URL(url);
   const q = (name: string) => encodeURIComponent(u.searchParams.get(name) ?? "");
-  const path = u.pathname.replace(/^\/poe1\/api\//, "");
-  if (path.endsWith("/details")) return `${CACHE}/ninja/${q("league")}/details/${q("type")}/${q("id")}`;
-  if (path.includes("/exchange/")) return `${CACHE}/ninja/${q("league")}/exchange-${q("type")}`;
-  if (path.includes("/stash/")) return `${CACHE}/ninja/${q("league")}/stash-${q("type")}`;
-  return `${CACHE}/ninja/${path.replace(/\//g, "-")}`;
+  // Path of Exile 2's pages (src/prices) in a folder of their own: its leagues may share a name with Path of Exile's
+  const game = u.pathname.startsWith("/poe2/") ? "poe2/" : "";
+  const path = u.pathname.replace(/^\/poe[12]\/api\//, "");
+  if (path.endsWith("/details")) return `${CACHE}/ninja/${game}${q("league")}/details/${q("type")}/${q("id")}`;
+  if (path.includes("/exchange/")) return `${CACHE}/ninja/${game}${q("league")}/exchange-${q("type")}`;
+  if (path.includes("/stash/")) return `${CACHE}/ninja/${game}${q("league")}/stash-${q("type")}`;
+  return `${CACHE}/ninja/${game}${path.replace(/\//g, "-")}`;
 }
 
 const parsed = (text: string) => () => Promise.resolve(JSON.parse(text) as unknown);

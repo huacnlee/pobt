@@ -1,5 +1,5 @@
 // Writes src/market/data/names.zh-CN.json: the English name of every item the market prices, with the name Tencent's
-// servers (国服) give it, which the market shows in Chinese. Run again when a league adds items:
+// servers (腾讯服) give it, which the market shows in Chinese. Run again when a league adds items:
 //
 //   bun scripts/tencent-names.ts [--league <name>]
 //

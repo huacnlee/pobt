@@ -195,11 +195,11 @@ export function Select(props: {
       renderItem={props.renderItem ? (e) => props.renderItem!(e as unknown as Option) : undefined}
       // The popup lines up with the trigger, so the trigger fills the field: the list is as wide as the field and
       // `offset` is the gap below its edge.
-      class={`h-7 flex-row items-stretch ${FIELD} hover:bg-accent/40 focus-visible:border-ring ${props.class ?? ""}`}
+      class={`h-7 select-none flex-row items-stretch ${FIELD} hover:bg-accent/40 focus-visible:border-ring ${props.class ?? ""}`}
       popupClass={`max-h-80 rounded-(--radius) border border-border bg-popover p-1 shadow-lg ${POPUP}`}
       popupStartingClass={POPUP_START}
       popupEndingClass={POPUP_END}
-      itemClass={`rounded-sm px-2 py-1 text-sm text-popover-foreground ${WASH} hover:bg-accent focus:bg-accent checked:text-primary`}
+      itemClass={`select-none rounded-sm px-2 py-1 text-sm text-popover-foreground ${WASH} hover:bg-accent focus:bg-accent checked:text-primary`}
       groupClass="px-2 pt-2 pb-1"
       searchClass={`mb-1 h-7 px-2 text-sm text-foreground placeholder:text-muted-foreground ${FIELD} focus:border-ring`}
       trigger={
@@ -227,7 +227,7 @@ export function Switch(props: { checked: boolean; onChange: (checked: boolean) =
       onChange={(e) => props.onChange(e.checked)}
       disabled={props.disabled}
       accessibilityLabel={props.name ?? props.label}
-      class="flex-row items-center gap-2 rounded-full focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+      class="select-none flex-row items-center gap-2 rounded-full focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
       trackClass={`h-5 w-9 rounded-full border border-input bg-muted ${WASH} checked:border-primary checked:bg-primary`}
       thumbClass="m-0.5 h-3.5 w-3.5 rounded-full bg-foreground transition duration-180 ease-out checked:translate-x-4 checked:bg-primary-foreground motion-reduce:transition-none"
     >
@@ -254,7 +254,7 @@ export function Checkbox(props: {
       onChange={(e) => props.onChange(e.checked)}
       disabled={props.disabled}
       accessibilityLabel={props.label}
-      class={`flex-row items-start gap-2.5 rounded-sm focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 ${
+      class={`select-none flex-row items-start gap-2.5 rounded-sm focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 ${
         props.hideLabel ? "" : `px-2 py-1.5 ${WASH} hover:bg-accent/60`
       }`}
       indicatorClass={`h-4 w-4 items-center justify-center rounded-sm border border-input bg-background ${WASH} hover:border-primary/70 checked:border-primary checked:bg-primary ${

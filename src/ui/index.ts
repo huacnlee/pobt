@@ -2,7 +2,7 @@
 // states, never colours (DESIGN.md "Components").
 export { Accordion, AccordionItem } from "./accordion";
 export { Backdrop, Framed, Jewel, Rule } from "./art";
-export { Button, ButtonRow, type ButtonSize, type ButtonVariant, Hint, IconButton, TooltipBubble } from "./button";
+export { Button, ButtonGroup, ButtonRow, type ButtonSize, type ButtonVariant, Hint, IconButton, TooltipBubble } from "./button";
 export { Checkbox, FIELD, Field, FieldRow, Input, NumberField, type Option, Select, Switch, TextArea } from "./fields";
 export { HoverCard } from "./hovercard";
 export { Icon, type IconName, type Tone } from "./icon";

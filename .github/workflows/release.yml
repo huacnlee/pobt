@@ -7,7 +7,11 @@
 # - `pobt-linux-aarch64.tar.gz`
 # - `pobt-linux-x86_64.tar.gz`
 #
-# The app's updater (`nsh.json` "updater") fetches `latest.json` beside them, which names those same archives.
+# The app's updater (`nsh.json` "updater") fetches `latest.json` beside them, which names those same archives; it is
+# signed with the update key (the secret NSH_UPDATE_KEY, of `nsh.json`'s "publicKey"), which the app checks.
+#
+# Each build's number is its version's, times 1000 (0.8.1: 801000): POBT Pro's packages for that version take the
+# numbers after it (801001, ...), so they run on it, and a newer POBT, whose number is above them, replaces them.
 name: Release
 on:
   push:
@@ -70,6 +74,15 @@ jobs:
       - name: Install the NSH CLI of the nsh-core Cargo.lock locks
         run: scripts/setup-nsh.sh
 
+      # The app trusts the keys `nsh.json` names (CONTRIBUTING.md "Releasing"): placeholders would ship an app that
+      # takes no update.
+      - name: Check the update keys
+        run: |
+          if grep -q REPLACE_WITH_ nsh.json; then
+            echo "::error::nsh.json's updater keys are placeholders: see CONTRIBUTING.md, Releasing"
+            exit 1
+          fi
+
       - name: Test
         run: cargo test --lib --manifest-path ext/pobt-native/Cargo.toml
 
@@ -82,8 +95,10 @@ jobs:
           # When each language's translations last changed, against which an installed POBT compares the ones
           # published on the `trs` release (.github/workflows/trs.yml) and takes newer ones.
           node scripts/trs-bundle.mjs version
-          args=(--build "$GITHUB_RUN_NUMBER")
-          [ "$GITHUB_REF_TYPE" != tag ] || args+=(--app-version "${GITHUB_REF_NAME#v}")
+          version="$(node -p "require('./nsh.json').version")"
+          [ "$GITHUB_REF_TYPE" != tag ] || version="${GITHUB_REF_NAME#v}"
+          IFS=. read -r major minor patch <<< "${version%%[-+]*}"
+          args=(--build "$(( (major * 10000 + minor * 100 + patch) * 1000 ))" --app-version "$version")
           out="$RUNNER_TEMP/out"
           case "${{ matrix.platform }}" in
             windows)
@@ -166,21 +181,23 @@ jobs:
         run: scripts/setup-nsh.sh
 
       - name: Write the update manifest
+        env:
+          NSH_UPDATE_KEY: ${{ secrets.NSH_UPDATE_KEY }}
         run: |
           version="${GITHUB_REF_NAME#v}"
           jq --arg version "$version" '.version = $version' nsh.json > "$RUNNER_TEMP/nsh.json"
           mv "$RUNNER_TEMP/nsh.json" nsh.json
-          nsh update-manifest dist/pobt-"$version"-* --out dist
-          # The manifest names the versioned archives `nsh package` made; each is the same file as its platform's
-          # unversioned archive, so the release carries those only.
-          jq -e 'if (.platforms | keys) == ["linux-aarch64","linux-x86_64","macos-aarch64","windows-x86_64"]
-            then .platforms |= with_entries(.value.url = ("pobt-" + .key +
-              (if .key == "windows-x86_64" then ".zip" else ".tar.gz" end)))
-            else error("unexpected platform set") end' dist/latest.json > "$RUNNER_TEMP/latest.json"
-          mv "$RUNNER_TEMP/latest.json" dist/latest.json
-          rm dist/pobt-"$version"-*
+          key="$RUNNER_TEMP/update.secret"
+          printf '%s' "$NSH_UPDATE_KEY" > "$key"
+          nsh update-manifest dist/pobt-"$version"-* --key "$key" --base-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME" --out dist
+          rm "$key"
+          # The manifest names the versioned archives `nsh package` made, and its signature (latest.json.sig) covers it as
+          # written: the release carries them beside the unversioned archives (the same bytes), which the website and
+          # install.ps1 link.
+          jq -e '(.platforms | keys) == ["linux-aarch64","linux-x86_64","macos-aarch64","windows-x86_64"]' dist/latest.json > /dev/null
+          test -f dist/latest.json.sig
           # The manifest must describe the archives the release carries.
-          jq -r '.platforms[] | "\(.sha256)  dist/\(.url)"' dist/latest.json | sha256sum -c
+          jq -r '.platforms[] | "\(.sha256)  dist/\(.url | split("/") | last)"' dist/latest.json | sha256sum -c
           cat dist/latest.json
 
       - name: Publish the release

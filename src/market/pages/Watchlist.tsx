@@ -4,7 +4,7 @@ import { itemName, t } from "../data/i18n";
 import { ItemArt } from "../ui/ItemArt";
 import { LayoutAnimation, reduceMotion, resource, signal, Text, View } from "nsh";
 import { askNotifications, checkAll, checkOpportunityAlerts, watchedPrices } from "../data/alerts";
-import { errorText } from "../data/ninja";
+import { errorDetail, errorText } from "../data/ninja";
 import { fetchSummary, itemIcons } from "../data/market";
 import { type OpportunityAlerts, type OpportunityType, settings, updateWatch, type Watch, watchlist } from "../data/local";
 import { engine } from "../data/engine";
@@ -155,7 +155,7 @@ export function Watchlist() {
       footer={<Disclaimer />}
       testID="page-watchlist"
     >
-      <If when={!prices.error()} else={<ErrorState message={errorText(prices.error())} onRetry={() => force.update((n) => n + 1)} />}>
+      <If when={!prices.error()} else={<ErrorState message={errorText(prices.error())} detail={errorDetail(prices.error())} onRetry={() => force.update((n) => n + 1)} />}>
         <If
           when={watchlist().length}
           else={

@@ -21,13 +21,23 @@ export function Empty(props: { icon?: IconName; title: string; description?: str
   );
 }
 
-export function ErrorState(props: { message: string; onRetry?: () => void }) {
+/** `detail`: the error as it came, muted under Retry, when `message` words it. */
+export function ErrorState(props: { message: string; onRetry?: () => void; detail?: string }) {
   return (
     <Empty
       icon="triangle-alert"
       title={t("common.loadFailed")}
       description={props.message}
-      action={props.onRetry ? <Button label={t("common.retry")} icon="refresh-cw" size="sm" onPress={props.onRetry} /> : undefined}
+      action={
+        props.onRetry || props.detail ? (
+          <View class="items-center gap-2">
+            <If when={props.onRetry}>{(retry) => <Button label={t("common.retry")} icon="refresh-cw" size="sm" onPress={retry()} />}</If>
+            <If when={props.detail}>
+              <Text class="max-w-md text-center text-xs text-muted-foreground">{props.detail}</Text>
+            </If>
+          </View>
+        ) : undefined
+      }
     />
   );
 }

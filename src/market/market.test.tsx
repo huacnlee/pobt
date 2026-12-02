@@ -303,7 +303,7 @@ test("offline, the market kept stays on screen with its age, not an error", asyn
   expect(app.texts()).not.toContain("无法加载");
   // Refresh says it is offline and keeps the market.
   await app.press("update-refresh");
-  await app.waitFor("离线，显示的是本机保存的行情", { timeout: 10000 });
+  await app.waitFor("连不上 poe.ninja，显示的是本机保存的行情。可能需要代理：在启动器的「网络代理」中设置。", { timeout: 10000 });
   await app.waitFor("低吸 疯医");
 });
 
@@ -318,8 +318,8 @@ test("a first start with no network and nothing kept says so, and Retry asks aga
   let online = false;
   const stub = stubNinja(() => (online ? undefined : { error: "offline" }));
   const app = await open("./market.fixture.tsx", { locale: "en-US", width: 1200, height: 800, network: stub.network });
-  await app.waitFor("Could not reach poe.ninja; check your connection.", { timeout: 15000 });
-  await app.waitFor("Offline: poe.ninja can't be reached");
+  await app.waitFor("POBT can't reach poe.ninja. If your browser opens it, POBT may need your proxy: set it under Network proxy on the launcher, then restart POBT.", { timeout: 15000 });
+  await app.waitFor("Offline: poe.ninja can't be reached (a proxy may be needed)");
   online = true;
   await app.press("Retry");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 15000 });

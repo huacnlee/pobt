@@ -38,10 +38,16 @@ POBT links its own LuaJIT and stands in for the modules POB uses (lcurl, lzip, l
 | `ext/pobt-native/src/account.rs`, `export.lua` | Characters from an account on Path of Exile's site or Tencent's (with its `POESESSID`), made builds by POB's own Import tab on a POB with no window (`host::export`) |
 | `ext/pobt-native/src/oauth.rs` | Signing in to Path of Exile 2's API (OAuth, as Path of Building 2 does) for its characters |
 | `ext/pobt-native/src/wegame.rs` | Tencent's Path of Exile 2 characters, from a WeGame share link, back in English (names by their art, mods by `trs/zh-rCN/tencent-poe2`) |
-| `ext/pobt-native/src/ai.rs`, `src/analysis.ts` | A build analysed by Claude Code or Codex found on the PATH: the build boiled down (POB's stats, skills, items, configuration), given to the agent on stdin with no tools, its JSON report by dimension; the launcher's Analysis page |
+| `ext/pobt-native/src/ai.rs`, `src/analysis.ts`, `src/AnalysisView.tsx`, `src/AnalysisScreen.tsx` | A build analysed by Claude Code or Codex found on the PATH: the build boiled down (POB's stats, skills, items, tree, configuration), given to the agent on stdin with no tools; its JSON report by dimension, kept beside the build (`<name>.ai.json`); the launcher's AI build analysis (`AnalysisScreen.tsx`) and the build editor's (`src/editor/pages/Analysis.tsx`). a request with none of POBT Pro's options gets this plain analysis; with them (the skill, depth and focuses chosen, the engine's analyses), `ai.rs` asks for POBT Pro's full one, and keeps a history and translates |
 | `ext/pobt-native/src/reverse.rs` | The dictionary the other way: Tencent's Chinese items back to the English POB reads |
+| `ext/pobt-native/src/names.rs`, `trade_stats.rs` | Names and mod texts as Tencent's trade sites write them, for searches there: `trs/zh-rCN/tencent` and `tencent-poe2` (`game.csv`, `stats.csv`) |
+| `ext/pobt-native/src/host/service.rs`, `service/*.lua` | The official POB with no window behind the build editor: each request runs one operation of a service module on the build it holds; the build's pages, the overview (`overview`), the tree's node power and timeless jewels (`power`, `timeless`), the support optimiser and minion library (`gems`, `minions`) and config scenes (`configsets`); more modules can be given at run time (`Pob.serviceRegister`: POBT Pro's); the tests in `ext/pobt-native/tests` drive them on a real POB |
+| `ext/pobt-native/src/bridge.rs`, `prices.rs` | Native parts POBT Pro uses: the browser extension's bridge (an HTTP server on `127.0.0.1:49270`, started by `Pob.bridgeStart`), and prices in a realm (poe.ninja's, and Kakao's, Tencent's and Garena's trade sites' own, within their rate limits) |
+| `ext/pobt-native/src/proxy.rs` | The launcher's Network proxy: the system's proxy (or the one entered) made the process's, for NSH's `fetch` and POBT's own requests |
 | `src/App.tsx`, `src/gate.ts`, `src/accounts.ts` | The launcher, its backdrop shader, the update check and the Characters page (`App.tsx` mounts it) |
 | `src/ui/` | The controls every screen but the launcher is drawn with (DESIGN.md "Components") |
+| `src/editor/` | The build editor: `session.ts` holds the build in the service, `BuildEditor.tsx` and `pages/` draw it; Overview, the Tree's node power and timeless jewels (`pages/tree/`), the Skills' optimiser and minions (`pages/skills/`), Config's scenes (`pages/config/`), the groups of tools (`pages/Group.tsx`: Analysis, Trade, Compare, their pages registered, a group with none hidden); `BuildPicker.tsx` (Recent and Folders), `market-realm.ts` (the market the timeless jewels' trade links follow) |
+| `src/pro/` | Where POBT Pro plugs in: `registry.ts` (the groups' pages, the Tools menu's tools, the launcher's entries, the editor's header, the Items page's market search, hooks), `index.tsx` (`registerPro`, a no-op here: POBT Pro's private repository puts its own), `Pro.tsx`, `account.ts` and `config.ts` (the Tools menu's and launcher's POBT Pro: what it is, signing in to a Pro account (email and password) on the Pro server, and its install as a signed package from the `pro-v<version>` release of this repository) |
 | `src/atlas/`, `scripts/atlas-data.mjs` | The Atlas tree (Tools menu): `core/` places the tree, finds the way to a node, reads and writes the official sites' links, adds up the stats, with no NSH in it (`bun test src/atlas/core`); `data/atlas.json` is the tree of Grinding Gear Games' export, and `trs/<language>/atlas/atlas.csv` its words on Tencent's, Taiwan's and Kakao's sites, both written by `node scripts/atlas-data.mjs` when a league changes the tree; `POBT_ATLAS=1 nsh run` opens it at once |
 | `src/market/` | The market and loot filter (Tools menu): `core/` computes (poe.ninja's pages parsed, rows, opportunities and cycles, the overview, the filter) with no NSH in it; `data/` fetches, keeps and schedules (`engine.ts`); `pages/` and `ui/` show it; its words are `locales/` |
 
@@ -75,14 +81,32 @@ POBT_DEMO=1 nsh run
 The website is in `website/` (Astro, Bun): `bun install && bun run dev`.
 
 The market's Chinese item names (`src/market/data/names.zh-CN.json`) are Tencent's, made by
-`bun scripts/tencent-names.ts`.
+`bun scripts/tencent-names.ts`. Tencent's Path of Exile items, mods and gems (`trs/zh-rCN/tencent/game.csv`) are made
+by `bun scripts/tencent-game.mjs`; its Path of Exile 2 uniques, bases and gems, which searches on Tencent's trade site
+are named by (`trs/zh-rCN/tencent-poe2/game.csv`), by `bun scripts/tencent-poe2-names.mjs "<流放之路：降临 folder>"`,
+from Tencent's client: it reads the English and Chinese of the same rows of its data, and keeps what Tencent's trade
+site lists.
 
 The art in `assets/ui` and `icon.png` is drawn by scripts (`bun add @resvg/resvg-js` first): `bun scripts/ui-art.mjs` (the plaques), `bun scripts/title-art.mjs <Cinzel.ttf>` (the title) and `bun scripts/icon-art.mjs <Cinzel.ttf>` (the icon), with [Cinzel](https://github.com/google/fonts/tree/main/ofl/cinzel).
 
 ## Releasing
 
 Bump `version` in `nsh.json` and `Cargo.toml`, then push a tag `vX.Y.Z`. The Release workflow packages Windows,
-writes the updater's `latest.json` and publishes the GitHub release; installed apps update from it.
+macOS and Linux, writes the updater's `latest.json` and its signature, and publishes the GitHub release; installed apps
+update from it. Each build's number is its version's times 1000 (0.8.1: 801000).
+
+The app trusts two keys, in `nsh.json`'s `"updater"`, made once with `nsh keygen` and kept offline:
+
+- `publicKey`: the update key's `.pub` (`nsh keygen keys/update`). It signs `latest.json`: its `.secret`'s text is
+  the repository's secret `NSH_UPDATE_KEY`.
+- `packages.roots`: a root key's `.pub` (`nsh keygen keys/root`), which certifies the release keys that sign POBT Pro's
+  packages (`nsh certify`). `"source": "runtime"` lets the app check the Pro package's manifest on its own release
+  (`src/pro/config.ts`).
+
+Until they are set (`REPLACE_WITH_…`), the Release workflow stops. The `.secret` files never go in the repository.
+
+POBT Pro's packages are published from its private repository as releases of this one, `pro-v<version>`: prereleases,
+never "latest", so POBT's own updates never take them, and their tags are not the Release workflow's (`v*`).
 
 ## Commits and pull requests
 

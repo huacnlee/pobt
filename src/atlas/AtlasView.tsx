@@ -12,6 +12,7 @@ import { summarize } from "./core/summary";
 import { allocatable, connected, freedBy, pathTo, search, type Tree } from "./core/tree";
 import { atlas, choices as chosen, failed, loadAtlas, nodes } from "./store";
 import { choose, league, leagues, loadingPopular, ninjaPage, popular, popularError, startPopular } from "./ninja";
+import { unreachable } from "../market/data/ninja";
 import type { NinjaTree } from "./core/ninja";
 
 export function AtlasView() {
@@ -100,7 +101,7 @@ function Planner(props: { tree: Tree }) {
     <View class="flex-1 flex-row bg-background">
       <PopularList tree={props.tree} shown={shown()} onShow={showPopular} />
       <View class="flex-1">
-      <View class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-3">
+      <View selectable class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-3">
         <Text role="header" class="shrink truncate font-display text-lg tracking-widest text-primary">
           {t("atlas.tool")}
         </Text>
@@ -148,7 +149,7 @@ function Planner(props: { tree: Tree }) {
         />
         <Summary tree={props.tree} onFocus={(id) => focus.set({ id, seq: (focus()?.seq ?? 0) + 1 })} />
       </View>
-      <View class="border-t border-border bg-card px-4 py-1.5">
+      <View selectable class="border-t border-border bg-card px-4 py-1.5">
         <Text class="text-xs text-muted-foreground">{`${t("atlas.source", { source: props.tree.raw.source })} ${t("common.notAffiliated")}`}</Text>
       </View>
       <ImportModal tree={props.tree} open={importing()} onClose={() => importing.set(false)} />
@@ -171,7 +172,7 @@ function PopularList(props: { tree: Tree; shown: number | null; onShow: (p: Ninj
       .map((n) => trAtlas(n!.name))
       .join(" · ");
   return (
-    <View class="w-72 border-r border-border bg-sidebar">
+    <View selectable class="w-72 border-r border-border bg-sidebar">
       <View class="h-12 flex-row items-center gap-1 border-b border-border px-3">
         <Text class="flex-1 truncate font-display text-sm tracking-widest text-primary">{t("atlas.popular")}</Text>
         <IconButton icon="refresh-cw" label={t("atlas.refresh")} disabled={loadingPopular() || !league()} onPress={() => void choose(league()!, true)} />
@@ -191,7 +192,13 @@ function PopularList(props: { tree: Tree; shown: number | null; onShow: (p: Ninj
         else={
           <View class="flex-1 items-center justify-center p-4">
             <If when={popularError()} else={<ProgressBar value={null} class="w-32" />}>
-              {(e) => <ErrorState message={`${t("atlas.popularFailed")}: ${e()}`} onRetry={() => (league() ? void choose(league()!, true) : void startPopular())} />}
+              {(e) => (
+                <ErrorState
+                  message={unreachable(e()) ? t("error.network") : `${t("atlas.popularFailed")}: ${e()}`}
+                  detail={unreachable(e()) ? e() : undefined}
+                  onRetry={() => (league() ? void choose(league()!, true) : void startPopular())}
+                />
+              )}
             </If>
           </View>
         }
@@ -225,7 +232,7 @@ function Summary(props: { tree: Tree; onFocus: (id: number) => void }) {
   const choosing = () => placed().filter((n) => n.variants?.length);
   const lines = () => summarize(props.tree, nodes(), chosen());
   return (
-    <View class="w-80 border-l border-border bg-card">
+    <View selectable class="w-80 border-l border-border bg-card">
       <View class="h-9 flex-row items-center border-b border-border px-3">
         <Text class="font-display text-sm tracking-widest text-primary">{t("atlas.summary")}</Text>
       </View>

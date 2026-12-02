@@ -2,7 +2,7 @@
 import { t } from "../data/i18n";
 import { opportunityTitle, phrase } from "../data/phrase";
 import { resource, signal, Text, View } from "nsh";
-import { errorText } from "../data/ninja";
+import { errorDetail, errorText } from "../data/ninja";
 import { addTrade, ledger } from "../data/local";
 import { engine } from "../data/engine";
 import { fetchOpportunities, itemIcons } from "../data/market";
@@ -106,7 +106,7 @@ export function OpportunityDetail(props: { id: string }) {
   const item = () => data()?.opportunities.find((o) => o.id === props.id);
   return (
     <Page title={item() ? opportunityTitle(item()!) : t("opp.title")} onBack={() => stack.pop()} footer={<Disclaimer />} testID="page-opportunity">
-      <If when={!data.error()} else={<ErrorState message={errorText(data.error())} />}>
+      <If when={!data.error()} else={<ErrorState message={errorText(data.error())} detail={errorDetail(data.error())} />}>
         <If when={data()} else={<SkeletonList rows={3} />}>
           <If when={item()} else={<Empty icon="sparkles" title={t("opp.expired")} description={t("opp.expiredHint")} />}>
             {(o) => (

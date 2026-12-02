@@ -110,8 +110,11 @@ export function Filter() {
       title={t("filter.title")}
       subtitle={engine.meta() ? t("filter.subtitle", { league: engine.meta()!.league, ago: ago(engine.meta()!.at) }) : t("common.loading")}
       testID="page-filter"
+      selectable={false}
     >
-      <Text class="max-w-2xl text-sm text-muted-foreground">{t("filter.intro")}</Text>
+      <View selectable>
+        <Text class="max-w-2xl text-sm text-muted-foreground">{t("filter.intro")}</Text>
+      </View>
       <Section title={t("filter.stage")}>
         <View class="gap-4">
           <Segmented
@@ -146,59 +149,62 @@ export function Filter() {
           </If>
         </View>
       </Section>
-      <Section title={t("filter.tiers")}>
-        <Card class="gap-2 p-3">
-          <Each of={TIERS} key="index">
-            {(tier) => (
-              <View class="flex-row items-center gap-3">
-                <Text class="w-20 text-sm tabular-nums text-foreground">{tierLabel(tier().at)}</Text>
-                <Text class="text-sm text-muted-foreground">{tx(tier().key)}</Text>
-              </View>
-            )}
-          </Each>
-        </Card>
-      </Section>
-      <Section title={t("filter.sound")}>
-        <Sounds />
-      </Section>
-      <Section title={t("filter.install")}>
-        <View class="max-w-2xl gap-4">
-          <Field label={t("filter.folder")} hint={settings().filterFolder ? t("filter.folderCustom") : t("filter.folderDefault")}>
-            <Input
-              value={settings().filterFolder}
-              onChange={(v) => settings.update((s) => ({ ...s, filterFolder: v }))}
-              placeholder={folder() ?? ""}
-              icon="folder-open"
-              accessibilityLabel={t("filter.folder")}
-            />
-          </Field>
-          <View class="flex-row items-center gap-3">
-            <Button
-              label={t("filter.install")}
-              icon="download"
-              variant="primary"
-              busy={busy()}
-              onPress={act}
-              testID="install"
-            />
-            <Text class="text-sm text-muted-foreground">{fileName(choice())}</Text>
-          </View>
-          <Card class="flex-row items-start gap-3 bg-muted/40">
-            <Icon name={isInstalled() ? "circle-check" : "info"} tone={isInstalled() ? "primary" : "muted"} />
-            <View class="flex-1 gap-1">
-              <Text class="text-sm font-semibold text-foreground">{isInstalled() ? t("filter.autoUpdate") : t("filter.then")}</Text>
-              <Text class="text-sm text-muted-foreground">
-                {isInstalled()
-                  ? t("filter.autoUpdateHint", { name: fileName(choice()).replace(".filter", "") })
-                  : t("filter.thenDesktop", { name: fileName(choice()).replace(".filter", "") })}
-              </Text>
-            </View>
+      {/* past the threshold's slider, its text is selected and copied as a page's */}
+      <View selectable class="gap-4">
+        <Section title={t("filter.tiers")}>
+          <Card class="gap-2 p-3">
+            <Each of={TIERS} key="index">
+              {(tier) => (
+                <View class="flex-row items-center gap-3">
+                  <Text class="w-20 text-sm tabular-nums text-foreground">{tierLabel(tier().at)}</Text>
+                  <Text class="text-sm text-muted-foreground">{tx(tier().key)}</Text>
+                </View>
+              )}
+            </Each>
           </Card>
-        </View>
-      </Section>
-      <If when={counts.error()}>
-        <Text class="text-sm text-destructive">{errorText(counts.error())}</Text>
-      </If>
+        </Section>
+        <Section title={t("filter.sound")}>
+          <Sounds />
+        </Section>
+        <Section title={t("filter.install")}>
+          <View class="max-w-2xl gap-4">
+            <Field label={t("filter.folder")} hint={settings().filterFolder ? t("filter.folderCustom") : t("filter.folderDefault")}>
+              <Input
+                value={settings().filterFolder}
+                onChange={(v) => settings.update((s) => ({ ...s, filterFolder: v }))}
+                placeholder={folder() ?? ""}
+                icon="folder-open"
+                accessibilityLabel={t("filter.folder")}
+              />
+            </Field>
+            <View class="flex-row items-center gap-3">
+              <Button
+                label={t("filter.install")}
+                icon="download"
+                variant="primary"
+                busy={busy()}
+                onPress={act}
+                testID="install"
+              />
+              <Text class="text-sm text-muted-foreground">{fileName(choice())}</Text>
+            </View>
+            <Card class="flex-row items-start gap-3 bg-muted/40">
+              <Icon name={isInstalled() ? "circle-check" : "info"} tone={isInstalled() ? "primary" : "muted"} />
+              <View class="flex-1 gap-1">
+                <Text class="text-sm font-semibold text-foreground">{isInstalled() ? t("filter.autoUpdate") : t("filter.then")}</Text>
+                <Text class="text-sm text-muted-foreground">
+                  {isInstalled()
+                    ? t("filter.autoUpdateHint", { name: fileName(choice()).replace(".filter", "") })
+                    : t("filter.thenDesktop", { name: fileName(choice()).replace(".filter", "") })}
+                </Text>
+              </View>
+            </Card>
+          </View>
+        </Section>
+        <If when={counts.error()}>
+          <Text class="text-sm text-destructive">{errorText(counts.error())}</Text>
+        </If>
+      </View>
     </Page>
   );
 }

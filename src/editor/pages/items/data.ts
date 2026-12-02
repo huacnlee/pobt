@@ -1,5 +1,6 @@
 // What the Items page reads from Path of Building's Items tab (ext/pobt-native/src/service/items.lua), and the changes
 // it makes there: through POB's own slot drop-downs, flask check boxes and item set drop-down, so POB's handlers run.
+import { tr } from "../../i18n";
 import type { TipLine } from "../../PobTip";
 import { act, build, type Control, change, pob, reload } from "../../session";
 
@@ -34,6 +35,10 @@ export const rarityOf = (r: string | undefined): Rarity => {
   const v = (r ?? "").toLowerCase();
   return v === "magic" || v === "rare" || v === "unique" ? v : v === "relic" ? "unique" : "normal";
 };
+
+/** An item's name as the Items page shows it: a rare's or unique's own name (its base apart), else POB's name of it, in the
+ * language in use; reactive. */
+export const itemTitle = (it: { name: string; title?: string | null }) => tr(it.title ?? it.name);
 
 export const readItems = () => pob<ItemsData>("items.read");
 

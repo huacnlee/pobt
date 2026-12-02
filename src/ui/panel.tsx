@@ -38,13 +38,16 @@ const BADGE: Record<BadgeTone, { box: string; text: string; icon: Tone }> = {
   destructive: { box: "border-destructive/40 bg-destructive/15", text: "text-destructive", icon: "destructive" },
 };
 
-/** A small pill naming a state or kind. */
+/** A small pill naming a state or kind. It keeps its own width at the start of a column and sits on a row's line
+ * (centred in a row whose items are): a row of its own around it, so no `align-self` of it pulls it to a row's top. */
 export function Badge(props: { label: string; tone?: BadgeTone; icon?: IconName }) {
   const b = () => BADGE[props.tone ?? "neutral"];
   return (
-    <View class={`h-5 flex-row items-center gap-1 self-start rounded-full border px-2 ${b().box}`}>
-      <If when={props.icon}>{(name) => <Icon name={name()} size="xs" tone={b().icon} />}</If>
-      <Text class={`text-xs font-medium truncate ${b().text}`}>{props.label}</Text>
+    <View class="flex-row">
+      <View class={`h-5 flex-row items-center gap-1 rounded-full border px-2 ${b().box}`}>
+        <If when={props.icon}>{(name) => <Icon name={name()} size="xs" tone={b().icon} />}</If>
+        <Text class={`text-xs font-medium truncate ${b().text}`}>{props.label}</Text>
+      </View>
     </View>
   );
 }

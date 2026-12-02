@@ -56,7 +56,7 @@ test("opens the market from the Tools menu, and back", async () => {
   await app.press("text:市场与过滤器");
   await app.waitFor("id:nav-opportunities");
   // offline with nothing kept, in the title bar, in the launcher's language
-  await app.waitFor("text:离线：连不上 poe.ninja", { timeout: 15000 });
+  await app.waitFor("text:离线：连不上 poe.ninja（可能需要代理）", { timeout: 15000 });
   await app.press("id:nav-filter");
   await app.waitFor("id:page-filter");
   await app.press("text:返回主界面");
@@ -108,11 +108,24 @@ test("opens the AI analysis page from the Tools menu, and back", async () => {
   const app = await open("../App.tsx", { width: 1280, height: 820 });
   await app.press("text:工具");
   await app.press("text:AI 构筑分析");
-  await app.waitFor("text:开始分析");
-  expect(app.texts()).toContain("AI 分析");
-  await app.press("text:构筑代码 >> nth=0");
-  await app.waitFor("text:粘贴构筑代码（Path of Building 的导出）");
+  // built as POBT Pro and signed out, the page asks to sign in instead
+  await app.waitUntil(() => app.texts().some((t) => t === "开始分析" || t === "请登录 POBT Pro"), { timeout: 5000 });
+  if (app.texts().includes("开始分析")) {
+    expect(app.texts()).toContain("AI 分析");
+    await app.press("text:构筑代码 >> nth=0");
+    await app.waitFor("text:粘贴构筑代码（Path of Building 的导出）");
+  }
   await app.press("text:返回");
   await home(app);
 });
 
+
+// POBT Pro, from the launcher's footer: what it adds and its sign-in; nothing is sent or installed.
+test("opens POBT Pro from the launcher, and back", async () => {
+  const app = await open("../App.tsx", { width: 1280, height: 820 });
+  await home(app);
+  await app.press("text:POBT Pro");
+  await app.waitFor("text:还没有账号？注册一个");
+  await app.press("text:返回");
+  await home(app);
+});

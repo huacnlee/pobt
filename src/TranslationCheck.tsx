@@ -70,7 +70,8 @@ export function TranslationCheck(props: { onBack: () => void }) {
   const agentName = (id: string) => agents().find((a) => a.id === id)?.name ?? id;
 
   return (
-    <View style={{ flex: 1, flexDirection: "row", gap: 20, paddingHorizontal: 32, paddingTop: 16, paddingBottom: 24, backgroundColor: C.bg }}>
+    // its text is selected and copied as a web page's
+    <View selectable style={{ flex: 1, flexDirection: "row", gap: 20, paddingHorizontal: 32, paddingTop: 16, paddingBottom: 24, backgroundColor: C.bg }}>
       {/* The build's lines with no translation, and the AI to translate them */}
       <View style={{ ...PANEL, width: 400 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>

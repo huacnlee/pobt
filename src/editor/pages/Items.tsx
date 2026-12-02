@@ -2,18 +2,19 @@
 // slots POB shows (equipment, flasks, the tree's jewel sockets) and every item of the build; the chosen one drawn as
 // POB's tooltip (stat comparisons included). Equipping, flasks and sets go through POB's own controls.
 import { resource, Scroll, signal, View } from "nsh";
-import { Badge, Button, Empty, FADE, Row, Card, ProgressBar, Segmented, Select, Checkbox, Text } from "../../ui";
+import { Badge, Button, Empty, FADE, IconButton, Row, Card, ProgressBar, Segmented, Select, Checkbox, Text } from "../../ui";
 import { GameArt } from "../art";
-import { CopyName, copyName, marketName } from "../copy";
+import { CopyName, copyName, marketKind, marketName } from "../copy";
 import { plain } from "../ColoredText";
 import { t, tr } from "../i18n";
 import { build } from "../session";
-import { equip, equipItem, type ItemInfo, type ItemsData, rarityOf, readItems, setActiveSet, setFlask, setWeaponSet, type SlotInfo, type TipLine, tooltipOf } from "./items/data";
+import { equip, equipItem, type ItemInfo, type ItemsData, itemTitle, rarityOf, readItems, setActiveSet, setFlask, setWeaponSet, type SlotInfo, type TipLine, tooltipOf } from "./items/data";
 import { ItemHover } from "./items/ItemHover";
 import { ItemTip, RARITY_TEXT } from "./items/ItemTip";
 import { ItemWindow, type WindowKind } from "./items/ItemWindow";
 import { PasteItem } from "./items/PasteItem";
 import { s } from "./items/strings";
+import { itemSearchDialog } from "../../pro/registry";
 
 type Selection = { slot: string } | { item: number } | null;
 
@@ -26,6 +27,8 @@ export function ItemsPage() {
   // POB's "Craft item..." / "Create custom..." window, asked for anew each press
   const making = signal<{ what: WindowKind; n: number } | null>(null);
   let makes = 0;
+  // the slot whose market search is open (POB's weighted trade search, when Pro gives one: src/pro/registry.ts)
+  const searching = signal<SlotInfo | null>(null);
 
   // read again after every recalculation
   const data = resource(
@@ -153,6 +156,7 @@ export function ItemsPage() {
                         itemOf={itemOf}
                         selected={isSelected({ slot: row().name })}
                         onPress={() => selection.set({ slot: row().name })}
+                        onSearch={() => searching.set(row())}
                       />
                     )}
                   </Each>
@@ -171,6 +175,7 @@ export function ItemsPage() {
                             itemOf={itemOf}
                             selected={isSelected({ slot: row().name })}
                             onPress={() => selection.set({ slot: row().name })}
+                            onSearch={() => searching.set(row())}
                             class="flex-1"
                           />
                           {/* after the drop-down, so the flasks' names and drop-downs line up with the other slots' */}
@@ -202,6 +207,7 @@ export function ItemsPage() {
                           itemOf={itemOf}
                           selected={isSelected({ slot: row().name })}
                           onPress={() => selection.set({ slot: row().name })}
+                          onSearch={() => searching.set(row())}
                         />
                       )}
                     </Each>
@@ -228,6 +234,7 @@ export function ItemsPage() {
                     itemOf={itemOf}
                     lines={tip()?.lines}
                     equippedIn={selected().item ? equippedIn(selected().item!.id) : []}
+                    onSearch={(slot) => searching.set(slot)}
                   />
                 )}
               </Each>
@@ -235,6 +242,12 @@ export function ItemsPage() {
           </View>
         </If>
         <ItemWindow request={making()} onClose={() => making.set(null)} onSaved={(id) => selection.set({ item: id })} />
+        <If when={itemSearchDialog()}>
+          {(search) => {
+            const Search = search();
+            return <Search slot={searching() ? { name: searching()!.name, label: slotLabel(searching()!) } : null} onClose={() => searching.set(null)} />;
+          }}
+        </If>
         <PasteItem open={pasting()} onClose={() => pasting.set(false)} onAdded={(id) => selection.set({ item: id })} />
       </If>
     </View>
@@ -290,6 +303,7 @@ function SlotRow(props: {
   itemOf: (id: number) => ItemInfo | undefined;
   selected: boolean;
   onPress: () => void;
+  onSearch: () => void;
   class?: string;
 }) {
   return (
@@ -310,8 +324,11 @@ function SlotRow(props: {
         <SlotSelect slot={props.row} itemOf={props.itemOf} label={slotLabel(props.row)} class="flex-1" />
         {/* a slot with nothing keeps the room, so the drop-downs line up */}
         <View class="w-6">
-          <If when={props.item}>{(it) => <CopyName english={marketName(it())} />}</If>
+          <If when={props.item}>{(it) => <CopyName english={marketName(it())} kind={marketKind(it())} />}</If>
         </View>
+        <If when={itemSearchDialog()}>
+          <IconButton icon="search" size="sm" label={`${s("market")}: ${slotLabel(props.row)}`} onPress={props.onSearch} />
+        </If>
       </View>
     </ItemHover>
   );
@@ -324,7 +341,7 @@ function ItemRow(props: { item: ItemInfo; equipped: boolean; selected: boolean; 
       <Row choose selected={props.selected} onPress={props.onPress} label={tr(props.item.name)} class="flex-1">
         <ItemArt item={props.item} size={24} />
         <View class="flex-1 flex-row items-center gap-2">
-          <Text class={`shrink truncate ${RARITY_TEXT[rarityOf(props.item.rarity)]}`}>{tr(props.item.title ?? props.item.name)}</Text>
+          <Text class={`shrink truncate ${RARITY_TEXT[rarityOf(props.item.rarity)]}`}>{itemTitle(props.item)}</Text>
           <If when={props.item.title && props.item.base}>
             <Text variant="caption" tone="muted" class="flex-1 truncate">
               {tr(props.item.base)}
@@ -335,7 +352,7 @@ function ItemRow(props: { item: ItemInfo; equipped: boolean; selected: boolean; 
           <Badge label={s("equipped")} tone="primary" />
         </If>
       </Row>
-      <CopyName english={marketName(props.item)} />
+      <CopyName english={marketName(props.item)} kind={marketKind(props.item)} />
     </ItemHover>
   );
 }
@@ -352,6 +369,7 @@ function Detail(props: {
   itemOf: (id: number) => ItemInfo | undefined;
   lines?: TipLine[];
   equippedIn: SlotInfo[];
+  onSearch: (slot: SlotInfo) => void;
 }) {
   // built anew for each choice: it starts clear and fades in on the next frame
   const visible = signal(false);
@@ -378,7 +396,14 @@ function Detail(props: {
         <If when={props.slot}>
           {(slot) => (
             <View class="gap-2">
-              <Text variant="heading">{slotLabel(slot())}</Text>
+              <View class="flex-row items-center gap-2">
+                <Text variant="heading" class="flex-1">
+                  {slotLabel(slot())}
+                </Text>
+                <If when={itemSearchDialog()}>
+                  <Button size="md" icon="search" label={s("market")} tooltip={s("marketHint")} onPress={() => props.onSearch(slot())} />
+                </If>
+              </View>
               <SlotSelect slot={slot()} itemOf={props.itemOf} label={s("inSlot")} />
               <If when={slot().flask && slot().itemId > 0}>
                 <View class="flex-row items-center gap-2">
@@ -430,7 +455,7 @@ function Detail(props: {
                 {props.equippedIn.length ? `${s("equippedIn")}: ${props.equippedIn.map(slotLabel).join(", ")}` : s("notEquipped")}
               </Text>
               <View class="flex-row items-center gap-2">
-                <Button size="md" icon="copy" label={t("copyName")} onPress={() => void copyName(marketName(it()))} />
+                <Button size="md" icon="copy" label={t("copyName")} onPress={() => void copyName(marketName(it()), marketKind(it()))} />
                 <If when={canEquip()}>
                   <Button variant="primary" size="md" label={s("equip")} disabled={build.busy()} onPress={() => void equipItem(it().id)} />
                 </If>

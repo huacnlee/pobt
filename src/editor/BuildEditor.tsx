@@ -1,15 +1,19 @@
 // POBT's own build editor on the official Path of Building, running with no window: POB's builds (shared with POB),
 // then a build with its sidebar and pages. Every number is POB's; the screens are POBT's.
-import { Clipboard, type JSX, signal, View } from "nsh";
+import { Clipboard, effect, type JSX, signal, View } from "nsh";
 import { Button, Empty, Modal, ProgressBar, Tabs, Text, TextArea, Input, type TabItem } from "../ui";
 import { BuildList } from "./BuildList";
 import { FADE } from "../ui/motion";
 import { t, tr } from "./i18n";
 import { AnalysisPage } from "./pages/Analysis";
 import { CalcsPage } from "./pages/Calcs";
+import { ComparePage } from "./pages/Compare";
 import { ConfigPage } from "./pages/Config";
+import { InsightsPage } from "./pages/Insights";
 import { ItemsPage } from "./pages/Items";
 import { NotesPage } from "./pages/Notes";
+import { OverviewPage } from "./pages/Overview";
+import { TradePage } from "./pages/Trade";
 import { SkillsPage } from "./pages/Skills";
 import { TreePage } from "./pages/Tree";
 import { Pob } from "pobt/native";
@@ -18,13 +22,34 @@ import { Sidebar } from "./Sidebar";
 import { nsmetry } from "../analytics";
 import { loadArt } from "./art";
 import { ColoredText } from "./ColoredText";
+import { editorHeader, type GroupKey, groupPages, registerGroupPage } from "../pro/registry";
 
-export type PageKey = "tree" | "skills" | "items" | "calcs" | "analysis" | "config" | "notes";
-
+export type PageKey = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "analysis" | "trade" | "compare";
 /** The page shown: kept across builds, as POB keeps its tab. Pages read it to load only while shown. */
 export const page = signal<PageKey>((Pob.devEnv("POBT_PAGE") as PageKey) || "tree");
+/** The page chosen in each group of tools (the build taken apart, against the trade sites, against other builds), kept
+ * as the page is; the pages are those registered (src/pro/registry.ts). */
+export const insightPage = signal("multipliers");
+export const tradePage = signal("link");
+export const comparePage = signal("match");
+const CHOSEN: Record<GroupKey, typeof insightPage> = { analysis: insightPage, trade: tradePage, compare: comparePage };
+/** The page a group shows: the one chosen, when the group has it, else its first. */
+export function groupPage(group: GroupKey): string {
+  const pages = groupPages(group);
+  const chosen = CHOSEN[group]();
+  return pages.some((p) => p.key === chosen) ? chosen : (pages[0]?.key ?? chosen);
+}
+/** Whether a group's page is the one on screen: such a page loads only then. */
+export const insightShown = (key: string): boolean => page() === "analysis" && groupPage("analysis") === key;
+export const compareShown = (key: string): boolean => page() === "compare" && groupPage("compare") === key;
+export const tradeShown = (key: string): boolean => page() === "trade" && groupPage("trade") === key;
+
+// The free app's page of a group: the AI analysis, under Analysis.
+registerGroupPage("analysis", { key: "ai", label: () => t("aiTab"), order: 50, render: () => <AnalysisPage /> });
 /** What the editor shows: POB's builds (first), a pasted build code to open, or the open build. */
 const view = signal<"list" | "import" | "build">("list");
+/** The build last shown, by its file (its name, for one never saved). */
+let shownBuild: string | null = null;
 
 /** The title bar's back, a level up: from a build or the import to the builds; false on the builds (the launcher is
  * next). */
@@ -36,7 +61,14 @@ export function editorBack(): boolean {
 /** What the title bar's back leads to, when it is not the launcher. */
 export const editorBackLabel = (): string | undefined => (view() === "list" ? undefined : t("backToBuilds"));
 /** The screen the editor shows, for analytics: the builds, the import, or the open build's page. */
-export const editorScreen = (): string => (view() === "list" ? "builds" : view() === "import" ? "import" : page());
+export const editorScreen = (): string =>
+  view() === "list"
+    ? "builds"
+    : view() === "import"
+      ? "import"
+      : page() === "analysis" || page() === "trade" || page() === "compare"
+        ? `${page()}/${groupPage(page() as GroupKey)}`
+        : page();
 
 function Starting() {
   return (
@@ -184,7 +216,7 @@ function Header() {
     }
   };
   return (
-    <View class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-3">
+    <View selectable class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-3">
       <Text variant="title" tone="primary" class="truncate tracking-widest">
         {sum()?.name ?? ""}
       </Text>
@@ -204,6 +236,8 @@ function Header() {
           {t("calculating")}
         </Text>
       </If>
+      {/* what Pro adds (the market everything trade-related follows) */}
+      <Each of={editorHeader()}>{(part) => part()(service.game() ?? "poe1")}</Each>
       <Button label={copied() ? t("copied") : t("copyCode")} size="sm" onPress={() => void copy()} />
       <Button label={t("saveAs")} size="sm" onPress={() => naming.set(true)} />
       <Button
@@ -220,32 +254,48 @@ function Header() {
 }
 
 const PAGES: Record<PageKey, () => JSX.Element> = {
+  overview: () => <OverviewPage />,
   tree: () => <TreePage />,
   skills: () => <SkillsPage />,
   items: () => <ItemsPage />,
   calcs: () => <CalcsPage />,
-  analysis: () => <AnalysisPage />,
   config: () => <ConfigPage />,
   notes: () => <NotesPage />,
+  analysis: () => <InsightsPage />,
+  trade: () => <TradePage />,
+  compare: () => <ComparePage />,
 };
 
+/** The pages that make their own selectable areas: a drag in a selectable view selects its text, so a page with a
+ * canvas dragged to pan or with sliders marks its other parts selectable itself. */
+const OWN_SELECTION = new Set<PageKey>(["tree", "analysis", "compare"]);
+
+/** The tabs of the groups of tools: shown when the group has a page. */
+const GROUP_TABS = new Set<PageKey>(["analysis", "trade", "compare"]);
+
 function BuildView() {
-  const tabs = (): TabItem<PageKey>[] => [
+  const all = (): TabItem<PageKey>[] => [
+    { value: "overview", label: t("overviewTab") },
     { value: "tree", label: tr("Tree") },
     { value: "skills", label: tr("Skills") },
     { value: "items", label: tr("Items") },
     { value: "calcs", label: tr("Calcs") },
-    { value: "analysis", label: t("aiTab") },
     { value: "config", label: tr("Configuration") },
     { value: "notes", label: tr("Notes") },
+    { value: "analysis", label: t("tabInsights") },
+    { value: "trade", label: t("tabTrade") },
+    { value: "compare", label: t("tabCompare") },
   ];
+  const tabs = () => all().filter((tab) => !GROUP_TABS.has(tab.value) || groupPages(tab.value as GroupKey).length > 0);
+  // a group with no page (POBT_PAGE) shows the tree
+  const shown = () => (tabs().some((tab) => tab.value === page()) ? page() : "tree");
   return (
     <View class="flex-1">
       <Header />
       <View class="flex-1 flex-row">
         <Sidebar />
         <View class="flex-1">
-          <Tabs items={tabs()} value={page()} onChange={(k) => page.set(k)} label="Build" class="h-9 border-b border-border px-2" />
+          <Tabs items={tabs()} value={shown()} onChange={(k) => page.set(k)} label="Build" class="h-9 border-b border-border px-2" />
           <If when={build.error()}>
             <Text tone="destructive" variant="caption" class="px-3 py-1">
               {build.error()}
@@ -254,13 +304,16 @@ function BuildView() {
           {/* Pages stay mounted and sized when hidden so state survives and the tree canvas keeps its
               recording (display:none collapses it and forces a full re-record on show). */}
           <View class="flex-1">
-            <Each of={Object.keys(PAGES) as PageKey[]}>
+            <Each of={tabs().map((tab) => tab.value)}>
               {(key) => (
                 <View
+                  // its text is selected and copied as a web page's; not the tree's (a canvas, dragged to pan) or a
+                  // group's, whose pages choose for themselves (`GroupPage`)
+                  selectable={!OWN_SELECTION.has(key())}
                   class={`absolute inset-0 flex ${FADE}`}
-                  classList={{ "opacity-0": page() !== key(), "opacity-100": page() === key() }}
-                  style={{ pointerEvents: page() === key() ? "auto" : "none", zIndex: page() === key() ? 1 : 0 }}
-                  accessibilityElementsHidden={page() !== key()}
+                  classList={{ "opacity-0": shown() !== key(), "opacity-100": shown() === key() }}
+                  style={{ pointerEvents: shown() === key() ? "auto" : "none", zIndex: shown() === key() ? 1 : 0 }}
+                  accessibilityElementsHidden={shown() !== key()}
                 >
                   {PAGES[key()]()}
                 </View>
@@ -290,6 +343,15 @@ export function BuildEditor(props: { game: Game; file?: string; onBack: () => vo
       }
     });
   }
+  // Another build open in POB shows at once, whoever opened it: the builds list, or the trade link page (which opens
+  // one in the same POB); going back to the list leaves the same build open, and the list stays.
+  effect(() => {
+    const summary = build.open() ? build.sidebar()?.summary : undefined;
+    const key = summary ? (summary.path ?? summary.name) : null;
+    if (key === shownBuild) return;
+    shownBuild = key;
+    if (key) view.set("build");
+  });
   return (
     <View class="flex-1 bg-background">
       <If when={service.state() === "ready"} else={<Starting />}>

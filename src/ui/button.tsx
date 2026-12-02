@@ -1,7 +1,7 @@
 // Buttons: one look per variant, 28pt tall, on nsh/base's Button. The primary is the launcher's red banner in gold
 // trim, its label in the display face; `default` (and `outline`, which draws as it) the bordered secondary.
 import { type JSX, Text, View } from "nsh";
-import { Button as BaseButton, type Placement, Tooltip } from "nsh/base";
+import { Button as BaseButton, type Placement, Toolbar, Tooltip } from "nsh/base";
 import { Icon, type IconName, type Tone } from "./icon";
 import { POPUP, POPUP_END, POPUP_START, PRESS, WASH } from "./motion";
 import { Spinner } from "./spinner";
@@ -56,7 +56,7 @@ export function Button(props: {
       accessibilityLabel={props.accessibilityLabel ?? props.label ?? props.tooltip}
       testID={props.testID}
       tooltip={props.tooltip ? <TooltipBubble text={props.tooltip} /> : undefined}
-      class={`flex-row items-center justify-center rounded-(--radius) ${s().box} ${v().box} ${WASH} ${PRESS} selected:bg-accent disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring ${props.class ?? ""}`}
+      class={`flex-row items-center justify-center select-none rounded-(--radius) ${s().box} ${v().box} ${WASH} ${PRESS} selected:bg-accent disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring ${props.class ?? ""}`}
     >
       <If when={props.busy}>
         <Spinner size="sm" />
@@ -127,4 +127,31 @@ export function TooltipBubble(props: { text: string }) {
 /** A row of buttons that belong together. */
 export function ButtonRow(props: { children: JSX.Element; class?: string }) {
   return <View class={`flex-row items-center gap-2 ${props.class ?? ""}`}>{props.children}</View>;
+}
+
+/** A few actions of one kind side by side (new folder, new build): icon buttons in one frame, a rule between them, each
+ * saying what it does in its hint. A toolbar for the keyboard and screen readers: Tab enters it, the arrows move along. */
+export function ButtonGroup(props: {
+  label: string;
+  items: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; testID?: string }[];
+}) {
+  return (
+    <Toolbar accessibilityLabel={props.label} class="h-7 flex-row items-stretch overflow-hidden rounded-(--radius) border border-border bg-secondary">
+      <Each of={props.items} key={(i) => i.label}>
+        {(item, index) => (
+          <BaseButton
+            onPress={item().onPress}
+            disabled={item().disabled}
+            accessibilityLabel={item().label}
+            testID={item().testID}
+            tooltip={<TooltipBubble text={item().label} />}
+            class={`w-8 items-center justify-center hover:bg-accent active:bg-accent/80 focus-visible:bg-accent disabled:opacity-50 ${WASH} ${PRESS}`}
+            classList={{ "border-l border-border": index() > 0 }}
+          >
+            <Icon name={item().icon} size="sm" tone="foreground" />
+          </BaseButton>
+        )}
+      </Each>
+    </Toolbar>
+  );
 }

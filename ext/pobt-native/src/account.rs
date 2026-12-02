@@ -158,7 +158,7 @@ fn get(account: &Account, path: &str) -> Result<String, String> {
     } else {
         format!("POBT/{} (+https://github.com/huacnlee/pobt)", env!("CARGO_PKG_VERSION"))
     };
-    let mut req = ureq::get(&url)
+    let mut req = crate::proxy::get(&url)
         .timeout(std::time::Duration::from_secs(30))
         .set("User-Agent", &agent)
         .set("Accept", "application/json, text/plain, */*");
@@ -234,7 +234,7 @@ fn account_name(account: &Account) -> Result<String, String> {
 }
 
 /// The dictionary that turns Tencent's Chinese back to English, loaded once.
-fn reverse() -> &'static Reverse {
+pub(crate) fn reverse() -> &'static Reverse {
     static REV: OnceLock<Reverse> = OnceLock::new();
     REV.get_or_init(|| Reverse::load("zh-rCN"))
 }
@@ -283,7 +283,7 @@ fn has_chinese(s: &str) -> bool {
 
 /// Tencent's item in English, as far as the dictionary goes; `missed` counts
 /// the lines of mods it does not know, which stay in Chinese.
-fn translate_item(rev: &Reverse, item: &mut Value, missed: &mut usize) {
+pub(crate) fn translate_item(rev: &Reverse, item: &mut Value, missed: &mut usize) {
     let Some(obj) = item.as_object_mut() else { return };
     // A gem: POB reads its name only, which may be a support's.
     if obj.get("frameType").and_then(Value::as_i64) == Some(4) {

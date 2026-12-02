@@ -41,7 +41,7 @@ export function Row(props: {
       accessibilityLabel={props.label}
       accessibilityHint={props.hint}
       testID={props.testID}
-      class={`min-h-8 flex-row items-center gap-3 rounded-sm px-2.5 py-1.5 ${WASH} hover:bg-accent/60 active:bg-accent selected:bg-accent focus-visible:ring-2 focus-visible:ring-ring ${props.class ?? ""}`}
+      class={`min-h-8 select-none flex-row items-center gap-3 rounded-sm px-2.5 py-1.5 ${WASH} hover:bg-accent/60 active:bg-accent selected:bg-accent focus-visible:ring-2 focus-visible:ring-ring ${props.class ?? ""}`}
     >
       {props.children}
     </Button>

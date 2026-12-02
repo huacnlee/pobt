@@ -25,15 +25,18 @@ export function Modal(props: {
     >
       {/* its content is made as it opens, so it starts fresh each time */}
       <If when={props.open}>
-        <View class="gap-1">
-          <Text role="header" class="font-display text-lg tracking-wide text-popover-foreground">
-            {props.title}
-          </Text>
-          <If when={props.description}>
-            <Text class="text-sm text-muted-foreground">{props.description}</Text>
-          </If>
+        {/* its title and body are a page's: their text is selected and copied as a page's */}
+        <View selectable class="shrink gap-3">
+          <View class="gap-1">
+            <Text role="header" class="font-display text-lg tracking-wide text-popover-foreground">
+              {props.title}
+            </Text>
+            <If when={props.description}>
+              <Text class="text-sm text-muted-foreground">{props.description}</Text>
+            </If>
+          </View>
+          {props.children}
         </View>
-        {props.children}
         <If when={props.footer}>
           <View class="flex-row items-center justify-end gap-2">{props.footer}</View>
         </If>

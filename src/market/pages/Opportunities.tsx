@@ -3,7 +3,7 @@ import { t } from "../data/i18n";
 import { cyclePath, opportunityTitle, phrase } from "../data/phrase";
 import { ItemArt } from "../ui/ItemArt";
 import { createMotion, List, resource, signal, Text, View } from "nsh";
-import { errorText } from "../data/ninja";
+import { errorDetail, errorText } from "../data/ninja";
 import { fetchOpportunities, itemIcons, retry } from "../data/market";
 import { engine } from "../data/engine";
 import type { Cycle, Opportunity, OpportunitiesFile, Risk } from "../data/types";
@@ -151,7 +151,7 @@ export function Opportunities() {
       }
       footer={<Disclaimer />}
     >
-      <If when={!data.error()} else={<ErrorState message={errorText(data.error())} onRetry={() => retry(data)} />}>
+      <If when={!data.error()} else={<ErrorState message={errorText(data.error())} detail={errorDetail(data.error())} onRetry={() => retry(data)} />}>
         <If when={data()} else={<View class="p-4"><SkeletonList rows={5} rowClass="h-24 rounded-(--radius-lg)" /></View>}>
           {(file) => (
             <List

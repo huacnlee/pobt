@@ -88,7 +88,7 @@ time:
   daysAgo: "%{n} 天前"
 
 error:
-  network: 连不上 poe.ninja，请检查网络。
+  network: POBT 连不上 poe.ninja。如果浏览器能打开它，POBT 可能需要代理：在启动器的「网络代理」中设置，然后重启 POBT。
   busy: poe.ninja 请求过于频繁，稍后会自动重试。
   server: "poe.ninja 出错了（%{status}）"
 
@@ -381,15 +381,15 @@ update:
   done: 行情已更新
   refresh: 更新行情
   offline: "离线 · 数据更新于 %{ago}"
-  offlineEmpty: 离线：连不上 poe.ninja
-  offlineToast: 离线，显示的是本机保存的行情
+  offlineEmpty: 离线：连不上 poe.ninja（可能需要代理）
+  offlineToast: 连不上 poe.ninja，显示的是本机保存的行情。可能需要代理：在启动器的「网络代理」中设置。
   stale: "更新失败 · 数据更新于 %{ago}"
 
 settings:
   title: 设置
   general: 通用
   language: 语言
-  languageHint: 物品名称跟着切换；中文使用国服（腾讯）的译名
+  languageHint: 物品名称跟着切换；中文使用腾讯服的译名
   system: 跟随系统
   interval: 检查提醒的间隔
   intervalHint: 行情本身每小时最多更新一次；只在 POBT 打开时检查提醒
@@ -449,7 +449,7 @@ atlas:
   nothing: 尚未分配点数
   nothingHint: 点击节点即可点亮通往它的路径；点击已点亮的节点会取消它以及依附于它的节点。
   importTitle: 导入异界天赋树
-  importHint: 粘贴 pathofexile.com、国服、台服或韩服官网的异界天赋树链接（poeplanner 等规划器都能导出这种链接），或者其中的代码。
+  importHint: 粘贴 pathofexile.com、腾讯服、台服或韩服官网的异界天赋树链接（poeplanner 等规划器都能导出这种链接），或者其中的代码。
   importPlaceholder: https://poe.game.qq.com/atlas-skill-tree/…
   paste: 粘贴
   importInvalid: 这不是异界天赋树的链接或代码
@@ -459,7 +459,7 @@ atlas:
   exportHint: 链接可在官网打开这棵天赋树，也能导入 poeplanner 等规划器。
   site: 网站
   siteOfficial: 国际服（pathofexile.com）
-  siteTencent: 国服（poe.game.qq.com）
+  siteTencent: 腾讯服（poe.game.qq.com）
   siteTaiwan: 台服（pathofexile.tw）
   siteKakao: 韩服（poe.kakaogames.com）
   link: 链接
