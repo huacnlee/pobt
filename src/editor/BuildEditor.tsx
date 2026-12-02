@@ -289,6 +289,12 @@ function BuildView() {
   const tabs = () => all().filter((tab) => !GROUP_TABS.has(tab.value) || groupPages(tab.value as GroupKey).length > 0);
   // a group with no page (POBT_PAGE) shows the tree
   const shown = () => (tabs().some((tab) => tab.value === page()) ? page() : "tree");
+  // The pages shown at least once: one is made the first time it is shown, then kept (not every page at once).
+  const made = signal<string[]>([]);
+  effect(() => {
+    const key = shown();
+    if (!made().includes(key)) made.set([...made(), key]);
+  });
   return (
     <View class="flex-1">
       <Header />
@@ -301,10 +307,10 @@ function BuildView() {
               {build.error()}
             </Text>
           </If>
-          {/* Pages stay mounted and sized when hidden so state survives and the tree canvas keeps its
+          {/* Pages, once shown, stay mounted and sized when hidden so state survives and the tree canvas keeps its
               recording (display:none collapses it and forces a full re-record on show). */}
           <View class="flex-1">
-            <Each of={tabs().map((tab) => tab.value)}>
+            <Each of={tabs().map((tab) => tab.value).filter((key) => key === shown() || made().includes(key))}>
               {(key) => (
                 <View
                   // its text is selected and copied as a web page's; not the tree's (a canvas, dragged to pan) or a
@@ -312,7 +318,7 @@ function BuildView() {
                   selectable={!OWN_SELECTION.has(key())}
                   class={`absolute inset-0 flex ${FADE}`}
                   classList={{ "opacity-0": shown() !== key(), "opacity-100": shown() === key() }}
-                  style={{ pointerEvents: shown() === key() ? "auto" : "none", zIndex: shown() === key() ? 1 : 0 }}
+                  style={{ pointerEvents: shown() === key() ? "auto" : "none" }}
                   accessibilityElementsHidden={shown() !== key()}
                 >
                   {PAGES[key()]()}

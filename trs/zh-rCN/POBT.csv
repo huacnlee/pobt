@@ -12,6 +12,7 @@ Immune,免疫
 "Socket #{0}",插槽 #{0}
 "Active Skill #{0}","主动技能 #{0}"
 "Max allowed is {0}. You have {1} non-item/non-granted gem groups allocated.","最多允许 {0} 个。你当前有 {1} 个非物品/非授予的宝石组。"
+"You have too many gem groups allocated.","你配置了过多的宝石组。"
 Sockets,插槽
 "Any Loadout",任意配装
 "Del Unused",删除未使用
