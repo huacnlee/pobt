@@ -36,9 +36,9 @@ jobs:
       # into the app's `target`: not rust-cache's, which cannot read a workspace that does not exist yet.
       - uses: actions/cache@v4
         with:
-          path: |
-            target
-            .nsh/rust/Cargo.lock
+          # Not `.nsh/rust/Cargo.lock`: restored through restore-keys on a PR that changes Cargo.lock, an older lock
+          # keeps the describe workspace on the previous nsh-core beside the new one (E0308 in `nsh check`).
+          path: target
           key: nsh-target-${{ steps.toolchain.outputs.cachekey }}-${{ hashFiles('ext/pobt-native/Cargo.lock') }}
           restore-keys: nsh-target-${{ steps.toolchain.outputs.cachekey }}-
 
