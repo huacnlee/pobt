@@ -4,7 +4,7 @@ import { categoryLabel, influenceLabel, itemName, t } from "../data/i18n";
 import { createMotion, type JSX, reduceMotion, resource, signal, Text, token, View } from "nsh";
 import { Plot, Treemap } from "nsh/base/plot";
 import { errorDetail, errorText } from "../data/ninja";
-import { engine } from "../data/engine";
+import { engine, marketSource } from "../data/engine";
 import { fetchRows, fetchSummary, kindLabel, KINDS, retry, search } from "../data/market";
 import type { Brief, HeatCell, Kind, Period, Row as MarketRow, Summary } from "../data/types";
 import { openItem } from "../nav";
@@ -14,7 +14,7 @@ import { Sparkline } from "../ui/Chart";
 import { ItemRow } from "../ui/ItemRow";
 import { Disclaimer, Page } from "../ui/Page";
 import { Change } from "../ui/Stat";
-import { Button, Card, Empty, ErrorState, Input, Row, Skeleton, SkeletonList, Segmented } from "../../ui";
+import { Button, Card, Empty, ErrorState, Icon, Input, Row, Skeleton, SkeletonList, Segmented } from "../../ui";
 
 type View_ = "ranking" | "heatmap" | "movers" | "anomalies";
 
@@ -286,6 +286,16 @@ export function Market() {
       testID="page-market"
     >
       <If when={!summary.error()} else={<ErrorState message={errorText(summary.error())} detail={errorDetail(summary.error())} onRetry={() => retry(summary)} />}>
+        {/* Tencent's market: what it borrowed from the official realm's is a reference, not Tencent's price */}
+        <If when={summary() && marketSource().tencent}>
+          <Card class="border-warning/60" bodyClass="p-3 flex-row items-start gap-3" testID="borrowed-alert">
+            <Icon name="triangle-alert" tone="warning" />
+            <View class="flex-1 gap-0.5">
+              <Text class="text-sm font-semibold text-foreground">{t("market.borrowedTitle")}</Text>
+              <Text class="text-sm text-muted-foreground">{t("market.borrowedHint")}</Text>
+            </View>
+          </Card>
+        </If>
         <If when={summary()} else={<Skeleton class="h-[480px] rounded-(--radius-lg)" />}>
           {(s) => (
             <>

@@ -482,6 +482,7 @@ test("Tencent's market: poecurrency.top's prices, and what it lacks from the off
   await app.waitFor("通货仓库");
   // The official realm's Headhunter (30 div there) is 30 div here too, borrowed.
   await app.waitFor("~30 div");
+  await app.waitFor("borrowed-alert");
   await app.press("nav-opportunities");
   await app.waitFor("机会要按天的成交数据来算，只有 poe.ninja 的流放之路 1 国际服有；这个市场没有机会。");
 });

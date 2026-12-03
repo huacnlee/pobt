@@ -174,6 +174,8 @@ phrase:
   checkRate: 每一步先看兑换所的实时汇率，价差没了就停
 
 market:
+  borrowedTitle: 传奇等价格仅供参考
+  borrowedHint: 腾讯服交易所没有传奇和部分物品的价格，带 ~ 的是借用国际服的价格，按神圣石换算。两个服的经济不同，买卖前请到交易网站核实。
   realms:
     pc: 国际服
     poe2: 国际服
