@@ -1,17 +1,24 @@
 import { locale } from "nsh";
 import { t } from "../data/i18n";
 
-// How the app writes numbers: chaos and divine, changes, hours. Every number in the UI goes through these.
+// How the app writes numbers: prices in the market's base unit and divines, changes, hours. Every number in the UI
+// goes through these.
 
-/** A price in chaos, with `div` once it is worth a divine or more. */
-export function price(chaos: number, divine?: number): string {
-  if (divine && divine > 0 && chaos >= divine) return `${trim(chaos / divine)} div`;
-  return `${trim(chaos)} c`;
+/** The base unit of the market shown (source.ts): `c` for chaos orbs, `ex` for Path of Exile 2's exalted orbs. */
+let unit = "c";
+export function setUnit(u: string) {
+  unit = u;
 }
 
-/** Chaos only, signed: a profit or a loss. */
+/** A price in the base unit, with `div` once it is worth a divine or more. */
+export function price(chaos: number, divine?: number): string {
+  if (divine && divine > 0 && chaos >= divine) return `${trim(chaos / divine)} div`;
+  return `${trim(chaos)} ${unit}`;
+}
+
+/** The base unit only, signed: a profit or a loss. */
 export function signedChaos(chaos: number): string {
-  return `${chaos > 0 ? "+" : chaos < 0 ? "−" : ""}${trim(Math.abs(chaos))} c`;
+  return `${chaos > 0 ? "+" : chaos < 0 ? "−" : ""}${trim(Math.abs(chaos))} ${unit}`;
 }
 
 /** A change in percent, signed, with − as the minus sign. */

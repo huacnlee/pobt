@@ -19,7 +19,13 @@ interface DayFile {
   d: number[];
 }
 
-const folder = (league: string) => `history/${encodeURIComponent(league)}`;
+/** The folder the market shown keeps its days in (source.ts): `history` for Path of Exile 1's on poe.ninja. */
+let root = "history";
+export function setHistoryRoot(folder: string) {
+  root = folder;
+}
+
+const folder = (league: string) => `${root}/${encodeURIComponent(league)}`;
 const isDay = (name: string) => /^\d{4}-\d{2}-\d{2}\.json$/.test(name);
 /** Four significant digits: what a chart and a 20% tag need, at about half the size. */
 const short = (n: number) => (n > 0 ? Number(n.toPrecision(4)) : 0);
@@ -28,8 +34,8 @@ const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 /** The leagues with days kept, and the first and last of them. */
 export async function leagues(): Promise<{ league: string; start: string; last: string }[]> {
   const out = [];
-  for (const name of await list("history")) {
-    const days = (await list(`history/${name}`)).filter(isDay);
+  for (const name of await list(root)) {
+    const days = (await list(`${root}/${name}`)).filter(isDay);
     if (days.length) out.push({ league: decodeURIComponent(name), start: days[0].slice(0, 10), last: days[days.length - 1].slice(0, 10) });
   }
   return out.sort((a, b) => a.start.localeCompare(b.start));

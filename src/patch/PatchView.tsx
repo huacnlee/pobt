@@ -1,16 +1,21 @@
-// The price patch (Tools → Price patch): prices written into the game's own item names, so the game shows them on
-// the ground, in tooltips and in the stash (`神圣石 ‹172C›`). One tab a game installed, named by its game and realm.
-// A tab: the client (its folder, what it is); on the left what the patch labels (items and uniques, or one of them)
-// in which language, Patch and Restore; on the right the prices (where from, which league, when they were taken,
-// fetched as the tab opens) and the patch installed (when, from the prices of when). Tencent's clients are priced
-// from poecurrency.top, the others from poe.ninja. The game must be closed; an update of the game undoes the patch.
-import { type JSX, Scroll, signal, Text, View } from "nsh";
-import { followLanguage, itemName, tx } from "../market/data/i18n";
-import type { PriceSet, Priced } from "./core";
+// The price patch, a section of the market (Market → Price patch): the market's prices written into the game's own
+// item names, so the game shows them on the ground, in tooltips and in the stash (`神圣石 ‹172C›`). One tab a game
+// installed (POE1 · 腾讯服). A tab: the client; on the left what the patch labels (items and uniques, or one of them)
+// in which language, Patch (with how far it is) and Restore; on the right the prices it writes, the market's (its
+// source, league and age), and the patch installed. A client patches with its own market's prices: one of another
+// game or realm than the market shown offers to show its market. The game must be closed; an update of the game puts
+// its names back, and the page says so.
+import { type JSX, resource, signal, Text, View } from "nsh";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
-import { Accordion, AccordionItem, Badge, Button, Card, confirm, Empty, ErrorState, Field, Icon, IconButton, Input, ProgressBar, Row, Segmented, Select, Separator, Spinner, Tabs, toast } from "../ui";
+import { Accordion, AccordionItem, Badge, Button, Card, confirm, Empty, ErrorState, Field, Icon, IconButton, ProgressBar, Row, Select, Separator, Spinner, Tabs, toast } from "../ui";
+import { chooseMarketRealm, isTencent, realmName, realmsOf } from "../editor/market-realm";
+import { checkedAt, engine } from "../market/data/engine";
+import { tx } from "../market/data/i18n";
+import { chooseGame, currentSource } from "../market/data/source";
+import { go } from "../market/nav";
 import { ago } from "../market/ui/format";
+import { Disclaimer, Page } from "../market/ui/Page";
 import {
   addGame,
   apply,
@@ -22,9 +27,8 @@ import {
   type Kept,
   kept,
   loadGames,
-  loadPrices,
+  marketPrices,
   type Outcome,
-  priceState,
   refresh,
   removeGame,
   restore,
@@ -69,8 +73,10 @@ const installOf = (root: string): Install | undefined => {
   return i && !("error" in i) ? i : undefined;
 };
 
-const gameName = (i: Install) => (i.game === "poe2" ? "Path of Exile 2" : "Path of Exile");
-const realmName = (i: Install) => (i.tencent ? t("patch.tencent") : t("patch.official"));
+const gameName = (game: "poe1" | "poe2") => (game === "poe2" ? "POE2" : "POE1");
+const realmOf = (tencent: boolean) => (tencent ? t("patch.tencent") : t("patch.official"));
+/** A client, or a market: `POE1 · 腾讯服`. */
+const clientName = (game: "poe1" | "poe2", tencent: boolean) => `${gameName(game)} · ${realmOf(tencent)}`;
 const folderName = (root: string) => root.replace(/[\\/]+$/, "").split(/[\\/]/).pop() ?? root;
 
 /** A game's tab: its game and realm once read (its folder's name beside them when another tab has the same), else
@@ -78,10 +84,17 @@ const folderName = (root: string) => root.replace(/[\\/]+$/, "").split(/[\\/]/).
 function tabLabel(root: string, all: Kept[]): string {
   const name = (r: string) => {
     const i = installOf(r);
-    return i ? `${gameName(i)} · ${realmName(i)}` : folderName(r);
+    return i ? clientName(i.game, i.tencent) : folderName(r);
   };
   const own = name(root);
   return all.filter((g) => name(g.root) === own).length > 1 ? `${own} (${folderName(root)})` : own;
+}
+
+/** Shows the market of a client: its game, and a realm of its kind (Tencent's, or the official one). */
+function showMarketOf(i: Install) {
+  const realm = realmsOf(i.game).find((r) => isTencent(r) === i.tencent);
+  chooseGame(i.game);
+  if (realm) chooseMarketRealm(i.game, realm.id);
 }
 
 /** A line of a panel: its name, and what it is. */
@@ -95,7 +108,7 @@ function Line(props: { label: string; children: JSX.Element }) {
 }
 
 /** What the patch labels: one choice of three, each with what it means. */
-function ScopeChoice(props: { value: Scope; onChange: (s: Scope) => void; tencent: boolean }) {
+function ScopeChoice(props: { value: Scope; onChange: (s: Scope) => void }) {
   return (
     <View class="gap-2">
       <Each of={SCOPES}>
@@ -105,7 +118,7 @@ function ScopeChoice(props: { value: Scope; onChange: (s: Scope) => void; tencen
               <Icon name={props.value === s() ? "circle-check" : "minus"} tone={props.value === s() ? "primary" : "muted"} />
               <View class="flex-1 gap-0.5">
                 <Text class="text-sm font-semibold text-foreground">{t(`patch.scope.${s()}`)}</Text>
-                <Text class="text-xs text-muted-foreground">{props.tencent && s() !== "items" ? t("patch.scope.noUniques") : t(`patch.scope.${s()}Hint`)}</Text>
+                <Text class="text-xs text-muted-foreground">{t(`patch.scope.${s()}Hint`)}</Text>
               </View>
             </View>
           </Row>
@@ -115,66 +128,10 @@ function ScopeChoice(props: { value: Scope; onChange: (s: Scope) => void; tencen
   );
 }
 
-/** The most rows the price list shows: the dearest of those the search finds. */
-const LIST_ROWS = 200;
-
-/** A price's name as the page shows it: Tencent's Chinese as it came, else the English in the app's language (the
- * market's names), the English beside it when they differ. */
-const shownName = (p: Priced) => p.local ?? itemName(p.en ?? "");
-
-/** The prices the patch writes, dearest first, as the market lists them: items or uniques, found by either name. */
-function PriceList(props: { set: PriceSet; tencent: boolean }) {
-  const kind = signal<"items" | "uniques">("items");
-  const query = signal("");
-  const rows = () => {
-    const q = query().trim().toLowerCase();
-    const list = kind() === "uniques" ? props.set.uniques : props.set.items;
-    return [...list]
-      .filter((p) => !q || `${shownName(p)} ${p.en ?? ""}`.toLowerCase().includes(q))
-      .sort((a, b) => b.value - a.value)
-      .slice(0, LIST_ROWS);
-  };
-  return (
-    <Card title={t("patch.list")} bodyClass="p-4 gap-3" testID="patch-list">
-      <View class="flex-row items-center gap-3">
-        <If when={!props.tencent}>
-          <Segmented
-            label={t("patch.list")}
-            value={kind()}
-            onChange={(k) => kind.set(k)}
-            items={[
-              { value: "items" as const, label: `${t("patch.scope.items")} ${props.set.items.length}` },
-              { value: "uniques" as const, label: `${t("patch.scope.uniques")} ${props.set.uniques.length}` },
-            ]}
-          />
-        </If>
-        <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("patch.search")} icon="search" accessibilityLabel={t("patch.search")} class="w-72" />
-        <Text class="flex-1 text-right text-xs text-muted-foreground">{t("patch.listHint", { n: LIST_ROWS })}</Text>
-      </View>
-      <View>
-        <Each of={rows()} key={(p) => `${p.local ?? ""}|${p.en ?? ""}`}>
-          {(p) => (
-            <View class="min-h-8 flex-row items-center gap-3 border-b border-border/50 px-1">
-              <Text class="flex-1 truncate text-sm text-foreground">{shownName(p())}</Text>
-              <If when={p().en && p().en !== shownName(p())}>
-                <Text class="flex-1 truncate text-xs text-muted-foreground">{p().en!}</Text>
-              </If>
-              <Text class="w-28 text-right text-sm font-semibold tabular-nums text-primary">{p().label}</Text>
-            </View>
-          )}
-        </Each>
-        <If when={!rows().length}>
-          <Text class="py-4 text-center text-sm text-muted-foreground">{t("patch.listEmpty")}</Text>
-        </If>
-      </View>
-    </Card>
-  );
-}
-
 /** One game's tab. */
 function GamePanel(props: { game: Kept }) {
   const busy = signal<"apply" | "restore" | null>(null);
-  // How far a patch is: fetching the prices, then the native side's steps (`Pob.pricePatchProgress`).
+  // How far a patch is: the market's prices made labels, then the native side's steps (`Pob.pricePatchProgress`).
   const progress = signal<{ step: string; done: number; total: number } | null>(null);
   const last = signal<Outcome | null>(null);
   const opened = signal<string[]>([]);
@@ -184,16 +141,13 @@ function GamePanel(props: { game: Kept }) {
   };
   const language = (i: Install) => props.game.language ?? i.language ?? i.languages[0] ?? "en";
   const scope = (): Scope => props.game.scope ?? "all";
-  // The prices are fetched as the tab shows, once a run (Refresh asks again).
-  let asked = "";
-  const priced = (i: Install) => {
-    const key = `${i.game}:${i.tencent}`;
-    if (asked !== key) {
-      asked = key;
-      void loadPrices(i.game, i.tencent).catch(() => {});
-    }
-    return priceState(i.game, i.tencent);
-  };
+  /** Whether the market shown is this client's (its game and its kind of realm). */
+  const ownMarket = (i: Install) => currentSource().game === i.game && currentSource().tencent === i.tencent;
+  // The prices it writes: the market's, again with each update of it.
+  const prices = resource(
+    () => [engine.version(), currentSource().key] as const,
+    () => marketPrices(currentSource().game),
+  );
   const run = async (i: Install) => {
     busy.set("apply");
     progress.set({ step: "prices", done: 0, total: 7 });
@@ -205,14 +159,15 @@ function GamePanel(props: { game: Kept }) {
       }
     }, 200);
     try {
-      const set = await loadPrices(i.game, i.tencent);
+      const set = await marketPrices(i.game);
+      const meta = engine.meta();
       const done = await apply({
         root: i.root,
         language: language(i),
         items: scope() === "uniques" ? [] : set.items,
         uniques: scope() === "items" ? [] : set.uniques,
-        source: set.source,
-        pricesAt: set.at,
+        source: currentSource().key,
+        pricesAt: meta?.at ?? "",
       });
       last.set(done);
       toast(t("patch.done", { items: done.items, uniques: done.uniques }));
@@ -245,10 +200,9 @@ function GamePanel(props: { game: Kept }) {
         {(i) => (
           <View class="gap-4">
             {/* the client */}
-            <Card bodyClass="p-4 gap-3">
+            <Card bodyClass="p-4 gap-2">
               <View class="flex-row items-center gap-3">
-                <Text class="font-display text-lg text-foreground">{gameName(i())}</Text>
-                <Badge label={realmName(i())} tone="primary" />
+                <Text class="font-display text-lg text-foreground">{clientName(i().game, i().tencent)}</Text>
                 <Badge label={i().ggpk ? "Content.ggpk" : "Bundles2"} />
                 <View class="flex-1" />
                 <IconButton icon="folder-open" size="sm" label={t("patch.openFolder")} onPress={() => Pob.openDir(props.game.root)} />
@@ -256,11 +210,28 @@ function GamePanel(props: { game: Kept }) {
               </View>
               <Text class="text-sm text-muted-foreground">{props.game.root}</Text>
             </Card>
+            {/* an update of the game put its names back */}
+            <If when={i().undone}>
+              <Card class="border-warning/60" bodyClass="p-4 flex-row items-center gap-3">
+                <Icon name="triangle-alert" tone="warning" />
+                <Text class="flex-1 text-sm text-foreground">{t("patch.undone")}</Text>
+              </Card>
+            </If>
+            {/* another game's or realm's market is shown */}
+            <If when={!ownMarket(i())}>
+              <Card class="border-primary/50" bodyClass="p-4 flex-row items-center gap-3">
+                <Icon name="info" tone="primary" />
+                <Text class="flex-1 text-sm text-foreground">
+                  {t("patch.otherMarket", { market: clientName(currentSource().game, currentSource().tencent), client: clientName(i().game, i().tencent) })}
+                </Text>
+                <Button label={t("patch.showMarket", { market: clientName(i().game, i().tencent) })} variant="gold" size="sm" onPress={() => showMarketOf(i())} testID="patch-show-market" />
+              </Card>
+            </If>
             <View class="flex-row flex-wrap items-start gap-4">
               {/* what the patch labels, and doing it */}
               <Card title={t("patch.content")} class="min-w-80 flex-1" bodyClass="p-4 gap-4">
                 <Field label={t("patch.scope.title")}>
-                  <ScopeChoice value={scope()} onChange={(s) => chooseScope(props.game.root, s)} tencent={i().tencent} />
+                  <ScopeChoice value={scope()} onChange={(s) => chooseScope(props.game.root, s)} />
                 </Field>
                 <Field label={t("patch.language")} hint={language(i()) === "en" ? t("patch.englishHint") : t("patch.languageHint")}>
                   <Select
@@ -277,7 +248,7 @@ function GamePanel(props: { game: Kept }) {
                     icon="wand-sparkles"
                     variant="primary"
                     busy={busy() === "apply"}
-                    disabled={!!busy() || !priced(i())?.set}
+                    disabled={!!busy() || !ownMarket(i()) || !prices()}
                     onPress={() => run(i())}
                     testID="patch-apply"
                   />
@@ -294,37 +265,41 @@ function GamePanel(props: { game: Kept }) {
                   )}
                 </If>
                 <Text class="text-xs text-muted-foreground">{t("patch.closeGame")}</Text>
+                <Text class="text-xs text-muted-foreground">{t("patch.afterUpdate")}</Text>
               </Card>
-              {/* the prices, and the patch installed */}
+              {/* the prices it writes, and the patch installed */}
               <Card
                 title={t("patch.prices")}
                 class="min-w-80 flex-1"
                 bodyClass="p-4 gap-3"
-                actions={<IconButton icon="refresh-cw" size="sm" label={t("patch.refresh")} disabled={priced(i())?.loading} onPress={() => void loadPrices(i().game, i().tencent, true).catch(() => {})} />}
+                actions={<Button label={t("patch.seePrices")} size="sm" variant="ghost" trailingIcon="chevron-right" onPress={() => go("market")} />}
               >
                 <Line label={t("patch.source")}>
-                  <Text class="text-sm text-foreground">{i().tencent ? "poecurrency.top" : "poe.ninja"}</Text>
+                  <Text class="text-sm text-foreground">
+                    {`${clientName(currentSource().game, currentSource().tencent)} · ${currentSource().tencent ? t("patch.fromPoecurrency") : t("patch.fromNinja")}`}
+                  </Text>
                 </Line>
                 <Line label={t("patch.league")}>
-                  <Text class="text-sm text-foreground">{priced(i())?.set?.league || t("patch.currentLeague")}</Text>
+                  <Text class="text-sm text-foreground">{engine.meta()?.league ?? "—"}</Text>
                 </Line>
                 <Line label={t("patch.pricesAt")}>
-                  <If when={priced(i())?.set} else={priced(i())?.error ? <Text class="text-sm text-destructive">{priced(i())!.error!}</Text> : <Spinner size="sm" />}>
-                    {(set) => <Text class="text-sm tabular-nums text-foreground">{whenAgo(set().at)}</Text>}
+                  <If when={engine.meta()} else={<Spinner size="sm" />}>
+                    {(m) => <Text class="text-sm tabular-nums text-foreground">{whenAgo(checkedAt(m()))}</Text>}
                   </If>
                 </Line>
-                <If when={priced(i())?.set}>
+                <If when={prices()}>
                   {(set) => (
                     <Line label={t("patch.count")}>
-                      <Text class="text-sm tabular-nums text-foreground">
-                        {i().tencent ? t("patch.countItems", { items: set().items.length }) : t("patch.countBoth", { items: set().items.length, uniques: set().uniques.length })}
-                      </Text>
+                      <Text class="text-sm tabular-nums text-foreground">{t("patch.countBoth", { items: set().items.length, uniques: set().uniques.length })}</Text>
                     </Line>
                   )}
                 </If>
+                <If when={currentSource().tencent}>
+                  <Text class="text-xs text-muted-foreground">{t("patch.borrowed")}</Text>
+                </If>
                 <Separator />
                 <Line label={t("patch.status")}>
-                  <If when={i().patch} else={<Text class="text-sm text-muted-foreground">{t("patch.none")}</Text>}>
+                  <If when={i().patch} else={<Text class="text-sm text-muted-foreground">{i().undone ? t("patch.undoneShort") : t("patch.none")}</Text>}>
                     {(p) => (
                       <View class="gap-1">
                         <Text class="text-sm tabular-nums text-foreground">{t("patch.patchedAt", { when: whenAgo(new Date(p().at * 1000).toISOString()) })}</Text>
@@ -345,7 +320,6 @@ function GamePanel(props: { game: Kept }) {
                 </If>
               </Card>
             </View>
-            <If when={priced(i())?.set}>{(set) => <PriceList set={set()} tencent={i().tencent} />}</If>
           </View>
         )}
       </If>
@@ -353,30 +327,7 @@ function GamePanel(props: { game: Kept }) {
   );
 }
 
-/** The tool's page, headed as the market's pages are (market/ui/Page.tsx), its games' tabs under the header. */
-function Screen(props: { actions: JSX.Element; tabs?: JSX.Element; children: JSX.Element }) {
-  return (
-    <View selectable testID="page-patch" class="flex-1 bg-background">
-      <View class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-4">
-        <Text role="header" class="shrink truncate font-display text-lg tracking-widest text-primary">
-          {t("patch.title")}
-        </Text>
-        <Text class="flex-1 truncate text-sm text-muted-foreground">{t("patch.subtitle")}</Text>
-        <View class="flex-row items-center gap-2">{props.actions}</View>
-      </View>
-      {props.tabs}
-      <Scroll class="flex-1" contentClass="gap-4 p-4" scrollbar>
-        {props.children}
-      </Scroll>
-      <View class="border-t border-border bg-card px-4 py-1.5">
-        <Text class="text-xs text-muted-foreground">{`${t("patch.notes")} ${t("common.notAffiliated")}`}</Text>
-      </View>
-    </View>
-  );
-}
-
-export function PatchView() {
-  followLanguage();
+export function PatchPage() {
   const loaded = signal<string | null>(null);
   void loadGames().then(
     () => loaded.set(""),
@@ -408,21 +359,23 @@ export function PatchView() {
     }
   };
   return (
-    <Screen
+    <Page
+      title={t("patch.title")}
+      subtitle={t("patch.subtitle")}
+      testID="page-patch"
       actions={<Button label={t("patch.add")} icon="folder-plus" size="sm" onPress={add} testID="patch-add" />}
-      tabs={
-        <If when={list().length}>
-          <Tabs
-            label={t("patch.games")}
-            items={list().map((g) => ({ value: g.root, label: tabLabel(g.root, list()) }))}
-            value={shown()?.root ?? ""}
-            onChange={(root: string) => chosen.set(root)}
-            class="h-9 border-b border-border bg-background px-1"
-          />
-        </If>
-      }
+      footer={<Disclaimer />}
     >
       <Text class="text-sm text-muted-foreground">{t("patch.intro")}</Text>
+      <If when={list().length}>
+        <Tabs
+          label={t("patch.games")}
+          items={list().map((g) => ({ value: g.root, label: tabLabel(g.root, list()) }))}
+          value={shown()?.root ?? ""}
+          onChange={(root: string) => chosen.set(root)}
+          class="h-9 border-b border-border"
+        />
+      </If>
       <If when={loaded() !== null} else={<Spinner />}>
         <If when={!loaded()} else={<ErrorState message={loaded()!} />}>
           <If
@@ -437,6 +390,7 @@ export function PatchView() {
           </If>
         </If>
       </If>
-    </Screen>
+      <Text class="text-xs text-muted-foreground">{t("patch.notes")}</Text>
+    </Page>
   );
 }

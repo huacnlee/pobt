@@ -12,19 +12,18 @@ export { t };
  * one locales/ lacks shows as `<locale>.<key>`. */
 export const tx = t as (key: string, options?: Record<string, unknown>) => string;
 
-/** A market page's name (poe.ninja's category, such as `DivinationCard`) in the app's language. */
-export function categoryLabel(category: string): string {
-  const key = `category.${category}`;
+/** `key`'s words, or `fallback` when it has none (a missing key comes back as itself, the locale in front). */
+const wordsOr = (key: string, fallback: string) => {
   const label = tx(key);
-  return label === key ? category : label;
-}
+  return label.endsWith(key) ? fallback : label;
+};
+
+/** A market page's name (poe.ninja's category, such as `DivinationCard`) in the app's language; a category already in
+ * words (Tencent's `通货仓库`) as it is. */
+export const categoryLabel = (category: string): string => wordsOr(`category.${category}`, category);
 
 /** An influence (`Shaper`…) in the app's language. */
-export function influenceLabel(influence: string): string {
-  const key = `influence.${influence}`;
-  const label = tx(key);
-  return label === key ? influence : label;
-}
+export const influenceLabel = (influence: string): string => wordsOr(`influence.${influence}`, influence);
 
 /** Whether the app shows simplified Chinese now: Tencent's names are the China realm's. */
 export const isChinese = () => /^zh(-cn|-hans|$)/.test(locale().toLowerCase());

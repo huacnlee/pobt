@@ -53,7 +53,7 @@ function PriceRow(props: { row: MarketRow; divine: number; rank: number }) {
         <Text class="text-xs text-muted-foreground line-clamp-1">{detail()}</Text>
       </View>
       <Sparkline values={props.row.spark} />
-      <Text class="w-24 text-right text-sm tabular-nums text-foreground">{price(props.row.chaos, props.divine)}</Text>
+      <Text class="w-24 text-right text-sm tabular-nums text-foreground">{`${props.row.borrowed ? "~" : ""}${price(props.row.chaos, props.divine)}`}</Text>
       <View class="w-20">
         <Change value={props.row.change1d} />
       </View>

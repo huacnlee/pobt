@@ -16,8 +16,12 @@ export interface Price {
   name: string;
   /** Its base type (a unique's, a card's or currency's own name). */
   baseType: string;
+  /** Its name in the market's own language, when the source names it so: Tencent's Chinese. */
+  local?: string;
+  /** Taken from another market for want of one here (Tencent's, from the official realm's): shown with `~`. */
+  borrowed?: boolean;
   kind: Kind;
-  /** Price of one, in chaos orbs. */
+  /** Price of one, in chaos orbs (in Path of Exile 2's markets, exalted orbs: the market's base unit). */
   chaos: number;
   /** Listings the price was taken from: how many sellers compete. */
   listings: number;

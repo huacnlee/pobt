@@ -1,10 +1,11 @@
 // The price patch's games: the folders the player patches (found in the usual places the first time, or added), with
 // the language of each one's names when the player chose another than its settings say; and the calls to the native
-// side (`ext/pobt-native/src/patch`), which reads and writes the game's files off the UI thread.
+// side (`ext/pobt-native/src/patch`), which reads and writes the game's files off the UI thread; the prices are the
+// market's.
 import { signal, Storage } from "nsh";
 import { Pob } from "pobt/native";
-import type { Game, Priced, PriceSet } from "./core";
-import { pricesFor } from "./prices";
+import { fromRows, type Game, type Priced } from "./core";
+import { fetchRows, KINDS } from "../market/data/market";
 
 /** What the native side says of a game's folder. */
 export interface Install {
@@ -18,6 +19,8 @@ export interface Install {
   language: string | null;
   /** POBT's patch installed now; null when there is none (or the game was updated since). */
   patch: { at: number; items: number; uniques: number; language: string; source: string; pricesAt: string } | null;
+  /** POBT patched it and the game's index changed since: an update or a repair put its names back. */
+  undone: boolean;
 }
 
 export interface Outcome {
@@ -97,30 +100,12 @@ export function chooseScope(root: string, scope: Scope) {
   save((kept() ?? []).map((g) => (g.root === root ? { ...g, scope } : g)));
 }
 
-// ---- the prices, by game and realm
+// ---- the prices: the market's
 
-export type PriceState = { set?: PriceSet; error?: string; loading: boolean };
-export const prices = signal<Record<string, PriceState>>({});
-const priceKey = (game: Game, tencent: boolean) => `${game}:${tencent ? "tencent" : "ninja"}`;
-
-export const priceState = (game: Game, tencent: boolean): PriceState | undefined => prices()[priceKey(game, tencent)];
-
-/** The prices of a game's realm: those fetched in this run unless `again` (poe.ninja's pages are kept 50 minutes
- * anyway). */
-export async function loadPrices(game: Game, tencent: boolean, again = false): Promise<PriceSet> {
-  const key = priceKey(game, tencent);
-  const now = prices()[key];
-  if (now?.set && !again) return now.set;
-  prices.update((all) => ({ ...all, [key]: { ...all[key], loading: true, error: undefined } }));
-  try {
-    const set = await pricesFor(game, tencent);
-    prices.update((all) => ({ ...all, [key]: { set, loading: false } }));
-    return set;
-  } catch (e) {
-    const error = e instanceof Error ? e.message : String(e);
-    prices.update((all) => ({ ...all, [key]: { ...all[key], loading: false, error } }));
-    throw e;
-  }
+/** The patch's prices of the market shown (src/market): its rows of every kind, made labels. */
+export async function marketPrices(game: Game): Promise<{ items: Priced[]; uniques: Priced[] }> {
+  const files = await Promise.all(KINDS.map((k) => fetchRows(k)));
+  return fromRows(game, files.flatMap((f) => f.rows));
 }
 
 export const apply = async (req: { root: string; language: string; items: Priced[]; uniques: Priced[]; source: string; pricesAt: string }) =>

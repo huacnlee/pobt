@@ -112,6 +112,9 @@ pub struct Install {
     pub language: Option<String>,
     /// The patch installed now; None when there is none (or the game's index has changed since).
     pub patch: Option<State>,
+    /// Whether POBT patched this game and the game's index has changed since: an update or a repair of the game put
+    /// its names back, and it must be patched again.
+    pub undone: bool,
 }
 
 fn sha(b: &[u8]) -> String {
@@ -212,8 +215,11 @@ pub fn inspect(root: &Path) -> io::Result<Install> {
         .collect();
     let tencent = is_tencent(root);
     let language = if tencent { Some("zh-CN".to_string()) } else { configured_language(game) };
-    let patch = read_state(root).filter(|s| s.patched == sha(&current));
-    Ok(Install { root: root.to_string_lossy().into_owned(), game, tencent, ggpk: store.is_ggpk(), languages, language, patch })
+    let state = read_state(root);
+    let now = sha(&current);
+    let undone = state.as_ref().is_some_and(|s| s.patched != now);
+    let patch = state.filter(|s| s.patched == now);
+    Ok(Install { root: root.to_string_lossy().into_owned(), game, tencent, ggpk: store.is_ggpk(), languages, language, patch, undone })
 }
 
 /// Rows of a table by a key of each row's name.
@@ -625,6 +631,12 @@ mod tests {
         assert!(!root.join("Bundles2/PobtPrice.A.bundle.bin").exists() && !root.join("Bundles2/PobtPrice.B.bundle.bin").exists());
         assert!(inspect(&root).unwrap().patch.is_none());
         assert!(!restore(&root).unwrap());
+
+        // An update of the game (its own index again, a new one) undoes a patch: inspect says so.
+        apply(&priced("450C")).unwrap();
+        std::fs::write(root.join("Bundles2/_.index.bin"), &shipped).unwrap();
+        let after = inspect(&root).unwrap();
+        assert!(after.patch.is_none() && after.undone);
         std::fs::remove_dir_all(&tmp).ok();
     }
 }

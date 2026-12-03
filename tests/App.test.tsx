@@ -61,11 +61,12 @@ test("opens the market from the Tools menu, and back", async () => {
   await home(app);
 });
 
-test("opens the price patch from the Tools menu, and back", async () => {
+test("opens the price patch in the market, and back", async () => {
   // No game kept: it offers to add one's folder.
-  const app = await open("../App.tsx", { width: 1280, height: 820, storage: { "patch.games": "[]" } });
+  const app = await open("../App.tsx", { width: 1280, height: 820, storage: { "patch.games": "[]" }, network: { "https://poe.ninja/*": () => ({ error: "offline" }) } });
   await app.press("text:工具");
-  await app.press("text:物价补丁");
+  await app.press("text:市场");
+  await app.press("id:nav-patch");
   await app.waitFor("id:page-patch");
   await app.waitFor("text:没有找到游戏");
   await app.press("text:返回主界面");

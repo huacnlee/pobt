@@ -22,6 +22,7 @@ nav:
   market: Market
   watchlist: Watchlist
   ledger: Ledger
+  patch: Price patch
   settings: Settings
 
 category:
@@ -91,6 +92,7 @@ error:
   server: "poe.ninja failed (%{status})"
 
 opp:
+  noTrades: "Opportunities are made from days of trades, which only poe.ninja has, of Path of Exile 1's official realm: this market has none."
   title: Opportunities
   type: Type
   all: All
@@ -172,6 +174,14 @@ phrase:
   checkRate: Check the exchange's live rate before each step; stop once the spread is gone
 
 market:
+  realms:
+    pc: Official
+    poe2: Official
+    tencent: Tencent
+    garena: Taiwan
+    kakao: Korea
+  game: Game
+  realm: Realm
   searchHint: "The dearest %{n} found"
   ranking: By price
   rankingHint: "The %{n} dearest; a price from too few listings is left out"
@@ -450,7 +460,6 @@ atlas:
   noKeystone: No keystone
 
 patch:
-  tool: Price patch
   title: Price patch
   subtitle: Prices in the game's own item names
   intro: "Writes today's prices into the game's item names, so the game shows them on the ground, in tooltips and in the stash: Divine Orb ‹172C›. Currency, cards, fragments and the like by their price, uniques by the version listed most. Close the game first; patch again for newer prices. An update or a repair of the game puts its names back."
@@ -479,6 +488,13 @@ patch:
   done: "Prices written: %{items} items, %{uniques} uniques. Start the game to see them."
   unmatched: "%{n} prices matched no item of this game"
   gameRunning: Path of Exile is running. Close the game, then patch.
+  undone: "The game was updated (or repaired) since it was patched: its names are back as shipped. Patch it again."
+  undoneShort: Undone by an update of the game
+  afterUpdate: "Each update of the game puts its names back: patch again after one."
+  otherMarket: "The market shows %{market}: this client is %{client}, priced by its own market."
+  showMarket: "Show %{market}"
+  seePrices: See the prices
+  borrowed: "What Tencent's market lacks (uniques, most of all) comes from the official realm's, converted by the divine, and starts with ~."
   progress: Patching
   step:
     prices: Fetching the prices
@@ -488,21 +504,14 @@ patch:
     bundle: Writing POBT’s bundle
     write: Writing the index
     verify: Reading it back
-  list: Price list
-  search: Search by name
-  listHint: "The dearest %{n} found, as the patch writes them"
-  listEmpty: No price found
   games: Games
   content: What the patch labels
   closeGame: Close the game first. Changing the game’s files may get an account in trouble.
   prices: Prices
-  refresh: Fetch the prices again
   source: Source
   league: League
-  currentLeague: The current league
   pricesAt: Taken
   count: Prices
-  countItems: "%{items} items"
   countBoth: "%{items} items, %{uniques} uniques"
   status: Patch
   patchedAt: "Patched %{when}"
@@ -515,4 +524,3 @@ patch:
     itemsHint: Currency, cards, fragments and the like
     uniques: Uniques
     uniquesHint: Uniques, by the version listed most
-    noUniques: "poecurrency.top has no prices of uniques: only items are labeled"

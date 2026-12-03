@@ -1,4 +1,4 @@
-import { expect, open, type OpenOptions, type StubResponse, test } from "nsh/test";
+import { expect, open, type OpenOptions, type StubRequest, type StubResponse, test } from "nsh/test";
 import { ninja, OVERVIEWS, stubNinja } from "./testdata/ninja";
 
 /**
@@ -450,4 +450,38 @@ test("a toast shows whole, inside the window's bottom right corner", async () =>
   expect(box).not.toBeNull();
   expect(box!.x + box!.width).toBeLessThanOrEqual(1200);
   expect(box!.y).toBeGreaterThan(400);
+});
+
+test("Tencent's market: poecurrency.top's prices, and what it lacks from the official realm's with ~", async () => {
+  const stub = stubNinja();
+  const app = await open("./market.fixture.tsx", {
+    locale: "zh-CN",
+    width: 1200,
+    height: 800,
+    storage: { "market.realm": JSON.stringify({ poe1: "tencent" }) },
+    network: {
+      ...stub.network,
+      "https://poecurrency.top/*": (request: StubRequest) => {
+        if (request.url.includes("/season_list")) return { body: { poe1: ["Covens_of_Umbra", "standard"], poe2: ["0.5.5"] } };
+        return {
+          body: [
+            {
+              category_label: "通货仓库",
+              items: [
+                { item_name: "混沌石", engname: "Chaos Orb", currency_unit: "c", latest_buy1: 0, latest_sell1: 0 },
+                { item_name: "神圣石", engname: "Divine Orb", currency_unit: "c", latest_buy1: 300, latest_sell1: 300, latest_datetime: "2026-12-03 21:00:00" },
+              ],
+            },
+          ],
+        };
+      },
+    },
+  });
+  await app.waitUntil(() => app.texts().some((s) => s.startsWith("Covens of Umbra · 更新于") && s.endsWith("1 div = 300 c")), { timeout: 15000 });
+  await app.waitFor("腾讯服");
+  await app.waitFor("通货仓库");
+  // The official realm's Headhunter (30 div there) is 30 div here too, borrowed.
+  await app.waitFor("~30 div");
+  await app.press("nav-opportunities");
+  await app.waitFor("机会要按天的成交数据来算，只有 poe.ninja 的流放之路 1 国际服有；这个市场没有机会。");
 });

@@ -31,6 +31,8 @@ export interface ItemRowData {
   spark?: number[];
   tags: TagName[];
   icon?: string;
+  /** From another market (Tencent's, the official realm's): its price shown with `~`. */
+  borrowed?: boolean;
 }
 
 export function ItemRow(props: { item: ItemRowData; divine: number; change: number | undefined; onPress: () => void; showTags?: boolean; testID?: string }) {
@@ -49,7 +51,7 @@ export function ItemRow(props: { item: ItemRowData; divine: number; change: numb
         </View>
       </View>
       <Sparkline values={props.item.spark} />
-      <Text class="w-24 text-right text-sm tabular-nums text-foreground">{price(props.item.chaos, props.divine)}</Text>
+      <Text class="w-24 text-right text-sm tabular-nums text-foreground">{`${props.item.borrowed ? "~" : ""}${price(props.item.chaos, props.divine)}`}</Text>
       <View class="w-20">
         <Change value={props.change} />
       </View>

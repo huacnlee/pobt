@@ -14,9 +14,12 @@ import { Market } from "./pages/Market";
 import { Opportunities } from "./pages/Opportunities";
 import { OpportunityDetail } from "./pages/OpportunityDetail";
 import { Settings } from "./pages/Settings";
+import { PatchPage } from "../patch/PatchView";
 import { Watchlist } from "./pages/Watchlist";
 import { ago } from "./ui/format";
-import { IconButton, ProgressBar, Spinner, Tabs, toast } from "../ui";
+import { IconButton, ProgressBar, Segmented, Select, Spinner, Tabs, toast } from "../ui";
+import { chooseMarketRealm, marketRealm, realmsOf } from "../editor/market-realm";
+import { chooseGame, loadGame, marketGame } from "./data/source";
 
 function Screen(props: { route: Route }) {
   const r = props.route;
@@ -33,9 +36,36 @@ function Screen(props: { route: Route }) {
       return <Watchlist />;
     case "ledger":
       return <Ledger />;
+    case "patch":
+      return <PatchPage />;
     case "settings":
       return <Settings />;
   }
+}
+
+/** The market shown: a game, and its realm (the one market realm of the game, as the build editor's header chooses it). */
+function MarketChoice() {
+  const game = () => marketGame();
+  return (
+    <View class="flex-row items-center gap-2">
+      <Segmented
+        label={t("market.game")}
+        value={game()}
+        onChange={(g) => chooseGame(g)}
+        items={[
+          { value: "poe1" as const, label: "POE1", testID: "market-poe1" },
+          { value: "poe2" as const, label: "POE2", testID: "market-poe2" },
+        ]}
+      />
+      <Select
+        label={t("market.realm")}
+        value={marketRealm(game()).id}
+        onChange={(id) => chooseMarketRealm(game(), id)}
+        options={realmsOf(game()).map((r) => ({ value: r.id, title: tx(`market.realms.${r.id.replace(/-poe2$/, "")}`) }))}
+        class="w-28"
+      />
+    </View>
+  );
 }
 
 /** What is kept on the device has loaded and the market has started. */
@@ -47,7 +77,7 @@ let started = false;
 export function startMarket() {
   if (started) return;
   started = true;
-  Promise.all([watchlist.ready, ledger.ready, settings.ready]).then(() => {
+  Promise.all([watchlist.ready, ledger.ready, settings.ready, loadGame()]).then(() => {
     followLanguage();
     startEngine();
     startAlerts();
@@ -103,13 +133,16 @@ export function MarketView() {
       }
     >
       <View class="flex-1 bg-background">
-        <Tabs
-          label={t("common.navigation")}
-          items={SECTIONS.map((i) => ({ value: i.value, label: tx(i.label), testID: `nav-${i.value}` }))}
-          value={section()}
-          onChange={(s: Section) => go(s)}
-          class="h-9 border-b border-border bg-background px-1"
-        />
+        <View class="h-9 flex-row items-center gap-3 border-b border-border bg-background px-1 pr-4">
+          <Tabs
+            label={t("common.navigation")}
+            items={SECTIONS.map((i) => ({ value: i.value, label: tx(i.label), testID: `nav-${i.value}` }))}
+            value={section()}
+            onChange={(s: Section) => go(s)}
+            class="h-9 flex-1"
+          />
+          <MarketChoice />
+        </View>
         <NavStack state={stack} class="flex-1">
           {(route) => <Screen route={route} />}
         </NavStack>
