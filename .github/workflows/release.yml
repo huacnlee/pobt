@@ -115,7 +115,12 @@ jobs:
           fi
           gh release download "pro-v$version" --dir "$pro" --pattern "$pkg"
           sha="$(jq -r '.package.sha256' "$pro/latest.json")"
-          (cd "$pro" && echo "$sha  $pkg" | sha256sum -c)
+          # compared, not `sha256sum -c` from stdin: macOS's BSD sha256sum takes no list on stdin
+          actual="$(shasum -a 256 "$pro/$pkg" | cut -d " " -f 1)"
+          if [ "$actual" != "$sha" ]; then
+            echo "::error::$pkg is $actual, pro-v$version's latest.json says $sha"
+            exit 1
+          fi
           IFS=. read -r major minor patch <<< "${version%%[-+]*}"
           shell=$(( (major * 10000 + minor * 100 + patch) * 1000 ))
           build="$(jq -r '.package.build' "$pro/latest.json")"
