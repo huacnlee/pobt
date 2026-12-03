@@ -1,19 +1,15 @@
-// The price patch, a section of the market (Market → Price patch): the market's prices written into the game's own
-// item names, so the game shows them on the ground, in tooltips and in the stash (`神圣石 ‹172C›`). One tab a game
-// installed (POE1 · 腾讯服). A tab: the client; on the left what the patch labels (items and uniques, or one of them)
-// in which language, Patch (with how far it is) and Restore; on the right the prices it writes, the market's (its
-// source, league and age), and the patch installed. A client patches with its own market's prices: one of another
-// game or realm than the market shown offers to show its market. The game must be closed; an update of the game puts
-// its names back, and the page says so.
+// The price patch (a main tab): a market's prices written into the game's own item names, so the game shows them on
+// the ground, in tooltips and in the stash (`神圣石 ‹172C›`). One tab a game installed (POE1 · 腾讯服). A tab: the
+// client; on the left what the patch labels (items and uniques, or one of them) in which language, Patch (with how
+// far it is) and Restore; on the right the prices it writes, its own market's (the official realm's from poe.ninja,
+// Tencent's from poecurrency.top, whichever the market shows: their source, league and age), and the patch
+// installed. The game must be closed; an update of the game puts its names back, and the page says so.
 import { type JSX, resource, signal, Text, View } from "nsh";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
-import { Accordion, AccordionItem, Badge, Button, Card, confirm, Empty, ErrorState, Field, Icon, IconButton, ProgressBar, Row, Select, Separator, Spinner, Tabs, toast } from "../ui";
-import { chooseMarketRealm, isTencent, realmName, realmsOf } from "../editor/market-realm";
-import { checkedAt, engine } from "../market/data/engine";
+import { Accordion, AccordionItem, Badge, Button, Card, confirm, Empty, ErrorState, Field, Icon, IconButton, Popover, ProgressBar, Row, Select, Separator, Spinner, Tabs, toast } from "../ui";
 import { tx } from "../market/data/i18n";
-import { chooseGame, currentSource } from "../market/data/source";
-import { go } from "../market/nav";
+import { openTab } from "../app-settings";
 import { ago } from "../market/ui/format";
 import { Disclaimer, Page } from "../market/ui/Page";
 import {
@@ -26,8 +22,8 @@ import {
   inspect,
   type Kept,
   kept,
+  clientPrices,
   loadGames,
-  marketPrices,
   type Outcome,
   refresh,
   removeGame,
@@ -90,13 +86,6 @@ function tabLabel(root: string, all: Kept[]): string {
   return all.filter((g) => name(g.root) === own).length > 1 ? `${own} (${folderName(root)})` : own;
 }
 
-/** Shows the market of a client: its game, and a realm of its kind (Tencent's, or the official one). */
-function showMarketOf(i: Install) {
-  const realm = realmsOf(i.game).find((r) => isTencent(r) === i.tencent);
-  chooseGame(i.game);
-  if (realm) chooseMarketRealm(i.game, realm.id);
-}
-
 /** A line of a panel: its name, and what it is. */
 function Line(props: { label: string; children: JSX.Element }) {
   return (
@@ -141,12 +130,15 @@ function GamePanel(props: { game: Kept }) {
   };
   const language = (i: Install) => props.game.language ?? i.language ?? i.languages[0] ?? "en";
   const scope = (): Scope => props.game.scope ?? "all";
-  /** Whether the market shown is this client's (its game and its kind of realm). */
-  const ownMarket = (i: Install) => currentSource().game === i.game && currentSource().tencent === i.tencent;
-  // The prices it writes: the market's, again with each update of it.
+  // The prices it writes: its own market's, asked for as the tab shows (the pages are kept 50 minutes), and again
+  // on Refresh.
+  const asked = signal(0);
   const prices = resource(
-    () => [engine.version(), currentSource().key] as const,
-    () => marketPrices(currentSource().game),
+    () => {
+      const i = installOf(props.game.root);
+      return i ? ([i.game, i.tencent, asked()] as const) : false;
+    },
+    ([game, tencent]) => clientPrices(game, tencent),
   );
   const run = async (i: Install) => {
     busy.set("apply");
@@ -159,15 +151,14 @@ function GamePanel(props: { game: Kept }) {
       }
     }, 200);
     try {
-      const set = await marketPrices(i.game);
-      const meta = engine.meta();
+      const set = prices() ?? (await clientPrices(i.game, i.tencent));
       const done = await apply({
         root: i.root,
         language: language(i),
         items: scope() === "uniques" ? [] : set.items,
         uniques: scope() === "items" ? [] : set.uniques,
-        source: currentSource().key,
-        pricesAt: meta?.at ?? "",
+        source: set.source,
+        pricesAt: set.at,
       });
       last.set(done);
       toast(t("patch.done", { items: done.items, uniques: done.uniques }));
@@ -217,16 +208,6 @@ function GamePanel(props: { game: Kept }) {
                 <Text class="flex-1 text-sm text-foreground">{t("patch.undone")}</Text>
               </Card>
             </If>
-            {/* another game's or realm's market is shown */}
-            <If when={!ownMarket(i())}>
-              <Card class="border-primary/50" bodyClass="p-4 flex-row items-center gap-3">
-                <Icon name="info" tone="primary" />
-                <Text class="flex-1 text-sm text-foreground">
-                  {t("patch.otherMarket", { market: clientName(currentSource().game, currentSource().tencent), client: clientName(i().game, i().tencent) })}
-                </Text>
-                <Button label={t("patch.showMarket", { market: clientName(i().game, i().tencent) })} variant="gold" size="sm" onPress={() => showMarketOf(i())} testID="patch-show-market" />
-              </Card>
-            </If>
             <View class="flex-row flex-wrap items-start gap-4">
               {/* what the patch labels, and doing it */}
               <Card title={t("patch.content")} class="min-w-80 flex-1" bodyClass="p-4 gap-4">
@@ -248,7 +229,7 @@ function GamePanel(props: { game: Kept }) {
                     icon="wand-sparkles"
                     variant="primary"
                     busy={busy() === "apply"}
-                    disabled={!!busy() || !ownMarket(i()) || !prices()}
+                    disabled={!!busy() || !prices()}
                     onPress={() => run(i())}
                     testID="patch-apply"
                   />
@@ -272,19 +253,17 @@ function GamePanel(props: { game: Kept }) {
                 title={t("patch.prices")}
                 class="min-w-80 flex-1"
                 bodyClass="p-4 gap-3"
-                actions={<Button label={t("patch.seePrices")} size="sm" variant="ghost" trailingIcon="chevron-right" onPress={() => go("market")} />}
+                actions={<IconButton icon="refresh-cw" size="sm" label={t("patch.refreshPrices")} disabled={prices.loading()} onPress={() => asked.set(asked() + 1)} />}
               >
                 <Line label={t("patch.source")}>
-                  <Text class="text-sm text-foreground">
-                    {`${clientName(currentSource().game, currentSource().tencent)} · ${currentSource().tencent ? t("patch.fromPoecurrency") : t("patch.fromNinja")}`}
-                  </Text>
+                  <Text class="text-sm text-foreground">{i().tencent ? t("patch.fromPoecurrency") : t("patch.fromNinja")}</Text>
                 </Line>
                 <Line label={t("patch.league")}>
-                  <Text class="text-sm text-foreground">{engine.meta()?.league ?? "—"}</Text>
+                  <Text class="text-sm text-foreground">{prices()?.league ?? "—"}</Text>
                 </Line>
                 <Line label={t("patch.pricesAt")}>
-                  <If when={engine.meta()} else={<Spinner size="sm" />}>
-                    {(m) => <Text class="text-sm tabular-nums text-foreground">{whenAgo(checkedAt(m()))}</Text>}
+                  <If when={prices()} else={prices.error() ? <Text class="text-sm text-destructive">{errorText(prices.error())}</Text> : <Spinner size="sm" />}>
+                    {(set) => <Text class="text-sm tabular-nums text-foreground">{whenAgo(set().at)}</Text>}
                   </If>
                 </Line>
                 <If when={prices()}>
@@ -294,7 +273,7 @@ function GamePanel(props: { game: Kept }) {
                     </Line>
                   )}
                 </If>
-                <If when={currentSource().tencent}>
+                <If when={i().tencent}>
                   <Text class="text-xs text-muted-foreground">{t("patch.borrowed")}</Text>
                 </If>
                 <Separator />
@@ -363,10 +342,17 @@ export function PatchPage() {
       title={t("patch.title")}
       subtitle={t("patch.subtitle")}
       testID="page-patch"
-      actions={<Button label={t("patch.add")} icon="folder-plus" size="sm" onPress={add} testID="patch-add" />}
+      actions={
+        <>
+          {/* what it does and what it changes, asked for rather than in the way */}
+          <Popover trigger={<IconButton icon="info" size="sm" label={t("patch.about")} testID="patch-about" />} align="end" class="w-96 gap-3 p-4">
+            <Text class="text-sm text-popover-foreground">{t("patch.intro")}</Text>
+                </Popover>
+          <Button label={t("patch.add")} icon="folder-plus" size="sm" onPress={add} testID="patch-add" />
+        </>
+      }
       footer={<Disclaimer />}
     >
-      <Text class="text-sm text-muted-foreground">{t("patch.intro")}</Text>
       <If when={list().length}>
         <Tabs
           label={t("patch.games")}

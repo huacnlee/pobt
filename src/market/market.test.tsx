@@ -478,7 +478,6 @@ test("Tencent's market: poecurrency.top's prices, and what it lacks from the off
     },
   });
   await app.waitUntil(() => app.texts().some((s) => s.startsWith("Covens of Umbra · 更新于") && s.endsWith("1 div = 300 c")), { timeout: 15000 });
-  await app.waitFor("腾讯服");
   await app.waitFor("通货仓库");
   // The official realm's Headhunter (30 div there) is 30 div here too, borrowed.
   await app.waitFor("~30 div");

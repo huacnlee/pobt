@@ -1,11 +1,12 @@
 // The price patch's games: the folders the player patches (found in the usual places the first time, or added), with
 // the language of each one's names when the player chose another than its settings say; and the calls to the native
-// side (`ext/pobt-native/src/patch`), which reads and writes the game's files off the UI thread; the prices are the
-// market's.
+// side (`ext/pobt-native/src/patch`), which reads and writes the game's files off the UI thread; the prices are
+// each client's own market's.
 import { signal, Storage } from "nsh";
 import { Pob } from "pobt/native";
 import { fromRows, type Game, type Priced } from "./core";
-import { fetchRows, KINDS } from "../market/data/market";
+import { marketPricesOf } from "../market/data/engine";
+import { sourceOf } from "../market/data/source";
 
 /** What the native side says of a game's folder. */
 export interface Install {
@@ -100,12 +101,24 @@ export function chooseScope(root: string, scope: Scope) {
   save((kept() ?? []).map((g) => (g.root === root ? { ...g, scope } : g)));
 }
 
-// ---- the prices: the market's
+// ---- the prices: each client's own market's
 
-/** The patch's prices of the market shown (src/market): its rows of every kind, made labels. */
-export async function marketPrices(game: Game): Promise<{ items: Priced[]; uniques: Priced[] }> {
-  const files = await Promise.all(KINDS.map((k) => fetchRows(k)));
-  return fromRows(game, files.flatMap((f) => f.rows));
+export interface ClientPrices {
+  items: Priced[];
+  uniques: Priced[];
+  /** poe.ninja, or poecurrency.top (Tencent's). */
+  source: "ninja" | "poecurrency";
+  league: string;
+  /** When they were taken (ISO). */
+  at: string;
+}
+
+/** The prices of a client's own market, made labels: the official realm's from poe.ninja, Tencent's from
+ * poecurrency.top (with what it lacks from the official realm's, `~`), whichever market the market shows. */
+export async function clientPrices(game: Game, tencent: boolean): Promise<ClientPrices> {
+  const { league, prices, at } = await marketPricesOf(sourceOf(game, tencent));
+  const rows = prices.map((p) => ({ name: p.name, local: p.local, kind: p.kind, chaos: p.chaos, depth: p.listings, borrowed: p.borrowed }));
+  return { ...fromRows(game, rows), source: tencent ? "poecurrency" : "ninja", league, at };
 }
 
 export const apply = async (req: { root: string; language: string; items: Priced[]; uniques: Priced[]; source: string; pricesAt: string }) =>

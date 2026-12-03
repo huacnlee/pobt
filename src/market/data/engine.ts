@@ -347,25 +347,17 @@ async function compute(snapshot: Snapshot, trades: Map<string, Trades>, details:
   );
 }
 
+/** The pages of a source, as an update asks for them (with its progress, from the cache only offline) or as anything
+ * else does (`pricesOf`). */
+type Getter = (url: string) => Promise<Page>;
+
 /**
- * An update of a market other than Path of Exile 1's on poe.ninja (`offline`: from the cache only): Path of Exile 2's
- * league and pages on poe.ninja, or Tencent's season and prices on poecurrency.top with what they lack from the
- * official realm's poe.ninja. Nothing computed when no page changed since the market kept.
+ * The prices of a market other than Path of Exile 1's on poe.ninja with its trades, through `get`: Path of Exile 1's
+ * on poe.ninja without its bases, Path of Exile 2's, or Tencent's of either game on poecurrency.top with what they lack
+ * from the official realm's poe.ninja. `at`: when Tencent's were read; for poe.ninja's, none (now).
  */
-async function fetchOther(offlineOnly: boolean): Promise<void> {
-  const started = Date.now();
-  let asked = 0;
-  const poe2 = src.game === "poe2";
-  const ninjaPages = 1 + (poe2 ? POE2_EXCHANGE.length + POE2_UNIQUES.length : sources("").filter((s) => s.kind !== "base").length);
-  progress.set({ phase: "fetching", done: 0, total: ninjaPages + (src.tencent ? 2 : 0) });
-  const pages: Page[] = [];
-  const get = async (url: string) => {
-    const page = await getPage(url, { freshMs: FRESH_MINUTES * 60_000, offline: offlineOnly });
-    if (page.asked) asked++;
-    progress.update((p) => p && { ...p, done: p.done + 1 });
-    pages.push(page);
-    return page;
-  };
+async function collect(source: MarketSource, get: Getter): Promise<{ league: string; prices: Price[]; at?: string }> {
+  const poe2 = source.game === "poe2";
   // A page poe.ninja has not (a kind of item gone from the league) is left out.
   const maybe = (url: string) =>
     get(url).catch((e) => {
@@ -377,7 +369,7 @@ async function fetchOther(offlineOnly: boolean): Promise<void> {
     if (!poe2) {
       const league = leagueOf(await (await get(INDEX)).json());
       const prices: Price[] = [];
-      for (const source of sources(league).filter((x) => x.kind !== "base")) prices.push(...(await pricesOf(source, await get(source.url))));
+      for (const s of sources(league).filter((x) => x.kind !== "base")) prices.push(...(await pricesOf(s, await get(s.url))));
       return { league, prices, divine: prices.find((p) => p.name === "Divine Orb")?.chaos ?? 0 };
     }
     const league = leagueOf(await (await get(POE2_INDEX)).json());
@@ -394,24 +386,43 @@ async function fetchOther(offlineOnly: boolean): Promise<void> {
     }
     return { league, prices: poe2Prices(exchange, stash), divine: poe2Divine(exchange.map((e) => e.page)) };
   };
-  let league: string;
-  let prices: Price[];
-  let at: string;
-  if (src.tencent) {
-    const seasons = (await (await get(`${POECURRENCY}/season_list`)).json()) as Record<string, string[]>;
-    league = (seasons[src.game]?.[0] ?? "").replace(/_/g, " ") || "—";
-    const own = tencentPrices(src.game, (await (await get(`${POECURRENCY}/summary?version=${poe2 ? 2 : 1}`)).json()) as CurrencySummary);
-    const ownDivine = own.prices.find((p) => p.name === "Divine Orb")?.chaos ?? 0;
-    // What Tencent's market lacks (its uniques, most of all), from the official realm's: a market of prices only
-    const other = await ninja().catch((e) => (console.error("borrow", (e as Error).message), null));
-    prices = other ? borrow(own.prices, ownDivine, other.prices, other.divine) : own.prices;
-    at = own.at;
-  } else {
-    const own = await ninja();
-    league = own.league;
-    prices = own.prices;
-    at = new Date(offlineOnly ? Math.min(...pages.map((p) => p.head.fetchedAt)) : Date.now()).toISOString();
-  }
+  if (!source.tencent) return ninja();
+  const seasons = (await (await get(`${POECURRENCY}/season_list`)).json()) as Record<string, string[]>;
+  const league = (seasons[source.game]?.[0] ?? "").replace(/_/g, " ") || "—";
+  const own = tencentPrices(source.game, (await (await get(`${POECURRENCY}/summary?version=${poe2 ? 2 : 1}`)).json()) as CurrencySummary);
+  const ownDivine = own.prices.find((p) => p.name === "Divine Orb")?.chaos ?? 0;
+  // What Tencent's market lacks (its uniques, most of all), from the official realm's: a market of prices only
+  const other = await ninja().catch((e) => (console.error("borrow", (e as Error).message), null));
+  return { league, prices: other ? borrow(own.prices, ownDivine, other.prices, other.divine) : own.prices, at: own.at };
+}
+
+/** The prices of any market, whichever the market shows (the price patch's of a client): its pages from the cache
+ * while they are fresh, else asked for. */
+export async function marketPricesOf(source: MarketSource): Promise<{ league: string; prices: Price[]; at: string }> {
+  const r = await collect(source, (url) => getPage(url, { freshMs: FRESH_MINUTES * 60_000 }));
+  return { ...r, at: r.at ?? new Date().toISOString() };
+}
+
+/**
+ * An update of a market other than Path of Exile 1's on poe.ninja (`offline`: from the cache only): its prices
+ * (`collect`), and nothing computed when no page changed since the market kept.
+ */
+async function fetchOther(offlineOnly: boolean): Promise<void> {
+  const started = Date.now();
+  let asked = 0;
+  const poe2 = src.game === "poe2";
+  const ninjaPages = 1 + (poe2 ? POE2_EXCHANGE.length + POE2_UNIQUES.length : sources("").filter((s) => s.kind !== "base").length);
+  progress.set({ phase: "fetching", done: 0, total: ninjaPages + (src.tencent ? 2 : 0) });
+  const pages: Page[] = [];
+  const get = async (url: string) => {
+    const page = await getPage(url, { freshMs: FRESH_MINUTES * 60_000, offline: offlineOnly });
+    if (page.asked) asked++;
+    progress.update((p) => p && { ...p, done: p.done + 1 });
+    pages.push(page);
+    return page;
+  };
+  const { league, prices, at: read } = await collect(src, get);
+  const at = read ?? new Date(offlineOnly ? Math.min(...pages.map((p) => p.head.fetchedAt)) : Date.now()).toISOString();
   const before = meta();
   if (!offlineOnly && before?.league === league && !pages.some((p) => p.changed)) {
     const next: Meta = { ...before, checkedAt: new Date().toISOString() };

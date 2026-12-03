@@ -5,9 +5,15 @@ gate shader — with its art and colours inline, as it always was. The **build e
 desktop interface over the official Path of Building, which runs with no window (ext/pobt-native/src/host/service.rs)
 and does every calculation: the editor shows POB's own numbers and text, never computes or formats a game number.
 Its look follows the launcher's (the gate behind its first screen, gold trim, Cinzel titles); its layout follows
-go-pob's screens; its detail, Path of Building's. The **market** (src/market/, the Tools menu) is POBT's own too: the
-PoE1 market from poe.ninja and the trades worth making in it, drawn with the same
-controls as the build editor, under the same title bar.
+go-pob's screens; its detail, Path of Building's. The **market** (src/market/, a main tab) is POBT's own too: the
+market of each game and realm (poe.ninja's, Tencent's from poecurrency.top) and the trades worth making in it, drawn
+with the same controls as the build editor, under the same title bar.
+
+**The title bar** is every screen's: POBT, then the main tabs in the display face (Home, POB, Import characters, Market,
+Price patch, Atlas tree, POBT Pro's tools), the one shown lit with a gold rule under it; then the choices of the whole
+app as dropdowns (the game, the market's realm, the language) and Pro. A tab shown once stays made, hidden while
+another shows, so switching keeps where each was; nothing has a way back but the build editor's to its builds. The home
+and the Characters page draw the gate under the bar; the others start below it, on the solid bar.
 
 ## Targets
 

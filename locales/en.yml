@@ -174,7 +174,7 @@ phrase:
   checkRate: Check the exchange's live rate before each step; stop once the spread is gone
 
 market:
-  borrowedTitle: "Uniques and the like: a reference"
+  borrowedShort: "Prices with ~ are the official realm's, a reference"
   borrowedHint: "Tencent's exchange has no prices of uniques and some other items: those marked ~ are the official realm's, converted by the divine. Its economy is not Tencent's: check the trade site before buying or selling."
   realms:
     pc: Official
@@ -184,9 +184,7 @@ market:
     kakao: Korea
   game: Game
   realm: Realm
-  searchHint: "The dearest %{n} found"
   ranking: By price
-  rankingHint: "The %{n} dearest; a price from too few listings is left out"
   title: Market
   view: Market view
   heatmap: Heat map
@@ -468,7 +466,7 @@ patch:
   notes: "Only the game's index and a bundle of POBT's own are written; the index as it was is kept, and Restore writes it back. Changing the game's files is not something Grinding Gear Games or Tencent endorse: use it at your own risk."
   add: Add a game folder
   noGames: No game found
-  noGamesHint: Add the folder Path of Exile is installed in (the one with Content.ggpk or Bundles2).
+  noGamesHint: "Add the folder Path of Exile is installed in (the one with Content.ggpk or Bundles2)."
   notAGame: "Not a game folder: %{error}"
   openFolder: Open the folder
   forget: Remove from the list
@@ -490,12 +488,11 @@ patch:
   done: "Prices written: %{items} items, %{uniques} uniques. Start the game to see them."
   unmatched: "%{n} prices matched no item of this game"
   gameRunning: Path of Exile is running. Close the game, then patch.
+  about: About the price patch
   undone: "The game was updated (or repaired) since it was patched: its names are back as shipped. Patch it again."
   undoneShort: Undone by an update of the game
   afterUpdate: "Each update of the game puts its names back: patch again after one."
-  otherMarket: "The market shows %{market}: this client is %{client}, priced by its own market."
-  showMarket: "Show %{market}"
-  seePrices: See the prices
+  refreshPrices: Fetch the prices again
   borrowed: "What Tencent's market lacks (uniques, most of all) comes from the official realm's, converted by the divine, and starts with ~."
   progress: Patching
   step:

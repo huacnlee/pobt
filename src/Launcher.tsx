@@ -1,4 +1,4 @@
-import { Clipboard, effect, Image, type JSX, perfStats, Scroll, setFpsEnabled, Shader, signal, Text, View, type ViewStyle } from "nsh";
+import { Clipboard, effect, untracked, Image, type JSX, perfStats, Scroll, setFpsEnabled, Shader, signal, Text, View, type ViewStyle } from "nsh";
 import { t as marketT } from "nsh/i18n";
 import { currentWindow } from "nsh/desktop";
 import { checkForUpdate, downloadUpdate, installAndRestart, installOnQuit, shellInfo, type AppUpdate } from "nsh/updater";
@@ -12,6 +12,10 @@ import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
 import { Check, ChevronDown, ChevronLeft, ChevronRight } from "nsh-icon-lucide";
+import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, saveSettings } from "./app-settings";
+import { chooseMarketRealm, isTencent, marketRealm, realmsOf } from "./editor/market-realm";
+import { PatchPage } from "./patch/PatchView";
+import { createNavStack, NavStack } from "nsh/base";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
 import { MarketStatus, MarketView } from "./market/Shell";
 import { AtlasView } from "./atlas/AtlasView";
@@ -33,9 +37,8 @@ import {
   type Character,
   type Realm,
 } from "./accounts";
-import { analysisStrings, type BuildEntry } from "./analysis";
+import { type BuildEntry } from "./analysis";
 import { PANEL, SmallButton } from "./AnalysisView";
-import { AnalysisScreen } from "./AnalysisScreen";
 import { trCheckStrings } from "./trcheck";
 import { SessionDialogHost } from "./SessionDialog";
 import { TranslationCheck } from "./TranslationCheck";
@@ -98,6 +101,12 @@ const LANGUAGES: { value: string | null; name: string }[] = [
 
 interface Strings {
   games: Record<Game, string>;
+  /** The main tabs': the home, Path of Building's. */
+  home: string;
+  pob: string;
+  /** The classic Path of Building in the POB tab, not started: start it, and quit it. */
+  classicStart: string;
+  classicQuit: string;
   subtitle: string;
   pobFolder: string;
   notFound: string;
@@ -143,6 +152,10 @@ const UI: Record<string, Strings> = {
     unpacking: (p) => `Unpacking ${p}%`,
     installFailed: "Install failed",
     start: "Start",
+    home: "Home",
+    pob: "POB",
+    classicStart: "Start the classic Path of Building",
+    classicQuit: "Quit the classic Path of Building",
     back: "Launcher",
     loading: "Loading Path of Building…",
     needDir: "Choose the folder of Path of Building first",
@@ -173,6 +186,10 @@ const UI: Record<string, Strings> = {
     unpacking: (p) => `解压中 ${p}%`,
     installFailed: "安装失败",
     start: "启动",
+    home: "首页",
+    pob: "POB",
+    classicStart: "启动经典版 PoB",
+    classicQuit: "退出经典版 PoB",
     back: "返回主界面",
     loading: "正在加载 Path of Building…",
     needDir: "请先选择 Path of Building 的安装目录",
@@ -203,6 +220,10 @@ const UI: Record<string, Strings> = {
     unpacking: (p) => `解壓中 ${p}%`,
     installFailed: "安裝失敗",
     start: "啟動",
+    home: "首頁",
+    pob: "POB",
+    classicStart: "啟動經典版 PoB",
+    classicQuit: "退出經典版 PoB",
     back: "返回主介面",
     loading: "正在載入 Path of Building…",
     needDir: "請先選擇 Path of Building 的安裝目錄",
@@ -233,6 +254,10 @@ const UI: Record<string, Strings> = {
     unpacking: (p) => `압축 해제 중 ${p}%`,
     installFailed: "설치 실패",
     start: "시작",
+    home: "홈",
+    pob: "POB",
+    classicStart: "클래식 PoB 시작",
+    classicQuit: "클래식 PoB 종료",
     back: "처음 화면",
     loading: "Path of Building 불러오는 중…",
     needDir: "먼저 Path of Building 폴더를 선택하세요",
@@ -251,8 +276,6 @@ const UI: Record<string, Strings> = {
   },
 };
 
-/** The go-pob build editor's name in the Tools menu, in the launcher's language. */
-const editorLabel = () => (void useLanguageOnce(), editorT("goPob"));
 const legacyLabel = () => (void useLanguageOnce(), editorT("legacy"));
 const githubProxyLabel = () => (void useLanguageOnce(), editorT("githubProxy"));
 const fpsLabel = () => (void useLanguageOnce(), editorT("fps"));
@@ -260,12 +283,9 @@ const legacyHint = () => (void useLanguageOnce(), editorT("legacyHint"));
 const githubProxyHint = () => (void useLanguageOnce(), editorT("githubProxyHint"));
 /** The build editor's words for the launcher's own controls, in the launcher's language. */
 const launcherT = (key: Parameters<typeof editorT>[0]) => (void useLanguageOnce(), editorT(key));
-const launcherLabel = () => (void useLanguageOnce(), editorT("launcher"));
 const marketLabel = () => (void useLanguageOnce(), marketT("nav.tool"));
 const atlasLabel = () => (void useLanguageOnce(), marketT("atlas.tool"));
-const toolsBuildLabel = () => (void useLanguageOnce(), editorT("toolsBuild"));
-const toolsTradeLabel = () => (void useLanguageOnce(), editorT("toolsTrade"));
-const toolsPlanLabel = () => (void useLanguageOnce(), editorT("toolsPlan"));
+const patchLabel = () => (void useLanguageOnce(), marketT("nav.patch"));
 let languageSet: string | null | undefined;
 /** Puts the build editor in the launcher's language (its dictionary loads off the UI thread). */
 function useLanguageOnce() {
@@ -276,9 +296,9 @@ function useLanguageOnce() {
   }
 }
 
-/** The language the launcher last saved: for what has no settings of its own to hand. */
+/** The language chosen on the bar. Reactive. */
 function currentLanguage(): string | null {
-  return (JSON.parse(Pob.settings()) as Settings).language;
+  return appSettings().language;
 }
 
 function strings(language: string | null): Strings {
@@ -459,10 +479,10 @@ function MenuGroupLabel(props: { label: string; first?: boolean }) {
   );
 }
 
-function CardMenuItem(props: { label: string; color?: string; checked?: boolean; onSelect: () => void }) {
+function CardMenuItem(props: { label: string; color?: string; checked?: boolean; onSelect: () => void; testID?: string }) {
   const active = { backgroundColor: "rgba(177,141,78,0.18)" };
   return (
-    <MenuItem onSelect={props.onSelect} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 6 }} hoverStyle={active} focusStyle={active}>
+    <MenuItem testID={props.testID} onSelect={props.onSelect} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 6 }} hoverStyle={active} focusStyle={active}>
       <Text style={{ flex: 1, fontFamily: BODY, fontSize: 13, color: props.color ?? C.text }}>{props.label}</Text>
       <If when={props.checked}>
         <Icon icon={Check} size={12} strokeWidth={3} class={textIn(C.gold)} />
@@ -677,36 +697,123 @@ const TITLE_BAR = 44;
 /** The window's title bar, drawn by the app: POBT at the left (a link to the site); the system draws the window's
  * buttons in the reserved title bar area. Dragging it moves the window. Over the launcher's backdrop it is clear, with the version
  * and the update check; over Path of Building, `solid`, with only a way back to the launcher (`onBack`). */
+/** A main tab of the bar: its name in the display face, gold; the one shown lit, with a gold rule under it. */
+function MainTabItem(props: { label: string; selected: boolean; onPress: () => void; testID?: string }) {
+  const hover = signal(false);
+  const lit = () => props.selected || hover();
+  return (
+    <View
+      role="tab"
+      accessibilityLabel={props.label}
+      accessibilityState={{ selected: props.selected }}
+      testID={props.testID}
+      onPress={props.onPress}
+      onMouseEnter={() => hover.set(true)}
+      onMouseLeave={() => hover.set(false)}
+      style={{ height: TITLE_BAR, justifyContent: "center", paddingHorizontal: 10, marginTop: 4 }}
+    >
+      <Text
+        style={{
+          fontFamily: DISPLAY,
+          fontSize: 12,
+          fontWeight: "600",
+          letterSpacing: 1.5,
+          color: lit() ? "#fff3d0" : C.gold,
+          textShadow: lit() ? "0 0 10px rgba(240,220,170,0.6)" : "0 1px 2px #000",
+        }}
+      >
+        {props.label}
+      </Text>
+      <View style={{ position: "absolute", left: 10, right: 10, bottom: 6, height: 2, borderRadius: 1, backgroundColor: props.selected ? C.gold : "transparent" }} />
+    </View>
+  );
+}
+
+/** A choice of the bar as a dropdown: what is chosen, a chevron, and the choices in a menu, the chosen one checked. */
+function BarMenu(props: { label: string; value: string; items: { value: string; label: string }[]; onChoose: (value: string) => void; testID?: string }) {
+  const open = signal(false);
+  const hover = signal(false);
+  const shown = () => props.items.find((i) => i.value === props.value)?.label ?? props.value;
+  return (
+    <Menu
+      offset={6}
+      align="end"
+      open={open()}
+      onOpenChange={(e) => open.set(e.open)}
+      popupStyle={{ minWidth: 140, padding: 4, backgroundColor: C.panel, borderWidth: 1, borderColor: C.trim, boxShadow: "0 8px 24px rgba(0,0,0,0.7)" }}
+      trigger={
+        <View
+          role="button"
+          accessibilityLabel={props.label}
+          testID={props.testID}
+          onPress={() => open.set(true)}
+          onMouseEnter={() => hover.set(true)}
+          onMouseLeave={() => hover.set(false)}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 6,
+            paddingVertical: 4,
+            paddingHorizontal: 10,
+            borderWidth: 1,
+            borderRadius: 3,
+            borderColor: hover() || open() ? C.gold : "rgba(177,141,78,0.35)",
+            backgroundColor: "rgba(0,0,0,0.45)",
+          }}
+        >
+          <Text style={{ fontFamily: BODY, fontSize: 12, color: hover() || open() ? "#fff3d0" : C.gold }}>{shown()}</Text>
+          <Icon icon={ChevronDown} size={10} class={textIn(hover() || open() ? "#fff3d0" : C.trimHi)} />
+        </View>
+      }
+    >
+      <Each of={props.items}>{(i) => <CardMenuItem label={i().label} checked={i().value === props.value} onSelect={() => props.onChoose(i().value)} testID={props.testID && `${props.testID}-${i().value}`} />}</Each>
+    </Menu>
+  );
+}
+
+/** The main tabs: the home, Path of Building, the characters, the market, the price patch, the Atlas tree (Path of
+ * Exile 1's only), then the tools POBT Pro registers. Reactive. */
+function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
+  return [
+    { id: "home" as MainTab, label: t().home },
+    { id: "pob" as MainTab, label: t().pob },
+    { id: "characters" as MainTab, label: accountStrings(currentLanguage()).open },
+    { id: "market" as MainTab, label: marketLabel() },
+    { id: "patch" as MainTab, label: patchLabel() },
+    ...(appGame() === "poe1" ? [{ id: "atlas" as MainTab, label: atlasLabel() }] : []),
+    ...tools().map((tool) => ({ id: `tool:${tool.id}` as MainTab, label: tool.label() })),
+  ];
+}
+
+/**
+ * The bar over every screen, the window dragged by it: POBT, then the main tabs (the one shown lit) and what the tab
+ * shown adds (`extra`: the build editor's way back to its builds, its translation check), then the game, the market's
+ * realm and the language chosen for the whole app, POBT Pro, and `end` (the market's state); the update and the
+ * version on the home. Over a screen of its own (POBT Pro's), the way back in place of the tabs and the choices.
+ */
 function TitleBar(props: {
   t: () => Strings;
   solid?: boolean;
+  /** Over a screen of its own: the way back, and its label. */
   onBack?: () => void;
   backLabel?: string;
-  onCharacters?: () => void;
-  onAnalysis?: () => void;
-  /** The build editor's, in a language other than English: the translation check of the open build. */
-  onTranslate?: () => void;
-  onMarket?: () => void;
-  /** The Atlas tree tool (src/atlas). */
-  onAtlas?: () => void;
-  /** The tools registered (src/pro/registry.ts), by id; `tool` is the one open, not listed. */
-  onTool?: (id: string) => void;
-  tool?: string;
-  /** POBT Pro: what it is, and its install. */
+  /** The main tabs and the app's choices. */
+  tabs?: boolean;
+  extra?: JSX.Element;
   onPro?: () => void;
-  onEditor?: () => void;
-  /** What shows at its end in place of the version (the market's state). */
   end?: JSX.Element;
-  /** The build editor's: the way to the classic (Lua) Path of Building's launcher. */
-  onLegacy?: () => void;
-  /** The label of `onLegacy`'s menu item. */
-  legacyText?: string;
 }) {
   const brandHover = signal(false);
   const backHover = signal(false);
-  const toolsHover = signal(false);
-  const toolsOpen = signal(false);
   const win = currentWindow();
+  const realmItems = () =>
+    realmsOf(appGame())
+      .filter((r) => r.id === marketRealm(appGame()).id || r.host === realmsOf(appGame())[0].host || isTencent(r))
+      .map((r) => ({ value: r.id, label: (marketT as unknown as (key: string) => string)(`market.realms.${r.id.replace(/-poe2$/, "")}`) }));
+  const languageItems = () => {
+    const available = new Set<string>(JSON.parse(Pob.languages()).map((l: { value: string }) => l.value));
+    return LANGUAGES.filter((l) => l.value === null || available.has(l.value)).map((l) => ({ value: l.value ?? "en", label: l.name }));
+  };
   return (
     <View
       desktop={{ windowDrag: true }}
@@ -727,7 +834,7 @@ function TitleBar(props: {
         onPress={() => Pob.openUrl(SITE)}
         onMouseEnter={() => brandHover.set(true)}
         onMouseLeave={() => brandHover.set(false)}
-        style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+        style={{ flexDirection: "row", alignItems: "center", gap: 10, marginRight: 8 }}
       >
         <Image src={icon} style={{ width: 24, height: 24, filter: brandHover() ? "brightness(1.25)" : "none" }} />
         <Text
@@ -755,7 +862,6 @@ function TitleBar(props: {
               flexDirection: "row",
               alignItems: "center",
               gap: 6,
-              marginLeft: 18,
               paddingVertical: 5,
               paddingLeft: 8,
               paddingRight: 12,
@@ -781,69 +887,40 @@ function TitleBar(props: {
           </View>
         )}
       </If>
-      {/* Tools, wherever the app is: characters from an account, made builds; a build analysed by an AI */}
-      <If when={props.onCharacters}>
-        {(open) => (
-          <Menu
-            offset={6}
-            align="start"
-            open={toolsOpen()}
-            onOpenChange={(e) => toolsOpen.set(e.open)}
-            popupStyle={{ minWidth: 150, padding: 4, backgroundColor: C.panel, borderWidth: 1, borderColor: C.trim, boxShadow: "0 8px 24px rgba(0,0,0,0.7)" }}
-            trigger={
-              <View
-                role="button"
-                onPress={() => toolsOpen.set(true)}
-                onMouseEnter={() => toolsHover.set(true)}
-                onMouseLeave={() => toolsHover.set(false)}
-                style={{ flexDirection: "row", alignItems: "center", gap: 5, marginLeft: 18, paddingVertical: 4 }}
-              >
-                <Text
-                  style={{
-                    fontFamily: DISPLAY,
-                    fontSize: 12,
-                    fontWeight: "600",
-                    letterSpacing: 2,
-                    color: toolsHover() || toolsOpen() ? "#fff3d0" : C.gold,
-                    textShadow: toolsHover() ? "0 0 10px rgba(240,220,170,0.8)" : "none",
-                  }}
-                >
-                  {props.t().tools.toUpperCase()}
-                </Text>
-                <Icon icon={ChevronDown} size={10} class={textIn(toolsHover() ? "#fff3d0" : C.trimHi)} />
-              </View>
-            }
-          >
-            {/* The tools by what they are for, each group under its name; a tool of the screen open is not listed */}
-            <MenuGroupLabel label={toolsBuildLabel()} first />
-            <CardMenuItem label={accountStrings(currentLanguage()).open} onSelect={() => open()()} />
-            <If when={props.onAnalysis}>{(analyse) => <CardMenuItem label={analysisStrings(currentLanguage()).open} onSelect={() => analyse()()} />}</If>
-            <If when={props.onTranslate}>{(check) => <CardMenuItem label={trCheckStrings(currentLanguage()).open} onSelect={() => check()()} />}</If>
-            <ToolItems group="build" tool={props.tool} onTool={props.onTool} />
-            <If when={toolsOf("trade", props.tool).length || props.onMarket}>
-              <MenuGroupLabel label={toolsTradeLabel()} />
-              <ToolItems group="trade" tool={props.tool} onTool={props.onTool} />
-              <If when={props.onMarket}>{(market) => <CardMenuItem label={marketLabel()} onSelect={() => market()()} />}</If>
-            </If>
-            <If when={toolsOf("plan", props.tool).length || props.onAtlas}>
-              <MenuGroupLabel label={toolsPlanLabel()} />
-              <If when={props.onAtlas}>{(open) => <CardMenuItem label={atlasLabel()} onSelect={() => open()()} />}</If>
-              <ToolItems group="plan" tool={props.tool} onTool={props.onTool} />
-            </If>
-            {/* Then the way to the other interface, and the preferences (POBT Pro has its button on the bar) */}
-            <MenuSeparator style={{ height: 1, marginVertical: 4, backgroundColor: C.trim }} />
-            <If when={props.onEditor}>{(editor) => <CardMenuItem label={editorLabel()} onSelect={() => editor()()} />}</If>
-            <If when={props.onLegacy}>{(legacy) => <CardMenuItem label={props.legacyText ?? legacyLabel()} onSelect={() => legacy()()} />}</If>
-            <CardMenuItem label={fpsLabel()} checked={fpsOn()} onSelect={toggleFps} />
-          </Menu>
-        )}
+      <If when={props.tabs}>
+        <View role="tablist" style={{ flexDirection: "row", alignItems: "center" }}>
+          <Each of={mainTabs(props.t)} key={(x: { id: MainTab; label: string }) => x.id}>
+            {(tab) => <MainTabItem label={tab().label} selected={mainTab() === tab().id} onPress={() => openTab(tab().id)} testID={`main-${tab().id.replace(":", "-")}`} />}
+          </Each>
+        </View>
+        {props.extra}
       </If>
       <View style={{ flex: 1 }} />
+      {props.end}
+      <If when={props.tabs}>
+        <BarMenu
+          label={props.t().games.Poe1}
+          value={appGame()}
+          items={[
+            { value: "poe1", label: "POE1" },
+            { value: "poe2", label: "POE2" },
+          ]}
+          onChoose={(g) => chooseAppGame(g as "poe1" | "poe2")}
+          testID="bar-game"
+        />
+        <BarMenu label="realm" value={marketRealm(appGame()).id} items={realmItems()} onChoose={(id) => chooseMarketRealm(appGame(), id)} testID="bar-realm" />
+        <BarMenu
+          label="language"
+          value={appSettings().language ?? "en"}
+          items={languageItems()}
+          onChoose={(v) => (saveSettings({ language: v === "en" ? null : v }), useLanguageOnce())}
+          testID="bar-language"
+        />
+      </If>
       {/* POBT Pro, on the bar of every screen but its own: quiet, as its pages are where it is shown */}
       <If when={props.onPro}>{(pro) => <UiButton variant="ghost" size="sm" icon="crown" label="Pro" accessibilityLabel={proLabel()} onPress={() => pro()()} />}</If>
-      {props.end}
-      {/* The update and the packaged version, on the launcher only; a development run has no version to show. */}
-      <If when={!props.solid}>
+      {/* The update and the packaged version, on the home only; a development run has no version to show. */}
+      <If when={props.tabs && mainTab() === "home"}>
         <UpdateBadge t={props.t} />
         <If when={shellInfo().version}>
           {(v) => <Text style={{ fontFamily: BODY, fontSize: 11, color: C.dim }}>v{v()}</Text>}
@@ -853,24 +930,12 @@ function TitleBar(props: {
   );
 }
 
-/** The tools of a group of the Tools menu that are registered (src/pro/registry.ts), but the one open. */
-const toolsOf = (group: "build" | "trade" | "plan", open?: string) => tools().filter((t) => t.group === group && t.id !== open);
-
-function ToolItems(props: { group: "build" | "trade" | "plan"; tool?: string; onTool?: (id: string) => void }) {
-  return (
-    <If when={props.onTool}>
-      {(open) => <Each of={toolsOf(props.group, props.tool)}>{(tool) => <CardMenuItem label={tool().label()} onSelect={() => open()(tool().id)} />}</Each>}
-    </If>
-  );
-}
-
-function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnalysis: () => void; onMarket: () => void; onAtlas: () => void; onTool: (id: string) => void; onPro: () => void; onEditor: () => void }) {
-  const settings = signal<Settings>(JSON.parse(Pob.settings()));
-  const available = new Set<string>(JSON.parse(Pob.languages()).map((l: { value: string }) => l.value));
-  const languages = LANGUAGES.filter((l) => l.value === null || available.has(l.value));
+function Launcher(props: { onStart: () => void; onEditor: () => void }) {
+  // The app's settings: the game chosen here is the bar's too.
+  const settings = appSettings as () => Settings;
   const t = () => strings(settings().language);
 
-  const update = (change: Partial<Settings>) => settings.set({ ...settings(), ...change });
+  const update = (change: Partial<Settings>) => saveSettings(change);
 
   const pick = async (game: (typeof GAMES)[number]) => {
     const dir = await Pob.pickDir();
@@ -929,18 +994,12 @@ function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnal
   };
 
 
-  const chooseLanguage = (value: string | null) => {
-    update({ language: value });
-    Pob.saveSettings(JSON.stringify(settings()));
-  };
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Gate />
 
-      <TitleBar t={t} onCharacters={props.onCharacters} onAnalysis={props.onAnalysis} onMarket={props.onMarket} onAtlas={props.onAtlas} onTool={props.onTool} onPro={props.onPro} onEditor={props.onEditor} />
-
-      <View style={{ flex: 1, paddingHorizontal: 72, paddingBottom: 16, gap: 24, justifyContent: "center" }}>
+      <View style={{ flex: 1, paddingHorizontal: 72, paddingTop: TITLE_BAR, paddingBottom: 16, gap: 24, justifyContent: "center" }}>
         {/* Title */}
         <View style={{ alignItems: "center", gap: 4 }}>
           <Image src={title} style={{ width: 760, height: 104.5 }} accessibilityLabel="Path of Building" />
@@ -968,26 +1027,6 @@ function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnal
           </Each>
         </View>
 
-        {/* Language */}
-        <View style={{ flexDirection: "row", alignSelf: "center", gap: 6 }}>
-          <Each of={languages}>
-            {(l) => {
-              const selected = () => settings().language === l().value;
-              return (
-                <PressButton onPress={() => chooseLanguage(l().value)} style={{ width: 132 }}>
-                  {(down) => (
-                    <Plaque kind={() => (selected() ? "brass" : "dark")} height={40} pressed={down}>
-                    <Text style={{ fontFamily: BODY, fontSize: 14, fontWeight: selected() ? "700" : "400", color: selected() ? C.ink : C.gold, textShadow: selected() ? ENGRAVED : "0 1px 2px #000" }}>
-                      {l().name}
-                    </Text>
-                    </Plaque>
-                  )}
-                </PressButton>
-              );
-            }}
-          </Each>
-        </View>
-
         {/* Start: POBT's build editor, or the classic Path of Building */}
         <View style={{ alignItems: "center", gap: 10 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 28 }}>
@@ -1010,6 +1049,7 @@ function Launcher(props: { onStart: () => void; onCharacters: () => void; onAnal
               hint={githubProxyHint()}
             />
             <ProxyChoice settings={settings} update={update} />
+            <GoldCheckbox checked={fpsOn()} onChange={toggleFps} label={fpsLabel()} />
           </View>
           <ProxyStatusLine settings={settings} update={update} />
           <PrimaryButton label={t().start} onPress={start} />
@@ -1258,19 +1298,20 @@ function SaveTree(props: { s: AccountStrings; name: string; onClose: (saved: str
 /** Characters from an account, on Path of Exile's site or Tencent's, or Path of Exile 2's signed in to, made builds: the
  * account (kept for next time, with the others used), its characters by league, and for each a build code to copy or a
  * build saved among POB's. */
-function Characters(props: { settings: Settings; t: () => Strings; onBack: () => void }) {
-  const a = () => accountStrings(props.settings.language);
+function Characters(props: { t: () => Strings }) {
+  const settings = appSettings as () => Settings;
+  const a = () => accountStrings(settings().language);
   const accounts = signal<Account[]>(JSON.parse(Pob.accounts() || "[]"));
-  // The game whose characters show: the launcher's, to begin with.
-  const game = signal<Game>(props.settings.game);
+  // The game whose characters show: the one chosen for the app.
+  const game = () => settings().game;
   // An account is Path of Exile 2's, or Path of Exile's; the last used of a game.
   const ofGame = (acc: Account, g: Game) => POE2_REALMS.includes(acc.realm) === (g === "Poe2");
   const lastOf = (g: Game) => accounts().find((acc) => ofGame(acc, g));
   // Path of Exile 2's realm: the official site's (signed in to), or Tencent's (a WeGame share link); the last used.
-  const poe2Realm = signal<Realm>(lastOf("Poe2")?.realm ?? (props.settings.language === "zh-rCN" ? "wegame" : "poe2"));
+  const poe2Realm = signal<Realm>(lastOf("Poe2")?.realm ?? (settings().language === "zh-rCN" ? "wegame" : "poe2"));
   const share = signal(lastOf("Poe2")?.realm === "wegame" ? lastOf("Poe2")!.sessid : "");
   const last = lastOf("Poe1");
-  const realm = signal<Realm>(last?.realm ?? (props.settings.language === "zh-rCN" ? "tencent" : "pc"));
+  const realm = signal<Realm>(last?.realm ?? (settings().language === "zh-rCN" ? "tencent" : "pc"));
   const name = signal(last?.name ?? "");
   const sessid = signal(last?.sessid ?? "");
   // The account whose characters show, and them: the game's last one's, as they were last got.
@@ -1314,12 +1355,16 @@ function Characters(props: { settings: Settings; t: () => Strings; onBack: () =>
 
   // The game shown, and its last account's characters.
   const showGame = (g: Game) => {
-    game.set(g);
     const acc = lastOf(g);
     shown.set(acc?.characters ? acc : null);
     characters.set(acc?.characters ?? []);
     league.set(null);
   };
+  // Another game chosen on the bar: its last account's characters.
+  effect(() => {
+    const g = game();
+    untracked(() => showGame(g));
+  });
 
   // The characters of the account typed in; Path of Exile 2's, of the account given, or the WeGame share link pasted, or
   // the last signed in to (signing in first, in the browser, when it never was).
@@ -1359,7 +1404,7 @@ function Characters(props: { settings: Settings; t: () => Strings; onBack: () =>
   const exportCharacter = (c: Character, action: "code" | "save") => {
     const acc = shown();
     if (running() || !acc) return;
-    const sent = Pob.accountStart("export", JSON.stringify({ account: acc, character: c, pob_dir: dirOf(props.settings, POE2_REALMS.includes(acc.realm) ? "Poe2" : "Poe1") ?? "" }));
+    const sent = Pob.accountStart("export", JSON.stringify({ account: acc, character: c, pob_dir: dirOf(settings(), POE2_REALMS.includes(acc.realm) ? "Poe2" : "Poe1") ?? "" }));
     if (!sent) return;
     working.set(`${c.name}\n${action}`);
     watchJob(Pob.accountProgress, job.set, async (p) => {
@@ -1385,15 +1430,8 @@ function Characters(props: { settings: Settings; t: () => Strings; onBack: () =>
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Shader source={GATE} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
       <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.45)" }} />
-      <TitleBar t={props.t} onBack={props.onBack} backLabel={accountStrings(props.settings.language).back} />
-
-      {/* The game: Path of Exile's characters, or Path of Exile 2's, which come from its API once signed in to */}
-      <View style={{ paddingHorizontal: 32, paddingTop: 12 }}>
-        <View style={{ width: 340 }}>
-          <Segmented items={GAMES.map((g) => ({ value: g.id, label: props.t().games[g.id] }))} value={game()} onChange={(g) => showGame(g as Game)} />
-        </View>
-      </View>
-      <View style={{ flex: 1, flexDirection: "row", gap: 20, paddingHorizontal: 32, paddingTop: 12, paddingBottom: 24 }}>
+      {/* Path of Exile's characters, or Path of Exile 2's (which come from its API once signed in to): the game the bar chose */}
+      <View style={{ flex: 1, flexDirection: "row", gap: 20, paddingHorizontal: 32, paddingTop: TITLE_BAR + 16, paddingBottom: 24 }}>
         {/* The account */}
         <View style={{ width: 340, gap: 20 }}>
           <If
@@ -1626,6 +1664,40 @@ function Loading(props: { t: () => Strings; progress: () => LoadProgress }) {
 // POBT Pro's pages, tools and service modules, before anything reads them (none in the free app).
 registerPro();
 
+/** The POB tab: POBT's build editor of the game chosen, or, with the classic Path of Building chosen, that one (its
+ * canvas while it runs, else the way to start it). */
+function PobTab(props: { t: () => Strings; running: () => boolean; progress: () => LoadProgress; onStartClassic: () => void }) {
+  return (
+    <If
+      when={appSettings().legacy}
+      else={
+        <Each of={[appGame()]}>
+          {(game) => <BuildEditor file={Pob.devEnv("POBT_BUILD") || undefined} game={game()} onBack={() => openTab("home")} />}
+        </Each>
+      }
+    >
+      <If
+        when={props.running()}
+        else={
+          <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.bg }}>
+            <PrimaryButton label={props.t().classicStart} onPress={props.onStartClassic} />
+          </View>
+        }
+      >
+        <View style={{ flex: 1 }}>
+          <PobCanvas style={{ flex: 1 }} />
+          <If when={!props.progress().loaded}>
+            <Loading t={props.t} progress={props.progress} />
+          </If>
+        </View>
+      </If>
+    </If>
+  );
+}
+
+/** The price patch's page under a navigation of its own (it is a market page: market/ui/Page.tsx). */
+const patchStack = createNavStack<{ page: "patch" }>([{ page: "patch" }]);
+
 export function App() {
   checkUpdates();
   // POBT Pro's package: the one shipped with POBT put in place at its first start, else a newer one downloaded to run
@@ -1633,6 +1705,8 @@ export function App() {
   checkProInBackground();
   // No system title bar: the app draws its own (TitleBar).
   currentWindow().set({ titleBar: { style: "hidden", height: TITLE_BAR } });
+  // Everything in the language chosen on the bar.
+  useLanguageOnce();
   const running = signal(false);
   // POB loading, polled from its start until it has loaded.
   const progress = signal<LoadProgress>({ loaded: false, steps: 0, expected: null, message: "" });
@@ -1641,22 +1715,31 @@ export function App() {
     progress.set(p);
     if (!p.loaded && running()) setTimeout(watchLoading, 80);
   };
+  const t = () => strings(appSettings().language);
+  // The classic Path of Building: started (by the home's Start, or the POB tab's), shown in the POB tab.
   const start = () => {
-    if (!running()) nsmetry.track("classic_start", { game: (JSON.parse(Pob.settings()) as Settings).game === "Poe2" ? "poe2" : "poe1" });
+    if (!running()) nsmetry.track("classic_start", { game: appGame() });
     progress.set({ loaded: false, steps: 0, expected: null, message: "" });
     running.set(true);
     watchLoading();
+    openTab("pob");
   };
-  const t = () => strings((JSON.parse(Pob.settings()) as Settings).language);
+  const startClassic = () => {
+    const s = appSettings();
+    const dir = s.game === "Poe1" ? s.poe1_dir : s.poe2_dir;
+    const err = dir ? Pob.start(dir, s.language ?? "") : t().needDir;
+    if (err) say(err, true);
+    else start();
+  };
   // POBT_BENCH=tree-classic (scripts/bench-tree.sh): the classic Path of Building starts at once and its tree is dragged.
   if (Pob.devEnv("POBT_BENCH") === "tree-classic") {
     const err = Pob.benchTree();
     if (err) console.log(`BENCH FAILED ${err}`);
     else start();
   }
-  // Back to the launcher: POB quits as it would on closing (asking about unsaved changes first: it may stay, or quit
-  // once the user answers), then the launcher shows.
-  const back = () => {
+  // Quitting the classic Path of Building: it quits as it would on closing (asking about unsaved changes first: it
+  // may stay, or quit once the user answers).
+  const quitClassic = () => {
     Pob.leave();
     const poll = () => {
       const state = Pob.left();
@@ -1665,133 +1748,144 @@ export function App() {
     };
     poll();
   };
-  // The Characters page, over whatever shows: the launcher, or Path of Building, which goes on under it.
-  const characters = signal(false);
-  const openCharacters = () => (analysis.set(false), market.set(false), atlasOpen.set(false), tool.set(null), proOpen.set(false), characters.set(true));
-  // The Analysis page, as the Characters page is.
-  const analysis = signal(false);
-  const openAnalysis = () => (useLanguageOnce(), characters.set(false), market.set(false), atlasOpen.set(false), tool.set(null), proOpen.set(false), analysis.set(true));
-  // The market (src/market), as the Characters page is; in the launcher's language.
-  const market = signal(false);
-  const openMarket = () => (useLanguageOnce(), characters.set(false), analysis.set(false), atlasOpen.set(false), tool.set(null), proOpen.set(false), market.set(true));
-  // The Atlas tree (src/atlas), as the market is; in the launcher's language. POBT_ATLAS=1 opens it at once
-  // (development).
-  const atlasOpen = signal(!!Pob.devEnv("POBT_ATLAS"));
-  if (atlasOpen()) useLanguageOnce();
-  const openAtlas = () => (useLanguageOnce(), characters.set(false), analysis.set(false), market.set(false), tool.set(null), proOpen.set(false), atlasOpen.set(true));
-  // The tools registered (src/pro/registry.ts), by id, as the Atlas tree is; a tool's own POBT_ switch opens it at once
-  // (development).
-  const tool = signal<string | null>(tools().find((t) => t.devEnv && Pob.devEnv(t.devEnv))?.id ?? null);
-  if (tool()) useLanguageOnce();
-  const openTool = (id: string) => (useLanguageOnce(), characters.set(false), analysis.set(false), market.set(false), atlasOpen.set(false), proOpen.set(false), tool.set(id));
-  const shownTool = () => tools().find((t) => t.id === tool()) ?? null;
-  // POBT Pro, as the Analysis page is.
+  // The tab a development switch opens at once: POBT_EDITOR=1 the build editor (POBT_BUILD a build file to open),
+  // POBT_ATLAS=1 the Atlas tree, a tool's own switch that tool.
+  const devTool = tools().find((x) => x.devEnv && Pob.devEnv(x.devEnv));
+  openTab(Pob.devEnv("POBT_EDITOR") ? "pob" : Pob.devEnv("POBT_ATLAS") ? "atlas" : devTool ? `tool:${devTool.id}` : "home");
+  // The tabs shown once stay made, hidden while another shows: each keeps where it was.
+  const made = signal<MainTab[]>([mainTab()]);
+  effect(() => {
+    const now = mainTab();
+    untracked(() => {
+      if (!made().includes(now)) made.set([...made(), now]);
+    });
+  });
+  // The Atlas tree is Path of Exile 1's: on Path of Exile 2, the home shows in its place.
+  effect(() => {
+    if (appGame() === "poe2" && mainTab() === "atlas") untracked(() => openTab("home"));
+  });
+  // POBT Pro, over everything.
   const proOpen = signal(false);
-  const openPro = () => (useLanguageOnce(), characters.set(false), analysis.set(false), market.set(false), atlasOpen.set(false), tool.set(null), proOpen.set(true));
-  // The launcher is the way in: Start opens POBT's build editor (it runs the chosen game's Path of Building with no
-  // window), or, with "classic" checked, the classic Lua Path of Building. The editor's Tools menu goes back to it.
-  // POBT_EDITOR=1 opens the editor at once (development: POBT_BUILD names a build file to open).
-  const editor = signal(!!Pob.devEnv("POBT_EDITOR"));
-  // The translation check, over the build editor (not its title bar).
+  const openPro = () => proOpen.set(true);
+  // The translation check, over the build editor.
   const translating = signal(false);
-  if (editor()) useLanguageOnce();
   // Analytics: one screen view per screen (overlays first, as they show over the rest); sent when the app goes to the
   // background or quits.
   useNsMetry(nsmetry);
   useScreenTracking(nsmetry, () => {
-    if (characters()) return "/characters";
-    if (analysis()) return "/analysis";
-    if (market()) return "/market";
-    if (atlasOpen()) return "/atlas";
-    if (tool()) return `/${tool()}`;
     if (proOpen()) return "/pro";
-    if (running()) return "/classic";
-    if (!editor()) return "/launcher";
-    if (translating()) return "/translation_check";
-    return `/editor/${editorScreen()}`;
+    const tab = mainTab();
+    if (tab === "home") return "/launcher";
+    if (tab === "pob") return running() ? "/classic" : translating() ? "/translation_check" : `/editor/${editorScreen()}`;
+    return `/${tab.replace("tool:", "")}`;
   });
-  const openEditor = () => {
-    useLanguageOnce();
-    characters.set(false);
-    analysis.set(false);
-    market.set(false);
-    atlasOpen.set(false);
-    tool.set(null);
-    proOpen.set(false);
-    editor.set(true);
-  };
   // What Pro's parts lead to.
-  provideApp({ openCharacters, openEditor, openPro });
-  return (
-    <View style={{ flex: 1 }}>
+  provideApp({ openCharacters: () => openTab("characters"), openEditor: () => openTab("pob"), openPro });
+  /** A tab's screen. */
+  const screen = (tab: MainTab): JSX.Element => {
+    if (tab === "home") return <Launcher onStart={start} onEditor={() => openTab("pob")} />;
+    if (tab === "pob") return <PobTab t={t} running={running} progress={progress} onStartClassic={startClassic} />;
+    if (tab === "characters") return <Characters t={t} />;
+    if (tab === "market") return <MarketView />;
+    if (tab === "patch")
+      return (
+        <NavStack state={patchStack} class="flex-1">
+          {() => <PatchPage />}
+        </NavStack>
+      );
+    if (tab === "atlas") return <AtlasView />;
+    const tool = tools().find((x) => `tool:${x.id}` === tab);
+    return tool ? tool.render({ openEditor: () => openTab("pob") }) : <View />;
+  };
+  // The home and the characters draw the gate under the bar; the others start below it.
+  const underBar = (tab: MainTab) => tab === "home" || tab === "characters";
+  /** What the POB tab adds to the bar: the build editor's way back to its builds and its translation check, or the
+   * classic Path of Building's quit. */
+  const pobExtra = () => (
+    <If when={mainTab() === "pob"}>
       <If
-        when={running()}
+        when={appSettings().legacy}
         else={
-          <If when={editor()} else={<Launcher onStart={start} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onTool={openTool} onPro={openPro} onEditor={openEditor} />}>
-            <View style={{ flex: 1 }}>
-              <TitleBar t={t} solid onBack={() => editorBack() || editor.set(false)} backLabel={editorBackLabel()} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onTool={openTool} onPro={openPro} onLegacy={() => editor.set(false)} legacyText={launcherLabel()} onTranslate={editorLanguage() ? () => translating.set(true) : undefined} />
-              <View style={{ flex: 1 }}>
-                <BuildEditor file={(Pob.devEnv("POBT_BUILD") || undefined)} game={(JSON.parse(Pob.settings()) as Settings).game === "Poe2" ? "poe2" : "poe1"} onBack={() => editor.set(false)} />
-                <If when={translating()}>
-                  <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-                    <TranslationCheck onBack={() => translating.set(false)} />
-                  </View>
-                </If>
-              </View>
-            </View>
-          </If>
+          <>
+            <If when={editorBackLabel()}>{(label) => <BarButton label={label()} icon={ChevronLeft} onPress={() => editorBack()} />}</If>
+            <If when={editorLanguage()}>
+              <BarButton label={trCheckStrings(currentLanguage()).open} onPress={() => translating.set(true)} />
+            </If>
+          </>
         }
       >
-        <View style={{ flex: 1 }}>
-          <TitleBar t={t} solid onBack={back} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onTool={openTool} onPro={openPro} />
-          <View style={{ flex: 1 }}>
-            <PobCanvas style={{ flex: 1 }} />
-            <If when={!progress().loaded}>
-              <Loading t={t} progress={progress} />
-            </If>
-          </View>
-        </View>
+        <If when={running()}>
+          <BarButton label={t().classicQuit} onPress={quitClassic} />
+        </If>
       </If>
-      {/* the overlays' text is selected and copied as a web page's */}
-      <If when={characters()}>
-        <View selectable style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-          <Characters settings={JSON.parse(Pob.settings()) as Settings} t={t} onBack={() => characters.set(false)} />
-        </View>
-      </If>
-      <If when={analysis()}>
-        <View selectable style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-          <AnalysisScreen language={(JSON.parse(Pob.settings()) as Settings).language ?? null} titleBar={(label) => <TitleBar t={t} onBack={() => analysis.set(false)} backLabel={label} />} />
-        </View>
-      </If>
-      <If when={market()}>
-        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-          <TitleBar t={t} solid onBack={() => market.set(false)} onCharacters={openCharacters} onAnalysis={openAnalysis} onAtlas={openAtlas} onTool={openTool} onPro={openPro} end={<MarketStatus />} />
-          <MarketView />
-        </View>
-      </If>
-      <If when={atlasOpen()}>
-        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-          <TitleBar t={t} solid onBack={() => atlasOpen.set(false)} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onTool={openTool} onPro={openPro} />
-          <AtlasView />
-        </View>
-      </If>
-      <If when={shownTool()}>
-        {(open) => (
-          <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-            <TitleBar t={t} solid onBack={() => tool.set(null)} onCharacters={openCharacters} onAnalysis={openAnalysis} onMarket={openMarket} onAtlas={openAtlas} onTool={openTool} tool={open().id} onPro={openPro} />
-            {open().render({ openEditor })}
+    </If>
+  );
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <Each of={made()}>
+        {(tab) => (
+          <View
+            // its text is selected and copied as a web page's, but the classic Path of Building's canvas
+            selectable={tab() === "characters"}
+            style={{
+              position: "absolute",
+              top: underBar(tab()) ? 0 : TITLE_BAR,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              opacity: mainTab() === tab() ? 1 : 0,
+              pointerEvents: mainTab() === tab() ? "auto" : "none",
+            }}
+            accessibilityElementsHidden={mainTab() !== tab()}
+          >
+            {screen(tab())}
           </View>
         )}
+      </Each>
+      <If when={translating() && mainTab() === "pob"}>
+        <View style={{ position: "absolute", top: TITLE_BAR, left: 0, right: 0, bottom: 0 }}>
+          <TranslationCheck onBack={() => translating.set(false)} />
+        </View>
       </If>
+      <View style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
+        <TitleBar t={t} tabs solid={!underBar(mainTab())} extra={pobExtra()} onPro={openPro} end={mainTab() === "market" ? <MarketStatus /> : undefined} />
+      </View>
       <If when={proOpen()}>
         <View selectable style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
           <ProScreen titleBar={(label) => <TitleBar t={t} onBack={() => proOpen.set(false)} backLabel={label} />} onClose={() => proOpen.set(false)} />
         </View>
       </If>
-      {/* once, after the Pro package shipped with POBT is first put in place: what it adds */}
       <FpsOverlay />
       <SessionDialogHost />
       <Toaster />
+    </View>
+  );
+}
+
+/** A button of the bar for what the tab shown adds: its label in the body face, gold, an icon before it. */
+function BarButton(props: { label: string; icon?: string; onPress: () => void }) {
+  const hover = signal(false);
+  return (
+    <View
+      role="button"
+      onPress={props.onPress}
+      onMouseEnter={() => hover.set(true)}
+      onMouseLeave={() => hover.set(false)}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
+        marginLeft: 6,
+        paddingVertical: 4,
+        paddingHorizontal: 8,
+        borderWidth: 1,
+        borderRadius: 3,
+        borderColor: hover() ? C.gold : "rgba(177,141,78,0.35)",
+        backgroundColor: hover() ? "rgba(216,189,133,0.12)" : "rgba(0,0,0,0.45)",
+      }}
+    >
+      <If when={props.icon}>{(i) => <Icon icon={i()} size={12} strokeWidth={3} class={textIn(hover() ? "#fff3d0" : C.gold)} />}</If>
+      <Text style={{ fontFamily: BODY, fontSize: 12, color: hover() ? "#fff3d0" : C.gold }}>{props.label}</Text>
     </View>
   );
 }

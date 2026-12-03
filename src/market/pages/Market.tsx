@@ -14,7 +14,7 @@ import { Sparkline } from "../ui/Chart";
 import { ItemRow } from "../ui/ItemRow";
 import { Disclaimer, Page } from "../ui/Page";
 import { Change } from "../ui/Stat";
-import { Button, Card, Empty, ErrorState, Icon, Input, Row, Skeleton, SkeletonList, Segmented } from "../../ui";
+import { Button, Card, Empty, ErrorState, Icon, Input, Row, Skeleton, SkeletonList, Segmented, TooltipBubble } from "../../ui";
 
 type View_ = "ranking" | "heatmap" | "movers" | "anomalies";
 
@@ -88,7 +88,14 @@ function Prices(props: { summary: Summary }) {
           items={[{ value: "all" as const, label: t("kind.all") }, ...KINDS.map((k) => ({ value: k, label: kindLabel(k) }))]}
         />
         <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("search.placeholder")} icon="search" class="w-72" accessibilityLabel={t("search.label")} testID="search" />
-        <Text class="flex-1 text-right text-xs text-muted-foreground">{query().trim() ? t("market.searchHint", { n: RANKED }) : t("market.rankingHint", { n: RANKED })}</Text>
+        <View class="flex-1" />
+        {/* Tencent's market: what it borrowed from the official realm's is a reference, not Tencent's price */}
+        <If when={marketSource().tencent}>
+          <View class="flex-row items-center gap-1.5" testID="borrowed-alert" tooltip={<TooltipBubble text={t("market.borrowedHint")} />}>
+            <Icon name="triangle-alert" tone="warning" size="sm" />
+            <Text class="text-xs text-warning">{t("market.borrowedShort")}</Text>
+          </View>
+        </If>
       </View>
       <If when={!rows.error()} else={<ErrorState message={errorText(rows.error())} detail={errorDetail(rows.error())} onRetry={() => retry(rows)} />}>
         <If when={rows()} else={<SkeletonList rows={8} rowClass="h-10" />}>
@@ -286,16 +293,6 @@ export function Market() {
       testID="page-market"
     >
       <If when={!summary.error()} else={<ErrorState message={errorText(summary.error())} detail={errorDetail(summary.error())} onRetry={() => retry(summary)} />}>
-        {/* Tencent's market: what it borrowed from the official realm's is a reference, not Tencent's price */}
-        <If when={summary() && marketSource().tencent}>
-          <Card class="border-warning/60" bodyClass="p-3 flex-row items-start gap-3" testID="borrowed-alert">
-            <Icon name="triangle-alert" tone="warning" />
-            <View class="flex-1 gap-0.5">
-              <Text class="text-sm font-semibold text-foreground">{t("market.borrowedTitle")}</Text>
-              <Text class="text-sm text-muted-foreground">{t("market.borrowedHint")}</Text>
-            </View>
-          </Card>
-        </If>
         <If when={summary()} else={<Skeleton class="h-[480px] rounded-(--radius-lg)" />}>
           {(s) => (
             <>

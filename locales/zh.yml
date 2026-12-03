@@ -174,7 +174,7 @@ phrase:
   checkRate: 每一步先看兑换所的实时汇率，价差没了就停
 
 market:
-  borrowedTitle: 传奇等价格仅供参考
+  borrowedShort: 带 ~ 的是借用国际服的参考价
   borrowedHint: 腾讯服交易所没有传奇和部分物品的价格，带 ~ 的是借用国际服的价格，按神圣石换算。两个服的经济不同，买卖前请到交易网站核实。
   realms:
     pc: 国际服
@@ -184,9 +184,7 @@ market:
     kakao: 韩服
   game: 游戏
   realm: 服务器
-  searchHint: "找到的最贵的 %{n} 个"
   ranking: 价格排行
-  rankingHint: "最贵的 %{n} 个；挂单太少的价格不计"
   title: 行情
   view: 行情视图
   heatmap: 热力图
@@ -490,12 +488,11 @@ patch:
   done: "已写入价格：%{items} 个物品，%{uniques} 个传奇。启动游戏即可看到。"
   unmatched: "%{n} 个价格在这个游戏里没有对应的物品"
   gameRunning: 流放之路正在运行，请先关闭游戏再打补丁。
+  about: 关于物价补丁
   undone: 打补丁之后游戏更新（或修复）过，名字已恢复原样，需要重新打补丁。
   undoneShort: 已被游戏更新还原
   afterUpdate: 游戏每次更新都会把名字恢复原样，更新后需要重新打补丁。
-  otherMarket: "市场正在显示 %{market}；这个客户端是 %{client}，要用它自己的市场价格。"
-  showMarket: "切换到 %{market}"
-  seePrices: 查看价格
+  refreshPrices: 重新获取价格
   borrowed: 腾讯服市场缺的价格（主要是传奇）借用国际服的，按神圣石换算，标签以 ~ 开头。
   progress: 打补丁进度
   step:
