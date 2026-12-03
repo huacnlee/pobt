@@ -12,14 +12,14 @@ import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
 import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, Map as MapIcon, Users, WandSparkles } from "nsh-icon-lucide";
-import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, saveSettings } from "./app-settings";
+import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, pobConfiguring, saveSettings, translationCheck } from "./app-settings";
 import { chooseMarketRealm, isTencent, marketRealm, realmsOf } from "./editor/market-realm";
 import { PatchPage } from "./patch/PatchView";
 import { createNavStack, NavStack } from "nsh/base";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
 import { MarketStatus, MarketView } from "./market/Shell";
 import { AtlasView } from "./atlas/AtlasView";
-import { Button as UiButton, Toaster, toast } from "./ui";
+import { Button as UiButton, Card as UiCard, ProgressBar as UiProgressBar, Toaster, toast } from "./ui";
 import { TooltipBubble } from "./ui/button";
 import {
   accountLabel,
@@ -567,135 +567,6 @@ function FpsOverlay() {
   );
 }
 
-function GameCard(props: {
-  game: Game;
-  settings: () => Settings;
-  t: () => Strings;
-  installing: () => InstallProgress | null;
-  onSelect: () => void;
-  onPick: () => void;
-  onInstall: () => void;
-  onReset: () => void;
-}) {
-  const selected = () => props.settings().game === props.game;
-  const dir = () => dirOf(props.settings(), props.game);
-  // This game's install while it runs, or failed.
-  const install = () => {
-    const p = props.installing();
-    return p && p.game === props.game && p.phase !== "done" ? p : null;
-  };
-  const status = (p: InstallProgress) => {
-    const t = props.t();
-    if (p.phase === "failed") return `${t.installFailed}: ${p.message}`;
-    if (p.phase === "unpacking") return t.unpacking(p.total ? Math.floor((p.done / p.total) * 100) : 0);
-    const mb = (n: number) => Math.round(n / 1048576);
-    return t.installing(mb(p.done), mb(p.total));
-  };
-  const busy = () => install()?.phase === "downloading" || install()?.phase === "unpacking";
-  const menuOpen = signal(false);
-  const hasMenu = () => !install() && !!dir();
-  // The version of the folder's Path of Building, read again when the folder changes.
-  const version = () => (dir() ? Pob.pobVersion(dir()!) : "");
-  return (
-    <View onPress={props.onSelect} style={{ flex: 1, paddingTop: 22 }}>
-      {/* The panel, framed by a double trim line */}
-      <View
-        style={{
-          borderWidth: 1,
-          borderColor: selected() ? C.trimHi : C.trim,
-          backgroundColor: C.panel,
-          boxShadow: selected()
-            ? "inset 0 0 0 3px rgba(0,0,0,0.7), inset 0 0 0 4px rgba(177,141,78,0.45), 0 0 36px rgba(140,170,220,0.18)"
-            : "inset 0 0 0 3px rgba(0,0,0,0.7), inset 0 0 0 4px rgba(107,82,44,0.35), 0 12px 30px rgba(0,0,0,0.7)",
-          // A fixed height, so changing the language moves nothing.
-          height: 200,
-          justifyContent: "center",
-          paddingTop: 30,
-          paddingBottom: 22,
-          paddingHorizontal: 24,
-          gap: 12,
-          alignItems: "center",
-        }}
-        hoverStyle={selected() ? undefined : { borderColor: C.trimHi }}
-      >
-        <If when={props.t().games[props.game] !== UI.en.games[props.game]}>
-          <Text style={{ fontFamily: DISPLAY, fontSize: 11, letterSpacing: 3, color: selected() ? C.gold : C.dim }}>
-          {UI.en.games[props.game].toUpperCase()}
-        </Text>
-        </If>
-        <Rule width={260} dim={!selected()} />
-        <If
-          when={hasMenu()}
-          else={
-            <>
-              <Text
-                style={{
-                  fontFamily: BODY,
-                  fontSize: 12,
-                  color: install() ? (install()!.phase === "failed" ? C.red : C.gold) : C.red,
-                  textAlign: "center",
-                  numberOfLines: 2,
-                }}
-              >
-                {install() ? status(install()!) : props.t().notFound}
-              </Text>
-              {/* No Path of Building yet: install it from its release, or choose where it is */}
-              <View style={{ flexDirection: "row", gap: 12, opacity: busy() ? 0.5 : 1 }}>
-                <If when={!dir()}>
-                  <Button label={props.t().install} onPress={() => !busy() && props.onInstall()} />
-                </If>
-                <Button label={props.t().pick} onPress={() => !busy() && props.onPick()} />
-              </View>
-            </>
-          }
-        >
-          {/* Installed: where it is, and a Configure button for the folder's menu */}
-          <>
-            <Text style={{ alignSelf: "stretch", fontFamily: BODY, fontSize: 12, color: C.muted, textAlign: "center", numberOfLines: 1, textOverflow: "ellipsis-middle" }}>
-              {dir()}
-            </Text>
-            <Menu
-              offset={4}
-              align="center"
-              open={menuOpen()}
-              onOpenChange={(e) => menuOpen.set(e.open)}
-              popupStyle={{
-                minWidth: 150,
-                padding: 4,
-                backgroundColor: C.panel,
-                borderWidth: 1,
-                borderColor: C.trim,
-                boxShadow: "0 8px 24px rgba(0,0,0,0.7)",
-              }}
-              trigger={<Button label={props.t().configure} onPress={() => menuOpen.set(true)} />}
-            >
-              <CardMenuItem label={props.t().openFolder} onSelect={() => Pob.openDir(dir()!)} />
-              <CardMenuItem label={props.t().pick} onSelect={props.onPick} />
-              <MenuSeparator style={{ height: 1, marginVertical: 4, backgroundColor: C.trim }} />
-              <CardMenuItem label={props.t().reset} color={C.red} onSelect={props.onReset} />
-            </Menu>
-          </>
-        </If>
-        {/* Its version, in the top right corner */}
-        <If when={hasMenu() && version()}>
-          <Text style={{ position: "absolute", top: 10, right: 14, fontFamily: DISPLAY, fontSize: 12, color: selected() ? C.gold : C.dim }}>
-            v{version()}
-          </Text>
-        </If>
-      </View>
-      {/* Its title plaque, set over the top edge; the row around it lets the pointer through to the panel's corners */}
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", pointerEvents: "box-none" }}>
-        <View style={{ width: 300 }}>
-          <Plaque kind={() => (selected() ? "red" : "dark")} height={46}>
-            <Text style={{ fontFamily: DISPLAY, fontSize: 19, fontWeight: "700", color: selected() ? "#f6e6c2" : C.goldHi }}>
-              {props.t().games[props.game]}
-            </Text>
-          </Plaque>
-        </View>
-      </View>
-    </View>
-  );
-}
 
 const TITLE_BAR = 44;
 
@@ -949,9 +820,9 @@ function HomeEntry(props: { label: string; hint?: string; icon?: string; onPress
       onMouseLeave={() => hover.set(false)}
       style={{
         width: 236,
-        height: 168,
+        minHeight: 168,
         alignItems: "center",
-        justifyContent: "center",
+        justifyContent: "flex-start",
         gap: 12,
         paddingHorizontal: 20,
         paddingVertical: 22,
@@ -965,10 +836,13 @@ function HomeEntry(props: { label: string; hint?: string; icon?: string; onPress
       }}
     >
       <If when={props.icon}>{(i) => <Icon icon={i()} size={26} class={textIn(hover() ? "#fff3d0" : C.gold)} />}</If>
-      <Text style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: "700", letterSpacing: 2, color: hover() ? "#fff3d0" : C.gold, textShadow: "0 1px 2px #000" }}>{props.label}</Text>
+      {/* two lines' room, so the icons and the rules line up across the cards whatever the names' length */}
+      <View style={{ minHeight: 44, justifyContent: "center" }}>
+        <Text style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: "700", letterSpacing: 2, textAlign: "center", color: hover() ? "#fff3d0" : C.gold, textShadow: "0 1px 2px #000" }}>{props.label}</Text>
+      </View>
       <Rule width={150} dim={!hover()} />
       <If when={props.hint}>
-        <Text style={{ fontFamily: BODY, fontSize: 12, color: C.muted, textAlign: "center", numberOfLines: 1 }}>{props.hint}</Text>
+        <Text style={{ fontFamily: BODY, fontSize: 12, color: C.muted, textAlign: "center", numberOfLines: 2 }}>{props.hint}</Text>
       </If>
     </View>
   );
@@ -1019,9 +893,9 @@ function Launcher() {
             <GoldCheckbox checked={!!settings().legacy} onChange={(on) => update({ legacy: on })} label={legacyLabel()} hint={legacyHint()} />
             <GoldCheckbox checked={!!settings().github_proxy} onChange={(on) => update({ github_proxy: on })} label={githubProxyLabel()} hint={githubProxyHint()} />
             <ProxyChoice settings={settings} update={update} />
+            <ProxyStatusLine settings={settings} update={update} part="input" />
             <GoldCheckbox checked={fpsOn()} onChange={toggleFps} label="FPS" />
           </View>
-          <ProxyStatusLine settings={settings} update={update} />
         </View>
       </View>
 
@@ -1032,7 +906,9 @@ function Launcher() {
         <Link label={LINKS[1].label} url={LINKS[1].url} />
         <Dot />
         <Link label={LINKS[2].label} url={LINKS[2].url} />
-        <View style={{ flex: 1 }} />
+        <View style={{ flex: 1, alignItems: "center" }}>
+          <ProxyStatusLine settings={settings} update={update} part="words" />
+        </View>
         <Each of={launcherItems()}>
           {(item) => (
             <>
@@ -1049,24 +925,24 @@ function Launcher() {
   );
 }
 
-/** The game's Path of Building, before the POB tab can show it: its card (find, choose or install it), from the home
- * of old. Done, the tab shows the build editor (or the classic Path of Building). */
-function PobSetup(props: { t: () => Strings }) {
+/** The Path of Building of each game, a settings page of the POB tab: its version and folder, or that there is
+ * none; install it (from its release, downloaded), choose its folder, open it, or forget it. The POB tab shows it until
+ * the game chosen has its Path of Building, and from the build list's Configure PoB. */
+function PobSetup(props: { t: () => Strings; onDone?: () => void }) {
   const settings = appSettings as () => Settings;
   const t = props.t;
   const update = (change: Partial<Settings>) => saveSettings(change);
-  const game = () => GAMES.find((g) => g.id === settings().game) ?? GAMES[0];
-  const pick = async () => {
+  const pick = async (game: (typeof GAMES)[number]) => {
     const dir = await Pob.pickDir();
     if (!dir) return;
-    if (!Pob.isPobDir(dir, game().key)) {
-      say(t().notPobDir(dir, t().games[game().id]), true);
+    if (!Pob.isPobDir(dir, game.key)) {
+      say(t().notPobDir(dir, t().games[game.id]), true);
       return;
     }
-    update(game().id === "Poe1" ? { poe1_dir: dir } : { poe2_dir: dir });
+    update(game.id === "Poe1" ? { poe1_dir: dir } : { poe2_dir: dir });
   };
-  // Forgets the game's folder: the card is as on a first run, until one is chosen or found again.
-  const reset = () => update(game().id === "Poe1" ? { poe1_dir: null } : { poe2_dir: null });
+  // Forgets the game's folder: as on a first run, until one is chosen or found again.
+  const reset = (game: (typeof GAMES)[number]) => update(game.id === "Poe1" ? { poe1_dir: null } : { poe2_dir: null });
   // Installing Path of Building: its progress, polled while it runs; done, its folder is the game's.
   const installing = signal<InstallProgress | null>(null);
   const watchInstall = () => {
@@ -1076,19 +952,67 @@ function PobSetup(props: { t: () => Strings }) {
     if (p?.phase === "done") update(p.game === "Poe1" ? { poe1_dir: p.message } : { poe2_dir: p.message });
     else if (p && p.phase !== "failed") setTimeout(watchInstall, 250);
   };
-  const install = () => {
-    Pob.install(game().key);
+  const install = (game: (typeof GAMES)[number]) => {
+    Pob.install(game.key);
     watchInstall();
   };
   watchInstall();
+  const status = (p: InstallProgress) => {
+    if (p.phase === "failed") return `${t().installFailed}: ${p.message}`;
+    if (p.phase === "unpacking") return t().unpacking(p.total ? Math.floor((p.done / p.total) * 100) : 0);
+    const mb = (n: number) => Math.round(n / 1048576);
+    return t().installing(mb(p.done), mb(p.total));
+  };
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Gate />
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <View style={{ width: 520, flexDirection: "row" }}>
-          <GameCard game={game().id} settings={settings} t={t} installing={installing} onSelect={() => {}} onPick={pick} onInstall={install} onReset={reset} />
-        </View>
+    <View class="flex-1 bg-background">
+      <View class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-4">
+        <Text role="header" style={{ fontFamily: DISPLAY, fontSize: 18, letterSpacing: 3, color: C.gold }}>
+          {launcherT("pobConfigure")}
+        </Text>
       </View>
+      <Scroll class="flex-1" contentClass="gap-4 p-4">
+        <Each of={GAMES}>
+          {(g) => {
+            const dir = () => dirOf(settings(), g().id);
+            const version = () => (dir() ? Pob.pobVersion(dir()!) : "");
+            const own = () => {
+              const p = installing();
+              return p && p.game === g().id && p.phase !== "done" ? p : null;
+            };
+            const busy = () => own()?.phase === "downloading" || own()?.phase === "unpacking";
+            return (
+              <UiCard title={t().games[g().id]} bodyClass="p-4 gap-3" testID={`pob-setup-${g().key}`}>
+                <View class="flex-row items-center gap-3">
+                  <Text style={{ fontFamily: BODY, fontSize: 13, color: dir() ? C.text : C.red, flex: 1 }}>{dir() ?? t().notFound}</Text>
+                  <If when={version()}>
+                    <Text style={{ fontFamily: BODY, fontSize: 12, color: C.muted }}>v{version()}</Text>
+                  </If>
+                </View>
+                <If when={own()}>
+                  {(p) => (
+                    <View class="gap-1.5">
+                      <If when={p().phase !== "failed"}>
+                        <UiProgressBar value={p().total ? p().done / p().total : null} />
+                      </If>
+                      <Text style={{ fontFamily: BODY, fontSize: 12, color: p().phase === "failed" ? C.red : C.muted }}>{status(p())}</Text>
+                    </View>
+                  )}
+                </If>
+                <View class="flex-row items-center gap-2">
+                  <If when={!dir()}>
+                    <UiButton label={t().install} icon="download" variant="primary" size="sm" busy={busy()} onPress={() => install(g())} />
+                  </If>
+                  <UiButton label={t().pick} icon="folder-open" size="sm" disabled={busy()} onPress={() => void pick(g())} />
+                  <If when={dir()}>
+                    <UiButton label={t().openFolder} size="sm" variant="ghost" onPress={() => Pob.openDir(dir()!)} />
+                    <UiButton label={t().reset} size="sm" variant="ghost" onPress={() => reset(g())} />
+                  </If>
+                </View>
+              </UiCard>
+            );
+          }}
+        </Each>
+      </Scroll>
     </View>
   );
 }
@@ -1128,7 +1052,7 @@ function ProxyChoice(props: { settings: () => Settings; update: (change: Partial
           style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4 }}
         >
           <Text style={{ fontFamily: BODY, fontSize: 14, color: C.text, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>
-            {`${launcherT("proxyShort")}：${mode() === "Auto" ? launcherT("proxyAutoShort") : names[mode()]()}`}
+            {`${launcherT("proxyShort")}${/^zh/.test(currentLanguage() ?? "") ? "：" : ": "}${mode() === "Auto" ? launcherT("proxyAutoShort") : names[mode()]()}`}
           </Text>
           <Icon icon={ChevronDown} size={14} class={textIn(C.gold)} />
         </View>
@@ -1143,7 +1067,9 @@ function ProxyChoice(props: { settings: () => Settings; update: (change: Partial
 
 /** Under the start options: what the proxy choice amounts to (the system's proxy automatic finds, or a PAC script it
  * cannot use), the manual address, and that a change takes effect when POBT starts again. */
-function ProxyStatusLine(props: { settings: () => Settings; update: (change: Partial<Settings>) => void }) {
+/** The proxy chosen: `input`, the address of a manual one (beside the choice); `words`, what is applied and whether
+ * POBT must start again for it (in the footer, on a translucent plate). */
+function ProxyStatusLine(props: { settings: () => Settings; update: (change: Partial<Settings>) => void; part: "input" | "words" }) {
   const mode = () => props.settings().proxy ?? "Auto";
   const address = () => props.settings().proxy_address ?? "";
   const words = () => {
@@ -1159,8 +1085,9 @@ function ProxyStatusLine(props: { settings: () => Settings; update: (change: Par
   const changed = () =>
     mode() !== (proxyStatus.mode ?? "Auto") || (mode() === "Manual" && address().trim() !== (proxyStatus.address ?? "").trim());
   return (
+    <If when={props.part === "words" || mode() === "Manual"}>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 24 }}>
-      <If when={mode() === "Manual"}>
+      <If when={props.part === "input" && mode() === "Manual"}>
         <View style={{ width: 300, backgroundColor: "rgba(0,0,0,0.6)", borderWidth: 1, borderColor: C.trim }}>
           <Input
             value={address()}
@@ -1176,16 +1103,17 @@ function ProxyStatusLine(props: { settings: () => Settings; update: (change: Par
           />
         </View>
       </If>
-      <If when={words()}>
-        {(w) => (
-          <Text style={{ fontFamily: BODY, fontSize: 12, color: w().warn ? C.unique : C.text, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 3, backgroundColor: "rgba(0,0,0,0.6)" }}>{w().text}</Text>
-        )}
-      </If>
-      <If when={changed()}>
-        <Text style={{ fontFamily: BODY, fontSize: 12, color: C.gold, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 3, backgroundColor: "rgba(0,0,0,0.6)" }}>{launcherT("proxyRestart")}</Text>
-        <TextLink label={launcherT("proxyRestartNow")} onPress={() => Pob.relaunch()} />
+      <If when={props.part === "words" && (words() || changed())}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 3, backgroundColor: "rgba(0,0,0,0.35)" }}>
+          <If when={words()}>{(w) => <Text style={{ fontFamily: BODY, fontSize: 12, color: w().warn ? C.unique : C.text }}>{w().text}</Text>}</If>
+          <If when={changed()}>
+            <Text style={{ fontFamily: BODY, fontSize: 12, color: C.gold }}>{launcherT("proxyRestart")}</Text>
+            <TextLink label={launcherT("proxyRestartNow")} onPress={() => Pob.relaunch()} />
+          </If>
+        </View>
       </If>
     </View>
+    </If>
   );
 }
 
@@ -1679,10 +1607,10 @@ registerPro();
 
 /** The POB tab: POBT's build editor of the game chosen, or, with the classic Path of Building chosen, that one (its
  * canvas while it runs, else the way to start it). */
-function PobTab(props: { t: () => Strings; running: () => boolean; progress: () => LoadProgress; onStartClassic: () => void }) {
+function PobTab(props: { t: () => Strings; running: () => boolean; progress: () => LoadProgress; onStartClassic: () => void; configuring: () => boolean; onConfigured: () => void }) {
   const dir = () => dirOf(appSettings() as Settings, (appSettings() as Settings).game);
   return (
-    <If when={dir()} else={<PobSetup t={props.t} />}>
+    <If when={dir() && !props.configuring()} else={<PobSetup t={props.t} onDone={props.configuring() ? props.onConfigured : undefined} />}>
     <If
       when={appSettings().legacy}
       else={
@@ -1783,8 +1711,9 @@ export function App() {
   // POBT Pro, over everything.
   const proOpen = signal(false);
   const openPro = () => proOpen.set(true);
-  // The translation check, over the build editor.
-  const translating = signal(false);
+  // The translation check over the build editor, and each game's Path of Building in its place (app-settings.ts).
+  const translating = translationCheck;
+  const configuring = pobConfiguring;
   // Analytics: one screen view per screen (overlays first, as they show over the rest); sent when the app goes to the
   // background or quits.
   useNsMetry(nsmetry);
@@ -1800,7 +1729,7 @@ export function App() {
   /** A tab's screen. */
   const screen = (tab: MainTab): JSX.Element => {
     if (tab === "home") return <Launcher />;
-    if (tab === "pob") return <PobTab t={t} running={running} progress={progress} onStartClassic={startClassic} />;
+    if (tab === "pob") return <PobTab t={t} running={running} progress={progress} onStartClassic={startClassic} configuring={configuring} onConfigured={() => configuring.set(false)} />;
     if (tab === "characters") return <Characters t={t} />;
     if (tab === "market") return <MarketView />;
     if (tab === "patch")
@@ -1823,9 +1752,11 @@ export function App() {
         when={appSettings().legacy}
         else={
           <>
-            <If when={editorBackLabel()}>{(label) => <BarButton label={label()} icon={ChevronLeft} onPress={() => editorBack()} />}</If>
-            <If when={editorLanguage()}>
-              <BarButton label={trCheckStrings(currentLanguage()).open} onPress={() => translating.set(true)} />
+            <If
+              when={configuring() && dirOf(appSettings() as Settings, (appSettings() as Settings).game)}
+              else={<If when={editorBackLabel()}>{(label) => <BarButton label={label()} icon={ChevronLeft} onPress={() => editorBack()} />}</If>}
+            >
+              <BarButton label={launcherT("backToBuilds")} icon={ChevronLeft} onPress={() => configuring.set(false)} testID="config-back" />
             </If>
           </>
         }
@@ -1879,11 +1810,12 @@ export function App() {
 }
 
 /** A button of the bar for what the tab shown adds: its label in the body face, gold, an icon before it. */
-function BarButton(props: { label: string; icon?: string; onPress: () => void }) {
+function BarButton(props: { label: string; icon?: string; onPress: () => void; testID?: string }) {
   const hover = signal(false);
   return (
     <View
       role="button"
+      testID={props.testID}
       onPress={props.onPress}
       onMouseEnter={() => hover.set(true)}
       onMouseLeave={() => hover.set(false)}

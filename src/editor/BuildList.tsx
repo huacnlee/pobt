@@ -8,6 +8,7 @@ import { Button, ButtonGroup, Empty, Icon, Modal, Segmented, Select, Text, Input
 import { BODY, BrassButton, C, DISPLAY, Gate, GoldRule, Plaque, Subtitle, textIn, Title } from "../ui/launcher";
 import { WASH } from "../ui/motion";
 import { t, tr } from "./i18n";
+import { pobConfiguring } from "../app-settings";
 import { applyPobUpdate, build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openFile, pobUpdate, renameEntry, service, type SortMode } from "./session";
 import { nsmetry } from "../analytics";
 import { className, listingBuilds, loadEveryBuild, rememberedMode, shown, usedAgo } from "./BuildPicker";
@@ -412,9 +413,11 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
             items={[
               { value: "recent", label: t("pickerRecent"), testID: "builds-recent" },
               { value: "folders", label: t("pickerFolders"), testID: "builds-folders" },
+              // not a way to list them: each game's Path of Building, in the list's place, with a way back
+              { value: "config", label: t("pobConfigure"), testID: "builds-config" },
             ]}
             value={mode()}
-            onChange={setMode}
+            onChange={(v) => (v === "config" ? pobConfiguring.set(true) : setMode(v))}
           />
           {/* the search and, by folder, its order: one field */}
           <View class="flex-row items-center">

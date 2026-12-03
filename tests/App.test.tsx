@@ -36,6 +36,16 @@ test("starts the build editor from the launcher, in the POB tab, and back to the
   await home(app);
 });
 
+test("the build list's Configure PoB shows each game's Path of Building, to install or choose, and back", async () => {
+  const app = await open("../App.tsx", { width: 1280, height: 820 });
+  if (!(await editor(app))) return;
+  await app.press("id:builds-config");
+  await app.waitFor("id:pob-setup-poe1");
+  await app.waitFor("id:pob-setup-poe2");
+  await app.press("id:config-back");
+  await app.waitFor("text:新建 Build");
+});
+
 /** The game chosen on the bar (kept in the settings: the tests choose Path of Exile again after another). */
 async function chooseGame(app: App, game: "POE1" | "POE2") {
   await app.press("id:bar-game");

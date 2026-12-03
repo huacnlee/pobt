@@ -23,6 +23,9 @@ import { nsmetry } from "../analytics";
 import { loadArt } from "./art";
 import { ColoredText } from "./ColoredText";
 import { editorHeader, type GroupKey, groupPages, registerGroupPage } from "../pro/registry";
+import { translationCheck } from "../app-settings";
+import { language as editorLanguage } from "./i18n";
+import { trCheckStrings } from "../trcheck";
 
 export type PageKey = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "analysis" | "trade" | "compare";
 /** The page shown: kept across builds, as POB keeps its tab. Pages read it to load only while shown. */
@@ -238,6 +241,9 @@ function Header() {
       </If>
       {/* what Pro adds (the market everything trade-related follows) */}
       <Each of={editorHeader()}>{(part) => part()(service.game() ?? "poe1")}</Each>
+      <If when={editorLanguage()}>
+        <Button label={trCheckStrings(editorLanguage()).open} size="sm" variant="ghost" onPress={() => translationCheck.set(true)} testID="translation-check" />
+      </If>
       <Button label={copied() ? t("copied") : t("copyCode")} size="sm" onPress={() => void copy()} />
       <Button label={t("saveAs")} size="sm" onPress={() => naming.set(true)} />
       <Button

@@ -48,3 +48,8 @@ const tab = signal<MainTab>("home");
 export const mainTab = (): MainTab => tab();
 
 export const openTab = (t: MainTab) => tab.set(t);
+
+/** The POB tab's screens over the build editor: the Path of Building of each game (its install, its folder), from
+ * the build list's Configure PoB; the translation check of the build open, from its header. Reactive. */
+export const pobConfiguring = signal(false);
+export const translationCheck = signal(false);
