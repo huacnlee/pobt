@@ -449,3 +449,35 @@ atlas:
   openNinja: 在 poe.ninja 打开
   refresh: 刷新
   noKeystone: 无基石
+
+patch:
+  tool: 物价补丁
+  title: 物价补丁
+  subtitle: 把价格写进游戏里的物品名
+  intro: "把当前价格写进游戏的物品名里，地上、物品说明和仓库里都能直接看到：神圣石 ‹172C›。通货、命运卡、碎片等按价格标注，传奇按挂单最多的版本标注。打补丁前先关闭游戏；想要更新的价格就再打一次。游戏更新或修复后，名字会恢复原样。"
+  notes: 只改写游戏的索引，再加一个 POBT 自己的资源包；原来的索引会保存下来，点「还原」就写回去。修改游戏文件不受 Grinding Gear Games 或腾讯认可，风险自负。
+  add: 添加游戏文件夹
+  noGames: 没有找到游戏
+  noGamesHint: 添加流放之路的安装文件夹（里面有 Content.ggpk 或 Bundles2）。
+  notAGame: "不是游戏文件夹：%{error}"
+  openFolder: 打开文件夹
+  forget: 从列表移除
+  tencent: 腾讯服
+  official: 国际服
+  fromNinja: 价格来自 poe.ninja
+  fromPoecurrency: 价格来自 poecurrency.top（腾讯服的交易所）
+  language: 名字的语言
+  languageHint: 游戏显示的语言，由游戏设置决定。
+  englishHint: 英文客户端下，过滤器里精确匹配底子（BaseType ==）的规则对带价格的物品不再生效。
+  apply: 打补丁
+  update: 更新价格
+  restore: 还原
+  restoreTitle: 还原游戏里的名字？
+  restoreAsk: 游戏会重新显示不带价格的名字。
+  restored: 已还原游戏里的名字
+  nothingToRestore: 没有 POBT 的补丁可以还原（游戏可能已经更新）
+  none: 未打补丁
+  installed: "%{ago}打的补丁：%{items} 个物品，%{uniques} 个传奇"
+  done: "已写入价格：%{items} 个物品，%{uniques} 个传奇。启动游戏即可看到。"
+  unmatched: "%{n} 个价格在这个游戏里没有对应的物品"
+  gameRunning: 流放之路正在运行，请先关闭游戏再打补丁。

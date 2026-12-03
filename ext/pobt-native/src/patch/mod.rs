@@ -1,0 +1,198 @@
+//! The price patch: prices written into the game's own item names, so the game shows them on the ground, in tooltips
+//! and in the stash (`混沌石 ‹1.5E›`). The idea and the way of it are those of weixiao030/poe2_price.
+//!
+//! The game reads its files from bundles (`bundle.rs`) through an index (`index.rs`), either loose in `Bundles2`
+//! (Steam, Epic, Tencent's WeGame) or inside `Content.ggpk` (`ggpk.rs`, the standalone client). The names are in its
+//! tables (`dat.rs`): base items' in `BaseItemTypes`, uniques' in `Words`. A patch reads those tables as the game
+//! shipped them, points the names it prices at new strings with the price, puts the changed tables in a bundle of
+//! its own (`PobtPrice`) and writes an index pointing them there. Nothing of the game's is overwritten but its index;
+//! the index it started from is kept in POBT's folder (`apply.rs`), so restoring is writing it back.
+
+pub mod apply;
+pub mod bundle;
+pub mod dat;
+pub mod ggpk;
+pub mod index;
+pub mod names;
+
+use std::collections::HashMap;
+use std::io;
+use std::path::{Path, PathBuf};
+
+use self::ggpk::Ggpk;
+use self::index::Index;
+
+/// The price patch's calls from TSX (`Pob.pricePatch*`), each as JSON: its answer, or `{ error }`.
+pub mod api {
+    use std::path::Path;
+
+    use serde_json::json;
+
+    use super::apply;
+
+    fn answer<T: serde::Serialize>(r: std::io::Result<T>) -> String {
+        match r {
+            Ok(v) => serde_json::to_string(&v).unwrap_or_default(),
+            Err(e) => json!({ "error": e.to_string() }).to_string(),
+        }
+    }
+
+    /// The folders of the games found where they are often installed.
+    pub fn find() -> String {
+        answer(Ok(apply::find_installs()))
+    }
+
+    pub fn inspect(root: &str) -> String {
+        answer(apply::inspect(Path::new(root)))
+    }
+
+    pub fn apply(json: &str) -> String {
+        answer(serde_json::from_str::<apply::Request>(json).map_err(std::io::Error::other).and_then(|r| apply::apply(&r)))
+    }
+
+    pub fn restore(root: &str) -> String {
+        answer(apply::restore(Path::new(root)).map(|restored| json!({ "restored": restored })))
+    }
+}
+
+/// The bundle POBT's tables go in.
+pub const BUNDLE: &str = "PobtPrice";
+
+/// Where a game's files are: loose in `Bundles2`, or in `Content.ggpk`.
+pub enum Store {
+    Dir(PathBuf),
+    Ggpk(Ggpk),
+}
+
+impl Store {
+    /// The store of the game installed in `root`: its `Content.ggpk` when it has one (a `Bundles2` folder beside it
+    /// is old), else its `Bundles2`.
+    pub fn open(root: &Path, write: bool) -> io::Result<Store> {
+        let ggpk = root.join("Content.ggpk");
+        if ggpk.is_file() {
+            return Ok(Store::Ggpk(Ggpk::open(&ggpk, write)?));
+        }
+        let dir = root.join("Bundles2");
+        if dir.join("_.index.bin").is_file() {
+            return Ok(Store::Dir(dir));
+        }
+        Err(io::Error::new(io::ErrorKind::NotFound, "no Content.ggpk or Bundles2/_.index.bin here"))
+    }
+
+    pub fn is_ggpk(&self) -> bool {
+        matches!(self, Store::Ggpk(_))
+    }
+
+    /// A file of `Bundles2` (`_.index.bin`, `Folders/x.bundle.bin`).
+    pub fn read(&mut self, name: &str) -> io::Result<Vec<u8>> {
+        match self {
+            Store::Dir(dir) => std::fs::read(dir.join(name)),
+            Store::Ggpk(g) => g.read(&format!("Bundles2/{name}")),
+        }
+    }
+
+    /// Writes a file of `Bundles2`: loose, by a whole new file renamed over the old one.
+    pub fn write(&mut self, name: &str, data: &[u8]) -> io::Result<()> {
+        match self {
+            Store::Dir(dir) => {
+                let path = dir.join(name);
+                let tmp = dir.join(format!("{name}.pobt-tmp"));
+                std::fs::write(&tmp, data)?;
+                std::fs::rename(&tmp, &path)
+            }
+            Store::Ggpk(g) => g.write(&format!("Bundles2/{name}"), data),
+        }
+    }
+}
+
+/// The game's files through an index, each bundle decompressed once.
+pub struct Files<'a> {
+    pub store: &'a mut Store,
+    pub index: Index,
+    bundles: HashMap<u32, Vec<u8>>,
+}
+
+impl<'a> Files<'a> {
+    pub fn new(store: &'a mut Store, index: Index) -> Files<'a> {
+        Files { store, index, bundles: HashMap::new() }
+    }
+
+    pub fn has(&self, path: &str) -> bool {
+        self.index.find(path).is_some()
+    }
+
+    pub fn read(&mut self, path: &str) -> io::Result<Vec<u8>> {
+        let e = self.index.find(path).ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, format!("no {path} in the index")))?;
+        if !self.bundles.contains_key(&e.bundle) {
+            let (name, _) = self.index.bundles.get(e.bundle as usize).ok_or_else(|| io::Error::other("bundle"))?;
+            let bytes = self.store.read(&Index::bundle_file(name))?;
+            self.bundles.insert(e.bundle, bundle::decode(&bytes)?);
+        }
+        let data = &self.bundles[&e.bundle];
+        data.get(e.offset as usize..(e.offset + e.size) as usize)
+            .map(|s| s.to_vec())
+            .ok_or_else(|| io::Error::other(format!("{path} is outside its bundle")))
+    }
+}
+
+#[cfg(test)]
+mod explore {
+    use super::*;
+
+    /// Not a test: what the installed games' tables hold, for writing the patch (`cargo test explore -- --ignored
+    /// --nocapture`, with `POE_DIRS` the games' folders separated by `;`).
+    #[test]
+    #[ignore]
+    fn explore_installed_games() {
+        let dirs = std::env::var("POE_DIRS").unwrap_or_default();
+        for root in dirs.split(';').filter(|s| !s.is_empty()) {
+            println!("== {root}");
+            let mut store = Store::open(Path::new(root), false).unwrap();
+            let index = Index::parse(&store.read("_.index.bin").unwrap()).unwrap();
+            println!("{} bundles, {} files, ggpk {}", index.bundles.len(), index.files.len(), store.is_ggpk());
+            for p in ["data/baseitemtypes.datc64", "data/balance/simplified chinese/baseitemtypes.datc64", "data/balance/baseitemtypes.datc64"] {
+                if let Some(e) = index.find(p) {
+                    println!("{p} in bundle {}", index.bundles[e.bundle as usize].0);
+                }
+            }
+            let mut files = Files::new(&mut store, index);
+            for p in ["data/words.datc64", "data/balance/words.datc64"] {
+                if !files.has(p) {
+                    continue;
+                }
+                let t = dat::Table::parse(files.read(p).unwrap()).unwrap();
+                let mut lists: std::collections::BTreeMap<u32, (usize, Vec<String>)> = Default::default();
+                for r in 0..t.rows {
+                    let e = lists.entry(t.u32(r, 0).unwrap()).or_default();
+                    e.0 += 1;
+                    if e.1.len() < 4 {
+                        e.1.push(t.string(r, 4).unwrap_or_default());
+                    }
+                }
+                println!("{p} wordlists: {lists:?}");
+            }
+            for base in ["data/", "data/balance/"] {
+                for lang in ["", "simplified chinese/", "traditional chinese/", "french/", "korean/"] {
+                    for table in ["baseitemtypes", "words", "uniquestashlayout", "uniquegoldprices"] {
+                        let path = format!("{base}{lang}{table}.datc64");
+                        if !files.has(&path) {
+                            continue;
+                        }
+                        let t = dat::Table::parse(files.read(&path).unwrap()).unwrap();
+                        println!("{path}: {} rows of {} bytes, {} bytes", t.rows, t.row_size, t.bytes.len());
+                        if lang.is_empty() || lang == "simplified chinese/" {
+                            for row in [0, 1, t.rows / 2] {
+                                let cols: Vec<String> = (0..t.row_size.saturating_sub(7))
+                                    .step_by(4)
+                                    .filter_map(|c| t.string(row, c).filter(|s| !s.is_empty()).map(|s| format!("+{c}:{s}")))
+                                    .collect();
+                                let ints: Vec<u32> = (0..t.row_size.min(32)).step_by(4).filter_map(|c| t.u32(row, c)).collect();
+                                println!("  row {row}: {cols:?} {ints:?}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -17,6 +17,7 @@ pub mod lua;
 #[cfg(not(windows))]
 pub mod modules;
 pub mod names;
+pub mod patch;
 mod oauth;
 pub mod preset;
 pub mod prices;
@@ -497,6 +498,31 @@ impl Pob {
             Ok(Some(paths)) => paths.into_iter().next().map(|p| p.display().to_string()).unwrap_or_default(),
             _ => String::new(),
         }
+    }
+
+    /// The price patch (`patch/`): the folders where a game of Path of Exile is installed, of the usual ones, as JSON
+    /// `[folder]`.
+    pub async fn price_patch_find() -> String {
+        bridge::off_thread(patch::api::find).await.unwrap_or_default()
+    }
+
+    /// The price patch: what is installed in `root`, JSON `{ root, game, tencent, ggpk, languages, language, patch:
+    /// { at, items, uniques, language, ... } | null }`, or `{ error }`.
+    pub async fn price_patch_inspect(root: String) -> String {
+        bridge::off_thread(move || patch::api::inspect(&root)).await.unwrap_or_default()
+    }
+
+    /// The price patch: writes prices into the game's names. `json` `{ root, language, items: [{ en?, local?, label
+    /// }], uniques: [...], dry? }`; JSON `{ items, uniques, unmatched, at }`, or `{ error }` (`game-running` while the
+    /// game is open).
+    pub async fn price_patch_apply(json: String) -> String {
+        bridge::off_thread(move || patch::api::apply(&json)).await.unwrap_or_default()
+    }
+
+    /// The price patch: puts the game's names back. JSON `{ restored }` (false: there was no patch of POBT's to undo),
+    /// or `{ error }`.
+    pub async fn price_patch_restore(root: String) -> String {
+        bridge::off_thread(move || patch::api::restore(&root)).await.unwrap_or_default()
     }
 
     /// Starts POB from `dir` translated to `language` ("" for none); an

@@ -61,6 +61,17 @@ test("opens the market from the Tools menu, and back", async () => {
   await home(app);
 });
 
+test("opens the price patch from the Tools menu, and back", async () => {
+  // No game kept: it offers to add one's folder.
+  const app = await open("../App.tsx", { width: 1280, height: 820, storage: { "patch.games": "[]" } });
+  await app.press("text:工具");
+  await app.press("text:物价补丁");
+  await app.waitFor("id:page-patch");
+  await app.waitFor("text:没有找到游戏");
+  await app.press("text:返回主界面");
+  await home(app);
+});
+
 test("explains how to get the POESESSID", async () => {
   const app = await open("../App.tsx", { width: 1280, height: 820 });
   await app.press("text:工具");

@@ -282,7 +282,8 @@ pub async fn take_port() -> bool {
     off_thread(|| take_over(&BRIDGE, &Live, PORT)).await.unwrap_or(false)
 }
 
-async fn off_thread<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+/// `f` run on a thread of its own and its answer awaited, so the UI thread never waits on the disk or the network.
+pub(crate) async fn off_thread<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
     let (tx, rx) = tokio::sync::oneshot::channel();
     std::thread::spawn(move || {
         let _ = tx.send(f());

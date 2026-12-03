@@ -449,3 +449,35 @@ atlas:
   openNinja: Open on poe.ninja
   refresh: Refresh
   noKeystone: No keystone
+
+patch:
+  tool: Price patch
+  title: Price patch
+  subtitle: Prices in the game's own item names
+  intro: "Writes today's prices into the game's item names, so the game shows them on the ground, in tooltips and in the stash: Divine Orb ‹172C›. Currency, cards, fragments and the like by their price, uniques by the version listed most. Close the game first; patch again for newer prices. An update or a repair of the game puts its names back."
+  notes: "Only the game's index and a bundle of POBT's own are written; the index as it was is kept, and Restore writes it back. Changing the game's files is not something Grinding Gear Games or Tencent endorse: use it at your own risk."
+  add: Add a game folder
+  noGames: No game found
+  noGamesHint: Add the folder Path of Exile is installed in (the one with Content.ggpk or Bundles2).
+  notAGame: "Not a game folder: %{error}"
+  openFolder: Open the folder
+  forget: Remove from the list
+  tencent: Tencent
+  official: Official
+  fromNinja: Prices from poe.ninja
+  fromPoecurrency: Prices from poecurrency.top (Tencent's exchange)
+  language: Language of the names
+  languageHint: The language the game shows; its settings choose it.
+  englishHint: "In English, item filters that match a base type exactly (BaseType ==) no longer match a priced item."
+  apply: Patch
+  update: Update prices
+  restore: Restore
+  restoreTitle: Restore the game's names?
+  restoreAsk: The game shows its names without prices again.
+  restored: The game's names are back
+  nothingToRestore: There was no patch of POBT's to undo (the game may have been updated)
+  none: Not patched
+  installed: "Patched %{ago}: %{items} items, %{uniques} uniques"
+  done: "Prices written: %{items} items, %{uniques} uniques. Start the game to see them."
+  unmatched: "%{n} prices matched no item of this game"
+  gameRunning: Path of Exile is running. Close the game, then patch.

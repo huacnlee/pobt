@@ -41,7 +41,8 @@ import { SessionDialogHost } from "./SessionDialog";
 import { TranslationCheck } from "./TranslationCheck";
 import { registerPro } from "./pro";
 import { checkProInBackground, ProScreen, proLabel } from "./pro/Pro";
-import { accountsWereChanged, launcherItems, provideApp, tools } from "./pro/registry";
+import { accountsWereChanged, launcherItems, provideApp, registerTool, tools } from "./pro/registry";
+import { PatchView } from "./patch/PatchView";
 // The icon at the size the launcher shows it (icon.png is the app's, 1024 square).
 import icon from "../assets/ui/icon-64.png";
 type Game = "Poe1" | "Poe2";
@@ -1623,7 +1624,16 @@ function Loading(props: { t: () => Strings; progress: () => LoadProgress }) {
   );
 }
 
-// POBT Pro's pages, tools and service modules, before anything reads them (none in the free app).
+// The free app's own tools, then POBT Pro's pages, tools and service modules, before anything reads them (none in the
+// free app). POBT_PATCH=1 opens the price patch at once.
+registerTool({
+  id: "price-patch",
+  group: "trade",
+  label: () => (void useLanguageOnce(), marketT("patch.tool")),
+  order: 10,
+  render: () => <PatchView />,
+  devEnv: "POBT_PATCH",
+});
 registerPro();
 
 export function App() {

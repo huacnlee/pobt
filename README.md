@@ -33,6 +33,7 @@ Chinese, Traditional Chinese and Korean are included.
 - **Copy for the market**: every item and gem of a build has a copy button for its name as the game writes it (a unique's name, another item's base, a gem's name; Tencent's names in Simplified Chinese), to paste into the game's trade search.
 - **Atlas tree** (Path of Exile): from the Tools menu, the Atlas passive tree with the official site's art, in your language: click a node to allocate the way to it, search, see the stats added up; import a link of pathofexile.com (or Tencent's, Taiwan's, Kakao's site, which poeplanner and other planners read and write too) and export one.
 - **Market** (Path of Exile): from the Tools menu, the trades worth making now, what the market is doing, prices and their history, a watchlist with alerts and a ledger of your trades. See below.
+- **Price patch** (Path of Exile and Path of Exile 2): from the Tools menu, today's prices written into the game's own item names, so the game shows them on the ground, in tooltips and in the stash (`Divine Orb ‹172C›`). See below.
 
 <p align="center"><img src="website/public/screenshots/ai-en.webp" alt="AI build analysis" width="800"></p>
 
@@ -61,6 +62,21 @@ map, movers, anomalies, each item's price and history). In Chinese, items are na
 - What it keeps (prices, 60 days of history, poe.ninja's answers, item pictures) is in POBT's data folder; the
   market's Settings page shows where and how much, and clears it.
 - Prices change all the time: the game's live price is what counts, and the opportunities are estimates, not promises.
+
+## Price patch
+
+**Tools → Price patch** writes prices into the item names of a game installed on this computer, as
+[poe2_price](https://github.com/weixiao030/poe2_price) does: currency, cards, fragments and the like by their price,
+uniques by the version listed most, in the largest unit an item is worth one of (`0.14C`, `172C`, `2.6D`; in Path of
+Exile 2, `E` for exalted orbs). It finds the games installed in the usual places (Steam, the standalone client,
+WeGame) and takes any other folder.
+
+- Tencent's clients are priced from [poecurrency.top](https://poecurrency.top) (Tencent's exchange, read every hour),
+  the others from poe.ninja.
+- Close the game first. Patch again for newer prices; an update or a repair of the game puts its names back.
+- Only the game's index and a bundle of POBT's own are written: the index as it was is kept in POBT's folder, and
+  Restore writes it back. Changing the game's files is not something Grinding Gear Games or Tencent endorse: use it at
+  your own risk.
 
 ## The build editor
 
