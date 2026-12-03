@@ -1128,7 +1128,7 @@ function ProxyChoice(props: { settings: () => Settings; update: (change: Partial
           style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4 }}
         >
           <Text style={{ fontFamily: BODY, fontSize: 14, color: C.text, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>
-            {`${launcherT("proxy")}：${names[mode()]()}`}
+            {`${launcherT("proxyShort")}：${mode() === "Auto" ? launcherT("proxyAutoShort") : names[mode()]()}`}
           </Text>
           <Icon icon={ChevronDown} size={14} class={textIn(C.gold)} />
         </View>
