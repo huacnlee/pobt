@@ -17,13 +17,12 @@ common:
   level: "level %{level}"
 
 nav:
-  tool: Market & loot filter
+  tool: Market
   opportunities: Opportunities
   market: Market
   search: Prices
   watchlist: Watchlist
   ledger: Ledger
-  filter: Loot filter
   settings: Settings
 
 category:
@@ -325,52 +324,6 @@ ledger:
   buy: Price paid each
   saved: Written in the ledger
 
-filter:
-  title: Loot filter
-  subtitle: "%{league} · from the prices of %{ago}"
-  intro: From the market's prices, what each drop is really worth once sold (how fast it sells counts), hiding what is not worth bending over for and lighting up the rest by worth. Made on this device from each update.
-  stage: Stage
-  custom: Custom
-  campaign: Campaign
-  maps: Maps
-  endgame: Endgame
-  farming: Farming
-  campaignHint: Levels 0–70, the story. Every currency shows, every unique, and what helps level (4-links, RGB items, flasks).
-  mapsHint: Levels 70–90, maps tier 1 to 16. A single currency under 1 c hides; cheap uniques show quietly.
-  endgameHint: Level 90 and on. Cheap cards and normal and magic gear hide; only drops of 5 c or more stand out.
-  farmingHint: A finished build farming what is worth a lot. Rares and worthless uniques hide too; only 20 c or more shows.
-  rules: "%{n} rules"
-  hideBelow: Hide what is worth less than
-  threshold: Threshold
-  tiers: How drops show
-  tier1: Largest text, red border, beam and sound
-  tier2: Large text, orange border, beam
-  tier3: Medium text, yellow border
-  tier4: Shown as usual
-  tier5: "Hidden: not worth bending over for"
-  atLeast: "≥ %{value}"
-  under: "< %{value}"
-  install: Install in the game
-  folder: The game's filter folder
-  folderCustom: Set to your folder
-  folderDefault: Leave empty for the usual place; fill in the path if the game is elsewhere
-  installed: "Installed to %{path}"
-  then: Then in the game
-  thenDesktop: "Open Options → UI → Item Filter and pick %{name}. Once installed, POBT writes it again with each update's prices."
-
-  autoUpdate: Kept current
-  autoUpdateHint: "Installed: %{name}. POBT writes it again whenever an update brings new prices (while POBT is open); press Reload in the game's filter options to pick it up."
-  autoUpdated: The loot filter was updated to the new prices
-  sound: Alert sounds
-  soundGame: Game's sounds
-  soundCustom: My own sounds
-  soundHint: Use sound files you already have in the game's filter folder (such as another filter's sound pack). Each update keeps this choice.
-  soundTier1: "1 div and up"
-  soundTier2: "20 c and up"
-  soundTier3: "5 c and up"
-  soundKeep: Game's sound
-  soundNone: No mp3, wav or ogg files in the filter folder or the folders in it. Copy your sound pack there first.
-  soundsFound: "%{n} sound files in the filter folder"
 update:
   fetching: "Updating the market… %{done}/%{total}"
   computing: Computing the market…

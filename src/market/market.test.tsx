@@ -1,7 +1,4 @@
-import { mkdir, readFile, rmdir, unlink, writeFile } from "fs/promises";
 import { expect, open, type OpenOptions, type StubResponse, test } from "nsh/test";
-import { join } from "path";
-import { homedir } from "os";
 import { ninja, OVERVIEWS, stubNinja } from "./testdata/ninja";
 
 /**
@@ -121,71 +118,6 @@ test("poe.ninja is asked again only once the hour has passed, when the app is in
   await app.setLifecycle("background");
   await app.setLifecycle("active");
   await app.waitUntil(() => overviews(stub.asked) === 2 * OVERVIEWS, { timeout: 10000 });
-});
-
-test("the loot filter goes by the game's stage, made from the market's prices", async () => {
-  const app = await start("zh-CN");
-  await app.press("nav-filter");
-  await app.waitFor("异界");
-  await app.waitFor("POBT-maps.filter");
-  await app.press("终局");
-  await app.waitFor("POBT-endgame.filter");
-  await app.waitUntil(() => app.texts().some((s) => s.includes("90 级以后") && /\d+ 条规则/.test(s)), { timeout: 10000 });
-});
-
-test("on the desktop, one press writes the filter into the game's folder, with the player's own sounds", async () => {
-  // A filter folder of the test's own, holding a sound from a pack the player already has. Under the home folder,
-  // where the app may write (nsh.json `capabilities.fs`), as the game's folder is; never the game's own folder.
-  const folder = join(homedir(), `.pobt-market-test-${Date.now()}`);
-  const sound = join(folder, "音效", "神圣石.mp3");
-  await mkdir(join(folder, "音效"), { recursive: true });
-  await writeFile(sound, "ID3");
-  const app = await start("zh-CN", {
-    platform: "macos",
-    storage: {
-      "market.settings": JSON.stringify({ filterFolder: folder, refreshMinutes: 10, filterSound: "custom", filterSounds: ["音效/神圣石.mp3", "", ""] }),
-    },
-  });
-  try {
-    await app.press("nav-filter");
-    await app.waitFor("过滤器文件夹里有 1 个音效文件");
-    await app.press("终局");
-    await app.press("install");
-    await app.waitUntil(() => app.texts().some((s) => s.startsWith("已安装 POBT-endgame")), { timeout: 10000 });
-    const text = await readFile(join(folder, "POBT-endgame.filter"), "utf8");
-    expect(text.startsWith("# POBT smart loot filter for Path of Exile — Covens")).toBe(true);
-    expect(text).toContain('CustomAlertSound "音效/神圣石.mp3"');
-    expect(text).toContain('"The Doctor"');
-    expect(JSON.parse(app.storage()["market.filter"]).choice).toEqual({ stage: "endgame" });
-  } finally {
-    await unlink(join(folder, "POBT-endgame.filter")).catch(() => {});
-    await unlink(sound).catch(() => {});
-    await rmdir(join(folder, "音效")).catch(() => {});
-    await rmdir(folder).catch(() => {});
-  }
-});
-
-test("on the desktop, an installed filter is written again when an update brings new prices", async () => {
-  const folder = join(homedir(), `.pobt-market-test-${Date.now()}`);
-  const file = join(folder, "POBT-maps.filter");
-  await mkdir(folder, { recursive: true });
-  await writeFile(file, "# yesterday\n");
-  const app = await start("en-US", {
-    platform: "windows",
-    storage: {
-      "market.settings": JSON.stringify({ filterFolder: folder, refreshMinutes: 10 }),
-      "market.filter": JSON.stringify({ choice: { stage: "maps" }, path: file, at: "2026-01-01T00:00:00.000Z" }),
-    },
-  });
-  try {
-    let text = "";
-    await app.waitUntil(() => text.startsWith("# POBT smart loot filter") || (void readFile(file, "utf8").then((t) => (text = t)), false), { timeout: 10000 });
-    await app.waitFor("The loot filter was updated to the new prices");
-    expect(JSON.parse(app.storage()["market.filter"]).at).not.toBe("2026-01-01T00:00:00.000Z");
-  } finally {
-    await unlink(file).catch(() => {});
-    await rmdir(folder).catch(() => {});
-  }
 });
 
 test("a setting chosen on the settings page is kept: after moving away and back, and on the next start", async () => {
@@ -348,7 +280,7 @@ test("a new opportunity of a kind followed notifies once, after the update that 
   const shown: { id: string; title: string }[] = [];
   const app = await withNotifications(
     {
-      "market.settings": JSON.stringify({ filterFolder: "", refreshMinutes: 10, oppAlerts: { dip: true, cycle: false } }),
+      "market.settings": JSON.stringify({ refreshMinutes: 10, oppAlerts: { dip: true, cycle: false } }),
       "market.seenOpportunities": JSON.stringify({ primed: ["dip"], ids: [] }),
     },
     shown,
@@ -380,7 +312,7 @@ test("turning on a kind takes in what is listed without notifying; a threshold h
   // Primed, but it makes about 200 c and the alert asks for 500.
   const again = await withNotifications(
     {
-      "market.settings": JSON.stringify({ filterFolder: "", refreshMinutes: 10, oppAlerts: { dip: true, cycle: false, minProfit: 500 } }),
+      "market.settings": JSON.stringify({ refreshMinutes: 10, oppAlerts: { dip: true, cycle: false, minProfit: 500 } }),
       "market.seenOpportunities": JSON.stringify({ primed: ["dip"], ids: [] }),
     },
     shown,

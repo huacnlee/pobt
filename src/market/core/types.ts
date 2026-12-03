@@ -1,8 +1,8 @@
-/** What a price is for: decides how it sells (exchange or trade) and how the filter matches it. */
+/** What a price is for: decides how it sells (exchange or trade). */
 export type Kind =
   | "currency" // orbs, shards, lifeforce, oils, fossils, essences, scarabs…: stackable, sold on Faustus's exchange
   | "card" // divination cards: stackable, sold on the exchange
-  | "unique" // the filter only sees the base type
+  | "unique" // its base type is `baseType`
   | "base"; // a crafting base: base type, item level, influence
 
 /** One price, from any source, as the value model reads it. */
@@ -14,7 +14,7 @@ export interface Price {
   category?: string;
   /** The name a player knows it by (a unique's name, or the base type). */
   name: string;
-  /** What `BaseType ==` matches in a filter. */
+  /** Its base type (a unique's, a card's or currency's own name). */
   baseType: string;
   kind: Kind;
   /** Price of one, in chaos orbs. */

@@ -17,13 +17,12 @@ common:
   level: "%{level} 级"
 
 nav:
-  tool: 市场与过滤器
+  tool: 市场
   opportunities: 机会
   market: 行情
   search: 查价
   watchlist: 自选
   ledger: 账本
-  filter: 过滤器
   settings: 设置
 
 category:
@@ -325,52 +324,6 @@ ledger:
   buy: 买入单价
   saved: 已记入账本
 
-filter:
-  title: 过滤器
-  subtitle: "%{league} · 按 %{ago}的价格生成"
-  intro: 按市场价，算出每样东西卖掉后真正值多少（考虑好不好卖），把不值得弯腰捡的藏起来，值钱的按价值分级高亮。每次更新行情后在本机重新生成。
-  stage: 游戏阶段
-  custom: 自定义
-  campaign: 基础
-  maps: 异界
-  endgame: 终局
-  farming: 打宝
-  campaignHint: 0–70 级，剧情阶段。所有通货和传奇都显示，还会高亮练级用得上的：4 连、红绿蓝小件、药剂。
-  mapsHint: 70–90 级，从 T1 地图刷到 T16。不到 1 c 的单个通货隐藏，便宜的传奇低调显示。
-  endgameHint: 90 级以后。便宜的命运卡、白装和蓝装隐藏，5 c 以上才醒目。
-  farmingHint: 已经成型，专门打高价值通货。黄装和不值钱的传奇也隐藏，20 c 以上才显示。
-  rules: "%{n} 条规则"
-  hideBelow: 低于这个价值就隐藏
-  threshold: 隐藏阈值
-  tiers: 显示规则
-  tier1: 最大字号、红框、光柱和声音
-  tier2: 大字号、橙框、光柱
-  tier3: 中等字号、黄框
-  tier4: 正常显示
-  tier5: 隐藏：不值得弯腰
-  atLeast: "≥ %{value}"
-  under: "< %{value}"
-  install: 安装到游戏
-  folder: 游戏的过滤器文件夹
-  folderCustom: 已改成你指定的文件夹
-  folderDefault: 留空使用默认位置；装在别处的话填上实际路径
-  installed: "已安装到 %{path}"
-  then: 然后在游戏里
-  thenDesktop: "打开 选项 → 界面 → 物品过滤器，选择 %{name}。安装后，POBT 每次更新行情都会按新价格重新写入。"
-
-  autoUpdate: 自动更新
-  autoUpdateHint: "已安装 %{name}。POBT 打开期间每次更新出新价格都会自动重新写入，在游戏的过滤器选项里点“重新载入”即可生效。"
-  autoUpdated: 过滤器已按新价格自动更新
-  sound: 提示音效
-  soundGame: 游戏默认
-  soundCustom: 自定义
-  soundHint: 使用你已经放在游戏过滤器文件夹里的音效文件（例如其他过滤器的音效包）。之后每次自动更新都沿用这里的选择。
-  soundTier1: "1 div 以上"
-  soundTier2: "20 c 以上"
-  soundTier3: "5 c 以上"
-  soundKeep: 游戏默认音效
-  soundNone: 过滤器文件夹及其子文件夹里没有找到 mp3、wav 或 ogg 文件。先把你的音效包复制进去。
-  soundsFound: "过滤器文件夹里有 %{n} 个音效文件"
 update:
   fetching: "更新行情中… %{done}/%{total}"
   computing: 计算行情中…

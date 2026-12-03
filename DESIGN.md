@@ -6,7 +6,7 @@ desktop interface over the official Path of Building, which runs with no window 
 and does every calculation: the editor shows POB's own numbers and text, never computes or formats a game number.
 Its look follows the launcher's (the gate behind its first screen, gold trim, Cinzel titles); its layout follows
 go-pob's screens; its detail, Path of Building's. The **market** (src/market/, the Tools menu) is POBT's own too: the
-PoE1 market from poe.ninja, the trades worth making in it and a loot filter made from its prices, drawn with the same
+PoE1 market from poe.ninja and the trades worth making in it, drawn with the same
 controls as the build editor, under the same title bar.
 
 ## Targets
@@ -125,7 +125,7 @@ Everything has `motion-reduce:` off.
 ### The market
 
 Under POBT's solid title bar (back to where it was opened from; the market's state at its end), its sections are the
-build editor's page tabs: Opportunities, Market, Prices, Watchlist, Ledger, Loot filter, Settings. A page has the build
+build editor's page tabs: Opportunities, Market, Prices, Watchlist, Ledger, Settings. A page has the build
 editor's header (48pt, `card`, the title in gold Cinzel) and ends, where it shows prices, on the line saying they
 change and that POBT is not affiliated with Grinding Gear Games.
 

@@ -32,7 +32,7 @@ Chinese, Traditional Chinese and Korean are included.
 
 - **Copy for the market**: every item and gem of a build has a copy button for its name as the game writes it (a unique's name, another item's base, a gem's name; Tencent's names in Simplified Chinese), to paste into the game's trade search.
 - **Atlas tree** (Path of Exile): from the Tools menu, the Atlas passive tree with the official site's art, in your language: click a node to allocate the way to it, search, see the stats added up; import a link of pathofexile.com (or Tencent's, Taiwan's, Kakao's site, which poeplanner and other planners read and write too) and export one.
-- **Market and loot filter** (Path of Exile): from the Tools menu, the trades worth making now, what the market is doing, prices and their history, a watchlist with alerts, a ledger of your trades, and a loot filter made from the prices. See below.
+- **Market** (Path of Exile): from the Tools menu, the trades worth making now, what the market is doing, prices and their history, a watchlist with alerts and a ledger of your trades. See below.
 
 <p align="center"><img src="website/public/screenshots/ai-en.webp" alt="AI build analysis" width="800"></p>
 
@@ -47,13 +47,11 @@ a character's build code or save it among Path of Building's builds.
   Building 2 does. Tencent's, by a WeGame share link: in WeGame's Path of Exile 2 helper, open the character's data and
   press Share (一键分享).
 
-## Market and loot filter
+## Market
 
-**Tools → Market & loot filter** answers three questions for Path of Exile 1: what is worth buying and selling now
-(opportunities: dips and arbitrage cycles on the Currency Exchange, each with its risk and its steps), what the market is
-doing (a heat map, movers, anomalies, each item's price and history), and what on the ground is worth picking up (a loot
-filter made from the prices, installed in the game's filter folder and rewritten with each update). In Chinese, items
-are named as on Tencent's servers.
+**Tools → Market** answers two questions for Path of Exile 1: what is worth buying and selling now (opportunities: dips
+and arbitrage cycles on the Currency Exchange, each with its risk and its steps), and what the market is doing (a heat
+map, movers, anomalies, each item's price and history). In Chinese, items are named as on Tencent's servers.
 
 - Its only source is [poe.ninja](https://poe.ninja)'s public API: the current league, 20 overview pages and about 25
   items' days of trades. Everything is computed on your computer; there is no server and no account.
@@ -61,7 +59,7 @@ are named as on Tencent's servers.
   a page fetched in the last 50 minutes is never asked for again, an older one conditionally. Offline, it shows the
   market it kept and how old it is.
 - What it keeps (prices, 60 days of history, poe.ninja's answers, item pictures) is in POBT's data folder; the
-  market's Settings page shows where and how much, and clears it. The loot filter is written only where you install it.
+  market's Settings page shows where and how much, and clears it.
 - Prices change all the time: the game's live price is what counts, and the opportunities are estimates, not promises.
 
 ## The build editor

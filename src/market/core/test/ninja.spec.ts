@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { generateFilter } from "../filter";
 import { CARD_ICON, divineDays, parseDetails, parsePage, sources, toSnapshot } from "../ninja";
 import sample from "./ninja-sample.json";
 
@@ -41,11 +40,10 @@ test("20 pages a league, the league in the query", () => {
   expect(list.every((s) => s.url.includes("league=Hardcore%20Covens"))).toBe(true);
 });
 
-test("a filter from real prices: a divine is the top tier", () => {
+test("a snapshot from real prices: a divine in chaos", () => {
   const snapshot = toSnapshot("Covens", "2026-11-27T06:00:00Z", [...currency, ...cards, ...uniques, ...bases]);
   expect(snapshot.divine).toBeCloseTo(150.2);
-  const filter = generateFilter(snapshot);
-  expect(filter).toMatch(/tier 1[^\n]*\nShow\n {2}BaseType == [^\n]*"Divine Orb"/);
+  expect(snapshot.prices.some((p) => p.name === "Divine Orb")).toBe(true);
 });
 
 test("a details page: the days in the pair that trades most, in chaos and divines, and the two pairs' gap", () => {

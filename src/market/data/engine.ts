@@ -1,6 +1,6 @@
 // The market, made on this device: poe.ninja's pages fetched while the app is in use, at most once an hour, and
 // everything the app shows computed from them with the code in core/ (ninja.ts parses, market.ts
-// makes the rows, opportunities and cycles, views.ts the overview, filter.ts the loot filter). What it computed is kept
+// makes the rows, opportunities and cycles, views.ts the overview). What it computed is kept
 // in the app's data folder (store.ts), so a start shows the last market at once and only fetches when it is older
 // than an hour; each day's prices go to the local history (history.ts). poe.ninja's answers are kept too, as they came
 // (cache.ts): an update asks for each page conditionally, and when none changed it computes nothing; offline, what
@@ -11,8 +11,6 @@
 // between pages is split into chunks with a turn of the event loop between them, so the window stays responsive; the
 // progress (`progress()`) says how far it is.
 import { effect, lifecycle, signal, Storage, untracked } from "nsh";
-import type { FilterInput } from "../core/filter";
-import { filterInput } from "../core/filter";
 import {
   type History,
   type MarketView,
@@ -90,7 +88,6 @@ let memory: {
   summary?: Summary;
   opportunities?: OpportunitiesFile;
   rows: Map<Kind, RowsFile>;
-  filter?: FilterInput;
   trades?: Record<string, TradeDay[]>;
 } = { rows: new Map() };
 
@@ -351,13 +348,11 @@ async function save(view: MarketView, snapshot: Snapshot, trades: Map<string, Tr
     summary: summarize(view),
     opportunities: { ...head, opportunities: view.opportunities, cycles: view.cycles },
     rows: new Map(KINDS.map((kind) => [kind, { ...head, kind, rows: rowsFor(view, kind) }])),
-    filter: filterInput(snapshot),
     trades: Object.fromEntries([...trades].map(([id, t]) => [id, t.days])),
   };
   await writeJson("market/summary.json", next.summary);
   await writeJson("market/opportunities.json", next.opportunities);
   for (const [kind, file] of next.rows) await writeJson(`market/rows-${kind}.json`, file);
-  await writeJson("market/filter-input.json", next.filter);
   await writeJson("market/trades.json", next.trades);
   await writeJson("market/meta.json", meta);
   memory = next;
@@ -379,9 +374,6 @@ export const opportunities = () =>
   kept(() => memory.opportunities, "market/opportunities.json", (v: OpportunitiesFile) => (memory.opportunities = v));
 
 export const rows = (kind: Kind) => kept(() => memory.rows.get(kind), `market/rows-${kind}.json`, (v: RowsFile) => memory.rows.set(kind, v));
-
-/** What the loot filter is made from (core/filter.ts `filterInput`). */
-export const filterSource = () => kept(() => memory.filter, "market/filter-input.json", (v: FilterInput) => (memory.filter = v));
 
 const trades = () => kept(() => memory.trades, "market/trades.json", (v: Record<string, TradeDay[]>) => (memory.trades = v));
 

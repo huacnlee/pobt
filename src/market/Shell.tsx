@@ -1,16 +1,13 @@
-// The market: the PoE1 market from poe.ninja, the trades worth making in it, and a loot filter made from its prices
-// (README "Market"). There is no server and no account: it reads poe.ninja while POBT is open, at most once an hour,
-// and computes everything here. It starts the first time it is opened, and keeps updating (alerts, the installed
-// filter) until POBT quits.
+// The market: the PoE1 market from poe.ninja and the trades worth making in it (README "Market"). There is no server
+// and no account: it reads poe.ninja while POBT is open, at most once an hour, and computes everything here. It starts
+// the first time it is opened, and keeps updating (alerts) until POBT quits.
 import { signal, Text, View } from "nsh";
 import { NavStack } from "nsh/base";
 import { startAlerts } from "./data/alerts";
 import { checkedAt, engine, startEngine, updateNow } from "./data/engine";
-import { installed, startFilterUpdates } from "./data/filter";
 import { followLanguage, t, tx } from "./data/i18n";
 import { ledger, settings, watchlist } from "./data/local";
 import { go, type Route, SECTIONS, type Section, section, stack } from "./nav";
-import { Filter } from "./pages/Filter";
 import { Item } from "./pages/Item";
 import { Ledger } from "./pages/Ledger";
 import { Market } from "./pages/Market";
@@ -39,8 +36,6 @@ function Screen(props: { route: Route }) {
       return <Watchlist />;
     case "ledger":
       return <Ledger />;
-    case "filter":
-      return <Filter />;
     case "settings":
       return <Settings />;
   }
@@ -55,11 +50,10 @@ let started = false;
 export function startMarket() {
   if (started) return;
   started = true;
-  Promise.all([watchlist.ready, ledger.ready, settings.ready, installed.ready]).then(() => {
+  Promise.all([watchlist.ready, ledger.ready, settings.ready]).then(() => {
     followLanguage();
     startEngine();
     startAlerts();
-    startFilterUpdates(() => toast(t("filter.autoUpdated")));
     ready.set(true);
   });
 }
