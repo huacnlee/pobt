@@ -25,20 +25,22 @@ Chinese, Traditional Chinese and Korean are included.
 - The translations are plain CSV files in the `trs` folder beside `POBT.exe`: edit them to fix one or add your own (an update of POBT replaces the folder, so keep a copy of your changes).
 - POBT updates itself when a new version is out, and its translations in between: a fix to them reaches you within a few hours, with no new version, in POBT's settings folder (`%APPDATA%\pobt\trs`), which it then reads instead of the `trs` beside `POBT.exe`.
 - Path of Building's own updates (its game data and calculations) come as in Path of Building: once it has downloaded one, the build list shows **Update Path of Building**.
+- **One bar for everything**: the title bar's tabs (Home, POB, Import characters, Market, Price patch, Atlas tree) switch at any time, each kept as it was; the game (Path of Exile or Path of Exile 2), the market's realm and the language are chosen there, for the whole app.
 - **Import characters** from an account, as a build code or a build saved in Path of Building: see below.
-- **AI build analysis**: from the Tools menu (or the build editor's **Analysis** tab, for the build as it is now), choose one of your builds (or paste a build code) and have the AI already on your computer, Claude Code or Codex, rate it by damage, defence, recovery, ailments, utility and gear, with what to change first. POBT sends it no account and keeps no key: the agent runs as you signed it in.
+- **AI build analysis**: in the build editor's **Analysis** tab, have the AI already on your computer, Claude Code or Codex, rate the open build by damage, defence, recovery, ailments, utility and gear, with what to change first. POBT sends it no account and keeps no key: the agent runs as you signed it in.
 - **The build editor's tools**: an Overview, node power and timeless jewels on the tree, a support gem optimiser, and scenes of configuration. See below.
 - **Network proxy**: on the launcher, how POBT reaches poe.ninja, the trade sites and its downloads: **Automatic (system proxy)** (the proxy Clash, v2rayN and the like set), **None**, or **Manual** (`http://` or `socks5://` and an address). A change takes effect when POBT starts again.
 
 - **Copy for the market**: every item and gem of a build has a copy button for its name as the game writes it (a unique's name, another item's base, a gem's name; Tencent's names in Simplified Chinese), to paste into the game's trade search.
-- **Atlas tree** (Path of Exile): from the Tools menu, the Atlas passive tree with the official site's art, in your language: click a node to allocate the way to it, search, see the stats added up; import a link of pathofexile.com (or Tencent's, Taiwan's, Kakao's site, which poeplanner and other planners read and write too) and export one.
-- **Market and loot filter** (Path of Exile): from the Tools menu, the trades worth making now, what the market is doing, prices and their history, a watchlist with alerts, a ledger of your trades, and a loot filter made from the prices. See below.
+- **Atlas tree** (Path of Exile): a tab of its own, the Atlas passive tree with the official site's art, in your language: click a node to allocate the way to it, search, see the stats added up; import a link of pathofexile.com (or Tencent's, Taiwan's, Kakao's site, which poeplanner and other planners read and write too) and export one.
+- **Market** (Path of Exile and Path of Exile 2, the official realm and Tencent's): the prices dearest first and their search, what the market is doing, each item's history, the trades worth making, a watchlist with alerts and a ledger of your trades. See below.
+- **Price patch** (Path of Exile and Path of Exile 2): a tab of its own, today's prices written into the game's own item names, so the game shows them on the ground, in tooltips and in the stash (`Divine Orb ‹172C›`). See below.
 
 <p align="center"><img src="website/public/screenshots/ai-en.webp" alt="AI build analysis" width="800"></p>
 
 ## Import characters
 
-Open **Tools → Import characters** on the launcher (or over Path of Building), list an account's characters, and copy
+Open the **Import characters** tab, list an account's characters, and copy
 a character's build code or save it among Path of Building's builds.
 
 - **Path of Exile**: the official site's realms (PC, Xbox, PlayStation): the account name, and its POESESSID for a
@@ -47,22 +49,41 @@ a character's build code or save it among Path of Building's builds.
   Building 2 does. Tencent's, by a WeGame share link: in WeGame's Path of Exile 2 helper, open the character's data and
   press Share (一键分享).
 
-## Market and loot filter
+## Market
 
-**Tools → Market & loot filter** answers three questions for Path of Exile 1: what is worth buying and selling now
-(opportunities: dips and arbitrage cycles on the Currency Exchange, each with its risk and its steps), what the market is
-doing (a heat map, movers, anomalies, each item's price and history), and what on the ground is worth picking up (a loot
-filter made from the prices, installed in the game's filter folder and rewritten with each update). In Chinese, items
-are named as on Tencent's servers.
+The **Market** tab shows the market of the game and the realm chosen on the title bar: its prices, the dearest first
+(of a kind, or found by name), what it is doing (a heat map, movers, anomalies, each item's price and history), and, for
+Path of Exile 1's official realm, what is worth buying and selling now (opportunities: dips and arbitrage cycles on the
+Currency Exchange, each with its risk and its steps). In Chinese, items are named as on Tencent's servers.
 
-- Its only source is [poe.ninja](https://poe.ninja)'s public API: the current league, 20 overview pages and about 25
-  items' days of trades. Everything is computed on your computer; there is no server and no account.
+- The official realm's prices (Kakao's are the same market) come from [poe.ninja](https://poe.ninja)'s public API:
+  the current league and its overview pages, and for Path of Exile 1 about 25 items' days of trades, which only it has
+  (the other markets have no opportunities). Tencent's come from [poecurrency.top](https://poecurrency.top), read
+  from Tencent's own exchange every hour; what it has no price of (uniques, most of all) is taken from the official
+  realm's, converted by the divine and shown with `~`: a reference, not Tencent's price. Path of Exile 2's prices are
+  in exalted orbs. Everything is computed on your computer; there is no server and no account.
 - It asks at most once an hour, one page at a time, and only while POBT is open and the market has been opened once;
   a page fetched in the last 50 minutes is never asked for again, an older one conditionally. Offline, it shows the
   market it kept and how old it is.
 - What it keeps (prices, 60 days of history, poe.ninja's answers, item pictures) is in POBT's data folder; the
-  market's Settings page shows where and how much, and clears it. The loot filter is written only where you install it.
+  market's Settings page shows where and how much, and clears it.
 - Prices change all the time: the game's live price is what counts, and the opportunities are estimates, not promises.
+
+## Price patch
+
+The **Price patch** tab writes prices into the item names of a game installed on this computer, as
+[poe2_price](https://github.com/weixiao030/poe2_price) does: currency, cards, fragments and the like by their price,
+uniques by the version listed most, in the largest unit an item is worth one of (`0.14C`, `172C`, `2.6D`; in Path of
+Exile 2, `E` for exalted orbs). It finds the games installed in the usual places (Steam, the standalone client,
+WeGame) and takes any other folder.
+
+- Each client is priced by its own market: Tencent's from [poecurrency.top](https://poecurrency.top) (with `~` before
+  a price borrowed from the official realm's), the others from poe.ninja. Choose what to label: items and uniques, or
+  one of them.
+- Close the game first. Patch again for newer prices; an update or a repair of the game puts its names back.
+- Only the game's index and a bundle of POBT's own are written: the index as it was is kept in POBT's folder, and
+  Restore writes it back. Changing the game's files is not something Grinding Gear Games or Tencent endorse: use it at
+  your own risk.
 
 ## The build editor
 
@@ -92,7 +113,7 @@ Where a build is to be chosen, the build list has **Recent** (every build, the l
 POBT Pro is an add-on to POBT for trading and for taking a build further apart: the trade sites' items tried on the
 build through a browser extension, gear-up lists, alternatives and uniques for a slot, weighted market searches and
 prices in your realm; damage multipliers, skill depth, affix values, a defence lab and an extended AI analysis; ladder
-matches, gap diagnosis and several builds compared. It runs on the POBT you have, installed from **Tools → POBT Pro**
+matches, gap diagnosis and several builds compared. It runs on the POBT you have, installed from **Pro** on the title bar
 by signing in to a Pro account. Everything above stays free.
 
 ## Two interfaces: classic Lua and redrawn in NSH
@@ -113,7 +134,7 @@ calculation: it runs with no window behind the screens, so the numbers stay exac
 Building. The build list reads Path of Building's builds folder and saving writes the same file, so both see every
 build.
 
-The classic window is still there under **Tools → Classic Path of Building (legacy)**.
+The classic window is still there: check **Classic PoB** on the home, and the POB tab shows it.
 
 ## Performance
 

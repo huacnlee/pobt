@@ -1,7 +1,4 @@
-import { mkdir, readFile, rmdir, unlink, writeFile } from "fs/promises";
-import { expect, open, type OpenOptions, type StubResponse, test } from "nsh/test";
-import { join } from "path";
-import { homedir } from "os";
+import { expect, open, type OpenOptions, type StubRequest, type StubResponse, test } from "nsh/test";
 import { ninja, OVERVIEWS, stubNinja } from "./testdata/ninja";
 
 /**
@@ -39,8 +36,11 @@ const ninjaRequests = (app: { requests(): { url: string }[] }) => app.requests()
 const DOCTOR = "dip:DivinationCard:the-doctor";
 const overviews = (asked: { url: string }[]) => asked.filter((r) => !r.url.includes("/details?")).length;
 
-test("it opens straight into the opportunities, with no sign-in, and makes them from poe.ninja", async () => {
+test("it opens on the market, the dearest first, with no sign-in, and makes the opportunities from poe.ninja", async () => {
   const app = await start("zh-CN");
+  await app.waitFor("page-market");
+  await app.waitFor("价格排行");
+  await app.press("nav-opportunities");
   await app.waitFor("低吸 疯医", { timeout: 10000 });
   const reasons = app.texts().find((s) => s.startsWith("前 7 天稳定成交在 27 div 左右，最近两天跌了 19%"));
   expect(reasons).toBeDefined();
@@ -54,6 +54,7 @@ test("it opens straight into the opportunities, with no sign-in, and makes them 
 
 test("in English, the same opportunity in English", async () => {
   const app = await start("en-US");
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   await app.press("opportunity-0");
   await app.waitFor("Buy 1 × The Doctor on the Currency Exchange (Faustus) at 22 div each or less");
@@ -79,6 +80,7 @@ test("poe.ninja asking to slow down is waited out, then asked again", async () =
     return undefined;
   });
   const app = await open("./market.fixture.tsx", { locale: "en-US", width: 1200, height: 800, network: stub.network });
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 15000 });
   expect(stub.asked.filter((r) => r.url.includes("type=Fragment")).length).toBe(2);
 });
@@ -86,14 +88,15 @@ test("poe.ninja asking to slow down is waited out, then asked again", async () =
 test("what it computed is kept: the next start shows it at once and asks poe.ninja nothing within the hour", async () => {
   if (await needsHeadless("a second start reads the first's files from Storage")) return;
   const first = await start("en-US");
+  await first.press("nav-opportunities");
   await first.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   await first.waitUntil(() => Object.keys(first.storage()).some((k) => k.startsWith("market.file:history/")));
 
   const again = await start("en-US", { storage: first.storage() });
+  await again.press("nav-opportunities");
   await again.waitFor("Buy the dip: The Doctor");
   await again.press("nav-market");
   await again.waitFor("page-market");
-  await again.press("nav-search");
   await again.waitFor("Divine Orb");
   expect(again.asked.length).toBe(0);
   expect(ninjaRequests(again)).toEqual([]);
@@ -104,6 +107,7 @@ test("poe.ninja is asked again only once the hour has passed, when the app is in
   const stub = stubNinja();
   const now = Date.parse("2026-11-27T08:00:00Z");
   const app = await open("./market.fixture.tsx", { locale: "en-US", width: 1200, height: 800, network: stub.network, clock: { time: now } });
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   const once = stub.asked.length;
   expect(overviews(stub.asked)).toBe(OVERVIEWS);
@@ -121,71 +125,6 @@ test("poe.ninja is asked again only once the hour has passed, when the app is in
   await app.setLifecycle("background");
   await app.setLifecycle("active");
   await app.waitUntil(() => overviews(stub.asked) === 2 * OVERVIEWS, { timeout: 10000 });
-});
-
-test("the loot filter goes by the game's stage, made from the market's prices", async () => {
-  const app = await start("zh-CN");
-  await app.press("nav-filter");
-  await app.waitFor("异界");
-  await app.waitFor("POBT-maps.filter");
-  await app.press("终局");
-  await app.waitFor("POBT-endgame.filter");
-  await app.waitUntil(() => app.texts().some((s) => s.includes("90 级以后") && /\d+ 条规则/.test(s)), { timeout: 10000 });
-});
-
-test("on the desktop, one press writes the filter into the game's folder, with the player's own sounds", async () => {
-  // A filter folder of the test's own, holding a sound from a pack the player already has. Under the home folder,
-  // where the app may write (nsh.json `capabilities.fs`), as the game's folder is; never the game's own folder.
-  const folder = join(homedir(), `.pobt-market-test-${Date.now()}`);
-  const sound = join(folder, "音效", "神圣石.mp3");
-  await mkdir(join(folder, "音效"), { recursive: true });
-  await writeFile(sound, "ID3");
-  const app = await start("zh-CN", {
-    platform: "macos",
-    storage: {
-      "market.settings": JSON.stringify({ filterFolder: folder, refreshMinutes: 10, filterSound: "custom", filterSounds: ["音效/神圣石.mp3", "", ""] }),
-    },
-  });
-  try {
-    await app.press("nav-filter");
-    await app.waitFor("过滤器文件夹里有 1 个音效文件");
-    await app.press("终局");
-    await app.press("install");
-    await app.waitUntil(() => app.texts().some((s) => s.startsWith("已安装 POBT-endgame")), { timeout: 10000 });
-    const text = await readFile(join(folder, "POBT-endgame.filter"), "utf8");
-    expect(text.startsWith("# POBT smart loot filter for Path of Exile — Covens")).toBe(true);
-    expect(text).toContain('CustomAlertSound "音效/神圣石.mp3"');
-    expect(text).toContain('"The Doctor"');
-    expect(JSON.parse(app.storage()["market.filter"]).choice).toEqual({ stage: "endgame" });
-  } finally {
-    await unlink(join(folder, "POBT-endgame.filter")).catch(() => {});
-    await unlink(sound).catch(() => {});
-    await rmdir(join(folder, "音效")).catch(() => {});
-    await rmdir(folder).catch(() => {});
-  }
-});
-
-test("on the desktop, an installed filter is written again when an update brings new prices", async () => {
-  const folder = join(homedir(), `.pobt-market-test-${Date.now()}`);
-  const file = join(folder, "POBT-maps.filter");
-  await mkdir(folder, { recursive: true });
-  await writeFile(file, "# yesterday\n");
-  const app = await start("en-US", {
-    platform: "windows",
-    storage: {
-      "market.settings": JSON.stringify({ filterFolder: folder, refreshMinutes: 10 }),
-      "market.filter": JSON.stringify({ choice: { stage: "maps" }, path: file, at: "2026-01-01T00:00:00.000Z" }),
-    },
-  });
-  try {
-    let text = "";
-    await app.waitUntil(() => text.startsWith("# POBT smart loot filter") || (void readFile(file, "utf8").then((t) => (text = t)), false), { timeout: 10000 });
-    await app.waitFor("The loot filter was updated to the new prices");
-    expect(JSON.parse(app.storage()["market.filter"]).at).not.toBe("2026-01-01T00:00:00.000Z");
-  } finally {
-    await unlink(file).catch(() => {});
-    await rmdir(folder).catch(() => {});
-  }
 });
 
 test("a setting chosen on the settings page is kept: after moving away and back, and on the next start", async () => {
@@ -209,6 +148,7 @@ test("a setting chosen on the settings page is kept: after moving away and back,
 
 test("the settings page says how old the market is and where it is kept, and clears it", async () => {
   const app = await start("en-US");
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   await app.press("nav-settings");
   await app.waitUntil(() => app.texts().some((s) => s.startsWith("Covens · updated")));
@@ -226,6 +166,7 @@ test("the settings page says how old the market is and where it is kept, and cle
 
 test("the settings page says how much the cache keeps and where, and clears it apart from the market", async () => {
   const app = await start("zh-CN");
+  await app.press("nav-opportunities");
   await app.waitFor("低吸 疯医", { timeout: 10000 });
   await app.press("nav-settings");
   await app.waitUntil(() => app.texts().some((s) => /^已缓存 \d+(\.\d)? (KB|MB)$/.test(s)));
@@ -256,6 +197,7 @@ test("after the hour, poe.ninja is asked conditionally, and when nothing changed
   const stub = withVersions();
   const now = Date.parse("2026-11-27T08:00:00Z");
   const app = await open("./market.fixture.tsx", { locale: "en-US", width: 1200, height: 800, network: stub.network, clock: { time: now } });
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   const first = stub.asked.length;
   expect(stub.asked.some((r) => r.headers["if-none-match"])).toBe(false);
@@ -282,6 +224,7 @@ test("after the hour, poe.ninja is asked conditionally, and when nothing changed
 async function offlineLater(hours: number, keep: (key: string) => boolean = () => true) {
   const now = Date.parse("2026-11-27T08:00:00Z");
   const first = await start("zh-CN", { clock: { time: now } });
+  await first.press("nav-opportunities");
   await first.waitFor("低吸 疯医", { timeout: 10000 });
   await first.waitUntil(() => Object.keys(first.storage()).some((k) => k.startsWith("market.file:history/")));
   const storage = Object.fromEntries(Object.entries(first.storage()).filter(([k]) => keep(k)));
@@ -298,6 +241,7 @@ async function offlineLater(hours: number, keep: (key: string) => boolean = () =
 test("offline, the market kept stays on screen with its age, not an error", async () => {
   if (await needsHeadless("a second start reads the first's files from Storage")) return;
   const app = await offlineLater(3);
+  await app.press("nav-opportunities");
   await app.waitFor("低吸 疯医");
   await app.waitFor("离线 · 数据更新于 3 小时前", { timeout: 10000 });
   expect(app.texts()).not.toContain("无法加载");
@@ -310,6 +254,7 @@ test("offline, the market kept stays on screen with its age, not an error", asyn
 test("offline with the market cleared, it is made again from poe.ninja's pages kept", async () => {
   if (await needsHeadless("a second start reads the first's files from Storage")) return;
   const app = await offlineLater(2, (k) => !k.startsWith("market.file:market/") && !k.startsWith("market.file:history/"));
+  await app.press("nav-opportunities");
   await app.waitFor("低吸 疯医", { timeout: 15000 });
   await app.waitFor("离线 · 数据更新于 2 小时前");
 });
@@ -322,6 +267,7 @@ test("a first start with no network and nothing kept says so, and Retry asks aga
   await app.waitFor("Offline: poe.ninja can't be reached (a proxy may be needed)");
   online = true;
   await app.press("Retry");
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 15000 });
 });
 
@@ -348,7 +294,7 @@ test("a new opportunity of a kind followed notifies once, after the update that 
   const shown: { id: string; title: string }[] = [];
   const app = await withNotifications(
     {
-      "market.settings": JSON.stringify({ filterFolder: "", refreshMinutes: 10, oppAlerts: { dip: true, cycle: false } }),
+      "market.settings": JSON.stringify({ refreshMinutes: 10, oppAlerts: { dip: true, cycle: false } }),
       "market.seenOpportunities": JSON.stringify({ primed: ["dip"], ids: [] }),
     },
     shown,
@@ -368,6 +314,7 @@ test("turning on a kind takes in what is listed without notifying; a threshold h
   if (await needsHeadless("notifications are stood in for with `modules`, headless only")) return;
   const shown: { id: string; title: string }[] = [];
   const app = await withNotifications({}, shown);
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   await app.press("nav-watchlist");
   await app.waitFor("Opportunity alerts");
@@ -380,7 +327,7 @@ test("turning on a kind takes in what is listed without notifying; a threshold h
   // Primed, but it makes about 200 c and the alert asks for 500.
   const again = await withNotifications(
     {
-      "market.settings": JSON.stringify({ filterFolder: "", refreshMinutes: 10, oppAlerts: { dip: true, cycle: false, minProfit: 500 } }),
+      "market.settings": JSON.stringify({ refreshMinutes: 10, oppAlerts: { dip: true, cycle: false, minProfit: 500 } }),
       "market.seenOpportunities": JSON.stringify({ primed: ["dip"], ids: [] }),
     },
     shown,
@@ -392,6 +339,7 @@ test("turning on a kind takes in what is listed without notifying; a threshold h
 test("a trade keeps its item's picture: from an opportunity, and added by hand under a name the market knows", async () => {
   const app = await start("en-US");
   const trades = () => JSON.parse(app.storage()["market.ledger"] ?? "[]");
+  await app.press("nav-opportunities");
   await app.waitFor("opportunity-0", { timeout: 10000 });
   await app.press("opportunity-0");
   await app.press("Buy 1 × The Doctor on the Currency Exchange (Faustus) at 22 div each or less");
@@ -428,6 +376,7 @@ const CYCLE = {
 /** The market computed once, then kept with a cycle in it: the next start reads it, as after a restart. */
 async function withCycle(locale: string) {
   const first = await start("en-US");
+  await first.press("nav-opportunities");
   await first.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   const storage = first.storage();
   const file = JSON.parse(storage["market.file:market/opportunities.json"]);
@@ -448,7 +397,9 @@ async function withCycle(locale: string) {
     cycle: CYCLE,
   };
   storage["market.file:market/opportunities.json"] = JSON.stringify({ ...file, cycles: [CYCLE], opportunities: [opportunity] });
-  return start(locale, { storage });
+  const app = await start(locale, { storage });
+  await app.press("nav-opportunities");
+  return app;
 }
 
 test("a cycle's ring: each trade's rate, its pair's day and the value after it, the net on the closing arrow", async () => {
@@ -499,4 +450,38 @@ test("a toast shows whole, inside the window's bottom right corner", async () =>
   expect(box).not.toBeNull();
   expect(box!.x + box!.width).toBeLessThanOrEqual(1200);
   expect(box!.y).toBeGreaterThan(400);
+});
+
+test("Tencent's market: poecurrency.top's prices, and what it lacks from the official realm's with ~", async () => {
+  const stub = stubNinja();
+  const app = await open("./market.fixture.tsx", {
+    locale: "zh-CN",
+    width: 1200,
+    height: 800,
+    storage: { "market.realm": JSON.stringify({ poe1: "tencent" }) },
+    network: {
+      ...stub.network,
+      "https://poecurrency.top/*": (request: StubRequest) => {
+        if (request.url.includes("/season_list")) return { body: { poe1: ["Covens_of_Umbra", "standard"], poe2: ["0.5.5"] } };
+        return {
+          body: [
+            {
+              category_label: "通货仓库",
+              items: [
+                { item_name: "混沌石", engname: "Chaos Orb", currency_unit: "c", latest_buy1: 0, latest_sell1: 0 },
+                { item_name: "神圣石", engname: "Divine Orb", currency_unit: "c", latest_buy1: 300, latest_sell1: 300, latest_datetime: "2026-12-03 21:00:00" },
+              ],
+            },
+          ],
+        };
+      },
+    },
+  });
+  await app.waitUntil(() => app.texts().some((s) => s.startsWith("Covens of Umbra · 更新于") && s.endsWith("1 div = 300 c")), { timeout: 15000 });
+  await app.waitFor("通货仓库");
+  // The official realm's Headhunter (30 div there) is 30 div here too, borrowed.
+  await app.waitFor("~30 div");
+  await app.waitFor("borrowed-alert");
+  await app.press("nav-opportunities");
+  await app.waitFor("机会要按天的成交数据来算，只有 poe.ninja 的流放之路 1 国际服有；这个市场没有机会。");
 });

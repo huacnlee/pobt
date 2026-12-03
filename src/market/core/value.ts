@@ -12,7 +12,7 @@
 
 import type { Price } from "./types";
 
-/** What the model reads of a price: all the filter keeps of one too (src/filter.ts `filterInput`). */
+/** What the model reads of a price. */
 export type Priced = Pick<Price, "kind" | "baseType" | "chaos" | "listings" | "volume" | "change7d">;
 
 export interface ValueModel {

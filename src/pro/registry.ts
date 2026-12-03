@@ -19,8 +19,8 @@ export type GroupPage = {
   locked?: () => boolean;
 };
 
-/** A tool of the Tools menu, shown over the rest as the market and the Atlas tree are: the menu's group it is listed
- * under, its name, its place, and its screen (`openEditor` leaves it for the build editor). `devEnv`: a POBT_ switch
+/** A tool, shown as a main tab after the app's own (the market's, the Atlas tree's): its group (kept for its
+ * place among the others), its name, its place, and its screen (`openEditor` leaves it for the build editor). `devEnv`: a POBT_ switch
  * that opens it at once (development). */
 export type Tool = {
   id: string;

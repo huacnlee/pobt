@@ -37,10 +37,16 @@ export interface Page {
   json(): Promise<unknown>;
 }
 
-/** Where a poe.ninja URL is kept: by league, then the page (`exchange-Currency`), a details page by its type and id. */
+/** Where a page is kept: poe.ninja's by league, then the page (`exchange-Currency`), a details page by its type and id;
+ * poecurrency.top's by call and game (`poecurrency/summary-1`). */
 export function cacheName(url: string): string {
   const u = new URL(url);
   const q = (name: string) => encodeURIComponent(u.searchParams.get(name) ?? "");
+  // poecurrency.top's (Tencent's prices): by call and game
+  if (u.hostname === "poecurrency.top") {
+    const call = u.pathname.replace(/^\/api\//, "").replace(/\//g, "-");
+    return `${CACHE}/poecurrency/${call}${u.searchParams.has("version") ? `-${q("version")}` : ""}`;
+  }
   // Path of Exile 2's pages (src/prices) in a folder of their own: its leagues may share a name with Path of Exile's
   const game = u.pathname.startsWith("/poe2/") ? "poe2/" : "";
   const path = u.pathname.replace(/^\/poe[12]\/api\//, "");

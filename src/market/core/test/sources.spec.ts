@@ -1,0 +1,65 @@
+import { expect, test } from "bun:test";
+import { borrow, poe2Divine, poe2Prices, tencentPrices } from "../sources";
+import type { Price } from "../types";
+
+test("Path of Exile 2 on poe.ninja: prices in exalted orbs, from each page's primary currency", () => {
+  const exchange = [
+    {
+      type: "Currency",
+      page: {
+        core: { primary: "divine", rates: { exalted: 400, chaos: 13 } },
+        items: [
+          { id: "divine", name: "Divine Orb" },
+          { id: "annul", name: "Orb of Annulment" },
+        ],
+        lines: [
+          { id: "divine", primaryValue: 1, volumePrimaryValue: 200 },
+          { id: "annul", primaryValue: 0.2, volumePrimaryValue: 10 },
+        ],
+      },
+    },
+  ];
+  const stash = [{ type: "UniqueAccessories", page: { core: { primary: "divine" }, lines: [{ id: 7, name: "Andvarius", baseType: "Gold Ring", primaryValue: 0.05, listingCount: 2000 }, { name: "Gone", primaryValue: 9, corrupted: true }] } }];
+  expect(poe2Divine(exchange.map((e) => e.page))).toBe(400);
+  const prices = poe2Prices(exchange, stash);
+  expect(prices.map((p) => [p.id, p.name, p.kind, p.chaos, p.listings])).toEqual([
+    ["Currency:divine", "Divine Orb", "currency", 400, 200],
+    ["Currency:annul", "Orb of Annulment", "currency", 80, 50],
+    ["UniqueAccessories:7", "Andvarius", "unique", 20, 2000],
+  ]);
+});
+
+test("Tencent's on poecurrency.top: each in its unit, named in English with the Chinese beside it, misread left out", () => {
+  const { prices, at } = tencentPrices("poe1", [
+    {
+      category_label: "通货仓库",
+      items: [
+        { item_name: "混沌石", engname: "Chaos Orb", currency_unit: "c", latest_buy1: 0, latest_sell1: 0 },
+        { item_name: "神圣石", engname: "Divine Orb", currency_unit: "c", latest_buy1: 447, latest_sell1: 445, latest_datetime: "2026-12-03 21:00:00" },
+        { item_name: "冲突石", engname: "Orb of Conflict", currency_unit: "d", latest_buy1: 1.2, latest_sell1: 0, buy_avg_ratio: -8.88 },
+        { item_name: "坏数据", currency_unit: "c", latest_buy1: 9999, error: true, error_info: "价格出现剧烈波动, 可能为OCR识别故障" },
+      ],
+    },
+    { category_label: "命运卡", items: [{ item_name: "疯医", engname: "The Doctor", currency_unit: "d", latest_buy1: 3 }] },
+  ]);
+  expect(prices.map((p) => [p.name, p.local, p.kind, Math.round(p.chaos * 100) / 100])).toEqual([
+    ["Chaos Orb", "混沌石", "currency", 1],
+    ["Divine Orb", "神圣石", "currency", 446],
+    ["Orb of Conflict", "冲突石", "currency", 535.2],
+    ["The Doctor", "疯医", "card", 1338],
+  ]);
+  expect(prices[2].spark).toEqual([0, -8.88]);
+  expect(at).toBe("2026-12-03T13:00:00.000Z");
+});
+
+test("what Tencent's market lacks is borrowed from the official realm's, by the divine", () => {
+  const p = (name: string, chaos: number): Price => ({ id: `x:${name}`, name, baseType: name, kind: "currency", chaos, listings: 10 });
+  const own = [p("Divine Orb", 446), p("Orb of Conflict", 535)];
+  const other = [p("Divine Orb", 172), p("Orb of Conflict", 100), { ...p("Headhunter", 172 * 200), kind: "unique" as const }];
+  const all = borrow(own, 446, other, 172);
+  expect(all.map((x) => [x.name, x.chaos, !!x.borrowed])).toEqual([
+    ["Divine Orb", 446, false],
+    ["Orb of Conflict", 535, false],
+    ["Headhunter", 446 * 200, true],
+  ]);
+});

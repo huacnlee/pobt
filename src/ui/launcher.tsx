@@ -39,12 +39,13 @@ export const ENGRAVED = "0 1px 0 rgba(255,236,190,0.45)";
 export const HOVER: ViewStyle = { filter: "brightness(1.18)" };
 /** A button that sinks when pressed, and stays down a moment after a quick click so the press is seen: `children`
  * is given whether it is down. */
-export function PressButton(props: { onPress: () => void; style: ViewStyle; children: (down: () => boolean) => any }) {
+export function PressButton(props: { onPress: () => void; style: ViewStyle; children: (down: () => boolean) => any; testID?: string }) {
   const down = signal(false);
   let release: ReturnType<typeof setTimeout> | undefined;
   return (
     <View
       role="button"
+      testID={props.testID}
       onPress={props.onPress}
       onPressDown={() => {
         clearTimeout(release);
@@ -138,9 +139,9 @@ export function Plaque(props: { kind: () => PlaqueKind; height: number; pressed?
 }
 
 /** The start button: the red banner with gold trim. */
-export function PrimaryButton(props: { label: string; onPress: () => void }) {
+export function PrimaryButton(props: { label: string; onPress: () => void; testID?: string }) {
   return (
-    <PressButton onPress={props.onPress} style={{ width: 360 }}>
+    <PressButton onPress={props.onPress} style={{ width: 360 }} testID={props.testID}>
       {(down) => (
         <Plaque kind={() => "red"} height={64} pressed={down}>
         <Text style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: "700", letterSpacing: 6, color: "#f6e6c2" }}>{props.label}</Text>
@@ -151,9 +152,9 @@ export function PrimaryButton(props: { label: string; onPress: () => void }) {
 }
 
 /** A small brass button, as the site's store buttons; `dark`: on the dark plaque, for a lesser action beside one. */
-export function BrassButton(props: { label: string; onPress: () => void; dark?: boolean }) {
+export function BrassButton(props: { label: string; onPress: () => void; dark?: boolean; testID?: string }) {
   return (
-    <PressButton onPress={props.onPress} style={{ minWidth: 150 }}>
+    <PressButton onPress={props.onPress} style={{ minWidth: 150 }} testID={props.testID}>
       {(down) => (
         <Plaque kind={() => (props.dark ? "dark" : "brass")} height={38} pressed={down}>
         <Text style={{ fontFamily: BODY, fontSize: 13, fontWeight: "700", ...(props.dark ? { color: C.goldHi } : { color: C.ink, textShadow: ENGRAVED }) }}>{props.label}</Text>

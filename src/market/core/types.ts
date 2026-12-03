@@ -1,8 +1,8 @@
-/** What a price is for: decides how it sells (exchange or trade) and how the filter matches it. */
+/** What a price is for: decides how it sells (exchange or trade). */
 export type Kind =
   | "currency" // orbs, shards, lifeforce, oils, fossils, essences, scarabs…: stackable, sold on Faustus's exchange
   | "card" // divination cards: stackable, sold on the exchange
-  | "unique" // the filter only sees the base type
+  | "unique" // its base type is `baseType`
   | "base"; // a crafting base: base type, item level, influence
 
 /** One price, from any source, as the value model reads it. */
@@ -14,10 +14,14 @@ export interface Price {
   category?: string;
   /** The name a player knows it by (a unique's name, or the base type). */
   name: string;
-  /** What `BaseType ==` matches in a filter. */
+  /** Its base type (a unique's, a card's or currency's own name). */
   baseType: string;
+  /** Its name in the market's own language, when the source names it so: Tencent's Chinese. */
+  local?: string;
+  /** Taken from another market for want of one here (Tencent's, from the official realm's): shown with `~`. */
+  borrowed?: boolean;
   kind: Kind;
-  /** Price of one, in chaos orbs. */
+  /** Price of one, in chaos orbs (in Path of Exile 2's markets, exalted orbs: the market's base unit). */
   chaos: number;
   /** Listings the price was taken from: how many sellers compete. */
   listings: number;

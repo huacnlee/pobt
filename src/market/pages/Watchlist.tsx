@@ -163,7 +163,7 @@ export function Watchlist() {
               icon="star"
               title={t("watch.empty")}
               description={t("watch.emptyHint")}
-              action={<Button label={t("watch.toSearch")} variant="outline" size="sm" onPress={() => go("search")} />}
+              action={<Button label={t("watch.toSearch")} variant="outline" size="sm" onPress={() => go("market")} />}
             />
           }
         >

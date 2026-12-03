@@ -21,6 +21,10 @@ export interface Row {
   id: string;
   name: string;
   baseType: string;
+  /** Its name in the market's own language, when the source names it so (`Price.local`). */
+  local?: string;
+  /** From another market (`Price.borrowed`). */
+  borrowed?: boolean;
   kind: Kind;
   category: string;
   chaos: number;
@@ -201,6 +205,8 @@ export function toRow(
     id: priceId(price),
     name: price.name,
     baseType: price.baseType,
+    local: price.local,
+    borrowed: price.borrowed,
     kind: price.kind,
     category: price.category ?? price.kind,
     chaos: round(price.chaos),

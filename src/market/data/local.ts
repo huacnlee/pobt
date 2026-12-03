@@ -39,13 +39,8 @@ export interface Trade {
 }
 
 export interface Settings {
-  /** Where the game reads filters; empty for the platform's usual folder. */
-  filterFolder: string;
   /** Minutes between checks of the alerts (the market itself updates at most hourly). */
   refreshMinutes: number;
-  /** The filter's alert sounds: the game's, or the player's own files by tier (paths from the filter's folder). */
-  filterSound?: "game" | "custom";
-  filterSounds?: [string, string, string];
   /** Which kinds of opportunity notify when a new one appears, and the least profit and most risk it must have. */
   oppAlerts?: OpportunityAlerts;
 }
@@ -70,7 +65,7 @@ export interface SeenOpportunities {
 
 export const watchlist = persisted<Watch[]>("market.watchlist", []);
 export const ledger = persisted<Trade[]>("market.ledger", []);
-export const settings = persisted<Settings>("market.settings", { filterFolder: "", refreshMinutes: 10 });
+export const settings = persisted<Settings>("market.settings", { refreshMinutes: 10 });
 export const seenOpportunities = persisted<SeenOpportunities>("market.seenOpportunities", { primed: [], ids: [] });
 
 export function isWatched(id: string): boolean {

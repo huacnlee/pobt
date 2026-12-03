@@ -11,7 +11,7 @@ const PERIODS: Period[] = ["1h", "1d", "7d"];
 /** A row in short, for lists that do not need everything. */
 export type Brief = Pick<
   Row,
-  "id" | "name" | "kind" | "category" | "chaos" | "divine" | "change1h" | "change1d" | "change7d" | "spark" | "tags" | "liquidity" | "depth" | "icon"
+  "id" | "name" | "local" | "borrowed" | "kind" | "category" | "chaos" | "divine" | "change1h" | "change1d" | "change7d" | "spark" | "tags" | "liquidity" | "depth" | "icon"
 >;
 
 export interface HeatCell {

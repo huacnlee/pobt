@@ -81,7 +81,7 @@ export function Tabs<T extends string>(props: { items: TabItem<T>[]; value: T; o
             selected={props.value === item().value}
             onPress={() => props.onChange(item().value)}
             testID={item().testID}
-            class={`select-none justify-center rounded-t-(--radius) px-3 ${WASH} hover:bg-accent/60 focus-visible:bg-accent`}
+            class={`mt-1 select-none justify-center rounded-t-(--radius) px-3 ${WASH} hover:bg-accent/60 focus-visible:bg-accent`}
           >
             <Label
               icon={item().icon}

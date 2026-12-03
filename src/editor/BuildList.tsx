@@ -8,6 +8,7 @@ import { Button, ButtonGroup, Empty, Icon, Modal, Segmented, Select, Text, Input
 import { BODY, BrassButton, C, DISPLAY, Gate, GoldRule, Plaque, Subtitle, textIn, Title } from "../ui/launcher";
 import { WASH } from "../ui/motion";
 import { t, tr } from "./i18n";
+import { pobConfiguring } from "../app-settings";
 import { applyPobUpdate, build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openFile, pobUpdate, renameEntry, service, type SortMode } from "./session";
 import { nsmetry } from "../analytics";
 import { className, listingBuilds, loadEveryBuild, rememberedMode, shown, usedAgo } from "./BuildPicker";
@@ -448,6 +449,8 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
               { icon: "file-plus", label: t("create"), onPress: create, testID: "builds-new" },
             ]}
           />
+          {/* each game's Path of Building (install it, choose its folder), in the list's place with a way back */}
+          <BrassButton label={t("pobConfigure")} dark onPress={() => pobConfiguring.set(true)} testID="builds-config" />
           <BrassButton label={t("importCode")} onPress={props.onImport} />
         </View>
         <If when={error() || build.error() || top.error()}>

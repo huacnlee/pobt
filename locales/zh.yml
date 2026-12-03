@@ -17,13 +17,12 @@ common:
   level: "%{level} 级"
 
 nav:
-  tool: 市场与过滤器
+  tool: 市场
   opportunities: 机会
   market: 行情
-  search: 查价
   watchlist: 自选
   ledger: 账本
-  filter: 过滤器
+  patch: 物价补丁
   settings: 设置
 
 category:
@@ -93,6 +92,7 @@ error:
   server: "poe.ninja 出错了（%{status}）"
 
 opp:
+  noTrades: 机会要按天的成交数据来算，只有 poe.ninja 的流放之路 1 国际服有；这个市场没有机会。
   title: 机会
   type: 类型
   all: 全部
@@ -174,6 +174,17 @@ phrase:
   checkRate: 每一步先看兑换所的实时汇率，价差没了就停
 
 market:
+  borrowedShort: 带 ~ 的是借用国际服的参考价
+  borrowedHint: 腾讯服交易所没有传奇和部分物品的价格，带 ~ 的是借用国际服的价格，按神圣石换算。两个服的经济不同，买卖前请到交易网站核实。
+  realms:
+    pc: 国际服
+    poe2: 国际服
+    tencent: 腾讯服
+    garena: 台服
+    kakao: 韩服
+  game: 游戏
+  realm: 服务器
+  ranking: 价格排行
   title: 行情
   view: 行情视图
   heatmap: 热力图
@@ -196,8 +207,6 @@ market:
   anomaliesHint: 价格偏离 7 日均价 20% 以上、成交量翻倍，或创 30 天新高新低的物品，按成交额排序。
 
 search:
-  title: 查价
-  subtitle: "%{league} · %{count} 个%{kind} · 更新于 %{ago}"
   placeholder: 搜索名称（中文或英文）
   label: 搜索
   item: 物品
@@ -208,7 +217,6 @@ search:
   sellTime: 卖出时间
   none: 没有找到
   noneHint: 试试别的名称，或换个分类。
-  first200: 只显示前 200 个，输入更多文字缩小范围
 
 item:
   trade: 去交易网站
@@ -325,52 +333,6 @@ ledger:
   buy: 买入单价
   saved: 已记入账本
 
-filter:
-  title: 过滤器
-  subtitle: "%{league} · 按 %{ago}的价格生成"
-  intro: 按市场价，算出每样东西卖掉后真正值多少（考虑好不好卖），把不值得弯腰捡的藏起来，值钱的按价值分级高亮。每次更新行情后在本机重新生成。
-  stage: 游戏阶段
-  custom: 自定义
-  campaign: 基础
-  maps: 异界
-  endgame: 终局
-  farming: 打宝
-  campaignHint: 0–70 级，剧情阶段。所有通货和传奇都显示，还会高亮练级用得上的：4 连、红绿蓝小件、药剂。
-  mapsHint: 70–90 级，从 T1 地图刷到 T16。不到 1 c 的单个通货隐藏，便宜的传奇低调显示。
-  endgameHint: 90 级以后。便宜的命运卡、白装和蓝装隐藏，5 c 以上才醒目。
-  farmingHint: 已经成型，专门打高价值通货。黄装和不值钱的传奇也隐藏，20 c 以上才显示。
-  rules: "%{n} 条规则"
-  hideBelow: 低于这个价值就隐藏
-  threshold: 隐藏阈值
-  tiers: 显示规则
-  tier1: 最大字号、红框、光柱和声音
-  tier2: 大字号、橙框、光柱
-  tier3: 中等字号、黄框
-  tier4: 正常显示
-  tier5: 隐藏：不值得弯腰
-  atLeast: "≥ %{value}"
-  under: "< %{value}"
-  install: 安装到游戏
-  folder: 游戏的过滤器文件夹
-  folderCustom: 已改成你指定的文件夹
-  folderDefault: 留空使用默认位置；装在别处的话填上实际路径
-  installed: "已安装到 %{path}"
-  then: 然后在游戏里
-  thenDesktop: "打开 选项 → 界面 → 物品过滤器，选择 %{name}。安装后，POBT 每次更新行情都会按新价格重新写入。"
-
-  autoUpdate: 自动更新
-  autoUpdateHint: "已安装 %{name}。POBT 打开期间每次更新出新价格都会自动重新写入，在游戏的过滤器选项里点“重新载入”即可生效。"
-  autoUpdated: 过滤器已按新价格自动更新
-  sound: 提示音效
-  soundGame: 游戏默认
-  soundCustom: 自定义
-  soundHint: 使用你已经放在游戏过滤器文件夹里的音效文件（例如其他过滤器的音效包）。之后每次自动更新都沿用这里的选择。
-  soundTier1: "1 div 以上"
-  soundTier2: "20 c 以上"
-  soundTier3: "5 c 以上"
-  soundKeep: 游戏默认音效
-  soundNone: 过滤器文件夹及其子文件夹里没有找到 mp3、wav 或 ogg 文件。先把你的音效包复制进去。
-  soundsFound: "过滤器文件夹里有 %{n} 个音效文件"
 update:
   fetching: "更新行情中… %{done}/%{total}"
   computing: 计算行情中…
@@ -496,3 +458,68 @@ atlas:
   openNinja: 在 poe.ninja 打开
   refresh: 刷新
   noKeystone: 无基石
+
+patch:
+  title: 物价补丁
+  subtitle: 把价格写进游戏里的物品名
+  intro: "把当前价格写进游戏的物品名里，地上、物品说明和仓库里都能直接看到：神圣石 ‹172C›。通货、命运卡、碎片等按价格标注，传奇按挂单最多的版本标注。打补丁前先关闭游戏；想要更新的价格就再打一次。游戏更新或修复后，名字会恢复原样。"
+  notes: 只改写游戏的索引，再加一个 POBT 自己的资源包；原来的索引会保存下来，点「还原」就写回去。修改游戏文件不受 Grinding Gear Games 或腾讯认可，风险自负。
+  add: 添加游戏文件夹
+  noGames: 没有找到游戏
+  noGamesHint: 添加流放之路的安装文件夹（里面有 Content.ggpk 或 Bundles2）。
+  notAGame: "不是游戏文件夹：%{error}"
+  openFolder: 打开文件夹
+  forget: 从列表移除
+  tencent: 腾讯服
+  official: 国际服
+  fromNinja: 价格来自 poe.ninja
+  fromPoecurrency: 价格来自 poecurrency.top（腾讯服的交易所）
+  language: 名字的语言
+  languageHint: 游戏显示的语言，由游戏设置决定。
+  englishHint: 英文客户端下，过滤器里精确匹配底子（BaseType ==）的规则对带价格的物品不再生效。
+  apply: 打补丁
+  update: 更新价格
+  restore: 还原
+  restoreTitle: 还原游戏里的名字？
+  restoreAsk: 游戏会重新显示不带价格的名字。
+  restored: 已还原游戏里的名字
+  nothingToRestore: 没有 POBT 的补丁可以还原（游戏可能已经更新）
+  none: 未打补丁
+  done: "已写入价格：%{items} 个物品，%{uniques} 个传奇。启动游戏即可看到。"
+  unmatched: "%{n} 个价格在这个游戏里没有对应的物品"
+  gameRunning: 流放之路正在运行，请先关闭游戏再打补丁。
+  about: 关于物价补丁
+  undone: 打补丁之后游戏更新（或修复）过，名字已恢复原样，需要重新打补丁。
+  undoneShort: 已被游戏更新还原
+  afterUpdate: 游戏每次更新都会把名字恢复原样，更新后需要重新打补丁。
+  refreshPrices: 重新获取价格
+  borrowed: 腾讯服市场缺的价格（主要是传奇）借用国际服的，按神圣石换算，标签以 ~ 开头。
+  progress: 打补丁进度
+  step:
+    prices: 获取价格
+    index: 读取游戏索引
+    tables: 读取物品名
+    match: 匹配价格
+    bundle: 写入 POBT 资源包
+    write: 写入索引
+    verify: 校验写入结果
+  games: 游戏
+  content: 补丁内容
+  closeGame: 请先关闭游戏。修改游戏文件存在封号风险。
+  prices: 价格
+  source: 来源
+  league: 赛季
+  pricesAt: 价格时间
+  count: 价格数量
+  countBoth: "%{items} 个物品，%{uniques} 个传奇"
+  status: 补丁
+  patchedAt: "打于 %{when}"
+  usedPrices: "使用 %{when} 的价格"
+  scope:
+    title: 更新范围
+    all: 通货与传奇
+    allHint: 通货、命运卡、碎片等，以及传奇
+    items: 通货
+    itemsHint: 通货、命运卡、碎片等可交易物品
+    uniques: 传奇
+    uniquesHint: 传奇，按挂单最多的版本

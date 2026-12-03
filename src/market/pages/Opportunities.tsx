@@ -5,14 +5,14 @@ import { ItemArt } from "../ui/ItemArt";
 import { createMotion, List, resource, signal, Text, View } from "nsh";
 import { errorDetail, errorText } from "../data/ninja";
 import { fetchOpportunities, itemIcons, retry } from "../data/market";
-import { engine } from "../data/engine";
+import { engine, marketSource } from "../data/engine";
 import type { Cycle, Opportunity, OpportunitiesFile, Risk } from "../data/types";
 import { openOpportunity } from "../nav";
 import { CycleRing } from "../ui/CycleRing";
 import { ago, hours, price, signedChaos } from "../ui/format";
 import { Disclaimer, Page } from "../ui/Page";
 import { RiskBadge, where } from "../ui/Risk";
-import { Accordion, AccordionItem, Icon, Row, Select, Empty, ErrorState, SkeletonList, Segmented } from "../../ui";
+import { Accordion, AccordionItem, Icon, Row, Empty, ErrorState, SkeletonList, Segmented } from "../../ui";
 
 type Show = "all" | "dip" | "cycle";
 type RiskFilter = "any" | "low" | "medium";
@@ -136,15 +136,14 @@ export function Opportunities() {
               { value: "cycle", label: t("opp.cycle") },
             ]}
           />
-          <Select
+          <Segmented
             label={t("opp.risk")}
             value={risk()}
-            onChange={(v) => risk.set(v as RiskFilter)}
-            class="w-32"
-            options={[
-              { value: "any", title: t("opp.anyRisk") },
-              { value: "medium", title: t("opp.upToMedium") },
-              { value: "low", title: t("opp.lowOnly") },
+            onChange={(v) => risk.set(v)}
+            items={[
+              { value: "any" as const, label: t("opp.anyRisk") },
+              { value: "medium" as const, label: t("opp.upToMedium") },
+              { value: "low" as const, label: t("opp.lowOnly") },
             ]}
           />
         </>
@@ -165,7 +164,7 @@ export function Opportunities() {
                   <Empty
                     icon="sparkles"
                     title={t("opp.none")}
-                    description={t("opp.noneHint")}
+                    description={marketSource().key === "poe1" ? t("opp.noneHint") : t("opp.noTrades")}
                   />
                 </If>
               }
