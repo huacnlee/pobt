@@ -519,6 +519,12 @@ impl Pob {
         bridge::off_thread(move || patch::api::apply(&json)).await.unwrap_or_default()
     }
 
+    /// The price patch running: JSON `{ step, done, total }` (`step`: "index", "tables", "match", "bundle", "write",
+    /// "verify"), or "" when none runs.
+    pub fn price_patch_progress() -> String {
+        patch::api::progress()
+    }
+
     /// The price patch: puts the game's names back. JSON `{ restored }` (false: there was no patch of POBT's to undo),
     /// or `{ error }`.
     pub async fn price_patch_restore(root: String) -> String {

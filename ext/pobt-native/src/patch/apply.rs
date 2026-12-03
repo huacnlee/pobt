@@ -257,8 +257,34 @@ fn label_rows(table: &mut Table, col: usize, names: &[String], labels: &HashMap<
     labels.len()
 }
 
-/// Patches the game in `req.root` with `req`'s prices.
+/// The steps of a patch, for the page's progress bar: reading the index, the tables, matching the prices, writing the
+/// bundle, the index, and reading them back.
+pub const STEPS: [&str; 6] = ["index", "tables", "match", "bundle", "write", "verify"];
+
+/// The step the patch running is at (`STEPS`), and when it started; None when none runs.
+static STEP: std::sync::Mutex<Option<usize>> = std::sync::Mutex::new(None);
+
+fn step(name: &str) {
+    *STEP.lock().unwrap() = STEPS.iter().position(|s| *s == name);
+}
+
+/// The patch running: JSON `{ step, done, total }` (`done` steps finished of `total`), or "" when none runs.
+pub fn progress() -> String {
+    match *STEP.lock().unwrap() {
+        Some(i) => serde_json::json!({ "step": STEPS[i], "done": i, "total": STEPS.len() }).to_string(),
+        None => String::new(),
+    }
+}
+
+/// Patches the game in `req.root` with `req`'s prices, saying how far it is (`progress`).
 pub fn apply(req: &Request) -> io::Result<Outcome> {
+    let result = apply_steps(req);
+    *STEP.lock().unwrap() = None;
+    result
+}
+
+fn apply_steps(req: &Request) -> io::Result<Outcome> {
+    step("index");
     let root = Path::new(&req.root);
     if !req.dry && game_running(root) {
         return Err(io::Error::other("game-running"));
@@ -290,12 +316,14 @@ pub fn apply(req: &Request) -> io::Result<Outcome> {
         }
     };
     let index = Index::parse(&clean)?;
+    step("tables");
     let game = if index.find("data/balance/baseitemtypes.datc64").is_some() { "poe2" } else { "poe1" };
     let mut files = Files::new(&mut store, index);
 
     let mut unmatched = Vec::new();
     let name_of = |p: &Priced| p.local.clone().or_else(|| p.en.clone()).unwrap_or_default();
 
+    step("match");
     // Base items: BaseItemTypes, whose rows are the same items in every language.
     let base_path = table_path(game, folder, "baseitemtypes");
     let mut base = Table::parse(files.read(&base_path)?)?;
@@ -346,14 +374,17 @@ pub fn apply(req: &Request) -> io::Result<Outcome> {
     }
 
     // The bundle, then the index pointing at it.
+    step("bundle");
     let tables = vec![(base_path.clone(), base.bytes.clone()), (words_path.clone(), words.bytes.clone())];
     let mut index = files.index.clone();
     let bundle_bytes = index.replace(&bundle, &tables)?;
     let patched = index.to_bytes();
     store.write(&Index::bundle_file(&bundle), &bundle_bytes)?;
+    step("write");
     store.write("_.index.bin", &patched)?;
 
     // Read back as the game will.
+    step("verify");
     let written = store.read("_.index.bin")?;
     let mut check = Files::new(&mut store, Index::parse(&written)?);
     for (path, bytes) in &tables {

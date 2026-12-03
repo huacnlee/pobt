@@ -5,11 +5,11 @@
 // fetched as the tab opens) and the patch installed (when, from the prices of when). Tencent's clients are priced
 // from poecurrency.top, the others from poe.ninja. The game must be closed; an update of the game undoes the patch.
 import { type JSX, Scroll, signal, Text, View } from "nsh";
-import { followLanguage, itemName } from "../market/data/i18n";
+import { followLanguage, itemName, tx } from "../market/data/i18n";
 import type { PriceSet, Priced } from "./core";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
-import { Accordion, AccordionItem, Badge, Button, Card, confirm, Empty, ErrorState, Field, Icon, IconButton, Input, Row, Segmented, Select, Separator, Spinner, Tabs, toast } from "../ui";
+import { Accordion, AccordionItem, Badge, Button, Card, confirm, Empty, ErrorState, Field, Icon, IconButton, Input, ProgressBar, Row, Segmented, Select, Separator, Spinner, Tabs, toast } from "../ui";
 import { ago } from "../market/ui/format";
 import {
   addGame,
@@ -174,6 +174,8 @@ function PriceList(props: { set: PriceSet; tencent: boolean }) {
 /** One game's tab. */
 function GamePanel(props: { game: Kept }) {
   const busy = signal<"apply" | "restore" | null>(null);
+  // How far a patch is: fetching the prices, then the native side's steps (`Pob.pricePatchProgress`).
+  const progress = signal<{ step: string; done: number; total: number } | null>(null);
   const last = signal<Outcome | null>(null);
   const opened = signal<string[]>([]);
   const failed = () => {
@@ -194,6 +196,14 @@ function GamePanel(props: { game: Kept }) {
   };
   const run = async (i: Install) => {
     busy.set("apply");
+    progress.set({ step: "prices", done: 0, total: 7 });
+    const timer = setInterval(() => {
+      const json = Pob.pricePatchProgress();
+      if (json) {
+        const p = JSON.parse(json) as { step: string; done: number; total: number };
+        progress.set({ step: p.step, done: p.done + 1, total: p.total + 1 });
+      }
+    }, 200);
     try {
       const set = await loadPrices(i.game, i.tencent);
       const done = await apply({
@@ -210,6 +220,8 @@ function GamePanel(props: { game: Kept }) {
     } catch (e) {
       toast(errorText(e), "error");
     } finally {
+      clearInterval(timer);
+      progress.set(null);
       busy.set(null);
     }
   };
@@ -273,6 +285,14 @@ function GamePanel(props: { game: Kept }) {
                     <Button label={t("patch.restore")} icon="rotate-ccw" busy={busy() === "restore"} disabled={!!busy()} onPress={() => undo(i())} />
                   </If>
                 </View>
+                <If when={progress()}>
+                  {(p) => (
+                    <View class="gap-1.5" testID="patch-progress">
+                      <ProgressBar value={p().done / p().total} accessibilityLabel={t("patch.progress")} />
+                      <Text class="text-xs tabular-nums text-muted-foreground">{`${tx(`patch.step.${p().step}`)} · ${p().done + 1}/${p().total}`}</Text>
+                    </View>
+                  )}
+                </If>
                 <Text class="text-xs text-muted-foreground">{t("patch.closeGame")}</Text>
               </Card>
               {/* the prices, and the patch installed */}

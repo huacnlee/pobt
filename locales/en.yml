@@ -479,6 +479,15 @@ patch:
   done: "Prices written: %{items} items, %{uniques} uniques. Start the game to see them."
   unmatched: "%{n} prices matched no item of this game"
   gameRunning: Path of Exile is running. Close the game, then patch.
+  progress: Patching
+  step:
+    prices: Fetching the prices
+    index: Reading the game’s index
+    tables: Reading the item names
+    match: Matching the prices
+    bundle: Writing POBT’s bundle
+    write: Writing the index
+    verify: Reading it back
   list: Price list
   search: Search by name
   listHint: "The dearest %{n} found, as the patch writes them"

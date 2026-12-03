@@ -479,6 +479,15 @@ patch:
   done: "已写入价格：%{items} 个物品，%{uniques} 个传奇。启动游戏即可看到。"
   unmatched: "%{n} 个价格在这个游戏里没有对应的物品"
   gameRunning: 流放之路正在运行，请先关闭游戏再打补丁。
+  progress: 打补丁进度
+  step:
+    prices: 获取价格
+    index: 读取游戏索引
+    tables: 读取物品名
+    match: 匹配价格
+    bundle: 写入 POBT 资源包
+    write: 写入索引
+    verify: 校验写入结果
   list: 价格列表
   search: 按名字搜索
   listHint: "显示找到的最贵的 %{n} 个，即补丁写入的标签"

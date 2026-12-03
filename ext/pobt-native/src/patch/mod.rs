@@ -50,6 +50,10 @@ pub mod api {
         answer(serde_json::from_str::<apply::Request>(json).map_err(std::io::Error::other).and_then(|r| apply::apply(&r)))
     }
 
+    pub fn progress() -> String {
+        apply::progress()
+    }
+
     pub fn restore(root: &str) -> String {
         answer(apply::restore(Path::new(root)).map(|restored| json!({ "restored": restored })))
     }
