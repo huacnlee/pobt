@@ -11,7 +11,7 @@ import { BuildEditor, editorBack, editorBackLabel, editorScreen } from "./editor
 import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
-import { Check, ChevronDown, ChevronLeft, ChevronRight } from "nsh-icon-lucide";
+import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, Map as MapIcon, Users, WandSparkles } from "nsh-icon-lucide";
 import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, saveSettings } from "./app-settings";
 import { chooseMarketRealm, isTencent, marketRealm, realmsOf } from "./editor/market-realm";
 import { PatchPage } from "./patch/PatchView";
@@ -104,6 +104,8 @@ interface Strings {
   /** The main tabs': the home, Path of Building's. */
   home: string;
   pob: string;
+  /** A line under each feature's entry on the home. */
+  entryHints: { characters: string; market: string; patch: string; atlas: string };
   /** The classic Path of Building in the POB tab, not started: start it, and quit it. */
   classicStart: string;
   classicQuit: string;
@@ -140,7 +142,7 @@ interface Strings {
 const UI: Record<string, Strings> = {
   en: {
     games: { Poe1: "Path of Exile", Poe2: "Path of Exile 2" },
-    subtitle: "Your Path of Building, in your language",
+    subtitle: "Path of Exile's builds, characters, market and prices, in your language",
     pobFolder: "PATH OF BUILDING",
     notFound: "Path of Building not found: choose its folder",
     pick: "Choose folder…",
@@ -153,6 +155,7 @@ const UI: Record<string, Strings> = {
     installFailed: "Install failed",
     start: "Start",
     home: "Home",
+    entryHints: { characters: "Builds from an account's characters", market: "Prices, movers and trades", patch: "Prices in the game's item names", atlas: "Plan the Atlas passive tree" },
     pob: "POB",
     classicStart: "Start the classic Path of Building",
     classicQuit: "Quit the classic Path of Building",
@@ -174,7 +177,7 @@ const UI: Record<string, Strings> = {
   },
   "zh-rCN": {
     games: { Poe1: "流放之路", Poe2: "流放之路 2" },
-    subtitle: "POB 构筑的多语言翻译",
+    subtitle: "流放之路的构筑、角色、市场与物价，用你的语言",
     pobFolder: "PATH OF BUILDING",
     notFound: "未找到 Path of Building，请选择它的安装目录",
     pick: "选择目录…",
@@ -187,6 +190,7 @@ const UI: Record<string, Strings> = {
     installFailed: "安装失败",
     start: "启动",
     home: "首页",
+    entryHints: { characters: "从账号角色导入构筑", market: "价格、涨跌与交易机会", patch: "把价格写进游戏物品名", atlas: "规划异界天赋树" },
     pob: "POB",
     classicStart: "启动经典版 PoB",
     classicQuit: "退出经典版 PoB",
@@ -208,7 +212,7 @@ const UI: Record<string, Strings> = {
   },
   "zh-rTW": {
     games: { Poe1: "流亡黯道", Poe2: "流亡黯道 2" },
-    subtitle: "POB 構築的多語言翻譯",
+    subtitle: "流亡黯道的構築、角色、市場與物價，用你的語言",
     pobFolder: "PATH OF BUILDING",
     notFound: "找不到 Path of Building，請選擇它的安裝目錄",
     pick: "選擇目錄…",
@@ -221,6 +225,7 @@ const UI: Record<string, Strings> = {
     installFailed: "安裝失敗",
     start: "啟動",
     home: "首頁",
+    entryHints: { characters: "從帳號角色匯入構築", market: "價格、漲跌與交易機會", patch: "把價格寫進遊戲物品名", atlas: "規劃異界天賦樹" },
     pob: "POB",
     classicStart: "啟動經典版 PoB",
     classicQuit: "退出經典版 PoB",
@@ -242,7 +247,7 @@ const UI: Record<string, Strings> = {
   },
   "ko-KR": {
     games: { Poe1: "패스 오브 엑자일", Poe2: "패스 오브 엑자일 2" },
-    subtitle: "Path of Building을 당신의 언어로",
+    subtitle: "패스 오브 엑자일의 빌드, 캐릭터, 시장과 시세를 당신의 언어로",
     pobFolder: "PATH OF BUILDING",
     notFound: "Path of Building을 찾을 수 없습니다. 폴더를 선택하세요",
     pick: "폴더 선택…",
@@ -255,6 +260,7 @@ const UI: Record<string, Strings> = {
     installFailed: "설치 실패",
     start: "시작",
     home: "홈",
+    entryHints: { characters: "계정 캐릭터에서 빌드 가져오기", market: "시세, 등락과 거래 기회", patch: "게임 아이템 이름에 시세 표시", atlas: "아틀라스 패시브 트리 계획" },
     pob: "POB",
     classicStart: "클래식 PoB 시작",
     classicQuit: "클래식 PoB 종료",
@@ -278,7 +284,6 @@ const UI: Record<string, Strings> = {
 
 const legacyLabel = () => (void useLanguageOnce(), editorT("legacy"));
 const githubProxyLabel = () => (void useLanguageOnce(), editorT("githubProxy"));
-const fpsLabel = () => (void useLanguageOnce(), editorT("fps"));
 const legacyHint = () => (void useLanguageOnce(), editorT("legacyHint"));
 const githubProxyHint = () => (void useLanguageOnce(), editorT("githubProxyHint"));
 /** The build editor's words for the launcher's own controls, in the launcher's language. */
@@ -884,7 +889,7 @@ function TitleBar(props: {
           </View>
         )}
       </If>
-      <If when={props.tabs}>
+      <If when={props.tabs && mainTab() !== "home"}>
         <View role="tablist" style={{ flexDirection: "row", alignItems: "center" }}>
           <Each of={mainTabs(props.t)} key={(x: { id: MainTab; label: string }) => x.id}>
             {(tab) => <MainTabItem label={tab().label} selected={mainTab() === tab().id} onPress={() => openTab(tab().id)} testID={`main-${tab().id.replace(":", "-")}`} />}
@@ -927,76 +932,60 @@ function TitleBar(props: {
   );
 }
 
-function Launcher(props: { onStart: () => void; onEditor: () => void }) {
-  // The app's settings: the game chosen here is the bar's too.
+/** The icon of a feature's entry on the home. */
+const ENTRY_ICONS: Partial<Record<MainTab, string>> = { characters: Users, market: ChartCandlestick, patch: WandSparkles, atlas: MapIcon };
+
+/** An entry of the home: a feature on a panel framed by the double trim line (the game cards' of old), its icon, its
+ * name in the display face and a line of what it is; the trim lit and a cold glow on hover. Smaller than POB's. */
+function HomeEntry(props: { label: string; hint?: string; icon?: string; onPress: () => void; testID?: string }) {
+  const hover = signal(false);
+  return (
+    <View
+      role="button"
+      accessibilityLabel={props.label}
+      testID={props.testID}
+      onPress={props.onPress}
+      onMouseEnter={() => hover.set(true)}
+      onMouseLeave={() => hover.set(false)}
+      style={{
+        width: 236,
+        height: 168,
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 12,
+        paddingHorizontal: 20,
+        paddingVertical: 22,
+        borderWidth: 1,
+        borderColor: hover() ? C.trimHi : C.trim,
+        backgroundColor: C.panel,
+        boxShadow: hover()
+          ? "inset 0 0 0 3px rgba(0,0,0,0.7), inset 0 0 0 4px rgba(177,141,78,0.45), 0 0 30px rgba(140,170,220,0.2)"
+          : "inset 0 0 0 3px rgba(0,0,0,0.7), inset 0 0 0 4px rgba(107,82,44,0.35), 0 12px 30px rgba(0,0,0,0.7)",
+        userSelect: "none",
+      }}
+    >
+      <If when={props.icon}>{(i) => <Icon icon={i()} size={26} class={textIn(hover() ? "#fff3d0" : C.gold)} />}</If>
+      <Text style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: "700", letterSpacing: 2, color: hover() ? "#fff3d0" : C.gold, textShadow: "0 1px 2px #000" }}>{props.label}</Text>
+      <Rule width={150} dim={!hover()} />
+      <If when={props.hint}>
+        <Text style={{ fontFamily: BODY, fontSize: 12, color: C.muted, textAlign: "center", numberOfLines: 1 }}>{props.hint}</Text>
+      </If>
+    </View>
+  );
+}
+
+/** The home: POBT's title, its main features as large entries (the bar's tabs once one is open), and the choices of
+ * the whole app that are not the bar's (the classic Path of Building, the GitHub mirror, the network proxy, the FPS),
+ * then the links. */
+function Launcher() {
   const settings = appSettings as () => Settings;
   const t = () => strings(settings().language);
-
   const update = (change: Partial<Settings>) => saveSettings(change);
-
-  const pick = async (game: (typeof GAMES)[number]) => {
-    const dir = await Pob.pickDir();
-    if (!dir) return;
-    if (!Pob.isPobDir(dir, game.key)) {
-      say(t().notPobDir(dir, t().games[game.id]), true);
-      return;
-    }
-    update(game.id === "Poe1" ? { poe1_dir: dir, game: game.id } : { poe2_dir: dir, game: game.id });
-  };
-
-  // Forgets the game's folder: the card is as on a first run, until one is chosen or found again.
-  const reset = (game: (typeof GAMES)[number]) => {
-    update(game.id === "Poe1" ? { poe1_dir: null } : { poe2_dir: null });
-    Pob.saveSettings(JSON.stringify(settings()));
-  };
-
-  // Installing Path of Building: its progress, polled while it runs; done, its folder is the game's.
-  const installing = signal<InstallProgress | null>(null);
-  const watchInstall = () => {
-    const json = Pob.installProgress();
-    const p: InstallProgress | null = json ? JSON.parse(json) : null;
-    installing.set(p);
-    if (p?.phase === "done") {
-      update(p.game === "Poe1" ? { poe1_dir: p.message, game: p.game } : { poe2_dir: p.message, game: p.game });
-    } else if (p && p.phase !== "failed") {
-      setTimeout(watchInstall, 250);
-    }
-  };
-  const install = (game: (typeof GAMES)[number]) => {
-    Pob.install(game.key);
-    update({ game: game.id });
-    watchInstall();
-  };
-  watchInstall();
-
-  const start = () => {
-    const s = settings();
-    const dir = dirOf(s, s.game);
-    if (!dir) {
-      say(t().needDir, true);
-      return;
-    }
-    Pob.saveSettings(JSON.stringify(s));
-    // POBT's build editor, unless the classic Path of Building is chosen.
-    if (!s.legacy) {
-      props.onEditor();
-      return;
-    }
-    const err = Pob.start(dir, s.language ?? "");
-    if (err) {
-      say(err, true);
-      return;
-    }
-    props.onStart();
-  };
-
-
-
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Gate />
 
-      <View style={{ flex: 1, paddingHorizontal: 72, paddingTop: TITLE_BAR, paddingBottom: 16, gap: 24, justifyContent: "center" }}>
+      <View style={{ flex: 1, paddingHorizontal: 72, paddingTop: TITLE_BAR, paddingBottom: 16, gap: 32, justifyContent: "center" }}>
         {/* Title */}
         <View style={{ alignItems: "center", gap: 4 }}>
           <Image src={title} style={{ width: 760, height: 104.5 }} accessibilityLabel="Path of Building" />
@@ -1006,50 +995,33 @@ function Launcher(props: { onStart: () => void; onEditor: () => void }) {
           </View>
         </View>
 
-        {/* Games */}
-        <View style={{ flexDirection: "row", gap: 28 }}>
-          <Each of={GAMES}>
-            {(g) => (
-              <GameCard
-                game={g().id}
-                settings={settings}
-                t={t}
-                installing={installing}
-                onSelect={() => update({ game: g().id })}
-                onPick={() => pick(g())}
-                onInstall={() => install(g())}
-                onReset={() => reset(g())}
-              />
-            )}
-          </Each>
+        {/* Path of Building first, on the red plaque; the other features under it, each opening its tab */}
+        <View style={{ alignItems: "center", gap: 36 }}>
+          <PrimaryButton label={t().start} onPress={() => openTab("pob")} testID="home-pob" />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 28 }}>
+            <Each of={mainTabs(t).filter((x) => x.id !== "home" && x.id !== "pob")} key={(x: { id: MainTab; label: string }) => x.id}>
+              {(x) => (
+                <HomeEntry
+                  label={x().label}
+                  hint={(t().entryHints as Record<string, string>)[x().id]}
+                  icon={ENTRY_ICONS[x().id]}
+                  onPress={() => openTab(x().id)}
+                  testID={`home-${x().id.replace(":", "-")}`}
+                />
+              )}
+            </Each>
+          </View>
         </View>
 
-        {/* Start: POBT's build editor, or the classic Path of Building */}
+        {/* The app's other choices */}
         <View style={{ alignItems: "center", gap: 10 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 28 }}>
-            <GoldCheckbox
-              checked={!!settings().legacy}
-              onChange={(on) => {
-                update({ legacy: on });
-                Pob.saveSettings(JSON.stringify(settings()));
-              }}
-              label={legacyLabel()}
-              hint={legacyHint()}
-            />
-            <GoldCheckbox
-              checked={!!settings().github_proxy}
-              onChange={(on) => {
-                update({ github_proxy: on });
-                Pob.saveSettings(JSON.stringify(settings()));
-              }}
-              label={githubProxyLabel()}
-              hint={githubProxyHint()}
-            />
+            <GoldCheckbox checked={!!settings().legacy} onChange={(on) => update({ legacy: on })} label={legacyLabel()} hint={legacyHint()} />
+            <GoldCheckbox checked={!!settings().github_proxy} onChange={(on) => update({ github_proxy: on })} label={githubProxyLabel()} hint={githubProxyHint()} />
             <ProxyChoice settings={settings} update={update} />
-            <GoldCheckbox checked={fpsOn()} onChange={toggleFps} label={fpsLabel()} />
+            <GoldCheckbox checked={fpsOn()} onChange={toggleFps} label="FPS" />
           </View>
           <ProxyStatusLine settings={settings} update={update} />
-          <PrimaryButton label={t().start} onPress={start} />
         </View>
       </View>
 
@@ -1072,6 +1044,50 @@ function Launcher(props: { onStart: () => void; onEditor: () => void }) {
         <Link label="POBT" url={SITE} />
         <Dot />
         <Link label="GitHub" url={REPO} />
+      </View>
+    </View>
+  );
+}
+
+/** The game's Path of Building, before the POB tab can show it: its card (find, choose or install it), from the home
+ * of old. Done, the tab shows the build editor (or the classic Path of Building). */
+function PobSetup(props: { t: () => Strings }) {
+  const settings = appSettings as () => Settings;
+  const t = props.t;
+  const update = (change: Partial<Settings>) => saveSettings(change);
+  const game = () => GAMES.find((g) => g.id === settings().game) ?? GAMES[0];
+  const pick = async () => {
+    const dir = await Pob.pickDir();
+    if (!dir) return;
+    if (!Pob.isPobDir(dir, game().key)) {
+      say(t().notPobDir(dir, t().games[game().id]), true);
+      return;
+    }
+    update(game().id === "Poe1" ? { poe1_dir: dir } : { poe2_dir: dir });
+  };
+  // Forgets the game's folder: the card is as on a first run, until one is chosen or found again.
+  const reset = () => update(game().id === "Poe1" ? { poe1_dir: null } : { poe2_dir: null });
+  // Installing Path of Building: its progress, polled while it runs; done, its folder is the game's.
+  const installing = signal<InstallProgress | null>(null);
+  const watchInstall = () => {
+    const json = Pob.installProgress();
+    const p: InstallProgress | null = json ? JSON.parse(json) : null;
+    installing.set(p);
+    if (p?.phase === "done") update(p.game === "Poe1" ? { poe1_dir: p.message } : { poe2_dir: p.message });
+    else if (p && p.phase !== "failed") setTimeout(watchInstall, 250);
+  };
+  const install = () => {
+    Pob.install(game().key);
+    watchInstall();
+  };
+  watchInstall();
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <Gate />
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+        <View style={{ width: 520, flexDirection: "row" }}>
+          <GameCard game={game().id} settings={settings} t={t} installing={installing} onSelect={() => {}} onPick={pick} onInstall={install} onReset={reset} />
+        </View>
       </View>
     </View>
   );
@@ -1162,11 +1178,11 @@ function ProxyStatusLine(props: { settings: () => Settings; update: (change: Par
       </If>
       <If when={words()}>
         {(w) => (
-          <Text style={{ fontFamily: BODY, fontSize: 12, color: w().warn ? C.unique : C.muted, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>{w().text}</Text>
+          <Text style={{ fontFamily: BODY, fontSize: 12, color: w().warn ? C.unique : C.text, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 3, backgroundColor: "rgba(0,0,0,0.6)" }}>{w().text}</Text>
         )}
       </If>
       <If when={changed()}>
-        <Text style={{ fontFamily: BODY, fontSize: 12, color: C.gold, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>{launcherT("proxyRestart")}</Text>
+        <Text style={{ fontFamily: BODY, fontSize: 12, color: C.gold, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 3, backgroundColor: "rgba(0,0,0,0.6)" }}>{launcherT("proxyRestart")}</Text>
         <TextLink label={launcherT("proxyRestartNow")} onPress={() => Pob.relaunch()} />
       </If>
     </View>
@@ -1664,7 +1680,9 @@ registerPro();
 /** The POB tab: POBT's build editor of the game chosen, or, with the classic Path of Building chosen, that one (its
  * canvas while it runs, else the way to start it). */
 function PobTab(props: { t: () => Strings; running: () => boolean; progress: () => LoadProgress; onStartClassic: () => void }) {
+  const dir = () => dirOf(appSettings() as Settings, (appSettings() as Settings).game);
   return (
+    <If when={dir()} else={<PobSetup t={props.t} />}>
     <If
       when={appSettings().legacy}
       else={
@@ -1688,6 +1706,7 @@ function PobTab(props: { t: () => Strings; running: () => boolean; progress: () 
           </If>
         </View>
       </If>
+    </If>
     </If>
   );
 }
@@ -1780,7 +1799,7 @@ export function App() {
   provideApp({ openCharacters: () => openTab("characters"), openEditor: () => openTab("pob"), openPro });
   /** A tab's screen. */
   const screen = (tab: MainTab): JSX.Element => {
-    if (tab === "home") return <Launcher onStart={start} onEditor={() => openTab("pob")} />;
+    if (tab === "home") return <Launcher />;
     if (tab === "pob") return <PobTab t={t} running={running} progress={progress} onStartClassic={startClassic} />;
     if (tab === "characters") return <Characters t={t} />;
     if (tab === "market") return <MarketView />;
