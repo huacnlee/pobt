@@ -20,7 +20,6 @@ nav:
   tool: 市场
   opportunities: 机会
   market: 行情
-  search: 查价
   watchlist: 自选
   ledger: 账本
   settings: 设置
@@ -173,6 +172,9 @@ phrase:
   checkRate: 每一步先看兑换所的实时汇率，价差没了就停
 
 market:
+  searchHint: "找到的最贵的 %{n} 个"
+  ranking: 价格排行
+  rankingHint: "最贵的 %{n} 个；挂单太少的价格不计"
   title: 行情
   view: 行情视图
   heatmap: 热力图
@@ -195,8 +197,6 @@ market:
   anomaliesHint: 价格偏离 7 日均价 20% 以上、成交量翻倍，或创 30 天新高新低的物品，按成交额排序。
 
 search:
-  title: 查价
-  subtitle: "%{league} · %{count} 个%{kind} · 更新于 %{ago}"
   placeholder: 搜索名称（中文或英文）
   label: 搜索
   item: 物品
@@ -207,7 +207,6 @@ search:
   sellTime: 卖出时间
   none: 没有找到
   noneHint: 试试别的名称，或换个分类。
-  first200: 只显示前 200 个，输入更多文字缩小范围
 
 item:
   trade: 去交易网站
@@ -477,7 +476,34 @@ patch:
   restored: 已还原游戏里的名字
   nothingToRestore: 没有 POBT 的补丁可以还原（游戏可能已经更新）
   none: 未打补丁
-  installed: "%{ago}打的补丁：%{items} 个物品，%{uniques} 个传奇"
   done: "已写入价格：%{items} 个物品，%{uniques} 个传奇。启动游戏即可看到。"
   unmatched: "%{n} 个价格在这个游戏里没有对应的物品"
   gameRunning: 流放之路正在运行，请先关闭游戏再打补丁。
+  list: 价格列表
+  search: 按名字搜索
+  listHint: "显示找到的最贵的 %{n} 个，即补丁写入的标签"
+  listEmpty: 没有找到价格
+  games: 游戏
+  content: 补丁内容
+  closeGame: 请先关闭游戏。修改游戏文件存在封号风险。
+  prices: 价格
+  refresh: 重新获取价格
+  source: 来源
+  league: 赛季
+  currentLeague: 当前赛季
+  pricesAt: 价格时间
+  count: 价格数量
+  countItems: "%{items} 个物品"
+  countBoth: "%{items} 个物品，%{uniques} 个传奇"
+  status: 补丁
+  patchedAt: "打于 %{when}"
+  usedPrices: "使用 %{when} 的价格"
+  scope:
+    title: 更新范围
+    all: 通货与传奇
+    allHint: 通货、命运卡、碎片等，以及传奇
+    items: 通货
+    itemsHint: 通货、命运卡、碎片等可交易物品
+    uniques: 传奇
+    uniquesHint: 传奇，按挂单最多的版本
+    noUniques: poecurrency.top 没有传奇的价格，只会标注通货

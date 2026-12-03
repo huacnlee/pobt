@@ -45,7 +45,7 @@ a dialog has a line under its title, fields share one frame.
 | `Button` | 28pt (`h-7`), `sm` with `text-xs`. `primary`: the red banner (`banner-hi → banner`), `trim-hi` edge brightening to `gold` on hover, label in Cinzel; `gold`: a `gold` edge on a faint `primary` wash, gold Cinzel label, for what must stand out but isn't the screen's action; `default` / `outline`: bordered `secondary`; `ghost`; `destructive`. An `icon` (and `trailingIcon`); `busy` turns a Spinner in its place; `selected` keeps a toggle lit; `tooltip` for one with only an icon |
 | `ButtonGroup` | A few actions of one kind as icon buttons in one 28pt frame (`secondary`, a rule between them), each named by its hint; a toolbar for the keyboard (Tab enters, arrows move) |
 | `IconButton`, `Hint`, `TooltipBubble` | 28pt (`sm` 24pt) square ghost with a 14pt icon, its label its hint; hints are a popover box after 500 ms, POPUP |
-| `Tabs`, `Segmented` | Tabs: 36pt, a rule under them, a 2pt gold underline sliding to the chosen one. Segmented: 28pt, a `muted` groove, the chosen pill `background` with a border, sliding. An item's `icon` (12pt, gold) goes before its name: a crown marks a POBT Pro page the account does not open |
+| `Tabs`, `Segmented` | Tabs: 36pt, each tab 4pt under the top (its hover wash never meets the bar above), a rule under them, a 2pt gold underline sliding to the chosen one. Segmented: 28pt, a `muted` groove, the chosen pill `background` with a border, sliding. An item's `icon` (12pt, gold) goes before its name: a crown marks a POBT Pro page the account does not open |
 | `Card`, `Section`, `Separator`, `Badge` | Card: rounded, bordered `card`; with a `title`, a 36pt title row with a rule; `bodyClass` pads it (`p-3`). Section: a small muted group label over its content. Badge: a 20pt pill, its tone at 15% fill and 40% edge (`neutral`, `primary`, `warning`, `destructive`, `up`, `down`), with an optional icon |
 | `Row` | `min-h-8`, `rounded-sm`, hover `accent/60`, pressed and selected `accent`; `choose` chooses as the pointer goes down (a list's selection) |
 | `Input`, `TextArea`, `NumberField`, `Field`, `FieldRow` | 28pt, `border-input` on `background`, the border `ring` while focused; an input may start with an icon; a number's steppers stacked at its right end. Field: label above, hint or error under; FieldRow: label left, control right |
@@ -125,7 +125,7 @@ Everything has `motion-reduce:` off.
 ### The market
 
 Under POBT's solid title bar (back to where it was opened from; the market's state at its end), its sections are the
-build editor's page tabs: Opportunities, Market, Prices, Watchlist, Ledger, Settings. A page has the build
+build editor's page tabs: Market (opened first, the dearest items first), Prices, Opportunities, Watchlist, Ledger, Settings. A page has the build
 editor's header (48pt, `card`, the title in gold Cinzel) and ends, where it shows prices, on the line saying they
 change and that POBT is not affiliated with Grinding Gear Games.
 

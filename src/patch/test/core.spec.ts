@@ -24,7 +24,7 @@ test("uniques: the version listed most, none listed too few times or priced past
     { name: "Troll", value: 1, listings: 2 },
     { name: "Mirror Bait", value: 900000, listings: 89 },
   ];
-  expect(uniquesOf(list, POE1, 86000)).toEqual([{ en: "Headhunter", label: "174.41D" }]);
+  expect(uniquesOf(list, POE1, 86000)).toEqual([{ en: "Headhunter", label: "174.41D", value: 30000 }]);
 });
 
 const price = (name: string, chaos: number, kind: Price["kind"] = "currency", listings = 100): Price => ({ name, baseType: name, kind, chaos, listings });
@@ -35,12 +35,12 @@ test("Path of Exile 1 from poe.ninja: no chaos orb, a divine in chaos, uniques c
     [price("Chaos Orb", 1), price("Divine Orb", 172), price("Mirror of Kalandra", 172 * 2000), price("Orb of Alteration", 0.14), price("Headhunter", 172 * 600, "unique"), price("Tabula Rasa", 3, "unique"), price("Foulborn Tabula Rasa", 9, "unique")],
     "2026-12-03T00:00:00Z",
   );
-  expect(set.items).toEqual([
+  expect(set.items.map(({ value, ...p }) => p)).toEqual([
     { en: "Divine Orb", label: "172C" },
     { en: "Mirror of Kalandra", label: "2000D" },
     { en: "Orb of Alteration", label: "0.14C" },
   ]);
-  expect(set.uniques).toEqual([{ en: "Tabula Rasa", label: "3C" }]);
+  expect(set.uniques.map(({ value, ...p }) => p)).toEqual([{ en: "Tabula Rasa", label: "3C" }]);
 });
 
 test("Path of Exile 2 from poe.ninja: divines made exalted orbs, chaos between them", () => {
@@ -68,13 +68,13 @@ test("Path of Exile 2 from poe.ninja: divines made exalted orbs, chaos between t
     [{ core: { primary: "divine" }, lines: [{ name: "Andvarius", primaryValue: 0.05, listingCount: 2000 }, { name: "Corrupted", primaryValue: 9, listingCount: 50, corrupted: true }] }],
     "",
   );
-  expect(set.items).toEqual([
+  expect(set.items.map(({ value, ...p }) => p)).toEqual([
     { en: "Divine Orb", label: "400E" },
     { en: "Chaos Orb", label: "30.76E" },
     { en: "Orb of Annulment", label: "2.6C" },
     { en: "Orb of Alchemy", label: "2E" },
   ]);
-  expect(set.uniques).toEqual([{ en: "Andvarius", label: "20E" }]);
+  expect(set.uniques.map(({ value, ...p }) => p)).toEqual([{ en: "Andvarius", label: "20E" }]);
 });
 
 test("Tencent's from poecurrency.top: each in its unit, the middle of the offers, misread ones left out", () => {
@@ -91,7 +91,7 @@ test("Tencent's from poecurrency.top: each in its unit, the middle of the offers
       ],
     },
   ]);
-  expect(set.items).toEqual([
+  expect(set.items.map(({ value, ...p }) => p)).toEqual([
     { local: "神圣石", en: "Divine Orb", label: "446C" },
     { local: "冲突石", en: "Orb of Conflict", label: "1.2D" },
     { local: "剥离石", en: "Orb of Annulment", label: "19C" },

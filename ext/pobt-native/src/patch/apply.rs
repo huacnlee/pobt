@@ -63,6 +63,11 @@ pub struct Request {
     /// Matches the prices and writes nothing.
     #[serde(default)]
     pub dry: bool,
+    /// Where the prices came from and when they were taken (ISO), kept with the patch for the page to show.
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub prices_at: String,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -77,6 +82,10 @@ pub struct State {
     pub at: u64,
     pub items: usize,
     pub uniques: usize,
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub prices_at: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -353,7 +362,17 @@ pub fn apply(req: &Request) -> io::Result<Outcome> {
         }
     }
     let at = now();
-    let state = State { clean: sha(&clean), patched: sha(&written), bundle, language: req.language.clone(), at, items, uniques };
+    let state = State {
+        clean: sha(&clean),
+        patched: sha(&written),
+        bundle,
+        language: req.language.clone(),
+        at,
+        items,
+        uniques,
+        source: req.source.clone(),
+        prices_at: req.prices_at.clone(),
+    };
     std::fs::write(keep.join("state.json"), serde_json::to_string_pretty(&state)?)?;
     Ok(Outcome { items, uniques, unmatched, at })
 }
@@ -551,6 +570,8 @@ mod tests {
             ],
             uniques: vec![Priced { en: Some("Headhunter".into()), local: None, label: "3D".into() }],
             dry: false,
+            source: "ninja".into(),
+            prices_at: "2026-12-03T00:00:00Z".into(),
         };
         let dry = apply(&Request { dry: true, ..priced("447C") }).unwrap();
         assert_eq!((dry.items, dry.uniques), (2, 1));
@@ -560,7 +581,8 @@ mod tests {
         assert_eq!((done.items, done.uniques, done.unmatched.clone()), (2, 1, vec!["不存在".to_string()]));
         // Another patch's label is gone; the prefix named as the unique is not a unique.
         assert_eq!(names(&root), (vec!["混沌石 ‹1C›".into(), "神圣石 ‹447C›".into(), "磨刀石".into()], vec!["猎首".into(), "猎首 ‹3D›".into()]));
-        assert_eq!(inspect(&root).unwrap().patch.unwrap().bundle, "PobtPrice.A");
+        let patch = inspect(&root).unwrap().patch.unwrap();
+        assert_eq!((patch.bundle.as_str(), patch.prices_at.as_str()), ("PobtPrice.A", "2026-12-03T00:00:00Z"));
 
         // Again, from the index as shipped, into the other bundle.
         apply(&priced("450C")).unwrap();

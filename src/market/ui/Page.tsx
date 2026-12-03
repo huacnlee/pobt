@@ -22,8 +22,8 @@ export function Page(props: {
   return (
     <NavPage testID={props.testID} header={<View />} class="flex-1 bg-background">
       {/* its text is selected and copied as a web page's */}
-      <View selectable={props.selectable !== false} class="flex-1">
-        <View class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-3">
+      <View selectable={props.selectable !== false} class="flex-1 bg-background">
+        <View class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-4">
           <If when={props.onBack}>
             {(back) => (
               <>

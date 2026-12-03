@@ -20,7 +20,6 @@ nav:
   tool: Market
   opportunities: Opportunities
   market: Market
-  search: Prices
   watchlist: Watchlist
   ledger: Ledger
   settings: Settings
@@ -173,6 +172,9 @@ phrase:
   checkRate: Check the exchange's live rate before each step; stop once the spread is gone
 
 market:
+  searchHint: "The dearest %{n} found"
+  ranking: By price
+  rankingHint: "The %{n} dearest; a price from too few listings is left out"
   title: Market
   view: Market view
   heatmap: Heat map
@@ -195,8 +197,6 @@ market:
   anomaliesHint: Items more than 20% off their 7-day average, trading twice as much, or at a 30-day high or low, by what trades.
 
 search:
-  title: Prices
-  subtitle: "%{league} · %{count} %{kind} · updated %{ago}"
   placeholder: Search by name
   label: Search
   item: Item
@@ -207,7 +207,6 @@ search:
   sellTime: Time to sell
   none: Nothing found
   noneHint: Try another name, or another kind.
-  first200: Only the first 200 show; type more to narrow it down
 
 item:
   trade: Trade site
@@ -477,7 +476,34 @@ patch:
   restored: The game's names are back
   nothingToRestore: There was no patch of POBT's to undo (the game may have been updated)
   none: Not patched
-  installed: "Patched %{ago}: %{items} items, %{uniques} uniques"
   done: "Prices written: %{items} items, %{uniques} uniques. Start the game to see them."
   unmatched: "%{n} prices matched no item of this game"
   gameRunning: Path of Exile is running. Close the game, then patch.
+  list: Price list
+  search: Search by name
+  listHint: "The dearest %{n} found, as the patch writes them"
+  listEmpty: No price found
+  games: Games
+  content: What the patch labels
+  closeGame: Close the game first. Changing the game’s files may get an account in trouble.
+  prices: Prices
+  refresh: Fetch the prices again
+  source: Source
+  league: League
+  currentLeague: The current league
+  pricesAt: Taken
+  count: Prices
+  countItems: "%{items} items"
+  countBoth: "%{items} items, %{uniques} uniques"
+  status: Patch
+  patchedAt: "Patched %{when}"
+  usedPrices: "With the prices of %{when}"
+  scope:
+    title: Items to label
+    all: Items and uniques
+    allHint: Currency, cards, fragments and the like, and uniques
+    items: Items
+    itemsHint: Currency, cards, fragments and the like
+    uniques: Uniques
+    uniquesHint: Uniques, by the version listed most
+    noUniques: "poecurrency.top has no prices of uniques: only items are labeled"

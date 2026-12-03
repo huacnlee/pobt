@@ -36,8 +36,11 @@ const ninjaRequests = (app: { requests(): { url: string }[] }) => app.requests()
 const DOCTOR = "dip:DivinationCard:the-doctor";
 const overviews = (asked: { url: string }[]) => asked.filter((r) => !r.url.includes("/details?")).length;
 
-test("it opens straight into the opportunities, with no sign-in, and makes them from poe.ninja", async () => {
+test("it opens on the market, the dearest first, with no sign-in, and makes the opportunities from poe.ninja", async () => {
   const app = await start("zh-CN");
+  await app.waitFor("page-market");
+  await app.waitFor("价格排行");
+  await app.press("nav-opportunities");
   await app.waitFor("低吸 疯医", { timeout: 10000 });
   const reasons = app.texts().find((s) => s.startsWith("前 7 天稳定成交在 27 div 左右，最近两天跌了 19%"));
   expect(reasons).toBeDefined();
@@ -51,6 +54,7 @@ test("it opens straight into the opportunities, with no sign-in, and makes them 
 
 test("in English, the same opportunity in English", async () => {
   const app = await start("en-US");
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   await app.press("opportunity-0");
   await app.waitFor("Buy 1 × The Doctor on the Currency Exchange (Faustus) at 22 div each or less");
@@ -76,6 +80,7 @@ test("poe.ninja asking to slow down is waited out, then asked again", async () =
     return undefined;
   });
   const app = await open("./market.fixture.tsx", { locale: "en-US", width: 1200, height: 800, network: stub.network });
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 15000 });
   expect(stub.asked.filter((r) => r.url.includes("type=Fragment")).length).toBe(2);
 });
@@ -83,14 +88,15 @@ test("poe.ninja asking to slow down is waited out, then asked again", async () =
 test("what it computed is kept: the next start shows it at once and asks poe.ninja nothing within the hour", async () => {
   if (await needsHeadless("a second start reads the first's files from Storage")) return;
   const first = await start("en-US");
+  await first.press("nav-opportunities");
   await first.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   await first.waitUntil(() => Object.keys(first.storage()).some((k) => k.startsWith("market.file:history/")));
 
   const again = await start("en-US", { storage: first.storage() });
+  await again.press("nav-opportunities");
   await again.waitFor("Buy the dip: The Doctor");
   await again.press("nav-market");
   await again.waitFor("page-market");
-  await again.press("nav-search");
   await again.waitFor("Divine Orb");
   expect(again.asked.length).toBe(0);
   expect(ninjaRequests(again)).toEqual([]);
@@ -101,6 +107,7 @@ test("poe.ninja is asked again only once the hour has passed, when the app is in
   const stub = stubNinja();
   const now = Date.parse("2026-11-27T08:00:00Z");
   const app = await open("./market.fixture.tsx", { locale: "en-US", width: 1200, height: 800, network: stub.network, clock: { time: now } });
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   const once = stub.asked.length;
   expect(overviews(stub.asked)).toBe(OVERVIEWS);
@@ -141,6 +148,7 @@ test("a setting chosen on the settings page is kept: after moving away and back,
 
 test("the settings page says how old the market is and where it is kept, and clears it", async () => {
   const app = await start("en-US");
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   await app.press("nav-settings");
   await app.waitUntil(() => app.texts().some((s) => s.startsWith("Covens · updated")));
@@ -158,6 +166,7 @@ test("the settings page says how old the market is and where it is kept, and cle
 
 test("the settings page says how much the cache keeps and where, and clears it apart from the market", async () => {
   const app = await start("zh-CN");
+  await app.press("nav-opportunities");
   await app.waitFor("低吸 疯医", { timeout: 10000 });
   await app.press("nav-settings");
   await app.waitUntil(() => app.texts().some((s) => /^已缓存 \d+(\.\d)? (KB|MB)$/.test(s)));
@@ -188,6 +197,7 @@ test("after the hour, poe.ninja is asked conditionally, and when nothing changed
   const stub = withVersions();
   const now = Date.parse("2026-11-27T08:00:00Z");
   const app = await open("./market.fixture.tsx", { locale: "en-US", width: 1200, height: 800, network: stub.network, clock: { time: now } });
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   const first = stub.asked.length;
   expect(stub.asked.some((r) => r.headers["if-none-match"])).toBe(false);
@@ -214,6 +224,7 @@ test("after the hour, poe.ninja is asked conditionally, and when nothing changed
 async function offlineLater(hours: number, keep: (key: string) => boolean = () => true) {
   const now = Date.parse("2026-11-27T08:00:00Z");
   const first = await start("zh-CN", { clock: { time: now } });
+  await first.press("nav-opportunities");
   await first.waitFor("低吸 疯医", { timeout: 10000 });
   await first.waitUntil(() => Object.keys(first.storage()).some((k) => k.startsWith("market.file:history/")));
   const storage = Object.fromEntries(Object.entries(first.storage()).filter(([k]) => keep(k)));
@@ -230,6 +241,7 @@ async function offlineLater(hours: number, keep: (key: string) => boolean = () =
 test("offline, the market kept stays on screen with its age, not an error", async () => {
   if (await needsHeadless("a second start reads the first's files from Storage")) return;
   const app = await offlineLater(3);
+  await app.press("nav-opportunities");
   await app.waitFor("低吸 疯医");
   await app.waitFor("离线 · 数据更新于 3 小时前", { timeout: 10000 });
   expect(app.texts()).not.toContain("无法加载");
@@ -242,6 +254,7 @@ test("offline, the market kept stays on screen with its age, not an error", asyn
 test("offline with the market cleared, it is made again from poe.ninja's pages kept", async () => {
   if (await needsHeadless("a second start reads the first's files from Storage")) return;
   const app = await offlineLater(2, (k) => !k.startsWith("market.file:market/") && !k.startsWith("market.file:history/"));
+  await app.press("nav-opportunities");
   await app.waitFor("低吸 疯医", { timeout: 15000 });
   await app.waitFor("离线 · 数据更新于 2 小时前");
 });
@@ -254,6 +267,7 @@ test("a first start with no network and nothing kept says so, and Retry asks aga
   await app.waitFor("Offline: poe.ninja can't be reached (a proxy may be needed)");
   online = true;
   await app.press("Retry");
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 15000 });
 });
 
@@ -300,6 +314,7 @@ test("turning on a kind takes in what is listed without notifying; a threshold h
   if (await needsHeadless("notifications are stood in for with `modules`, headless only")) return;
   const shown: { id: string; title: string }[] = [];
   const app = await withNotifications({}, shown);
+  await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   await app.press("nav-watchlist");
   await app.waitFor("Opportunity alerts");
@@ -324,6 +339,7 @@ test("turning on a kind takes in what is listed without notifying; a threshold h
 test("a trade keeps its item's picture: from an opportunity, and added by hand under a name the market knows", async () => {
   const app = await start("en-US");
   const trades = () => JSON.parse(app.storage()["market.ledger"] ?? "[]");
+  await app.press("nav-opportunities");
   await app.waitFor("opportunity-0", { timeout: 10000 });
   await app.press("opportunity-0");
   await app.press("Buy 1 × The Doctor on the Currency Exchange (Faustus) at 22 div each or less");
@@ -360,6 +376,7 @@ const CYCLE = {
 /** The market computed once, then kept with a cycle in it: the next start reads it, as after a restart. */
 async function withCycle(locale: string) {
   const first = await start("en-US");
+  await first.press("nav-opportunities");
   await first.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   const storage = first.storage();
   const file = JSON.parse(storage["market.file:market/opportunities.json"]);
@@ -380,7 +397,9 @@ async function withCycle(locale: string) {
     cycle: CYCLE,
   };
   storage["market.file:market/opportunities.json"] = JSON.stringify({ ...file, cycles: [CYCLE], opportunities: [opportunity] });
-  return start(locale, { storage });
+  const app = await start(locale, { storage });
+  await app.press("nav-opportunities");
+  return app;
 }
 
 test("a cycle's ring: each trade's rate, its pair's day and the value after it, the net on the closing arrow", async () => {

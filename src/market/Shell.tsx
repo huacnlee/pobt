@@ -13,7 +13,6 @@ import { Ledger } from "./pages/Ledger";
 import { Market } from "./pages/Market";
 import { Opportunities } from "./pages/Opportunities";
 import { OpportunityDetail } from "./pages/OpportunityDetail";
-import { Search } from "./pages/Search";
 import { Settings } from "./pages/Settings";
 import { Watchlist } from "./pages/Watchlist";
 import { ago } from "./ui/format";
@@ -28,8 +27,6 @@ function Screen(props: { route: Route }) {
       return <OpportunityDetail id={r.id} />;
     case "market":
       return <Market />;
-    case "search":
-      return <Search />;
     case "item":
       return <Item id={r.id} name={r.name} />;
     case "watchlist":
@@ -111,7 +108,7 @@ export function MarketView() {
           items={SECTIONS.map((i) => ({ value: i.value, label: tx(i.label), testID: `nav-${i.value}` }))}
           value={section()}
           onChange={(s: Section) => go(s)}
-          class="h-9 border-b border-border bg-background px-2"
+          class="h-9 border-b border-border bg-background px-1"
         />
         <NavStack state={stack} class="flex-1">
           {(route) => <Screen route={route} />}

@@ -1,20 +1,111 @@
-// The market at a glance: the heat map (size is what trades, color the day's change), the movers by period and
-// kind, and the anomalies worth a look.
-import { itemName, t } from "../data/i18n";
+// The market at a glance: its prices first (the dearest, of a kind or of all, and a search of them), then the heat map
+// (size is what trades, color the day's change), the movers by period and kind, and the anomalies worth a look.
+import { categoryLabel, influenceLabel, itemName, t } from "../data/i18n";
 import { createMotion, type JSX, reduceMotion, resource, signal, Text, token, View } from "nsh";
 import { Plot, Treemap } from "nsh/base/plot";
 import { errorDetail, errorText } from "../data/ninja";
 import { engine } from "../data/engine";
-import { fetchRows, fetchSummary, kindLabel, KINDS, retry } from "../data/market";
-import type { Brief, HeatCell, Kind, Period, Summary } from "../data/types";
+import { fetchRows, fetchSummary, kindLabel, KINDS, retry, search } from "../data/market";
+import type { Brief, HeatCell, Kind, Period, Row as MarketRow, Summary } from "../data/types";
 import { openItem } from "../nav";
-import { ago, percent, price, trim } from "../ui/format";
+import { ago, hours, percent, price, trim } from "../ui/format";
+import { ItemArt } from "../ui/ItemArt";
+import { Sparkline } from "../ui/Chart";
 import { ItemRow } from "../ui/ItemRow";
 import { Disclaimer, Page } from "../ui/Page";
 import { Change } from "../ui/Stat";
-import { Button, Select, Card, Empty, ErrorState, Skeleton, SkeletonList, Segmented } from "../../ui";
+import { Button, Card, Empty, ErrorState, Input, Row, Skeleton, SkeletonList, Segmented } from "../../ui";
 
-type View_ = "heatmap" | "movers" | "anomalies";
+type View_ = "ranking" | "heatmap" | "movers" | "anomalies";
+
+/** How many items the list shows: the dearest, or the dearest that a search finds. */
+const RANKED = 100;
+/** The kinds "all" lists: what drops and sells as itself (a crafting base's price is for its item level, and has its
+ * own choice). */
+const RANKED_KINDS: Kind[] = ["currency", "card", "unique"];
+
+function PriceHeader() {
+  return (
+    <View class="h-8 flex-row items-center gap-3 border-b border-border px-2.5">
+      <Text class="w-8 text-right text-xs text-muted-foreground">#</Text>
+      <View class="w-8" />
+      <Text class="flex-1 text-xs text-muted-foreground">{t("search.item")}</Text>
+      <Text class="w-20 text-xs text-muted-foreground">{t("search.week")}</Text>
+      <Text class="w-24 text-right text-xs text-muted-foreground">{t("search.price")}</Text>
+      <Text class="w-20 text-right text-xs text-muted-foreground">{t("search.day")}</Text>
+      <Text class="w-16 text-right text-xs text-muted-foreground">{t("search.liquidity")}</Text>
+      <Text class="w-24 text-right text-xs text-muted-foreground">{t("search.sellTime")}</Text>
+    </View>
+  );
+}
+
+function PriceRow(props: { row: MarketRow; divine: number; rank: number }) {
+  const detail = () =>
+    [categoryLabel(props.row.category), props.row.itemLevel ? t("common.level", { level: props.row.itemLevel }) : "", props.row.influence ? influenceLabel(props.row.influence) : ""]
+      .filter(Boolean)
+      .join(" · ");
+  return (
+    <Row onPress={() => openItem(props.row.id, props.row.name)} label={itemName(props.row.name)} testID={`row-${props.rank}`}>
+      <Text class="w-8 text-right text-sm tabular-nums text-muted-foreground">{String(props.rank + 1)}</Text>
+      <ItemArt icon={props.row.icon} name={props.row.name} size={32} />
+      <View class="flex-1 gap-0.5">
+        <Text class="text-sm text-foreground line-clamp-1">{itemName(props.row.name)}</Text>
+        <Text class="text-xs text-muted-foreground line-clamp-1">{detail()}</Text>
+      </View>
+      <Sparkline values={props.row.spark} />
+      <Text class="w-24 text-right text-sm tabular-nums text-foreground">{price(props.row.chaos, props.divine)}</Text>
+      <View class="w-20">
+        <Change value={props.row.change1d} />
+      </View>
+      <Text class="w-16 text-right text-sm tabular-nums text-muted-foreground">{`${Math.round(props.row.liquidity * 100)}%`}</Text>
+      <Text class="w-24 text-right text-xs text-muted-foreground">{hours(props.row.sellHours)}</Text>
+    </Row>
+  );
+}
+
+/** Every price, the dearest first: of one kind or of all, and those a search finds (by either name). A price from
+ * too few listings to be one (`thin`) is left out of the ranking, so a seller asking a fortune does not top it; a
+ * search finds it all the same. */
+function Prices(props: { summary: Summary }) {
+  const kind = signal<"all" | Kind>("all");
+  const query = signal("");
+  const rows = resource(
+    () => [kind(), engine.version()] as const,
+    async ([k]) => (await Promise.all((k === "all" ? RANKED_KINDS : [k]).map((x) => fetchRows(x)))).flatMap((f) => f.rows),
+  );
+  const shown = () => {
+    const all = rows() ?? [];
+    const found = query().trim() ? search(all, query(), Infinity) : all.filter((r) => !r.tags.includes("thin"));
+    return [...found].sort((a, b) => b.chaos - a.chaos).slice(0, RANKED);
+  };
+  return (
+    <View class="gap-4">
+      <View class="flex-row items-center gap-3">
+        <Segmented
+          label={t("search.label")}
+          value={kind()}
+          onChange={(k) => kind.set(k)}
+          items={[{ value: "all" as const, label: t("kind.all") }, ...KINDS.map((k) => ({ value: k, label: kindLabel(k) }))]}
+        />
+        <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("search.placeholder")} icon="search" class="w-72" accessibilityLabel={t("search.label")} testID="search" />
+        <Text class="flex-1 text-right text-xs text-muted-foreground">{query().trim() ? t("market.searchHint", { n: RANKED }) : t("market.rankingHint", { n: RANKED })}</Text>
+      </View>
+      <If when={!rows.error()} else={<ErrorState message={errorText(rows.error())} detail={errorDetail(rows.error())} onRetry={() => retry(rows)} />}>
+        <If when={rows()} else={<SkeletonList rows={8} rowClass="h-10" />}>
+          <Card bodyClass="p-1">
+            <PriceHeader />
+            <Each of={shown().map((row, rank) => ({ row, rank }))} key={(r: { row: MarketRow; rank: number }) => r.row.id}>
+              {(r) => <PriceRow row={r().row} rank={r().rank} divine={props.summary.divine} />}
+            </Each>
+            <If when={!shown().length}>
+              <Empty icon="search" title={t("search.none")} description={t("search.noneHint")} />
+            </If>
+          </Card>
+        </If>
+      </If>
+    </View>
+  );
+}
 
 type Node = { id: string; parent?: string; name: string; value?: number; change?: number };
 
@@ -130,12 +221,11 @@ function Movers(props: { summary: Summary }) {
             { value: "7d", label: t("market.week") },
           ]}
         />
-        <Select
+        <Segmented
           label={t("search.label")}
           value={kind()}
-          onChange={(v) => kind.set(v as "all" | Kind)}
-          class="w-32"
-          options={[{ value: "all", title: t("kind.all") }, ...KINDS.map((k) => ({ value: k, title: kindLabel(k) }))]}
+          onChange={(k) => kind.set(k)}
+          items={[{ value: "all" as const, label: t("kind.all") }, ...KINDS.map((k) => ({ value: k, label: kindLabel(k) }))]}
         />
         <If when={period() === "1h"}>
           <Text class="text-xs text-muted-foreground">{t("market.hourOnly")}</Text>
@@ -159,18 +249,18 @@ function Anomalies(props: { summary: Summary }) {
     >
       <View class="gap-2">
         <Text class="text-xs text-muted-foreground">{t("market.anomaliesHint")}</Text>
-        <View class="gap-0.5">
+        <Card bodyClass="p-1 gap-0.5">
           <Each of={props.summary.anomalies} key={(b: Brief) => b.id}>
             {(b) => <ItemRow item={b()} divine={props.summary.divine} change={b().change1d} showTags onPress={() => openItem(b().id, b().name)} />}
           </Each>
-        </View>
+        </Card>
       </View>
     </If>
   );
 }
 
 export function Market() {
-  const tab = signal<View_>("heatmap");
+  const tab = signal<View_>("ranking");
   // Again whenever an update brings a new market.
   const summary = resource(engine.version, () => fetchSummary());
   return (
@@ -184,6 +274,7 @@ export function Market() {
             value={tab()}
             onChange={(v) => tab.set(v)}
             items={[
+              { value: "ranking", label: t("market.ranking") },
               { value: "heatmap", label: t("market.heatmap") },
               { value: "movers", label: t("market.movers") },
               { value: "anomalies", label: t("market.anomalies") },
@@ -198,6 +289,11 @@ export function Market() {
         <If when={summary()} else={<Skeleton class="h-[480px] rounded-(--radius-lg)" />}>
           {(s) => (
             <>
+              <If when={tab() === "ranking"}>
+                <Panel>
+                  <Prices summary={s()} />
+                </Panel>
+              </If>
               <If when={tab() === "heatmap"}>
                 <Panel>
                   <Heatmap summary={s()} />

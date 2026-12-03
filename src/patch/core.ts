@@ -17,6 +17,8 @@ export interface Priced {
   en?: string;
   local?: string;
   label: string;
+  /** What it is worth in the base unit (chaos orbs, Path of Exile 2's exalted orbs): what the list sorts by. */
+  value: number;
 }
 
 export interface PriceSet {
@@ -74,7 +76,7 @@ export function uniquesOf(list: { name: string; value: number; listings: number 
   }
   return [...best].flatMap(([en, u]) => {
     const l = label(u.value, units);
-    return l ? [{ en, label: l }] : [];
+    return l ? [{ en, label: l, value: u.value }] : [];
   });
 }
 
@@ -91,7 +93,7 @@ export function fromPoe1(league: string, prices: Price[], at: string): PriceSet 
     .filter((p) => p.kind !== "unique" && p.kind !== "base" && p.name !== "Chaos Orb")
     .flatMap((p) => {
       const l = p.name === "Divine Orb" ? unitLabel(p.chaos, units, "C") : label(p.chaos, units);
-      return l ? [{ en: p.name, label: l }] : [];
+      return l ? [{ en: p.name, label: l, value: p.chaos }] : [];
     });
   const mirror = prices.find((p) => p.name === "Mirror of Kalandra")?.chaos ?? 0;
   // A Foulborn unique is the unique with a mutated mod: the game names it as the unique, priced as the usual one.
@@ -147,7 +149,7 @@ export function fromPoe2(league: string, exchange: Poe2Exchange[], stash: Poe2St
   const items = [...values].flatMap(([en, value]) => {
     if (en === "Exalted Orb") return [];
     const l = en === "Divine Orb" || en === "Chaos Orb" ? unitLabel(value, units, "E") : label(value, units);
-    return l ? [{ en, label: l }] : [];
+    return l ? [{ en, label: l, value }] : [];
   });
   const list = stash.flatMap((page) =>
     (page.lines ?? []).filter((l) => !l.corrupted && l.primaryValue > 0).map((l) => ({ name: l.name, value: l.primaryValue * toExalted(page), listings: l.listingCount ?? 0 })),
@@ -204,7 +206,7 @@ export function fromPoecurrency(game: Game, body: { category_label?: string; ite
     if (i.latest_datetime && i.latest_datetime > latest) latest = i.latest_datetime;
     const value = priceOf(i) * (rates[i.currency_unit ?? base] ?? 0);
     const l = i === divineRow || i === chaosRow ? unitLabel(value, units, base.toUpperCase()) : label(value, units);
-    return l ? [{ local: i.item_name, en: i.engname || undefined, label: l }] : [];
+    return l ? [{ local: i.item_name, en: i.engname || undefined, label: l, value }] : [];
   });
   return { source: "poecurrency", league: "", at: latest ? chinaTime(latest) : new Date().toISOString(), items, uniques: [] };
 }
