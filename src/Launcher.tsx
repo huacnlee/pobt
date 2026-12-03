@@ -1012,6 +1012,12 @@ function PobSetup(props: { t: () => Strings; onDone?: () => void }) {
             );
           }}
         </Each>
+        {/* Back to the builds, once the game chosen has its Path of Building */}
+        <If when={props.onDone && dirOf(settings(), settings().game)}>
+          <View class="flex-row">
+            <UiButton label={launcherT("backToBuilds")} icon="chevron-left" variant="outline" onPress={() => props.onDone?.()} testID="config-back" />
+          </View>
+        </If>
       </Scroll>
     </View>
   );
@@ -1752,12 +1758,7 @@ export function App() {
         when={appSettings().legacy}
         else={
           <>
-            <If
-              when={configuring() && dirOf(appSettings() as Settings, (appSettings() as Settings).game)}
-              else={<If when={editorBackLabel()}>{(label) => <BarButton label={label()} icon={ChevronLeft} onPress={() => editorBack()} />}</If>}
-            >
-              <BarButton label={launcherT("backToBuilds")} icon={ChevronLeft} onPress={() => configuring.set(false)} testID="config-back" />
-            </If>
+            <If when={configuring() ? undefined : editorBackLabel()}>{(label) => <BarButton label={label()} icon={ChevronLeft} onPress={() => editorBack()} />}</If>
           </>
         }
       >
