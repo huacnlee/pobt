@@ -644,16 +644,16 @@ function BarMenu(props: { label: string; value: string; items: { value: string; 
   );
 }
 
-/** The main tabs: the home, Path of Building, the characters, the market, the price patch, the Atlas tree (Path of
- * Exile 1's only), then the tools POBT Pro registers. Reactive. */
+/** The main tabs: the home, Path of Building, the market, the price patch, the Atlas tree (Path of Exile 1's only),
+ * the characters, then the tools POBT Pro registers. Reactive. */
 function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
   return [
     { id: "home" as MainTab, label: t().home },
     { id: "pob" as MainTab, label: t().pob },
-    { id: "characters" as MainTab, label: accountStrings(currentLanguage()).open },
     { id: "market" as MainTab, label: marketLabel() },
     { id: "patch" as MainTab, label: patchLabel() },
     ...(appGame() === "poe1" ? [{ id: "atlas" as MainTab, label: atlasLabel() }] : []),
+    { id: "characters" as MainTab, label: accountStrings(currentLanguage()).open },
     ...tools().map((tool) => ({ id: `tool:${tool.id}` as MainTab, label: tool.label() })),
   ];
 }
