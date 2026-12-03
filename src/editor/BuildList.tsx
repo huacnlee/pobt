@@ -413,11 +413,9 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
             items={[
               { value: "recent", label: t("pickerRecent"), testID: "builds-recent" },
               { value: "folders", label: t("pickerFolders"), testID: "builds-folders" },
-              // not a way to list them: each game's Path of Building, in the list's place, with a way back
-              { value: "config", label: t("pobConfigure"), testID: "builds-config" },
             ]}
             value={mode()}
-            onChange={(v) => (v === "config" ? pobConfiguring.set(true) : setMode(v))}
+            onChange={setMode}
           />
           {/* the search and, by folder, its order: one field */}
           <View class="flex-row items-center">
@@ -451,6 +449,8 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
               { icon: "file-plus", label: t("create"), onPress: create, testID: "builds-new" },
             ]}
           />
+          {/* each game's Path of Building (install it, choose its folder), in the list's place with a way back */}
+          <BrassButton label={t("pobConfigure")} dark onPress={() => pobConfiguring.set(true)} testID="builds-config" />
           <BrassButton label={t("importCode")} onPress={props.onImport} />
         </View>
         <If when={error() || build.error() || top.error()}>

@@ -152,9 +152,9 @@ export function PrimaryButton(props: { label: string; onPress: () => void; testI
 }
 
 /** A small brass button, as the site's store buttons; `dark`: on the dark plaque, for a lesser action beside one. */
-export function BrassButton(props: { label: string; onPress: () => void; dark?: boolean }) {
+export function BrassButton(props: { label: string; onPress: () => void; dark?: boolean; testID?: string }) {
   return (
-    <PressButton onPress={props.onPress} style={{ minWidth: 150 }}>
+    <PressButton onPress={props.onPress} style={{ minWidth: 150 }} testID={props.testID}>
       {(down) => (
         <Plaque kind={() => (props.dark ? "dark" : "brass")} height={38} pressed={down}>
         <Text style={{ fontFamily: BODY, fontSize: 13, fontWeight: "700", ...(props.dark ? { color: C.goldHi } : { color: C.ink, textShadow: ENGRAVED }) }}>{props.label}</Text>
