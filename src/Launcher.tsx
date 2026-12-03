@@ -966,6 +966,11 @@ function PobSetup(props: { t: () => Strings; onDone?: () => void }) {
   return (
     <View class="flex-1 bg-background">
       <View class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-4">
+        {/* Back to the builds, once the game chosen has its Path of Building */}
+        <If when={props.onDone && dirOf(settings(), settings().game)}>
+          <UiButton label={launcherT("backToBuilds")} icon="chevron-left" variant="ghost" size="sm" onPress={() => props.onDone?.()} testID="config-back" />
+          <View class="h-6 w-px bg-border" />
+        </If>
         <Text role="header" style={{ fontFamily: DISPLAY, fontSize: 18, letterSpacing: 3, color: C.gold }}>
           {launcherT("pobConfigure")}
         </Text>
@@ -1012,12 +1017,6 @@ function PobSetup(props: { t: () => Strings; onDone?: () => void }) {
             );
           }}
         </Each>
-        {/* Back to the builds, once the game chosen has its Path of Building */}
-        <If when={props.onDone && dirOf(settings(), settings().game)}>
-          <View class="flex-row">
-            <UiButton label={launcherT("backToBuilds")} icon="chevron-left" variant="outline" onPress={() => props.onDone?.()} testID="config-back" />
-          </View>
-        </If>
       </Scroll>
     </View>
   );
