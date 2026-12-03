@@ -729,7 +729,8 @@ function MainTabItem(props: { label: string; selected: boolean; onPress: () => v
   );
 }
 
-/** A choice of the bar as a dropdown: what is chosen, a chevron, and the choices in a menu, the chosen one checked. */
+/** A choice of the bar as a dropdown: what is chosen and a chevron, no frame (lit on hover), and the choices in a
+ * menu, the chosen one checked. */
 function BarMenu(props: { label: string; value: string; items: { value: string; label: string }[]; onChoose: (value: string) => void; testID?: string }) {
   const open = signal(false);
   const hover = signal(false);
@@ -754,11 +755,7 @@ function BarMenu(props: { label: string; value: string; items: { value: string; 
             alignItems: "center",
             gap: 6,
             paddingVertical: 4,
-            paddingHorizontal: 10,
-            borderWidth: 1,
-            borderRadius: 3,
-            borderColor: hover() || open() ? C.gold : "rgba(177,141,78,0.35)",
-            backgroundColor: "rgba(0,0,0,0.45)",
+            paddingHorizontal: 8,
           }}
         >
           <Text style={{ fontFamily: BODY, fontSize: 12, color: hover() || open() ? "#fff3d0" : C.gold }}>{shown()}</Text>
