@@ -29,8 +29,18 @@ export const openBuy = () => Pob.openUrl(buyUrl(language()));
 /** What went wrong, in words: a Pro account's error by its code, else its message. */
 const errorText = (e: unknown) => (e instanceof ProError ? (strings().errors[e.code] ?? strings().errors.server!) : String((e as Error)?.message ?? e));
 
-/** The newest Pro package for this POBT, or null. */
-const findPackage = () => checkForPackage({ url: proManifestUrl(shellInfo().version ?? ""), locale: language() ?? "en" });
+/** The newest Pro package for this POBT, or null, also while nothing is published for its version yet (the release
+ * `pro-v<version>` missing: its manifest's 404). An older version's package is never one: it is the app's code of that
+ * version, and NSH takes only a build newer than the running one. */
+async function findPackage() {
+  const url = proManifestUrl(shellInfo().version ?? "");
+  try {
+    return await checkForPackage({ url, locale: language() ?? "en" });
+  } catch (e) {
+    if (String((e as Error)?.message ?? e).includes(`${url}: HTTP 404`)) return null;
+    throw e;
+  }
+}
 
 /** Runs `op` of the updater, again a little later while POBT's own update check or download holds it (the updater
  * runs one operation at a time, and POBT's own check starts with the app too). */
