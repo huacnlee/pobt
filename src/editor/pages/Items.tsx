@@ -14,7 +14,7 @@ import { ItemTip, RARITY_TEXT } from "./items/ItemTip";
 import { ItemWindow, type WindowKind } from "./items/ItemWindow";
 import { PasteItem } from "./items/PasteItem";
 import { s } from "./items/strings";
-import { itemSearchDialog } from "../../pro/registry";
+import { buildOverlay, itemSearchDialog } from "../../pro/registry";
 
 type Selection = { slot: string } | { item: number } | null;
 
@@ -145,7 +145,7 @@ export function ItemsPage() {
         <If when={d()} else={<Empty class="flex-1" title={data.error() ? s("failed") : s("loading")} />}>
           <View class="flex-1 flex-row" onLayout={(e) => width.set(e.bounds.size.width)}>
             {/* the slots, the build's items beside them (under them when there is no room), and what is chosen */}
-            <Scroll class={wide() ? "w-[520px] shrink-0" : "flex-1"} contentClass="gap-3 p-4">
+            <Scroll class={wide() ? (buildOverlay()?.itemSlot ? "w-[700px] shrink-0" : "w-[520px] shrink-0") : "flex-1"} contentClass="gap-3 p-4">
               <Card bodyClass="" title={tr("Equipped items:").replace(/[:：]\s*$/, "")}>
                 <View class="p-1">
                   <Each of={gear()} key={(x) => x.name}>
@@ -329,6 +329,8 @@ function SlotRow(props: {
         <If when={itemSearchDialog()}>
           <IconButton icon="search" size="sm" label={`${s("market")}: ${slotLabel(props.row)}`} onPress={props.onSearch} />
         </If>
+        {/* the other build shown beside this one (src/pro/registry.ts): its item of the slot */}
+        <If when={buildOverlay()?.itemSlot}>{(part) => part()(props.row.name)}</If>
       </View>
     </ItemHover>
   );
@@ -493,6 +495,7 @@ function Detail(props: {
             </View>
           )}
         </If>
+        <If when={props.slot && buildOverlay()?.itemDetail}>{(part) => part()(props.slot!.name)}</If>
       </If>
     </View>
   );

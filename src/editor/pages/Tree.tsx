@@ -14,6 +14,7 @@ import { tt } from "./tree/strings";
 import { Timeless } from "./tree/Timeless";
 import { createPower, PowerBar, PowerPanel, PowerTools } from "./tree/Power";
 import { type Jewel, type TipLine, TreeView } from "./tree/TreeView";
+import { buildOverlay } from "../../pro/registry";
 
 type TreeState = {
   key: string;
@@ -83,6 +84,10 @@ export function TreePage() {
   const ascendancies = computed(() => [state()?.ascendancy ?? "", state()?.secondary ?? ""].filter(Boolean));
   // node power (POB's heat map and report) and the tree compared
   const power = createPower();
+  // another build shown on the tree (src/pro/registry.ts), while the heat map and the tree compared do not show
+  const overlay = () => (power.on() || power.compare() ? undefined : buildOverlay()?.tree);
+  const tint = computed(() => overlay()?.tint() ?? power.tint(alloc()));
+  const lit = computed(() => overlay()?.lit() ?? power.lit());
 
   // the node under the pointer, and what POB says of it
   const hovered = signal<number | null>(null);
@@ -289,11 +294,12 @@ export function TreePage() {
               onPick={pick}
               action={action()}
               focus={focus()}
-              tint={power.tint(alloc())}
-              lit={power.lit()}
+              tint={tint()}
+              lit={lit()}
             />
           </If>
           <PowerPanel power={power} onFocus={show} has={(id) => !!model()?.byId.has(id)} />
+          <If when={overlay()?.panel}>{(panel) => panel()()}</If>
 
           <If when={query().trim() && results().length}>
             <View class="w-64 border-l border-border bg-card">

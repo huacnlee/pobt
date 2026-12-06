@@ -1,5 +1,6 @@
 // What POBT Pro adds to the app, where it adds it: the build editor's groups of pages (Analysis, Trade, Compare), the
-// Tools menu's tools, the launcher's entries, the build editor's header, the Items page's market search, Pro's demo
+// Tools menu's tools, the launcher's entries, the build editor's header, the Items page's market search, another build
+// shown inside the build's pages, Pro's demo
 // (POBT Pro's screen offers it), and what runs as the build service starts or the accounts change. The free app
 // registers its own pages here too; a group with no page is not shown. Pro registers its parts in `registerPro` (src/pro/index.tsx, a no-op in the free app).
 import { type JSX, signal } from "nsh";
@@ -37,6 +38,25 @@ export type LauncherItem = { id: string; label: () => string; onPress: () => voi
 /** The Items page's market search of a slot: the dialog it opens, `slot` null while closed. */
 export type ItemSearch = (props: { slot: { name: string; label: string } | null; onClose: () => void }) => JSX.Element;
 
+/** Another build shown inside the build editor's pages beside the open one (POBT Pro's comparison): each part, when
+ * given, adds to its page; none given, the pages are the free app's. Each part is reactive.
+ * - `tree`: the colour of nodes (`#rrggbb` by node id) and the nodes drawn allocated besides the build's (not while the
+ *   page's own heat map or tree comparison shows), and a panel beside the tree.
+ * - `itemSlot`: after a slot's row (Items, by POB's slot name); `itemDetail`: under the slot chosen's item.
+ * - `calcsCell`: after a value of the Calcs page (by its `targetKey`, the same in every build: POB's sections are one
+ *   list).
+ * - `sidebarLine`: after a line of the sidebar's stats; `skillsGroup`: under the socket group shown (1-based);
+ *   `configOption`: after an option of the Configuration page (by its `var`). */
+export type BuildOverlay = {
+  tree?: { tint: () => Map<number, string> | null; lit: () => Set<number> | null; panel?: () => JSX.Element | null };
+  itemSlot?: (slot: string) => JSX.Element | null;
+  itemDetail?: (slot: string) => JSX.Element | null;
+  calcsCell?: (key: string) => JSX.Element | null;
+  sidebarLine?: (line: { left?: string; right?: string }, index: number) => JSX.Element | null;
+  skillsGroup?: (group: number) => JSX.Element | null;
+  configOption?: (key: string) => JSX.Element | null;
+};
+
 /** Pro's demo, to try without an account: whether there is one for the game chosen, and opening it (in the build
  * editor, on one of Pro's pages). */
 export type ProDemo = { available: () => boolean; open: () => void };
@@ -50,6 +70,7 @@ const launcher = signal<LauncherItem[]>([]);
 const header = signal<((game: "poe1" | "poe2") => JSX.Element)[]>([]);
 const itemSearch = signal<{ dialog: ItemSearch } | null>(null);
 const demo = signal<ProDemo | null>(null);
+const overlay = signal<BuildOverlay | null>(null);
 const serviceReady: (() => void)[] = [];
 const accountsChanged: (() => void)[] = [];
 let app: AppActions | null = null;
@@ -103,6 +124,13 @@ export const proDemo = (): ProDemo | null => {
   const d = demo();
   return d && d.available() ? d : null;
 };
+
+/** Shows another build inside the build editor's pages (null: none). */
+export function registerBuildOverlay(o: BuildOverlay | null) {
+  overlay.set(o);
+}
+
+export const buildOverlay = (): BuildOverlay | null => overlay();
 
 /** Runs `run` each time the build service is ready (`startService`). */
 export function onServiceReady(run: () => void) {

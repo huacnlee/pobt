@@ -9,6 +9,7 @@ import { type TipLine, TipLines } from "../PobTip";
 import { page } from "../BuildEditor";
 import { language, t, tr } from "../i18n";
 import { beforeSwitch, build, change, type Control, pob } from "../session";
+import { buildOverlay } from "../../pro/registry";
 import { Scenes } from "./config/Scenes";
 
 type Row = {
@@ -339,6 +340,8 @@ function OptionRow(props: { option: OptionView }) {
             class="w-24 font-mono"
           />
         ) : null}
+        {/* the other build shown beside this one (src/pro/registry.ts): its value of the option */}
+        <If when={buildOverlay()?.configOption}>{(part) => part()(key)}</If>
       </View>
     </HoverCard>
   );

@@ -4,6 +4,7 @@
 // service/skills.lua), and every change goes through the Skills tab's own controls, so POB's rules apply.
 import { computed, resource, Scroll, signal, View } from "nsh";
 import { Badge, Button, Empty, FieldRow, Card, Select, Text, Icon } from "../../ui";
+import { buildOverlay } from "../../pro/registry";
 import { Row } from "../../ui";
 import { GameArt } from "../art";
 import { CopyName } from "../copy";
@@ -240,6 +241,9 @@ export function SkillsPage() {
                   </View>
                 </If>
               </Card>
+
+              {/* the other build shown beside this one (src/pro/registry.ts): its group of the same skill */}
+              <If when={buildOverlay()?.skillsGroup}>{(part) => part()(shown())}</If>
 
               {/* the group's settings, after its gems and compact (POB's detail above the gems) */}
               <Card> bodyClass=""

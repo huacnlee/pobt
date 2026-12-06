@@ -37,12 +37,12 @@ return function(s)
 		return false
 	end
 
-	-- `{ sections }`: every section of the tab, in POB's order, with POB's colour, width (in columns) and layout group;
-	-- a section POB does not show for this skill has `enabled = false` and no rows. A row: its label (POB colour
+	-- `{ sections }`: every section of Calcs tab `t`, in POB's order, with POB's colour, width (in columns) and layout
+	-- group; a section POB does not show for this skill has `enabled = false` and no rows. A row: its label (POB colour
 	-- codes), its cells' text as POB draws it, and whether a cell has a breakdown. The skill selection section carries
-	-- its controls (as service.lua reads them) and their paths from the build, for `act`.
-	function ops.read()
-		local t = tab()
+	-- its controls (as service.lua reads them) and their paths from the build, for `act`. Every build's tab has the same
+	-- sections (Modules/CalcSections.lua), so a cell's numbers are the same in each.
+	local function read(t)
 		local actor = actorOf(t)
 		local sections = { }
 		for si, section in ipairs(t.sectionList) do
@@ -98,8 +98,18 @@ return function(s)
 				subsections = subs,
 			}
 		end
-		return { sections = sections, showMinion = t.input.showMinion and true or false, revision = s.build().outputRevision }
+		return { sections = sections, showMinion = t.input.showMinion and true or false }
 	end
+
+	-- The open build's Calcs tab (`read`), and its calculation's number.
+	function ops.read()
+		local out = read(tab())
+		out.revision = s.build().outputRevision
+		return out
+	end
+
+	-- For modules (POBT Pro's): another build's Calcs tab read as the open build's is (its CompareEntry's `calcsTab`).
+	s.calcs = { read = read }
 
 	-- A tooltip that keeps the lines POB adds to it (the totals behind a mod row's source).
 	local function collector()
