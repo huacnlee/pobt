@@ -2,7 +2,7 @@
 // mcp.nsh.dev's — the server's address, then each client's command or configuration (Claude Code and Codex added in one
 // press with their own CLI, `Pob.mcpInstall`), a test from a terminal, what the agent can do, and what to know. The
 // server listens from the start unless turned off here (`Settings::mcp`).
-import { Clipboard, type JSX, signal, Text, View } from "nsh";
+import { Clipboard, type JSX, Scroll, signal, Text, View } from "nsh";
 import { Pob } from "pobt/native";
 import { appSettings, saveSettings } from "./app-settings";
 import { language } from "./editor/i18n";
@@ -232,14 +232,20 @@ const STRINGS: Record<string, Strings> = {
 
 const strings = () => STRINGS[language() ?? "en"] ?? STRINGS.en!;
 
-const shown = signal(false);
+type Info = { listening: boolean; url: string; error: string; client: string | null; lastSeen: number | null };
 
-/** Opens the MCP guide. */
+const shown = signal(false);
+const info = signal<Info>({ listening: false, url: "", error: "", client: null, lastSeen: null });
+/** The agents on this machine POBT can add itself to. */
+const found = signal<{ claude: boolean; codex: boolean }>({ claude: false, codex: false });
+const refresh = () => info.set(JSON.parse(Pob.mcpInfo()));
+
+/** Opens the MCP guide, with the server's state and the agents found now. */
 export function openMcp() {
+  refresh();
+  found.set(JSON.parse(Pob.mcpClients()));
   shown.set(true);
 }
-
-type Info = { listening: boolean; url: string; error: string; client: string | null; lastSeen: number | null };
 
 /** The server listens from the start unless it was turned off here. */
 export function startMcp() {
@@ -263,7 +269,7 @@ function commands(url: string): Record<Client, string> {
 function Code(props: { text: string }) {
   const copy = () => void Clipboard.writeText(props.text).then(() => toast(strings().copied));
   return (
-    <View class="flex-row items-start gap-2 rounded-(--radius) border border-border bg-muted p-2">
+    <View class="flex-row items-center gap-2 rounded-(--radius) border border-border bg-muted py-1 pl-2.5 pr-1">
       <Text class="flex-1 font-mono text-xs text-foreground">
         {props.text}
       </Text>
@@ -284,24 +290,15 @@ function Section(props: { title: string; children: JSX.Element }) {
 function Bullets(props: { items: string[] }) {
   return (
     <View class="gap-1">
-      <Each of={props.items}>{(item) => <Text class="text-sm text-foreground">{`• ${item()}`}</Text>}</Each>
+      <Each of={props.items}>{(item) => <Text class="text-xs text-muted-foreground">{`• ${item()}`}</Text>}</Each>
     </View>
   );
 }
 
 export function McpDialogHost() {
-  const info = signal<Info>(JSON.parse(Pob.mcpInfo()));
   const client = signal<Client>("claude");
-  const found = signal<{ claude: boolean; codex: boolean }>({ claude: false, codex: false });
   const installing = signal(false);
-  const refresh = () => info.set(JSON.parse(Pob.mcpInfo()));
-  const open = (on: boolean) => {
-    if (on) {
-      refresh();
-      found.set(JSON.parse(Pob.mcpClients()));
-    }
-    shown.set(on);
-  };
+  const open = (on: boolean) => (on ? openMcp() : shown.set(false));
   const turn = (on: boolean) => {
     saveSettings({ mcp: on ? null : false });
     if (on) {
@@ -322,7 +319,7 @@ export function McpDialogHost() {
   };
   const status = () => {
     const i = info();
-    if (i.listening) return { text: strings().listening, tone: "up" as const, icon: "circle-check" as const };
+    if (i.listening) return { text: strings().listening, tone: "primary" as const, icon: "circle-check" as const };
     if (appSettings().mcp === false) return { text: strings().stopped, tone: "muted" as const, icon: "minus" as const };
     return { text: strings().failed.replace("{error}", i.error), tone: "warning" as const, icon: "triangle-alert" as const };
   };
@@ -337,61 +334,63 @@ export function McpDialogHost() {
       description={strings().body}
       footer={<Button variant="primary" label={strings().close} onPress={() => open(false)} />}
     >
-      <Section title={strings().server}>
-        <View class="flex-row items-center gap-3">
-          <View class="flex-1">
-            <Code text={info().url} />
+      <Scroll class="max-h-[440px] shrink" contentClass="gap-4 pr-2" scrollbar>
+        <Section title={strings().server}>
+          <View class="flex-row items-center gap-3">
+            <View class="flex-1">
+              <Code text={info().url} />
+            </View>
+            <Switch checked={appSettings().mcp !== false} onChange={turn} label={strings().on} />
           </View>
-          <Switch checked={appSettings().mcp !== false} onChange={turn} label={strings().on} />
-        </View>
-        <View class="flex-row items-center gap-1.5">
-          <Icon name={status().icon} size="sm" tone={status().tone} />
-          <Text class="text-xs text-muted-foreground">{`${status().text} · ${strings().serverNote}`}</Text>
-          <If when={appSettings().mcp !== false && !info().listening}>
-            <Button variant="ghost" size="sm" icon="refresh-cw" label={strings().retry} onPress={() => turn(true)} />
+          <View class="flex-row items-center gap-1.5">
+            <Icon name={status().icon} size="sm" tone={status().tone} />
+            <Text class="text-xs text-muted-foreground">{`${status().text} · ${strings().serverNote}`}</Text>
+            <If when={appSettings().mcp !== false && !info().listening}>
+              <Button variant="ghost" size="sm" icon="refresh-cw" label={strings().retry} onPress={() => turn(true)} />
+            </If>
+          </View>
+        </Section>
+        <Section title={strings().connect}>
+          <Tabs items={tabs()} value={client()} onChange={client.set} label={strings().connect} />
+          <Text class="text-xs text-muted-foreground">{strings().clients[client()].hint}</Text>
+          <If when={client() === "claude" || client() === "codex"}>
+            <Text class="text-sm text-foreground">{strings().terminal}</Text>
+            <Code text={cmd()[client()]} />
+            <View class="flex-row">
+              <Button
+                variant="outline"
+                icon="plug"
+                label={strings().add.replace("{client}", strings().clients[client()].label)}
+                busy={installing()}
+                disabled={!found()[client() as "claude" | "codex"]}
+                tooltip={found()[client() as "claude" | "codex"] ? undefined : strings().notFound.replace("{client}", strings().clients[client()].label)}
+                onPress={() => void install(client() as "claude" | "codex")}
+                testID="mcp-install"
+              />
+            </View>
           </If>
-        </View>
-      </Section>
-      <Section title={strings().connect}>
-        <Tabs items={tabs()} value={client()} onChange={client.set} label={strings().connect} />
-        <Text class="text-xs text-muted-foreground">{strings().clients[client()].hint}</Text>
-        <If when={client() === "claude" || client() === "codex"}>
-          <Text class="text-sm text-foreground">{strings().terminal}</Text>
-          <Code text={cmd()[client()]} />
-          <View class="flex-row">
-            <Button
-              variant="outline"
-              icon="plug"
-              label={strings().add.replace("{client}", strings().clients[client()].label)}
-              busy={installing()}
-              disabled={!found()[client() as "claude" | "codex"]}
-              tooltip={found()[client() as "claude" | "codex"] ? undefined : strings().notFound.replace("{client}", strings().clients[client()].label)}
-              onPress={() => void install(client() as "claude" | "codex")}
-              testID="mcp-install"
-            />
-          </View>
-        </If>
-        <If when={client() === "other"}>
-          <Text class="text-sm text-foreground">{strings().json}</Text>
-          <Code text={cmd().other} />
-        </If>
-        <If when={client() === "desktop"}>
-          <Text class="text-sm text-foreground">{`1. ${strings().desktopSteps[0]}`}</Text>
-          <Text class="text-sm text-foreground">{`2. ${strings().desktopSteps[1]}`}</Text>
-          <Code text={cmd().desktop} />
-          <Text class="text-sm text-foreground">{`3. ${strings().desktopSteps[2]}`}</Text>
-        </If>
-        <If when={client() === "curl"}>
-          <Text class="text-sm text-foreground">{strings().curl}</Text>
-          <Code text={cmd().curl} />
-        </If>
-      </Section>
-      <Section title={strings().tools}>
-        <Bullets items={strings().toolList} />
-      </Section>
-      <Section title={strings().know}>
-        <Bullets items={strings().knowList} />
-      </Section>
+          <If when={client() === "other"}>
+            <Text class="text-sm text-foreground">{strings().json}</Text>
+            <Code text={cmd().other} />
+          </If>
+          <If when={client() === "desktop"}>
+            <Text class="text-sm text-foreground">{`1. ${strings().desktopSteps[0]}`}</Text>
+            <Text class="text-sm text-foreground">{`2. ${strings().desktopSteps[1]}`}</Text>
+            <Code text={cmd().desktop} />
+            <Text class="text-sm text-foreground">{`3. ${strings().desktopSteps[2]}`}</Text>
+          </If>
+          <If when={client() === "curl"}>
+            <Text class="text-sm text-foreground">{strings().curl}</Text>
+            <Code text={cmd().curl} />
+          </If>
+        </Section>
+        <Section title={strings().tools}>
+          <Bullets items={strings().toolList} />
+        </Section>
+        <Section title={strings().know}>
+          <Bullets items={strings().knowList} />
+        </Section>
+      </Scroll>
     </Modal>
   );
 }
