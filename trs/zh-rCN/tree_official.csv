@@ -1,0 +1,702 @@
+"(30% of Damage over Time taken by Enemies within the Drowning Domain is inflicted as Brine Rot. Enemies lose life equal to stored Brine Rot when they leave the Drowning Domain)","（处于溺水光环内的敌人，其承受的持续伤害中有 30% 会转化为海蚀腐化。当敌人离开溺水光环时，会失去等同于所积累海蚀腐化的生命值）"
+"(A torrent rushes upwards after a short delay, dealing damage in an area while leaving Brine Ground)","（短暂延迟后，一股激流向上喷涌，造成范围伤害并留下海蚀地面）"
+"(Allies on your Fungal Ground have +25% to Chaos Resistance. Enemies on your Fungal Ground have -10% to all Resistances.)","（在你真菌地表上的队友获得 +25% 混沌抗性。在你真菌地表上的敌人所有抗性 -10%。）"
+"(Arcane Might causes Increases and Reductions to Spell Damage to also apply to Attack Damage at that percentage of their value)","（奥术威能会使法术伤害的加成与降低也以相同比例作用于攻击伤害）"
+"(Arcane Surge grants 20% increased Cast Speed and 30% increased Mana Regeneration rate)","（秘术增强可以使施法速度提高 20%，魔力恢复速度提高 30%）"
+"(Armour is treated as this percentage of its actual value, only for calculating damage mitigation)","（护甲被视为实际数值的百分比，只用于缓阻伤害）"
+"(Armour, Evasion Rating and Energy Shield are the standard Defences)","（护甲值、闪避值、能量护盾都属于标准防御属性）"
+"(Attacks made against Enemies affected by Hallowing Flame gain 25% of Physical Damage as Extra Fire Damage.","（对受圣焰影响的敌人发动的攻击，将获得物理伤害的 25% 作为额外火焰伤害。"
+"(Base Maximum Effect of Shock is 50% increased Damage taken)","（基础最大感电效果使受到的伤害增加50%）"
+"(Being Covered in Ash applies 20% less Movement Speed and 20% increased Fire Damage Taken)","（处于灰烬缠身状态的敌人移动速度总降 20%，受到的火焰伤害额外提高 20%）"
+"(Being Covered in Ash applies 20% less Movement Speed and 20% increased Fire Damage Taken, for 4 seconds)","（处于灰烬缠身状态的敌人移动速度总降 20%，受到的火焰伤害额外提高 20%，持续 4 秒）"
+"(Bleeding which has been Aggravated always deals higher Damage as though the target was moving)","（恶性流血将目标视作正在移动，始终造成较高的伤害）"
+"(By default you gain 1 Valour on Melee Kill, or on Melee Hit against Rare or Unique enemies, no more than once every 0.5 seconds, up to a maximum of 50)","（近战击败敌人，或近战击中稀有或传奇敌人时，默认获得 1 点胆魄，每 0.5 秒只能获得一次，最多 50 点）"
+"(Chaotic Might grants 30% of Physical Damage as extra Chaos Damage)","（混沌之威会附加等同于 30% 物理伤害的额外混沌伤害）"
+"(Chill reduces Action Speed by up to 30%)","（冰缓可使行动速度降低最多30%）"
+"(Chill reduces Enemy Action Speed for 2 seconds)","(冰缓可使敌人的动作速度减缓 2 秒）"
+"(Close Range is up to 2 metres)","（近程即 2 米以内）"
+"(Dual Wielding inherently grants +20% chance to Block Attack Damage and 10% more Attack Speed)","（双持本使格挡攻击伤害几率 +20%，攻击速度总增 10%）"
+"(Each Exposure applies -10% to the matching Resistance for 4 seconds)","（每层曝露使对应的抗性 -10%，持续 4 秒）"
+"(Each Exposure applies -10% to the matching Resistance)","（每层曝露使对应的抗性 -10%）"
+"(Enemies affected by Barnacles Convert 5% of Physical Damage to Cold and have 5% increased duration of Chill and Freeze on them. Each instance of Barnacles lasts 30 seconds and can be inflicted up to 10 times)","（受藤壶影响的敌人会将 5% 的物理伤害转化为冰霜伤害，且身上冰缓和冻结状态的持续时间延长 5%。每层藤壶持续 30 秒，最多可叠加 10 层）"
+"(Enemies on your Brine Ground have 30% increased effect of Lightning and Cold Ailments on them and have 25% reduced Armour and Evasion Rating. Allies on your Brine Ground gain 10% of Physical Damage as extra Cold Damage and as extra Lightning Damage)","（处于你海蚀地面上的敌人，身上的闪电与冰霜异常状态效果提高 30%，且护甲与闪避值降低 25%。处于你海蚀地面上的队友获得 10% 物理伤害作为额外冰霜伤害与额外闪电伤害）"
+"(Every Rage has an inherent effect of 1% more Attack Damage, and modifiers can add extra effects to Rage)","（每一点怒火的固有效果使攻击伤害总增 1%，词缀可以为怒火提供额外效果）"
+"(Explodes when your Ward is broken, dealing Physical Spell Damage around you equal to a percentage of your Ward and inflicting Enervation on Hit, a debuff that lowers Movement Speed by 20% and prevents Life and Energy Shield Recovery for 4 seconds)","（你的结界被打破时产生爆炸，对周围敌人造成等同于你结界一定百分比的物理法术伤害，并且在击中时施加衰退，该减益效果在 4 秒内降低 20% 移动速度并阻止生命值和能量护盾回复）"
+"(Fanaticism grants Spells you Cast yourself 75% more Cast Speed, 75% less Cost and 75% increased Area of Effect)","（欣喜若狂使你自身施放的法术的施法速度总增 75%，消耗总降 75%，效果区域扩大 75%）"
+"(Farrul's Farric Presence is an Aura which grants 80% increased Accuracy Rating, 120% increased Critical Strike Chance and Take no Extra Damage from Critical Hits)","（法瑞尔的大地之灵为光环效果，命中值提升 80%、暴击几率提升 120% ，且不会受到暴击的额外伤害。）"
+"(Farrul's Fertile Presence is an Aura which grants 100% increased Damage, Regenerate 3% of Life per second and Cannot be Stunned)","（法瑞尔的丰沃之灵为光环效果，伤害提升100% 、每秒回复 3% 生命，并免疫晕眩。）"
+"(Farrul's Wild Presence is an Aura which grants 20% increased Attack, Cast and Movement Speed and prevents Action Speed from being lowered below the Base Value)","（法瑞尔的狂野之灵为光环效果，攻击、施法和移动速度提升 20% ，并防止行动速度被降至基础值以下。）"
+"(Fire Ailments are Ignited and Scorched)","（火焰异常状态指点燃和烧灼）"
+"(Fortifying grants an amount of Fortification based on the Damage of the Hit)","（护体可以按照击中伤害提供一定数量的护体值）"
+"(Freezes that would have a duration of 0.3 seconds or below are not inflicted)","（持续时间不超过 0.3 秒的冻结不会施加）"
+"(Hinder reduces movement speed by 30% for 4 seconds)","(被缓速的敌人移动速度会在 4 秒内降低 30%)"
+"(Hinder reduces movement speed by 30%)","(缓速使移动速度降低 30%)"
+"(Hits against Enemies on Profane Ground have 100% increased Critical Strike Chance, and Curses have 10% increased Effect on them)","（击中对渎神地面上的敌人的暴击几率提高 100%，诅咒对其的效果提高 10%）"
+"(Hoarfrost lasts 10 seconds and can be inflicted multiple times, each refreshing the duration of existing Hoarfrost on the target. Each Hoarfost increases Freeze Duration on the target by 20%. All Hoarfrost is removed if the target is Frozen)","（白霜持续 10 秒，可以施加多次，每次都会刷新目标身上的白霜的持续时间。每层白霜使目标受到的冻结持续时间延长 20%。目标被冻结时移除所有白霜层数）"
+"(Life Recovery from Regeneration grants Blood Barrier while on Full Life. Maximum Blood Barrier is equal to 30% of your Maximum Life. Damage from Hits is taken from Blood Barrier before your Life or Energy Shield. 50% less Life Regeneration Rate)","（满血状态下，来自再生效果的生命回复将转化为血液屏障。血液屏障上限等于你最大生命值的 30%。来自击中的伤害将优先从血液屏障中扣除，之后再计算生命值或能量护盾的损失。生命回复速度降低 50%）"
+"(Local Modifiers on Weapons that add damage to that Weapon do not grant you Added Damage, so are unchanged by this)","（武器上增加该武器伤害的局部词缀，并不会为你提供附加伤害，因此不受此影响。）"
+"(Lucky things are rolled twice and the best result used)","(重复判断2次数值，取其中好的结果生效）"
+"(Malediction causes 10% reduced Damage dealt and 10% increased Damage taken)","（恶语术使造成的伤害降低 10%，受到的伤害提高 10%）"
+"(Mana Burn causes you to lose 1% of your maximum Mana per stack per second)","（魔力燃烧每层使你每秒失去 1% 的最大魔力）"
+"(Mania applies 4% increased Damage taken, 2% reduced Action Speed and 10% reduced Life and Energy Shield Recovery Rate for 15 seconds, and can be inflicted up to 15 times)","（狂躁状态在 15 秒内会使目标承受的伤害提高4%，行动速度降低 2% ，生命与能量护盾回复速度降低 10% 。该效果最多可叠加 15 次。）"
+"(Maximum Chance to Block Attack Damage cannot be raised above 90%)","（格挡攻击伤害的最大几率不能超过 90%）"
+"(Maximum Chance to Block Spell Damage cannot be raised above 90%)","（格挡法术伤害的最大几率不能超过 90%）"
+"(Only one Hit every 0.5 seconds can cause you to gain Rage)","（每 0.5 秒内只有一次击中可以使你获得怒火）"
+"(Overcapped Chance to Block is the amount by which Uncapped Chance to Block is higher than Maximum Chance to Block)","（超量格挡率指通过某些方式超出最大格挡率的数值）"
+"(Overcapped Resistance is the amount by whch Uncapped Resistance is higher than Maximum Resistance)","（当无上限抗性超过抗性上限时，其数值称为超量抗性）"
+"(Passive Skills that are not Notable, Masteries, Keystones, or Jewel Sockets are Small)","（小天赋指天赋树上所有非核心天赋、非专精天赋、非基石天赋，以及非珠宝插槽）"
+"(Random Shrine buffs have a base duration of 20 seconds)","（随机神龛增益效果的基础持续时间为 20 秒）"
+"(Shock increases Damage taken by up to 50%)","（感电可使敌人受到的伤害最多提高50%）"
+"(Summons a spectral tiger companion that attacks nearby enemies and dies after a duration. Each spectral tiger grants you a buff that increases Critical Strike Chance, and increases Attack and Cast Speed. If you have the maximum number of them, refreshes the duration and life of an existing one instead)","（召唤一头幽虎同伴攻击周围的敌人，持续一段时间后消失。每头幽虎都会给你提供增益效果，可以增加暴击几率，并提升攻击和施法速度。达到召唤上限时使用会刷新其中一头幽虎的生命和持续时间。）"
+"(Take 1% less Damage from Hits per Fortification. Maximum 20 Fortification)","（受到的击中伤害按照每层护体效果总降 1%。最多 20 层护体）"
+"(The Damage Types are Physical, Fire, Cold, Lightning, and Chaos)","( 伤害种类分为物理, 火焰, 冰霜, 闪电, 和混沌 )"
+"(The buff still applies to you after you leave the Banner's area)","（离开旗帜范围后，该增益依然对你生效）"
+"(They will also not be put on cooldown if they remain Usable)","（维持可用状态时，技能不会进入冷却）"
+"(Tinctures periodically inflict Mana Burn on you while active)","（酊剂激活时会周期性地对你造成魔力燃烧）"
+"(Uncapped Chance to Block is the value Chance to Block would have if ignoring Maximum Chance to Block)","（无上限格挡率指通过某些方式无视最大格挡率的数值）"
+"(Uncapped Resistance is the value Resistance would have if ignoring Maximum Resistance)","(绝对抗性指假设无视抗性上限时的抗性数值)"
+"(Unholy Might grants 100% of Physical Damage converted to Chaos Damage and 25% chance to apply Withered on Hit)","（不洁之力使 100% 的物理伤害转化为混沌伤害，并且击中时有 25% 的几率施加死亡凋零）"
+"(Unlucky things are rolled twice and the worst result used)","(重复判断2次数值，取其中不好的结果生效）"
+"(Vaal Non-Aura Skills require 80% less Souls. Vaal Non-Aura Skills require 100% increased Souls per Vaal Skill used in the past 8 seconds)","（非光环瓦尔技能的灵魂消耗总降 80%。你在过去 8 秒内每使用一个瓦尔技能，非光环瓦尔技能的灵魂消耗提高 100%。）"
+"(Valour is gained while you have a Banner skill and augments the power of those skills)","（拥有旗帜技能时，你可以获得胆魄，并以此强化旗帜技能的效果）"
+"(Weeping Wounds cause you to lose 1% of your maximum Life per second per stack. Tinctures deactivate when you have 1 life remaining)","（泣血创伤每层使你每秒失去 1% 的最大生命。酊剂会在你剩余 1 点生命时失效。）"
+"(When you reach full Energy Shield, Sacrifice all Energy Shield to gain +5% to all Maximum Resistances for 4 seconds)","（能量护盾回满时，献祭所有能量护盾，使抗性上限在 4 秒内 +5%）"
+"(While you have this passive allocated, you will have the option to permanently hire Mercenaries found in the wild. Permanently hired Mercenaries and their Minions deal less Damage than temporarily hired Mercenaries, but you can change what gear they have equipped. Passives that affect your Mercenary do not affect temporarily hired Mercenaries. Permanently hired Mercenaries will only follow Luminaries with this passive allocated)","（当你分配此天赋后，你将可以选择永久雇佣在野外遭遇的佣兵。永久雇佣的佣兵及其召唤生物造成的伤害低于临时佣兵，但你可以更换他们的装备。影响佣兵的天赋不会影响临时佣兵。永久佣兵只会跟随分配了此天赋的光明使者）"
+"(Wild Savagery grants 100% increased Physical Damage, 10% increased Action Speed, Hits ignore Enemy Physical Damage Reduction and Cannot be Stunned)","（野性凶暴使你造成的物理伤害提高100%，行动速度提高10%，击中将使敌人的物理伤害减免失效，并且你无法被眩晕。）"
+"+0.2 metres to Melee Strike Range while Holding a Shield","持盾时近战打击范围 +0.2 米"
+"+0.4 metres to Melee Strike Range while at least 5 Enemies within 6 metres","6 米范围内至少有 5 个敌人时，近战打击范围 +0.4 米"
+"+10% to all Elemental Resistances and maximum Elemental Resistances while affected by a Non-Vaal Guard Skill","受非瓦尔防卫技能影响时，+10% 所有元素抗性和最大元素抗性"
+"+10% to all Elemental Resistances and maximum Elemental Resistances while affected by a Non-Vaal Guard Skill
+20% additional Physical Damage Reduction while affected by a Non-Vaal Guard Skill
+20% more Damage taken if a Non-Vaal Guard Buff was lost Recently","受非瓦尔防卫技能影响时，+10% 所有元素抗性和最大元素抗性
+受非瓦尔防卫技能影响时，获得 20% 额外物理伤害减免
+若近期内失去非瓦尔防卫技能增益效果，则受到的伤害总增 20%"
+"+4% to Critical Strike Multiplier for each Mine Detonated
+Recently, up to 40%","近期每个引爆的地雷可 +4% 暴击伤害加成，最多 40%"
+"-1 to maximum number of Summoned Totems","召唤图腾的上限 -1"
+"-1 to maximum number of Summoned Totems
+You can have an additional Brand Attached to an Enemy","召唤图腾的上限 -1
+你可以额外附着一个烙印到敌人身上"
+"-10% to maximum Chance to Block Attack Damage","攻击伤害格挡率上限 -10%"
+"-10% to maximum Chance to Block Attack Damage
+-10% to maximum Chance to Block Spell Damage
++2% Chance to Block Spell Damage for each 1% Overcapped Chance to Block Attack Damage","攻击伤害格挡率上限 -10%
+法术伤害格挡率上限 -10%
+法术伤害格挡率按照每 1% 超量的攻击伤害格挡率 +2%"
+"-10% to maximum Chance to Block Spell Damage","法术伤害格挡率上限 -10%"
+"-2 to Accuracy Rating per Level","每级使命中值 -2"
+"-2% chance to Suppress Spell Damage per Hit Suppressed Recently","近期每次被压制的击中使法术压制几率提高 -2%"
+"-2% to all Resistances for each Corrupted Item Equipped","所有抗性都按照每件已装备的腐化物品 -2%"
+"-20% to Critical Strike Multiplier with Swords","剑类攻击 -20% 暴击伤害加成"
+"-3 to maximum Fortification","护体上限 -3"
+"-30% to Fire Resistance","-30% 火焰抗性"
+"-40 Damage taken of each Damage Type from Spell Hits per Bark","每层树皮使受到的各种伤害类型的法术击中伤害 -40"
+"-8 to Total Mana Cost of Skills","技能的总魔力消耗 -8"
+"1.5% of Physical Damage prevented from Hits in the past
+10 seconds is Regenerated as Life per second","每秒再生生命，等同过去 10 秒内阻挡的击中物理伤害的 1.5%"
+"10% increased Critical Strike Chance for each Mine Detonated
+Recently, up to 100%","近期每个引爆的地雷可使暴击率提高 10%，最多 100%"
+"10% increased Effect of Arcane Surge on you per
+200 Mana spent Recently, up to 50%","最近你每消耗 200 点魔力
+你身上的秘术增强效果提高 10%，最多 50%"
+"100% chance to Defend with 200% of Armour
+Maximum Damage Reduction for any Damage Type is 50%","有 100% 的几率以 200% 护甲值进行防御
+任何伤害类型的最大伤害减免为 50%"
+"100% increased Armour and Energy Shield from Equipped Body Armour if Equipped Helmet,
+Gloves and Boots all have Armour and Energy Shield","如果装备的头盔、手套和靴子都具有护甲和能量护盾，
+装备胸甲的能量护盾和护甲提高 100%"
+"20% chance on Hit to remove all Impales from Enemy
+Impales removed this way multiply their Reflected Damage for this Hit by the number of Hits they have left","击中时有 20% 的几率移除敌人的所有穿刺
+以该方式移除的穿刺会将本次击中的反射伤害与剩余的击中次数相乘"
+"20% increased Maximum total Life Recovery per second from
+Leech if you've dealt a Critical Strike recently","若近期造成过暴击，偷取中获得的
+每秒最大总恢复量提高 20%"
+"20% less Attack Damage taken if you haven't been Hit by an Attack Recently
+10% more chance to Evade Attacks if you have been Hit by an Attack Recently
+20% more Attack Damage taken if you have been Hit by an Attack Recently","若你近期没有被攻击击中，则受到的攻击伤害总降 20%
+若你近期被攻击击中，则闪避总增 10%
+若你近期被攻击击中，则受到的攻击伤害总增 20%"
+"25% more Maximum Lightning Damage
+50% less Minimum Lightning Damage
+Cannot deal non-Lightning Damage","最大闪电伤害总增 25%
+最小闪电伤害总降 50%
+无法造成非闪电伤害"
+"30% increased Armour and Evasion Rating if your Main Hand Weapon
+has a Red and Green Socket","若你的主手武器有红色与绿色插槽，则护甲与闪避值提高 30%"
+"40% more Attack Damage if Accuracy Rating is higher than Maximum Life
+Never deal Critical Strikes","攻击伤害在命中值大于生命上限的情况下总增 40%
+不能造成暴击"
+"5% chance to Defend with 200% of Armour for each
+time you've been Hit by an Enemy Recently, up to 30%","近期每次被敌人击中，有 5% 几率
+以 200% 护甲防御，上限 30%"
+"5% increased Poison Duration for each Poison you have inflicted Recently, up
+to a maximum of 100%","近期内你施加的每层中毒效果都使中毒持续时间延长 5%，最多可延长 100%"
+"50% increased Projectile Speed while you have an active Tincture","当你有生效中的酊剂时，投射物速度提高 50%"
+"50% less Flask Life Recovery rate","药剂生命回复速度总降 50%"
+"50% less Life Regeneration Rate
+50% less maximum Total Life Recovery per Second from Leech
+Energy Shield Recharge instead applies to Life","生命再生速度总降 50%
+偷取的生命每秒回复上限总降 50%
+能量护盾充能改为生命充能"
+"50% less Minimum Lightning Damage","最小闪电伤害总降 50%"
+"50% of Physical, Cold and Lightning Damage Converted to Fire Damage
+Deal no Non-Fire Damage","50% 的物理、冰霜和闪电伤害转换为火焰伤害
+只能造成火焰伤害"
+"A Primalist of the","独行荒林的原初者，"
+"A Primalist of the
+Wildwood answers
+to no one.","独行荒林的原初者，
+不曾回应，
+不曾俯首。"
+"A Warden of the Maji has sworn","献身众神的守望者，"
+"A Warden of the Maji has sworn
+to walk the righteous path.","献身众神的守望者，
+立誓践行正义之路。"
+"A Warlock of the Mists","术士潜入迷雾深处,"
+"A Warlock of the Mists
+ seeks mastery over
+the darkness.","术士潜入迷雾深处,
+只为能够支配
+黑暗。"
+"A sacred duty. An ancestral promise.","神圣的职责，先祖的承诺。"
+"A sacred duty. An ancestral promise.
+Deliver the fury of the wilds and
+tear evil asunder.","神圣的职责，先祖的承诺。
+宣泄荒野的愤怒，
+令邪恶粉身碎骨。"
+"A woman can change the world","只需一箭，"
+"A woman can change the world 
+with a single well-placed arrow.","只需一箭，
+便可改变世界的女人。"
+"Abyssal Bloodline","深渊血脉"
+"Afarud Ritual","阿法鲁德仪式"
+"Arcane Conservation","奥术节约"
+"Armour Display","护甲展示台"
+"Attack Area of Effect and Accuracy","攻击范围效果与命中"
+"Attack Cost Efficiency","攻击消耗效能"
+"Attack Projectiles always inflict Bleeding and Maim, and Knock Back Enemies
+Projectiles cannot Pierce, Fork or Chain","攻击的投射物始终施加流血和瘫痪效果，并击退敌人
+投射物不能贯穿、分裂或连锁"
+"Auras from your Skills can only affect you
+Aura Skills have 1% more Aura Effect per 2% of maximum Mana they Reserve
+40% more Mana Reservation of Aura Skills","你技能的光环只能影响你
+光环技能的光环效果按照它们每保留 2% 魔力上限就总增 1%
+光环技能的魔力保留总增 40%"
+"Auras from your Skills grant 2% increased Attack and Cast
+Speed to you and Allies","你技能的光环可使你和周围友军的攻击和施法
+速度加快 2%"
+"Auras from your Skills grant 3% increased Attack and Cast
+Speed to you and Allies","你技能的光环可使你和周围友军的攻击和施法
+速度加快 3%"
+"Auras from your Skills have 8% increased Effect on you for
+each Herald affecting you, up to a maximum of 40%","每有一个影响你的捷光环，你的技能产生的
+光环效果对你降低8%，最大40%"
+"Base Ignite Duration is 1 second","基础点燃持续时间为 1 秒"
+"Bestowed Knighthood","授勋骑士"
+"Bitter Lash","苦痛鞭笞"
+"Bleeding Enemies you Kill Explode, dealing 20% of
+their Maximum Life as Physical Damage","击败流血的敌人时产生爆炸，造成等同其 20% 最大生命的物理伤害"
+"Bone Feeders","噬骨者"
+"Bound Flesh","束缚血肉"
+"Box of Jewels","卡哈塔之泉"
+"Breachlord Bloodline","裂隙领主血脉"
+"Brine Rot","海蚀腐化"
+"Cannot Evade enemy Attacks
+Cannot be Stunned","无法闪避敌人攻击
+免疫晕眩"
+"Cannot Ignite, Chill, Freeze or Shock
+Critical Strikes inflict Scorch, Brittle and Sapped","无法点燃、冰缓、冻结、感电
+暴击施加烧灼、易碎、力竭"
+"Cannot Recover Energy Shield to above Armour
+3% of Physical Damage prevented from Hits Recently is Regenerated as Energy Shield per second","回复能量护盾不能超过护甲
+每秒再生能量护盾，等同近期内阻挡的击中物理伤害的 3%"
+"Cannot Recover Energy Shield to above Evasion Rating
+Every 2 seconds, gain a Ghost Shroud, up to a maximum of 3
+When Hit, lose a Ghost Shroud to Recover Energy Shield equal to 3% of your Evasion Rating","恢复的能量护盾不能超过闪避值
+每 2 秒获得一层鬼影缠身，最多 3 层
+被击中时失去一层鬼影缠身，同时恢复等于你闪避值 3% 的能量护盾"
+"Cast Speed and Spell Mana Cost Efficiency","施法速度和法术魔力消耗效能"
+"Caster Weapon Display","施法者武器展示台"
+"Champion that which 
+ you love. He who fights
+ for nothing, dies
+ for nothing.","受人爱戴的冠军，
+不为任何而战，
+不为任何而死。"
+"Chance to Block Attack Damage is doubled
+Chance to Block Spell Damage is doubled
+You take 65% of Damage from Blocked Hits","攻击格挡率翻倍
+法术格挡率翻倍
+被格挡的击中对你造成 65% 伤害"
+"Chance to Suppress Spell Damage","法术压制几率"
+"Chaos Damage over Time","持续混沌伤害加成"
+"Cold Damage over Time","持续冰霜伤害加成"
+"Cold Resistance and Effect of Cold Ailments","冰霜抗性和冰霜异常状态效果"
+"Conjoined Spire","结合尖塔"
+"Conquer not the darkness within.","无须战胜心中的黑暗。"
+"Conquer not the darkness within.
+Use it. Make it your strength.","无须战胜心中的黑暗。
+善用它，让它化作你的力量。"
+"Consecrated Ground Effect","奉献地面效果"
+"Consecrated Ground Effect and Accuracy","奉献地面效果与命中"
+"Consecrated Ground you create also grants
+50% reduced duration of Damaging Ailments on you","你创造的奉献地面还会使你受到的
+伤害性异常状态的持续时间缩短 50%"
+"Consecrated Ground you create causes Life Regeneration to
+also Recover Energy Shield for you and Allies","你产生的奉献地面使你和友军再生生命的同时回复能量护盾"
+"Contemplative Meditation","沉思冥想"
+"Cost Efficiency","消耗效能"
+"Crawling out of the dark,","你从黑暗中爬出，"
+"Crawling out of the dark,
+you seek the exquisite
+light of meaning.","你从黑暗中爬出，
+追寻着意义的
+璀璨微光。"
+"Cryogenesis","寒霜之源"
+"Curse Mana Cost Efficiency","诅咒魔力消耗效能"
+"Damage over Time Multiplier for Ailments is equal to Critical Strike Multiplier
+Critical Strikes do not deal extra Damage
+Non-Critical Strikes cannot inflict Ailments","异常状态的持续伤害加成等同于暴击加成
+暴击不造成额外伤害
+非暴击无法造成异常状态"
+"Damage over Time is -20% while you are Stationary","持续伤害的火焰抗性为 -20%"
+"Damage with Two Handed Weapons","双手近战武器伤害"
+"Damageable Minions deal 30% increased Damage for each second they have been alive,","受击召唤生物存活的时间每有 1 秒，造成的伤害就提高 30%，"
+"Damageable Minions deal 30% increased Damage for each second they have been alive,
+up to a maximum of 150%","受击召唤生物存活的时间每有 1 秒，造成的伤害就提高 30%，
+最多提高 150%"
+"Damageable Minions take 5% increased Damage for each second they have been alive,","受击召唤生物存活的时间每有 1 秒，受到的伤害就提高 5%，"
+"Damageable Minions take 5% increased Damage for each second they have been alive,
+up to a maximum of 50%","受击召唤生物存活的时间每有 1 秒，受到的伤害就提高 5%，
+最多提高 50%"
+"Death is a banquet. 
+ It's up to the murderer 
+ to write the menu.","死亡是一场盛宴，
+由暗影写下菜单。"
+"Deep within you, the chains","生命本身的枷锁，"
+"Deep within you, the chains
+of life itself were forged
+with intent...","生命本身的枷锁，
+早在你灵魂深处
+被刻意铸就……"
+"Delirious Bloodline","迷雾血脉"
+"Deliver the fury of the wilds and","宣泄荒野的愤怒，"
+"Dexterity provides no inherent bonus to Evasion Rating
++1% Chance to Suppress Spell Damage per 15 Dexterity","敏捷不给闪避值提供属性加成
+法术伤害压制率按照每 15 点敏捷 +1%"
+"Distant screaming echoes...","遥远的哭嚎回荡……"
+"Distant screaming echoes...
+the Well of Souls, calling
+to you from below...","遥远的哭嚎回荡……
+灵魂之井，
+自深渊向你召唤。"
+"Drink deeply from God's
+ chalice, for the faithful
+ will never find it empty.","深饮上帝的圣杯，
+对忠实的信徒永远不会干枯。"
+"Embrace the serene
+power that is undeath.","拥抱沉寂的不死之力。"
+"Enemies Chilled by your Hits have Cold Damage taken increased by Chill Effect","被你击中而冰缓的敌人，按其冰缓效果提高受到的冰霜伤害"
+"Enemies Chilled by your Hits have Cold Damage taken increased by Chill Effect
+Enemies in your Chilling Areas have Cold Damage taken increased by Chill Effect
+Cannot deal non-Cold Damage","被你击中而冰缓的敌人，按其冰缓效果提高受到的冰霜伤害
+处于你的冰缓区域中的敌人，按其冰缓效果提高受到的冰霜伤害
+无法造成非冰霜伤害"
+"Enemies in your Chilling Areas have Cold Damage taken increased by Chill Effect","处于你的冰缓区域中的敌人，按其冰缓效果提高受到的冰霜伤害"
+"Enemies you Kill that are affected by Elemental Ailments
+grant 100% increased Flask Charges","击败受元素异常状态影响的敌人
+提高 100% 药剂充能"
+"Enemy Monsters within 6 metres have Fire Resistance against","静止时 6 米范围内的敌方怪物对"
+"Enemy Monsters within 6 metres have Fire Resistance against
+Damage over Time is -20% while you are Stationary","静止时 6 米范围内的敌方怪物对
+持续伤害的火焰抗性为 -20%"
+"Energy Shield Recharge is not interrupted by Damage if Recharge began Recently
+40% less Energy Shield Recharge Rate","能量护盾在近期内开始充能后不会被伤害打断
+能量护盾充能率总降 40%"
+"Evasion Rating is Doubled against Projectile Attacks
+25% less Evasion Rating against Melee Attacks","对投射物攻击的闪避值翻倍
+对近战攻击的闪避值总降 25%"
+"Every 10 seconds, gain 30% of Physical Damage
+as Extra Fire Damage for 4 seconds","每 10 秒，在 4 秒内获得等同于
+物理伤害 30% 的额外火焰伤害"
+"Every 10 seconds:
+Take 50% less Damage from Hits for 5 seconds
+Take 75% less Damage over Time for 5 seconds","每 10 秒：
+受到的击中伤害总降 50%，持续 5 秒
+受到的持续伤害总降 75%，持续 5 秒"
+"Every second, Consume a nearby Corpse to Recover 5% of Life and Mana
+10% more Damage taken if you haven't Consumed a Corpse Recently","每秒消耗一具附近的灵柩，恢复 5% 生命和魔力
+若你近期内没有消耗灵柩，则受到的伤害总增 10%"
+"Everyone knows how to die. 
+ Some just need a little nudge 
+to get them started.","所有人都知道如何死亡，
+只是某些人需要帮忙轻轻推一把。"
+"Exposure you inflict applies at least -18% to the affected Resistance","你施加的曝露效果对受影响的抗性至少 -18%"
+"Feed a storm with savage intent 
+and not even the strongest walls
+will hold it back.","将野蛮意向奉献于风暴中，
+最坚固的高墙也将无法抵挡。"
+"Fiery Aegis","烈焰圣护"
+"Fire Damage over Time","持续火焰伤害加成"
+"Fire Exposure you inflict applies an extra -5% to Fire Resistance","你施加的火焰曝露使火焰抗性额外 -5%"
+"Flasks adjacent to active Tinctures gain 2 charges when you Hit an
+Enemy with a Melee Weapon, no more than once every second","用近战武器击中敌人时，与激活酊剂
+邻接的药水获得 2 层充能，每秒最多触发一次"
+"Flasks adjacent to active Tinctures gain 3 charges when you Hit an
+Enemy with a Melee Weapon, no more than once every second","用近战武器击中敌人时，与激活酊剂
+邻接的药水获得 3 层充能，每秒最多触发一次"
+"Flasks adjacent to applied Tincture have 10% increased Effect when
+used if you've Hit an enemy with a Weapon Recently","若近期用武器击中过敌人，与生效酊剂邻接的药水效果提高 10%"
+"Flasks adjacent to applied Tincture have 30% increased Effect when
+used if you've Hit an enemy with a Weapon Recently","若近期用武器击中过敌人，与生效酊剂邻接的药水效果提高 30%"
+"For each corpse within 6 metres, you and Allies within 6 metres Regenerate 5 Mana","6 米范围内每有一个灵柩，你和 6 米范围内的友军"
+"For each corpse within 6 metres, you and Allies within 6 metres Regenerate 5 Mana
+per second, up to 50 per second","6 米范围内每有一个灵柩，你和 6 米范围内的友军
+每秒回复 5 点魔力，最多每秒回复 50 点"
+"Foulborn Tremor Rod","命定秩序"
+"From there, be remade.","再造。"
+"Gain 1 Gale Force when you use a Skill
+10% increased Effect of Tailwind on you per Gale Force","你使用技能时获得 1 个飓风之力
+每个飓风之力使你身上的提速尾流效果提高 10%"
+"Gain 1 Unbound Fury when you inflict an Elemental Ailment with a Hit on an Enemy, no more than once every 0.2 seconds for each type of Ailment
+Cannot gain Unbound Fury while Unbound","击中对敌人造成元素异常状态时，获得 1 点不羁狂怒，每种异常状态类型每 0.2 秒只能触发一次
+不羁期间无法获得不羁狂怒"
+"Gain 2 Grasping Vines each second while stationary
+2% chance to deal Double Damage per Grasping Vine
+1% less Damage taken per Grasping Vine","静止时，每秒获得 2 层缓速藤蔓
+每层缓速藤蔓有 2% 的几率造成双倍伤害
+每层缓速藤蔓使受到的伤害总降 1%"
+"Gain Defiance for 10 seconds on losing Life to an Enemy Hit, no
+more than once every 0.3 seconds","敌方的击中导致你失去生命时，获得 10 秒抗争效果，每 0.3 秒发生一次"
+"Gaze of the Lich","巫妖之凝视"
+"Ghastly Gaze of the Lich","巫妖之惊怖凝视"
+"Golden Glory","黄金荣耀"
+"Grant bonuses to Non-Channelling Skills you use by consuming 3 Charges from a Flask of
+each of the following types, if possible:","从以下可用类型的药剂中各
+消耗 3 充能次数，为非吟唱技能提供加成："
+"Grants 2 Passive Skill Points","赋予 2 天赋点数"
+"Grants Embrace Madness","赋予 疯狂之拥"
+"Grants Level 1 Detonate Mines","赋予 1 级 引爆地雷"
+"Grants Level 20 Barkskin","赋予 20 级 树肤术"
+"Grants Level 20 Misty Reflection","赋予 20 级 迷雾倒影"
+"Grants Level 20 Ravenous","赋予 20 级 贪噬"
+"Grants Level 20 Starfall","赋予 20 级 星辰坠落"
+"Grants Level 20 Summon Bone Feeders","赋予 20 级 召唤食骨者"
+"Grants Level 20 Summon Dark Effigy","赋予 20 级 召唤黑暗塑像"
+"Grants Level 20 Summon Elemental Relic","赋予 20 级 召唤元素遗物"
+"Grants Level 20 Summon Sentinel of Radiance","赋予 20 级 召唤光辉哨兵"
+"Grants Level 20 Summon Spectral Tiger","赋予 20 级 召唤幽虎"
+"Grants Level 20 Summon Triggerbots","赋予 20 级 召唤触发机器人"
+"Grants Level 20 Surging Torrent","赋予 20 级 激流奔涌"
+"Grants Level 20 Unbound Avatar","赋予 20 级 不羁化身"
+"Grants Level 20 Ward Shatter","赋予 20 级 结界爆破"
+"Grants Level 25 Envy","赋予 25 级 嫉妒"
+"Grants Level 30 Assassin's Mark","赋予 30 级 刺客印记"
+"Grants Level 30 Lightning Bolt","赋予 30 级 雷霆万钧"
+"Grants Primal Aegis","赋予 原能护盾"
+"Grants maximum Energy Shield equal to 10% of your Reserved Mana to","你和 6 米范围内的友军获得等同于你 10% 保留魔力的"
+"Grants maximum Energy Shield equal to 10% of your Reserved Mana to
+you and Allies within 6 metres","你和 6 米范围内的友军获得等同于你 10% 保留魔力的
+能量护盾上限"
+"Hallowing Flame Effect","圣焰效果"
+"Hallowing Flame is removed once an Attack that benefits from this Damage as Extra is successfully made.","成功发动一次从该“伤害作为额外”效果中获益的攻击后，圣焰效果将被移除。"
+"Hallowing Flame lasts for six seconds and cannot benefit the one who inflicted it)","圣焰持续 6 秒，且施加者无法从中获益。）"
+"Hits that deal Elemental Damage remove Exposure to those Elements and inflict Exposure to other Elements
+Exposure inflicted this way applies -25% to Resistances","元素伤害击中时移除该种元素曝露，并施加其它元素曝露
+通过这种方式施加的元素曝露使其抗性 -25%"
+"Holy Word","圣言"
+"Hypnotic Gaze of the Lich","巫妖之催眠凝视"
+"If Diamond Flask Charges are consumed, +100% to Critical Strike Multiplier","若消耗了宝钻药剂充能次数，暴击伤害加成 +100%"
+"If you've Impaled an Enemy Recently, you
+and Allies within 6 metres have +1000 to Armour","若你近期内穿刺过敌人，
+你和 6 米范围内的友军护甲 +1000"
+"If your Mercenary's Life is higher than your own, 20% of Damage from Hits is
+taken from your Mercenary's Life before you","若你佣兵的生命高于你自身，击中伤害的 20% 先从你佣兵的生命扣除"
+"Increases and Reductions to Armour also apply to Energy
+Shield Recharge Rate at 20% of their value","护甲值的增强与减弱效果也作用于能量护盾充能率，等于其数值的 20%"
+"Increases and Reductions to Light Radius also apply to Effect of","照亮范围的提高与降低也按其数值的 50% 作用于"
+"Increases and Reductions to Light Radius also apply to Effect of
+your Link Skill Buffs on your Mercenary at 50% of their value","照亮范围的提高与降低也按其数值的 50% 作用于
+你施加在佣兵上的羁绊技能增益的效果"
+"Inflict a Grasping Vine on Hit against Enemies with fewer than
+8 Grasping Vines during Effect of any Life Flask","任意生命药剂生效期间，
+击中缓速藤蔓少于 8 层的敌人时施加一层缓速藤蔓"
+"Instruments of Justice","正义之器"
+"Intelligence provides no inherent bonus to Energy Shield
+2% reduced Duration of Elemental Ailments on you per 15 Intelligence","智慧不给能量护盾提供属性加成
+元素异常状态持续时间按照每 15 点智慧降低 2%"
+"Jewellery Display","首饰展示台"
+"Just the executioner.","只有刽子手。"
+"Laughter echoes from","笑声回荡"
+"Laughter echoes from
+the darkest depths
+of your mind.","笑声回荡
+源自你意识深处的
+至暗深渊。"
+"Leech Energy Shield instead of Life
+Maximum total Energy Shield Recovery per second from Leech is doubled
+Cannot Recharge Energy Shield","生命偷取改为能量护盾偷取
+偷取的每秒总能量护盾恢复量上限翻倍
+能量护盾不能充能"
+"Legendary Amulets","传奇项链"
+"Legendary Arms","传奇武器"
+"Legendary Belts","传奇腰带"
+"Legendary Boots","传奇靴子"
+"Legendary Gloves","传奇手套"
+"Legendary Helmets","传奇头盔"
+"Legendary Rings","传奇戒指"
+"Life Flask Effects are not removed when Unreserved Life is Filled
+Life Flask Effects do not Queue","未保留的生命全满时不移除生命药剂效果
+生命药剂效果不能堆叠"
+"Life Leech from Melee Damage is Instant
+Cannot Recover Life other than from Leech","近战伤害的生命偷取立即生效
+无法通过非偷取途径回复生命"
+"Life and Cost Efficiency","生命与消耗效能"
+"Link Cast Speed, Light Radius","连接施法速度，照亮范围"
+"Link Mana Cost Efficiency","羁绊魔力消耗效能"
+"Lose all Rage on reaching Maximum Rage and gain Wild Savagery
+for 1 second per 10 Rage lost this way","达到怒火上限时失去所有怒火，每因此失去 10 点怒火，
+获得 1 秒狂野兽性"
+"Loyal Bodyguard","忠诚保镖"
+"Luminary","光明使者"
+"Mana Regeneration and Mana Cost Efficiency","魔力再生和魔力消耗效能"
+"Mana and Mana Cost Efficiency","魔力与魔力消耗效能"
+"Mark Cast Speed and Mana Cost Efficiency","标记施法速度和魔力消耗效能"
+"Mark Mana Cost Efficiency","标记魔力消耗效能"
+"Martial Weapon Display","战斗武器展示台"
+"Mercenary Damage, Light Radius","佣兵伤害，照亮范围"
+"Mercenary Life, Light Radius","佣兵生命，照亮范围"
+"Mines Hinder Enemies within 3 metres for 2 seconds when they Land","地雷落地时使 3 米范围内的敌人缓速 2 秒"
+"Modifiers to Chance to Suppress Spell Damage instead apply to Chance to Dodge Spell Hits at 50% of their value
+Maximum Chance to Dodge Spell Hits is 75%","法术伤害压制率词缀改为有躲避法术击中率，其数值等于原有的 50%
+躲避法术击中的上限为 75%"
+"Murderous Gaze of the Lich","巫妖之凶残凝视"
+"Mycelial Growth","菌丝生长"
+"Necromantic","死灵法术"
+"No judge. No jury.","没有法官，没有陪审团，"
+"No judge. No jury.
+Just the executioner.","没有法官，没有陪审团，
+只有刽子手。"
+"Noble Blood","贵族之血"
+"Non-Cluster, Non-Passage, Non-Mycelium Jewels Socketed in your Passive Skill Tree have no effect","你天赋树上镶嵌的非星团、非通道和非菌丝珠宝无效"
+"Non-Unique Jewels cause Small and Notable Passive Skills in a Large Radius to
+also grant +4 to Strength","非传奇珠宝使大范围内的小型和核心天赋
+同时提供 +4 力量"
+"Now, it is yours.","如今，它归你所有。"
+"Oath of Fealty","忠诚誓言"
+"Physical Damage over Time","持续物理伤害加成"
+"Projectiles deal 20% increased Damage with Hits and Ailments for
+each remaining Chain, up to a maximum of 100%","投射物每剩余 1 次连锁，击中和异常状态的伤害就提高 20%，最多提高 100%"
+"Projectiles deal 40% increased Damage with Hits to targets at the start
+of their movement, reducing to 0% as they travel farther","投射物在飞行开始时击中目标的伤害提高 40%，
+并随飞行距离逐渐衰减为 0%"
+"Projectiles gain Damage as they travel farther, dealing up
+to 30% more Damage with Hits and Ailments","投射物的伤害随穿越的距离而提高，
+造成的击中和异常状态伤害最多提高 30%"
+"Projectiles gain Damage as they travel farther, dealing up
+to 60% increased Damage with Hits to targets","投射物的伤害随着飞行距离提升，
+击中目标时最多提高 60%"
+"Raise your hand to the 
+roaring crowd and pledge 
+your allegiance to glory.","在喧哗的群众前举起你的手，
+向荣耀宣誓。"
+"Reliquarian","守藏者"
+"Removes Ailments when you use a Flask","使用药剂时移除异常状态"
+"Removes all Energy Shield
+While not on Full Life, Sacrifice 20% of Mana per Second to Recover that much Life","移除所有能量护盾
+非满血状态时，每秒献祭 20% 魔力来回复同等数值的生命"
+"Removes all mana
+10% more maximum Life
+Skills Cost Life instead of Mana
+Skills Reserve Life instead of Mana","移除所有魔力
+生命上限总增 10%
+技能消耗生命而非魔力
+保留生命而非魔力"
+"Return to the Source.","归源。"
+"Return to the Source. 
+From there, be remade.","归源。
+再造。"
+"Salt and Scale","盐与鳞片"
+"Saresh Bloodline","萨瑞斯血脉"
+"Searching Gaze of the Lich","巫妖之探索凝视"
+"Skills that have dealt a Critical Strike in the past 8 seconds deal 40% more Elemental Damage with Hits and Ailments
+Your Critical Strikes do not deal extra Damage
+Ailments never count as being from Critical Strikes","在过去 8 秒内你造成暴击的技能造成的元素击中和异常状态伤害总增 40%
+你的暴击不造成额外伤害
+暴击造成的异常状态不在其内"
+"Spend Energy Shield before Mana for Skill Mana Costs
+Energy Shield protects Mana instead of Life
+50% less Energy Shield Recharge Rate","消耗魔力的技能在消耗魔力前先消耗能量护盾
+能量护盾保护魔力而非生命
+能量护盾充能率总降 50%"
+"Take 50% less Damage over Time if you've started taking Damage over Time in the past second
+100% more Duration of Ailments on you","若你在过去一秒内开始受到持续伤害，则受到的持续伤害总降 50%
+你身上的异常状态持续时间总增 100%"
+"The Ancestors speak 
+through your clenched fists.","祖灵透过你紧握的双拳发言。"
+"The Crustacean's Call","奈可妲之灯"
+"The Crystal King traded his","水晶之王以子民"
+"The Crystal King traded his
+people for dark power.
+Now, it is yours.","水晶之王以子民
+换取黑暗力量。
+如今，它归你所有。"
+"The Draugur's Lantern","宵晓"
+"The Original Sin
+was not your doing,
+but it is still your
+burden to bear.","原罪并非由你犯下，
+却仍需由你
+背负其重。"
+"The artist need not be present","不需要艺术家的存在来"
+"The artist need not be present 
+ to make a lasting impression.","不需要艺术家的存在来
+留下深远的印象。"
+"The savage path is","通往残暴的道路"
+"The savage path is 
+always swift and sure.","通往残暴的道路
+总是一往无前无法回头。"
+"There are venoms and virtues aplenty in","荒野中充满了恶毒与美善，"
+"There are venoms and virtues aplenty in 
+ the wilds, if you know where to look.","荒野中充满了恶毒与美善，
+只要你知道在何处寻找。"
+"Throw off the chains
+of fear and embrace that
+ which was forbidden.","抛开恐惧的枷锁，
+拥抱禁忌的秘术。"
+"Tide Caller","唤潮者"
+"Tinctures inflict Weeping Wounds instead of Mana Burn
+Effects that interact with Mana Burn interact with Weeping Wounds instead","酊剂造成泣血创伤，而非魔力燃烧
+与魔力燃烧互动的效果改为对泣血创伤生效"
+"Totem Damage and Life","图腾伤害和生命"
+"Trigger Level 30 Assassin's Mark on Attack Critical Strike against
+a Rare or Unique Enemy and you have no Mark","当你没有咒印且对稀有或传奇敌人造成攻击暴击时
+触发 30 级刺客印记"
+"Triggers Level 20 Primal Aegis when Allocated
+Primal Aegis can take 75 Elemental Damage per Allocated Notable Passive Skill","配置时触发 20 级原能护盾
+每个配置的核心天赋都使原能护盾可以承受 75 点元素伤害"
+"Truth is elusive, yet God has
+provided us with all the tools 
+ necessary to find it.","即便真理难以捉模，
+上帝给了我们所有找寻的工具。"
+"Tsoatha awaits the drowned","在凡人无法想象的深渊之底，"
+"Tsoatha awaits the drowned
+and damned, in depths
+beyond the mortal ken.","在凡人无法想象的深渊之底，
+深水遗迹正等待着
+那些溺亡与受诅咒的灵魂。"
+"Unattached Brands gain 20% increased Brand Attachment Range per
+second, up to a maximum of 100%","未附着的烙印其烙印附着范围每秒扩大 20%，最大100%"
+"Unhallowed Rite","亵渎仪式"
+"Use it. Make it your strength.","善用它，让它化作你的力量。"
+"Velka Bloodline","维尔卡血脉"
+"What divides the conqueror","统治者与被统治者间有什么区别？"
+"What divides the conqueror 
+ from the conquered? Perseverance.","统治者与被统治者间有什么区别？ 
+毅力。"
+"When bound by faith
+ and respect, the flock
+ will overwhelm the wolf.","以忠诚和尊敬连接，
+连狼群也被制伏的团结。"
+"When you Kill an Enemy Cursed with a Non-Aura Hex, become Immune to
+Curses for remaining Hex Duration","当你消灭一个被非光环魔蛊诅咒的敌人时，在魔蛊剩余
+的持续时间中免疫诅咒"
+"When your Hits Impale Enemies, also Impale other Enemies near them
+Inflict 5 additional Impales on Enemies you Impale
+For 5 seconds after you Impale Enemies, they cannot be Impaled again, and Impales cannot be Called from them","你击中穿刺的敌人时，也穿刺他周围的其它敌人
+对你穿刺的敌人施加 5 次额外穿刺
+你穿刺敌人后 5 秒内不能对它重复穿刺，并且这些穿刺无法被呼唤"
+"Wildwood answers","不曾回应，"
+"Wraeclast's Lifeforce flows","瓦尔克拉斯的生命力"
+"Wraeclast's Lifeforce flows
+through your veins.","瓦尔克拉斯的生命力
+在你血脉中奔涌。"
+"You and nearby Allies deal 6 to 12 added Physical Damage for
+each Impale on Enemy","敌人身上每有一个穿刺效果，你和周围友军的攻击便额外造成 6 - 12 附加物理伤害"
+"You and your pack run wild","你与族群恣意驰骋，"
+"You and your pack run wild
+and free, brawling
+as you see fit.","你与族群恣意驰骋，
+随心所向，
+战意昂扬。"
+"You can inflict Bleeding on an Enemy up to 8 times
+Your Bleeding does not deal extra Damage while the Enemy is moving and cannot be Aggravated
+50% less Damage with Bleeding","你可以对 1 个敌人造成最多 8 次流血
+当敌人移动时，你的流血无法造成额外伤害
+流血伤害总降 50%"
+"You can inflict an additional Ignite on each Enemy
+Base Ignite Duration is 1 second
+25% less Damage with Ignite
+Cannot deal non-Fire Damage","你可以对每个敌人额外施加一层点燃
+基础点燃持续时间为 1 秒
+点燃伤害总降 25%
+无法造成非火焰伤害"
+"You can only have one Herald
+50% more Effect of Herald Buffs on you
+100% more Damage with Hits from Herald Skills
+50% more Damage Over Time with Herald Skills
+Minions from Herald Skills deal 25% more Damage
+Your Aura Skills are Disabled","你只能有一种捷效果
+你身上的捷增益总效果总增 50%
+捷技能的总击中伤害总增 100%
+捷技能的总持续伤害总增 50%
+捷技能召唤生物的伤害总增 25%
+你禁用光环技能"
+"You can't deal Damage with Skills yourself
++1 to maximum number of Summoned Totems","你自己发动的技能无法造成伤害
+召唤图腾数量上限 +1"
+"You count as Dual Wielding while you are Unencumbered
+40% more Attack Speed with Melee Skills while you are Unencumbered
+Adds 14 to 20 Attack Physical Damage to Melee Skills per 10 Dexterity while you are Unencumbered","你在无负重状态下视为双持武器
+你在无负重状态下近战技能的攻击速度总增 40%
+你在无负重状态下每 10 点敏捷都使近战技能附加 14 到 20 点物理攻击伤害"
+"You gain Added Lightning Damage instead of Added Damage of other types if Intelligence exceeds both other Attributes","如果智力高于其他两项属性，你获得的附加其他类型伤害将转为获得附加闪电伤害"
+"Your Hexes have infinite Duration
+20% less Effect of your Curses","你的魔蛊有无限的持续时间
+你的诅咒效果总降 20%"
+"Your Mercenary and their Minions deal 8% more Damage for
+each Unique item they have equipped","你的佣兵及其召唤生物每装备一件传奇物品，造成的伤害总增 8%"
+"Your Warcries do not grant Buffs or Charges to You
+100% more Warcry Duration","你的战吼不为你提供增益或能量球
+战吼持续时间总增 100%"
+"Your entire existence is merely","你的全部存在不过是"
+"Your entire existence is merely
+a jest to entertain Chaos.","你的全部存在不过是
+供混沌取乐的戏言。"
+"Your hits can't be Evaded
+Never deal Critical Strikes","你的击中无法被闪避
+无法造成暴击"
+"Yours is a legacy of","你所继承的是英雄的"
+"Yours is a legacy of
+heroes... fallen, or
+otherwise.","你所继承的是英雄的
+血脉……无论他们最终
+陨落，抑或幸存"
+"a jest to entertain Chaos.","供混沌取乐的戏言。"
+"always swift and sure.","总是一往无前无法回头。"
+"and damned, in depths","深水遗迹正等待着"
+"and free, brawling","随心所向，"
+"as you see fit.","战意昂扬。"
+"beyond the mortal ken.","那些溺亡与受诅咒的灵魂。"
+"from the conquered? Perseverance.","毅力。"
+"heroes... fallen, or","血脉……无论他们最终"
+"light of meaning.","璀璨微光。"
+"of life itself were forged","早在你灵魂深处"
+"of your mind.","至暗深渊。"
+"otherwise.","陨落，抑或幸存"
+"people for dark power.","换取黑暗力量。"
+"seeks mastery over","只为能够支配"
+"tear evil asunder.","令邪恶粉身碎骨。"
+"the Well of Souls, calling","灵魂之井，"
+"the darkest depths","源自你意识深处的"
+"the darkness.","黑暗。"
+"the wilds, if you know where to look.","只要你知道在何处寻找。"
+"through your veins.","在你血脉中奔涌。"
+"to make a lasting impression.","留下深远的印象。"
+"to no one.","不曾俯首。"
+"to walk the righteous path.","立誓践行正义之路。"
+"to you from below...","自深渊向你召唤。"
+"with a single well-placed arrow.","便可改变世界的女人。"
+"with intent...","被刻意铸就……"
+"you seek the exquisite","追寻着意义的"
+"your Link Skill Buffs on your Mercenary at 50% of their value","你施加在佣兵上的羁绊技能增益的效果"

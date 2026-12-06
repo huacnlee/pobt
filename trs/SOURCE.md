@@ -26,3 +26,17 @@ English text wins, so its fixes apply.
 `*/tree_legion.csv` holds the timeless jewels' passives' names from poedb's Timeless Jewel page (the game clients' own
 Simplified and Traditional Chinese), made by `bun scripts/legion-names.mjs`, only those no other file (Tencent's
 `tencent/game.csv` included) has; it does not come from PoeCharm2.
+
+`*/tree_official.csv` 是天赋树中其他文件没有的文字（新赛季的天赋、血脉等），取自各服官网的天赋树页面（腾讯、Garena、Kakao），
+按天赋 id 与 Grinding Gear Games 的英文导出对应，由 `bun scripts/tree-names.mjs` 生成，不来自 PoeCharm2。
+`*/tree_official.csv` holds the passive tree's words no other file has (a league's new passives and bloodlines), from
+each realm's own passive tree page (Tencent's, Garena's, Kakao's), joined to Grinding Gear Games' English export by
+each passive's id, made by `bun scripts/tree-names.mjs`; it does not come from PoeCharm2.
+
+`*/item_names.csv` 是魔法物品名称的组成部分（前缀、后缀的名称和游戏组合它们的格式）以及其他文件没有的物品基底，
+繁体中文、韩文取自官方客户端，简体中文的词缀取自词典已有的词、格式取自腾讯的客户端，由 `bun scripts/magic-names.mjs` 生成，
+不来自 PoeCharm2。
+`*/item_names.csv` holds what magic items' names are made of (their prefixes' and suffixes' names, and the game's
+format of them) and the bases no other file has: the official client's for Traditional Chinese and Korean; for
+Simplified Chinese the affixes the dictionary words and Tencent's client's format. Made by
+`bun scripts/magic-names.mjs`; it does not come from PoeCharm2.

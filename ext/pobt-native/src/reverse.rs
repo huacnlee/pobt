@@ -241,7 +241,11 @@ impl Reverse {
             // a mod of several lines with "\n" between them, however git checked the file out
             let en = String::from_utf8_lossy(&record[0]).trim_start_matches('\u{feff}').trim().replace("\r\n", "\n");
             let zh = String::from_utf8_lossy(&record[1]).trim().to_string();
-            // A third column: the holes that hold a name (`scripts/tencent-game.mjs`).
+            // A third column: the holes that hold a name (`scripts/tencent-game.mjs`), or the kind of an item name's
+            // row (`item_names.csv`, `scripts/magic-names.mjs`), whose `format`s ("{1} {2} {0}") are no text.
+            if record.get(2) == Some(b"format".as_slice()) {
+                continue;
+            }
             let names: Vec<usize> = record.get(2).map(|n| String::from_utf8_lossy(n).split_whitespace().filter_map(|n| n.parse().ok()).collect()).unwrap_or_default();
             if names.is_empty() {
                 self.insert(en, &zh);

@@ -21,8 +21,13 @@ pub struct Dictionary {
     /// base cooldown"): the English before and after it, and the translation.
     named: Vec<(String, String, String)>,
     /// The words of rares' names (`stats_words_*.csv`), for `rare`: the first
-    /// ones, and the second ones, which the files write after a space.
+    /// ones, and the second ones, which the files write after a space; a second
+    /// one's translation as the game writes it, after a space of its own or not.
     words: [HashMap<String, String>; 2],
+    /// What magic items' names are made of (`item_names.csv`, `scripts/magic-names.mjs`), for `magic`: their
+    /// prefixes' and suffixes' names, and the game's formats of them by ClientStrings' id ("MagicNamePrefixSuffix").
+    affixes: [HashMap<String, String>; 2],
+    magic_formats: HashMap<String, String>,
     /// Its language, and its files' `trs::stamp` as they were read, for `watch`.
     pub(crate) language: String,
     stamp: u64,
@@ -121,6 +126,7 @@ impl Dictionary {
     /// words of `trs/<language>/tencent/game.csv` (`scripts/tencent-game.mjs`: every mod, base, unique, gem and
     /// passive), then Path of Exile 2's trade-site mods (`tencent-poe2/stats.csv`). Its rows whose one hole holds a
     /// name (a third column, "Allocates {0}") are `{name}` entries; those with numbers too are left to `supported`.
+    /// `item_names.csv`'s affixes and formats are `magic`'s, not entries; its bases are.
     pub fn load(language: &str) -> Self {
         let mut dict = Dictionary { language: language.to_string(), stamp: crate::trs::stamp(language), ..Default::default() };
         let game = crate::trs::files(&format!("{language}/tencent")).into_iter().filter(|(name, _)| name == "game.csv");
@@ -152,7 +158,19 @@ impl Dictionary {
                 }
                 if words {
                     let second = usize::from(en.starts_with(' '));
-                    dict.words[second].entry(en.trim().to_string()).or_insert_with(|| zh.trim().to_string());
+                    // " Gaze"," 凝视" and " Solace",抚慰: the game's rare names are "灾病 凝视" and "鲜明抚慰"
+                    let zh = if second == 1 { zh.trim_end() } else { zh.trim() };
+                    dict.words[second].entry(en.trim().to_string()).or_insert_with(|| zh.to_string());
+                }
+                if !game && name == "item_names.csv" && record.len() > 2 {
+                    let (en, zh) = (en.trim().to_string(), zh.trim().to_string());
+                    match &record[2] {
+                        b"prefix" => drop(dict.affixes[0].entry(en).or_insert(zh)),
+                        b"suffix" => drop(dict.affixes[1].entry(en).or_insert(zh)),
+                        b"format" => drop(dict.magic_formats.entry(en).or_insert(zh)),
+                        _ => dict.insert(en, zh),
+                    }
+                    continue;
                 }
                 dict.insert(en, zh);
             }
@@ -310,15 +328,43 @@ impl Dictionary {
             .or_else(|| Some(format!("- {}", self.inner(t.strip_prefix("- ")?)?)))
             .or_else(|| self.delta(t))
             .or_else(|| self.rare(t))
+            .or_else(|| self.magic(t))
     }
 
-    /// "Apocalypse Glisten": a rare's name, two words of the game's list, as the game writes it ("天启 色泽").
+    /// "Apocalypse Glisten": a rare's name, two words of the game's list, put together as the game does: the second
+    /// word's translation after the first, with the space it has of its own ("灾病 凝视") or none ("天启色泽").
     fn rare(&self, t: &str) -> Option<String> {
         let (a, b) = t.split_once(' ')?;
         if b.contains(' ') {
             return None;
         }
-        Some(format!("{} {}", self.words[0].get(a)?, self.words[1].get(b)?))
+        Some(format!("{}{}", self.words[0].get(a)?, self.words[1].get(b)?))
+    }
+
+    /// "Alchemist's Diamond Flask of Incision": a magic item's name, a known base with the name of a prefix before it,
+    /// of a suffix ("of ...") after it, or both, put together by the game's format for them ("{1} {2} {0}":
+    /// "炼金的 手术之 宝钻药剂").
+    fn magic(&self, t: &str) -> Option<String> {
+        if self.magic_formats.is_empty() {
+            return None;
+        }
+        let base = |s: &str| self.exact.get(s).or_else(|| self.folded.get(&s.to_lowercase())).cloned();
+        let format = |id: &str, parts: &[&str]| Some(fill(self.magic_formats.get(id)?, parts));
+        // the suffix: from an " of " on, the last one first ("Flask of the Order")
+        let suffixes = t.match_indices(" of ").map(|(i, _)| i).filter_map(|i| Some((&t[..i], self.affixes[1].get(&t[i + 1..])?)));
+        let prefixed = |s: &str| -> Option<(String, String)> {
+            s.match_indices(' ').find_map(|(i, _)| Some((self.affixes[0].get(&s[..i])?.clone(), base(&s[i + 1..])?)))
+        };
+        for (rest, suffix) in suffixes {
+            if let Some((prefix, b)) = prefixed(rest) {
+                return format("MagicNamePrefixSuffix", &[&b, &prefix, suffix]);
+            }
+            if let Some(b) = base(rest) {
+                return format("MagicNameSuffix", &[&b, suffix]);
+            }
+        }
+        let (prefix, b) = prefixed(t)?;
+        format("MagicNamePrefix", &[&b, &prefix])
     }
 
     /// "Tornado Shot has no base cooldown or cooldown override": an entry's
@@ -334,11 +380,15 @@ impl Dictionary {
         })
     }
 
-    /// "Tornado Shot (Disabled)": a known text and a known note in brackets
+    /// "Tornado Shot (Disabled)" and "10,383 (Guard)": a known text, or a number, and a known note in brackets
     /// after it, the note known with its brackets or without.
     fn noted(&self, t: &str) -> Option<String> {
         let (text, note) = t.strip_suffix(')')?.rsplit_once(" (")?;
-        let text = self.inner(text)?;
+        let text = match text.bytes().any(|c| c.is_ascii_alphabetic()) {
+            true => self.inner(text)?,
+            false if !text.trim().is_empty() => text.to_string(),
+            false => return None,
+        };
         let note = self.inner(&format!("({note})")).or_else(|| Some(format!("({})", self.inner(note)?)))?;
         Some(format!("{text} {note}"))
     }
@@ -493,6 +543,24 @@ impl Dictionary {
         }
         let t = self.lookup(&plain)?;
         Some(if t.trim_start().starts_with('^') { t } else { format!("{lead}{t}") })
+    }
+
+    /// Of `texts` (as POB draws them, colours kept), those this dictionary has no translation for, each once: what the
+    /// translation check offers to translate. Only text with a word outside its colour codes ("^xFFFF77" has letters;
+    /// "x 1.8" and "0 /s" have a unit's letter, no word), and none already in the language (a rare's own name a
+    /// Tencent character brought, "灾病 凝视": CJK, kana or Hangul).
+    pub fn missing<'a>(&self, texts: &'a [String]) -> Vec<&'a String> {
+        let mut seen = std::collections::HashSet::new();
+        texts
+            .iter()
+            .filter(|t| {
+                let plain = String::from_utf8_lossy(&crate::text::strip_escapes(t.as_bytes())).into_owned();
+                plain.as_bytes().windows(2).any(|w| w.iter().all(u8::is_ascii_alphabetic))
+                    && !plain.chars().any(|c| c as u32 >= 0x2e80)
+                    && seen.insert(plain.trim().to_string())
+                    && self.translate(t).is_none()
+            })
+            .collect()
     }
 
     /// Translates `s`, a text of the Atlas passive tree: by the Atlas tree's own words, then as `translate` does.
@@ -941,11 +1009,90 @@ mod tests {
         assert!(t("non-Blinded Rare or Unique Enemy").is_some());
         // a support gem as POB names it
         assert_eq!(t("Invert the Rules").as_deref(), Some("逆转规则（辅）"));
-        // a rare's name, its words in their places ("Hollow" first is not " Hollow" second)
-        assert_eq!(t("Apocalypse Glisten").as_deref(), Some("天启 色泽"));
+        // a rare's name, its words in their places ("Hollow" first is not " Hollow" second), the second with the space
+        // the game gives it or none, as Tencent's characters' rares are named ("灾病 凝视", "鲜明抚慰")
+        assert_eq!(t("Apocalypse Glisten").as_deref(), Some("天启色泽"));
         assert_eq!(t("Hollow Sphere").as_deref(), Some("魔域 天体"));
         assert_eq!(t("Glisten Apocalypse"), None);
         assert_eq!(t("Foulborn The Gull").as_deref(), Some("秽生鸥喙"));
+    }
+
+    /// A magic item's name, its affixes' names around a known base as the game's format puts them (`item_names.csv`,
+    /// `scripts/magic-names.mjs`): Tencent's "{1} {2} {0}", the official Traditional Chinese client's "{1}{2}{0}".
+    #[test]
+    fn magic_names() {
+        let cn = Dictionary::load("zh-rCN");
+        assert_eq!(cn.translate("Alchemist's Diamond Flask of Incision").as_deref(), Some("炼金的 手术之 宝钻药剂"));
+        assert_eq!(cn.translate("Alchemist's Diamond Flask").as_deref(), Some("炼金的 宝钻药剂"));
+        assert_eq!(cn.translate("Diamond Flask of Incision").as_deref(), Some("手术之 宝钻药剂"));
+        assert_eq!(cn.translate("^x8888FFAbecedarian's Quicksilver Flask of the Cheetah").as_deref(), Some("^x8888FF启蒙师的 猎豹之 水银药剂"));
+        // a word that is no affix's, or a base that is none
+        assert_eq!(cn.translate("Alchemist's Nothing Flask of Incision"), None);
+        let tw = Dictionary::load("zh-rTW");
+        assert_eq!(tw.translate("Alchemist's Diamond Flask of Incision").as_deref(), Some("鍊金的手術之寶鑽藥劑"));
+        // a league's new base, by the official client's name
+        assert_eq!(tw.translate("Nightmarish Core of the Unbreakable").as_deref(), Some("夢魘．不滅之核"));
+    }
+
+    /// The translation check's misses: not a name already in Chinese, whatever colour it is drawn in, nor a known text,
+    /// nor a number with a unit ("x 1.8"); a number and a known note are known.
+    #[test]
+    fn missing_lines() {
+        let d = Dictionary::load("zh-rCN");
+        let texts: Vec<String> = [
+            "^xFFFF77灾病 凝视",
+            "鲜明抚慰",
+            "^7Arcane Conservation",
+            "^xAF6025Some Untranslatable Phrase Here",
+            "Some Untranslatable Phrase Here",
+            "^7123",
+            "x 1.8",
+            "0 /s",
+            "10,383 (Guard)",
+        ]
+        .map(String::from)
+        .into();
+        assert_eq!(d.missing(&texts), [&texts[3]]);
+        assert_eq!(d.translate("10,383 (Guard)").as_deref(), Some("10,383 (护卫)"));
+    }
+
+    /// Every passive's name of POB's newest tree (`POB_DIR`'s TreeData; skipped without it) is translated.
+    #[test]
+    fn tree_name_coverage() {
+        let Some(pob) = std::env::var_os("POB_DIR").map(std::path::PathBuf::from) else { return };
+        let Some(newest) = std::fs::read_dir(pob.join("TreeData"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| {
+                let name = e.file_name().to_string_lossy().into_owned();
+                let (major, minor) = name.split_once('_')?;
+                Some(((major.parse::<u32>().ok()?, minor.parse::<u32>().ok()?), e.path()))
+            })
+            .max()
+        else {
+            return;
+        };
+        let lua = std::fs::read_to_string(newest.1.join("tree.lua")).expect("tree.lua");
+        let names: std::collections::BTreeSet<&str> =
+            lua.split("[\"name\"]").skip(1).filter_map(|p| p.trim_start_matches([' ', '=']).strip_prefix('"')?.split_once('"')).map(|(n, _)| n.trim()).filter(|n| !n.is_empty()).collect();
+        for language in ["zh-rCN", "zh-rTW"] {
+            let d = Dictionary::load(language);
+            let missed: Vec<_> = names.iter().filter(|n| d.translate(n).is_none()).collect();
+            println!("{language}: {} of {} passive names of {} translated", names.len() - missed.len(), names.len(), newest.1.display());
+            assert!(missed.is_empty(), "{language}: {missed:?}");
+        }
+    }
+
+    /// The passive tree's new passives, by the realm's own passive tree page (`tree_official.csv`,
+    /// `scripts/tree-names.mjs`).
+    #[test]
+    fn tree_official_names() {
+        let cn = Dictionary::load("zh-rCN");
+        assert_eq!(cn.translate("Arcane Conservation").as_deref(), Some("奥术节约"));
+        assert_eq!(cn.translate("Abyssal Bloodline").as_deref(), Some("深渊血脉"));
+        let tw = Dictionary::load("zh-rTW");
+        assert_eq!(tw.translate("Arcane Conservation").as_deref(), Some("奧法封存"));
     }
 
     /// The timeless jewels' passives, by the game's own names (`tree_legion.csv`, `scripts/legion-names.mjs`).
