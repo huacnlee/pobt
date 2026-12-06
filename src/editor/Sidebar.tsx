@@ -6,6 +6,7 @@ import { ColoredText, plain } from "./ColoredText";
 import { t, tr } from "./i18n";
 import { PobControl } from "./PobControl";
 import { build, type SidebarData } from "./session";
+import { buildOverlay } from "../pro/registry";
 
 const CONTROLS: { key: keyof SidebarData; label: string }[] = [
   { key: "mainSocketGroup", label: "Main Skill" },
@@ -46,9 +47,10 @@ export function Sidebar() {
       <Separator />
       <Scroll class="flex-1" scrollbar>
         <View class="py-2">
-          <Each of={s()?.lines ?? []}>
-            {(line) =>
-              !line().left && !line().right ? (
+          <Each of={(s()?.lines ?? []).map((line, index) => ({ line, index }))}>
+            {(row) => {
+              const line = () => row().line;
+              return !line().left && !line().right ? (
                 <View class="h-2.5" />
               ) : line().center || !line().right ? (
                 <ColoredText text={line().left ?? ""} class="px-3 text-center text-xs" />
@@ -56,9 +58,11 @@ export function Sidebar() {
                 <View class="min-h-5 flex-row items-baseline gap-2 px-3">
                   <ColoredText text={tr(line().left ?? "").replace(/[:：]\s*$/, "")} raw class="flex-1 text-xs truncate" />
                   <ColoredText text={line().right ?? ""} raw class="font-mono text-xs" />
+                  {/* the other build shown beside this one (src/pro/registry.ts): its value, or how far it is */}
+                  <If when={buildOverlay()?.sidebarLine}>{(part) => part()(line(), row().index)}</If>
                 </View>
-              )
-            }
+              );
+            }}
           </Each>
           <If when={(s()?.warnings.length ?? 0) > 0}>
             <View class="m-3 gap-1 rounded-(--radius) border border-warning/40 bg-warning/10 p-2">

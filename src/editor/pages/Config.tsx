@@ -8,7 +8,8 @@ import { ColoredText, plain } from "../ColoredText";
 import { type TipLine, TipLines } from "../PobTip";
 import { page } from "../BuildEditor";
 import { language, t, tr } from "../i18n";
-import { build, change, type Control, pob } from "../session";
+import { beforeSwitch, build, change, type Control, pob } from "../session";
+import { buildOverlay } from "../../pro/registry";
 import { Scenes } from "./config/Scenes";
 
 type Row = {
@@ -106,6 +107,12 @@ const pending = signal<Record<string, Partial<Control>>>({});
 /** Tooltips POB gave, by option and calculation. */
 const tips = signal<Record<string, TipLine[] | null>>({});
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
+/** The typed options waiting on their timers, sent now. */
+const waiting = new Map<string, () => Promise<void>>();
+// another build shown: what was typed here goes to this one first
+beforeSwitch(async () => {
+  for (const now of [...waiting.values()]) await now();
+});
 
 function forget(key: string, mark: Partial<Control>) {
   pending.update((p) => {
@@ -122,13 +129,21 @@ function setOption(key: string, value: number | string | boolean, shown: Partial
   timers.delete(key);
   const mark = { ...shown };
   pending.update((p) => ({ ...p, [key]: mark }));
+  waiting.delete(key);
   const send = () => {
     const rev = build.revision();
     // the new read takes the mark away; without a recalculation there is none, so it goes here
-    void change("config.set", { var: key, value }).finally(() => build.revision() === rev && forget(key, mark));
+    return change("config.set", { var: key, value }).finally(() => build.revision() === rev && forget(key, mark));
   };
-  if (typed) timers.set(key, setTimeout(() => (timers.delete(key), send()), 400));
-  else send();
+  if (!typed) return void send();
+  const now = () => {
+    clearTimeout(timers.get(key));
+    timers.delete(key);
+    waiting.delete(key);
+    return send();
+  };
+  waiting.set(key, now);
+  timers.set(key, setTimeout(() => void now(), 400));
 }
 
 /** Tooltips are POB's for one calculation: cached by option and revision. */
@@ -325,6 +340,8 @@ function OptionRow(props: { option: OptionView }) {
             class="w-24 font-mono"
           />
         ) : null}
+        {/* the other build shown beside this one (src/pro/registry.ts): its value of the option */}
+        <If when={buildOverlay()?.configOption}>{(part) => part()(key)}</If>
       </View>
     </HoverCard>
   );

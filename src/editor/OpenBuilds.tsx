@@ -1,0 +1,127 @@
+// The builds open in the editor, under the build's name in its header: the one shown, the others to switch to (each as
+// it was left, unsaved changes and all: session.ts `switchTo`), closed one by one; and the builds opened last, to open
+// beside them.
+import { signal, View } from "nsh";
+import { confirm, IconButton, Popover, Row, Separator, Text } from "../ui";
+import { Button } from "nsh/base";
+import { Icon } from "../ui/icon";
+import { WASH } from "../ui/motion";
+import { t, tr } from "./i18n";
+import { build, closeOpen, openBuilds, openFile, type OpenBuild, switchTo } from "./session";
+import { loadOpened, opened } from "./recent/opened";
+
+const RECENT = 5;
+
+const who = (b: OpenBuild) => {
+  const s = b.summary;
+  const cls = s.ascendClassName && s.ascendClassName !== "None" ? s.ascendClassName : s.className;
+  return `${tr(cls)} · ${t("level")} ${s.level}`;
+};
+
+const stem = (path: string) => (path.split(/[\\/]/).pop() ?? path).replace(/\.xml$/i, "");
+
+/** The build's name as its header shows it, opening the open builds. `onOpenAnother`: to the builds, to open one. */
+export function OpenBuilds(props: { name: string; onOpenAnother: () => void }) {
+  const open = signal(false);
+  void loadOpened();
+  const recent = () =>
+    opened()
+      .filter((o) => !openBuilds().list.some((b) => b.summary.path === o.path))
+      .slice(0, RECENT);
+  const go = (id: number) => {
+    open.set(false);
+    void switchTo(id).catch((e) => build.error.set(String((e as Error).message ?? e)));
+  };
+  const shut = async (b: OpenBuild) => {
+    if (b.summary.unsaved && !(await confirm({ title: t("closeUnsaved"), description: `${b.summary.name}\n${t("closeUnsavedBody")}`, action: t("discard"), destructive: true }))) return;
+    if (openBuilds().list.length <= 1) open.set(false);
+    await closeOpen(b.id).catch((e) => build.error.set(String((e as Error).message ?? e)));
+  };
+  return (
+    <Popover
+      open={open()}
+      onOpenChange={open.set}
+      class="w-96 p-1.5"
+      trigger={
+        <Button
+          accessibilityLabel={t("openBuilds")}
+          testID="open-builds"
+          class={`min-w-0 shrink flex-row items-center gap-2 rounded-(--radius) border border-border bg-background/40 py-1 pr-2 pl-2.5 hover:border-primary/60 hover:bg-accent active:bg-accent/80 ${WASH}`}
+        >
+          <Text variant="title" tone="primary" class="truncate tracking-widest">
+            {props.name}
+          </Text>
+          {/* how many builds are open: the others are a press away */}
+          <If when={openBuilds().list.length > 1}>
+            <View class="min-w-5 items-center rounded-full bg-primary/20 px-1.5">
+              <Text variant="caption" tone="primary">
+                {String(openBuilds().list.length)}
+              </Text>
+            </View>
+          </If>
+          <Icon name="chevron-down" size="sm" tone="primary" />
+        </Button>
+      }
+    >
+      <View class="gap-0.5">
+        <Text variant="caption" tone="muted" class="px-2.5 pt-1 pb-0.5">
+          {t("openBuilds")}
+        </Text>
+        <Each of={openBuilds().list}>
+          {(b) => (
+            <View class="flex-row items-center gap-1">
+              <Row class="min-w-0 flex-1" selected={b().id === openBuilds().active} label={b().summary.name} onPress={() => go(b().id)}>
+                <View class="min-w-0 flex-1">
+                  <View class="flex-row items-center gap-1.5">
+                    <Text class="truncate" tone={b().id === openBuilds().active ? "primary" : undefined}>
+                      {b().summary.name}
+                    </Text>
+                    <If when={b().summary.unsaved}>
+                      <View class="size-1.5 rounded-full bg-primary" accessibilityLabel={t("unsavedMark")} />
+                    </If>
+                  </View>
+                  <Text variant="caption" tone="muted" class="truncate">
+                    {who(b())}
+                  </Text>
+                </View>
+              </Row>
+              <IconButton icon="x" size="sm" label={`${t("closeBuild")} ${b().summary.name}`} onPress={() => void shut(b())} />
+            </View>
+          )}
+        </Each>
+        <Separator class="my-1" />
+        <Row
+          label={t("openAnother")}
+          onPress={() => {
+            open.set(false);
+            props.onOpenAnother();
+          }}
+        >
+          <Icon name="folder-open" size="sm" tone="muted" />
+          <Text>{t("openAnother")}</Text>
+        </Row>
+        <If when={recent().length}>
+          <Text variant="caption" tone="muted" class="px-2.5 pt-1.5 pb-0.5">
+            {t("recentBuilds")}
+          </Text>
+          <Each of={recent()}>
+            {(o) => (
+              <Row
+                label={stem(o().path)}
+                onPress={() => {
+                  open.set(false);
+                  void openFile({ path: o().path, name: stem(o().path), subPath: "" }).catch((e) =>
+                    build.error.set(`${t("openFailed")}: ${String((e as Error).message ?? e)}`),
+                  );
+                }}
+              >
+                <Icon name="clock" size="sm" tone="muted" />
+                <Text class="truncate">{stem(o().path)}</Text>
+              </Row>
+            )}
+          </Each>
+        </If>
+      </View>
+    </Popover>
+  );
+}

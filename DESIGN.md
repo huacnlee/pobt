@@ -116,6 +116,7 @@ Everything has `motion-reduce:` off.
 | Calculating | "Calculating" label appears in the header (no spinner flash under 1 s) | — |
 | Sidebar values after a change | swap in place (numbers must not move) | none, by design |
 | Build list ↔ build | the view swaps; the build's pages keep their state while mounted | — |
+| Switch between open builds (the header's build name) | popover of the open builds; the page shown stays, the header says "Opening <name>" until POB has it, then its numbers swap in place | POPUP 180 |
 | Select popup | opens below its trigger on every desktop (`cover` off) | POPUP 180 |
 | Tree pan and zoom | animated values, redrawn natively (no transition) | — |
 | Tree hover tooltip | Peek beside the hovered node, in the window's layer (never clipped); fade only | opacity 120 |

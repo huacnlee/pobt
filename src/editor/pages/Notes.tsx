@@ -5,7 +5,7 @@ import { Empty, Segmented, TextArea } from "../../ui";
 import { ColoredText } from "../ColoredText";
 import { page } from "../BuildEditor";
 import { language, t } from "../i18n";
-import { build, pob, reload } from "../session";
+import { beforeSwitch, build, pob, reload } from "../session";
 
 type Mode = "view" | "edit";
 
@@ -50,7 +50,10 @@ export function NotesPage() {
     const text = notes() ?? "";
     if (!timer && saving === 0) untracked(() => draft.set(text));
   });
+  // another build shown: what was typed goes to this one first
+  const unregister = beforeSwitch(() => (timer ? save() : undefined));
   cleanup(() => {
+    unregister();
     if (timer) void save();
   });
 

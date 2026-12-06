@@ -7,6 +7,7 @@ import type { AiProgress } from "../analysis";
 import { appGame } from "../app-settings";
 import { serviceStarted } from "../pro/registry";
 import { noteOpen } from "./recent/opened";
+import { byPath, close, EMPTY, type Kept, moved, neighbour, type OpenBuild, type OpenState, refresh, settle, type Who } from "./open/core";
 
 export type Game = "poe1" | "poe2";
 
@@ -82,12 +83,22 @@ export async function newFolder(subPath: string, name: string): Promise<string> 
 /** Renames a build or a folder of POB's builds folder, or copies it (`copy`) under the new name; its new path. */
 export async function renameEntry(entry: BuildEntry, name: string, copy = false): Promise<string> {
   const args = { path: entry.path, subPath: entry.subPath, folder: !!entry.folder, name, copy };
-  return (await pob<{ path: string }>("renameEntry", args)).path;
+  const path = (await pob<{ path: string }>("renameEntry", args)).path;
+  if (!copy) followMove(entry, path);
+  return path;
 }
 
 /** Moves a build or a folder into the folder `to` ("" the top) of POB's builds folder; its new path. */
 export async function moveEntry(entry: BuildEntry, to: string): Promise<string> {
-  return (await pob<{ path: string }>("moveEntry", { path: entry.path, folder: !!entry.folder, to })).path;
+  const path = (await pob<{ path: string }>("moveEntry", { path: entry.path, folder: !!entry.folder, to })).path;
+  followMove(entry, path);
+  return path;
+}
+
+/** The open builds kept of a file or folder moved to `to` (null: deleted) follow it. */
+function followMove(entry: BuildEntry, to: string | null) {
+  const slash = (p: string) => (entry.folder ? `${p}/` : p);
+  openBuilds.set(moved(openBuilds(), slash(entry.path), to === null ? null : slash(to)));
 }
 
 /** Every folder of POB's builds folder, by its sub path ("Act/", "Act/Sub/"): where an entry can be moved to. */
@@ -98,15 +109,19 @@ export async function listFolders(): Promise<string[]> {
 /** Deletes a build, or a folder with all it holds, from POB's builds folder. */
 export async function deleteEntry(entry: BuildEntry): Promise<void> {
   await pob("deleteEntry", { path: entry.path, folder: !!entry.folder });
+  followMove(entry, null);
 }
 
-/** Opens a build file of POB's builds folder; saving writes it back. */
+/** Opens a build file of POB's builds folder beside the builds open; saving writes it back. One already open shows as it
+ * is, with its unsaved changes. */
 export async function openFile(entry: BuildEntry): Promise<void> {
-  await run(() => pob("openFile", { path: entry.path, name: entry.name }), entry.name);
+  const open = byPath(openBuilds(), entry.path);
+  if (open) await switchTo(open.id);
+  else await run(() => pob("openFile", { path: entry.path, name: entry.name }), entry.name);
   noteOpen(entry.path);
 }
 
-/** A new, empty build, as POB's New makes it. */
+/** A new, empty build beside the builds open, as POB's New makes it. */
 export async function newBuild(): Promise<void> {
   await run(() => pob("new"));
 }
@@ -126,25 +141,84 @@ export async function saveBuild(as?: { name: string; subPath?: string; overwrite
   return r;
 }
 
-async function run(open: () => Promise<unknown>, name?: string): Promise<void> {
+/** Opens a build in POB beside the builds open. `target`: an open build opened again (a switch), which keeps the
+ * build's pages on screen while POB reads it. */
+async function run(open: () => Promise<unknown>, name?: string, target?: number): Promise<void> {
+  const leaving = openBuilds().active;
+  if (leaving !== null) aiReports.set(leaving, build.aiReport());
   batch(() => {
     build.busy.set(true);
     build.loading.set(name ?? "");
-    build.open.set(false);
+    if (target === undefined) build.open.set(false);
     build.error.set("");
     build.aiReport.set(null);
   });
   try {
     await open();
-    build.open.set(true);
-    await reload();
   } finally {
+    const now = await keepOpen(target);
     batch(() => {
+      if (now !== null) build.aiReport.set(aiReports.get(now) ?? null);
+      build.open.set(now !== null);
       build.busy.set(false);
       build.loading.set(null);
     });
   }
+  await reload();
 }
+
+/** The builds open in the editor: the one POB holds (`active`), and the others as they were left. */
+export const openBuilds = signal<OpenState>(EMPTY);
+/** The AI's report of each open build with no file, while another is shown. */
+const aiReports = new Map<number, AiProgress | null>();
+
+/** Keeps the builds POB closed since (service.lua `closed`) open beside the one it holds now; that one's id (null:
+ * none open). `target`: the open build POB opened again. */
+async function keepOpen(target?: number): Promise<number | null> {
+  try {
+    const r = await pob<{ builds: Kept[]; now: Who | null }>("closed");
+    const s = settle(openBuilds(), r.builds, r.now, target);
+    for (const id of aiReports.keys()) if (!s.list.some((b) => b.id === id)) aiReports.delete(id);
+    openBuilds.set(s);
+    return s.active;
+  } catch (e) {
+    console.warn(`open builds: ${String((e as Error).message ?? e)}`);
+    return openBuilds().active;
+  }
+}
+
+/** What must reach POB before another build replaces the open one (an edit box's change waiting on its timer). */
+const pending = new Set<() => Promise<void> | void>();
+/** Registers a write waiting to reach POB (`flush` sends it now) until the returned function is called. */
+export function beforeSwitch(flush: () => Promise<void> | void): () => void {
+  pending.add(flush);
+  return () => void pending.delete(flush);
+}
+
+/** Shows open build `id` in place of the one shown, as it was left: its unsaved changes, its file. */
+export async function switchTo(id: number): Promise<void> {
+  const b = openBuilds().list.find((o) => o.id === id);
+  if (!b || id === openBuilds().active || build.loading() !== null) return;
+  for (const flush of [...pending]) await flush();
+  const { name, path, unsaved } = b.summary;
+  await run(() => pob("open", { xml: b.xml, path, name, unsaved }), name, id);
+}
+
+/** Closes open build `id`, its unsaved changes lost (the screens ask first). The one shown gives its place to the next
+ * one open; with none left, nothing is shown. */
+export async function closeOpen(id: number): Promise<void> {
+  const s = openBuilds();
+  const next = id === s.active ? neighbour(s, id) : undefined;
+  if (next) await switchTo(next.id);
+  else if (id === s.active) {
+    await pob("close");
+    build.open.set(false);
+  }
+  openBuilds.set(close(openBuilds(), id));
+  aiReports.delete(id);
+}
+
+export type { OpenBuild };
 
 export type SidebarLine = { left?: string; right?: string; center?: boolean };
 
@@ -193,6 +267,7 @@ export async function startService(game: Game): Promise<void> {
       build.open.set(false);
       build.sidebar.set(null);
       build.error.set("");
+      openBuilds.set(EMPTY);
       service.state.set("idle");
     });
   }
@@ -284,6 +359,7 @@ export async function applyPobUpdate(): Promise<void> {
     build.open.set(false);
     build.sidebar.set(null);
     build.error.set("");
+    openBuilds.set(EMPTY);
     pobUpdate.state.set(null);
     service.state.set("idle");
   });
@@ -307,7 +383,7 @@ async function source(input: string): Promise<{ xml?: string; code?: string }> {
   return { code: text };
 }
 
-/** Opens a pasted build in place of the one open. */
+/** Opens a pasted build beside the builds open. */
 export async function openBuild(input: string, name?: string): Promise<void> {
   await run(async () => pob("open", { ...(await source(input)), name }), name);
 }
@@ -325,6 +401,7 @@ export async function reload(): Promise<void> {
       build.sidebar.set(sidebar);
       build.revision.set(sidebar.summary.revision);
       build.error.set("");
+      openBuilds.set(refresh(openBuilds(), sidebar.summary));
     });
   } catch (e) {
     build.error.set(String((e as Error).message ?? e));
@@ -373,6 +450,8 @@ async function followMcp(): Promise<void> {
       if (!summary.className) continue;
       build.open.set(true);
       if (summary.path) noteOpen(summary.path);
+      // a build the agent opened goes beside those open
+      await keepOpen();
       await reload();
     } catch (e) {
       console.warn(`MCP: ${String((e as Error).message ?? e)}`);

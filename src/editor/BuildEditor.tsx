@@ -19,6 +19,7 @@ import { TreePage } from "./pages/Tree";
 import { Pob } from "pobt/native";
 import { build, exportCode, openBuild, saveBuild, service, startService, type Game } from "./session";
 import { Sidebar } from "./Sidebar";
+import { OpenBuilds } from "./OpenBuilds";
 import { nsmetry } from "../analytics";
 import { loadArt } from "./art";
 import { ColoredText } from "./ColoredText";
@@ -220,9 +221,7 @@ function Header() {
   };
   return (
     <View selectable class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-3">
-      <Text variant="title" tone="primary" class="truncate tracking-widest">
-        {sum()?.name ?? ""}
-      </Text>
+      <OpenBuilds name={sum()?.name ?? ""} onOpenAnother={() => view.set("list")} />
       <If when={sum()?.unsaved}>
         <View class="size-2 rounded-full bg-primary" accessibilityLabel={t("unsavedMark")} />
       </If>
@@ -235,8 +234,8 @@ function Header() {
       </If>
       <View class="flex-1" />
       <If when={build.busy()}>
-        <Text variant="caption" tone="muted">
-          {t("calculating")}
+        <Text variant="caption" tone="muted" class="truncate">
+          {build.loading() ? `${t("switchingTo")} ${build.loading()}…` : t("calculating")}
         </Text>
       </If>
       {/* what Pro adds (the market everything trade-related follows) */}

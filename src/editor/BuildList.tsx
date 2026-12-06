@@ -9,7 +9,7 @@ import { BODY, BrassButton, C, DISPLAY, Gate, GoldRule, Plaque, Subtitle, textIn
 import { WASH } from "../ui/motion";
 import { t, tr } from "./i18n";
 import { pobConfiguring } from "../app-settings";
-import { applyPobUpdate, build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openFile, pobUpdate, renameEntry, service, type SortMode } from "./session";
+import { applyPobUpdate, build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openBuilds, openFile, pobUpdate, renameEntry, service, type SortMode } from "./session";
 import { nsmetry } from "../analytics";
 import { className, listingBuilds, loadEveryBuild, rememberedMode, shown, usedAgo } from "./BuildPicker";
 import { loadOpened } from "./recent/opened";
@@ -28,6 +28,18 @@ function ago(seconds?: number): string {
 /** A folder's id in the tree: its sub path ("Act/" for Builds/Act). */
 const folderId = (e: BuildEntry) => `${e.subPath}${e.folder}/`;
 
+/** A build's diamond: lit, and larger, while the build is open in the editor (switched to from its header). */
+function Bullet(props: { path: string }) {
+  const open = () => openBuilds().list.some((b) => b.summary.path === props.path);
+  const size = () => (open() ? 7 : 5);
+  return (
+    <View
+      accessibilityLabel={open() ? t("openBuilds") : undefined}
+      style={{ width: size(), height: size(), backgroundColor: open() ? C.gold : C.trim, transform: [{ rotate: "45deg" }] }}
+    />
+  );
+}
+
 /** A build in Recent: its name, its folder after it (muted), class, level and when it was last written or opened. */
 function RecentRow(props: { entry: BuildEntry; usedAt: number; opened?: boolean; onOpen: () => void; onMenu: (e: ContextMenuEvent) => void }) {
   const e = () => props.entry;
@@ -44,7 +56,7 @@ function RecentRow(props: { entry: BuildEntry; usedAt: number; opened?: boolean;
       style={{ backgroundColor: hover() ? "rgba(177,141,78,0.10)" : undefined }}
     >
       <View class="w-4 items-center">
-        <View style={{ width: 5, height: 5, backgroundColor: C.trim, transform: [{ rotate: "45deg" }] }} />
+        <Bullet path={e().path} />
       </View>
       <View class="flex-1 flex-row items-baseline gap-2">
         <Text class="shrink truncate" style={{ fontFamily: BODY, fontSize: 14, color: C.text }}>
@@ -95,7 +107,7 @@ function Row(props: { entry?: BuildEntry; tree: TreeEntry; onMenu?: (e: ContextM
       onMouseMove={(ev) => props.drag.onHover(ev.position.y)}
     >
       <View class="w-4 items-center">
-        <If when={props.tree.folder} else={<View style={{ width: 5, height: 5, backgroundColor: C.trim, transform: [{ rotate: "45deg" }] }} />}>
+        <If when={props.tree.folder} else={<Bullet path={e()?.path ?? ""} />}>
           <View class="transition-transform duration-180 group-aria-expanded:rotate-90 motion-reduce:transition-none">
             <Icon name="chevron-right" size="sm" tone="trim" />
           </View>

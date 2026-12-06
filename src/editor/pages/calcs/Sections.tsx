@@ -7,6 +7,7 @@ import { FADE, HoverCard, Icon, Text, WASH } from "../../../ui";
 import { tr } from "../../i18n";
 import { type Cell, detailCell, hex, isHeaderRow, label, type Row, type SectionData, statRows, type Sub, targetKey } from "./data";
 import { PobText } from "./PobText";
+import { buildOverlay } from "../../../pro/registry";
 import { s } from "./strings";
 
 /** What the sections share with the page: the pinned cell, what pressing and pointing at a cell does, the
@@ -80,7 +81,7 @@ function Narrow(props: { si: number; ui: number; sub: Sub; events: RowEvents }) 
               when={detailCell(r())}
               else={
                 <View class="min-h-[18px] flex-row items-baseline gap-2 px-2 py-px">
-                  <RowContent row={r()} />
+                  <RowContent row={r()} si={props.si} ui={props.ui} />
                 </View>
               }
             >
@@ -91,7 +92,7 @@ function Narrow(props: { si: number; ui: number; sub: Sub; events: RowEvents }) 
                   events={props.events}
                   layout="min-h-[18px] flex-row items-baseline gap-2 px-2 py-px"
                 >
-                  <RowContent row={r()} />
+                  <RowContent row={r()} si={props.si} ui={props.ui} />
                 </Target>
               )}
             </If>
@@ -102,7 +103,7 @@ function Narrow(props: { si: number; ui: number; sub: Sub; events: RowEvents }) 
   );
 }
 
-function RowContent(props: { row: Row }) {
+function RowContent(props: { row: Row; si: number; ui: number }) {
   return (
     <>
       <PobText text={`${props.row.color ?? ""}${props.row.label ?? ""}`} class="w-34 shrink-0 text-xs text-muted-foreground" />
@@ -111,14 +112,20 @@ function RowContent(props: { row: Row }) {
       <View class="min-w-0 flex-1 items-end gap-0.5">
         <Each of={props.row.cells} key="index">
           {(c) => (
-            <View class="max-w-full" tooltip={c().text.length > 60 ? <PobText text={c().text} raw class="text-xs text-foreground" /> : undefined}>
+            <View class="max-w-full items-end" tooltip={c().text.length > 60 ? <PobText text={c().text} raw class="text-xs text-foreground" /> : undefined}>
               <PobText text={c().text} raw numberOfLines={3} class="text-right font-mono text-xs text-foreground" />
+              <Beside k={targetKey({ section: props.si, sub: props.ui, row: props.row.row, col: c().col })} />
             </View>
           )}
         </Each>
       </View>
     </>
   );
+}
+
+/** What the other build shown beside this one has in a cell (src/pro/registry.ts), under its value. */
+function Beside(props: { k: string }) {
+  return <If when={buildOverlay()?.calcsCell}>{(part) => part()(props.k)}</If>;
 }
 
 // A damage type's column: at least POB's width (CalcSections colWidth 95), sharing what room is left; narrower than
@@ -163,7 +170,12 @@ function Wide(props: { si: number; ui: number; sub: Sub; events: RowEvents }) {
                         {(c) => (
                           <If
                             when={c().detail}
-                            else={<PobText text={c().text} raw numberOfLines={1} class={`${COL} px-1 py-px text-right font-mono text-xs text-foreground`} />}
+                            else={
+                              <View class={`${COL} items-end px-1 py-px`}>
+                                <PobText text={c().text} raw numberOfLines={1} class="text-right font-mono text-xs text-foreground" />
+                                <Beside k={targetKey({ section: props.si, sub: props.ui, row: r().row, col: c().col })} />
+                              </View>
+                            }
                           >
                             <Target
                               k={targetKey({ section: props.si, sub: props.ui, row: r().row, col: c().col })}
@@ -172,7 +184,10 @@ function Wide(props: { si: number; ui: number; sub: Sub; events: RowEvents }) {
                               class={COL}
                               layout="px-1 py-px"
                             >
-                              <PobText text={c().text} raw numberOfLines={1} class="text-right font-mono text-xs text-foreground" />
+                              <View class="items-end">
+                                <PobText text={c().text} raw numberOfLines={1} class="text-right font-mono text-xs text-foreground" />
+                                <Beside k={targetKey({ section: props.si, sub: props.ui, row: r().row, col: c().col })} />
+                              </View>
                             </Target>
                           </If>
                         )}

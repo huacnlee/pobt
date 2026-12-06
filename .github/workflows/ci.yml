@@ -97,3 +97,4 @@ jobs:
         with:
           bun-version: "1.4.4"
       - run: bun test src/market/core
+      - run: bun test src/editor/open
