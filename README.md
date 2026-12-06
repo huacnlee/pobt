@@ -108,6 +108,33 @@ on the open build; POBT only places them.
 Where a build is to be chosen, the build list has **Recent** (every build, the last written or opened first) and
 **Folders** (as Path of Building's build list keeps them), and a search.
 
+## MCP: your builds for AI agents
+
+POBT serves your builds to an AI agent on your machine (Claude Code, Codex, Cursor, …) over the
+[Model Context Protocol](https://modelcontextprotocol.io), at `http://127.0.0.1:49271/mcp` (Streamable HTTP, this
+machine only), from the start. **MCP** on the title bar opens its guide: the address, each client's command or
+configuration (Claude Code and Codex added in one press), a test with curl, and a switch to turn it off. For Claude
+Code:
+
+```sh
+claude mcp add --transport http pobt http://127.0.0.1:49271/mcp
+```
+
+Other clients take the same address as an HTTP server; one that only starts stdio servers (Claude Desktop) can reach it
+through `npx -y mcp-remote http://127.0.0.1:49271/mcp`. The agent works on the build open in the build editor, with
+Path of Building's own calculations, and every change it makes shows there at once:
+
+- **Read**: the build digested for analysis, POB's computed stats, the Calcs tab and its breakdowns, skills, items,
+  the tree, the configuration and its scenes, the notes.
+- **Change**: open, create and save builds; add socket groups and gems, equip items (tried first, with POB's
+  comparison), allocate nodes and masteries, set the configuration and the notes.
+- **Optimise**: Path of Building's node power, the support gem search and the config scenes compared.
+- **Keep builds**: list, rename, copy, move and delete builds and folders; import an account's characters again into
+  their builds, keeping each build's notes and configuration.
+
+Prompts (`analyze_build`, `optimize_build`, `update_character_builds`) start these jobs; the open build is also a
+resource (`pobt://build/digest`, `pobt://build/code`).
+
 ## POBT Pro
 
 POBT Pro is an add-on to POBT for trading and for taking a build further apart: the trade sites' items tried on the

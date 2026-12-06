@@ -45,6 +45,7 @@ const MODULES: &[(&str, &str)] = &[
     ("timeless", include_str!("../service/timeless.lua")),
     ("configsets", include_str!("../service/configsets.lua")),
     ("overview", include_str!("../service/overview.lua")),
+    ("mcp", include_str!("../service/mcp.lua")),
 ];
 
 struct Job {

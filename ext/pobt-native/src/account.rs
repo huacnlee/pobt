@@ -58,12 +58,12 @@ impl Account {
         self.realm == "tencent"
     }
 
-    fn poe2(&self) -> bool {
+    pub(crate) fn poe2(&self) -> bool {
         self.realm == "poe2"
     }
 
     /// A Path of Exile 2 character of Tencent's, shared from WeGame: its share link in place of a POESESSID.
-    fn wegame(&self) -> bool {
+    pub(crate) fn wegame(&self) -> bool {
         self.realm == "wegame"
     }
 

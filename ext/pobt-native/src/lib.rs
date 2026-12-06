@@ -14,6 +14,7 @@ pub mod images;
 pub mod install;
 pub mod loading;
 pub mod lua;
+pub mod mcp;
 #[cfg(not(windows))]
 pub mod modules;
 pub mod names;
@@ -424,6 +425,40 @@ impl Pob {
     /// stopped: `bridge_info`'s `holder` then says what it is.
     pub async fn bridge_take_over() -> String {
         bridge::take_port().await.to_string()
+    }
+
+    /// Starts POBT's MCP server (`mcp.rs`, `http://127.0.0.1:49271/mcp`) for AI agents, if it does not run: "" once it
+    /// listens, or why it cannot.
+    pub fn mcp_start() -> String {
+        mcp::start()
+    }
+
+    /// Stops POBT's MCP server.
+    pub fn mcp_stop() {
+        mcp::stop();
+    }
+
+    /// POBT's MCP server, as JSON `{ listening, url, error, client, lastSeen }`: whether it listens at `url` (else
+    /// `error`), the agent that last connected and when (unix ms).
+    pub fn mcp_info() -> String {
+        mcp::info()
+    }
+
+    /// The agents on the machine POBT can add itself to as an MCP server, as JSON `{ claude, codex }`.
+    pub fn mcp_clients() -> String {
+        mcp::clients()
+    }
+
+    /// Adds POBT's MCP server to agent `client` ("claude", "codex") with its own CLI, off the UI thread: "" once
+    /// added, or what went wrong.
+    pub async fn mcp_install(client: String) -> String {
+        bridge::off_thread(move || mcp::install(&client)).await.unwrap_or_default()
+    }
+
+    /// How many times an AI agent changed the build over MCP, once that is more than `after` (both numbers as text):
+    /// for the build editor to show its changes.
+    pub async fn mcp_changed(after: String) -> String {
+        mcp::changed(after).await
     }
 
     /// The manifest of the POBT Pro package the release ships beside the program (`preset.rs`), served on this machine
