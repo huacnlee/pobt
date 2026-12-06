@@ -796,16 +796,12 @@ impl Pob {
     }
 
     /// Of a JSON array of English texts, those the dictionary `tr_load` loaded has no translation for (each once,
-    /// with letters), as a JSON array: what the translation check offers to translate.
+    /// with letters, none already translated: `Dictionary::missing`), as a JSON array: what the translation check
+    /// offers to translate.
     pub fn tr_missing(json: String) -> String {
         let texts: Vec<String> = serde_json::from_str(&json).unwrap_or_default();
         let Some(dict) = TR_DICT.read().unwrap().clone() else { return "[]".into() };
-        let mut seen = std::collections::HashSet::new();
-        let out: Vec<&String> = texts
-            .iter()
-            .filter(|t| t.bytes().any(|c| c.is_ascii_alphabetic()) && dict.translate(t).is_none() && seen.insert(t.as_str()))
-            .collect();
-        serde_json::to_string(&out).unwrap_or_default()
+        serde_json::to_string(&dict.missing(&texts)).unwrap_or_default()
     }
 
     /// Starts translating what the translation check found (JSON `trfill::Request`); false while one runs.

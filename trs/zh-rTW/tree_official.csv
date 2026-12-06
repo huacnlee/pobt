@@ -1,0 +1,851 @@
+"(30% of Damage over Time taken by Enemies within the Drowning Domain is inflicted as Brine Rot. Enemies lose life equal to stored Brine Rot when they leave the Drowning Domain)","（位於溺水領域內的敵人，其所受到的持續傷害之 30% 將轉化為鹹水腐化施加於其身上。當敵人離開溺水領域時，將損失等同於所儲存之鹹水腐化數值的生命）"
+"(40% of Damage from Suppressed Hits and Ailments they inflict is prevented)","（ 阻止40% 來自被壓抑的擊中，並避免它們所施加異常狀態傷害 ）"
+"(A torrent rushes upwards after a short delay, dealing damage in an area while leaving Brine Ground)","（經過短暫延遲後，一劑激流將向上噴湧，在該區域造成傷害並留下鹹水地面）"
+"(Alchemist's Genius increases Flask Charges gained by 20% and effect of Flasks by 10%, for 4 seconds)","（ 鍊金之材增加 20% 獲得藥劑充能和 10% 藥劑效果，持續 4 秒 ）"
+"(Allies on your Fungal Ground have +25% to Chaos Resistance. Enemies on your Fungal Ground have -10% to all Resistances.)","（友方站在你的毒菌地面上獲得 +25% 混沌抗性。在你毒菌地面上的敵人 -10% 所有抗性）"
+"(Arcane Might causes Increases and Reductions to Spell Damage to also apply to Attack Damage at that percentage of their value)","（秘能奇技會使對法術傷害的增減同時以一定比例套用其數值至攻擊傷害）"
+"(Arcane Surge grants 20% increased Cast Speed and 30% increased Mana Regeneration rate)","（秘能波動賦予增加 20% 施放速度和 30% 魔力回復率的效果）"
+"(Armour is treated as this percentage of its actual value, only for calculating damage mitigation)","（ 護甲被視為其實際價值的百分比，僅用於計算減傷 ）"
+"(Armour, Evasion Rating and Energy Shield are the standard Defences)","（護甲、閃避和能量護盾是標準防禦）"
+"(Attacks made against Enemies affected by Hallowing Flame gain 25% of Physical Damage as Extra Fire Damage.","（攻擊受到聖徒烈火影響的敵人時，會獲得一部分物理傷害的額外火焰傷害。聖徒烈火會在成功發動一次帶有額外傷害的攻擊時移除。聖徒烈火持續6秒，且施加者無法從該增益中受益）"
+"(Base Maximum Effect of Shock is 50% increased Damage taken)","（ 基礎最大感電效果為增加承受 50% 傷害 ）"
+"(Being Covered in Ash applies 20% less Movement Speed and 20% increased Fire Damage Taken)","（被餘燼纏身的敵人20%更少移動速度並增加承受20%火焰傷害）"
+"(Being Covered in Ash applies 20% less Movement Speed and 20% increased Fire Damage Taken, for 4 seconds)","（被餘燼纏身時20%更少移動速度並增加承受20%火焰傷害，持續 4 秒）"
+"(Bleeding which has been Aggravated always deals higher Damage as though the target was moving)","（加劇的流血效果宛如對方在移動一樣，總是會造成更高的傷害）"
+"(By default you gain 1 Valour on Melee Kill, or on Melee Hit against Rare or Unique enemies, no more than once every 0.5 seconds, up to a maximum of 50)","（預設情況下，近戰擊殺，或近戰擊中稀有或傳奇敵人可獲得 1 勇氣，每 0.5 秒不超過 1 次，最多獲得 50 勇氣）"
+"(Chaotic Might grants 30% of Physical Damage as extra Chaos Damage)","（混沌之力將提供等同30%物理傷害的額外混沌傷害）"
+"(Chill reduces Action Speed by up to 30%)","（ 冰緩減少最多 30% 行動速度 ）"
+"(Chill reduces Enemy Action Speed for 2 seconds)","（冰緩減少敵人行動速度，持續 2 秒）"
+"(Close Range is up to 2 metres)","（ 近距離最遠 2 米 ）"
+"(Crushed lowers Physical Damage Reduction by 15% for 4 seconds)","（ 壓碎降低 15% 物理傷害減免，持續 4 秒 ）"
+"(Dual Wielding inherently grants +20% chance to Block Attack Damage and 10% more Attack Speed)","（雙持武器會固定賦予 +20% 格擋攻擊傷害機率與 10% 更多攻擊速度）"
+"(Each Exposure applies -10% to the matching Resistance for 4 seconds)","（每個曝曬 -10% 對應的抗性 4 秒）"
+"(Each Exposure applies -10% to the matching Resistance)","（ 每個曝曬 -10% 對應的抗性 ）"
+"(Elusive initially grants 15% chance to Avoid All Damage from Hits, and 30% increased Movement Speed. The buff reduces its effect over time, removing itself at 0% effect. If you already have an Elusive buff, you cannot gain Elusive)","（ 靈巧初始給予 15% 機率避免全部擊中傷害、增加 30% 移動速度。增益效果隨著時間流逝，直到 0% 效果。若你已經有靈巧效果，則不能再獲得靈巧 ）"
+"(Enemies affected by Barnacles Convert 5% of Physical Damage to Cold and have 5% increased duration of Chill and Freeze on them. Each instance of Barnacles lasts 30 seconds and can be inflicted up to 10 times)","（受到藤壺影響的敵人，會將 5% 的物理傷害轉化為冰冷傷害，且其增加 5% 身上的冰冷異常狀態持續時間。每個藤壺狀態持續 30 秒，且最多可疊加 10 次）"
+"(Enemies on your Brine Ground have 30% increased effect of Lightning and Cold Ailments on them and have 25% reduced Armour and Evasion Rating. Allies on your Brine Ground gain 10% of Physical Damage as extra Cold Damage and as extra Lightning Damage)","（位於你的鹹水地面上的敵人，其增加30%所受到的閃電與冰冷異常狀態效果，且減少25%護甲與閃避值。位於你的鹹水地面上的友方，獲得等同10%物理傷害的額外冰冷傷害與額外閃電傷害）"
+"(Every Rage has an inherent effect of 1% more Attack Damage, and modifiers can add extra effects to Rage)","（每層盛怒固定會賦予 1% 額外攻擊傷害，詞綴可以為盛怒添加額外效果）"
+"(Explodes when your Ward is broken, dealing Physical Spell Damage around you equal to a percentage of your Ward and inflicting Enervation on Hit, a debuff that lowers Movement Speed by 20% and prevents Life and Energy Shield Recovery for 4 seconds)","（當你的保護被破壞時爆炸，對你周圍造成相當於你保護一定比例的物理法術傷害，並在命中時施加神經衰弱。神經衰弱是一種會使移動速度降低 20%、並在 4 秒內無法恢復生命與能量護盾的減益效果。）"
+"(Fanaticism grants Spells you Cast yourself 75% more Cast Speed, 75% less Cost and 75% increased Area of Effect)","（狂熱使你自己施放的法術有 75% 更多施放速度， 75% 更少消耗和增加 75% 範圍效果）"
+"(Farrul's Farric Presence is an Aura which grants 80% increased Accuracy Rating, 120% increased Critical Strike Chance and Take no Extra Damage from Critical Hits)","（費爾羅的獸性之姿為一種會使受到影響者增加80%命中值、120%暴擊機率，並且不會承受暴擊所帶來的額外傷害的光環）"
+"(Farrul's Fertile Presence is an Aura which grants 100% increased Damage, Regenerate 3% of Life per second and Cannot be Stunned)","（費爾羅的繁盛之姿為一種會使受到影響者增加100%傷害、每秒3%最大生命回復、和免疫暈眩的光環）"
+"(Farrul's Wild Presence is an Aura which grants 20% increased Attack, Cast and Movement Speed and prevents Action Speed from being lowered below the Base Value)","（ 費爾羅的荒野之姿為一種會使受到影響者增加20%攻擊、施法、和移動速度，且行動速度不能被調整至低於基礎值的光環）"
+"(Fire Ailments are Ignited and Scorched)","（ 火焰異常狀態為點燃和焦灼 ）"
+"(Fortifying grants an amount of Fortification based on the Damage of the Hit)","（ 護體根據擊中的傷害總量給予護體 ）"
+"(Freezes that would have a duration of 0.3 seconds or below are not inflicted)","（不會被施加持續時間為 0.3 秒或以下的凍結效果）"
+"(Hinder reduces movement speed by 30% for 4 seconds)","（受阻礙的敵人減少 30% 移動速度 4 秒）"
+"(Hinder reduces movement speed by 30%)","（受阻礙的敵人減少 30% 移動速度）"
+"(Hinder reduces movement speed)","（受阻礙的敵人減少移動速度）"
+"(Hits against Enemies on Profane Ground have 100% increased Critical Strike Chance, and Curses have 10% increased Effect on them)","（對褻瀆地面上的敵人的擊中增加 100% 暴擊率，且詛咒對它們的效果增加 10%）"
+"(Hoarfrost lasts 10 seconds and can be inflicted multiple times, each refreshing the duration of existing Hoarfrost on the target. Each Hoarfost increases Freeze Duration on the target by 20%. All Hoarfrost is removed if the target is Frozen)","（霜凍會持續 10 秒，且可以對目標重複施加多次，每次施加時都會刷新目標原先的霜凍持續時間。每層霜凍增加目標 20% 冰凍持續時間 。目標被凍結時，移除其身上所有的霜凍層數）"
+"(Life Recovery from Regeneration grants Blood Barrier while on Full Life. Maximum Blood Barrier is equal to 30% of your Maximum Life. Damage from Hits is taken from Blood Barrier before your Life or Energy Shield. 50% less Life Regeneration Rate)","（生命恢復給予的生命在滿血狀態下會提供鮮血護盾。最大護盾量等於最大生命的 30%。生命或能量護盾所受的擊中傷害會先從鮮血護盾中承受。擁有 50% 更少生命回復率）"
+"(Local Modifiers on Weapons that add damage to that Weapon do not grant you Added Damage, so are unchanged by this)","（武器上增加該武器傷害的區域詞綴不會給予你附加傷害，因此不受此影響）"
+"(Lucky things are rolled twice and the best result used)","（幸運令各種隨機數值計算兩次，並取高值做為結果。）"
+"(Malediction causes 10% reduced Damage dealt and 10% increased Damage taken)","（ 惡語術減少 10% 傷害並增加 10% 承受傷害 ）"
+"(Mana Burn causes you to lose 1% of your maximum Mana per stack per second)","（每層魔力灼燒使你每秒失去 1% 最大魔力）"
+"(Mania applies 4% increased Damage taken, 2% reduced Action Speed and 10% reduced Life and Energy Shield Recovery Rate for 15 seconds, and can be inflicted up to 15 times)","（幻想會在15秒內增加4%承受傷害，2%更少行動速度和10%更少生命和能量護盾恢復率，且可以被施加並堆疊15次）"
+"(Maximum Chance to Block Attack Damage cannot be raised above 90%)","（最大攻擊傷害格擋率可提高至 90%）"
+"(Maximum Chance to Block Spell Damage cannot be raised above 90%)","（最大法術傷害格擋率可提高至 90%）"
+"(Only one Hit every 0.5 seconds can cause you to gain Rage)","（僅每 0.5 秒擊中一次可使你獲得盛怒）"
+"(Overcapped Chance to Block is the amount by which Uncapped Chance to Block is higher than Maximum Chance to Block)","（ 超過上限的格擋率是指絕對格擋率高於最大格擋率的值 ）"
+"(Overcapped Resistance is the amount by whch Uncapped Resistance is higher than Maximum Resistance)","（ 超過上限的抗性是指絕對抗性高於最大抗性的值 ）"
+"(Passive Skills that are not Notable, Masteries, Keystones, or Jewel Sockets are Small)","（天賦點不是指核心、專精、關鍵天賦或珠寶插槽，而是小的天賦點）"
+"(Random Shrine buffs have a base duration of 20 seconds)","（隨機神殿增益效果的基礎持續時間為20秒）"
+"(Shock increases Damage taken by up to 50%)","（ 感電增加承受最多 50% 傷害 ）"
+"(Summons a spectral tiger companion that attacks nearby enemies and dies after a duration. Each spectral tiger grants you a buff that increases Critical Strike Chance, and increases Attack and Cast Speed. If you have the maximum number of them, refreshes the duration and life of an existing one instead)","（召喚一隻幽魂虎夥伴攻擊周遭敵人，並在一段時間後死亡。每一隻幽魂虎都為你帶來增加暴擊機率、以及增加攻擊和施放速度的增益。如果你已擁有最大數量的幽魂虎，則改為增加一隻的持續時間並重置其生命。）"
+"(Take 1% less Damage from Hits per Fortification. Maximum 20 Fortification)","（ 每 1 層護體承受 1% 更少擊中傷害。最大 20 層護體）"
+"(The Damage Types are Physical, Fire, Cold, Lightning, and Chaos)","（ 傷害種類分為物理、火焰、冰冷、閃電，和混沌 ）"
+"(The buff still applies to you after you leave the Banner's area)","（離開鬥旗的範圍之後，增益效果仍會套用在你身上）"
+"(They will also not be put on cooldown if they remain Usable)","（若維持可使用，它們也不會進入冷卻）"
+"(Tinctures periodically inflict Mana Burn on you while active)","（萃取物生效期間會週期性地對你造成魔力灼燒）"
+"(Uncapped Chance to Block is the value Chance to Block would have if ignoring Maximum Chance to Block)","（ 無上限格擋率是指若無視最大格擋率，格擋率可獲得的值 ）"
+"(Uncapped Resistance is the value Resistance would have if ignoring Maximum Resistance)","（不將抗性上限列入計算的抗性絕對值）"
+"(Unholy Might grants 100% of Physical Damage converted to Chaos Damage and 25% chance to apply Withered on Hit)","（不潔之力給予將100%的物理傷害轉換成混沌傷害，與25%擊中時施加凋零的機率）"
+"(Unlucky things are rolled twice and the worst result used)","（不幸令各種隨機數值計算兩次，並取低值做為結果。）"
+"(Vaal Non-Aura Skills require 80% less Souls. Vaal Non-Aura Skills require 100% increased Souls per Vaal Skill used in the past 8 seconds)","（非光環的瓦爾技能有 80% 更少靈魂消耗。過去 8 秒每個使用的瓦爾技能，都會使非光環的瓦爾技能增加 100% 靈魂消耗）"
+"(Valour is gained while you have a Banner skill and augments the power of those skills)","（當你有鬥旗技能時可獲得勇氣，並且可增強那些技能的威力）"
+"(Weeping Wounds cause you to lose 1% of your maximum Life per second per stack. Tinctures deactivate when you have 1 life remaining)","（每層啼泣創傷使你每秒失去 1% 最大生命。萃取物會在你剩餘 1 點生命時失效）"
+"(When you reach full Energy Shield, Sacrifice all Energy Shield to gain +5% to all Maximum Resistances for 4 seconds)","（當你滿能量護盾時，獻祭全部能量護盾以獲得 +5% 全部最大抗性 4 秒）"
+"(While you have this passive allocated, you will have the option to permanently hire Mercenaries found in the wild. Permanently hired Mercenaries and their Minions deal less Damage than temporarily hired Mercenaries, but you can change what gear they have equipped. Passives that affect your Mercenary do not affect temporarily hired Mercenaries. Permanently hired Mercenaries will only follow Luminaries with this passive allocated)","（當配置此天賦時，你將可以選擇永久僱用在野外發現的傭兵。永久僱用的傭兵及其召喚物所造成的傷害會低於臨時僱用的傭兵，但你可以更換他們所裝備的裝備。影響你傭兵的被動技能不會對臨時僱用的傭兵生效。永久僱用的傭兵只會跟隨配置了此天賦的輝耀使徒）"
+"(Wild Savagery grants 100% increased Physical Damage, 10% increased Action Speed, Hits ignore Enemy Physical Damage Reduction and Cannot be Stunned)","（荒野蠻怒給予增加100%物理傷害、10%行動速度、擊中無視敵人物理傷害減免和無法被暈眩）"
+"+0.2 metres to Melee Strike Range while Holding a Shield","持盾時，+0.2 米近戰打擊距離"
+"+0.4 metres to Melee Strike Range while at least 5 Enemies within 6 metres","6 公尺內至少有 5 名敵人時，+0.4 米近戰打擊距離"
+"+1 Armour per 10 Unreserved Maximum Mana","每 10 未保留的最大魔力 +1 護甲"
+"+1 to Level of all Chaos Skill Gems","全部混沌技能寶石等級 +1"
+"+1 to Level of all Cold Skill Gems","全部冰冷技能寶石等級 +1"
+"+1% Chance to Block Attack Damage per 5% Chance to Block on Equipped Shield","每 5% 裝備盾牌上的格擋率，+1% 攻擊傷害格擋率"
+"+1% Chance to Block Spell Damage per 5% Chance to Block Attack Damage","每 5% 攻擊傷害格擋率 +1% 法術傷害格擋率"
+"+1% Chance to Suppress Spell Damage per 15 Dexterity","每 15 點敏捷 +1 法術傷害壓抑率"
+"+1% to Cold Damage over Time Multiplier for each 4% Overcapped Cold Resistance","每有 4% 超限冰冷抗性，+1% 冰冷持續傷害加成"
+"+1% to Critical Strike Chance of Herald Skills","+1% 捷技能的暴擊率"
+"+1% to Off Hand Critical Strike Chance while Dual Wielding","雙持時 +1% 副手暴擊率"
+"+1% to all maximum Elemental Resistances if you have Killed a Cursed Enemy Recently","若你近期有擊殺被詛咒的敵人，+1% 全部最大元素抗性"
+"+10% Chance to Block Attack Damage while at Maximum Endurance Charges","到達最大耐力球時 +10% 攻擊傷害格擋率"
+"+10% Chance to Block Spell Damage while at Maximum Power Charges","到達最大暴擊球時，+10% 法術傷害格擋率"
+"+10% chance to Suppress Spell Damage for each Dagger you're Wielding","每個你裝備的匕首，+10% 壓抑法術傷害率"
+"+10% to Critical Strike Multiplier against Taunted Enemies","對被嘲諷的敵人 +10% 暴擊加成"
+"+10% to Critical Strike Multiplier per Enemy within 6 metres, up to +100%","6 公尺內的每個敵人 +10% 暴擊加成，最多 +100%"
+"+10% to Critical Strike Multiplier while wielding a Staff","持長杖時+10%暴擊傷害加成"
+"+10% to Damage over Time Multiplier if you've Killed Recently","若你近期有擊殺，+10% 持續傷害加成"
+"+10% to all Elemental Resistances and maximum Elemental Resistances while affected by a Non-Vaal Guard Skill","被非瓦爾守護技能影響時，+10% 全部元素抗性和最大元素抗性"
+"+10% to all Elemental Resistances and maximum Elemental Resistances while affected by a Non-Vaal Guard Skill
+20% additional Physical Damage Reduction while affected by a Non-Vaal Guard Skill
+20% more Damage taken if a Non-Vaal Guard Buff was lost Recently","被非瓦爾守護技能影響時，+10% 全部元素抗性和最大元素抗性
+被非瓦爾守護技能影響時，有 20% 額外物理傷害減免
+若近期失去非瓦爾守護增益效果，承受 20% 更多傷害"
+"+12% chance to Suppress Spell Damage while moving","移動時，+12% 壓抑法術傷害率"
+"+12% to Damage over Time Multiplier for Poison you inflict on Bleeding Enemies","對流血的敵人 +12% 你造成中毒的持續傷害加成"
+"+15 to all Attributes","+15 全能力"
+"+15% Chance to Block Attack Damage if you have not Blocked Recently","若你近期沒有格擋，+15% 攻擊傷害格擋率"
+"+15% to Critical Strike Multiplier if you dealt a Critical Strike with a Herald Skill Recently","若你近期有使用捷技能造成暴擊，+15% 暴擊加成"
+"+15% to Critical Strike Multiplier with Claws or Daggers","使用爪或匕首時 +15% 暴擊加成"
+"+15% to Maximum Effect of Shock","+15% 最大感電效果"
+"+2% Chance to Block Spell Damage for each 1% Overcapped Chance to Block Attack Damage","每 1% 超過上限的攻擊傷害格擋率 +2% 法術傷害格擋率"
+"+20% chance to Ignite, Freeze, Shock, and Poison Cursed Enemies","+20% 機率點燃、冰凍、感電和中毒被詛咒的敵人"
+"+20% to Critical Strike Multiplier if you've been Channelling for at least 1 second","若你至少有引導施放 1 秒，+20% 暴擊加成"
+"+25% to Critical Strike Multiplier against Unique Enemies","對傳奇敵人 +25% 暴擊加成"
+"+3 to Level of all Critical Support Gems","+3 全部暴擊輔助寶石的等級"
+"+3% to Damage over Time Multiplier for Bleeding per Endurance Charge","每顆耐力球 +3% 流血持續傷害加成"
+"+30% Chaos Resistance against Damage Over Time","對持續傷害有 +30% 混沌抗性"
+"+30% to Critical Strike Multiplier if you have Blocked Recently","若近期有格擋，+30% 暴擊加成"
+"+30% to Critical Strike Multiplier if you've taken a Savage Hit Recently","若你近期有承受殘暴打擊，+30% 暴擊加成"
+"+30% to Critical Strike Multiplier while wielding a Staff","持長杖時+30%暴擊傷害加成"
+"+4% to Critical Strike Multiplier for each Mine Detonated","近期每個爆炸的地雷 +4% 暴擊加成，"
+"+4% to Critical Strike Multiplier for each Mine Detonated
+Recently, up to 40%","近期每個爆炸的地雷 +4% 暴擊加成，
+最多 40%"
+"+5 to Dexterity per Allocated Mastery Passive Skill","每個已配置的專精天賦 +5 敏捷"
+"+5 to Intelligence per Allocated Mastery Passive Skill","每個已配置的專精天賦 +5 智慧"
+"+5 to Maximum Virulence","毒性上限 +5"
+"+5 to Strength per Allocated Mastery Passive Skill","每個已配置的專精天賦 +5 力量"
+"+5% Chance to Block Attack Damage while Channelling","引導施放時 +5% 攻擊傷害格擋率"
+"+5% Chance to Block Spell Damage while Channelling","引導施放時 +5% 法術傷害格擋率"
+"+5% to Physical Damage over Time Multiplier while wielding an Axe or Sword","持斧或劍時，+5% 物理持續傷害加成"
+"+6% to Damage over Time Multiplier for Bleeding you inflict on Poisoned Enemies","對中毒的敵人你所造成的流血 +6% 持續傷害加成"
+"+6% to Damage over Time Multiplier for Poison while wielding a Claw or Dagger","持爪或匕首 +6% 中毒持續傷害加成"
+"+6% to Damage over Time Multiplier for Poison you inflict on Bleeding Enemies","對流血的敵人 +6% 你造成中毒的持續傷害加成"
+"+6% to Physical Damage over Time Multiplier if you've Spent Life Recently","若你近期有消耗生命，+6% 物理持續傷害加成"
+"+6% to Physical Damage over Time Multiplier if you've dealt a Critical Strike Recently","若你近期有造成暴擊 +6% 物理持續傷害加成"
+"+60% to Critical Strike Multiplier if you haven't dealt a Critical Strike Recently","若近期沒有造成暴擊，+60% 暴擊加成"
+"+8% Chance to Block Attack Damage if you've Stunned an Enemy Recently","若你近期有暈眩敵人，+8% 攻擊傷害格擋率"
+"+8% Chance to Block Spell Damage if you've Cast a Spell Recently","若你近期有施放法術，+8% 法術傷害格擋率"
+"-1 to maximum number of Summoned Totems","-1 召喚圖騰的最大數量"
+"-1 to maximum number of Summoned Totems
+You can have an additional Brand Attached to an Enemy","-1 召喚圖騰的最大數量
+你可以對敵人附著 1 個額外烙印"
+"-10% to maximum Chance to Block Attack Damage","-10% 最大攻擊傷害格擋率"
+"-10% to maximum Chance to Block Attack Damage
+-10% to maximum Chance to Block Spell Damage
++2% Chance to Block Spell Damage for each 1% Overcapped Chance to Block Attack Damage","-10% 最大攻擊傷害格擋率
+-10% 最大法術傷害格擋率
+每 1% 超過上限的攻擊傷害格擋率 +2% 法術傷害格擋率"
+"-10% to maximum Chance to Block Spell Damage","-10% 最大法術傷害格擋率"
+"-2% to all Resistances for each Corrupted Item Equipped","每件裝備的已汙染物品 -2% 全部抗性"
+"-20% to Critical Strike Multiplier with Swords","-20% 劍暴擊加成"
+"-3 to maximum Fortification","-3 最大護體"
+"-30% to Fire Resistance","-30% 火焰抗性"
+"-40 Damage taken of each Damage Type from Spell Hits per Bark","擊中每層木質外膚的每種傷害類型會-40承受法術傷害"
+"-8 to Total Mana Cost of Skills","-8 技能總魔力消耗"
+"1.5% of Physical Damage prevented from Hits in the past
+10 seconds is Regenerated as Life per second","過去 10 秒阻止擊中的 1.5% 總物理傷害會每秒回復生命"
+"10% chance to Blind Enemies within 6 metres when you use an Elemental Skill","當你使用元素技能時，有 10% 機率致盲 6 公尺內的敵人"
+"10% increased Critical Strike Chance for each Mine Detonated
+Recently, up to 100%","近期每個爆炸的地雷增加 10% 暴擊率，
+最多 100%"
+"10% increased Effect of Arcane Surge on you per
+200 Mana spent Recently, up to 50%","近期每消耗 200 魔力，
+增加你身上秘能波動 10% 效果，最多 50%"
+"10% increased Effect of your Marks per maximum Power Charge","每個最大暴擊球增加 10% 你的印記效果"
+"10% increased Mana Cost Efficiency of Mark Skills","增加 10% 印記技能的魔力消耗效用"
+"10% increased Mana Cost Efficiency of Spells","增加 10% 法術的魔力消耗效用"
+"10% of Life Leech is Instant per Equipped Claw","每個裝備的爪，10% 偷取為立即"
+"100% chance to Defend with 200% of Armour
+Maximum Damage Reduction for any Damage Type is 50%","100% 機率用 200% 護甲防禦
+對任何傷害類型的最大傷害減免為 50%"
+"100% increased Armour and Energy Shield from Equipped Body Armour if Equipped Helmet,
+Gloves and Boots all have Armour and Energy Shield","若裝備的手套、頭盔和鞋子都有護甲和能量護盾，
+增加 100% 來自裝備胸甲的護甲和能量護盾"
+"100% increased Cost Efficiency of Retaliation Skills","增加 100% 反擊技能的消耗效用"
+"12% increased maximum Life and Mana if your equipped Staff has a Red and Blue Socket","若你裝備的長杖擁有一個紅色和藍色插槽，增加 12% 最大生命和魔力"
+"15% increased Area of Effect for Attacks while you have an Ally within 6 metres","若你 6 公尺內至少有一名友方，增加 15% 攻擊範圍效果"
+"15% less Damage taken while you have a Totem","當你擁有一個圖騰時承受 15% 更少傷害"
+"20% chance on Hit to remove all Impales from Enemy
+Impales removed this way multiply their Reflected Damage for this Hit by the number of Hits they have left","擊中時有 20% 機率移除敵人身上全部穿刺
+以此方式移除穿刺，會根據穿刺剩於擊中次數來乘算此擊中的反射傷害"
+"20% increased Critical Strike Chance while wielding a Staff","持長杖時增加20%暴擊率"
+"20% increased Mana Cost Efficiency of Curse Skills","增加 20% 詛咒技能的魔力消耗效用"
+"20% increased Mana Cost Efficiency of Link Skills","增加 20% 連結技能的魔力消耗效用"
+"20% increased Mana Cost Efficiency of Mark Skills","增加 20% 印記技能的魔力消耗效用"
+"20% increased Mana Cost Efficiency of Spells","增加 20% 法術的魔力消耗效用"
+"20% increased Maximum total Life Recovery per second from
+Leech if you've dealt a Critical Strike recently","若你近期有造成暴擊
+偷取的每秒最大生命恢復總量增加 20%"
+"20% increased magnitude of Hallowing Flame you inflict","增加20%你施加的聖徒烈火幅度"
+"20% less Attack Damage taken if you haven't been Hit by an Attack Recently
+10% more chance to Evade Attacks if you have been Hit by an Attack Recently
+20% more Attack Damage taken if you have been Hit by an Attack Recently","若你近期沒有被擊中，承受 20% 更少攻擊傷害
+若你近期被攻擊擊中，10% 更多閃避攻擊率
+若你近期被攻擊擊中，承受 20% 更多攻擊傷害"
+"25% chance to Intimidate Enemies within 4 metres for 4 seconds on Melee Kill","近戰擊殺時有 25% 機率威嚇 4 公尺內的敵人 4 秒"
+"25% chance to Trigger Level 20 Summon Elemental Relic when you or Allies within 6 metres Kill an Enemy, or Hit a Rare or Unique Enemy","當你或 6 公尺內的友方擊殺敵人或擊中稀有或傳奇敵人時，有 25% 機率觸發等級 20 的召喚元素聖物"
+"25% chance to deal a Stunning Hit to Enemy Monsters within 6 metres when you're Stunned","當你被暈眩時，有 25% 機率暈眩 6 公尺內的敵人怪物"
+"25% chance to open Chests within 6 metres when you Cast a Spell","當你施放法術時，有 25% 機率開啟 6 公尺內的寶箱"
+"25% more Damage while there is at most one Rare or Unique Enemy within 6 metres","當 6 公尺內的最多至有 1 個稀有或傳奇敵人，你造成 25% 更多傷害"
+"25% more Maximum Lightning Damage
+50% less Minimum Lightning Damage
+Cannot deal non-Lightning Damage","25% 更多最大閃電傷害
+50% 更少最小閃電傷害
+無法造成非閃電傷害"
+"3% of Leech is Instant per maximum Power Charge","每個最大暴擊球會使 3% 偷取為立即"
+"30% increased Armour and Evasion Rating if your Main Hand Weapon","若你的主手武器擁有一個紅色和"
+"30% increased Armour and Evasion Rating if your Main Hand Weapon
+has a Red and Green Socket","若你的主手武器擁有一個紅色和
+綠色插槽，增加 30% 護甲和閃避值"
+"30% increased Critical Strike Chance while wielding a Staff","持長杖時增加30%暴擊率"
+"30% less Spell Critical Strike Chance","30% 更少法術暴擊率"
+"35% less Damage taken while there are at least two Rare or Unique Enemies within 6 metres","6 公尺內至少有兩個以上的稀有或傳奇敵人時，承受 35% 更少傷害"
+"40% increased Accuracy Rating while you have an Ally within 6 metres","當你 6 公尺內有友方時，增加 40% 命中值"
+"40% increased Critical Strike Chance if you've Summoned a Totem Recently","如果你近期召喚了一根圖騰，增加40%暴擊率"
+"40% increased Critical Strike Chance while wielding a Staff","持長杖時增加40%暴擊率"
+"40% more Attack Damage if Accuracy Rating is higher than Maximum Life
+Never deal Critical Strikes","若命中值高於最大生命，有 40% 更多攻擊傷害
+不會造成暴擊"
+"5% chance to Defend with 200% of Armour for each
+time you've been Hit by an Enemy Recently, up to 30%","近期內你每被擊中一次，
+有 5% 機率使用 200% 護甲防禦，至多 30%"
+"5% increased Poison Duration for each Poison you have inflicted Recently, up
+to a maximum of 100%","近期每個你造成的中毒增加 5% 中毒持續時間，最多 100%"
+"50% chance to gain a Brine Charge instead of an Endurance Charge","50% 機率在獲得1顆耐力球時改為獲得1顆海洋球"
+"50% increased Effect of your Marks while Elusive","靈巧時增加50%你印記的效果"
+"50% increased Projectile Speed while you have an active Tincture","當你擁有一個啟用中的萃取物時，增加50%投射物速度"
+"50% less Cost of Link Skills","連結技能擁有 50% 更少消耗"
+"50% less Flask Life Recovery rate","50%更少藥劑生命恢復率"
+"50% less Life Regeneration Rate
+50% less maximum Total Life Recovery per Second from Leech
+Energy Shield Recharge instead applies to Life","50% 更少生命回復率
+50% 更少來自偷取的每秒最大總恢復
+能量護盾充能套用至生命"
+"50% less Minimum Lightning Damage","50% 更少最小閃電傷害"
+"50% of Physical, Cold and Lightning Damage Converted to Fire Damage
+Deal no Non-Fire Damage","50% 物理、冰冷、閃電傷害轉換成火焰傷害。
+除火焰傷害外不造成其他傷害"
+"60% increased Critical Strike Chance while wielding a Staff","持長杖時增加60%暴擊率"
+"A Primalist of the
+Wildwood answers
+to no one.","荒野始者不受
+任何人支配。"
+"A Warden of the Maji has sworn
+to walk the righteous path.","聖賢守護者誓死走在正義的道路上。"
+"A Warlock of the Mists
+ seeks mastery over
+the darkness.","嵐之術士追尋
+      黑暗的控制權。"
+"A sacred duty. An ancestral promise.","神聖的職責。先祖的承諾。"
+"A sacred duty. An ancestral promise.
+Deliver the fury of the wilds and
+tear evil asunder.","神聖的職責。先祖的承諾。
+釋放野性的憤怒
+並將邪惡撕裂。"
+"A woman can change the world","一支精準的箭矢，"
+"A woman can change the world 
+with a single well-placed arrow.","一支精準的箭矢，
+即可改變世界的女人。"
+"Abyssal Bloodline","深淵血裔"
+"Afarud Ritual","阿法魯德祭儀"
+"All other Summoned Totems die when you Summon a Totem","當你召喚圖騰時使所有已召喚的圖騰死亡"
+"Allies within 6 metres count as having Fortification equal to yours","6 公尺內的友方視為獲得等同於你擁有的護體"
+"Arcane Conservation","奧法封存"
+"Arcane Surge also grants 10% more Spell Damage to you","秘能波動同時會賦予你10%更多法術傷害"
+"Arcane Surge also grants 20% increased Mana Cost Efficiency to you","秘能波動同時使你增加 20% 魔力消耗效用"
+"Arcane Surge also grants 20% more Spell Damage to you","秘能波動同時會賦予你20%更多法術傷害"
+"Arcane Surge also grants 20% of Damage taken Recouped as Mana to you","秘能波動同時使你承受的 20% 傷害補償為你的魔力"
+"Armour Display","護甲展示架"
+"Attack Area of Effect and Accuracy","攻擊範圍效果和命中"
+"Attack Cost Efficiency","攻擊消耗效用"
+"Attack Projectiles always inflict Bleeding and Maim, and Knock Back Enemies
+Projectiles cannot Pierce, Fork or Chain","攻擊投射物一並造成流血、癱瘓和擊退敵人
+投射物不會穿透、分裂或連鎖"
+"Attacks have 100% Arcane Might while wielding a Wand","持有法杖時，攻擊擁有 100% 秘能奇技"
+"Auras from your Skills can only affect you
+Aura Skills have 1% more Aura Effect per 2% of maximum Mana they Reserve
+40% more Mana Reservation of Aura Skills","來自你技能的光環只會影響你
+每 2% 光環保留的最大魔力，使光環技能有 1% 更多光環效果
+40% 更多光環技能的魔力保留"
+"Auras from your Skills grant 2% increased Attack and Cast
+Speed to you and Allies","你的技能光環給予你和友方增加 2% 攻擊和施放速度"
+"Auras from your Skills grant 3% increased Attack and Cast
+Speed to you and Allies","你的技能光環給予你和友方增加 3% 攻擊和施放速度"
+"Auras from your Skills have 8% increased Effect on you for
+each Herald affecting you, up to a maximum of 40%","每個影響你的捷光環，
+減少 8% 你身上來自你技能的光環效果，最多 40%"
+"Base Ignite Duration is 1 second","基礎點燃持續時間為1秒"
+"Bestowed Knighthood","授予爵位"
+"Bitter Frost","刺骨酷寒"
+"Bitter Lash","苦澀鞭笞"
+"Bleeding Enemies you Kill Explode, dealing 20% of
+their Maximum Life as Physical Damage","擊殺流血的敵人時產生爆炸，造成等同其 20% 最大生命的物理傷害"
+"Bone Feeders","噬骨者"
+"Bound Flesh","血肉結合"
+"Bow Skills have +6% to Damage over Time Multiplier","弓技能 +6% 持續傷害加成"
+"Box of Jewels","珠寶箱"
+"Breachlord Bloodline","裂痕君王血裔"
+"Brine Rot","鹹水腐化"
+"Cannot Evade enemy Attacks
+Cannot be Stunned","不能閃避敵人攻擊
+不會被暈眩"
+"Cannot Ignite, Chill, Freeze or Shock
+Critical Strikes inflict Scorch, Brittle and Sapped","不能點燃、冰緩、冰凍或感電
+暴擊造成焦灼、易碎和殘喘"
+"Cannot Recover Energy Shield to above Armour
+3% of Physical Damage prevented from Hits Recently is Regenerated as Energy Shield per second","能量護盾不能回復超過護甲
+近期被防止擊中的 3% 總物理傷害，以每秒回復為能量護盾"
+"Cannot Recover Energy Shield to above Evasion Rating
+Every 2 seconds, gain a Ghost Shroud, up to a maximum of 3
+When Hit, lose a Ghost Shroud to Recover Energy Shield equal to 3% of your Evasion Rating","能量護盾不能回復超過閃避值
+每 2 秒獲得 1 層幽魂屍布，最多 3 層。
+被擊中時，失去 1 層幽魂屍布以回復 3% 等同你閃避值的能量護盾"
+"Cast Speed and Spell Mana Cost Efficiency","施放速度和法術魔力消耗效用"
+"Caster Weapon Display","施法武器展示架"
+"Champion that which 
+ you love. He who fights
+ for nothing, dies
+ for nothing.","受人愛戴的冠軍，
+不為任何而戰，
+不為任何而死。"
+"Chance to Block Attack Damage is doubled
+Chance to Block Spell Damage is doubled
+You take 65% of Damage from Blocked Hits","格擋攻擊傷害率加倍
+格擋法術傷害率加倍
+你承受 65% 已格擋擊中的傷害"
+"Cold Resistance and Effect of Cold Ailments","冰冷抗性和冰冷異常狀態效果"
+"Conjoined Spire","共生之尖"
+"Conquer not the darkness within.","不要征服內心之中的黑暗。"
+"Conquer not the darkness within.
+Use it. Make it your strength.","不要征服內心之中的黑暗。
+利用它。將其化為你的力量。"
+"Consecrated Ground Effect","奉獻地面效果"
+"Consecrated Ground Effect and Accuracy","奉獻地面效果與命中"
+"Consecrated Ground you create also grants
+50% reduced duration of Damaging Ailments on you","你製造的奉獻地面也會使你身上的
+傷害性異常狀態持續時間縮短 50%"
+"Consecrated Ground you create causes Life Regeneration to
+also Recover Energy Shield for you and Allies","你製造的奉獻地面對你和友方恢復生命和能量護盾"
+"Consecrated Ground you create grants 30% increased Accuracy Rating to you and Allies","你創造的奉獻地面會增加30%你和友方的命中值"
+"Contemplative Meditation","沉思冥想"
+"Cost Efficiency","消耗效用"
+"Crawling out of the dark,
+you seek the exquisite
+light of meaning.","從黑暗之中爬行而出，
+你追尋著優雅的意涵之光。"
+"Cryogenesis","霜晶滅世"
+"Curse Mana Cost Efficiency","詛咒魔力消耗效用"
+"Damage over Time Multiplier for Ailments is equal to Critical Strike Multiplier
+Critical Strikes do not deal extra Damage
+Non-Critical Strikes cannot inflict Ailments","異常狀態的持續傷害加成等同於暴擊加成
+暴擊不會造成額外傷害
+非暴擊無法造成異常狀態"
+"Damageable Minions deal 30% increased Damage for each second they have been alive,","可被傷害的召喚物會根據存活時間每秒增加30%傷害"
+"Damageable Minions deal 30% increased Damage for each second they have been alive,
+up to a maximum of 150%","可被傷害的召喚物會根據存活時間每秒增加30%傷害
+，最大150%"
+"Damageable Minions take 5% increased Damage for each second they have been alive,","可被傷害的召喚物會根據存活時間每秒增加5%承受傷害"
+"Damageable Minions take 5% increased Damage for each second they have been alive,
+up to a maximum of 50%","可被傷害的召喚物會根據存活時間每秒增加5%承受傷害
+，最大50%"
+"Death is a banquet. 
+ It's up to the murderer 
+ to write the menu.","死亡是一場盛宴，
+由刺殺者寫下菜單。"
+"Deep within you, the chains
+of life itself were forged
+with intent...","在你內心深處，
+生命本身的鎖鏈被鑄就，
+並懷抱著某種意志……"
+"Delirious Bloodline","譫妄血裔"
+"Deliver the fury of the wilds and","釋放野性的憤怒"
+"Determination has 50% increased Aura Effect while at Minimum Endurance Charges","擁有最小耐力球時，增加50%堅定光環效果"
+"Dexterity provides no inherent bonus to Evasion Rating
++1% Chance to Suppress Spell Damage per 15 Dexterity","敏捷不提供固有的閃避值加成
+每 15 點敏捷 +1 法術傷害壓抑率"
+"Dexterity's Accuracy Bonus instead grants +3 to Accuracy Rating per Dexterity","敏捷的命中加成改為每點敏捷 +3 命中值"
+"Discipline has 50% increased Aura Effect while at Minimum Power Charges","擁有最小暴擊球時，增加50%紀律光環效果"
+"Distant screaming echoes...
+the Well of Souls, calling
+to you from below...","尖嘯聲從遠處迴盪而來... 
+那是靈魂深井對你的呼喚..."
+"Draugurflames burn enemies around you for 8 seconds after you Ignite a target","屍鬼之焰會在你點燃一個目標後於你周遭燃燒，持續 8 秒"
+"Drink deeply from God's
+ chalice, for the faithful
+ will never find it empty.","深飲上帝的聖杯，
+對忠實的信徒永遠不會乾枯。"
+"Drop Brine Ground while moving, lasting 4 seconds","移動時留下鹹水地面，持續 4 秒"
+"Each Mine applies 2% increased Damage taken to Enemies within 6 metres, up to 10%","每個地雷會使其對它 6 公尺內對它附近敵人增加 2% 承受傷害，最多 10%"
+"Each Mine applies 2% reduced Damage dealt to Enemies within 6 metres, up to 10%","每個地雷會使其對它 6 公尺內對它附近敵人減少 2% 造成傷害，最多 10%"
+"Each Totem applies 1% increased Damage taken to Enemies within 3 metres","每個圖騰對其 3 公尺內的敵人增加 1% 承受傷害"
+"Elemental Hit's Added Damage cannot be replaced this way","元素打擊的附加傷害無法以此方式被取代"
+"Elusive also grants +40% to Critical Strike Multiplier for Skills Supported by Nightblade","靈巧同時 +40% 暴擊加成至被夜刃輔助的技能"
+"Embrace the serene
+power that is undeath.","<size:48>{擁抱沉寂的不死之力。}"
+"Enemies Chilled by your Hits have Cold Damage taken increased by Chill Effect","受到你擊中而冰緩的敵人會根據冰緩效果增加承受傷害"
+"Enemies Chilled by your Hits have Cold Damage taken increased by Chill Effect
+Enemies in your Chilling Areas have Cold Damage taken increased by Chill Effect
+Cannot deal non-Cold Damage","受到你擊中而冰緩的敵人會根據冰緩效果增加承受傷害
+位於你冰緩區域內的敵人會根據冰緩效果增加承受傷害
+無法造成非冰冷傷害"
+"Enemies in your Chilling Areas have Cold Damage taken increased by Chill Effect","位於你冰緩區域內的敵人會根據冰緩效果增加承受傷害"
+"Enemies within 3 metres are Chilled","3 公尺內的敵人被冰緩"
+"Enemies within 3 metres have Cold Exposure while you are affected by Herald of Ice","你被冰霜之捷影響時，3 公尺內的敵人有冰冷曝曬"
+"Enemies within 3 metres have Fire Exposure","3 公尺內的敵人有火焰曝曬"
+"Enemies within 3 metres have Fire Exposure while you are affected by Herald of Ash","你被灰燼之捷影響時，3 公尺內的敵人有火焰曝曬"
+"Enemies within 3 metres have Lightning Exposure while you are affected by Herald of Thunder","你被閃電之捷影響時，3 公尺內的敵人有閃電曝曬"
+"Enemies within 3.5 metres are Blinded","3.5 公尺內的敵人被致盲"
+"Enemies within 6 metres are Covered in Ash if you haven't moved in the past 2 seconds","若過去 2 秒你沒有移動， 6 公尺內的敵人被餘燼纏身"
+"Enemies within 6 metres are Intimidated while you have Rage","你有盛怒時，6 公尺內的敵人被威嚇"
+"Enemies within 6 metres cannot gain Power, Frenzy or Endurance Charges","6 公尺內的敵人不能獲得暴擊、狂怒或耐力球"
+"Enemies you Kill that are affected by Elemental Ailments
+grant 100% increased Flask Charges","擊殺受元素異常狀態影響的敵人
+增加 100% 藥劑充能"
+"Enemy Monsters within 6 metres have Fire Resistance against
+Damage over Time is -20% while you are Stationary","你站立時，6 公尺內的敵人怪物的火焰抗性對持續傷害為 -20%"
+"Energy Shield Recharge is not interrupted by Damage if Recharge began Recently
+40% less Energy Shield Recharge Rate","若能量護盾在近期開始充能，則不會被傷害阻斷
+40% 更少能量護盾充能率"
+"Evasion Rating is Doubled against Projectile Attacks
+25% less Evasion Rating against Melee Attacks","閃避值對投射物攻擊為 2 倍
+對近戰攻擊有 25% 更少閃避值"
+"Every 10 seconds, gain 30% of Physical Damage
+as Extra Fire Damage for 4 seconds","每 10 秒，獲得 30% 物理傷害的額外火焰傷害 5 秒"
+"Every 10 seconds:
+Take 50% less Damage from Hits for 5 seconds
+Take 75% less Damage over Time for 5 seconds","每 10 秒內:
+5 秒承受 50% 更少來自擊中的傷害
+5 秒承受 75% 更少持續傷害"
+"Every 3 seconds, Consume a Corpse within 5 metres to Recover 10% of Life","每 3 秒，消耗 5 公尺內的屍體恢復 10% 生命"
+"Every 4 seconds, 50% chance to Freeze Non-Frozen Enemies within 6 metres for 0.4 seconds","每 4 秒，有 50% 機率冰凍 6 公尺內的未被冰凍的敵人 0.4 秒"
+"Every 4 seconds, remove Curses and Ailments from you","每4秒，移除自身的詛咒和異常狀態"
+"Every second, Consume a nearby Corpse to Recover 5% of Life and Mana
+10% more Damage taken if you haven't Consumed a Corpse Recently","每秒消耗附近 1 個屍體回復 5% 生命和魔力
+若你近期沒有消耗屍體，承受 10% 更多傷害"
+"Every second, inflict Withered on Enemies within 6 metres for 15 seconds","每秒對6公尺範圍內的敵人施加凋零，持續15秒"
+"Everyone knows how to die. 
+ Some just need a little nudge 
+to get them started.","<size:50>{所有人都知道如何死亡，
+只是某些人需要幫忙輕輕推一把。}"
+"Exposure inflicted this way applies -25% to Resistances","以此方式造成的曝曬 -25% 抗性"
+"Exposure you inflict applies at least -18% to the affected Resistance","你造成的曝曬至少套用 -18% 被影響的抗性"
+"Feed a storm with savage intent 
+and not even the strongest walls
+will hold it back.","將野蠻意向奉獻於風暴中，
+最堅固的高牆也將無法抵擋。"
+"Fiery Aegis","烈炎聖盾"
+"Fire Exposure you inflict applies an extra -5% to Fire Resistance","你造成的火焰曝曬套用額外 -5% 火焰抗性"
+"Flasks adjacent to active Tinctures gain 2 charges when you Hit an
+Enemy with a Melee Weapon, no more than once every second","當你使用近戰武器擊中敵人時，與啟用萃取物相鄰的藥劑
+獲得 2 充能，每秒不超過 1 次"
+"Flasks adjacent to active Tinctures gain 3 charges when you Hit an
+Enemy with a Melee Weapon, no more than once every second","當你使用近戰武器擊中敵人時，與啟用萃取物相鄰的藥劑
+獲得 3 充能，每秒不超過 1 次"
+"Flasks adjacent to applied Tincture have 10% increased Effect when
+used if you've Hit an enemy with a Weapon Recently","若你近期有使用武器擊中敵人，當使用時相鄰套用萃取物的藥劑增加 10% 效果"
+"Flasks adjacent to applied Tincture have 30% increased Effect when
+used if you've Hit an enemy with a Weapon Recently","若你近期有使用武器擊中敵人，當使用時相鄰套用萃取物的藥劑增加 30% 效果"
+"For each corpse within 6 metres, you and Allies within 6 metres Regenerate 0.2% of Energy Shield per second, up to 2.0% per second","6 公尺內每個屍體會使你和 6 公尺內的友方每秒回復 0.2% 能量護盾，最多每秒 2.0%"
+"For each corpse within 6 metres, you and Allies within 6 metres Regenerate 5 Mana
+per second, up to 50 per second","6 公尺內每個屍體會使你和 6 公尺內的友方每秒回復 5 魔力，最多每秒 50"
+"Foulborn Tremor Rod","穢生．顫抖之杖"
+"From there, be remade.","在那裡，獲得重塑。"
+"Gain 1 Gale Force when you use a Skill
+10% increased Effect of Tailwind on you per Gale Force","當你使用技能時獲得 1 颶風之力
+每個颶風之力增加 10% 你身上流順之風的效果"
+"Gain 1 Unbound Fury when you inflict an Elemental Ailment with a Hit on an Enemy, no more than once every 0.2 seconds for each type of Ailment
+Cannot gain Unbound Fury while Unbound","當你擊中敵人並造成元素異常狀態時獲得 1 層無縛之怒，每種異常狀態每 0.2 秒不超過 1 次
+進入無縛狀態時無法獲得無縛之怒"
+"Gain 10% of Physical Damage as Extra Lightning Damage for each of your Hallowing Flames that have been removed by an allied hit recently, up to 80%","近期來自友方的擊中每移除一層你的聖徒烈火，你即獲得10%物理傷害的額外閃電傷害，最高80%"
+"Gain 2 Grasping Vines each second while stationary
+2% chance to deal Double Damage per Grasping Vine
+1% less Damage taken per Grasping Vine","站立時，每秒獲得 2 層緩速藤蔓
+每層緩速藤蔓有 2% 機率造成兩倍傷害
+每層緩速藤蔓承受 1% 更少傷害"
+"Gain 20 Baryatic Tension per 20 Life Spent on Upfront Costs of Spells","每消耗20生命於法術前期消耗，即獲得20巨靈壓迫"
+"Gain Defiance for 10 seconds on losing Life to an Enemy Hit, no
+more than once every 0.3 seconds","敵人擊中而失去生命時獲得抗爭 10 秒，每 0.3 秒不會超過一次"
+"Gain Spirit Infusion every 0.5 seconds while Channelling a Spell","引導法術時每 0.5 秒獲得靈魂灌注"
+"Gaze of the Lich","巫妖之凝視"
+"Ghastly Gaze of the Lich","巫妖之極懼凝視"
+"Glory of Command","號令榮耀"
+"Golden Glory","金燦榮耀"
+"Grace has 50% increased Aura Effect while at Minimum Frenzy Charges","擁有最小狂怒球時，增加50%優雅光環效果"
+"Grant bonuses to Non-Channelling Skills you use by consuming 3 Charges from a Flask of
+each of the following types, if possible:","如果可能的話，消耗下列類型藥劑 3 充能，
+給予你使用的非引導技能加成"
+"Grants Armour equal to 25% of your Reserved Mana to you and Allies within 6 metres","你和 6 公尺內友方獲得等同你保留魔力 25% 的護甲"
+"Grants Embrace Madness","賦予 擁抱瘋魔"
+"Grants Level 1 Detonate Mines","賦予等級 1 的 引爆地雷"
+"Grants Level 20 Barkskin","賦予等級 20 的 木質外膚"
+"Grants Level 20 Misty Reflection","賦予等級 20 的 迷霧映射"
+"Grants Level 20 Ravenous","賦予等級 20 的 貪婪"
+"Grants Level 20 Starfall","賦予等級 20 的 星空殞落"
+"Grants Level 20 Summon Bone Feeders","賦予等級 20 的 召喚骸骨吞噬者"
+"Grants Level 20 Summon Dark Effigy","賦予等級 20 的 召喚黑暗雕像"
+"Grants Level 20 Summon Elemental Relic","賦予等級 20 的 召喚元素聖物"
+"Grants Level 20 Summon Sentinel of Radiance","賦予等級 20 的 召喚光輝護衛"
+"Grants Level 20 Summon Spectral Tiger","賦予等級 20 的 召喚幽靈虎"
+"Grants Level 20 Summon Triggerbots","賦予等級 20 的 召喚觸發機械"
+"Grants Level 20 Surging Torrent","賦予等級 20 的 奔湧激流"
+"Grants Level 20 Unbound Avatar","賦予等級 20 的 無縛化身"
+"Grants Level 20 Ward Shatter","賦予等級 20 的 保護碎裂"
+"Grants Level 25 Envy","賦予等級 25 的 忌妒"
+"Grants Level 30 Assassin's Mark","賦予等級 30 的 刺客印記"
+"Grants Level 30 Lightning Bolt","賦予等級 30 的 雷擊"
+"Grants Primal Aegis","賦予 始祖聖盾"
+"Grants maximum Energy Shield equal to 10% of your Reserved Mana to
+you and Allies within 6 metres","賦予你和 6 公尺內的友方等同於你 10% 魔力保留的最大能量護盾"
+"Hallowing Flame Effect","聖徒烈火效果"
+"Hallowing Flame is removed once an Attack that benefits from this Damage as Extra is successfully made.","（ 近期內意指 4 秒內 ）"
+"Hallowing Flame you inflict has 1% increased magnitude per 2% Attack Block chance","每2%攻擊格擋機率，增加1%你施加的聖徒烈火幅度"
+"Hits that deal Elemental Damage remove Exposure to those Elements and inflict Exposure to other Elements
+Exposure inflicted this way applies -25% to Resistances","擊中造成的元素傷害移除該元素曝曬並造成其他元素曝曬
+以此方式造成的曝曬 -25% 抗性"
+"Holy Word","神聖之言"
+"Hypnotic Gaze of the Lich","巫妖之催眠凝視"
+"If Diamond Flask Charges are consumed, +100% to Critical Strike Multiplier","如果消耗了寶鑽藥劑充能，+100%暴擊傷害加成"
+"If you've Attacked Recently, you and Allies within 6 metres have +10% Chance to Block Attack Damage","若你近期有攻擊，你和
+ 6 公尺內的友方 +10% 攻擊傷害格擋率"
+"If you've Attacked Recently, you and Allies within 6 metres have +25% Chance to Block Attack Damage","若你近期有攻擊，你和
+ 6 公尺內的友方 +25% 攻擊傷害格擋率"
+"If you've Cast a Spell Recently, you and Allies within 6 metres have +10% Chance to Block Spell Damage","若你近期有施放法術，你和
+ 6 公尺內的友方 +10% 法術傷害格擋率"
+"If you've Cast a Spell Recently, you and Allies within 6 metres have +25% Chance to Block Spell Damage","若你近期有施放法術，你和
+ 6 公尺內的友方 +25% 法術傷害格擋率"
+"If you've Impaled an Enemy Recently, you
+and Allies within 6 metres have +1000 to Armour","若你近期有穿刺敵人，你和 6 公尺內的友方 +1000 護甲"
+"If your Linked Mercenary dies, the Link owner does not also die","如果你連結的傭兵死亡，連結的所有者將不會同步死亡"
+"If your Mercenary's Life is higher than your own, 20% of Damage from Hits is","若你傭兵的生命值高於你，承受 20% 的擊中傷害"
+"If your Mercenary's Life is higher than your own, 20% of Damage from Hits is
+taken from your Mercenary's Life before you","若你傭兵的生命值高於你，承受 20% 的擊中傷害
+會先從你傭兵的生命扣除"
+"If your Mercenary's Life is lower than your own, 40% of Damage they take is Recouped as Life","若你的傭兵血量低於你，其補償 40% 承受的傷害為生命"
+"Increases and Reductions to Armour also apply to Energy
+Shield Recharge Rate at 20% of their value","增加和減少護甲同時以 20% 它們的值套用至能量護盾充能率"
+"Increases and Reductions to Light Radius also apply to Effect of","增加和減少照亮範圍同時會以 50% 的數值套用至"
+"Increases and Reductions to Light Radius also apply to Effect of
+your Link Skill Buffs on your Mercenary at 50% of their value","增加和減少照亮範圍同時會以 50% 的數值套用至
+作用於你傭兵上的連結技能增益效果"
+"Inflict Barnacles on Enemies within 5 metres every second","每秒對5公尺內的敵人施加藤壺"
+"Inflict Hallowing Flame on Melee Hit","近戰擊中施加聖徒烈火"
+"Inflict a Grasping Vine on Hit against Enemies with fewer than
+8 Grasping Vines during Effect of any Life Flask","在任一生命藥劑效果期間，擊中緩速藤蔓少於
+8 層的敵人時造成緩速藤蔓"
+"Instruments of Justice","正義之儀"
+"Intelligence provides no inherent bonus to Energy Shield
+2% reduced Duration of Elemental Ailments on you per 15 Intelligence","智慧不提供固有的能量護盾加成
+每 15 點智慧減少 2% 你身上元素異常狀態的持續時間"
+"Intimidate you inflict applies an extra +15% increased Attack Damage taken","你所施加的威嚇會額外增加 +15% 承受的攻擊傷害"
+"Intimidate you inflict causes targets to deal 10% less Damage","你所施加的威嚇會使目標造成 10% 更少傷害"
+"Jewellery Display","飾品展示架"
+"Just the executioner.","只有劊子手。}"
+"Laughter echoes from","笑聲迴盪於你心"
+"Laughter echoes from
+the darkest depths
+of your mind.","笑聲迴盪於你心
+靈最幽暗的深處。"
+"Leech Energy Shield instead of Life
+Maximum total Energy Shield Recovery per second from Leech is doubled
+Cannot Recharge Energy Shield","偷取能量護盾而不是生命
+來自偷取每秒能量護盾的最大總恢復加倍
+能量護盾不能充能"
+"Legendary Amulets","傳奇項鍊"
+"Legendary Arms","傳奇軍械"
+"Legendary Belts","傳奇腰帶"
+"Legendary Boots","傳奇鞋子"
+"Legendary Gloves","傳奇手套"
+"Legendary Helmets","傳奇頭盔"
+"Legendary Rings","傳奇戒指"
+"Life Flask Effects are not removed when Unreserved Life is Filled
+Life Flask Effects do not Queue","當未保留生命填滿時，生命藥劑效果不會被移除
+生命藥劑效果不會列隊"
+"Life Leech from Melee Damage is Instant
+Cannot Recover Life other than from Leech","近戰傷害的生命偷取變為立即生效
+無法從偷取以外方式回復生命"
+"Life and Cost Efficiency","生命和消耗效用"
+"Link Cast Speed, Light Radius","連結施放速度、照明範圍"
+"Link Mana Cost Efficiency","連結魔力消耗效用"
+"Link Skills have infinite Attachment Duration","連結技能擁有無限的附著持續時間"
+"Lose all Rage on reaching Maximum Rage and gain Wild Savagery
+for 1 second per 10 Rage lost this way","在達到最大盛怒時損失所有盛怒並獲得荒野蠻怒
+每10損失的盛怒使增益持續1秒"
+"Loyal Bodyguard","忠心護衛"
+"Luminary","輝耀使徒"
+"Maim you inflict causes Hits against the target to have 20% more Critical Strike Chance","你施加的癱瘓會使目標承受的擊中擁有 20% 更多暴擊率"
+"Mana Regeneration and Mana Cost Efficiency","魔力回復和魔力消耗效用"
+"Mana and Mana Cost Efficiency","魔力和魔力消耗效用"
+"Mark Cast Speed and Mana Cost Efficiency","印記施放速度和魔力消耗效用"
+"Mark Mana Cost Efficiency","印記魔力消耗效用"
+"Marshal of Divinity","神志元帥"
+"Martial Weapon Display","軍用武器展示架"
+"Maximum Baryatic Tension is equal to 30% of maximum Life","最大巨靈壓迫數量等同於30%最大生命"
+"Maximum Recovery per Energy Shield Leech is Doubled","加倍每個能量護盾偷取的最大恢復率"
+"Mercenary Damage, Light Radius","傭兵傷害、照明範圍"
+"Mercenary Life, Light Radius","傭兵生命、照明範圍"
+"Mines Hinder Enemies within 3 metres for 2 seconds when they Land","當地雷落地時，阻礙 3 公尺內的敵人 2 秒"
+"Minions have +8% to all maximum Elemental Resistances","召喚物 +8% 全部最大元素抗性"
+"Modifiers to Chance to Suppress Spell Damage instead apply to Chance to Dodge Spell Hits at 50% of their value
+Maximum Chance to Dodge Spell Hits is 75%","壓抑法術傷害率詞綴以 50% 它們的值套用至躲避法術擊中率
+最大躲避法術擊中率為 75%"
+"Murderous Gaze of the Lich","巫妖之殺戮凝視"
+"Mycelial Growth","菌絲增生"
+"Necromantic","死靈掌控"
+"No judge. No jury.","<size:55>{沒有法官，沒有陪審團，"
+"No judge. No jury.
+Just the executioner.","<size:55>{沒有法官，沒有陪審團，
+只有劊子手。}"
+"Noble Blood","貴族血統"
+"Non-Cluster, Non-Passage, Non-Mycelium Jewels Socketed in your Passive Skill Tree have no effect","天賦樹珠寶插槽中的非星團、非通途、或非菌潮珠寶沒有效果"
+"Non-Unique Jewels cause Small and Notable Passive Skills in a Large Radius to
+also grant +4 to Strength","非傳奇珠寶使大範圍內小型和核心天賦，同時 +4 力量"
+"Oath of Fealty","忠誠誓約"
+"Prevent +50% of Reflected Damage","避免 +50% 反射的傷害"
+"Prevent +60% of Reflected Elemental Damage","避免 +60% 反射的元素傷害"
+"Prevent +60% of Reflected Physical Damage","避免 +60% 反射的物理傷害"
+"Projectiles deal 20% increased Damage with Hits and Ailments for","投射物根據剩餘的連鎖次數增加20%造成的"
+"Projectiles deal 20% increased Damage with Hits and Ailments for
+each remaining Chain, up to a maximum of 100%","投射物根據剩餘的連鎖次數增加20%造成的
+擊中和異常狀態傷害，最多100%"
+"Projectiles deal 35% increased Damage with Hits against Enemies within 3 metres","投射物對 3 公尺內的敵人增加 35% 擊中傷害"
+"Projectiles deal 40% increased Damage with Hits to targets at the start
+of their movement, reducing to 0% as they travel farther","投射物在起始位置擊中目標增加 40% 傷害，
+隨著飛行越遠減少至 0%"
+"Projectiles gain Damage as they travel farther, dealing up
+to 30% more Damage with Hits and Ailments","投射物傷害隨著飛行距離而提升，
+最多造成 30% 更多擊中和異常狀態傷害"
+"Projectiles gain Damage as they travel farther, dealing up
+to 60% increased Damage with Hits to targets","投射物傷害隨著飛行距離而提升，
+擊中目標時最多增加 60% 傷害"
+"Raise your hand to the 
+roaring crowd and pledge 
+your allegiance to glory.","<size:55>{在喧嘩的群眾前舉
+起你的手，向榮耀宣誓。}"
+"Refresh Duration of Chill and Shock on Enemies you Curse","刷新你所詛咒的敵人身上的冰緩和感電"
+"Reliquarian","遺守使徒"
+"Removes Ailments when you use a Flask","當使用藥劑時移除異常狀態"
+"Removes all Energy Shield
+While not on Full Life, Sacrifice 20% of Mana per Second to Recover that much Life","移除所有能量護盾
+當不是滿血時，每秒獻祭 20% 魔力回復等值的生命"
+"Removes all mana
+10% more maximum Life
+Skills Cost Life instead of Mana
+Skills Reserve Life instead of Mana","移除全部魔力
+10% 更多最大生命
+技能消耗生命而不是魔力
+技能保留生命而不是魔力"
+"Return to the Source.","回歸起源。"
+"Return to the Source. 
+From there, be remade.","回歸起源。
+在那裡，獲得重塑。"
+"Roiling Tempest","翻騰狂雷"
+"Salt and Scale","鹽皮鱗骨"
+"Saresh Bloodline","薩雷許血裔"
+"Searching Gaze of the Lich","巫妖之勘查凝視"
+"Shining Justice","閃耀正義"
+"Skills Supported by Spell Totem are Crab Totems","由法術圖騰所輔助的技能為螃蟹圖騰"
+"Skills from Equipped Main Hand Weapon are supported by level 1 Cruelty","來自已裝備主手武器的技能被等級1的殘酷輔助"
+"Skills that have dealt a Critical Strike in the past 8 seconds deal 40% more Elemental Damage with Hits and Ailments
+Your Critical Strikes do not deal extra Damage
+Ailments never count as being from Critical Strikes","過去 8 秒內技能造成暴擊，造成 40% 更多元素擊中和異常狀態傷害
+你的暴擊不會造成額外傷害
+異常狀態永不透過暴擊計算"
+"Skills used by Totems deal 10% more Damage per maximum number of Summoned Totems","每一最大召喚圖騰數量，會使透過圖騰使用的技能造成 10% 更多傷害"
+"Skills used by Totems have 10% more Area of Effect per maximum number of Summoned Totems","每一最大召喚圖騰數量，會使透過圖騰使用的技能擁有 10% 更多範圍效果"
+"Spell Critical Strike Chance Bifurcates","法術暴擊率分岔"
+"Spend Energy Shield before Mana for Skill Mana Costs
+Energy Shield protects Mana instead of Life
+50% less Energy Shield Recharge Rate","優先使用能量護盾代替魔力消耗
+能量護盾從生命護盾變成魔力護盾
+50% 更少能量護盾充能速度"
+"Take 50% less Damage over Time if you've started taking Damage over Time in the past second
+100% more Duration of Ailments on you","若你在過去 1 秒開始受到持續傷害，承受 50% 更少持續傷害。
+100% 更多你身上異常狀態的持續時間"
+"Targets affected by Maim you inflict cannot deal Critical Strikes","被你施加的癱瘓所影響的目標無法造成暴擊"
+"The Ancestors speak","祖靈透過"
+"The Ancestors speak 
+through your clenched fists.","祖靈透過
+你緊握的雙拳發言。"
+"The Crustacean's Call","甲殼之喚"
+"The Crystal King traded his
+people for dark power.
+Now, it is yours.","晶之帝用自己的力量和黑暗交換。
+現在，它是你的了。"
+"The Draugur's Lantern","屍鬼提燈"
+"The Original Sin
+was not your doing,
+but it is still your
+burden to bear.","<size:50>{原罪並非你的所作所為，
+但仍是你需承受的重擔。}"
+"The artist need not be present","不需要藝術家的存在來"
+"The artist need not be present 
+ to make a lasting impression.","不需要藝術家的存在來
+留下深遠的印象。"
+"The savage path is 
+always swift and sure.","<size:55>{通往殘暴的道路
+總是快速且
+無法回頭。}"
+"There are venoms and virtues aplenty in","荒野中充滿了惡毒與美善，"
+"There are venoms and virtues aplenty in 
+ the wilds, if you know where to look.","荒野中充滿了惡毒與美善，
+只要你知道在何處尋找。"
+"Throw off the chains
+of fear and embrace that
+ which was forbidden.","拋開恐懼的枷鎖，
+擁抱禁忌的秘術。"
+"Tide Caller","浪潮呼喚者"
+"Tinctures inflict Weeping Wounds instead of Mana Burn
+Effects that interact with Mana Burn interact with Weeping Wounds instead","萃取物造成啼泣創傷而不是魔力灼燒
+與魔力灼燒互動的效果改為與啼泣創傷互動"
+"Totem Damage and Life","圖騰傷害和生命"
+"Totems Hinder Enemies within 3 metres of them when Summoned","圖騰被召喚時，阻礙其 3 公尺內的敵人"
+"Totems gain +25% to Chaos Resistance","圖騰 +25% 混沌抗性"
+"Totems have 100% increased Movement Speed","增加 100% 圖騰的移動速度"
+"Totems have 5% more Life per maximum number of Summoned Totems","每一最大召喚圖騰數量，會使圖騰擁有 5% 更多生命"
+"Trigger Level 20 Surging Torrent when you cast an Elemental Spell","當你施放元素法術時，觸發等級 20 的奔湧激流"
+"Trigger Level 30 Assassin's Mark on Attack Critical Strike against
+a Rare or Unique Enemy and you have no Mark","在你沒有已施加印記的敵人時，
+攻擊稀有或傳奇敵人且造成暴擊會觸發等級 30 的刺客印記"
+"Triggers Drowning Domain when Allocated","配置時觸發溺水領域"
+"Triggers Level 20 Primal Aegis when Allocated
+Primal Aegis can take 75 Elemental Damage per Allocated Notable Passive Skill","配置時觸發等級 20 的始祖聖盾
+每個配置的核心天賦使始祖聖盾可以承受 75 元素傷害"
+"Triggers Level 20 Summon Bone Feeders when Allocated","配置時觸發等級 20 的召喚骸骨吞噬者"
+"Truth is elusive, yet God has
+provided us with all the tools 
+ necessary to find it.","<size:45>{即便真理難以捉模，
+上帝給了我們所有找尋的工具。}"
+"Tsoatha awaits the drowned
+and damned, in depths
+beyond the mortal ken.","特索塔正於凡人無法觸及的深淵，
+等待著溺亡和不幸者。"
+"Unattached Brands gain 20% increased Brand Attachment Range per
+second, up to a maximum of 100%","未附著的烙印每秒減少 20% 烙印附著距離"
+"Unhallowed Rite","惡邪儀式"
+"Unholy Might you grant also applies 20% Increased Effect of Withered","你獲得的不潔之力同時會增加 20% 凋零效果"
+"Unholy Might you grant also causes target's Damage to Penetrate 10% Chaos Resistance","你獲得的不潔之力同時會使目標的傷害穿透 10% 混沌抗性"
+"Use it. Make it your strength.","利用它。將其化為你的力量。"
+"Velka Bloodline","維爾卡血裔"
+"Voracious Flame","貪婪惡火"
+"What divides the conqueror","<size:51>{    統治者與被統治者間有什麼區別？"
+"What divides the conqueror 
+ from the conquered? Perseverance.","<size:51>{    統治者與被統治者間有什麼區別？
+毅力。}"
+"When bound by faith
+ and respect, the flock
+ will overwhelm the wolf.","以忠誠和尊敬連結，
+連狼群也被制伏的團結。"
+"When you Kill an Enemy Cursed with a Non-Aura Hex, become Immune to
+Curses for remaining Hex Duration","當你擊殺被非光環咒術詛咒的敵人時，咒術剩下的持續時間免疫詛咒"
+"When you kill a Poisoned Enemy during any Flask Effect, Enemies within 1.5 metres are Poisoned","當你在任何藥劑狀態下擊殺中毒的敵人時，使1.5公尺內的敵人中毒"
+"When you take a Savage Hit, lose Baryatic Tension to recover that much Life, up to maximum","當你承受殘暴打擊時，損失所有巨靈壓迫以回復同等生命，直到上限"
+"When your Hits Impale Enemies, also Impale other Enemies near them
+Inflict 5 additional Impales on Enemies you Impale
+For 5 seconds after you Impale Enemies, they cannot be Impaled again, and Impales cannot be Called from them","當你的擊中穿刺敵人時，同時穿刺他們附近敵人
+對你穿刺的敵人造成 5 次額外穿刺
+你穿刺敵人後 5 秒，他們不能再次被穿刺，鋼之呼喚不能從他們身上移除穿刺"
+"When your Traps Trigger, your Traps within 2 metres also Trigger","當你的陷阱觸發時，你 2 公尺內的陷阱也會跟著觸發"
+"While affected by Glorious Madness, inflict Mania on Enemies within 6 metres every second","當被榮耀瘋癲影響時，對 6 公尺內的敵人施加幻想"
+"While you have at least 3 Ghastly Eye Jewels socketed:","若你至少鑲嵌了 3 個極懼之眼珠寶："
+"While you have at least 3 Hypnotic Eye Jewels socketed:","若你至少鑲嵌了 3 個催眠之眼珠寶："
+"While you have at least 3 Murderous Eye Jewels socketed:","當你至少鑲嵌了 3 個殺戮之眼珠寶時："
+"While you have at least 3 Searching Eye Jewels socketed:","若你至少鑲嵌了 3 個勘查之眼珠寶："
+"With at least one corpse within 6 metres, Enemies within 6 metres deal 10% reduced Damage","若 6 公尺內至少有 1 個屍體，6 公尺內的敵人減少 10% 傷害"
+"With at least one corpse within 6 metres, you and Allies within 6 metres deal 10% more Damage","若 6 公尺內至少有 1 個屍體，你和 6 公尺內的友方造成 10% 更多傷害"
+"Wraeclast's Lifeforce flows
+through your veins.","瓦爾克拉斯的生靈之力在你的血管中流淌。"
+"You and Allies within 6 metres deal 30% increased Damage","你和 6 公尺內的友方增加 30% 傷害"
+"You and Allies within 6 metres have +30% to Elemental Resistances","你和 6 公尺內的友方 +30% 元素抗性"
+"You and nearby Allies deal 6 to 12 added Physical Damage for
+each Impale on Enemy","敵人身上每個穿刺使你和附近友方附加 6 至 12 物理傷害"
+"You and your pack run wild
+and free, brawling
+as you see fit.","你與你的族群恣意奔馳，
+縱橫無拘，隨心而戰。"
+"You can have 2 additional Tinctures active","你可以啟用額外2個萃取物"
+"You can hire a Mercenary permanently","你可以永久僱傭一名傭兵"
+"You can inflict +1 Hallowing Flame on Enemies","你可以對敵人施加+1聖徒烈火"
+"You can inflict Bleeding on an Enemy up to 8 times
+Your Bleeding does not deal extra Damage while the Enemy is moving and cannot be Aggravated
+50% less Damage with Bleeding","你可以對敵人造成流血，最多 8 層
+當敵人移動時你的流血不能造成額外傷害
+50% 更少流血傷害"
+"You can inflict an additional Ignite on each Enemy
+Base Ignite Duration is 1 second
+25% less Damage with Ignite
+Cannot deal non-Fire Damage","你可以為每一敵人額外施加一個點燃
+基礎點燃持續時間為1秒
+點燃造成 25% 更少傷害
+無法造成非火焰傷害"
+"You can only have one Herald
+50% more Effect of Herald Buffs on you
+100% more Damage with Hits from Herald Skills
+50% more Damage Over Time with Herald Skills
+Minions from Herald Skills deal 25% more Damage
+Your Aura Skills are Disabled","你只能有 1 個捷光環
+50% 更多你身上捷光環的效果
+100% 更多捷光環擊中傷害
+50% 更多捷光環持續傷害
+來自捷光環的召喚物造成 25% 更多傷害
+你的光環技能無效"
+"You can't deal Damage with Skills yourself
++1 to maximum number of Summoned Totems","你的技能不能造成傷害
++1 召喚圖騰的最大上限"
+"You count as Dual Wielding while you are Unencumbered
+40% more Attack Speed with Melee Skills while you are Unencumbered
+Adds 14 to 20 Attack Physical Damage to Melee Skills per 10 Dexterity while you are Unencumbered","當你無所拘束時視為雙持武器
+當你無所拘束時有 40% 更多攻擊速度
+當你無所拘束時，每 10 點敏捷附加 14 至 20 攻擊物理傷害"
+"You gain Added Cold Damage instead of Added Damage of other types if Dexterity exceeds both other Attributes","若你的敏捷為你最高的能力值，你的其他附加傷害種類會改為附加冰冷傷害"
+"You gain Added Lightning Damage instead of Added Damage of other types if Intelligence exceeds both other Attributes","若你的智慧為你最高的能力值，你的其他附加傷害種類會改為附加閃電傷害"
+"Your Hexes have infinite Duration
+20% less Effect of your Curses","你的咒術有無限的持續時間
+20% 更少你的詛咒效果"
+"Your Mark Transfers to another Enemy within 3 metres when Marked Enemy dies","當被印記的敵人死亡時，你的印記轉移至 3 公尺內的其他敵人"
+"Your Mercenary Taunts on Hit","你的傭兵擊中時嘲諷"
+"Your Mercenary and their Minions deal 15% increased Damage","你的傭兵和其召喚物增加 15% 造成的傷害"
+"Your Mercenary and their Minions deal 8% more Damage for","你的傭兵每裝備一件傳奇物品"
+"Your Mercenary and their Minions deal 8% more Damage for
+each Unique item they have equipped","你的傭兵每裝備一件傳奇物品
+傭兵和其召喚物即造成 8% 更多傷害"
+"Your Mercenary and their Minions have 15% increased maximum Life","你的傭兵和其召喚物增加 15% 最大生命"
+"Your Mercenary can equip Unique Amulets","你的傭兵可以裝備傳奇項鍊"
+"Your Mercenary can equip Unique Belts","你的傭兵可以裝備傳奇腰帶"
+"Your Mercenary can equip Unique Boots","你的傭兵可以裝備傳奇鞋子"
+"Your Mercenary can equip Unique Gloves","你的傭兵可以裝備傳奇手套"
+"Your Mercenary can equip Unique Helmets","你的傭兵可以裝備傳奇頭盔"
+"Your Mercenary can equip Unique Rings","你的傭兵可以裝備傳奇戒指"
+"Your Mercenary can equip Unique Weapons, Shields and Quivers","你的傭兵可以裝備傳奇武器、盾牌、和箭袋"
+"Your Mercenary has 50% increased effect of Non-Curse Auras from Skills","你的傭兵增加 50% 來自技能的非詛咒光環效果"
+"Your Warcries do not grant Buffs or Charges to You
+100% more Warcry Duration","你的戰吼不會給予你增益效果或充能球
+戰吼持續時間增加 100%"
+"Your Warcries inflict Hallowing Flame","你的戰吼會施加聖徒烈火"
+"Your entire existence is merely
+a jest to entertain Chaos.","你的存在意義不過只是混沌的餘興。"
+"Your hits can't be Evaded
+Never deal Critical Strikes","你的擊中不能被閃避
+不能造成暴擊"
+"Yours is a legacy of
+heroes... fallen, or
+otherwise.","你的傳承來自於英雄…… 
+無論他們已隕落，抑或仍然長存。"
+"each Herald affecting you, up to a maximum of 40%","減少 8% 你身上來自你技能的光環效果，最多 40%"
+"each Unique item they have equipped","傭兵和其召喚物即造成 8% 更多傷害"
+"each remaining Chain, up to a maximum of 100%","擊中和異常狀態傷害，最多100%"
+"from the conquered? Perseverance.","毅力。}"
+"has a Red and Green Socket","綠色插槽，增加 30% 護甲和閃避值"
+"taken from your Mercenary's Life before you","會先從你傭兵的生命扣除"
+"tear evil asunder.","並將邪惡撕裂。"
+"the darkest depths","靈最幽暗的深處。"
+"the wilds, if you know where to look.","只要你知道在何處尋找。"
+"through your clenched fists.","你緊握的雙拳發言。"
+"to make a lasting impression.","留下深遠的印象。"
+"up to a maximum of 150%","，最大150%"
+"up to a maximum of 50%","，最大50%"
+"with a single well-placed arrow.","即可改變世界的女人。"
+"your Link Skill Buffs on your Mercenary at 50% of their value","作用於你傭兵上的連結技能增益效果"

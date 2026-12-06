@@ -1,8 +1,10 @@
 // The translation check (Tools → AI translation check, in the build editor): the text of the open build that the
 // dictionary has no translation for, translated by an AI on the user's machine (Pob.trFillStart, trfill.rs), kept in
 // trs/<language>/POBT-ai.csv and, with GitHub's gh signed in, offered to POBT as a pull request (Pob.trSubmit).
+import type { CalcsData } from "./editor/pages/calcs/data";
 import { readItems, tooltipOf } from "./editor/pages/items/data";
-import { readSkills } from "./editor/pages/skills/data";
+import { readSkills, tipOf } from "./editor/pages/skills/data";
+import { build, pob } from "./editor/session";
 import type { AiProgress } from "./analysis";
 
 /** A row the agent gave (trfill.rs `Row`): `why` it was not kept, "" when it was. */
@@ -24,28 +26,94 @@ const NOT_GAME = /^\s*\^x(AF6025|80A080)/i;
 /** `text` without POB's colour codes. */
 export const plainText = (text: string) => text.replace(COLOUR, "").trim();
 
-/** The text of the open build the screens show, as POB writes it (colours kept, for the dictionary reads them): its
- * items' names, bases and tooltips' lines (their mods and descriptions, not flavour text or tips), and its skills'
- * gems and what grants them. */
+/** A label as the screens translate it: without its colours and its colon ("Life:"). */
+const labelText = (text?: string) => plainText(text ?? "").replace(/\s*:$/, "");
+
+type Line = { text?: string };
+
+/** The text of the open build the screens show, as POB writes it (colours kept, for the dictionary reads them), read
+ * from the same service operations the build editor's pages draw from:
+ * - Items: the items' names, bases and tooltips' lines (their mods and descriptions, not flavour text or tips), the
+ *   slots' labels;
+ * - Tree: the class and ascendancy, and POB's tooltip of each allocated or granted passive (its name, its mods as the
+ *   tree gives them: a mastery's chosen effect, a cluster jewel's passives, a timeless jewel's changes);
+ * - Skills: each group's source, its gems' names, errors and tooltips (their descriptions and stats), the group's
+ *   tooltip;
+ * - Configuration: the sections, the options it shows (their labels, choices and tooltips);
+ * - Calcs: the sections' and rows' labels and the cells' words;
+ * - the sidebar's lines and warnings. */
 export async function buildTexts(): Promise<string[]> {
   const out: string[] = [];
   const add = (text?: string) => {
     for (const line of (text ?? "").split("\n")) if (plainText(line)) out.push(line.trim());
   };
-  const items = await readItems();
-  for (const item of items.items) {
+  const addLines = (lines?: Line[] | null) => {
+    for (const line of lines ?? []) if (line.text && !NOT_GAME.test(line.text)) add(line.text);
+  };
+  const addLabel = (text?: string) => add(labelText(text));
+  const safely = <T>(p: Promise<T>) => p.catch(() => null);
+
+  const items = await safely(readItems());
+  for (const item of items?.items ?? []) {
     add(item.title);
     add(item.name);
     add(item.base);
-    const tip = await tooltipOf(item.id).catch(() => null);
-    for (const line of tip?.lines ?? []) if (line.text && !NOT_GAME.test(line.text)) add(line.text);
+    addLines((await safely(tooltipOf(item.id)))?.lines);
   }
-  const first = await readSkills(1).catch(() => null);
+  for (const slot of items?.slots ?? []) addLabel(slot.label);
+
+  type TreeState = { alloc: number[]; granted: number[]; className: string; ascendancyName: string };
+  const tree = await safely(pob<TreeState>("tree.read"));
+  if (tree) {
+    add(tree.className);
+    add(tree.ascendancyName);
+    for (const id of new Set([...tree.alloc, ...tree.granted])) addLines((await safely(pob<{ lines: Line[] }>("tree.node", { id })))?.lines);
+  }
+
+  const first = await safely(readSkills(1));
   for (let group = 1; group <= (first?.groups.length ?? 0); group++) {
-    const view = group === 1 ? first : await readSkills(group).catch(() => null);
+    const view = group === 1 ? first : await safely(readSkills(group));
     add(view?.groups[group - 1]?.source);
-    for (const gem of view?.detail?.gems ?? []) add(gem.name);
+    addLabel(view?.detail?.sourceNote?.label);
+    for (const gem of view?.detail?.gems ?? []) {
+      add(gem.name);
+      add(gem.errMsg);
+      addLines(gem.tip);
+    }
+    addLines(await safely(tipOf({ what: "group", group })));
   }
+
+  type ConfigData = { sections: { name: string; rows: { var?: string; label: string; shown: boolean; control?: { items?: string[] } }[] }[] };
+  const config = await safely(pob<ConfigData>("config.read"));
+  for (const section of config?.sections ?? []) {
+    const rows = section.rows.filter((r) => r.shown);
+    if (rows.length) add(section.name);
+    for (const row of rows) {
+      addLabel(row.label);
+      for (const item of row.control?.items ?? []) add(plainText(item));
+      if (row.var) addLines((await safely(pob<{ lines: Line[] }>("config.tooltip", { var: row.var })))?.lines);
+    }
+  }
+
+  const calcs = await safely(pob<CalcsData>("calcs.read"));
+  for (const section of calcs?.sections ?? []) {
+    if (!section.enabled) continue;
+    for (const sub of section.subsections) {
+      addLabel(sub.label);
+      for (const row of sub.rows) {
+        addLabel(row.label);
+        for (const cell of row.cells) addLabel(cell.text);
+        for (const control of row.controls ?? []) addLabel(control.label);
+      }
+    }
+  }
+
+  const sidebar = build.sidebar();
+  for (const line of sidebar?.lines ?? []) {
+    addLabel(line.left);
+    addLabel(line.right);
+  }
+  for (const warning of sidebar?.warnings ?? []) add(warning);
   return out;
 }
 
