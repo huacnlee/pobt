@@ -46,12 +46,20 @@ export function OpenBuilds(props: { name: string; onOpenAnother: () => void }) {
         <Button
           accessibilityLabel={t("openBuilds")}
           testID="open-builds"
-          class={`min-w-0 shrink flex-row items-center gap-1.5 rounded-(--radius) px-1.5 py-1 hover:bg-accent active:bg-accent/80 ${WASH}`}
+          class={`min-w-0 shrink flex-row items-center gap-2 rounded-(--radius) border border-border bg-background/40 py-1 pr-2 pl-2.5 hover:border-primary/60 hover:bg-accent active:bg-accent/80 ${WASH}`}
         >
           <Text variant="title" tone="primary" class="truncate tracking-widest">
             {props.name}
           </Text>
-          <Icon name="chevron-down" size="sm" tone="muted" />
+          {/* how many builds are open: the others are a press away */}
+          <If when={openBuilds().list.length > 1}>
+            <View class="min-w-5 items-center rounded-full bg-primary/20 px-1.5">
+              <Text variant="caption" tone="primary">
+                {String(openBuilds().list.length)}
+              </Text>
+            </View>
+          </If>
+          <Icon name="chevron-down" size="sm" tone="primary" />
         </Button>
       }
     >

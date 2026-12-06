@@ -90,6 +90,8 @@ export function BuildPicker(props: {
   label?: string;
   /** What the field shows in place of the chosen build's name (a state: Path of Building starting). */
   triggerContent?: JSX.Element;
+  /** Above the list, in the panel: other choices than the folder's builds (`close` closes the panel). */
+  top?: (close: () => void) => JSX.Element;
   class?: string;
   testID?: string;
 }) {
@@ -146,6 +148,7 @@ export function BuildPicker(props: {
         />
         <Input value={query()} onChange={(v) => query.set(v)} icon="search" placeholder={t("searchBuilds")} accessibilityLabel={t("searchBuilds")} autoFocus class="flex-1" />
       </View>
+      <If when={props.top}>{(top) => top()(() => open.set(false))}</If>
       <If
         when={list().length}
         else={
