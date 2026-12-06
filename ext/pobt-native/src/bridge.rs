@@ -470,21 +470,21 @@ fn owner_process(_port: u16) -> Option<String> {
 // ====
 
 #[derive(Debug)]
-struct Request {
-    method: String,
-    path: String,
+pub(crate) struct Request {
+    pub(crate) method: String,
+    pub(crate) path: String,
     http10: bool,
     /// Names in lower case.
     headers: Vec<(String, String)>,
-    body: Vec<u8>,
+    pub(crate) body: Vec<u8>,
 }
 
 impl Request {
-    fn header(&self, name: &str) -> Option<&str> {
+    pub(crate) fn header(&self, name: &str) -> Option<&str> {
         self.headers.iter().find(|(n, _)| n == name).map(|(_, v)| v.as_str())
     }
 
-    fn keep_alive(&self) -> bool {
+    pub(crate) fn keep_alive(&self) -> bool {
         match self.header("connection").map(str::to_ascii_lowercase) {
             Some(c) if c.contains("close") => false,
             Some(c) if c.contains("keep-alive") => true,
@@ -494,9 +494,9 @@ impl Request {
 }
 
 #[derive(Debug)]
-struct Response {
-    status: u16,
-    body: Option<String>,
+pub(crate) struct Response {
+    pub(crate) status: u16,
+    pub(crate) body: Option<String>,
     /// The origin echoed in `Access-Control-Allow-Origin`: an extension's.
     origin: Option<String>,
     preflight: bool,
@@ -553,7 +553,7 @@ fn head_line(r: &mut impl BufRead, budget: &mut u64) -> Result<Option<String>, R
 }
 
 /// The next request of a connection; None once the client closed it; an error to answer before closing.
-fn read_request(r: &mut impl BufRead) -> Result<Option<Request>, Response> {
+pub(crate) fn read_request(r: &mut impl BufRead) -> Result<Option<Request>, Response> {
     let mut budget = MAX_HEAD;
     // blank lines between requests are allowed (RFC 9112 2.2)
     let start = loop {
@@ -651,7 +651,7 @@ fn extension_origin(origin: &str) -> bool {
 }
 
 /// The machine itself, as the extension names it: a page of a name that resolves here (DNS rebinding) is refused.
-fn local_host(host: &str) -> bool {
+pub(crate) fn local_host(host: &str) -> bool {
     let name = host.rsplit_once(':').filter(|(_, port)| port.parse::<u16>().is_ok()).map_or(host, |(n, _)| n);
     matches!(name, "127.0.0.1" | "localhost")
 }

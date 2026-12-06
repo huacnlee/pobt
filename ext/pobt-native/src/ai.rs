@@ -667,7 +667,7 @@ fn item_text(item: roxmltree::Node<'_, '_>) -> Vec<String> {
 }
 
 /// POB's colour codes (`^7`, `^xRRGGBB`) out.
-fn strip_colours(s: &str) -> String {
+pub(crate) fn strip_colours(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut chars = s.chars().peekable();
     while let Some(c) = chars.next() {

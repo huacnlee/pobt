@@ -487,6 +487,18 @@ function ops.settle()
 	return nil, 1
 end
 
+-- Every operation's name, sorted: what an AI agent may call (mcp.rs `pob_call`).
+function ops.operations()
+	local out = { }
+	for name in pairs(ops) do
+		if name:sub(1, 2) ~= "__" then
+			out[#out + 1] = name
+		end
+	end
+	table.sort(out)
+	return out
+end
+
 -- The modules of the pages (service/*.lua), each a table of operations named `<page>.<op>`.
 function __pobt_register(name, module)
 	for op, f in pairs(module(service)) do

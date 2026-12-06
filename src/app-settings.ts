@@ -18,6 +18,8 @@ export interface AppSettings {
   github_proxy?: boolean;
   proxy?: "Auto" | "Off" | "Manual";
   proxy_address?: string;
+  /** Serve AI agents over MCP (ext/pobt-native/src/mcp.rs): on unless false. */
+  mcp?: boolean | null;
 }
 
 const settings = signal<AppSettings>(JSON.parse(Pob.settings()));

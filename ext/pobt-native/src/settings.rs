@@ -49,6 +49,9 @@ pub struct Settings {
     /// The proxy of `ProxyMode::Manual`: `http://host:port` or `socks5://host:port`.
     #[serde(default)]
     pub proxy_address: String,
+    /// Serve AI agents over MCP (`mcp.rs`) from the start: on unless turned off (`Some(false)`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mcp: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]

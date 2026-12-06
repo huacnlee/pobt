@@ -96,6 +96,28 @@ POBT 只负责摆放。
 需要选构筑的地方，构筑列表有 **最近**（所有构筑，最近保存或打开的在前）和 **目录**（和 Path of Building 的构筑列表一样
 按文件夹），以及搜索。
 
+## MCP：让 AI 打理你的构筑
+
+POBT 启动后就通过 [Model Context Protocol](https://modelcontextprotocol.io) 把你的构筑交给本机的 AI（Claude Code、
+Codex、Cursor…），地址 `http://127.0.0.1:49271/mcp`（Streamable HTTP，只对本机开放）。标题栏的 **MCP** 打开接入引导：
+服务地址、各客户端的命令或配置（Claude Code 和 Codex 可一键添加）、用 curl 测试，以及关闭它的开关。Claude Code：
+
+```sh
+claude mcp add --transport http pobt http://127.0.0.1:49271/mcp
+```
+
+其他客户端把同一地址作为 HTTP 服务器添加即可；只能启动 stdio 服务器的客户端（Claude Desktop）可以通过
+`npx -y mcp-remote http://127.0.0.1:49271/mcp` 连接。AI 操作的是构筑编辑器里打开的构筑，用的是 Path of Building 自己的
+计算，它做的每个改动都立刻显示在编辑器里：
+
+- **读取**：供分析的构筑摘要、POB 计算的各项数值、计算页及其明细、技能、装备、天赋树、配置和场景、笔记。
+- **修改**：打开、新建和保存构筑；添加技能组和宝石，装备物品（先试装，看 POB 的对比），点天赋和专精，设置配置和笔记。
+- **优化**：Path of Building 的节点强度、辅助宝石搜索，以及各配置场景的对比。
+- **维护构筑**：列出、重命名、复制、移动和删除构筑与文件夹；从账号重新导入角色更新对应的构筑，保留每个构筑的笔记和配置。
+
+提示词（`analyze_build`、`optimize_build`、`update_character_builds`）可以直接发起这些任务；打开的构筑也作为资源提供
+（`pobt://build/digest`、`pobt://build/code`）。
+
 ## POBT Pro
 
 POBT Pro 是 POBT 的增值组件，面向交易和更深入的构筑拆解：通过浏览器扩展在构筑上试交易网站的物品、成装清单、槽位的替代

@@ -41,6 +41,7 @@ import { type BuildEntry } from "./analysis";
 import { PANEL, SmallButton } from "./AnalysisView";
 import { trCheckStrings } from "./trcheck";
 import { SessionDialogHost } from "./SessionDialog";
+import { McpDialogHost, openMcp, startMcp } from "./McpDialog";
 import { TranslationCheck } from "./TranslationCheck";
 import { registerPro } from "./pro";
 import { checkProInBackground, ProScreen, proLabel } from "./pro/Pro";
@@ -61,6 +62,8 @@ interface Settings {
   /** The proxy POBT's requests go through, applied as POBT starts: the system's (the default), none, or `proxy_address`. */
   proxy?: ProxyMode;
   proxy_address?: string;
+  /** Serve AI agents over MCP (ext/pobt-native/src/mcp.rs): on unless false. */
+  mcp?: boolean | null;
 }
 
 type ProxyMode = "Auto" | "Off" | "Manual";
@@ -790,6 +793,10 @@ function TitleBar(props: {
           testID="bar-language"
         />
       </If>
+      {/* POBT's MCP server for AI agents: its guide to connecting one */}
+      <If when={props.tabs}>
+        <UiButton variant="ghost" size="sm" icon="plug" label="MCP" accessibilityLabel="MCP" onPress={openMcp} testID="bar-mcp" />
+      </If>
       {/* POBT Pro, on the bar of every screen but its own: quiet, as its pages are where it is shown */}
       <If when={props.onPro}>{(pro) => <UiButton variant="ghost" size="sm" icon="crown" label="Pro" accessibilityLabel={proLabel()} onPress={() => pro()()} />}</If>
       {/* The update and the packaged version, on the home only; a development run has no version to show. */}
@@ -1027,6 +1034,8 @@ const PROXY_ADDRESS = /^\s*((http|socks5?):\/\/)?([^/@\s]+@)?[^/:@\s]+:\d{1,5}\/
 
 /** What the start applied, and what the automatic choice finds: read once, as the launcher shows. */
 const proxyStatus: ProxyStatus = JSON.parse(Pob.proxyStatus());
+// POBT's MCP server listens from the start, unless turned off in its guide.
+startMcp();
 
 /** The launcher's proxy choice, beside the GitHub mirror's: a menu of automatic (the system's), none and manual. */
 function ProxyChoice(props: { settings: () => Settings; update: (change: Partial<Settings>) => void }) {
@@ -1804,6 +1813,7 @@ export function App() {
       </If>
       <FpsOverlay />
       <SessionDialogHost />
+      <McpDialogHost />
       <Toaster />
     </View>
   );

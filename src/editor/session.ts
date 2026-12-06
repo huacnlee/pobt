@@ -4,6 +4,7 @@
 import { batch, signal } from "nsh";
 import { Pob } from "pobt/native";
 import type { AiProgress } from "../analysis";
+import { appGame } from "../app-settings";
 import { serviceStarted } from "../pro/registry";
 import { noteOpen } from "./recent/opened";
 
@@ -357,3 +358,25 @@ export async function change(op: string, args: unknown = {}): Promise<void> {
     build.busy.set(false);
   }
 }
+
+/** Follows what an AI agent changes over MCP (ext/pobt-native/src/mcp.rs): the build it opened or changed shows in the
+ * editor, as the user's own changes do. The agent may have started Path of Building itself. */
+async function followMcp(): Promise<void> {
+  let seen = "0";
+  for (;;) {
+    seen = await Pob.mcpChanged(seen);
+    try {
+      const s = JSON.parse(Pob.serviceStatus()) as { state: string };
+      if (s.state !== "ready") continue;
+      if (service.state() !== "ready") await startService(service.game() ?? appGame());
+      const summary = await pob<Summary>("summary");
+      if (!summary.className) continue;
+      build.open.set(true);
+      if (summary.path) noteOpen(summary.path);
+      await reload();
+    } catch (e) {
+      console.warn(`MCP: ${String((e as Error).message ?? e)}`);
+    }
+  }
+}
+void followMcp();
