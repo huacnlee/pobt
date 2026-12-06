@@ -145,21 +145,6 @@ local function opened()
 	error("Path of Building did not open the build" .. (why and ": " .. why:gsub("%^%x", "") or ""), 0)
 end
 
--- Opens a build: `{ xml }`, or `{ code }` (a build code), named `name`.
-function ops.open(a)
-	local xml = a.xml
-	if not xml or xml == "" then
-		local code = tostring(a.code or ""):gsub("%s", "")
-		xml = Inflate(common.base64.decode(code:gsub("-", "+"):gsub("_", "/")))
-		assert(xml and xml ~= "", "this is not a Path of Building build code")
-	end
-	main:SetMode("BUILD", false, a.name or "POBT", xml)
-	after = function()
-		opened()
-		return ops.summary()
-	end
-	return nil, 3
-end
 
 -- POB's builds folder, as its build list shows it (Modules/BuildListHelpers.lua): the folder `subPath` ("" for the
 -- top, "Folder/Sub/" below), or every match of `filter` in all folders; sorted by `sort` (NAME, CLASS, EDITED, LEVEL;
@@ -207,6 +192,67 @@ local function entryPath(path)
 	path = tostring(path or "")
 	assert(path ~= "" and path:sub(1, #main.buildPath) == main.buildPath and not path:find("..", 1, true), "not in the builds folder")
 	return path
+end
+
+-- The builds closed by opening another (oldest first), each as it was: its XML with every unsaved change, and who it
+-- was (`summary`). Whoever opened the next one (the editor, an AI agent over MCP), the editor keeps them open beside it
+-- (`closed`) and opens one again as it was (`open` with its `path`).
+local closed = { }
+local function keep()
+	local b = build()
+	if main.mode ~= "BUILD" or not b or not b.calcsTab or not b.calcsTab.mainOutput then
+		return
+	end
+	local ok, xml = pcall(b.SaveDB, b, "code")
+	if ok and xml then
+		closed[#closed + 1] = { xml = xml, summary = ops.summary() }
+	end
+end
+
+-- The builds closed since the last call (forgotten here), and the one open now (null: none, as after POB refused one).
+function ops.closed()
+	local list = closed
+	closed = { }
+	local b = build()
+	local open = main.mode == "BUILD" and b and b.calcsTab and b.calcsTab.mainOutput
+	return { builds = list, now = open and ops.summary() or dkjson.null }
+end
+
+-- Closes the build, unsaved changes lost, as POB's Back to its build list does (with nothing asked: the screens ask).
+function ops.close()
+	if main.mode == "BUILD" then
+		main:SetMode("LIST")
+		after = function()
+			return { }
+		end
+		return nil, 1
+	end
+	return { }
+end
+
+-- Opens a build: `{ xml }`, or `{ code }` (a build code), named `name`. With `path` (a file of the builds folder, whose
+-- name `name` is), it is that file's build as it was kept (`closed`): saving writes it back, and it is unsaved unless
+-- `unsaved` is false.
+function ops.open(a)
+	local xml = a.xml
+	if not xml or xml == "" then
+		local code = tostring(a.code or ""):gsub("%s", "")
+		xml = Inflate(common.base64.decode(code:gsub("-", "+"):gsub("_", "/")))
+		assert(xml and xml ~= "", "this is not a Path of Building build code")
+	end
+	local path = a.path and a.path ~= dkjson.null and a.path ~= "" and entryPath(a.path) or false
+	keep()
+	main:SetMode("BUILD", path, a.name or "POBT", xml)
+	after = function()
+		opened()
+		if a.unsaved == false then
+			local b = build()
+			b:ResetModFlags()
+			b.unsaved = false
+		end
+		return ops.summary()
+	end
+	return nil, 3
 end
 
 -- The AI report kept beside the build file `path` (ai.rs saved_path): `<name>.ai.json` for `<name>.xml`.
@@ -352,6 +398,7 @@ end
 
 -- Opens the build file `path` (from `builds`) as POB's build list does, so saving writes it back.
 function ops.openFile(a)
+	keep()
 	main:SetMode("BUILD", a.path, a.name)
 	after = function()
 		opened()
@@ -362,6 +409,7 @@ end
 
 -- A new, empty build, as POB's "New" does.
 function ops.new()
+	keep()
 	main:SetMode("BUILD", false, "Unnamed build")
 	after = function()
 		return ops.summary()

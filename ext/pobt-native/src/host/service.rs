@@ -442,4 +442,56 @@ mod tests {
         let code = block(request("export".into(), String::new()));
         assert!(code.contains("\"code\""), "{}", &code[..code.len().min(300)]);
     }
+
+    /// The builds the editor keeps open: each build closed by opening another comes back as it was (`closed`), and
+    /// opens again with its file and its unsaved mark. Needs `POB_DIR` and `POBT_TEST_BUILD`; skipped without them.
+    #[test]
+    fn keeps_the_builds_it_closes() {
+        let (Some(dir), Some(xml)) = (std::env::var_os("POB_DIR"), std::env::var_os("POBT_TEST_BUILD")) else {
+            eprintln!("POB_DIR or POBT_TEST_BUILD not set: skipped");
+            return;
+        };
+        let xml = std::fs::read_to_string(xml).unwrap();
+        let folder = std::env::temp_dir().join(format!("pobt-open-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let builds = format!("{}/", folder.to_string_lossy().replace('\\', "/"));
+        assert_eq!(start(PathBuf::from(dir)), "");
+        let call = |op: &str, args: serde_json::Value| -> serde_json::Value {
+            let answer: serde_json::Value = serde_json::from_str(&block(request(op.into(), args.to_string()))).unwrap();
+            assert!(answer.get("ok").is_some(), "{op}: {answer}");
+            answer["ok"].clone()
+        };
+        call("__buildPath", serde_json::json!({ "path": builds }));
+        call("open", serde_json::json!({ "xml": xml, "name": "A" }));
+        call("closed", serde_json::json!({}));
+        let saved = call("save", serde_json::json!({ "name": "A" }));
+        let path = saved["path"].as_str().unwrap().to_string();
+        // an edit, then another build: A is kept with it
+        call("notes.write", serde_json::json!({ "text": "kept" }));
+        call("settle", serde_json::json!({}));
+        call("new", serde_json::json!({}));
+        let closed = call("closed", serde_json::json!({}));
+        let kept = &closed["builds"][0];
+        assert_eq!(kept["summary"]["path"], path.as_str(), "{closed}");
+        assert_eq!(kept["summary"]["unsaved"], true, "{closed}");
+        assert_eq!(closed["now"]["name"], "Unnamed build", "{closed}");
+        // A again as it was: its file, unsaved, its notes
+        let again = call("open", serde_json::json!({ "xml": kept["xml"], "path": path, "name": "A", "unsaved": true }));
+        assert_eq!(again["path"], path.as_str());
+        assert_eq!(again["unsaved"], true);
+        assert_eq!(call("notes.read", serde_json::json!({}))["text"], "kept");
+        assert_eq!(call("closed", serde_json::json!({}))["builds"][0]["summary"]["name"], "Unnamed build");
+        // saved, and opened clean
+        assert_eq!(call("save", serde_json::json!({}))["path"], path.as_str());
+        let clean = call("open", serde_json::json!({ "xml": xml, "path": path, "name": "A", "unsaved": false }));
+        assert_eq!(clean["unsaved"], false);
+        // closed: none open, nothing closed by the next open
+        call("close", serde_json::json!({}));
+        let closed = call("closed", serde_json::json!({}));
+        assert!(closed["now"].is_null(), "{closed}");
+        assert_eq!(closed["builds"].as_array().unwrap().len(), 1, "{closed}");
+        call("new", serde_json::json!({}));
+        assert!(call("closed", serde_json::json!({}))["builds"].as_array().unwrap().is_empty());
+        let _ = std::fs::remove_dir_all(&folder);
+    }
 }

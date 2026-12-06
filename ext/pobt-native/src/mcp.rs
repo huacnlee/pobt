@@ -546,9 +546,9 @@ fn tools() -> Vec<Tool> {
         tool("delete_build_entry", Files, "Deletes a build file, or a folder with everything in it, from the builds folder. It cannot be undone: ask the user first.",
             schema(json!({ "path": path }), &["path"]), delete_entry),
         // the open build
-        tool("open_build", Change, "Opens a build in POBT's build editor in place of the one open (unsaved changes to it are lost): a file of the builds folder (`path`), a build code (`code`), a build's XML (`xml`) or a build site's link POB knows (`url`: pobb.in, poe.ninja, ...).",
+        tool("open_build", Change, "Opens a build in POBT's build editor, the one it showed staying open beside it as it was (the editor's header switches between them; tools work on the one shown): a file of the builds folder (`path`), a build code (`code`), a build's XML (`xml`) or a build site's link POB knows (`url`: pobb.in, poe.ninja, ...).",
             schema(json!({ "path": path, "code": { "type": "string" }, "xml": { "type": "string" }, "url": { "type": "string" }, "name": { "type": "string", "description": "the name of a build opened from a code, XML or link" } }), &[]), open_build),
-        tool("new_build", Change, "Opens a new, empty build in place of the one open, as POB's New does.", none(), |_| {
+        tool("new_build", Change, "Opens a new, empty build, as POB's New does; the one shown stays open beside it in the editor.", none(), |_| {
             ready()?;
             call("new", json!({}))
         }),
