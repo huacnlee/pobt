@@ -4,12 +4,13 @@ import { type SiteStat, shapeOf, StatIndex } from "../stats";
 
 // as Path of Building's TradeSiteStats.lua and Tencent's stats.csv word them
 const STATS: SiteStat[] = [
-  { id: "explicit.stat_3299347043", text: "+# to maximum Life", type: "explicit", zh: "+# 最大生命" },
-  { id: "implicit.stat_3299347043", text: "+# to maximum Life", type: "implicit", zh: "+# 最大生命" },
+  { id: "explicit.stat_3299347043", text: "+# to maximum Life", type: "explicit", zh: ["+# 最大生命"] },
+  { id: "implicit.stat_3299347043", text: "+# to maximum Life", type: "implicit", zh: ["+# 最大生命"] },
   { id: "explicit.stat_1940865751", text: "Adds # to # Physical Damage (Local)", type: "explicit" },
   { id: "explicit.stat_1940865752", text: "Adds # to # Physical Damage", type: "explicit" },
-  { id: "explicit.stat_2974417149", text: "#% increased Spell Damage", type: "explicit", zh: "法术伤害提高 #%" },
-  { id: "crafted.stat_3372524247", text: "+#% to Fire Resistance", type: "crafted", zh: "+#% 火焰抗性" },
+  { id: "explicit.stat_2974417149", text: "#% increased Spell Damage", type: "explicit", zh: ["法术伤害提高 #%"] },
+  { id: "crafted.stat_3372524247", text: "+#% to Fire Resistance", type: "crafted", zh: ["+#% 火焰抗性"] },
+  { id: "explicit.stat_2250533757", text: "#% increased Movement Speed", type: "explicit", zh: ["#% 移动速度提高", "移动速度加快 #%"] },
   { id: "pseudo.pseudo_total_life", text: "+# total maximum Life", type: "pseudo" },
 ];
 
@@ -36,6 +37,10 @@ test("a Tencent item's mods in Tencent's words, each stat once", () => {
     ["explicit.stat_3299347043", 78],
     ["explicit.stat_2974417149", 20],
   ]);
+  // a mod Tencent's items word otherwise than its site: by either wording
+  const index = new StatIndex(STATS, "zh-CN");
+  expect(index.match("移动速度加快 25%")).toMatchObject({ id: "explicit.stat_2250533757", value: 25 });
+  expect(index.match("25% 移动速度提高")).toMatchObject({ id: "explicit.stat_2250533757", value: 25 });
   // a language with no words for the stats has no mods
   expect(new StatIndex(STATS, "ko").size).toBe(0);
 });

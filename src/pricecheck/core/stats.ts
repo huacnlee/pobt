@@ -5,12 +5,13 @@
 // stat with the value negated. A line's mark (" (implicit)", " (crafted)") says which kind of stat it is; a line with
 // none is an explicit one, else what the site has. No NSH in it.
 
-/** A stat of the trade site, as `Pob.tradeSiteStats` gives it: its id, English text, type, and Tencent's text. */
+/** A stat of the trade site, as `Pob.tradeSiteStats` gives it: its id, English text, type, and Tencent's wordings of it
+ * (its site's, then the others its items say it with). */
 export interface SiteStat {
   id: string;
   text: string;
   type: string;
-  zh?: string;
+  zh?: string[];
 }
 
 /** A mod of the item as a filter of the search: its stat, the line it is, its value, the range searched. */
@@ -58,12 +59,13 @@ export class StatIndex {
   constructor(stats: SiteStat[], language: string) {
     for (const s of stats) {
       if (s.type === "pseudo" || s.text.includes("\n")) continue;
-      const text = language === "en" ? s.text : language === "zh-CN" ? s.zh : undefined;
-      if (!text) continue;
-      const key = shapeOf(text);
-      const list = this.byShape.get(key);
-      if (list) list.push(s);
-      else this.byShape.set(key, [s]);
+      const texts = language === "en" ? [s.text] : language === "zh-CN" ? (s.zh ?? []) : [];
+      for (const text of texts) {
+        const key = shapeOf(text);
+        const list = this.byShape.get(key);
+        if (!list) this.byShape.set(key, [s]);
+        else if (!list.includes(s)) list.push(s);
+      }
     }
   }
 

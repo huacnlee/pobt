@@ -7,11 +7,12 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
-static POE1: OnceLock<HashMap<String, String>> = OnceLock::new();
-static POE2: OnceLock<HashMap<String, String>> = OnceLock::new();
+static POE1: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
+static POE2: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
 
-/// A `stats.csv` by its English, read once: the first row of an English wins.
-fn read(folder: &str) -> HashMap<String, String> {
+/// A `stats.csv` by its English, read once: each wording Tencent has of it, in the file's order (the first the one
+/// its trade site lists, then the ones its items say it with).
+fn read(folder: &str) -> HashMap<String, Vec<String>> {
     let mut texts = HashMap::new();
     for (_, data) in crate::trs::files(folder).into_iter().filter(|(name, _)| name == "stats.csv") {
         let mut reader = csv::ReaderBuilder::new().has_headers(false).flexible(true).from_reader(data.as_slice());
@@ -22,14 +23,17 @@ fn read(folder: &str) -> HashMap<String, String> {
             let en = record[0].trim_start_matches('\u{feff}').trim();
             let zh = record[1].trim();
             if !en.is_empty() && !zh.is_empty() {
-                texts.entry(en.to_string()).or_insert_with(|| zh.to_string());
+                let list: &mut Vec<String> = texts.entry(en.to_string()).or_default();
+                if !list.iter().any(|z| z == zh) {
+                    list.push(zh.to_string());
+                }
             }
         }
     }
     texts
 }
 
-fn table(game: &str) -> &'static HashMap<String, String> {
+fn table(game: &str) -> &'static HashMap<String, Vec<String>> {
     if game == "poe2" {
         POE2.get_or_init(|| read("zh-rCN/tencent-poe2"))
     } else {
@@ -77,10 +81,15 @@ pub fn tencent_status(game: &str, wanted: &str) -> String {
 
 /// Tencent's wording of the trade site's mod text `english` for `game` (`"poe1"`, `"poe2"`), when it has one.
 pub fn tencent_text(game: &str, english: &str) -> Option<String> {
+    tencent_texts(game, english).into_iter().next()
+}
+
+/// Each of Tencent's wordings of the trade site's mod text `english` for `game`: its site's, then its items' others.
+pub fn tencent_texts(game: &str, english: &str) -> Vec<String> {
     let texts = table(game);
     let plain = english.strip_prefix('+').unwrap_or(english);
     let unlocal = plain.strip_suffix(" (Local)").unwrap_or(plain);
-    [english, plain, unlocal].into_iter().find_map(|en| texts.get(en).cloned())
+    [english, plain, unlocal].into_iter().find_map(|en| texts.get(en).cloned()).unwrap_or_default()
 }
 
 /// A stat of the trade site (`/api/trade/data/stats`): its id, its English text, its type ("explicit", "implicit",
@@ -91,8 +100,8 @@ pub struct SiteStat {
     pub text: String,
     #[serde(rename = "type")]
     pub kind: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub zh: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub zh: Vec<String>,
 }
 
 /// A Lua string literal at the start of `s` (after its opening quote): its value and the rest after its closing quote.
@@ -130,7 +139,7 @@ pub fn site_stats(source: &str) -> Vec<SiteStat> {
             '}' => {
                 if let Some(mut t) = stack.pop() {
                     if let (Some(id), Some(text), Some(kind)) = (t.remove("id"), t.remove("text"), t.remove("type")) {
-                        out.push(SiteStat { id, text, kind, zh: None });
+                        out.push(SiteStat { id, text, kind, zh: Vec::new() });
                     }
                 }
                 rest = after;
@@ -161,7 +170,7 @@ pub fn site_stats(source: &str) -> Vec<SiteStat> {
 static SITE_STATS: std::sync::Mutex<Option<(std::path::PathBuf, std::sync::Arc<String>)>> = std::sync::Mutex::new(None);
 
 /// The trade site's stats of `game` (`"poe1"`, `"poe2"`) as JSON `[{ id, text, type, zh? }]`: those of the Path of
-/// Building install POBT runs (`Data/TradeSiteStats.lua`), with Tencent's wording of each it has; `[]` without the
+/// Building install POBT runs (`Data/TradeSiteStats.lua`), with each of Tencent's wordings of each it has; `[]` without the
 /// install. Read once for an install.
 pub fn site_stats_json(game: &str) -> std::sync::Arc<String> {
     let settings = crate::settings::Settings::load();
@@ -174,7 +183,7 @@ pub fn site_stats_json(game: &str) -> std::sync::Arc<String> {
     let source = std::fs::read_to_string(&path).unwrap_or_default();
     let mut stats = site_stats(&source);
     for s in &mut stats {
-        s.zh = tencent_text(game, &s.text);
+        s.zh = tencent_texts(game, &s.text);
     }
     let json = std::sync::Arc::new(serde_json::to_string(&stats).unwrap_or_else(|_| "[]".into()));
     *kept = Some((path, json.clone()));
@@ -255,5 +264,7 @@ return {
             assert_eq!(tencent_text("poe1", en).as_deref(), Some(zh), "{en}");
         }
         assert_eq!(tencent_text("poe1", "not a mod"), None);
+        // a mod Tencent's items word two ways: both
+        assert_eq!(tencent_texts("poe1", "#% increased Movement Speed"), ["#% 移动速度提高", "移动速度加快 #%"]);
     }
 }
