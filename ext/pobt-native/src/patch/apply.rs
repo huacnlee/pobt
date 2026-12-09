@@ -15,6 +15,7 @@ use sha2::{Digest, Sha256};
 
 use super::dat::Table;
 use super::index::Index;
+use super::mods;
 use super::names::{english_key, labeled, local_key, strip};
 use super::{Files, Store, BUNDLE};
 
@@ -68,6 +69,9 @@ pub struct Request {
     pub source: String,
     #[serde(default)]
     pub prices_at: String,
+    /// The mod patch to write with the prices (`mods.rs`); none: the game's texts as they are.
+    #[serde(default)]
+    pub mods: Option<mods::Config>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -86,6 +90,9 @@ pub struct State {
     pub source: String,
     #[serde(default)]
     pub prices_at: String,
+    /// How many mods' texts the mod patch changed (0: none written).
+    #[serde(default)]
+    pub mods: usize,
 }
 
 #[derive(Debug, Serialize)]
@@ -93,6 +100,7 @@ pub struct State {
 pub struct Outcome {
     pub items: usize,
     pub uniques: usize,
+    pub mods: usize,
     /// The names of the prices that matched no item.
     pub unmatched: Vec<String>,
     pub at: u64,
@@ -263,9 +271,9 @@ fn label_rows(table: &mut Table, col: usize, names: &[String], labels: &HashMap<
     labels.len()
 }
 
-/// The steps of a patch, for the page's progress bar: reading the index, the tables, matching the prices, writing the
-/// bundle, the index, and reading them back.
-pub const STEPS: [&str; 6] = ["index", "tables", "match", "bundle", "write", "verify"];
+/// The steps of a patch, for the page's progress bar: reading the index, the tables, matching the prices, the mods'
+/// texts, writing the bundle, the index, and reading them back.
+pub const STEPS: [&str; 7] = ["index", "tables", "match", "mods", "bundle", "write", "verify"];
 
 /// The step the patch running is at (`STEPS`), and when it started; None when none runs.
 static STEP: std::sync::Mutex<Option<usize>> = std::sync::Mutex::new(None);
@@ -375,13 +383,21 @@ fn apply_steps(req: &Request) -> io::Result<Outcome> {
     }
     let uniques = label_rows(&mut words, WORD_TEXT, &names_w, &labels_w, &shown_w);
 
+    // The mods' texts, from the descriptions as shipped.
+    step("mods");
+    let (described, mods) = match &req.mods {
+        Some(config) => mods::patch(&mut files, game, config)?,
+        None => (Vec::new(), 0),
+    };
+
     if req.dry {
-        return Ok(Outcome { items, uniques, unmatched, at: 0 });
+        return Ok(Outcome { items, uniques, mods, unmatched, at: 0 });
     }
 
     // The bundle, then the index pointing at it.
     step("bundle");
-    let tables = vec![(base_path.clone(), base.bytes.clone()), (words_path.clone(), words.bytes.clone())];
+    let mut tables = vec![(base_path.clone(), base.bytes.clone()), (words_path.clone(), words.bytes.clone())];
+    tables.extend(described);
     let mut index = files.index.clone();
     let bundle_bytes = index.replace(&bundle, &tables)?;
     let patched = index.to_bytes();
@@ -409,9 +425,30 @@ fn apply_steps(req: &Request) -> io::Result<Outcome> {
         uniques,
         source: req.source.clone(),
         prices_at: req.prices_at.clone(),
+        mods,
     };
     std::fs::write(keep.join("state.json"), serde_json::to_string_pretty(&state)?)?;
-    Ok(Outcome { items, uniques, unmatched, at })
+    Ok(Outcome { items, uniques, mods, unmatched, at })
+}
+
+/// What the mod patch's page lists of the game in `root`: its game and its descriptions in the client's `language`,
+/// read through the index as the game shipped it (the one kept while POBT's patch is installed).
+#[derive(Debug, Serialize)]
+pub struct ModList {
+    pub game: &'static str,
+    pub units: Vec<mods::Unit>,
+}
+
+pub fn list_mods(root: &Path, language: &str) -> io::Result<ModList> {
+    let mut store = Store::open(root, false)?;
+    let current = store.read("_.index.bin")?;
+    let kept = read_state(root)
+        .filter(|s| s.patched == sha(&current))
+        .and_then(|s| std::fs::read(keep_dir(root).ok()?.join("clean.bin")).ok().filter(|c| sha(c) == s.clean));
+    let index = Index::parse(kept.as_deref().unwrap_or(&current))?;
+    let game = if index.find("data/balance/baseitemtypes.datc64").is_some() { "poe2" } else { "poe1" };
+    let mut files = Files::new(&mut store, index);
+    Ok(ModList { game, units: mods::list(&mut files, game, language)? })
 }
 
 /// Puts back the index the patch started from; whether there was a patch to undo.
@@ -512,6 +549,8 @@ mod tests {
     enum Cell {
         Int(u32),
         Text(&'static str),
+        /// A key to no row.
+        Null,
     }
 
     /// A table of rows of `size` bytes, each the cells given at their byte.
@@ -523,6 +562,7 @@ mod tests {
             for (col, cell) in row {
                 match cell {
                     Cell::Int(v) => r[*col..*col + 4].copy_from_slice(&v.to_le_bytes()),
+                    Cell::Null => r[*col..*col + 8].copy_from_slice(&[0xFE; 8]),
                     Cell::Text(t) => {
                         r[*col..*col + 8].copy_from_slice(&(data.len() as u64).to_le_bytes());
                         data.extend(t.encode_utf16().flat_map(|u| u.to_le_bytes()));
@@ -541,9 +581,52 @@ mod tests {
         table(40, &ids.iter().zip(names).map(|(id, n)| vec![(0, Cell::Text(id)), (BASE_NAME, Cell::Text(n))]).collect::<Vec<_>>())
     }
 
-    /// A Path of Exile 1 installed in `root`: English and Simplified Chinese base items, and Chinese words.
+    /// Path of Exile's stats of the test's mods: equipment's life, a map's reflect, an altar's downside.
+    const STATS: [&str; 3] = ["base_maximum_life", "map_monsters_reflect_%_elemental_damage", "base_cold_damage_resistance_%"];
+
+    /// Mods: three tiers of a life prefix, a map's suffix, an altar's mod (domain 29); the columns `mods.rs` reads.
+    fn mods_table() -> Vec<u8> {
+        let row = |kind: u32, stat: u32, domain: u32, generation: u32, min: u32, max: u32| {
+            vec![
+                (10, Cell::Int(kind)),
+                (30, Cell::Int(stat)),
+                (46, Cell::Null),
+                (62, Cell::Null),
+                (78, Cell::Null),
+                (94, Cell::Int(domain)),
+                (106, Cell::Int(generation)),
+                (126, Cell::Int(min)),
+                (130, Cell::Int(max)),
+            ]
+        };
+        table(692, &[row(0, 0, 1, 1, 10, 19), row(0, 0, 1, 1, 30, 39), row(0, 0, 1, 1, 20, 29), row(1, 1, 5, 2, 10, 15), row(2, 2, 29, 3, 20, 20)])
+    }
+
+    /// The test's description files: the common one, the altars' and the maps' (which includes the common one).
+    const DESCRIPTIONS: [(&str, &str); 3] = [
+        (
+            "metadata/statdescriptions/stat_descriptions.csd",
+            "description\r\n\t1 base_maximum_life\r\n\t2\r\n\t\t1|# \"{0:+d} to maximum Life\"\r\n\t\t#|-1 \"{0} to maximum Life\" negate 1\r\n\tlang \"Simplified Chinese\"\r\n\t1\r\n\t\t# \"{0:+d} 生命上限\"\r\n\r\ndescription\r\n\t1 map_monsters_reflect_%_elemental_damage\r\n\t1\r\n\t\t# \"Monsters reflect {0}% of Elemental Damage\"\r\n\tlang \"Simplified Chinese\"\r\n\t1\r\n\t\t# \"怪物会反射 {0}% 元素伤害\"\r\n\r\ndescription\r\n\t1 base_cold_damage_resistance_%\r\n\t1\r\n\t\t# \"{0:+d}% to Cold Resistance\"\r\n\r\ndescription\r\n\t1 gem_only_stat\r\n\t1\r\n\t\t# \"Not a mod's\"\r\n",
+        ),
+        (
+            "metadata/statdescriptions/primordial_altar_stat_descriptions.csd",
+            "description\r\n\t1 map_boss_additional_divine_orb_to_drop\r\n\t1\r\n\t\t1|# \"Final Boss drops {0} additional Divine Orb\"\r\n\tlang \"Simplified Chinese\"\r\n\t1\r\n\t\t1|# \"最终首领掉落 {0} 个额外的神圣石\"\r\n",
+        ),
+        (
+            "metadata/statdescriptions/map_stat_descriptions.csd",
+            "include \"Metadata/StatDescriptions/stat_descriptions.csd\"\r\n\r\ndescription\r\n\t1 map_player_no_regeneration\r\n\t1\r\n\t\t# \"Players have no Life or Mana Regeneration\"\r\n",
+        ),
+    ];
+
+    /// A Path of Exile 1 installed in `root`: English and Simplified Chinese base items, Chinese words, and the mods
+    /// and descriptions the mod patch reads.
     fn game(root: &Path) -> Vec<u8> {
-        let tables = [
+        let mut tables = vec![
+            ("data/stats.datc64", table(16, &STATS.iter().map(|s| vec![(0, Cell::Text(s))]).collect::<Vec<_>>())),
+            ("data/mods.datc64", mods_table()),
+        ];
+        tables.extend(DESCRIPTIONS.iter().map(|(path, text)| (*path, crate::patch::desc::encode(text, true))));
+        tables.extend([
             ("data/baseitemtypes.datc64", base(["Chaos Orb", "Divine Orb", "Blacksmith's Whetstone"])),
             ("data/simplified chinese/baseitemtypes.datc64", base(["混沌石", "神圣石", "磨刀石=2C"])),
             (
@@ -553,7 +636,7 @@ mod tests {
                     vec![(0, Cell::Int(UNIQUES)), (WORD_ENGLISH, Cell::Text("Headhunter")), (WORD_TEXT, Cell::Text("猎首"))],
                 ]),
             ),
-        ];
+        ]);
         let mut data = Vec::new();
         let mut raw = Vec::new();
         raw.extend(1u32.to_le_bytes());
@@ -609,6 +692,7 @@ mod tests {
             dry: false,
             source: "ninja".into(),
             prices_at: "2026-12-03T00:00:00Z".into(),
+            mods: None,
         };
         let dry = apply(&Request { dry: true, ..priced("447C") }).unwrap();
         assert_eq!((dry.items, dry.uniques), (2, 1));
@@ -632,12 +716,98 @@ mod tests {
         assert!(inspect(&root).unwrap().patch.is_none());
         assert!(!restore(&root).unwrap());
 
+        // The mod patch with the prices: its page's list, then the texts written, then restored with the names.
+        let listed = list_mods(&root, "zh-CN").unwrap();
+        let units: Vec<(mods::Group, &str, &str, Option<char>, usize)> = listed.units.iter().map(|u| (u.group, u.key.as_str(), u.text.as_str(), u.affix, u.tiers)).collect();
+        assert_eq!(listed.game, "poe1");
+        assert_eq!(units, vec![
+            (mods::Group::Equip, "base_maximum_life", "+# 生命上限", Some('P'), 3),
+            (mods::Group::Map, "map_monsters_reflect_%_elemental_damage", "怪物会反射 #% 元素伤害", None, 0),
+            (mods::Group::Altar, "base_cold_damage_resistance_%", "+#% to Cold Resistance", None, 0),
+            (mods::Group::Map, "map_player_no_regeneration", "Players have no Life or Mana Regeneration", None, 0),
+            (mods::Group::Altar, "map_boss_additional_divine_orb_to_drop", "最终首领掉落 # 个额外的神圣石", None, 0),
+        ]);
+        let config: mods::Config = serde_json::from_str(r##"{ "affix": true, "tier": true, "mods": {
+            "equip/base_maximum_life": { "color": "#22c55e", "mark": "★" },
+            "map/map_monsters_reflect_%_elemental_damage": { "color": "#ef4444", "mark": "▲" },
+            "altar/map_boss_additional_divine_orb_to_drop": { "color": "#00ff00" } } }"##).unwrap();
+        let done = apply(&Request { mods: Some(config), ..priced("450C") }).unwrap();
+        assert_eq!(done.mods, 3);
+        let read = |path: &str| {
+            let mut store = Store::open(&root, false).unwrap();
+            let index = Index::parse(&store.read("_.index.bin").unwrap()).unwrap();
+            let bytes = Files::new(&mut store, index).read(path).unwrap();
+            crate::patch::desc::parse(&crate::patch::desc::decode(&bytes).unwrap().0)
+        };
+        let common = read(DESCRIPTIONS[0].0);
+        let life = |lang: &str| common[0].section(lang).unwrap().variants.iter().map(|v| (v.conds.iter().map(|c| c.text()).collect::<Vec<_>>().join(" "), v.text.clone())).collect::<Vec<_>>();
+        let green = |s: &str| format!("<rgb(34,197,94)>{{{{★ {s}}}}}");
+        assert_eq!(life("English"), vec![
+            ("10|19".to_string(), green("[P T3] {0:+d} to maximum Life")),
+            ("20|29".to_string(), green("[P T2] {0:+d} to maximum Life")),
+            ("30|39".to_string(), green("[P T1] {0:+d} to maximum Life")),
+            ("1|#".to_string(), green("{0:+d} to maximum Life")),
+            ("#|-1".to_string(), green("{0} to maximum Life")),
+        ]);
+        assert_eq!(life("Simplified Chinese")[2], ("30|39".to_string(), green("[P T1] {0:+d} 生命上限")));
+        assert_eq!(common[1].section("Simplified Chinese").unwrap().variants[0].text, "<rgb(239,68,68)>{{▲ 怪物会反射 {0}% 元素伤害}}");
+        assert_eq!(common[2].sections[0].variants[0].text, "{0:+d}% to Cold Resistance");
+        assert_eq!(read(DESCRIPTIONS[1].0)[0].sections[1].variants[0].text, "<rgb(0,255,0)>{{最终首领掉落 {0} 个额外的神圣石}}");
+        assert_eq!(names(&root).0[1], "神圣石 ‹450C›");
+        assert_eq!(inspect(&root).unwrap().patch.unwrap().mods, 3);
+        // The page lists the texts as shipped while the patch is installed.
+        assert_eq!(list_mods(&root, "zh-CN").unwrap().units[0].text, "+# 生命上限");
+        assert!(restore(&root).unwrap());
+        assert_eq!(std::fs::read(root.join("Bundles2/_.index.bin")).unwrap(), shipped);
+        assert_eq!(read(DESCRIPTIONS[0].0)[0].sections[0].variants.len(), 2);
+
         // An update of the game (its own index again, a new one) undoes a patch: inspect says so.
         apply(&priced("450C")).unwrap();
         std::fs::write(root.join("Bundles2/_.index.bin"), &shipped).unwrap();
         let after = inspect(&root).unwrap();
         assert!(after.patch.is_none() && after.undone);
         std::fs::remove_dir_all(&tmp).ok();
+    }
+}
+
+#[cfg(test)]
+mod live_mods {
+    use super::*;
+
+    /// Not a test: what the mod patch lists and would write of the installed games, in memory, written nowhere
+    /// (`cargo test mods_installed -- --ignored --nocapture`, with `POE_DIRS` the games' folders separated by `;`).
+    #[test]
+    #[ignore]
+    fn mods_installed_games() {
+        let dirs = std::env::var("POE_DIRS").unwrap_or_default();
+        for root in dirs.split(';').filter(|s| !s.is_empty()) {
+            let list = list_mods(Path::new(root), "zh-CN").unwrap();
+            let count = |g: mods::Group| list.units.iter().filter(|u| u.group == g).count();
+            let tiered = list.units.iter().filter(|u| u.tiers > 0).count();
+            println!("== {root} {}: equip {} (tiers {tiered}), map {}, altar {}", list.game, count(mods::Group::Equip), count(mods::Group::Map), count(mods::Group::Altar));
+            for u in list.units.iter().filter(|u| u.tiers > 0).take(12) {
+                println!("  {} {:?} T{} {}", u.key, u.affix, u.tiers, u.text);
+            }
+            let mut store = Store::open(Path::new(root), false).unwrap();
+            let index = Index::parse(&store.read("_.index.bin").unwrap()).unwrap();
+            let mut files = Files::new(&mut store, index);
+            let m = mods::Mods::read(&mut files, list.game).unwrap();
+            if let Some(l) = m.ladders.get("base_maximum_life") {
+                println!("  life ladder {} {:?}", l.affix, l.rungs.iter().map(|r| r["base_maximum_life"]).collect::<Vec<_>>());
+            }
+            let config = mods::Config { affix: true, tier: true, mods: Default::default() };
+            let (out, changed) = mods::patch(&mut files, list.game, &config).unwrap();
+            for (path, bytes) in &out {
+                println!("  {path}: {} bytes, {changed} descriptions", bytes.len());
+            }
+            if let Ok(dump) = std::env::var("POE_DUMP") {
+                std::fs::write(Path::new(&dump).join(format!("{}-{}-list.json", list.game, list.units.len())), serde_json::to_string_pretty(&list).unwrap()).unwrap();
+                for (path, bytes) in &out {
+                    let text = crate::patch::desc::decode(bytes).unwrap().0;
+                    std::fs::write(Path::new(&dump).join(format!("{}-{}.txt", list.game, path.rsplit('/').next().unwrap())), text).unwrap();
+                }
+            }
+        }
     }
 }
 

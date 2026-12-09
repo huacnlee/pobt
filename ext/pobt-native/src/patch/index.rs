@@ -129,6 +129,49 @@ impl Index {
         self.files.iter().find(|f| f.hash == h).copied()
     }
 
+    /// The paths of the game's files (as the game writes them, lowercase or not) under `prefix` (lowercase), from the
+    /// folders' part of the index: each folder's paths are in a bundle after the folders, each a 1-based reference to
+    /// a base kept before it (0: none) and the rest of the path (NUL-terminated); a 0 alone switches between adding
+    /// bases (starting them anew) and writing paths.
+    pub fn paths(&self, prefix: &str) -> io::Result<Vec<String>> {
+        let mut r = Reader { b: &self.rest, at: 0 };
+        let n = r.u32()? as usize;
+        let mut folders = Vec::with_capacity(n);
+        for _ in 0..n {
+            let (_hash, offset, size, _recursive) = (r.u64()?, r.u32()?, r.u32()?, r.u32()?);
+            folders.push((offset as usize, size as usize));
+        }
+        let reps = bundle::decode(&self.rest[r.at..])?;
+        let mut out = Vec::new();
+        for (offset, size) in folders {
+            let mut r = Reader { b: reps.get(..offset + size).ok_or_else(|| bad("folder outside the paths"))?, at: offset };
+            let (mut bases, mut adding) = (Vec::<String>::new(), false);
+            while r.at < offset + size {
+                let i = r.u32()? as usize;
+                if i == 0 {
+                    adding = !adding;
+                    if adding {
+                        bases.clear();
+                    }
+                    continue;
+                }
+                let end = r.b[r.at..].iter().position(|b| *b == 0).ok_or_else(|| bad("path without its end"))?;
+                let tail = String::from_utf8_lossy(r.take(end)?).into_owned();
+                r.take(1)?;
+                let path = match bases.get(i - 1) {
+                    Some(base) => format!("{base}{tail}"),
+                    None => tail,
+                };
+                if adding {
+                    bases.push(path);
+                } else if path.to_lowercase().starts_with(prefix) {
+                    out.push(path);
+                }
+            }
+        }
+        Ok(out)
+    }
+
     /// The file of the bundles a bundle named `name` is in, from `Bundles2`.
     pub fn bundle_file(name: &str) -> String {
         format!("{name}.bundle.bin")

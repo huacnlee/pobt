@@ -491,6 +491,7 @@ patch:
   nothingToRestore: There was no patch of POBT's to undo (the game may have been updated)
   none: Not patched
   done: "Prices written: %{items} items, %{uniques} uniques. Start the game to see them."
+  doneMods: "Prices written: %{items} items, %{uniques} uniques; mod patch: %{mods} mods. Start the game to see them."
   unmatched: "%{n} prices matched no item of this game"
   gameRunning: Path of Exile is running. Close the game, then patch.
   about: About the price patch
@@ -505,6 +506,7 @@ patch:
     index: Reading the game’s index
     tables: Reading the item names
     match: Matching the prices
+    mods: Rewriting the mods' texts
     bundle: Writing POBT’s bundle
     write: Writing the index
     verify: Reading it back
@@ -528,6 +530,34 @@ patch:
     itemsHint: Currency, cards, fragments and the like
     uniques: Uniques
     uniquesHint: Uniques, by the version listed most
+  mods:
+    with: Also apply the mod patch
+    configure: Configure
+    written: "Mod patch: %{n} mods"
+    title: Mod patch
+    intro: "Colour and mark the mods of equipment, Eldritch altars and maps, to tell good and dangerous mods at a glance: greens for what helps, reds for what hurts. Equipment mods can also say their prefix or suffix (P, S) and tier (T1, T2…). Tick \"Also apply the mod patch\" when patching prices to write it too; Restore undoes both."
+    groups: Mod groups
+    group:
+      equip: Equipment
+      altar: Altars
+      map: Maps
+    search: Search a mod, its English or stat id
+    affix: Prefix/suffix (P, S)
+    tier: Tier (T)
+    tierHint1: "Tiers are told by the value: T1 is the best tier of the mod on any base (the advanced description counts from the best on the item's base, which may differ). Two mods of the same stat shown together are told by their total."
+    tierHint2: "Tiers are told by the value, counted as the game does, higher is better. Two mods of the same stat shown together are told by their total."
+    tiers: "%{affix} · %{n} tiers"
+    prefix: Prefix
+    suffix: Suffix
+    style: Colour and mark
+    color: Colour
+    mark: Mark
+    noMark: None
+    clear: Clear
+    none: No mod matches
+    reset: Defaults
+    resetTitle: Put the default mod patch back?
+    resetAsk: The colours and marks you changed are replaced by the defaults.
 
 leveling:
   map: Map

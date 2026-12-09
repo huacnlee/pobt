@@ -97,6 +97,56 @@ test("opens the price patch in its tab", async () => {
   await app.waitFor("text:没有找到游戏");
 });
 
+test("the price patch's mod patch: ticked with the prices, its page styles the game's mods", async () => {
+  // A game kept, its folder and mods as the native side would read them (stand-ins: no game is read or written).
+  const root = "D:/Games/POE";
+  const install = { root, game: "poe1", tencent: true, ggpk: false, languages: ["en", "zh-CN"], language: "zh-CN", patch: null, undone: false };
+  const units = [
+    { group: "equip", key: "base_maximum_life", text: "+# 最大生命", en: "+# to maximum Life", affix: "P", tiers: 13 },
+    { group: "altar", key: "map_boss_additional_divine_orb_to_drop", text: "最终首领掉落 # 个额外的神圣石", en: "Final Boss drops # additional Divine Orb", affix: null, tiers: 0 },
+    { group: "altar", key: "map_boss_additional_regal_orb_to_drop", text: "最终首领掉落 # 个额外的富豪石", en: "Final Boss drops # additional Regal Orb", affix: null, tiers: 0 },
+  ];
+  const app = await open("../App.tsx", {
+    width: 1280,
+    height: 820,
+    storage: { "patch.games": JSON.stringify([{ root }]) },
+    network: { "https://poe.ninja/*": () => ({ error: "offline" }), "https://poecurrency.top/*": () => ({ error: "offline" }) },
+    modules: {
+      "pobt/native": {
+        "Pob.pricePatchInspect": () => JSON.stringify(install),
+        "Pob.pricePatchMods": () => JSON.stringify({ game: "poe1", units }),
+      },
+    },
+  });
+  await app.press("id:home-patch");
+  await app.waitFor("id:patch-mods");
+  await app.press("label:同时应用词缀补丁");
+  await app.waitUntil(() => JSON.parse(app.storage()["patch.games"])[0].mods === true);
+
+  await app.press("id:patch-mods-configure");
+  await app.waitFor("id:page-mods");
+  // Equipment's life as the game will show it: the default green, its prefix and best tier.
+  await app.waitFor("text:[P T1] +# 最大生命");
+  await app.press("label:等阶（T）");
+  await app.waitFor("text:[P] +# 最大生命");
+  // The altars': the Divine Orbs starred by default; another styled red and marked.
+  await app.press("id:mods-group-altar");
+  await app.waitFor("text:★ 最终首领掉落 # 个额外的神圣石");
+  await app.type("id:mods-search", "富豪");
+  expect(app.shows("text:★ 最终首领掉落 # 个额外的神圣石")).toBe(false);
+  await app.press("id:mod-style-map_boss_additional_regal_orb_to_drop");
+  await app.press("id:mod-color-ff2020");
+  await app.press("id:mod-mark-▲");
+  await app.waitFor("text:▲ 最终首领掉落 # 个额外的富豪石");
+  const saved = JSON.parse(app.storage()["patch.mods.poe1"]);
+  expect(saved.tier).toBe(false);
+  expect(saved.mods["altar/map_boss_additional_regal_orb_to_drop"]).toEqual({ color: "#ff2020", mark: "▲" });
+
+  await app.keyboard.press("escape");
+  await app.press("text:返回");
+  await app.waitFor("id:page-patch");
+});
+
 test("explains how to get the POESESSID", async () => {
   const app = await open("../App.tsx", { width: 1280, height: 820 });
   await chooseGame(app, "POE1");

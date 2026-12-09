@@ -3,19 +3,22 @@
 // client; on the left what the patch labels (items and uniques, or one of them) in which language, Patch (with how
 // far it is) and Restore; on the right the prices it writes, its own market's (the official realm's from poe.ninja,
 // Tencent's from poecurrency.top, whichever the market shows: their source, league and age), and the patch
-// installed. The game must be closed; an update of the game puts its names back, and the page says so.
+// installed. The game must be closed; an update of the game puts its names back, and the page says so. Beside Patch,
+// whether the mod patch (ModsView.tsx) is written with the prices, and the button opening its page.
 import { type JSX, resource, signal, Text, View } from "nsh";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
-import { Accordion, AccordionItem, Badge, Button, Card, confirm, Empty, ErrorState, Field, Icon, IconButton, Popover, ProgressBar, Row, Select, Separator, Spinner, Tabs, toast } from "../ui";
+import { Accordion, AccordionItem, Badge, Button, Card, Checkbox, confirm, Empty, ErrorState, Field, Icon, IconButton, Popover, ProgressBar, Row, Select, Separator, Spinner, Tabs, toast } from "../ui";
 import { tx } from "../market/data/i18n";
 import { openTab } from "../app-settings";
 import { ago } from "../market/ui/format";
 import { Disclaimer, Page } from "../market/ui/Page";
+import { ModsPage } from "./ModsView";
 import {
   addGame,
   apply,
   chooseLanguage,
+  chooseMods,
   chooseScope,
   type Install,
   installs,
@@ -24,6 +27,7 @@ import {
   kept,
   clientPrices,
   loadGames,
+  loadModConfig,
   type Outcome,
   refresh,
   removeGame,
@@ -118,7 +122,7 @@ function ScopeChoice(props: { value: Scope; onChange: (s: Scope) => void }) {
 }
 
 /** One game's tab. */
-function GamePanel(props: { game: Kept }) {
+function GamePanel(props: { game: Kept; onConfigure: (i: Install, language: string) => void }) {
   const busy = signal<"apply" | "restore" | null>(null);
   // How far a patch is: the market's prices made labels, then the native side's steps (`Pob.pricePatchProgress`).
   const progress = signal<{ step: string; done: number; total: number } | null>(null);
@@ -142,7 +146,7 @@ function GamePanel(props: { game: Kept }) {
   );
   const run = async (i: Install) => {
     busy.set("apply");
-    progress.set({ step: "prices", done: 0, total: 7 });
+    progress.set({ step: "prices", done: 0, total: 8 });
     const timer = setInterval(() => {
       const json = Pob.pricePatchProgress();
       if (json) {
@@ -159,9 +163,10 @@ function GamePanel(props: { game: Kept }) {
         uniques: scope() === "items" ? [] : set.uniques,
         source: set.source,
         pricesAt: set.at,
+        mods: props.game.mods ? await loadModConfig(i.game) : undefined,
       });
       last.set(done);
-      toast(t("patch.done", { items: done.items, uniques: done.uniques }));
+      toast(done.mods ? t("patch.doneMods", { items: done.items, uniques: done.uniques, mods: done.mods }) : t("patch.done", { items: done.items, uniques: done.uniques }));
       await refresh(i.root);
     } catch (e) {
       toast(errorText(e), "error");
@@ -223,6 +228,10 @@ function GamePanel(props: { game: Kept }) {
                     class="w-56"
                   />
                 </Field>
+                <View class="flex-row items-center gap-2" testID="patch-mods">
+                  <Checkbox label={t("patch.mods.with")} checked={props.game.mods ?? false} onChange={(v) => chooseMods(props.game.root, v)} />
+                  <Button label={t("patch.mods.configure")} icon="settings" size="sm" onPress={() => props.onConfigure(i(), language(i()))} testID="patch-mods-configure" />
+                </View>
                 <View class="flex-row items-center gap-3">
                   <Button
                     label={i().patch ? t("patch.update") : t("patch.apply")}
@@ -286,6 +295,9 @@ function GamePanel(props: { game: Kept }) {
                           <Text class="text-xs tabular-nums text-muted-foreground">{t("patch.usedPrices", { when: when(p().pricesAt) })}</Text>
                         </If>
                         <Text class="text-xs tabular-nums text-muted-foreground">{t("patch.countBoth", { items: p().items, uniques: p().uniques })}</Text>
+                        <If when={p().mods}>
+                          <Text class="text-xs tabular-nums text-muted-foreground">{t("patch.mods.written", { n: p().mods })}</Text>
+                        </If>
                       </View>
                     )}
                   </If>
@@ -307,6 +319,8 @@ function GamePanel(props: { game: Kept }) {
 }
 
 export function PatchPage() {
+  // The mod patch's page of a game, in place of this one while it is open.
+  const configuring = signal<{ root: string; game: Install["game"]; language: string; title: string } | null>(null);
   const loaded = signal<string | null>(null);
   void loadGames().then(
     () => loaded.set(""),
@@ -337,7 +351,7 @@ export function PatchPage() {
       toast(t("patch.notAGame", { error: errorText(e) }), "error");
     }
   };
-  return (
+  const page = (
     <Page
       title={t("patch.title")}
       subtitle={t("patch.subtitle")}
@@ -370,7 +384,7 @@ export function PatchPage() {
           >
             {(g) => (
               <Each of={[g()]} key={(x) => x.root}>
-                {(x) => <GamePanel game={x()} />}
+                {(x) => <GamePanel game={x()} onConfigure={(i, language) => configuring.set({ root: i.root, game: i.game, language, title: tabLabel(i.root, list()) })} />}
               </Each>
             )}
           </If>
@@ -378,5 +392,10 @@ export function PatchPage() {
       </If>
       <Text class="text-xs text-muted-foreground">{t("patch.notes")}</Text>
     </Page>
+  );
+  return (
+    <If when={configuring()} else={page}>
+      {(c) => <ModsPage root={c().root} game={c().game} language={c().language} title={c().title} onBack={() => configuring.set(null)} />}
+    </If>
   );
 }

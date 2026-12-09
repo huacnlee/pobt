@@ -7,12 +7,18 @@
 //! shipped them, points the names it prices at new strings with the price, puts the changed tables in a bundle of
 //! its own (`PobtPrice`) and writes an index pointing them there. Nothing of the game's is overwritten but its index;
 //! the index it started from is kept in POBT's folder (`apply.rs`), so restoring is writing it back.
+//!
+//! With it, the mod patch (`mods.rs`): the mods' texts, in the game's stat descriptions (`desc.rs`), in colours the
+//! player chose, with a mark and an equipment mod's prefix or suffix and tier before them; the changed description
+//! files go in the same bundle, so one index holds both patches and restoring undoes both.
 
 pub mod apply;
 pub mod bundle;
 pub mod dat;
+pub mod desc;
 pub mod ggpk;
 pub mod index;
+pub mod mods;
 pub mod names;
 
 use std::collections::HashMap;
@@ -56,6 +62,10 @@ pub mod api {
 
     pub fn restore(root: &str) -> String {
         answer(apply::restore(Path::new(root)).map(|restored| json!({ "restored": restored })))
+    }
+
+    pub fn mods(root: &str, language: &str) -> String {
+        answer(apply::list_mods(Path::new(root), language))
     }
 }
 
@@ -145,6 +155,76 @@ mod explore {
 
     /// Not a test: what the installed games' tables hold, for writing the patch (`cargo test explore -- --ignored
     /// --nocapture`, with `POE_DIRS` the games' folders separated by `;`).
+    /// Not a test: the stat description files of the installed games, listed, and written as UTF-8 to `POE_DUMP`
+    /// (`cargo test explore_descriptions -- --ignored --nocapture`, with `POE_DIRS` as above).
+    #[test]
+    #[ignore]
+    fn explore_descriptions() {
+        let dirs = std::env::var("POE_DIRS").unwrap_or_default();
+        let dump = std::env::var("POE_DUMP").unwrap_or_default();
+        for (n, root) in dirs.split(';').filter(|s| !s.is_empty()).enumerate() {
+            println!("== {root}");
+            let mut store = Store::open(Path::new(root), false).unwrap();
+            let index = Index::parse(&store.read("_.index.bin").unwrap()).unwrap();
+            let paths: Vec<String> = index.paths("").unwrap().into_iter().filter(|p| p.to_lowercase().contains("statdescriptions/") && !p.contains("specific_skill")).collect();
+            let mut files = Files::new(&mut store, index);
+            for p in &paths {
+                let bytes = files.read(p).unwrap();
+                let bundle = files.index.find(p).map(|e| files.index.bundles[e.bundle as usize].0.clone()).unwrap_or_default();
+                println!("{p} {} in {bundle}", bytes.len());
+                if !dump.is_empty() {
+                    let text = String::from_utf16_lossy(&bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect::<Vec<_>>());
+                    let out = Path::new(&dump).join(n.to_string()).join(p);
+                    std::fs::create_dir_all(out.parent().unwrap()).unwrap();
+                    std::fs::write(out, text).unwrap();
+                }
+            }
+            if dump.is_empty() {
+                continue;
+            }
+            // Mods (as rows of text) and the client's strings, for a look at tiers and markup.
+            let base = if files.has("data/balance/mods.datc64") { "data/balance/" } else { "data/" };
+            let stats = dat::Table::parse(files.read(&format!("{base}stats.datc64")).unwrap()).unwrap();
+            let mods = dat::Table::parse(files.read(&format!("{base}mods.datc64")).unwrap()).unwrap();
+            println!("mods: {} rows of {} bytes; stats: {} of {}", mods.rows, mods.row_size, stats.rows, stats.row_size);
+            let u64_at = |t: &dat::Table, r: usize, c: usize| t.u32(r, c).map(|lo| lo as u64 | (t.u32(r, c + 4).unwrap_or(0) as u64) << 32);
+            let mut out = String::new();
+            for r in 0..mods.rows {
+                let stat = |c: usize| u64_at(&mods, r, c).filter(|v| (*v as usize) < stats.rows).and_then(|v| stats.string(v as usize, 0)).unwrap_or_default();
+                let ints: Vec<String> = (126..158).step_by(4).map(|c| (mods.u32(r, c).unwrap_or(0) as i32).to_string()).collect();
+                out += &format!(
+                    "{}\t{}\tlvl {}\tdom {}\tgen {}\t{} {} {} {}\t{}\n",
+                    mods.string(r, 0).unwrap_or_default(),
+                    mods.string(r, 98).unwrap_or_default(),
+                    mods.u32(r, 26).unwrap_or(0),
+                    mods.u32(r, 94).unwrap_or(0),
+                    mods.u32(r, 106).unwrap_or(0),
+                    stat(30),
+                    stat(46),
+                    stat(62),
+                    stat(78),
+                    ints.join(" ")
+                );
+            }
+            std::fs::write(Path::new(&dump).join(n.to_string()).join("mods.tsv"), out).unwrap();
+            for lang in ["", "simplified chinese/"] {
+                let path = format!("{base}{lang}clientstrings.datc64");
+                if !files.has(&path) {
+                    continue;
+                }
+                let t = dat::Table::parse(files.read(&path).unwrap()).unwrap();
+                let mut out = String::new();
+                for r in 0..t.rows {
+                    let (id, text) = (t.string(r, 0).unwrap_or_default(), t.string(r, 8).unwrap_or_default());
+                    if text.contains("rgb(") || id.contains("Tier") || id.contains("Prefix") || id.contains("Suffix") || text.contains("<") {
+                        out += &format!("{id}\t{}\n", text.replace('\n', "\\n"));
+                    }
+                }
+                std::fs::write(Path::new(&dump).join(n.to_string()).join(format!("clientstrings{}.tsv", lang.trim_end_matches('/'))), out).unwrap();
+            }
+        }
+    }
+
     #[test]
     #[ignore]
     fn explore_installed_games() {

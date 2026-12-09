@@ -8,6 +8,9 @@
 //
 // A unique asked more for than 500 divines (or half a Mirror of Kalandra, when that is less) gets none: early in a
 // league, sellers list a few at thousands of divines to move what poe.ninja shows.
+//
+// The mod patch's settings (at the end): which mods show in which colour and with which mark, the defaults
+// (mod-defaults.ts), and finding a mod among the game's.
 
 export type Game = "poe1" | "poe2";
 
@@ -107,4 +110,108 @@ export function fromRows(game: Game, rows: MarketRow[]): { items: Priced[]; uniq
     cap,
   );
   return { items, uniques };
+}
+
+// ---- the mod patch: mods' texts in colours, with a mark, an equipment mod's prefix or suffix and tier before them
+// (ext/pobt-native/src/patch/mods.rs writes them)
+
+/** Where a mod shows: on equipment, on maps (Path of Exile 2's waystones), on Eldritch altars. */
+export type ModGroup = "equip" | "map" | "altar";
+
+export const MOD_GROUPS: ModGroup[] = ["equip", "altar", "map"];
+
+/** A mod the player may style, as the native side lists the game's: its description's stats (`key`), its text in the
+ * client's language and in English, an equipment mod's affix and how many tiers the patch tells apart. */
+export interface ModUnit {
+  group: ModGroup;
+  key: string;
+  text: string;
+  en: string;
+  affix: "P" | "S" | null;
+  tiers: number;
+}
+
+/** How a mod shows: its colour (`#rrggbb`) and the mark before it. */
+export interface ModStyle {
+  color?: string;
+  mark?: string;
+}
+
+/** The player's mod patch of a game: the styles by `<group>/<stats>`, and whether equipment's mods say their prefix
+ * or suffix (`P`, `S`) and their tier (`T1`) before their value. */
+export interface ModConfig {
+  affix: boolean;
+  tier: boolean;
+  mods: Record<string, ModStyle>;
+}
+
+/** The colours offered: greens for what is good for the player, reds for what is bad, the brighter the more so; then
+ * a few others. */
+export const PALETTE: { color: string; tone: "good" | "bad" | "other" }[] = [
+  { color: "#00ff00", tone: "good" },
+  { color: "#4ade80", tone: "good" },
+  { color: "#a3e635", tone: "good" },
+  { color: "#86efac", tone: "good" },
+  { color: "#ff2020", tone: "bad" },
+  { color: "#f87171", tone: "bad" },
+  { color: "#fb923c", tone: "bad" },
+  { color: "#fca5a5", tone: "bad" },
+  { color: "#facc15", tone: "other" },
+  { color: "#38bdf8", tone: "other" },
+  { color: "#c084fc", tone: "other" },
+  { color: "#ffffff", tone: "other" },
+];
+
+/** The marks offered: shapes of GB2312, which the Chinese clients' fonts have. */
+export const MARKS = ["★", "☆", "◆", "◇", "▲", "△", "●", "○", "◎", "※", "■", "□"];
+
+export const modId = (group: ModGroup, key: string) => `${group}/${key}`;
+
+/** The styles `defaults` start a game's patch with, prefixes, suffixes and tiers shown. */
+export function defaultConfig(game: Game, defaults: { group: ModGroup; key: string; color: string; mark?: string; games?: Game[] }[]): ModConfig {
+  const mods: Record<string, ModStyle> = {};
+  for (const d of defaults) {
+    if (d.games && !d.games.includes(game)) continue;
+    mods[modId(d.group, d.key)] = d.mark ? { color: d.color, mark: d.mark } : { color: d.color };
+  }
+  return { affix: true, tier: true, mods };
+}
+
+/** `config` with `id`'s style changed; an empty style removes it. */
+export function withStyle(config: ModConfig, id: string, style: ModStyle | null): ModConfig {
+  const mods = { ...config.mods };
+  const clean: ModStyle = {};
+  if (style?.color && /^#[0-9a-f]{6}$/i.test(style.color)) clean.color = style.color.toLowerCase();
+  if (style?.mark) clean.mark = style.mark;
+  if (clean.color || clean.mark) mods[id] = clean;
+  else delete mods[id];
+  return { ...config, mods };
+}
+
+/** The mods of `group` that `query` names (in their text, their English or their stats; every word), the styled
+ * first. */
+export function searchUnits(units: ModUnit[], group: ModGroup, query: string, config: ModConfig): ModUnit[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const found = units.filter((u) => {
+    if (u.group !== group) return false;
+    const hay = `${u.text}\n${u.en}\n${u.key}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+  const styled = (u: ModUnit) => (config.mods[modId(u.group, u.key)] ? 0 : 1);
+  return found.map((u, i) => [u, i] as const).sort((a, b) => styled(a[0]) - styled(b[0]) || a[1] - b[1]).map(([u]) => u);
+}
+
+/** The tag the patch writes before an equipment mod's value in tier `tier` (`[P T1] `), as `mods.rs` does. */
+export function tagOf(affix: "P" | "S", tier: number, config: Pick<ModConfig, "affix" | "tier">): string {
+  if (config.affix && config.tier) return `[${affix} T${tier}] `;
+  if (config.affix) return `[${affix}] `;
+  return config.tier ? `[T${tier}] ` : "";
+}
+
+/** A line of a copied item without what the mod patch put before it (a mark, `[P T1] `): its text as the game ships
+ * it, for whatever reads copied items. */
+export function stripModPatch(line: string): string {
+  let s = line;
+  for (const mark of MARKS) if (s.startsWith(`${mark} `)) s = s.slice(mark.length + 1);
+  return s.replace(/^\[(?:[PS] T\d+|[PS]|T\d+)\] /, "");
 }

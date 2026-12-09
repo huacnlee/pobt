@@ -491,6 +491,7 @@ patch:
   nothingToRestore: 没有 POBT 的补丁可以还原（游戏可能已经更新）
   none: 未打补丁
   done: "已写入价格：%{items} 个物品，%{uniques} 个传奇。启动游戏即可看到。"
+  doneMods: "已写入价格：%{items} 个物品，%{uniques} 个传奇；词缀补丁 %{mods} 种词缀。启动游戏即可看到。"
   unmatched: "%{n} 个价格在这个游戏里没有对应的物品"
   gameRunning: 流放之路正在运行，请先关闭游戏再打补丁。
   about: 关于物价补丁
@@ -505,6 +506,7 @@ patch:
     index: 读取游戏索引
     tables: 读取物品名
     match: 匹配价格
+    mods: 改写词缀文字
     bundle: 写入 POBT 资源包
     write: 写入索引
     verify: 校验写入结果
@@ -528,6 +530,34 @@ patch:
     itemsHint: 通货、命运卡、碎片等可交易物品
     uniques: 传奇
     uniquesHint: 传奇，按挂单最多的版本
+  mods:
+    with: 同时应用词缀补丁
+    configure: 配置
+    written: "词缀补丁：%{n} 种词缀"
+    title: 词缀补丁
+    intro: "给装备、祭坛和地图的词缀上色、加标记，一眼认出好词缀和危险词缀：增益的用绿色系，减益的用红色系。装备词缀前还可以写上前缀/后缀（P、S）和等阶（T1、T2…）。打物价补丁时勾选「同时应用词缀补丁」就会一起写入，「还原」一起撤销。"
+    groups: 词缀类别
+    group:
+      equip: 装备
+      altar: 祭坛
+      map: 地图
+    search: 搜索词缀、英文或属性 ID
+    affix: 前缀/后缀（P、S）
+    tier: 等阶（T）
+    tierHint1: "等阶按数值判断：T1 是这类词缀所有部位里最高的一阶（Alt 详细说明里的等阶按当前底子计算，可能不同）。两条同类词缀合并显示时按合计数值判断。"
+    tierHint2: "等阶按数值判断，与游戏相同，数字越大越好。两条同类词缀合并显示时按合计数值判断。"
+    tiers: "%{affix} · %{n} 阶"
+    prefix: 前缀
+    suffix: 后缀
+    style: 颜色和标记
+    color: 颜色
+    mark: 标记
+    noMark: 无
+    clear: 清除
+    none: 没有符合的词缀
+    reset: 恢复默认
+    resetTitle: 恢复默认的词缀补丁？
+    resetAsk: 你改过的颜色和标记会被默认配置替换。
 
 leveling:
   map: 地图

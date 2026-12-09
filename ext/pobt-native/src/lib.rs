@@ -592,8 +592,9 @@ impl Pob {
     }
 
     /// The price patch: writes prices into the game's names. `json` `{ root, language, items: [{ en?, local?, label
-    /// }], uniques: [...], dry? }`; JSON `{ items, uniques, unmatched, at }`, or `{ error }` (`game-running` while the
-    /// game is open).
+    /// }], uniques: [...], dry?, mods?: { affix, tier, mods: { "<group>/<stats>": { color?, mark? } } } }` (`mods`: the
+    /// mod patch written with the prices); JSON `{ items, uniques, mods, unmatched, at }`, or `{ error }`
+    /// (`game-running` while the game is open).
     pub async fn price_patch_apply(json: String) -> String {
         bridge::off_thread(move || patch::api::apply(&json)).await.unwrap_or_default()
     }
@@ -608,6 +609,12 @@ impl Pob {
     /// or `{ error }`.
     pub async fn price_patch_restore(root: String) -> String {
         bridge::off_thread(move || patch::api::restore(&root)).await.unwrap_or_default()
+    }
+
+    /// The mod patch (`patch/mods.rs`): the mods' descriptions of the game in `root` the player may style, in the
+    /// client's `language`, JSON `{ game, units: [{ group, key, text, en, affix, tiers }] }`, or `{ error }`.
+    pub async fn price_patch_mods(root: String, language: String) -> String {
+        bridge::off_thread(move || patch::api::mods(&root, &language)).await.unwrap_or_default()
     }
 
     /// The Leveling tab (`leveling.rs`): the game logs of the games found where they are often installed, JSON

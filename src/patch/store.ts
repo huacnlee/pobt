@@ -1,10 +1,12 @@
 // The price patch's games: the folders the player patches (found in the usual places the first time, or added), with
 // the language of each one's names when the player chose another than its settings say; and the calls to the native
 // side (`ext/pobt-native/src/patch`), which reads and writes the game's files off the UI thread; the prices are
-// each client's own market's.
+// each client's own market's. With them, the mod patch's settings: each game's styles, and whether a game's patch
+// writes them.
 import { signal, Storage } from "nsh";
 import { Pob } from "pobt/native";
-import { fromRows, type Game, type Priced } from "./core";
+import { defaultConfig, fromRows, type Game, type ModConfig, type ModUnit, type Priced } from "./core";
+import { MOD_DEFAULTS } from "./mod-defaults";
 import { marketPricesOf } from "../market/data/engine";
 import { sourceOf } from "../market/data/source";
 
@@ -19,7 +21,7 @@ export interface Install {
   /** Its language as its settings say. */
   language: string | null;
   /** POBT's patch installed now; null when there is none (or the game was updated since). */
-  patch: { at: number; items: number; uniques: number; language: string; source: string; pricesAt: string } | null;
+  patch: { at: number; items: number; uniques: number; mods: number; language: string; source: string; pricesAt: string } | null;
   /** POBT patched it and the game's index changed since: an update or a repair put its names back. */
   undone: boolean;
 }
@@ -27,6 +29,8 @@ export interface Install {
 export interface Outcome {
   items: number;
   uniques: number;
+  /** How many mods' texts the mod patch changed. */
+  mods: number;
   unmatched: string[];
   at: number;
 }
@@ -39,6 +43,8 @@ export interface Kept {
   root: string;
   language?: string;
   scope?: Scope;
+  /** Whether the mod patch is written with the prices. */
+  mods?: boolean;
 }
 
 const KEY = "patch.games";
@@ -101,6 +107,10 @@ export function chooseScope(root: string, scope: Scope) {
   save((kept() ?? []).map((g) => (g.root === root ? { ...g, scope } : g)));
 }
 
+export function chooseMods(root: string, mods: boolean) {
+  save((kept() ?? []).map((g) => (g.root === root ? { ...g, mods } : g)));
+}
+
 // ---- the prices: each client's own market's
 
 export interface ClientPrices {
@@ -121,7 +131,36 @@ export async function clientPrices(game: Game, tencent: boolean): Promise<Client
   return { ...fromRows(game, rows), source: tencent ? "poecurrency" : "ninja", league, at };
 }
 
-export const apply = async (req: { root: string; language: string; items: Priced[]; uniques: Priced[]; source: string; pricesAt: string }) =>
+export const apply = async (req: { root: string; language: string; items: Priced[]; uniques: Priced[]; source: string; pricesAt: string; mods?: ModConfig }) =>
   answer<Outcome>(await Pob.pricePatchApply(JSON.stringify(req)));
 
 export const restore = async (root: string) => answer<{ restored: boolean }>(await Pob.pricePatchRestore(root)).restored;
+
+// ---- the mod patch's settings: one set of styles a game (Path of Exile, Path of Exile 2), its defaults until the
+// player changes them
+
+const modsKey = (game: Game) => `patch.mods.${game}`;
+export const modConfigs = signal<Partial<Record<Game, ModConfig>>>({});
+
+/** A game's mod patch: as the player left it, else the defaults. */
+export async function loadModConfig(game: Game): Promise<ModConfig> {
+  const have = modConfigs()[game];
+  if (have) return have;
+  const stored = await Storage.getItem(modsKey(game)).catch(() => null);
+  const config = stored ? (JSON.parse(stored) as ModConfig) : defaultConfig(game, MOD_DEFAULTS);
+  modConfigs.update((all) => ({ ...all, [game]: config }));
+  return config;
+}
+
+export function saveModConfig(game: Game, config: ModConfig) {
+  modConfigs.update((all) => ({ ...all, [game]: config }));
+  void Storage.setItem(modsKey(game), JSON.stringify(config)).catch(() => {});
+}
+
+/** A game's mod patch back to the defaults. */
+export function resetModConfig(game: Game) {
+  saveModConfig(game, defaultConfig(game, MOD_DEFAULTS));
+}
+
+/** The mods of the game in oot the player may style, in the client's language. */
+export const listMods = async (root: string, language: string) => answer<{ game: Game; units: ModUnit[] }>(await Pob.pricePatchMods(root, language)).units;

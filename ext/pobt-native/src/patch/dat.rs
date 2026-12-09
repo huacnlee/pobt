@@ -48,6 +48,15 @@ impl Table {
         self.bytes.get(at..at + 4).map(|s| u32::from_le_bytes(s.try_into().unwrap()))
     }
 
+    /// The row of another table that `row` refers to at byte `col` (a key's first eight bytes); None for no row (the
+    /// game writes 0xFEFE… there).
+    pub fn key(&self, row: usize, col: usize) -> Option<usize> {
+        if row >= self.rows || col + 8 > self.row_size {
+            return None;
+        }
+        self.u64_at(4 + row * self.row_size + col).filter(|v| *v != 0xFEFE_FEFE_FEFE_FEFE).map(|v| v as usize)
+    }
+
     /// The string of `row` at byte `col` of the row, when that column holds one.
     pub fn string(&self, row: usize, col: usize) -> Option<String> {
         if row >= self.rows || col + 8 > self.row_size {
