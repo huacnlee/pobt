@@ -98,7 +98,7 @@ test("a rare opens on its mods, not searched until Search: by its base and the m
   expect(app.asked[1].search.query.status).toEqual({ option: "any" });
 });
 
-test("an item's links are searched as at least 1 to 6, picked", async () => {
+test("an item's links are searched as at least so many, typed", async () => {
   const app = await start();
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "Item Class: Body Armours|Rarity: Unique|Tabula Rasa|Simple Robe|--------|Sockets: W-W-W-W-W-W|--------|Item Level: 70");
@@ -106,8 +106,9 @@ test("an item's links are searched as at least 1 to 6, picked", async () => {
   await app.waitUntil(() => app.asked.length === 1, { timeout: 20000 });
   // six links: ticked, at least six
   expect(app.asked[0].search.query.filters.socket_filters.filters.links).toEqual({ min: 6 });
-  expect(app.accessibility("label:Links 6")?.checked).toBe("true");
-  await app.press("label:Links 5");
+  expect(app.value("label:Links min")).toBe("6");
+  await app.clear("label:Links min");
+  await app.type("label:Links min", "5");
   await app.press("text:Search");
   await app.waitUntil(() => app.asked.length === 2, { timeout: 20000 });
   expect(app.asked[1].search.query.filters.socket_filters.filters.links).toEqual({ min: 5 });

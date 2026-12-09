@@ -118,7 +118,7 @@ function ChipName(props: { label: string; on: boolean; onPress: () => void }) {
 
 /** A number filter (Awakened PoE Trade's numeric button): its name turning it on and off, then its least; a value typed
  * turns it on, Enter searches. */
-function NumberChip(props: { label: string; r: Range; onChange: (r: Range) => void; onSubmit: () => void }) {
+function NumberChip(props: { label: string; r: Range; onChange: (r: Range) => void; onSubmit: () => void; min?: number; max?: number }) {
   return (
     <View class={`${CHIP} pr-px ${chipTone(props.r.on)}`}>
       <ChipName label={props.label} on={props.r.on} onPress={() => props.onChange({ ...props.r, on: !props.r.on })} />
@@ -129,35 +129,10 @@ function NumberChip(props: { label: string; r: Range; onChange: (r: Range) => vo
         value={props.r.min}
         onChange={(min) => props.onChange({ ...props.r, min, on: true })}
         onSubmit={props.onSubmit}
+        min={props.min}
+        max={props.max}
         class="h-4 w-11 border-0"
       />
-    </View>
-  );
-}
-
-/** A filter of a count of 1 to 6 (links, sockets): its name turning it on and off, and the least asked, picked. */
-function CountChip(props: { label: string; r: Range; onChange: (r: Range) => void }) {
-  return (
-    <View class={`${CHIP} pr-px ${chipTone(props.r.on)}`}>
-      <ChipName label={props.label} on={props.r.on} onPress={() => props.onChange({ ...props.r, on: !props.r.on })} />
-      <View role="radiogroup" accessibilityLabel={`${props.label} ${t("price.min")}`} class="flex-row">
-        <Each of={[1, 2, 3, 4, 5, 6]}>
-          {(n) => {
-            const on = () => props.r.min === n();
-            return (
-              <View
-                role="radio"
-                accessibilityLabel={`${props.label} ${n()}`}
-                accessibilityState={{ checked: on() }}
-                onPress={() => props.onChange({ ...props.r, min: n(), on: true })}
-                class={`h-4 w-4 select-none items-center justify-center rounded-sm ${on() ? "bg-primary/30" : "hover:bg-foreground/10"}`}
-              >
-                <Text class={`text-xs tabular-nums ${on() ? "font-medium text-primary" : "text-muted-foreground"}`}>{String(n())}</Text>
-              </View>
-            );
-          }}
-        </Each>
-      </View>
     </View>
   );
 }
@@ -222,10 +197,10 @@ function Filters(props: { c: Checked; f: PriceFilters; set: (change: Partial<Pri
         </If>
         <Chip label={t("price.byBase")} on={f().byBase} onPress={() => props.set({ byBase: !f().byBase })} />
         <If when={item().links}>
-          <CountChip label={t("price.links")} r={f().links} onChange={(links) => props.set({ links })} />
+          <NumberChip label={t("price.links")} r={f().links} onChange={(links) => props.set({ links })} onSubmit={props.onSubmit} min={1} max={6} />
         </If>
         <If when={item().sockets}>
-          <CountChip label={t("price.sockets")} r={f().sockets} onChange={(sockets) => props.set({ sockets })} />
+          <NumberChip label={t("price.sockets")} r={f().sockets} onChange={(sockets) => props.set({ sockets })} onSubmit={props.onSubmit} min={1} max={6} />
         </If>
         <If when={item().itemLevel}>
           <NumberChip label={t("price.itemLevelFilter")} r={f().itemLevel} onChange={(itemLevel) => props.set({ itemLevel })} onSubmit={props.onSubmit} />
