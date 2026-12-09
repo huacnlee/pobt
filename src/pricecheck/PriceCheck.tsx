@@ -85,6 +85,35 @@ function RangeRow(props: { label: string; r: Range; onChange: (r: Range) => void
   );
 }
 
+/** A filter of a count of 1 to 6 (links, sockets): ticked, and the least asked, picked. */
+function CountRow(props: { label: string; r: Range; onChange: (r: Range) => void }) {
+  return (
+    <View class="flex-row items-center gap-2">
+      <View class="flex-1">
+        <Checkbox label={props.label} checked={props.r.on} onChange={(on: boolean) => props.onChange({ ...props.r, on })} />
+      </View>
+      <View role="radiogroup" accessibilityLabel={`${props.label} ${t("price.min")}`} class="flex-row rounded-sm bg-foreground/10">
+        <Each of={[1, 2, 3, 4, 5, 6]}>
+          {(n) => {
+            const on = () => props.r.min === n();
+            return (
+              <View
+                role="radio"
+                accessibilityLabel={`${props.label} ${n()}`}
+                accessibilityState={{ checked: on() }}
+                onPress={() => props.onChange({ ...props.r, min: n(), on: true })}
+                class={`h-6 w-6 items-center justify-center rounded-sm ${on() ? "bg-primary/30" : "hover:bg-foreground/10"}`}
+              >
+                <Text class={`text-xs tabular-nums ${on() ? "font-medium text-primary" : "text-muted-foreground"}`}>{String(n())}</Text>
+              </View>
+            );
+          }}
+        </Each>
+      </View>
+    </View>
+  );
+}
+
 /** The filters of an item's search, to change and search again (Awakened PoE Trade's price check): changed here, and
  * searched by the button. */
 export function FiltersEditor(props: { c: Checked }) {
@@ -121,10 +150,10 @@ export function FiltersEditor(props: { c: Checked }) {
         <RangeRow label={t("price.itemLevelFilter")} r={f().itemLevel} onChange={(itemLevel) => set({ itemLevel })} />
       </If>
       <If when={item().links}>
-        <RangeRow label={t("price.links")} r={f().links} onChange={(links) => set({ links })} />
+        <CountRow label={t("price.links")} r={f().links} onChange={(links) => set({ links })} />
       </If>
       <If when={item().sockets}>
-        <RangeRow label={t("price.sockets")} r={f().sockets} onChange={(sockets) => set({ sockets })} />
+        <CountRow label={t("price.sockets")} r={f().sockets} onChange={(sockets) => set({ sockets })} />
       </If>
       <Each of={f().mods} key={(m) => m.id}>
         {(m) => (

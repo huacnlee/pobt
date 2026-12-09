@@ -75,6 +75,21 @@ test("a rare's mods are its search's filters: one unticked, searched again witho
   expect(app.asked[1].search.query.stats[0].filters.map((f: { id: string }) => f.id)).toEqual(["explicit.stat_3299347043"]);
 });
 
+test("an item's links are searched as at least 1 to 6, picked", async () => {
+  const app = await start();
+  await app.waitFor("Nothing checked yet", { timeout: 15000 });
+  await app.type("label:Copied", "Item Class: Body Armours|Rarity: Unique|Tabula Rasa|Simple Robe|--------|Sockets: W-W-W-W-W-W|--------|Item Level: 70");
+  await app.press("text:Run check");
+  await app.waitUntil(() => app.asked.length === 1, { timeout: 20000 });
+  // six links: ticked, at least six
+  expect(app.asked[0].search.query.filters.socket_filters.filters.links).toEqual({ min: 6 });
+  expect(app.accessibility("label:Links 6")?.checked).toBe("true");
+  await app.press("label:Links 5");
+  await app.press("text:Search again");
+  await app.waitUntil(() => app.asked.length === 2, { timeout: 20000 });
+  expect(app.asked[1].search.query.filters.socket_filters.filters.links).toEqual({ min: 5 });
+});
+
 test("a currency is priced by the bulk exchange", async () => {
   const app = await start();
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
