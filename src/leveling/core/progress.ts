@@ -3,6 +3,7 @@
 // to reach each act, its deaths, and the time the game was closed (not counted).
 import { type Campaign, FINISH, START } from "./campaign";
 import type { FlagRules } from "./guide";
+import { isLabRoom, type LabRun, PLAZA } from "./lab";
 import type { LogEvent } from "./log";
 
 /** When a run first entered an act. */
@@ -46,9 +47,11 @@ export interface Progress {
   area: { id: string; level: number; at: number } | null;
   /** The runs, oldest first; the last one may be running. */
   runs: Run[];
+  /** The last run of the Labyrinth, from its plaza; null before one. */
+  lab: LabRun | null;
 }
 
-export const emptyProgress = (): Progress => ({ character: null, className: null, level: null, area: null, runs: [] });
+export const emptyProgress = (): Progress => ({ character: null, className: null, level: null, area: null, runs: [], lab: null });
 
 /** No event for this long: the game is closed, or left; a run's time stops at its last event. */
 export const IDLE = 20 * 60 * 1000;
@@ -110,6 +113,8 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
     }
     // an area
     progress.area = { id: e.id, level: e.level, at: e.at };
+    if (e.id === PLAZA) progress.lab = { at: e.at, rooms: [] };
+    else if (progress.lab && isLabRoom(e.id)) progress.lab.rooms.push({ id: e.id, seed: e.seed, at: e.at });
     if (e.id === start && (!running || running.character !== null)) {
       progress.runs.push({
         startedAt: e.at,

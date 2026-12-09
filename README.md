@@ -123,10 +123,22 @@ found; with several, each is a tab.
 - **Overlay**: a small see-through window over the game with the area, its short guide and direction, and its map
   (folded away when you want), to glance at while you run. **Speak the guide** reads each area's short guide aloud as
   you go in, with the system's voice of your language.
+- **Labyrinth** (Path of Exile): the day's layout of a difficulty from [poelab](https://www.poelab.com), the way
+  [Exile UI](https://github.com/Lailloken/Exile-UI)'s lab overlay does it. On poelab.com, copy the link of the day's
+  compass file (the `.json` under the layout) or its text, and load it on the Labyrinth card: its rooms are drawn where
+  poelab puts them, with their doors, secret passages, trials, golden doors, keys, darkshrines and Argus. While you run
+  it, the room you are in and those you went to are marked, on the page and in the overlay (in place of the area's
+  map). The log names each room the game makes by its area's id, on every client and in every language; the game's
+  name of it (data/labyrinth.json, from the game's files) is the compass's, and of the rooms of that name, it is the one
+  beside the room you came from (the one gone back to by its seed). When it cannot tell, press the room you are in.
+  POBT asks poelab for the one file you give it, when you load it, and keeps it until the day changes (midnight UTC);
+  when poelab's site wants a browser, open the link in yours and paste its text. Please support poelab: keep its site
+  open while you run the lab, with your ad blocker off.
 
 Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in every client and language, so
 Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). It reads the
-log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas
+log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere but the
+one request for the Labyrinth's layout you give it. The areas
 come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and Tencent's client (Path of
 Exile 2), their names in each language from [poedb](https://poedb.tw).
 
@@ -285,7 +297,8 @@ welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [Native Shell](https://nsh.dev), the framework POBT is built with.
 - [poenavi](https://github.com/buri34/poenavi) (MIT, by Buri), whose leveling navigator the Leveling tab follows, and
   whose guide it shows, translated; [Exile UI](https://github.com/Lailloken/Exile-UI) (MIT, by Lailloken), whose maps of
-  the areas' layouts it shows; [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (MIT), its campaign's areas, quests and gems.
+  the areas' layouts it shows and whose lab overlay its Labyrinth follows; [poelab](https://www.poelab.com), whose
+  daily Labyrinth layouts it draws, from the compass file you load; [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (MIT), its campaign's areas, quests and gems.
 - [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) (MIT, by SnosMe), whose price check the Price check
   follows: an item's mods read as the trade site's stats, the filters made from them, the listings and the bulk exchange.
 

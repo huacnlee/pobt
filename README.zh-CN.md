@@ -107,9 +107,17 @@ Path of Building 的构筑列表。
 - **流程**：每一章的区域按遇到的顺序排列，标出你在哪、去过哪，以及区域等级。
 - **悬浮窗**：游戏上方半透明的小窗，显示区域、简要攻略、方向箭头和区域地图（地图可以收起），跑图时瞄一眼即可。
   **语音播报攻略**在进入区域时用系统对应语言的语音读出简要攻略。
+- **帝王试炼**（流放之路）：当天某个难度的布局，来自 [poelab](https://www.poelab.com)，做法参照
+  [Exile UI](https://github.com/Lailloken/Exile-UI) 的迷宫悬浮窗。在 poelab.com 复制当天的 compass 文件链接（布局图下方的
+  `.json`）或它的文字，在「帝王试炼」卡片里载入：房间按 poelab 的位置画出，连同门、密道、升华试炼、金门、钥匙、黑影祭坛和
+  阿格斯。跑的时候标出你所在的房间和去过的房间，页面和悬浮窗里都有（悬浮窗里代替区域地图）。日志按区域 ID 记下游戏生成的
+  每个房间，各客户端、各语言都一样；它在游戏里的英文名（data/labyrinth.json，取自游戏文件）就是 compass 上的名字，同名的
+  房间取挨着上一个房间的那个（走回头路的按种子认出）。认不出时，点一下你所在的房间。POBT 只在你载入时向 poelab 请求你给的
+  这一个文件，保留到换日（UTC 零点）；poelab 网站要求用浏览器打开时，在浏览器里打开链接再粘贴它的文字。请支持 poelab：
+  跑帝王试炼时保持它的页面打开，并关闭广告拦截。
 
 区域按 ID 识别（`Generating level 12 area "1_1_7_1"`），各客户端、各语言都一样，所以腾讯服和其他客户端一样能用；
-名字以你的语言显示（简体中文用腾讯服的译名）。它只在本机读取日志，不碰游戏、内存或游戏文件，也不发送任何东西。区域
+名字以你的语言显示（简体中文用腾讯服的译名）。它只在本机读取日志，不碰游戏、内存或游戏文件，除了你给出的帝王试炼布局链接外也不发送任何东西。区域
 数据来自 [exile-leveling](https://github.com/HeartofPhos/exile-leveling)（流放之路）和腾讯服客户端（流放之路 2），
 各语言的名字来自 [poedb](https://poedb.tw)。
 
@@ -248,7 +256,7 @@ curl -fsSL https://huacnlee.github.io/pobt/install.sh | bash
 - [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding)：POBT 运行的构筑工具。
 - [PoeCharm2](https://github.com/Chuanhsing/PoeCharm2)：翻译数据由其贡献者整理（[`trs/SOURCE.md`](trs/SOURCE.md)）。
 - [Native Shell](https://nsh.dev)：POBT 使用的框架。
-- [poenavi](https://github.com/buri34/poenavi)（MIT，作者 Buri）：剧情 Tab 参照了它的练级导航，并使用了它的攻略（已翻译）；[Exile UI](https://github.com/Lailloken/Exile-UI)（MIT，作者 Lailloken）：剧情的区域布局图；[exile-leveling](https://github.com/HeartofPhos/exile-leveling)（MIT）：剧情的区域、任务和宝石数据。
+- [poenavi](https://github.com/buri34/poenavi)（MIT，作者 Buri）：剧情 Tab 参照了它的练级导航，并使用了它的攻略（已翻译）；[Exile UI](https://github.com/Lailloken/Exile-UI)（MIT，作者 Lailloken）：剧情的区域布局图，帝王试炼参照了它的迷宫悬浮窗；[poelab](https://www.poelab.com)：帝王试炼的每日布局（来自你载入的 compass 文件）；[exile-leveling](https://github.com/HeartofPhos/exile-leveling)（MIT）：剧情的区域、任务和宝石数据。
 - [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)（MIT，作者 SnosMe）：查价参照了它的做法，把物品词缀识别为交易网站的词缀、据此生成搜索条件、实时挂单和通货交易。
 
 Path of Exile（流放之路）是 Grinding Gear Games 的商标。POBT 与 Grinding Gear Games 及 Path of Building Community

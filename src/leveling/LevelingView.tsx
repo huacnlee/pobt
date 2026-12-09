@@ -14,6 +14,9 @@ import { type Run } from "./core/progress";
 import { addLog, campaigns, guides, searched, startLeveling, type Watched, watched } from "./store";
 import { followVoice, GuideCard, hereOf, LevelingSwitches, MapCard, Overlay } from "./Guide";
 import { loadLevelingSettings } from "./settings";
+import { inLab } from "./core/lab";
+import { labAreaName } from "./compass";
+import { LabCard } from "./Lab";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
 
@@ -39,7 +42,7 @@ function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undefined })
         <View class="flex-row items-center gap-2">
           <Icon name="map-pin" tone="primary" />
           <Text class="shrink truncate font-display text-2xl text-foreground" testID="leveling-area">
-            {known() ? nameIn(known()!.name, lang()) : area() ? t("leveling.unknownArea") : t("leveling.noArea")}
+            {known() ? nameIn(known()!.name, lang()) : area() ? (labAreaName(area()!.id, lang()) ?? t("leveling.unknownArea")) : t("leveling.noArea")}
           </Text>
         </View>
         <View class="flex-row flex-wrap items-center gap-1.5">
@@ -113,6 +116,10 @@ function RouteCard(props: { w: Watched; campaign: Campaign; run: Run | undefined
 /** One log's tab. */
 function LogPanel(props: { w: Watched; campaign: Campaign }) {
   const run = () => props.w.progress.runs.at(-1);
+  // Path of Exile 1's Labyrinth: its card in place of the guide and the map while the player is in its rooms, above them
+  // in its plaza, under the route elsewhere
+  const lab = () => props.campaign.game === "poe1";
+  const inside = () => lab() && inLab(props.w.progress.area?.id);
   return (
     <View class="gap-4" testID="leveling-log">
       <If when={props.w.error}>{(e) => <Text class="text-sm text-destructive">{e()}</Text>}</If>
@@ -120,11 +127,20 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
         <NowBar w={props.w} campaign={props.campaign} run={run()} />
         <View class="flex-row flex-wrap items-start gap-4">
           <View class="min-w-[440px] flex-[3] gap-4">
-            <GuideCard w={props.w} campaign={props.campaign} file={guides()?.[props.campaign.game]} />
-            <MapCard w={props.w} campaign={props.campaign} />
+            <If when={inside()}>
+              <LabCard w={props.w} />
+            </If>
+            {/* the plaza is an area of the campaign too (Act 3's), with its guide */}
+            <If when={!inside() || props.campaign.areas[props.w.progress.area?.id ?? ""]}>
+              <GuideCard w={props.w} campaign={props.campaign} file={guides()?.[props.campaign.game]} />
+              <MapCard w={props.w} campaign={props.campaign} />
+            </If>
           </View>
           <View class="min-w-80 flex-[2] gap-4">
             <RouteCard w={props.w} campaign={props.campaign} run={run()} />
+            <If when={lab() && !inside()}>
+              <LabCard w={props.w} />
+            </If>
           </View>
         </View>
       </If>

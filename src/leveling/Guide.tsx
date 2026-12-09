@@ -11,6 +11,8 @@ import { type Campaign, type Lang, nameIn } from "./core/campaign";
 import { ARROWS, type Guide, type GuideFile, guideFor, MARKS, pieces, plainText, ROUTES, textIn } from "./core/guide";
 import { changeLevelingSettings, levelingSettings } from "./settings";
 import { type LayoutMap, layouts, type Watched } from "./store";
+import { labAreaName } from "./compass";
+import { LabMap, LabWhere, labOf } from "./Lab";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
 
@@ -155,6 +157,8 @@ export function followVoice(here: () => Here | null) {
 function OverlayContent(props: { here: () => Here | null; w: () => Watched | undefined; campaign: () => Campaign | undefined; onClose: () => void; onFold: (top: number) => void }) {
   // the height of what shows folded (the area and its short guide), for the window to be as tall
   let top = 0;
+  // in the Labyrinth: the day's layout in place of the area's map
+  const lab = labOf(props.w);
   const area = () => {
     const h = props.here();
     const c = props.campaign();
@@ -175,7 +179,7 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
       <View class="absolute inset-0 rounded-(--radius) bg-background" style={{ opacity: levelingSettings().overlayOpacity }} />
       <View class="gap-1.5" onLayout={(e) => (top = e.bounds.size.height)}>
       <View class="flex-row items-center gap-2">
-        <Text class="flex-1 truncate font-display text-sm text-primary">{area() ? nameIn(area()!.name, lang()) : t("leveling.noArea")}</Text>
+        <Text class="flex-1 truncate font-display text-sm text-primary">{area() ? nameIn(area()!.name, lang()) : ((props.here() && labAreaName(props.here()!.id, lang())) ?? t("leveling.noArea"))}</Text>
         <IconButton
           icon={levelingSettings().overlayMap ? "chevron-up" : "chevron-down"}
           size="sm"
@@ -194,9 +198,23 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
           </View>
         )}
       </If>
+      <If when={lab.inside()}>
+        <LabWhere run={lab.run()} here={lab.here()} place={lab.place()} />
+      </If>
       </View>
       <If when={levelingSettings().overlayMap && props.here() && props.campaign()}>
-        <AreaMap game={props.campaign()!.game} id={props.here()!.id} fill />
+        <If
+          when={lab.inside()}
+          else={<AreaMap game={props.campaign()!.game} id={props.here()!.id} fill />}
+        >
+          <If when={lab.compass()} else={<Text class="text-xs text-muted-foreground">{t("leveling.lab.noCompass")}</Text>}>
+            {(c) => (
+              <View class="min-h-32 flex-1">
+                <LabMap compass={c()} place={lab.place()} onPick={lab.pick} fill class="h-full w-full rounded-sm" />
+              </View>
+            )}
+          </If>
+        </If>
       </If>
       {/* a frameless window resizes by its edges and corners only */}
       <View class="absolute inset-y-3 left-0 w-1.5" desktop={{ windowResize: "left" }} />

@@ -4,8 +4,9 @@
 // in it: `bun test src/leveling/core`.
 
 export type LogEvent =
-  /** The game made an area for the player: its id (WorldAreas.Id) and level. */
-  | { kind: "area"; at: number; id: string; level: number }
+  /** The game made an area for the player: its id (WorldAreas.Id), level and seed (the same when the player goes
+   * back into an area the game keeps). */
+  | { kind: "area"; at: number; id: string; level: number; seed: number }
   /** A character reached a level: its name, its class as the client words it. */
   | { kind: "level"; at: number; name: string; className: string; level: number }
   /** A character died. */
@@ -18,7 +19,7 @@ export type LogEvent =
 /** What a line's text must have for `parseLine` to read it: the native side keeps only such lines of the log. */
 export const LINE_MARKS = ["Generating level ", "***** LOG FILE OPENING *****", "] : "];
 
-const AREA = /Generating level (\d+) area "([^"]+)"/;
+const AREA = /Generating level (\d+) area "([^"]+)"(?: with seed (\d+))?/;
 // A message of the game (not a player's: those have a name or a channel before their ": ") is "] : <text>".
 const MESSAGE = /\] : (.+)$/;
 // An NPC's or a monster's line: "] Queen of Filth: Rot!", "] 污秽女王: 腐烂！" (a player's has a channel's sign before
@@ -44,7 +45,7 @@ export function parseLine(line: string): LogEvent | null {
   const at = timeOf(line);
   if (Number.isNaN(at)) return null;
   const area = AREA.exec(line);
-  if (area) return { kind: "area", at, id: area[2], level: Number(area[1]) };
+  if (area) return { kind: "area", at, id: area[2], level: Number(area[1]), seed: Number(area[3] ?? 0) };
   if (line.includes("***** LOG FILE OPENING *****")) return { kind: "start", at };
   const message = MESSAGE.exec(line.trimEnd())?.[1];
   if (!message) {

@@ -567,7 +567,7 @@ leveling:
   voice: 语音播报攻略
   title: 剧情
   subtitle: 从游戏日志跟踪你的剧情进度
-  intro: "POBT 在你游戏时读取游戏日志（游戏目录下的 logs/Client.txt），以知道你所在的区域，并显示它的攻略、地图和本章流程。它只在本机读取日志，不碰游戏、内存或游戏文件，也不发送任何东西。区域按 ID 识别，所以任何客户端和语言都能用，包括腾讯服。"
+  intro: "POBT 在你游戏时读取游戏日志（游戏目录下的 logs/Client.txt），以知道你所在的区域，并显示它的攻略、地图和本章流程。它只在本机读取日志，不碰游戏、内存或游戏文件，除了你给出的帝王试炼布局链接（向 poelab 请求那一个文件）外不发送任何东西。区域按 ID 识别，所以任何客户端和语言都能用，包括腾讯服。"
   add: 添加日志
   reading: 正在读取游戏日志…
   noLogs: 没有找到游戏日志
@@ -585,6 +585,42 @@ leveling:
   visited: 已到过
   here: 你在这里
   notes: "区域等级来自游戏自身的数据（exile-leveling 的整理，以及腾讯客户端）。"
+  lab:
+    title: 帝王试炼
+    map: 帝王试炼地图
+    placeholder: poelab 的 compass 链接（…json）或其 JSON
+    load: 载入
+    noCompass: 今天还没有载入布局：从 poelab.com 复制当天的 compass 文件，在这里载入。
+    noCompassOf: "今天还没有载入%{difficulty}帝王试炼的布局：从 poelab.com 复制它的 compass 文件，在这里载入。"
+    how: "在 poelab.com 打开当天对应难度的帝王试炼，在布局图下方的 compass 文件链接上右键复制链接（或打开它复制全部文字），然后在这里载入。POBT 只在你载入时向 poelab 请求这一个文件，并保留到换日（UTC 零点）。"
+    credit: "布局来自 poelab：跑帝王试炼时请保持 poelab 页面打开并关闭广告拦截，以支持 poelab。跟踪方式参照 Exile UI（Lailloken，MIT）。"
+    openLink: 在浏览器中打开链接
+    pickHint: 不是你所在的房间？点一下你所在的房间。
+    inPlaza: 在试炼者广场。
+    inRoom: "在%{room}"
+    lost: "在%{room}，在这张图上它不挨着上一个房间：请点你所在的房间。"
+    legend:
+      here: 你在这里
+      visited: 去过
+      trial: 升华试炼
+      goldenKey: 金钥匙
+      silverKey: 银钥匙或银门
+      darkshrine: 黑影祭坛
+      argus: 阿格斯
+      gauntlet: 陷阱或谜题
+    difficulty:
+      Normal: 普通
+      Cruel: 残酷
+      Merciless: 无情
+      Uber: 终极
+    errors:
+      notJson: 这不是 compass：请复制 compass 文件的链接，或它的全部文字。
+      noRooms: 这个 compass 没有房间。
+      noDifficulty: 这个 compass 没有写明难度。
+      badRoom: 这个 compass 有 POBT 读不了的房间。
+      notCompass: "请粘贴 poelab 的 compass 链接（https://www.poelab.com/….json）或其 JSON。"
+      fetchFailed: poelab 没有回应：请在浏览器中打开链接，复制全部文字后粘贴到这里。
+      blocked: poelab 网站要求用浏览器打开：请在浏览器中打开链接，复制全部文字后粘贴到这里。
 
 price:
   slow: 交易网站没有及时返回

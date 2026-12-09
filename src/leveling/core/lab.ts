@@ -1,0 +1,182 @@
+// The Labyrinth of Path of Exile 1, as Exile UI (Lailloken/Exile-UI, MIT) follows it with poelab's compass: the day's
+// layout of a difficulty, which the player copies from poelab.com (its compass file, a link to a .json or the JSON
+// itself), made a graph of rooms; and the room the player is in, followed from the log. The log names each room the
+// game makes by its area's id (`Generating level 68 area "3_Labyrinth_OH_branch_door" with seed 1963727259`), in
+// every language and realm alike; the compass names its rooms in English ("estate walkways"), the name of the area in
+// the game's files (data/labyrinth.json). A room is told apart from others of its name by the way the player came:
+// one of the room's exits they came from, the first room from the plaza; a room gone back to has the seed it had.
+// No NSH in it: `bun test src/leveling/core`.
+
+export type LabDifficulty = "Normal" | "Cruel" | "Merciless" | "Uber";
+
+/** A room of the compass. */
+export interface LabRoom {
+  /** The compass's id of it. */
+  id: string;
+  /** Its name in English, as the compass words it ("estate walkways", "aspirant's trial"). */
+  name: string;
+  /** Where poelab draws it, in the picture of its layout (x to the right, y down). */
+  x: number;
+  y: number;
+  /** The rooms its doors lead to, as indexes of `Compass.rooms`. */
+  exits: number[];
+  /** The rooms a secret passage of it leads to. */
+  secret: number[];
+  /** What is in it: "darkshrine", "golden-key", "golden-door", "silver-key", "silver-door", "argus", "Trap gauntlet" … */
+  contents: string[];
+  /** An Aspirant's Trial: Izaro's room, which ends a section. */
+  trial: boolean;
+}
+
+/** A day's layout of one difficulty. */
+export interface Compass {
+  difficulty: LabDifficulty;
+  /** Its day ("2026-12-09", the day of the game's servers, UTC); null when the file has none. */
+  date: string | null;
+  rooms: LabRoom[];
+}
+
+/** Why a compass cannot be read: the key of its message (`leveling.lab.<key>`). */
+export class CompassError extends Error {
+  constructor(readonly key: "notJson" | "noRooms" | "noDifficulty" | "badRoom" | "notCompass" | "fetchFailed" | "blocked") {
+    super(key);
+  }
+}
+
+const DIFFICULTIES: LabDifficulty[] = ["Normal", "Cruel", "Merciless", "Uber"];
+
+/** A name as the compass and the game's files are compared: its letters alone, in small letters ("Aspirant's
+ * Trial" and "aspirant's trial", "Aspirants’ Plaza"). */
+export const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z]/g, "");
+
+/** Whether `text` is a link to poelab's compass file: a .json on www.poelab.com. */
+export function isCompassUrl(text: string): boolean {
+  const t = text.trim();
+  return /^https:\/\/www\.poelab\.com\/\S+\.json(\?\S*)?$/i.test(t);
+}
+
+/** The compass `text` holds (poelab's JSON). Throws `CompassError`. */
+export function parseCompass(text: string): Compass {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new CompassError("notJson");
+  }
+  if (!raw || typeof raw !== "object") throw new CompassError("notJson");
+  const json = raw as { difficulty?: unknown; date?: unknown; rooms?: unknown };
+  const difficulty = DIFFICULTIES.find((d) => typeof json.difficulty === "string" && d.toLowerCase() === json.difficulty.trim().toLowerCase());
+  if (!difficulty) throw new CompassError("noDifficulty");
+  if (!Array.isArray(json.rooms) || !json.rooms.length) throw new CompassError("noRooms");
+  // its ids and numbers come as strings ("12") or as numbers
+  const str = (v: unknown) => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : null);
+  const index = new Map<string, number>();
+  json.rooms.forEach((r, i) => {
+    const id = str((r as { id?: unknown })?.id);
+    if (id === null || index.has(id)) throw new CompassError("badRoom");
+    index.set(id, i);
+  });
+  const rooms = json.rooms.map((r): LabRoom => {
+    const room = r as { id: unknown; name?: unknown; x?: unknown; y?: unknown; exits?: unknown; contents?: unknown };
+    const x = Number(str(room.x));
+    const y = Number(str(room.y));
+    if (typeof room.name !== "string" || !Number.isFinite(x) || !Number.isFinite(y)) throw new CompassError("badRoom");
+    const exits: number[] = [];
+    const secret: number[] = [];
+    if (room.exits && typeof room.exits === "object") {
+      for (const [direction, to] of Object.entries(room.exits as Record<string, unknown>)) {
+        const target = index.get(str(to) ?? "");
+        if (target === undefined) continue;
+        // "C": a secret passage, the others the compass's directions ("NW", "N", "NE" …)
+        const list = direction === "C" ? secret : exits;
+        if (!list.includes(target)) list.push(target);
+      }
+    }
+    const contents = Array.isArray(room.contents) ? room.contents.filter((c): c is string => typeof c === "string" && c.trim() !== "") : [];
+    const name = room.name.trim().toLowerCase();
+    return { id: str(room.id)!, name, x, y, exits, secret, contents, trial: nameKey(name) === nameKey("Aspirant's Trial") };
+  });
+  const date = typeof json.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(json.date) ? json.date : null;
+  return { difficulty, date, rooms };
+}
+
+/** The plaza every run of the Labyrinth starts in. */
+export const PLAZA = "Labyrinth_Airlock";
+
+// The rooms of the four difficulties; not the trials in maps (EndGame_Labyrinth_trials_…) nor the plaza of the
+// campaign's first visit.
+const ROOM = /^(1|2|3|EndGame)_Labyrinth_(?!trials_|AirlockClean)/;
+
+/** Whether the area `id` is a room of the Labyrinth. */
+export const isLabRoom = (id: string) => ROOM.test(id);
+
+/** Whether the area `id` is in the Labyrinth: its plaza or one of its rooms. */
+export const inLab = (id: string | undefined) => !!id && (id === PLAZA || isLabRoom(id));
+
+/** The difficulty a room of the Labyrinth is of, by its id's start. */
+export function difficultyOf(id: string): LabDifficulty | null {
+  const m = ROOM.exec(id);
+  if (!m) return null;
+  return ({ "1": "Normal", "2": "Cruel", "3": "Merciless", EndGame: "Uber" } as const)[m[1] as "1" | "2" | "3" | "EndGame"];
+}
+
+/** A run of the Labyrinth as the log tells it: from the plaza, the rooms the game made for the player, in order. */
+export interface LabRun {
+  /** When the player came into the plaza. */
+  at: number;
+  rooms: { id: string; seed: number; at: number }[];
+}
+
+/** Where the player is on a compass: the room of each room of the run (null: not told), the room they are in, and
+ * the rooms they went to. */
+export interface LabPlace {
+  /** The compass's room of each of the run's rooms, by the run's order; null where it cannot be told. */
+  path: (number | null)[];
+  /** The room the player is in now; null in the plaza, or where it cannot be told. */
+  current: number | null;
+  visited: number[];
+}
+
+/** The rooms `room` leads to and those that lead to it, by door or secret passage. */
+function neighbours(compass: Compass, room: number): number[] {
+  const out = new Set<number>([...compass.rooms[room].exits, ...compass.rooms[room].secret]);
+  compass.rooms.forEach((r, i) => {
+    if (r.exits.includes(room) || r.secret.includes(room)) out.add(i);
+  });
+  return [...out];
+}
+
+/** Where `run` takes the player on `compass`: each room of it by its name in English (`english`, of an area's id), as
+ * Exile UI does: a room gone back to by its seed, a new one among the rooms beside the one the player was in (the one
+ * not been to first), the first one from the plaza the compass's first. `marks`: the rooms the player told, by the
+ * run's order, which win. A room that cannot be told is null, and the next ones too until one is: told by the player,
+ * or the only room of its name on the compass. */
+export function placeOnCompass(compass: Compass, run: LabRun, english: (id: string) => string | undefined, marks: Record<number, number> = {}): LabPlace {
+  const path: (number | null)[] = [];
+  const visited = new Set<number>();
+  let current: number | null = null;
+  run.rooms.forEach((entry, i) => {
+    let room: number | null = null;
+    const mark = marks[i];
+    if (mark !== undefined && compass.rooms[mark]) room = mark;
+    else {
+      const back = run.rooms.findIndex((e, j) => j < i && e.id === entry.id && e.seed === entry.seed && path[j] !== null);
+      if (back >= 0) room = path[back];
+      else {
+        const name = english(entry.id);
+        const named = name ? compass.rooms.flatMap((r, k) => (nameKey(r.name) === nameKey(name) ? [k] : [])) : [];
+        let pool: number[];
+        if (i === 0) pool = named.includes(0) ? [0] : named.length === 1 ? named : [];
+        else if (current !== null) {
+          const near = neighbours(compass, current);
+          pool = named.filter((k) => near.includes(k));
+        } else pool = named.length === 1 ? named : [];
+        room = pool.find((k) => !visited.has(k)) ?? pool[0] ?? null;
+      }
+    }
+    path.push(room);
+    if (room !== null) visited.add(room);
+    current = room;
+  });
+  return { path, current, visited: [...visited] };
+}

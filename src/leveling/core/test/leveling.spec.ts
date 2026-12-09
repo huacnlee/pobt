@@ -27,7 +27,7 @@ const TENCENT = `2025/09/11 20:06:55 ***** LOG FILE OPENING *****
 test("reads the areas, levels, deaths and starts of the game; not the other messages", () => {
   const events = parseLog(TENCENT);
   expect(events.map((e) => e.kind)).toEqual(["start", "area", "level", "area", "area", "start", "area", "level", "slain", "area", "area"]);
-  expect(events[1]).toEqual({ kind: "area", at: at(20, 8, 30), id: "G1_1", level: 1 });
+  expect(events[1]).toEqual({ kind: "area", at: at(20, 8, 30), id: "G1_1", level: 1, seed: 561932116 });
   expect(events[2]).toEqual({ kind: "level", at: at(20, 12, 16), name: "阿布锐眼", className: "游侠", level: 2 });
   expect(events[8]).toEqual({ kind: "slain", at: at(20, 35), name: "阿布锐眼" });
 });
