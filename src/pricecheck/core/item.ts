@@ -1,4 +1,3 @@
-import { stripModPatch } from "../../patch/core";
 // An item as the game copies it (Ctrl+C over an item: its text, in the client's language), read for a price check:
 // its class and rarity, its name and base, how many there are, its gem level and quality, its sockets and links,
 // whether it is corrupted, mirrored or unidentified, and the lines its mods are among (`stats.ts` reads them). The
@@ -6,6 +5,7 @@ import { stripModPatch } from "../../patch/core";
 // Tencent's Chinese also its class as the trade site's category, its influences, whether it is fractured, split or
 // synthesised, its defences, and a weapon's damage per second as the trade site counts it (at 20% quality, Awakened
 // PoE Trade's way). No NSH in it (`bun test src/pricecheck/core`).
+import { stripModPatch } from "../../patch/core";
 
 export type Rarity = "normal" | "magic" | "rare" | "unique" | "currency" | "gem" | "card" | "other";
 
