@@ -5,8 +5,9 @@
 // watched, every item the player copies is. An item is searched with filters made from it (its name or base, its mods
 // as the site's stats, item level, links, gem level, quality, corrupted), which the player may change and search
 // again; a currency or a card is priced by the site's bulk exchange. What the site answers is kept as it came (its
-// listings, its offers), shown as Awakened PoE Trade shows them. Kept for the next runs: the choices; for this run:
-// the last items checked.
+// listings, its offers), shown as Awakened PoE Trade shows them. Tencent's site has no bulk exchange: a currency is
+// searched there as an item. Kept for the next runs: the choices (the currency prices are asked in among them); for
+// this run: the item checked last.
 import { Clipboard, signal, Storage } from "nsh";
 import { GlobalShortcut } from "nsh/desktop";
 import { Pob } from "pobt/native";
@@ -16,7 +17,7 @@ import { currentLeague } from "../editor/leagues";
 import { isTencent, leaguesOf, loadMarketRealm, type Realm, realmsOf } from "../editor/market-realm";
 import { type CopiedItem, parseItem } from "./core/item";
 import type { Listing, Offer } from "./core/listing";
-import { defaultFilters, isBulk, type PriceFilters, searchOf, staticIdOf } from "./core/price";
+import { bulkCurrencies, defaultFilters, hasBulkExchange, isBulk, type PriceFilters, searchOf, staticIdOf } from "./core/price";
 import { type SiteStat, StatIndex } from "./core/stats";
 
 export interface PriceCheckSettings {
@@ -26,6 +27,10 @@ export interface PriceCheckSettings {
   shortcut: string;
   /** Every item copied is priced. */
   watch: boolean;
+  /** The currency a search asks prices in: the site's price option ("chaos", "divine"…); "" any. */
+  currency: string;
+  /** The currency the bulk exchange's offers show first ("chaos", "divine"…); "" the most offered. */
+  bulkHave: string;
 }
 
 /** An item checked: what it is, the search it was priced by, what the site answered, where to see the search. */
@@ -37,6 +42,9 @@ export interface Checked {
   filters: PriceFilters | null;
   /** Asked now. */
   busy: boolean;
+  /** Its search was sent: an item whose mods are to be chosen first (a rare, a magic item, a gem) is not searched
+   * before the player presses Search. */
+  asked: boolean;
   /** The search's listings, cheapest first (twenty at most). */
   listings: Listing[];
   /** The bulk exchange's offers. */
@@ -53,11 +61,11 @@ export interface Checked {
 }
 
 const KEY = "pricecheck.settings";
-const DEFAULTS: PriceCheckSettings = { hotkey: false, shortcut: "ctrl+d", watch: false };
+const DEFAULTS: PriceCheckSettings = { hotkey: false, shortcut: "ctrl+d", watch: false, currency: "", bulkHave: "" };
 
 export const priceSettings = signal<PriceCheckSettings>(DEFAULTS);
-/** The last items checked, newest first. */
-export const checked = signal<Checked[]>([]);
+/** The item checked last, for the page (it stays once the window is closed). */
+export const latest = signal<Checked | null>(null);
 /** The hotkey is held by the system for POBT (false: another app has it). */
 export const hotkeyTaken = signal<boolean | null>(null);
 /** The hotkey's copy could not reach the game the last time: it runs as administrator and POBT does not (Tencent's
@@ -123,9 +131,6 @@ function answer<T>(json: string): T {
   return v;
 }
 
-/** The currencies an item is priced in on the bulk exchange: chaos and divine orbs (exalted and divine in Path of
- * Exile 2), not the item itself. */
-const paidWith = (game: "poe1" | "poe2", want: string) => (game === "poe2" ? ["exalted", "divine"] : ["chaos", "divine"]).filter((h) => h !== want);
 
 /** Prices `c` (its filters as they are): its listings, or the bulk exchange's rates. */
 async function price(c: Checked): Promise<Checked> {
@@ -138,19 +143,19 @@ async function price(c: Checked): Promise<Checked> {
     const league = c.league ?? (await inTime(leagueOf(realm, game)));
     if (!league) throw new Error(t("price.noLeague"));
     base.league = league;
-    if (!c.filters) {
+    if (!c.filters && hasBulkExchange(realm.host)) {
       const statics = answer<{ id: string; text: string }[]>(await inTime(Pob.tradeStatics(realm.id)));
       const want = staticIdOf(c.item.name, statics);
       if (want) {
         const status = c.bulkOnline ? "online" : "any";
         const r = answer<{ total: number; offers: Offer[]; url: string }>(
-          await inTime(Pob.tradeBulk(JSON.stringify({ realm: realm.id, league, have: paidWith(game, want), want, status }))),
+          await inTime(Pob.tradeBulk(JSON.stringify({ realm: realm.id, league, have: bulkCurrencies(game).filter((h) => h !== want), want, status }))),
         );
         return { ...base, offers: r.offers ?? [], total: r.total ?? 0, tradeUrl: r.url };
       }
-      // what the exchange does not trade is searched as an item
-      base.filters = defaultFilters(c.item, []);
     }
+    // what the exchange does not trade (or a site without one) is searched as an item
+    if (!base.filters) base.filters = defaultFilters(c.item, [], priceSettings().currency);
     const r = answer<{ total: number; listings: Listing[]; url: string }>(
       await inTime(Pob.tradeSearch(JSON.stringify({ realm: realm.id, league, search: searchOf(c.item, base.filters!), limit: 20 }))),
     );
@@ -160,12 +165,15 @@ async function price(c: Checked): Promise<Checked> {
   }
 }
 
-/** Puts `c` in place of the check of the same item, and in the price window when it shows that item (`open`: opens
- * it with it). */
+/** Puts `c` in place of the check of the same item on the page and in the price window when it shows that item
+ * (`open`: opens it with it). */
 function show(c: Checked, open = false) {
-  checked.update((list) => (list.some((x) => x.at === c.at) ? list.map((x) => (x.at === c.at ? c : x)) : [c, ...list].slice(0, 30)));
+  if (open || latest()?.at === c.at) latest.set(c);
   if (open || lastShown()?.at === c.at) lastShown.set(c);
 }
+
+/** Whether an item is searched as soon as it is checked: what is priced by its name. */
+const searchedAtOnce = (item: CopiedItem) => isBulk(item) || item.rarity === "unique" || item.rarity === "card" || item.unidentified;
 
 /** Prices `text` when it is an item copied; null when it is not one. */
 export async function check(text: string): Promise<Checked | null> {
@@ -173,11 +181,18 @@ export async function check(text: string): Promise<Checked | null> {
   if (!item) return null;
   const game = appGame();
   const realm = await loadMarketRealm(game);
-  const c: Checked = { at: Date.now(), item, filters: null, busy: true, listings: [], offers: [], bulkOnline: true, total: 0, tradeUrl: null, realm: realm.id, league: null };
+  const c: Checked = { at: Date.now(), item, filters: null, busy: true, asked: true, listings: [], offers: [], bulkOnline: true, total: 0, tradeUrl: null, realm: realm.id, league: null };
   notice.set(null);
   if (!isBulk(item)) {
     const index = await statsOf(game, item.language).catch(() => new StatIndex([], item.language));
-    c.filters = defaultFilters(item, index.mods(item.body));
+    c.filters = defaultFilters(item, index.mods(item.body), priceSettings().currency);
+  }
+  // Awakened PoE Trade's first search: at once for what is priced by its name (a unique, an unidentified item, a
+  // currency, a card); an item with mods to choose waits for Search
+  if (!searchedAtOnce(item)) {
+    const waiting = { ...c, busy: false, asked: false };
+    show(waiting, true);
+    return waiting;
   }
   show(c, true);
   const done = await price(c);
@@ -186,13 +201,14 @@ export async function check(text: string): Promise<Checked | null> {
 }
 
 /** Item `at` as it was checked last. */
-const checkOf = (at: number) => checked().find((x) => x.at === at) ?? (lastShown()?.at === at ? lastShown()! : null);
+const checkOf = (at: number) => (latest()?.at === at ? latest() : lastShown()?.at === at ? lastShown() : null);
 
-/** Searches item `at` again with the filters the player set. */
+/** Searches item `at` again with the filters the player set; the currency asked in is kept for the next items. */
 export async function searchAgain(at: number, filters: PriceFilters): Promise<void> {
   const c = checkOf(at);
   if (!c) return;
-  const asked: Checked = { ...c, filters, busy: true };
+  if (filters.currency !== priceSettings().currency) changePriceSettings({ currency: filters.currency });
+  const asked: Checked = { ...c, filters, busy: true, asked: true };
   show(asked);
   show(await price(asked));
 }
@@ -234,8 +250,11 @@ async function onHotkey() {
       return;
     }
   }
-  // copied the same item again: the clipboard did not change
-  if (before) await check(before);
+  // copied the same item again: the clipboard did not change; nothing copied (no item under the pointer): said
+  if (!before || !(await check(before))) {
+    lastShown.set(null);
+    notice.set(t("price.noItem"));
+  }
 }
 
 /** Applies the choices: the hotkey registered or not, the clipboard watched or not. */

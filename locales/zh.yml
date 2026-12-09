@@ -598,8 +598,7 @@ price:
   elevated: "游戏以管理员身份运行（腾讯客户端如此），而 POBT 不是：Windows 不让 POBT 的 Ctrl+C 送到游戏。请关闭 POBT 后用「以管理员身份运行」启动，或在游戏里自己按 Ctrl+C 并打开「复制即查价」。"
   watch: 复制即查价
   watchHint: 监视剪贴板：你在游戏里用 Ctrl+C 复制的每件物品都会查价。
-  checked: 本次查过的物品
-  clear: 清空
+  last: 最近查价
   none: 还没有查过物品
   noneHint: 打开快捷键或剪贴板监视，然后在游戏里复制一件物品。
   noListings: 这个搜索没有挂单
@@ -629,6 +628,15 @@ price:
     scourge: 灾魇
     pseudo: 伪属性
   retry: 重试
+  noItem: 没有复制到物品：请在游戏里把鼠标指向物品，再按一次快捷键。
+  choose: 勾选要搜索的词缀，然后点搜索。
+  priceIn: 价格通货
+  priceOption:
+    any: 任意通货
+    chaos_divine: 混沌或神圣
+    chaos: 仅混沌石
+    divine: 仅神圣石
+    exalted: 仅崇高石
   currency:
     chaos: "混沌石"
     divine: "神圣石"

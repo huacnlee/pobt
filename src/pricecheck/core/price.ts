@@ -16,6 +16,8 @@ export interface Range {
 export interface PriceFilters {
   /** Only sellers online now (else any listing). */
   online: boolean;
+  /** The currencies its prices are asked in: the site's price option ("chaos", "divine", "chaos_divine"…); "" any. */
+  currency: string;
   /** A unique by its name; a rare by none. */
   byName: boolean;
   /** By its base ("Ruby Ring"). */
@@ -42,7 +44,7 @@ export const rollFloor = (v: number) => Math.round(v * (v > 0 ? 0.9 : 1.1) * 10)
 /** The search an item starts with: a unique by its name and base, its mods not asked; a gem by its level and quality;
  * a rare by its base and its mods, each at least nine tenths of its roll; corrupted as it is, when that changes its
  * price (a unique's, a gem's); five links and more as they are. */
-export function defaultFilters(item: CopiedItem, mods: ModFilter[]): PriceFilters {
+export function defaultFilters(item: CopiedItem, mods: ModFilter[], currency = ""): PriceFilters {
   const rare = item.rarity === "rare" || item.rarity === "magic";
   const asked = mods.map((m) => {
     if (!rare || m.value === null) return { ...m, on: false };
@@ -50,6 +52,7 @@ export function defaultFilters(item: CopiedItem, mods: ModFilter[]): PriceFilter
   });
   return {
     online: true,
+    currency,
     // an unidentified unique shows its base only
     byName: item.rarity === "unique" && !item.unidentified,
     // a magic item's name is its base among its affixes': not one the site knows
@@ -83,6 +86,7 @@ export function searchOf(item: CopiedItem, f: PriceFilters): { query: Record<str
     filters[group].filters[key] = v;
   };
   if (item.rarity === "rare" || item.rarity === "magic") put("type_filters", "rarity", { option: "nonunique" });
+  if (f.currency) put("trade_filters", "price", { option: f.currency });
   if (item.rarity === "unique" && !f.byName) put("type_filters", "rarity", { option: "unique" });
   if (f.itemLevel.on) put("misc_filters", "ilvl", value(f.itemLevel));
   if (f.quality.on) put("misc_filters", "quality", value(f.quality));
@@ -101,3 +105,14 @@ export function staticIdOf(name: string, statics: { id: string; text: string }[]
   const want = name.trim();
   return statics.find((s) => s.text === want)?.id ?? null;
 }
+
+/** The price options of a game's trade site, as its search's price filter takes them ("" any currency). */
+export const priceOptions = (game: "poe1" | "poe2"): string[] => (game === "poe2" ? ["", "exalted", "divine"] : ["", "chaos_divine", "chaos", "divine"]);
+
+/** The currencies an item is bought with on a game's bulk exchange: chaos and divine orbs (exalted and divine in
+ * Path of Exile 2). */
+export const bulkCurrencies = (game: "poe1" | "poe2"): string[] => (game === "poe2" ? ["exalted", "divine"] : ["chaos", "divine"]);
+
+/** Whether the trade site at `host` has a bulk exchange: Tencent's has none (its trade page has no exchange, its
+ * `/api/trade/exchange` answers "Resource not found"), and a currency is searched there as an item. */
+export const hasBulkExchange = (host: string) => !host.includes("qq.com");

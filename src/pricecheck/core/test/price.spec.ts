@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { parseItem } from "../item";
-import { defaultFilters, isBulk, searchOf, staticIdOf } from "../price";
+import { defaultFilters, hasBulkExchange, isBulk, searchOf, staticIdOf } from "../price";
 import type { ModFilter } from "../stats";
 
 const life: ModFilter = { id: "explicit.stat_3299347043", text: "+78 to maximum Life", type: "explicit", value: 78, min: 78, max: null, on: false };
@@ -75,4 +75,13 @@ test("a currency or a card is priced by the bulk exchange, by its id in the site
   ];
   expect(staticIdOf("神圣石", statics)).toBe("divine");
   expect(staticIdOf("Nothing", statics)).toBeNull();
+});
+
+test("prices asked in a currency chosen; Tencent's site has no bulk exchange", () => {
+  const item = parseItem(["Item Class: Belts", "Rarity: Unique", "Headhunter", "Leather Belt"].join("\n"))!;
+  const q = searchOf(item, defaultFilters(item, [], "divine")).query;
+  expect(q.filters).toMatchObject({ trade_filters: { filters: { price: { option: "divine" } } } });
+  expect(searchOf(item, defaultFilters(item, [])).query.filters).not.toHaveProperty("trade_filters");
+  expect(hasBulkExchange("https://poe.game.qq.com/")).toBe(false);
+  expect(hasBulkExchange("https://www.pathofexile.com/")).toBe(true);
 });

@@ -598,8 +598,7 @@ price:
   elevated: "The game runs as administrator (Tencent's client does) and POBT does not: Windows keeps POBT's Ctrl+C from reaching it. Close POBT and start it with \"Run as administrator\", or copy the item with Ctrl+C yourself and turn on \"Price every item copied\"."
   watch: Price every item copied
   watchHint: "Watch the clipboard: every item you copy in the game with Ctrl+C is priced."
-  checked: Checked this run
-  clear: Clear
+  last: Checked last
   none: Nothing checked yet
   noneHint: Turn on the hotkey or the clipboard, then copy an item in the game.
   noListings: Nothing listed for this search
@@ -629,6 +628,15 @@ price:
     scourge: Scourge
     pseudo: Pseudo
   retry: Retry
+  noItem: "No item was copied: point at an item in the game and press the keys again."
+  choose: Tick the mods to search by, then Search.
+  priceIn: Prices in
+  priceOption:
+    any: Any currency
+    chaos_divine: Chaos or divine
+    chaos: Chaos only
+    divine: Divine only
+    exalted: Exalted only
   currency:
     chaos: "Chaos Orb"
     divine: "Divine Orb"

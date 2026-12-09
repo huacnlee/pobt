@@ -128,6 +128,8 @@ export function NumberField(props: {
   onFocus?: () => void;
   /** Enter in the field. */
   onSubmit?: () => void;
+  /** 20pt high with small figures, for a dense panel (the price check's filters). */
+  compact?: boolean;
 }) {
   return (
     <NumberInput
@@ -142,12 +144,12 @@ export function NumberField(props: {
       accessibilityLabel={props.label}
       testID={props.testID}
       controlsRight
-      class={`h-7 flex-row items-center overflow-hidden ${FIELD} focus-within:border-ring ${props.class ?? ""}`}
-      inputClass="flex-1 px-2 text-left text-sm tabular-nums text-foreground"
+      class={`${props.compact ? "h-5" : "h-7"} flex-row items-center overflow-hidden ${FIELD} focus-within:border-ring ${props.class ?? ""}`}
+      inputClass={`flex-1 text-left tabular-nums text-foreground ${props.compact ? "px-1 text-xs" : "px-2 text-sm"}`}
       suffix={props.suffix ? <Text class="pr-2 text-xs text-muted-foreground">{props.suffix}</Text> : undefined}
       controlsClass="h-full flex-col border-l border-input"
-      incrementButtonClass={`w-5 flex-1 items-center justify-center ${WASH} hover:bg-accent`}
-      decrementButtonClass={`w-5 flex-1 items-center justify-center ${WASH} hover:bg-accent`}
+      incrementButtonClass={`${props.compact ? "w-3.5" : "w-5"} flex-1 items-center justify-center ${WASH} hover:bg-accent`}
+      decrementButtonClass={`${props.compact ? "w-3.5" : "w-5"} flex-1 items-center justify-center ${WASH} hover:bg-accent`}
       incrementButton={<Icon name="chevron-up" size="xs" tone="muted" />}
       decrementButton={<Icon name="chevron-down" size="xs" tone="muted" />}
     />
@@ -176,6 +178,8 @@ export function Select(props: {
   triggerContent?: JSX.Element;
   /** It opens: options costly to make can be asked for then. */
   onOpen?: () => void;
+  /** 20pt high with small text, for a dense panel (the price check's results bar). */
+  compact?: boolean;
 }) {
   const chosen = () => {
     const find = (list: SelectItem[]): string | undefined => {
@@ -204,7 +208,7 @@ export function Select(props: {
       renderItem={props.renderItem ? (e) => props.renderItem!(e as unknown as Option) : undefined}
       // The popup lines up with the trigger, so the trigger fills the field: the list is as wide as the field and
       // `offset` is the gap below its edge.
-      class={`h-7 select-none flex-row items-stretch ${FIELD} hover:bg-accent/40 focus-visible:border-ring ${props.class ?? ""}`}
+      class={`${props.compact ? "h-5" : "h-7"} select-none flex-row items-stretch ${FIELD} hover:bg-accent/40 focus-visible:border-ring ${props.class ?? ""}`}
       popupClass={`max-h-80 rounded-(--radius) border border-border bg-popover p-1 shadow-lg ${POPUP}`}
       popupStartingClass={POPUP_START}
       popupEndingClass={POPUP_END}
@@ -213,10 +217,12 @@ export function Select(props: {
       searchClass={`mb-1 h-7 px-2 text-sm text-foreground placeholder:text-muted-foreground ${FIELD} focus:border-ring`}
       trigger={
         // The trigger is the app's: the chosen option's title (or the placeholder) and a chevron.
-        <View class="flex-1 flex-row items-center gap-2 px-2">
+        <View class={`flex-1 flex-row items-center ${props.compact ? "gap-1 px-1.5" : "gap-2 px-2"}`}>
           <If
             when={props.triggerContent}
-            else={<Text class={`flex-1 truncate text-sm ${chosen() ? "text-foreground" : "text-muted-foreground"}`}>{chosen() ?? props.placeholder ?? ""}</Text>}
+            else={
+              <Text class={`flex-1 truncate ${props.compact ? "text-xs" : "text-sm"} ${chosen() ? "text-foreground" : "text-muted-foreground"}`}>{chosen() ?? props.placeholder ?? ""}</Text>
+            }
           >
             <View class="flex-1">{props.triggerContent}</View>
           </If>

@@ -22,6 +22,7 @@ pub mod names;
 pub mod patch;
 mod oauth;
 pub mod preset;
+pub mod price_window;
 pub mod prices;
 pub mod proxy;
 pub mod reverse;
@@ -635,6 +636,18 @@ impl Pob {
     /// "" once sent, "elevated" when the game runs as administrator and POBT does not, else why not (Windows only).
     pub fn price_copy() -> String {
         leveling::copy_item()
+    }
+
+    /// The price check's window, placed as Awakened PoE Trade's: the game's client area on the screen, JSON `{ x, y,
+    /// width, height }` in pixels, or `null` when no game runs.
+    pub fn price_game_area() -> String {
+        price_window::game_area().to_string()
+    }
+
+    /// The price check's window, closed as Awakened PoE Trade's: the pointer on the screen and the modifiers held,
+    /// JSON `{ x, y, ctrl, alt }` in pixels, or `null`.
+    pub fn price_pointer() -> String {
+        price_window::pointer().to_string()
     }
 
     /// The Leveling tab: speaks `text` with the system's voice of `language` (`zh-CN`, `en`, …), stopping what it was
