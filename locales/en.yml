@@ -561,6 +561,8 @@ leveling:
   notePlaceholder: What to remember here…
   overlay: Overlay
   overlayClose: Close the overlay
+  foldMap: Fold the map
+  unfoldMap: Show the map
   opacity: Backdrop
   voice: Speak the guide
   title: Leveling

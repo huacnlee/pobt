@@ -202,7 +202,9 @@ const LEGEND: { key: "way" | "exit" | "waypoint" | "ground"; color: string }[] =
 ];
 
 /** The overlay's content: the area, its experience, the run's time, the short guide. */
-function OverlayContent(props: { here: () => Here | null; w: () => Watched | undefined; campaign: () => Campaign | undefined; onClose: () => void }) {
+function OverlayContent(props: { here: () => Here | null; w: () => Watched | undefined; campaign: () => Campaign | undefined; onClose: () => void; onFold: (top: number) => void }) {
+  // the height of what shows folded (the area and its short guide), for the window to be as tall
+  let top = 0;
   const area = () => {
     const h = props.here();
     const c = props.campaign();
@@ -231,6 +233,7 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
     <View class="flex-1 gap-1.5 p-2.5" desktop={{ windowDrag: true }}>
       {/* the backdrop alone fades: the text and the map stay as they are over the game */}
       <View class="absolute inset-0 rounded-(--radius) bg-background" style={{ opacity: levelingSettings().overlayOpacity }} />
+      <View class="gap-1.5" onLayout={(e) => (top = e.bounds.size.height)}>
       <View class="flex-row items-center gap-2">
         <Text class="flex-1 truncate font-display text-sm text-primary">{area() ? nameIn(area()!.name, lang()) : t("leveling.noArea")}</Text>
         <If when={props.here() && level()}>
@@ -242,6 +245,12 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
         <If when={run()}>
           <Text class="font-mono text-xs tabular-nums text-muted-foreground">{duration(played(run()!, now()))}</Text>
         </If>
+        <IconButton
+          icon={levelingSettings().overlayMap ? "chevron-up" : "chevron-down"}
+          size="sm"
+          label={t(levelingSettings().overlayMap ? "leveling.foldMap" : "leveling.unfoldMap")}
+          onPress={() => props.onFold(top)}
+        />
         <IconButton icon="x" size="sm" label={t("leveling.overlayClose")} onPress={props.onClose} />
       </View>
       <If when={mini()}>
@@ -254,6 +263,8 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
           </View>
         )}
       </If>
+      </View>
+      <If when={levelingSettings().overlayMap}>
       <If when={shownMap()} else={<If when={props.here()}><Text class="text-xs text-muted-foreground">{t("leveling.noMap")}</Text></If>}>
         {(m) => (
           <>
@@ -277,6 +288,7 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
           </>
         )}
       </If>
+      </If>
       {/* a frameless window resizes by its edges and corners only */}
       <View class="absolute inset-y-3 left-0 w-1.5" desktop={{ windowResize: "left" }} />
       <View class="absolute inset-y-3 right-0 w-1.5" desktop={{ windowResize: "right" }} />
@@ -293,11 +305,23 @@ export function Overlay(props: { here: () => Here | null; w: () => Watched | und
   const close = () => changeLevelingSettings({ overlay: false });
   // opened and closed as the setting says, out of the page's tree: a window of its own
   let win: WindowRef | null = null;
+  // folded, the window is as tall as the area and its short guide; unfolded, as tall as it was
+  const fold = (top: number) => {
+    const s = levelingSettings();
+    const height = win?.state()?.bounds.size.height;
+    if (s.overlayMap) {
+      changeLevelingSettings({ overlayMap: false, overlayHeight: height ?? s.overlayHeight });
+      win?.setBounds({ size: { height: Math.ceil(top) + 20 } });
+    } else {
+      changeLevelingSettings({ overlayMap: true });
+      win?.setBounds({ size: { height: s.overlayHeight } });
+    }
+  };
   effect(() => {
     const on = levelingSettings().overlay;
     untracked(() => {
       if (on && !win) {
-        win = Window.open(() => <OverlayContent here={props.here} w={props.w} campaign={props.campaign} onClose={close} />, {
+        win = Window.open(() => <OverlayContent here={props.here} w={props.w} campaign={props.campaign} onClose={close} onFold={fold} />, {
           id: "leveling-overlay",
           kind: "panel",
           title: "POBT",

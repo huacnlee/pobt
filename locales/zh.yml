@@ -561,6 +561,8 @@ leveling:
   notePlaceholder: 在这里要记住的事…
   overlay: 悬浮窗
   overlayClose: 关闭悬浮窗
+  foldMap: 收起地图
+  unfoldMap: 展开地图
   opacity: 背景不透明度
   voice: 语音播报攻略
   title: 剧情

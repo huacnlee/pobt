@@ -9,6 +9,10 @@ export interface LevelingSettings {
   overlay: boolean;
   /** How solid the overlay's backdrop is, 0 (the game seen through) to 1. */
   overlayOpacity: number;
+  /** The overlay shows the map (folded: the area and its short guide alone). */
+  overlayMap: boolean;
+  /** The overlay's height with its map, kept while it is folded. */
+  overlayHeight: number;
   /** Speak each area's short guide as the player goes in. */
   voice: boolean;
   /** The price check: what the clipboard holds of an item copied in the game is priced (`src/leveling/price`). */
@@ -17,7 +21,7 @@ export interface LevelingSettings {
 
 const KEY = "leveling.settings";
 const NOTES = "leveling.notes";
-const DEFAULTS: LevelingSettings = { routes: {}, overlay: false, overlayOpacity: 0.85, voice: false, priceCheck: false };
+const DEFAULTS: LevelingSettings = { routes: {}, overlay: false, overlayOpacity: 0.85, overlayMap: true, overlayHeight: 480, voice: false, priceCheck: false };
 
 export const levelingSettings = signal<LevelingSettings>(DEFAULTS);
 /** The player's notes, by game and area id. */
