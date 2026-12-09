@@ -4,25 +4,15 @@ import { Canvas, type CanvasRenderingContext2D, computed, effect, type JSX, Path
 import { Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
-import { Badge, type BadgeTone, Card, IconButton, Modal, Segmented, Slider, Switch, TextArea } from "../ui";
+import { Badge, Card, IconButton, Modal, Segmented, Slider, Switch, TextArea } from "../ui";
 import { tx } from "../market/data/i18n";
 import { language } from "../editor/i18n";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
 import { ARROWS, type Guide, type GuideFile, guideFor, MARKS, pieces, plainText, ROUTES, textIn } from "./core/guide";
-import { played, type Run } from "./core/progress";
-import { xpMultiplier, xpRating } from "./core/xp";
 import { changeLevelingSettings, levelingSettings, noteOf, setNote } from "./settings";
-import { type LayoutMap, layouts, now, type Watched } from "./store";
+import { type LayoutMap, layouts, type Watched } from "./store";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
-
-/** A time taken, `1:02:03`. */
-function duration(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  const p = (n: number) => String(n).padStart(2, "0");
-  const h = Math.floor(s / 3600);
-  return h ? `${h}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` : `${Math.floor(s / 60)}:${p(s % 60)}`;
-}
 
 /** Where the player is in a log, and the guide to it. */
 export interface Here {
@@ -173,7 +163,6 @@ export function NoteCard(props: { w: Watched; campaign: Campaign }) {
   );
 }
 
-const RATING_TONE: Record<string, BadgeTone> = { best: "primary", fine: "neutral", low: "warning", high: "warning" };
 const SPEECH: Record<string, string> = { en: "en", "zh-rCN": "zh-CN", "zh-rTW": "zh-TW", "ko-KR": "ko" };
 
 /** Speaks the short guide of each area as the player goes in, while the voice is on. */
@@ -201,7 +190,7 @@ const LEGEND: { key: "way" | "exit" | "waypoint" | "ground"; color: string }[] =
   { key: "ground", color: "#8a90b8" },
 ];
 
-/** The overlay's content: the area, its experience, the run's time, the short guide. */
+/** The overlay's content: the area, its short guide, its map. */
 function OverlayContent(props: { here: () => Here | null; w: () => Watched | undefined; campaign: () => Campaign | undefined; onClose: () => void; onFold: (top: number) => void }) {
   // the height of what shows folded (the area and its short guide), for the window to be as tall
   let top = 0;
@@ -210,8 +199,6 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
     const c = props.campaign();
     return h && c ? c.areas[h.id] : undefined;
   };
-  const level = () => props.w()?.progress.level ?? null;
-  const run = (): Run | undefined => props.w()?.progress.runs.at(-1);
   const mini = () => {
     const g = props.here()?.guide;
     return textIn(g?.mini?.text ?? g?.objective, lang());
@@ -236,15 +223,6 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
       <View class="gap-1.5" onLayout={(e) => (top = e.bounds.size.height)}>
       <View class="flex-row items-center gap-2">
         <Text class="flex-1 truncate font-display text-sm text-primary">{area() ? nameIn(area()!.name, lang()) : t("leveling.noArea")}</Text>
-        <If when={props.here() && level()}>
-          <Badge
-            label={`${props.here()!.level} · ${Math.round(xpMultiplier(level()!, props.here()!.level) * 100)}%`}
-            tone={RATING_TONE[xpRating(level()!, props.here()!.level)]}
-          />
-        </If>
-        <If when={run()}>
-          <Text class="font-mono text-xs tabular-nums text-muted-foreground">{duration(played(run()!, now()))}</Text>
-        </If>
         <IconButton
           icon={levelingSettings().overlayMap ? "chevron-up" : "chevron-down"}
           size="sm"
