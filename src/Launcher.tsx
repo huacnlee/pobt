@@ -111,7 +111,7 @@ interface Strings {
   home: string;
   pob: string;
   /** A line under each feature's entry on the home. */
-  entryHints: { characters: string; market: string; patch: string; atlas: string };
+  entryHints: { characters: string; market: string; patch: string; atlas: string; leveling: string };
   /** The classic Path of Building in the POB tab, not started: start it, and quit it. */
   classicStart: string;
   classicQuit: string;
@@ -161,7 +161,7 @@ const UI: Record<string, Strings> = {
     installFailed: "Install failed",
     start: "Start",
     home: "Home",
-    entryHints: { characters: "Builds from an account's characters", market: "Prices, movers and trades", patch: "Prices in the game's item names", atlas: "Plan the Atlas passive tree" },
+    entryHints: { characters: "Builds from an account's characters", market: "Prices, movers and trades", patch: "Prices in the game's item names", atlas: "Plan the Atlas passive tree", leveling: "Your way through the campaign, with maps" },
     pob: "POB",
     classicStart: "Start the classic Path of Building",
     classicQuit: "Quit the classic Path of Building",
@@ -196,7 +196,7 @@ const UI: Record<string, Strings> = {
     installFailed: "安装失败",
     start: "启动",
     home: "首页",
-    entryHints: { characters: "从账号角色导入构筑", market: "价格、涨跌与交易机会", patch: "把价格写进游戏物品名", atlas: "规划异界天赋树" },
+    entryHints: { characters: "从账号角色导入构筑", market: "价格、涨跌与交易机会", patch: "把价格写进游戏物品名", atlas: "规划异界天赋树", leveling: "剧情进度、攻略与地图" },
     pob: "POB",
     classicStart: "启动经典版 PoB",
     classicQuit: "退出经典版 PoB",
@@ -231,7 +231,7 @@ const UI: Record<string, Strings> = {
     installFailed: "安裝失敗",
     start: "啟動",
     home: "首頁",
-    entryHints: { characters: "從帳號角色匯入構築", market: "價格、漲跌與交易機會", patch: "把價格寫進遊戲物品名", atlas: "規劃異界天賦樹" },
+    entryHints: { characters: "從帳號角色匯入構築", market: "價格、漲跌與交易機會", patch: "把價格寫進遊戲物品名", atlas: "規劃異界天賦樹", leveling: "劇情進度、攻略與地圖" },
     pob: "POB",
     classicStart: "啟動經典版 PoB",
     classicQuit: "退出經典版 PoB",
@@ -266,7 +266,7 @@ const UI: Record<string, Strings> = {
     installFailed: "설치 실패",
     start: "시작",
     home: "홈",
-    entryHints: { characters: "계정 캐릭터에서 빌드 가져오기", market: "시세, 등락과 거래 기회", patch: "게임 아이템 이름에 시세 표시", atlas: "아틀라스 패시브 트리 계획" },
+    entryHints: { characters: "계정 캐릭터에서 빌드 가져오기", market: "시세, 등락과 거래 기회", patch: "게임 아이템 이름에 시세 표시", atlas: "아틀라스 패시브 트리 계획", leveling: "캠페인 진행, 공략과 지도" },
     pob: "POB",
     classicStart: "클래식 PoB 시작",
     classicQuit: "클래식 PoB 종료",
