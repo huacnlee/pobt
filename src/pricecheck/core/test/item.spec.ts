@@ -81,3 +81,9 @@ test("the price a price patch wrote into the game's names is no part of the item
   const orb = parseItem(["Item Class: Stackable Currency", "Rarity: Currency", "Divine Orb", "[172C]", "--------", "Stack Size: 3/20"].join("\n"))!;
   expect(orb).toMatchObject({ name: "Divine Orb", base: "Divine Orb", stack: 3 });
 });
+
+test("a mod patch's mark and tag are no part of a copied mod", () => {
+  const item = parseItem(["物品类别: 戒指", "稀 有 度: 稀有", "末日之环", "红玉戒指", "--------", "物品等级: 81", "--------", "★ [P T1] +78 最大生命", "[S T3] +40% 火焰抗性"].join("\n"))!;
+  expect(item.body).toContain("+78 最大生命");
+  expect(item.body).toContain("+40% 火焰抗性");
+});

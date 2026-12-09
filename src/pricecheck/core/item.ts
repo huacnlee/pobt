@@ -1,3 +1,4 @@
+import { stripModPatch } from "../../patch/core";
 // An item as the game copies it (Ctrl+C over an item: its text, in the client's language), read for a price check:
 // its class and rarity, its name and base, how many there are, its gem level and quality, its sockets and links,
 // whether it is corrupted, mirrored or unidentified, and the lines its mods are among (`stats.ts` reads them). The
@@ -272,7 +273,8 @@ export function parseItem(text: string): CopiedItem | null {
     const gemLevel = rarity === "gem" ? firstNumber(field(lines, L.level)) : undefined;
     const quality = firstNumber(field(lines, L.quality));
     const end = lines.findIndex((l, i) => i > at && /^-{4,}$/.test(l));
-    const body = end < 0 ? [] : lines.slice(end + 1).filter((l) => l && !/^-{4,}$/.test(l));
+    // a mod patch's mark and tag dropped (`★ [P T1] +120 最大生命`): the mod as the game words it
+    const body = end < 0 ? [] : lines.slice(end + 1).filter((l) => l && !/^-{4,}$/.test(l)).map(stripModPatch);
     const more = MORE[L.language];
     const defences: CopiedItem["defences"] = {};
     let weapon: CopiedItem["weapon"];
