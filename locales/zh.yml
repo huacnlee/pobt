@@ -561,6 +561,7 @@ leveling:
   notePlaceholder: 在这里要记住的事…
   overlay: 悬浮窗
   overlayClose: 关闭悬浮窗
+  opacity: 背景不透明度
   voice: 语音播报攻略
   title: 剧情
   subtitle: 从游戏日志跟踪你的剧情进度

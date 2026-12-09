@@ -561,6 +561,7 @@ leveling:
   notePlaceholder: What to remember here…
   overlay: Overlay
   overlayClose: Close the overlay
+  opacity: Backdrop
   voice: Speak the guide
   title: Leveling
   subtitle: Your way through the campaign, from the game's log

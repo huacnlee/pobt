@@ -4,7 +4,7 @@ import { Canvas, type CanvasRenderingContext2D, computed, effect, type JSX, Path
 import { Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
-import { Badge, type BadgeTone, Card, IconButton, Modal, Segmented, Switch, TextArea } from "../ui";
+import { Badge, type BadgeTone, Card, IconButton, Modal, Segmented, Slider, Switch, TextArea } from "../ui";
 import { tx } from "../market/data/i18n";
 import { language } from "../editor/i18n";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
@@ -228,7 +228,9 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
     return d && d !== "none" ? ARROWS[d] : "";
   };
   return (
-    <View class="flex-1 gap-1.5 rounded-(--radius) border border-trim-hi/40 bg-background/90 p-2.5" desktop={{ windowDrag: true }}>
+    <View class="flex-1 gap-1.5 p-2.5" desktop={{ windowDrag: true }}>
+      {/* the backdrop alone fades: the text and the map stay as they are over the game */}
+      <View class="absolute inset-0 rounded-(--radius) bg-background" style={{ opacity: levelingSettings().overlayOpacity }} />
       <View class="flex-row items-center gap-2">
         <Text class="flex-1 truncate font-display text-sm text-primary">{area() ? nameIn(area()!.name, lang()) : t("leveling.noArea")}</Text>
         <If when={props.here() && level()}>
@@ -329,6 +331,14 @@ export function LevelingSwitches() {
   return (
     <View class="flex-row items-center gap-4">
       <Switch label={t("leveling.overlay")} checked={levelingSettings().overlay} onChange={(v: boolean) => changeLevelingSettings({ overlay: v })} />
+      <If when={levelingSettings().overlay}>
+        <View class="w-48 flex-row items-center gap-2">
+          <Text class="text-xs text-muted-foreground">{t("leveling.opacity")}</Text>
+          <View class="flex-1">
+            <Slider label={t("leveling.opacity")} min={0} max={1} step={0.05} value={levelingSettings().overlayOpacity} onChange={(v) => changeLevelingSettings({ overlayOpacity: v })} />
+          </View>
+        </View>
+      </If>
       <Switch label={t("leveling.voice")} checked={levelingSettings().voice} onChange={(v: boolean) => changeLevelingSettings({ voice: v })} />
     </View>
   );
@@ -342,15 +352,17 @@ const pathsOf = (m: LayoutMap) => paths.get(m) ?? (paths.set(m, m.layers.map((l)
 
 /** Draws a layout fitted in `width` × `height`, centred: the walkable ground lit and outlined over a dark field (the
  * picture's own ground being near black, lost small or over the game), then the way and the marks over it, drawn
- * as thick on the screen however small the map is. */
-function drawLayout(cx: CanvasRenderingContext2D, m: LayoutMap, width: number, height: number) {
+ * as thick on the screen however small the map is. `bare`: no field, the overlay's backdrop under it. */
+function drawLayout(cx: CanvasRenderingContext2D, m: LayoutMap, width: number, height: number, bare = false) {
   const s = Math.min(width / m.w, height / m.h);
   const px = (n: number) => n / s;
   cx.save();
   cx.translate((width - m.w * s) / 2, (height - m.h * s) / 2);
   cx.scale(s, s);
-  cx.fillStyle = "#0c0e16";
-  cx.fillRect(0, 0, m.w, m.h);
+  if (!bare) {
+    cx.fillStyle = "#0c0e16";
+    cx.fillRect(0, 0, m.w, m.h);
+  }
   cx.lineJoin = "round";
   cx.lineCap = "round";
   pathsOf(m).forEach((p, i) => {
@@ -381,7 +393,7 @@ export function LayoutCanvas(props: { map: LayoutMap; class?: string; fill?: boo
       desktop={props.fill ? { windowDrag: true } : undefined}
       accessibilityLabel={t("leveling.map")}
       onPress={props.onPress}
-      draw={(cx, area) => drawLayout(cx, props.map, area.width, area.height)}
+      draw={(cx, area) => drawLayout(cx, props.map, area.width, area.height, props.fill)}
     />
   );
 }
