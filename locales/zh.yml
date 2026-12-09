@@ -525,7 +525,37 @@ patch:
     uniquesHint: 传奇，按挂单最多的版本
 
 leveling:
-  title: 练级
+  map: 地图
+  noMap: 这个区域没有布局图。
+  layouts: "%{n} 种布局：游戏随机选一种，按出生点判断是哪一种"
+  mapHint: 箭头是路线；橙色是出口，蓝色是传送点或目标。点击放大。
+  more: 更多
+  moreTabs:
+    acts: 章节用时
+    gems: 构筑的宝石
+    runs: 开荒记录
+  guide: 攻略
+  guideCredit: 攻略来自 poenavi（作者 Buri，MIT），已翻译。
+  visit1: 第一次到达
+  visitN: "第 %{n} 次到达"
+  objective: 目标
+  direction: 方向
+  layout: 地图布局
+  tips: 提示
+  noGuide: 这个区域没有攻略。
+  noArea: 还没有进入剧情区域。
+  routeChoice: 路线
+  routes:
+    standard: 常规
+    library_detour: 经由图书馆
+    underbelly: 经由隐藏的薄弱之地
+  note: 我的笔记
+  noteHint: "你对%{area}的笔记，会保存下来。"
+  notePlaceholder: 在这里要记住的事…
+  overlay: 悬浮窗
+  overlayClose: 关闭悬浮窗
+  voice: 语音播报攻略
+  title: 剧情
   subtitle: 从游戏日志跟踪你的剧情进度
   intro: "POBT 在你游戏时读取游戏日志（游戏目录下的 logs/Client.txt）：你所在的区域、角色等级、到达每一章的时间和用时，以及死亡次数。它只在本机读取日志，不碰游戏、内存或游戏文件，也不发送任何东西。区域按 ID 识别，所以任何客户端和语言都能用，包括腾讯服。"
   add: 添加日志

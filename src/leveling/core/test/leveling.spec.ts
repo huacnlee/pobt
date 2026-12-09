@@ -36,6 +36,7 @@ test("reads the areas, levels, deaths and starts of the game; not the other mess
 test("reads the official client's English messages, and others' by their shape", () => {
   expect(parseLine("2025/09/11 20:12:16 1 a [INFO Client 1] : Abu (Witch) is now level 12")).toMatchObject({ name: "Abu", className: "Witch", level: 12 });
   expect(parseLine("2025/09/11 20:12:16 1 a [INFO Client 1] : Abu has been slain.")).toMatchObject({ kind: "slain", name: "Abu" });
+  expect(parseLine("2025/09/13 00:38:39 1 a [INFO Client 1] : 阿布锐眼 被 污秽女王 击败了。")).toMatchObject({ kind: "slain", name: "阿布锐眼" });
   expect(parseLine("2025/09/11 20:12:16 1 a [INFO Client 1] : 아부 (위치) 레벨 12에 도달했습니다")).toMatchObject({ name: "아부", className: "위치", level: 12 });
   // a player's message: a name before its ": "
   expect(parseLine("2025/09/11 20:12:16 1 a [INFO Client 1] #Abu: Abu (Witch) is now level 12")).toBeNull();
@@ -140,4 +141,65 @@ test("a gem of Path of Building's is known by the game's id; a transfigured one 
   expect(gameIdOf("Metadata/Items/Gems/SkillGemSupportFasterAttacks", "Metadata/Items/Gems/SupportGemFasterAttack")).toBe("Metadata/Items/Gems/SupportGemFasterAttack");
   expect(gameIdOf("Metadata/Items/Gems/SkillGemFireballAltX", "Metadata/Items/Gems/SkillGemFireball")).toBe("Metadata/Items/Gems/SkillGemFireballAltX");
   expect(gameIdOf("Metadata/Items/Gems/SkillGemFireball", "Metadata/Items/Gems/SkillGemFireball")).toBe("Metadata/Items/Gems/SkillGemFireball");
+});
+
+import guide1 from "../../data/guide-poe1.json";
+import guide2 from "../../data/guide-poe2.json";
+import { guideFor, type GuideFile, pieces, plainText } from "../guide";
+
+const G1 = guide1 as unknown as GuideFile;
+const G2 = guide2 as unknown as GuideFile;
+
+test("the guide to an area: its visit's, a flag's before it, in each language", () => {
+  const first = guideFor(G1, "1_1_2", "1", 1, new Set())!;
+  expect(first.objective?.en).toBe("Grab the waypoint (WP) and move on");
+  expect(first.objective?.["zh-rCN"]).toContain("传送点");
+  // back on the Coast once the Submerged Passage was reached: the flag's guide
+  const flagged = guideFor(G1, "1_1_2", "1", 1, new Set(["act1_submergedpassage_enter"]))!;
+  expect(flagged.objective?.ja).not.toBe(first.objective?.ja);
+  // a second visit with nothing of its own to show falls back on the first's
+  expect(guideFor(G1, "1_1_2", "1", 2, new Set())?.objective?.ja).toBe(first.objective?.ja);
+});
+
+test("an act's own guide to an area of another (Aspirants' Plaza in Act 4), and an act's route", () => {
+  const act4 = guideFor(G1, "Labyrinth_Airlock", "4", 1, new Set());
+  const act8 = guideFor(G1, "Labyrinth_Airlock", "8", 1, new Set());
+  expect(act4).not.toBeNull();
+  expect(act8?.objective?.ja).not.toBe(act4?.objective?.ja);
+  const usual = guideFor(G1, "1_3_15", "3", 1, new Set(), "standard");
+  const library = guideFor(G1, "1_3_15", "3", 1, new Set(), "library_detour");
+  expect(library?.objective?.ja).not.toBe(usual?.objective?.ja);
+});
+
+test("Path of Exile 2's flags: a boss speaking, in Tencent's words too", () => {
+  const log = `2025/09/13 00:30:00 1 a [DEBUG Client 1] Generating level 1 area "G1_1" with seed 1
+2025/09/13 00:31:00 1 a [INFO Client 1] : 阿布（游侠）目前等级： 2
+2025/09/13 00:38:21 1 a [INFO Client 1] 污秽女王: 我的孩子们求我把你当成宠物留下
+2025/09/13 00:39:00 1 a [DEBUG Client 1] Generating level 22 area "G2_2" with seed 1`;
+  const run = advance(emptyProgress(), parseLog(log), POE2, G2.flags).runs[0];
+  expect(run.flags).toContain("act3_queenfilth_dead");
+  // Traitor's Passage the first time
+  expect(run.flags).toContain("act2_traitor_clear");
+  expect(run.visits.G2_2).toBe(1);
+});
+
+test("visits count an area entered from another; not the same again", () => {
+  const area = (t: string, id: string) => `2025/09/11 ${t} 1 a [DEBUG Client 1] Generating level 2 area "${id}" with seed 1`;
+  const log = [area("10:00:00", "1_1_1"), area("10:01:00", "1_1_2"), area("10:02:00", "1_1_2"), area("10:03:00", "1_1_town"), area("10:04:00", "1_1_2"), area("10:05:00", "1_1_3"), area("10:06:00", "1_1_2")].join("\n");
+  const run = advance(emptyProgress(), parseLog(log), POE1, G1.flags).runs[0];
+  expect(run.visits["1_1_2"]).toBe(2);
+});
+
+test("a guide's text in pieces: its colours, marks and lines; plain for speech", () => {
+  const text = "▸[boss]Kill the boss, go to [town]<span style='color:#dddd44'>town</span>\n▸Done";
+  expect(pieces(text)).toEqual([
+    { text: "▸", color: undefined },
+    { mark: "boss" },
+    { text: "Kill the boss, go to ", color: undefined },
+    { mark: "town" },
+    { text: "town", color: "#dddd44" },
+    { br: true },
+    { text: "▸Done", color: undefined },
+  ]);
+  expect(plainText(text)).toBe("Kill the boss, go to  town\nDone");
 });

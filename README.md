@@ -98,9 +98,19 @@ the title bar, latest played first.
 - **Run**: a new character's time from its first area to the town past the campaign's end (Karui Shores, the Ziggurat
   Refuge), the time it reached each act and spent in it against your best run, and its deaths. The time leaves out
   when the game is closed or nothing happens for 20 minutes. The runs before are listed below it, the best marked.
+- **Guide**: poenavi's guide to the area, translated (English, Simplified Chinese in Tencent's words, Traditional
+  Chinese, Korean): what to do, which way to go, how to tell the layout from where you start, tips; by your visit of
+  the area (the first, the second…), how far you are (an area reached, a boss met), and the route chosen of Act 3 and
+  Act 8.
+- **Map**: the layouts an area may have (the game picks one), poenavi's pictures made vector paths (a few KB each, in
+  the app): the way through, the exits, the waypoint. Press one to see it big.
 - **Route**: each act's areas in the order you meet them, where you are and have been, and the experience each gives
   you now.
-- **Gems of the build** (Path of Exile): the gems of the build open in POB and where its class gets them, the first
+- **Your note** on each area, kept.
+- **Overlay**: a small window over the game with the area, its experience, the run's time, the short guide, its
+  direction and the area's maps, to glance at while you run. **Speak the guide** reads each area's short guide aloud
+  as you go in, with the system's voice of your language.
+- Under them, in tabs: the run's acts, and the **gems of the build** (Path of Exile): the gems of the build open in POB and where its class gets them, the first
   quest reward and the first vendor, those you can get now marked; Tencent's own quest rewards on Tencent's client.
 
 Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in every client and language, so
@@ -262,7 +272,8 @@ welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding), the planner POBT runs.
 - [PoeCharm2](https://github.com/Chuanhsing/PoeCharm2), whose contributors wrote the translations ([`trs/SOURCE.md`](trs/SOURCE.md)).
 - [Native Shell](https://nsh.dev), the framework POBT is built with.
-- [poenavi](https://github.com/buri34/poenavi), whose leveling navigator the Leveling tab follows; [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (MIT), its campaign's areas, quests and gems.
+- [poenavi](https://github.com/buri34/poenavi) (MIT, by Buri), whose leveling navigator the Leveling tab follows, and
+  whose guide and maps it shows, translated; [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (MIT), its campaign's areas, quests and gems.
 
 Path of Exile is a trademark of Grinding Gear Games. POBT is not affiliated with Grinding Gear Games or the Path of
 Building Community. POBT is licensed under the [Apache License 2.0](LICENSE).

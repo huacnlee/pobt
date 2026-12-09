@@ -52,6 +52,11 @@
       ]
     },
     "application": true,
+    "windows": {
+      "kinds": ["normal", "panel"],
+      "levels": ["normal", "floating"],
+      "max": 4
+    },
     "notifications": true,
     "clipboard": true,
     "homeDir": true,

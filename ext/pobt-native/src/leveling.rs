@@ -45,7 +45,13 @@ pub fn read(path: &Path, from: u64, marks: &[String]) -> io::Result<Read> {
 /// `read` for TSX (`Pob.levelingRead`): JSON `{ next, lines }`, or `{ error }`.
 pub fn read_json(path: &str, from: &str, marks: &str) -> String {
     let marks: Vec<String> = serde_json::from_str(marks).unwrap_or_default();
-    match read(Path::new(path), from.parse().unwrap_or(0), &marks) {
+    // a relative path is the folder POBT started in's, even once the build screens' Path of Building moved the process
+    // into its own (as `read_build_file`)
+    let path = match crate::host::service::FIRST_DIR.get() {
+        Some(dir) if Path::new(path).is_relative() => dir.join(path),
+        _ => Path::new(path).to_path_buf(),
+    };
+    match read(&path, from.parse().unwrap_or(0), &marks) {
         Ok(r) => json!({ "next": r.next, "lines": r.lines }).to_string(),
         Err(e) => json!({ "error": e.to_string() }).to_string(),
     }
@@ -70,6 +76,60 @@ pub fn inspect_json(log: &str) -> String {
     let path = Path::new(log);
     let root = path.parent().and_then(Path::parent).unwrap_or(path);
     json!({ "tencent": crate::patch::apply::is_tencent(root), "log": log, "root": root.to_string_lossy() }).to_string()
+}
+
+/// The guide spoken now: stopped when the next one starts.
+static SPEAKING: std::sync::Mutex<Option<std::process::Child>> = std::sync::Mutex::new(None);
+
+/// Speaks `text` with the system's voice of `language` (`zh-CN`, `en`, `zh-TW`, `ko`…; its first voice of that
+/// language, else its default), stopping what it was saying: Windows' voices (System.Speech, through PowerShell with no
+/// window), macOS's `say`. "" once started, or why not.
+pub fn speak(text: &str, language: &str) -> String {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut speaking = SPEAKING.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(mut child) = speaking.take() {
+        let _ = child.kill();
+    }
+    if text.trim().is_empty() {
+        return String::new();
+    }
+    #[cfg(windows)]
+    let mut command = {
+        use std::os::windows::process::CommandExt;
+        // only letters, digits and "-" reach the script
+        let culture: String = language.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
+        let script = format!(
+            "[Console]::InputEncoding=[Text.Encoding]::UTF8;Add-Type -AssemblyName System.Speech;             $s=New-Object System.Speech.Synthesis.SpeechSynthesizer;             $v=$s.GetInstalledVoices()|Where-Object{{$_.Enabled -and $_.VoiceInfo.Culture.Name -like '{culture}*'}}|Select-Object -First 1;             if($v){{$s.SelectVoice($v.VoiceInfo.Name)}};$s.Speak([Console]::In.ReadToEnd())"
+        );
+        let mut c = Command::new("powershell");
+        c.args(["-NoProfile", "-NonInteractive", "-Command", &script]).creation_flags(0x0800_0000);
+        c
+    };
+    #[cfg(target_os = "macos")]
+    let mut command = {
+        let _ = language;
+        let mut c = Command::new("say");
+        c.arg("-f").arg("-");
+        c
+    };
+    #[cfg(not(any(windows, target_os = "macos")))]
+    let mut command = {
+        let _ = language;
+        let mut c = Command::new("spd-say");
+        c.arg("-e");
+        c
+    };
+    match command.stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() {
+        Ok(mut child) => {
+            if let Some(mut stdin) = child.stdin.take() {
+                let _ = stdin.write_all(text.as_bytes());
+            }
+            *speaking = Some(child);
+            String::new()
+        }
+        Err(e) => e.to_string(),
+    }
 }
 
 #[cfg(test)]

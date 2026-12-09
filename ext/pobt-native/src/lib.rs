@@ -589,6 +589,12 @@ impl Pob {
         leveling::inspect_json(&log)
     }
 
+    /// The Leveling tab: speaks `text` with the system's voice of `language` (`zh-CN`, `en`, …), stopping what it was
+    /// saying ("" stops it); "" once started, or why not.
+    pub fn leveling_speak(text: String, language: String) -> String {
+        leveling::speak(&text, &language)
+    }
+
     /// The Leveling tab: the whole lines of the game's log `path` from byte `from` (a number) with one of `marks` (JSON
     /// `[string]`) in them, JSON `{ next, lines }` (`next`: where the next read starts), or `{ error }`.
     pub async fn leveling_read(path: String, from: String, marks: String) -> String {

@@ -2,6 +2,7 @@
 // in, and each run (a new character from its first area to the town past the campaign's end), with the time it took
 // to reach each act, its deaths, and the time the game was closed (not counted).
 import { type Campaign, FINISH, START } from "./campaign";
+import type { FlagRules } from "./guide";
 import type { LogEvent } from "./log";
 
 /** When a run first entered an act. */
@@ -26,6 +27,14 @@ export interface Run {
   lastAt: number;
   /** The areas it went to. */
   visited: string[];
+  /** How many times it came into each area (not again from the same area: a death, a portal back), as poenavi
+   * counts them for its guide's visits. */
+  visits: Record<string, number>;
+  /** The last area it came into but towns, and whether it went to town since. */
+  lastArea: string | null;
+  wentToTown: boolean;
+  /** The flags of how far it is (the guide's: `FlagRules`). */
+  flags: string[];
 }
 
 export interface Progress {
@@ -47,8 +56,9 @@ export const IDLE = 20 * 60 * 1000;
 /** A character a run follows: a new one's first levels name it. */
 const NEW_CHARACTER = 3;
 
-/** `progress` after `events` (of `campaign`'s game), in order. Changes and returns `progress`. */
-export function advance(progress: Progress, events: LogEvent[], campaign: Campaign): Progress {
+/** `progress` after `events` (of `campaign`'s game), in order, the guide's flags set by `rules`. Changes and returns
+ * `progress`. */
+export function advance(progress: Progress, events: LogEvent[], campaign: Campaign, rules?: FlagRules): Progress {
   const start = START[campaign.game];
   const finish = FINISH[campaign.game];
   for (const e of events) {
@@ -81,6 +91,16 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
       }
       continue;
     }
+    if (e.kind === "say") {
+      if (running && rules) {
+        for (const [flag, rule] of Object.entries(rules.says)) {
+          const speakers = Object.values(rule.speaker);
+          const lines = rule.line ? Object.values(rule.line) : null;
+          if (speakers.includes(e.speaker) && (!lines || lines.some((l) => l && e.text.startsWith(l))) && !running.flags.includes(flag)) running.flags.push(flag);
+        }
+      }
+      continue;
+    }
     if (e.kind === "slain") {
       if (running && running.character === e.name) {
         running.deaths++;
@@ -102,6 +122,10 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
         pauses: [],
         lastAt: e.at,
         visited: [],
+        visits: {},
+        lastArea: null,
+        wentToTown: false,
+        flags: [],
       });
     }
     const current = progress.runs.at(-1);
@@ -109,8 +133,22 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
     if (!current || current.endedAt !== null || (current.character !== null && progress.character !== null && progress.character !== current.character)) continue;
     current.lastAt = e.at;
     if (!current.visited.includes(e.id)) current.visited.push(e.id);
-    const act = campaign.areas[e.id]?.act;
+    const area = campaign.areas[e.id];
+    const act = area?.act;
     if (act && !current.splits.some((s) => s.act === act)) current.splits.push({ act, at: e.at });
+    // a visit: into an area of the campaign from another one, or into the same again after the town where the guide
+    // counts so; the flags it sets
+    if (area?.town) current.wentToTown = true;
+    else if (area) {
+      if (e.id !== current.lastArea || (rules?.recount.includes(e.id) && current.wentToTown)) current.visits[e.id] = (current.visits[e.id] ?? 0) + 1;
+      current.wentToTown = false;
+      current.lastArea = e.id;
+      if (rules) {
+        const set = (flag: string) => !current.flags.includes(flag) && current.flags.push(flag);
+        for (const [flag, ids] of Object.entries(rules.enter)) if (ids.includes(e.id)) set(flag);
+        if (current.visits[e.id] === 1) for (const [flag, ids] of Object.entries(rules.first)) if (ids.includes(e.id)) set(flag);
+      }
+    }
     if (e.id === finish) current.endedAt = e.at;
   }
   return progress;

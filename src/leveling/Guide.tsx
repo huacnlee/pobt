@@ -1,0 +1,384 @@
+// The guide to the area the player is in (poenavi's, translated), the player's own note on it, and the overlay: a small
+// window over the game with the area, the experience, the run's time and the guide's short form (poenavi's みになび).
+import { Canvas, type CanvasRenderingContext2D, computed, effect, type JSX, Path2D, signal, Text, untracked, View } from "nsh";
+import { Window, type WindowRef } from "nsh/desktop";
+import { Pob } from "pobt/native";
+import { t } from "nsh/i18n";
+import { Badge, type BadgeTone, Card, IconButton, Modal, Segmented, Switch, TextArea } from "../ui";
+import { tx } from "../market/data/i18n";
+import { language } from "../editor/i18n";
+import { type Campaign, type Lang, nameIn } from "./core/campaign";
+import { ARROWS, type Guide, type GuideFile, guideFor, MARKS, pieces, plainText, ROUTES, textIn } from "./core/guide";
+import { played, type Run } from "./core/progress";
+import { xpMultiplier, xpRating } from "./core/xp";
+import { changeLevelingSettings, levelingSettings, noteOf, setNote } from "./settings";
+import { type LayoutMap, layouts, now, type Watched } from "./store";
+
+const lang = (): Lang => (language() ?? "en") as Lang;
+
+/** A time taken, `1:02:03`. */
+function duration(ms: number): string {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const p = (n: number) => String(n).padStart(2, "0");
+  const h = Math.floor(s / 3600);
+  return h ? `${h}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` : `${Math.floor(s / 60)}:${p(s % 60)}`;
+}
+
+/** Where the player is in a log, and the guide to it. */
+export interface Here {
+  id: string;
+  level: number;
+  act?: string;
+  visit: number;
+  guide: Guide | null;
+}
+
+/** The area the player is in and its guide, of `w`'s latest run: by the visit, the run's flags, its act and the route
+ * chosen of that act. */
+export function hereOf(w: Watched, campaign: Campaign, file: GuideFile | undefined): Here | null {
+  const area = w.progress.area;
+  if (!area) return null;
+  const run = w.progress.runs.at(-1);
+  const act = run?.splits.at(-1)?.act ?? campaign.areas[area.id]?.act;
+  const visit = run?.visits[area.id] ?? 1;
+  const ownAct = campaign.areas[area.id]?.act;
+  const route = ownAct ? levelingSettings().routes[ownAct] : undefined;
+  const guide = file ? guideFor(file, area.id, act, visit, new Set(run?.flags ?? []), route) : null;
+  return { id: area.id, level: area.level, act, visit, guide };
+}
+
+/** A guide's text: its lines, colours (poenavi's, game-like on the dark theme) and marks. */
+export function GuideText(props: { text: string; class?: string }) {
+  const lines = () => {
+    const out: ReturnType<typeof pieces>[] = [[]];
+    for (const p of pieces(props.text)) {
+      if ("br" in p) out.push([]);
+      else out.at(-1)!.push(p);
+    }
+    return out;
+  };
+  return (
+    <View class={`gap-0.5 ${props.class ?? ""}`}>
+      <Each of={lines()}>
+        {(line) => (
+          <Text class="text-sm text-foreground">
+            <Each of={line()}>
+              {(p) => {
+                const x = p();
+                return "mark" in x ? (
+                  <Text class="text-primary">{`${MARKS[x.mark]} `}</Text>
+                ) : (
+                  <Text style={"color" in x && x.color && x.color.toLowerCase() !== "#ffffff" ? { color: x.color } : undefined}>{"text" in x ? x.text : ""}</Text>
+                );
+              }}
+            </Each>
+            {line().length ? "" : " "}
+          </Text>
+        )}
+      </Each>
+    </View>
+  );
+}
+
+/** The guide to the area the player is in: what to do, which way, the layout, tips; the route of an act with two. */
+export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFile | undefined }) {
+  const here = computed(() => hereOf(props.w, props.campaign, props.file));
+  const ownAct = () => {
+    const h = here();
+    return h ? props.campaign.areas[h.id]?.act : undefined;
+  };
+  const routes = () => (props.campaign.game === "poe1" && ownAct() ? ROUTES[ownAct()!] : undefined);
+  const section = (title: string, text: () => string) => (
+    <If when={text()}>
+      {(s) => (
+        <View class="gap-1">
+          <Text class="text-xs font-semibold text-primary">{title}</Text>
+          <GuideText text={s()} />
+        </View>
+      )}
+    </If>
+  );
+  return (
+    <Card
+      title={t("leveling.guide")}
+      bodyClass="p-4 gap-3"
+      testID="leveling-guide"
+      actions={
+        <If when={here()}>{(h) => <Badge label={h().visit > 1 ? t("leveling.visitN", { n: h().visit }) : t("leveling.visit1")} tone={h().visit > 1 ? "warning" : "neutral"} />}</If>
+      }
+    >
+      <If when={routes()}>
+        {(list) => (
+          <View class="flex-row items-center gap-2">
+            <Text class="text-xs text-muted-foreground">{t("leveling.routeChoice")}</Text>
+            <Segmented
+              label={t("leveling.routeChoice")}
+              items={list().map((r) => ({ value: r, label: tx(`leveling.routes.${r}`) }))}
+              value={levelingSettings().routes[ownAct()!] ?? "standard"}
+              onChange={(v) => changeLevelingSettings({ routes: { ...levelingSettings().routes, [ownAct()!]: v } })}
+            />
+          </View>
+        )}
+      </If>
+      <If when={here()?.guide} else={<Text class="text-sm text-muted-foreground">{here() ? t("leveling.noGuide") : t("leveling.noArea")}</Text>}>
+        {(g) => (
+          <View class="gap-3">
+            {section(t("leveling.objective"), () => textIn(g().objective ?? g().summary, lang()))}
+            <If when={g().direction && g().direction !== "none" ? ARROWS[g().direction!] : null}>
+              {(arrow) => (
+                <View class="flex-row items-center gap-2">
+                  <Text class="text-xs font-semibold text-primary">{t("leveling.direction")}</Text>
+                  <Text class="text-2xl text-foreground">{arrow()}</Text>
+                </View>
+              )}
+            </If>
+            {section(t("leveling.layout"), () => textIn(g().layout, lang()))}
+            {section(t("leveling.tips"), () => textIn(g().tips, lang()))}
+          </View>
+        )}
+      </If>
+      <Text class="text-xs text-muted-foreground">{t("leveling.guideCredit")}</Text>
+    </Card>
+  );
+}
+
+/** The player's own note on the area they are in, kept. */
+export function NoteCard(props: { w: Watched; campaign: Campaign }) {
+  const id = () => props.w.progress.area?.id;
+  const draft = signal("");
+  effect(() => {
+    const a = id();
+    const g = props.campaign.game;
+    untracked(() => draft.set(a ? noteOf(g, a) : ""));
+  });
+  return (
+    <Card title={t("leveling.note")} bodyClass="p-4 gap-2" testID="leveling-note">
+      <If when={id()} else={<Text class="text-sm text-muted-foreground">{t("leveling.noArea")}</Text>}>
+        {(a) => (
+          <>
+            <Text class="text-xs text-muted-foreground">{t("leveling.noteHint", { area: nameIn(props.campaign.areas[a()]?.name, lang()) || a() })}</Text>
+            <TextArea
+              value={draft()}
+              onChange={(v) => {
+                draft.set(v);
+                setNote(props.campaign.game, a(), v);
+              }}
+              placeholder={t("leveling.notePlaceholder")}
+              accessibilityLabel={t("leveling.note")}
+            />
+          </>
+        )}
+      </If>
+    </Card>
+  );
+}
+
+const RATING_TONE: Record<string, BadgeTone> = { best: "primary", fine: "neutral", low: "warning", high: "warning" };
+const SPEECH: Record<string, string> = { en: "en", "zh-rCN": "zh-CN", "zh-rTW": "zh-TW", "ko-KR": "ko" };
+
+/** Speaks the short guide of each area as the player goes in, while the voice is on. */
+export function followVoice(here: () => Here | null) {
+  let said = "";
+  effect(() => {
+    const h = here();
+    const on = levelingSettings().voice;
+    const l = lang();
+    if (!on || !h) return;
+    const g = h.guide;
+    const text = plainText(textIn(g?.mini?.voice ?? g?.mini?.text ?? g?.objective, l));
+    const key = `${h.id}:${h.visit}:${text}`;
+    if (!text || key === said) return;
+    said = key;
+    untracked(() => Pob.levelingSpeak(text, SPEECH[l] ?? "en"));
+  });
+}
+
+/** The overlay's content: the area, its experience, the run's time, the short guide. */
+function OverlayContent(props: { here: () => Here | null; w: () => Watched | undefined; campaign: () => Campaign | undefined; onClose: () => void }) {
+  const area = () => {
+    const h = props.here();
+    const c = props.campaign();
+    return h && c ? c.areas[h.id] : undefined;
+  };
+  const level = () => props.w()?.progress.level ?? null;
+  const run = (): Run | undefined => props.w()?.progress.runs.at(-1);
+  const mini = () => {
+    const g = props.here()?.guide;
+    return textIn(g?.mini?.text ?? g?.objective, lang());
+  };
+  // the area's layouts, the game picking one of them: the player tells which by its start
+  const maps = () => {
+    const h = props.here();
+    const c = props.campaign();
+    return h && c ? layoutsOf(c.game, h.id, c.areas[h.id]?.act) : [];
+  };
+  const direction = () => {
+    const g = props.here()?.guide;
+    const d = g?.mini?.direction ?? g?.direction;
+    return d && d !== "none" ? ARROWS[d] : "";
+  };
+  return (
+    <View class="flex-1 gap-1.5 rounded-(--radius) border border-trim-hi/40 bg-background/90 p-2.5" desktop={{ windowDrag: true }}>
+      <View class="flex-row items-center gap-2">
+        <Text class="flex-1 truncate font-display text-sm text-primary">{area() ? nameIn(area()!.name, lang()) : t("leveling.noArea")}</Text>
+        <If when={props.here() && level()}>
+          <Badge
+            label={`${props.here()!.level} · ${Math.round(xpMultiplier(level()!, props.here()!.level) * 100)}%`}
+            tone={RATING_TONE[xpRating(level()!, props.here()!.level)]}
+          />
+        </If>
+        <If when={run()}>
+          <Text class="font-mono text-xs tabular-nums text-muted-foreground">{duration(played(run()!, now()))}</Text>
+        </If>
+        <IconButton icon="x" size="sm" label={t("leveling.overlayClose")} onPress={props.onClose} />
+      </View>
+      <If when={mini()}>
+        {(m) => (
+          <View class="flex-row items-start gap-2">
+            <If when={direction()}>
+              <Text class="text-3xl text-primary">{direction()}</Text>
+            </If>
+            <GuideText text={m()} class="flex-1" />
+          </View>
+        )}
+      </If>
+      <If when={maps().length}>
+        <View class="flex-row flex-wrap gap-1.5">
+          <Each of={maps().slice(0, 4)}>{(m) => <LayoutCanvas map={m()} class={maps().length > 1 ? "w-[48%] rounded-sm" : "w-full rounded-sm"} />}</Each>
+        </View>
+      </If>
+    </View>
+  );
+}
+
+/** The overlay window, open while the setting says: always above the game, where the player left it. */
+export function Overlay(props: { here: () => Here | null; w: () => Watched | undefined; campaign: () => Campaign | undefined }): JSX.Element {
+  const close = () => changeLevelingSettings({ overlay: false });
+  // opened and closed as the setting says, out of the page's tree: a window of its own
+  let win: WindowRef | null = null;
+  effect(() => {
+    const on = levelingSettings().overlay;
+    untracked(() => {
+      if (on && !win) {
+        win = Window.open(() => <OverlayContent here={props.here} w={props.w} campaign={props.campaign} onClose={close} />, {
+          id: "leveling-overlay",
+          kind: "panel",
+          title: "POBT",
+          defaultSize: { width: 400, height: 220 },
+          restoreBounds: true,
+          level: "floating",
+          frame: "none",
+          transparent: true,
+          shadow: false,
+          taskbar: false,
+          focusable: false,
+          activate: false,
+          resizable: true,
+        });
+        win.on("close", () => {
+          win = null;
+          if (levelingSettings().overlay) close();
+        });
+      } else if (!on && win) {
+        const w = win;
+        win = null;
+        w.close();
+      }
+    });
+  });
+  return <View />;
+}
+
+/** The switches of the overlay and the voice. */
+export function LevelingSwitches() {
+  return (
+    <View class="flex-row items-center gap-4">
+      <Switch label={t("leveling.overlay")} checked={levelingSettings().overlay} onChange={(v: boolean) => changeLevelingSettings({ overlay: v })} />
+      <Switch label={t("leveling.voice")} checked={levelingSettings().voice} onChange={(v: boolean) => changeLevelingSettings({ voice: v })} />
+    </View>
+  );
+}
+
+
+// ---- the maps of an area's layouts
+
+const paths = new WeakMap<LayoutMap, Path2D[]>();
+const pathsOf = (m: LayoutMap) => paths.get(m) ?? (paths.set(m, m.layers.map((l) => new Path2D(l.d))), paths.get(m)!);
+
+/** Draws a layout fitted in `width` × `height`, centred: its ground, the map, the way and the marks over it (drawn a
+ * little thicker, to be seen small). */
+function drawLayout(cx: CanvasRenderingContext2D, m: LayoutMap, width: number, height: number) {
+  const s = Math.min(width / m.w, height / m.h);
+  cx.save();
+  cx.translate((width - m.w * s) / 2, (height - m.h * s) / 2);
+  cx.scale(s, s);
+  cx.fillStyle = "#141826";
+  cx.fillRect(0, 0, m.w, m.h);
+  pathsOf(m).forEach((p, i) => {
+    cx.fillStyle = m.layers[i].c;
+    cx.fill(p, "evenodd");
+    if (i > 0) {
+      cx.strokeStyle = m.layers[i].c;
+      cx.lineWidth = 1.5 / Math.max(s, 0.5);
+      cx.stroke(p);
+    }
+  });
+  cx.restore();
+}
+
+/** A layout drawn, as wide as it is given, as tall as its proportions. */
+export function LayoutCanvas(props: { map: LayoutMap; class?: string; onPress?: () => void }) {
+  return (
+    <Canvas
+      class={props.class ?? "w-full"}
+      style={{ aspectRatio: props.map.w / props.map.h }}
+      accessibilityLabel={t("leveling.map")}
+      onPress={props.onPress}
+      draw={(cx, area) => drawLayout(cx, props.map, area.width, area.height)}
+    />
+  );
+}
+
+/** The layouts of the area the player is in, of the route chosen of its act (the usual's when it has none). */
+export function layoutsOf(game: "poe1" | "poe2", id: string | undefined, act: string | undefined): LayoutMap[] {
+  const file = layouts()?.[game];
+  if (!file || !id) return [];
+  const byRoute = file.areas[id];
+  if (!byRoute) return [];
+  const route = act ? levelingSettings().routes[act] : undefined;
+  return ((route && byRoute[route]) || byRoute[""] || Object.values(byRoute)[0] || []).map((n) => file.maps[n]);
+}
+
+/** The area's layouts: the ones it may have (the game picks one), each shown big when pressed. */
+export function MapCard(props: { w: Watched; campaign: Campaign }) {
+  const id = () => props.w.progress.area?.id;
+  const list = () => layoutsOf(props.campaign.game, id(), id() ? props.campaign.areas[id()!]?.act : undefined);
+  const picked = signal(0);
+  const big = signal(false);
+  effect(() => {
+    id();
+    untracked(() => picked.set(0));
+  });
+  const shown = () => list()[Math.min(picked(), list().length - 1)];
+  return (
+    <Card title={t("leveling.map")} bodyClass="p-4 gap-3" testID="leveling-map">
+      <If when={shown()} else={<Text class="text-sm text-muted-foreground">{t("leveling.noMap")}</Text>}>
+        {(m) => (
+          <View class="gap-3">
+            <If when={list().length > 1}>
+              <View class="flex-row items-center gap-2">
+                <Text class="text-xs text-muted-foreground">{t("leveling.layouts", { n: list().length })}</Text>
+                <Segmented label={t("leveling.map")} items={list().map((_, i) => ({ value: String(i), label: String(i + 1) }))} value={String(picked())} onChange={(v) => picked.set(Number(v))} />
+              </View>
+            </If>
+            <LayoutCanvas map={m()} class="w-full rounded-sm" onPress={() => big.set(true)} />
+            <Text class="text-xs text-muted-foreground">{t("leveling.mapHint")}</Text>
+            <Modal open={big()} onOpenChange={(o) => big.set(o)} title={t("leveling.map")} class="w-[880px]">
+              <LayoutCanvas map={m()} class="w-full" />
+            </Modal>
+          </View>
+        )}
+      </If>
+    </Card>
+  );
+}

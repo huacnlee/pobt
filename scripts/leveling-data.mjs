@@ -113,9 +113,10 @@ async function poe1() {
     languages[lang] = await poedb(`https://poedb.tw/${site}`, Array.from({ length: 10 }, (_, i) => `Act_${i + 1}`));
   }
   const out = { game: "poe1", acts: [], areas: {}, quests: {}, npcs: {}, gems: {}, classes: {} };
-  // The campaign's areas: acts 1 to 10, not the Labyrinth's trials or the arenas off it.
+  // The campaign's areas: acts 1 to 10, not the Labyrinth's trials or the arenas off it; its plaza (Aspirants' Plaza,
+  // reached from Act 3 on) is one.
   for (const a of Object.values(areas)) {
-    if (a.act < 1 || a.act > 10 || /Labyrinth|^ffa/.test(a.id)) continue;
+    if (a.act < 1 || a.act > 10 || /Labyrinth_boss|^ffa/.test(a.id)) continue;
     const name = await named(a.name, "WorldAreas", languages);
     check("area", name, Object.keys(POEDB));
     out.areas[a.id] = { act: String(a.act), level: a.level, town: a.is_town_area, wp: a.has_waypoint, name };

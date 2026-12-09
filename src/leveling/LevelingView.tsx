@@ -7,7 +7,7 @@ import { computed, type JSX, resource, signal, Text, View } from "nsh";
 import { Pob } from "pobt/native";
 import { createNavStack, NavStack } from "nsh/base";
 import { t } from "nsh/i18n";
-import { Badge, type BadgeTone, Button, Card, Empty, Icon, IconButton, Popover, Row, Segmented, Separator, Spinner, Tabs, toast } from "../ui";
+import { Badge, type BadgeTone, Button, Card, Empty, Icon, IconButton, Popover, Row, Segmented, Spinner, Tabs, toast } from "../ui";
 import { tx } from "../market/data/i18n";
 import { Page } from "../market/ui/Page";
 import { appGame, openTab } from "../app-settings";
@@ -18,7 +18,9 @@ import { type Campaign, type Lang, nameIn } from "./core/campaign";
 import { type BuildGem, gameIdOf, type GemSource, gemSources } from "./core/gems";
 import { actTimes, bestRun, IDLE, played, type Run } from "./core/progress";
 import { xpMultiplier, xpRating } from "./core/xp";
-import { addLog, campaigns, isAdded, now, removeLog, searched, startLeveling, type Watched, watched } from "./store";
+import { addLog, campaigns, guides, isAdded, now, removeLog, searched, startLeveling, type Watched, watched } from "./store";
+import { followVoice, GuideCard, hereOf, LevelingSwitches, MapCard, NoteCard, Overlay } from "./Guide";
+import { loadLevelingSettings } from "./settings";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
 
@@ -64,8 +66,9 @@ function Line(props: { label: string; children: JSX.Element }) {
   );
 }
 
-/** Where the player is: the area, the character, the experience it gives. */
-function NowCard(props: { w: Watched; campaign: Campaign }) {
+/** Where the player is and how the run goes, in one bar: the area (its act, level, visit, town or waypoint), the
+ * character and the experience the area gives it, the run's time, state and deaths. */
+function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undefined }) {
   const area = () => props.w.progress.area;
   const known = () => {
     const a = area();
@@ -75,20 +78,28 @@ function NowCard(props: { w: Watched; campaign: Campaign }) {
   const rating = () => {
     const a = area();
     const l = level();
-    return a && l && a.level > 0 ? xpRating(l, a.level) : null;
+    return a && l && a.level > 0 && !known()?.town ? xpRating(l, a.level) : null;
   };
+  const visit = () => {
+    const a = area();
+    return a ? (props.run?.visits[a.id] ?? 0) : 0;
+  };
+  const state = () => (props.run ? runState(props.run, props.w.progress.runs.at(-1) === props.run, now()) : null);
   return (
-    <Card title={t("leveling.now")} class="min-w-80 flex-1" bodyClass="p-4 gap-3" testID="leveling-now">
-      <View class="gap-1">
+    <Card bodyClass="flex-row flex-wrap items-center gap-x-8 gap-y-3 px-5 py-4" testID="leveling-now">
+      <View class="min-w-64 flex-1 gap-1.5">
         <View class="flex-row items-center gap-2">
           <Icon name="map-pin" tone="primary" />
-          <Text class="flex-1 font-display text-xl text-foreground" testID="leveling-area">
-            {known() ? nameIn(known()!.name, lang()) : area() ? t("leveling.unknownArea") : "—"}
+          <Text class="shrink truncate font-display text-2xl text-foreground" testID="leveling-area">
+            {known() ? nameIn(known()!.name, lang()) : area() ? t("leveling.unknownArea") : t("leveling.noArea")}
           </Text>
         </View>
-        <View class="flex-row flex-wrap items-center gap-2">
+        <View class="flex-row flex-wrap items-center gap-1.5">
           <If when={known()}>{(a) => <Badge label={actName(a().act)} tone="primary" />}</If>
           <If when={area()}>{(a) => <Badge label={t("leveling.areaLevel", { level: a().level })} />}</If>
+          <If when={visit() > 1}>
+            <Badge label={t("leveling.visitN", { n: visit() })} tone="warning" />
+          </If>
           <If when={known()?.town}>
             <Badge label={t("leveling.town")} icon="flag" />
           </If>
@@ -97,27 +108,38 @@ function NowCard(props: { w: Watched; campaign: Campaign }) {
           </If>
         </View>
       </View>
-      <Separator />
-      <Line label={t("leveling.character")}>
+      <View class="min-w-56 gap-1.5">
         <Text class="text-sm text-foreground">
-          {props.w.progress.character ? `${props.w.progress.character} · ${props.w.progress.className ?? ""} · ${t("leveling.level", { level: level() ?? "?" })}` : "—"}
+          {props.w.progress.character ? `${props.w.progress.character} · ${props.w.progress.className ?? ""} · ${t("leveling.level", { level: level() ?? "?" })}` : t("leveling.character")}
         </Text>
-      </Line>
-      <Line label={t("leveling.xp")}>
-        <If when={rating()} else={<Text class="text-sm text-muted-foreground">—</Text>}>
+        <If when={rating()} else={<Text class="text-xs text-muted-foreground">{t("leveling.xp")} —</Text>}>
           {(r) => (
-            <View class="gap-1">
-              <View class="flex-row items-center gap-2">
-                <Badge label={tx(`leveling.xpRating.${r()}`)} tone={RATING_TONE[r()]} />
-                <Text class="text-sm tabular-nums text-foreground">
-                  {t("leveling.xpShare", { share: `${Math.round(xpMultiplier(level()!, area()!.level) * 100)}%` })}
-                </Text>
-              </View>
-              <Text class="text-xs text-muted-foreground">{tx(`leveling.xpHint.${r()}`)}</Text>
+            <View class="flex-row items-center gap-2">
+              <Badge label={tx(`leveling.xpRating.${r()}`)} tone={RATING_TONE[r()]} />
+              <Text class="text-xs tabular-nums text-muted-foreground">
+                {t("leveling.xpShare", { share: `${Math.round(xpMultiplier(level()!, area()!.level) * 100)}%` })}
+              </Text>
             </View>
           )}
         </If>
-      </Line>
+      </View>
+      <If when={props.run} else={<Text class="text-sm text-muted-foreground">{t("leveling.noRunHint")}</Text>}>
+        {(run) => (
+          <View class="items-end gap-1" testID="leveling-run">
+            <View class="flex-row items-center gap-2">
+              <Icon name="timer" tone="primary" />
+              <Text class="font-mono text-3xl tabular-nums text-foreground" testID="leveling-time">
+                {duration(played(run(), now()))}
+              </Text>
+            </View>
+            <View class="flex-row items-center gap-2">
+              <If when={state()}>{(s) => <Badge label={s().label} tone={s().tone} />}</If>
+              <Icon name="skull" tone="muted" size="xs" />
+              <Text class="text-xs tabular-nums text-muted-foreground">{`${t("leveling.deaths")} ${run().deaths}`}</Text>
+            </View>
+          </View>
+        )}
+      </If>
     </Card>
   );
 }
@@ -129,64 +151,48 @@ function runState(run: Run, latest: boolean, at: number): { label: string; tone:
   return at - run.lastAt > IDLE ? { label: t("leveling.paused"), tone: "neutral" } : { label: t("leveling.running"), tone: "up" };
 }
 
-/** The run: its time, its acts against the best run's, its deaths. */
-function RunCard(props: { w: Watched; run: Run }) {
-  const best = () => bestRun(props.w.progress.runs, props.run);
-  const acts = () => actTimes(props.run, now());
+/** The run's acts: when it reached each and how long it spent in it, against the best run. */
+function ActsTable(props: { w: Watched; run: Run | undefined }) {
+  const best = () => (props.run ? bestRun(props.w.progress.runs, props.run) : undefined);
+  const acts = () => (props.run ? actTimes(props.run, now()) : []);
   const bestReached = (act: string) => {
     const b = best();
     return b ? actTimes(b, now()).find((a) => a.act === act)?.reached : undefined;
   };
-  const state = () => runState(props.run, props.w.progress.runs.at(-1) === props.run, now());
   return (
-    <Card title={t("leveling.run")} class="min-w-80 flex-1" bodyClass="p-4 gap-3" actions={<Badge label={state().label} tone={state().tone} />} testID="leveling-run">
-      <View class="flex-row items-end gap-4">
-        <View class="flex-row items-center gap-2">
-          <Icon name="timer" tone="primary" size="lg" />
-          <Text class="font-mono text-3xl tabular-nums text-foreground" testID="leveling-time">
-            {duration(played(props.run, now()))}
-          </Text>
+    <If when={acts().length} else={<Text class="text-sm text-muted-foreground">{t("leveling.noRunHint")}</Text>}>
+      <View class="gap-1">
+        <Text class="pb-1 text-xs text-muted-foreground">
+          {props.run ? `${props.run.character ?? "—"} · ${t("leveling.level", { level: props.run.level })} · ${t("leveling.started", { when: when(props.run.startedAt) })}` : ""}
+        </Text>
+        <View class="flex-row gap-2 border-b border-border pb-1">
+          <Text class="flex-1 text-xs text-muted-foreground">{t("leveling.acts")}</Text>
+          <Text class="w-24 text-right text-xs text-muted-foreground">{t("leveling.reached")}</Text>
+          <Text class="w-24 text-right text-xs text-muted-foreground">{t("leveling.spent")}</Text>
+          <If when={best()}>
+            <Text class="w-24 text-right text-xs text-muted-foreground">{t("leveling.vsBest")}</Text>
+          </If>
         </View>
-        <View class="flex-1" />
-        <View class="flex-row items-center gap-1.5">
-          <Icon name="skull" tone="muted" size="sm" />
-          <Text class="text-sm tabular-nums text-muted-foreground">{`${t("leveling.deaths")} ${props.run.deaths}`}</Text>
-        </View>
+        <Each of={acts()} key={(a) => a.act}>
+          {(a) => (
+            <View class="min-h-7 flex-row items-center gap-2">
+              <Text class="flex-1 text-sm text-foreground">{actName(a().act)}</Text>
+              <Text class="w-24 text-right font-mono text-sm tabular-nums text-muted-foreground">{duration(a().reached)}</Text>
+              <Text class="w-24 text-right font-mono text-sm tabular-nums text-foreground">{duration(a().spent)}</Text>
+              <If when={best()}>
+                <Text
+                  class={`w-24 text-right font-mono text-sm tabular-nums ${
+                    bestReached(a().act) === undefined ? "text-muted-foreground" : a().reached <= bestReached(a().act)! ? "text-positive" : "text-negative"
+                  }`}
+                >
+                  {bestReached(a().act) === undefined ? "—" : delta(a().reached - bestReached(a().act)!)}
+                </Text>
+              </If>
+            </View>
+          )}
+        </Each>
       </View>
-      <Text class="text-xs text-muted-foreground">
-        {`${props.run.character ?? "—"} · ${t("leveling.level", { level: props.run.level })} · ${t("leveling.started", { when: when(props.run.startedAt) })}`}
-      </Text>
-      <If when={acts().length}>
-        <View class="gap-1">
-          <View class="flex-row gap-2 border-b border-border pb-1">
-            <Text class="flex-1 text-xs text-muted-foreground">{t("leveling.acts")}</Text>
-            <Text class="w-20 text-right text-xs text-muted-foreground">{t("leveling.reached")}</Text>
-            <Text class="w-20 text-right text-xs text-muted-foreground">{t("leveling.spent")}</Text>
-            <If when={best()}>
-              <Text class="w-20 text-right text-xs text-muted-foreground">{t("leveling.vsBest")}</Text>
-            </If>
-          </View>
-          <Each of={acts()} key={(a) => a.act}>
-            {(a) => (
-              <View class="flex-row items-center gap-2">
-                <Text class="flex-1 text-sm text-foreground">{actName(a().act)}</Text>
-                <Text class="w-20 text-right font-mono text-sm tabular-nums text-muted-foreground">{duration(a().reached)}</Text>
-                <Text class="w-20 text-right font-mono text-sm tabular-nums text-foreground">{duration(a().spent)}</Text>
-                <If when={best()}>
-                  <Text
-                    class={`w-20 text-right font-mono text-sm tabular-nums ${
-                      bestReached(a().act) === undefined ? "text-muted-foreground" : a().reached <= bestReached(a().act)! ? "text-positive" : "text-negative"
-                    }`}
-                  >
-                    {bestReached(a().act) === undefined ? "—" : delta(a().reached - bestReached(a().act)!)}
-                  </Text>
-                </If>
-              </View>
-            )}
-          </Each>
-        </View>
-      </If>
-    </Card>
+    </If>
   );
 }
 
@@ -285,7 +291,8 @@ function GemsCard(props: { w: Watched; campaign: Campaign; run: Run | undefined 
   });
   const reached = () => Math.max(0, ...(props.run?.splits.map((s) => Number(s.act)) ?? [0]));
   return (
-    <Card title={t("leveling.gems")} bodyClass="p-4 gap-3" actions={openBuild() ? <Text class="text-xs text-muted-foreground">{`${openBuild()!.name} · ${openBuild()!.className}`}</Text> : undefined} testID="leveling-gems">
+    <View class="gap-3" testID="leveling-gems">
+      <If when={openBuild()}>{(b) => <Text class="text-xs text-muted-foreground">{`${b().name} · ${b().className}`}</Text>}</If>
       <If when={props.campaign.game === "poe1"} else={<Text class="text-sm text-muted-foreground">{t("leveling.gemsPoe2")}</Text>}>
         <If
           when={openBuild()}
@@ -320,7 +327,7 @@ function GemsCard(props: { w: Watched; campaign: Campaign; run: Run | undefined 
           </View>
         </If>
       </If>
-    </Card>
+    </View>
   );
 }
 
@@ -329,7 +336,7 @@ function HistoryCard(props: { w: Watched }) {
   const runs = () => [...props.w.progress.runs].reverse().filter((r) => r.character);
   const best = () => bestRun(props.w.progress.runs);
   return (
-    <Card title={t("leveling.history")} bodyClass="p-4 gap-1" testID="leveling-history">
+    <View class="gap-1" testID="leveling-history">
       <If when={runs().length} else={<Text class="text-sm text-muted-foreground">{t("leveling.noHistory")}</Text>}>
         <Each of={runs()} key={(r) => r.startedAt}>
           {(r) => {
@@ -354,9 +361,13 @@ function HistoryCard(props: { w: Watched }) {
           }}
         </Each>
       </If>
-    </Card>
+    </View>
   );
 }
+
+/** What the panel under the guide shows: the run's acts, the build's gems, the runs before. */
+type More = "acts" | "gems" | "runs";
+const MORE: More[] = ["acts", "gems", "runs"];
 
 /** One log's tab. */
 function LogPanel(props: { w: Watched; campaign: Campaign }) {
@@ -365,6 +376,7 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
     (log) => isAdded(log),
   );
   const run = () => props.w.progress.runs.at(-1);
+  const more = signal<More>("acts");
   return (
     <View class="gap-4" testID="leveling-log">
       <View class="flex-row items-center gap-2">
@@ -377,21 +389,29 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
       </View>
       <If when={props.w.error}>{(e) => <Text class="text-sm text-destructive">{e()}</Text>}</If>
       <If when={props.w.ready} else={<View class="flex-row items-center gap-2"><Spinner size="sm" /><Text class="text-sm text-muted-foreground">{t("leveling.reading")}</Text></View>}>
+        <NowBar w={props.w} campaign={props.campaign} run={run()} />
         <View class="flex-row flex-wrap items-start gap-4">
-          <NowCard w={props.w} campaign={props.campaign} />
-          <If when={run()} else={<Card class="min-w-80 flex-1" bodyClass="p-0"><Empty icon="timer" title={t("leveling.noRun")} description={t("leveling.noRunHint")} /></Card>}>
-            {(r) => <RunCard w={props.w} run={r()} />}
-          </If>
-        </View>
-        <View class="flex-row flex-wrap items-start gap-4">
-          <View class="min-w-80 flex-1">
+          <View class="min-w-[440px] flex-[3] gap-4">
+            <GuideCard w={props.w} campaign={props.campaign} file={guides()?.[props.campaign.game]} />
+            <MapCard w={props.w} campaign={props.campaign} />
+          </View>
+          <View class="min-w-80 flex-[2] gap-4">
             <RouteCard w={props.w} campaign={props.campaign} run={run()} />
-          </View>
-          <View class="min-w-80 flex-1">
-            <GemsCard w={props.w} campaign={props.campaign} run={run()} />
+            <NoteCard w={props.w} campaign={props.campaign} />
           </View>
         </View>
-        <HistoryCard w={props.w} />
+        <Card bodyClass="gap-3 px-4 pb-4">
+          <Tabs label={t("leveling.more")} items={MORE.map((m) => ({ value: m, label: tx(`leveling.moreTabs.${m}`) }))} value={more()} onChange={(v: More) => more.set(v)} class="h-9 border-b border-border" />
+          <If when={more() === "acts"}>
+            <ActsTable w={props.w} run={run()} />
+          </If>
+          <If when={more() === "gems"}>
+            <GemsCard w={props.w} campaign={props.campaign} run={run()} />
+          </If>
+          <If when={more() === "runs"}>
+            <HistoryCard w={props.w} />
+          </If>
+        </Card>
       </If>
     </View>
   );
@@ -410,6 +430,7 @@ export function LevelingView() {
 
 function LevelingPage() {
   void startLeveling();
+  void loadLevelingSettings();
   const chosen = signal<string | null>(null);
   // the logs of the game chosen in the title bar (and those whose game no area has said yet), the latest played first
   const list = computed(() =>
@@ -418,6 +439,18 @@ function LevelingPage() {
       .sort((a, b) => b.lastAt - a.lastAt),
   );
   const shown = () => list().find((w) => w.log === chosen()) ?? list()[0];
+  // where the player is in the log shown, for the overlay and the voice
+  const campaignShown = () => {
+    const w = shown();
+    const all = campaigns();
+    return w && all ? all[w.game ?? appGame()] : undefined;
+  };
+  const here = computed(() => {
+    const w = shown();
+    const c = campaignShown();
+    return w && c ? hereOf(w, c, guides()?.[c.game]) : null;
+  });
+  followVoice(here);
   const add = async () => {
     try {
       const log = await addLog();
@@ -433,6 +466,7 @@ function LevelingPage() {
       testID="page-leveling"
       actions={
         <>
+          <LevelingSwitches />
           <Popover trigger={<IconButton icon="info" size="sm" label={t("leveling.title")} testID="leveling-about" />} align="end" class="w-96 gap-3 p-4">
             <Text class="text-sm text-popover-foreground">{t("leveling.intro")}</Text>
           </Popover>
@@ -440,6 +474,7 @@ function LevelingPage() {
         </>
       }
     >
+      <Overlay here={() => here()} w={shown} campaign={campaignShown} />
       <If when={list().length}>
         <Tabs label={t("leveling.title")} items={list().map((w) => ({ value: w.log, label: tabLabel(w, list()) }))} value={shown()?.log ?? ""} onChange={(log: string) => chosen.set(log)} class="h-9 border-b border-border" />
       </If>

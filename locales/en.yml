@@ -525,6 +525,36 @@ patch:
     uniquesHint: Uniques, by the version listed most
 
 leveling:
+  map: Map
+  noMap: No map of this area's layout.
+  layouts: "%{n} layouts: the game picks one; tell which by where you start"
+  mapHint: "Arrows are the way; orange marks the exits, blue the waypoint or the goal. Press to see it big."
+  more: More
+  moreTabs:
+    acts: Acts
+    gems: Gems of the build
+    runs: Runs
+  guide: Guide
+  guideCredit: "The guide is poenavi's (by Buri, MIT), translated."
+  visit1: First visit
+  visitN: "Visit %{n}"
+  objective: Objective
+  direction: Direction
+  layout: Layout
+  tips: Tips
+  noGuide: No guide for this area.
+  noArea: Not in an area of the campaign yet.
+  routeChoice: Route
+  routes:
+    standard: Usual
+    library_detour: By the Library
+    underbelly: By the Hidden Underbelly
+  note: Your note
+  noteHint: "Your own note on %{area}, kept."
+  notePlaceholder: What to remember here…
+  overlay: Overlay
+  overlayClose: Close the overlay
+  voice: Speak the guide
   title: Leveling
   subtitle: Your way through the campaign, from the game's log
   intro: "POBT reads the game's log (logs/Client.txt beside the game) as you play: the area you are in, your character's level, each act you reach and how long it took, and your deaths. It reads the log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas are known by their ids, so every client and language works, Tencent's included."

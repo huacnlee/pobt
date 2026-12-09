@@ -6,10 +6,15 @@
 import { signal, Storage } from "nsh";
 import { Pob } from "pobt/native";
 import type { Campaign } from "./core/campaign";
+import type { GuideFile } from "./core/guide";
 import { LINE_MARKS, type LogEvent, parseLog } from "./core/log";
 import { advance, emptyProgress, type Progress } from "./core/progress";
 import poe1Url from "./data/poe1.json?url";
 import poe2Url from "./data/poe2.json?url";
+import guide1Url from "./data/guide-poe1.json?url";
+import guide2Url from "./data/guide-poe2.json?url";
+import maps1Url from "./data/maps-poe1.json?url";
+import maps2Url from "./data/maps-poe2.json?url";
 
 export type GameId = "poe1" | "poe2";
 
@@ -34,6 +39,22 @@ export interface Watched extends Found {
 }
 
 export const campaigns = signal<Record<GameId, Campaign> | null>(null);
+/** A picture of an area's layout made SVG paths (scripts/leveling-maps.mjs): the map, then the way and the marks. */
+export interface LayoutMap {
+  w: number;
+  h: number;
+  layers: { c: string; d: string }[];
+}
+/** The layouts of each area, by route ("" the usual), as numbers of `maps`. */
+export interface MapFile {
+  areas: Record<string, Record<string, number[]>>;
+  maps: LayoutMap[];
+}
+/** poenavi's maps of the areas' layouts: by game, once loaded. */
+export const layouts = signal<Record<GameId, MapFile> | null>(null);
+
+/** poenavi's guides, translated: by game. */
+export const guides = signal<Record<GameId, GuideFile> | null>(null);
 export const watched = signal<Watched[]>([]);
 /** Set once the logs were looked for. */
 export const searched = signal(false);
@@ -41,7 +62,8 @@ export const searched = signal(false);
 export const now = signal(Date.now());
 
 const ADDED = "leveling.logs";
-const MARKS = JSON.stringify(LINE_MARKS);
+/** The marks of the lines read: the log's own, and the names of the NPCs whose lines set a guide's flags. */
+let MARKS = JSON.stringify(LINE_MARKS);
 
 /** Where each log is read up to, and its events not yet given to a progress (its game still unknown). */
 const offsets = new Map<string, number>();
@@ -83,7 +105,7 @@ async function poll(log: string) {
     const progress = anew ? emptyProgress() : w.progress;
     if (game) {
       pending.delete(log);
-      advance(progress, queued, all[game]);
+      advance(progress, queued, all[game], guides()?.[game].flags);
     } else pending.set(log, queued);
     const lastAt = events.length ? events[events.length - 1].at : w.lastAt;
     // a new object, so what shows it shows it again
@@ -104,8 +126,13 @@ let reading = false;
 export async function startLeveling() {
   if (started) return;
   started = true;
-  const [poe1, poe2] = await Promise.all([fetch(poe1Url).then((r) => r.json()), fetch(poe2Url).then((r) => r.json())]);
+  const load = (url: string) => fetch(url).then((r) => r.json());
+  const [poe1, poe2, guide1, guide2] = await Promise.all([load(poe1Url), load(poe2Url), load(guide1Url), load(guide2Url)]);
+  guides.set({ poe1: guide1, poe2: guide2 } as Record<GameId, GuideFile>);
+  const speakers = [guide1, guide2].flatMap((g: GuideFile) => Object.values(g.flags.says).flatMap((r) => Object.values(r.speaker))).map((n) => `] ${n}: `);
+  MARKS = JSON.stringify([...LINE_MARKS, ...speakers]);
   campaigns.set({ poe1, poe2 } as Record<GameId, Campaign>);
+  void Promise.all([load(maps1Url), load(maps2Url)]).then(([m1, m2]) => layouts.set({ poe1: m1, poe2: m2 } as Record<GameId, MapFile>));
   const found = JSON.parse((await Pob.levelingFind()) || "[]") as Found[];
   const added = JSON.parse((await Storage.getItem(ADDED).catch(() => null)) ?? "[]") as string[];
   for (const f of found) follow(f);

@@ -7,7 +7,14 @@ const TENCENT = JSON.stringify([{ root: "src/leveling/testdata", log: "src/level
 const POE2 = JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe2", language: null });
 
 const start = (logs: string, locale = "en") =>
-  open("./leveling.fixture.tsx", { locale, width: 1280, height: 900, network: {}, modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": POE2 } } });
+  open("./leveling.fixture.tsx", {
+    locale,
+    width: 1280,
+    height: 1400,
+    platform: "windows",
+    network: {},
+    modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": POE2 } },
+  });
 
 test("follows a log: the area, the run and its acts, the route and the runs", async () => {
   const app = await start(TENCENT);
@@ -24,8 +31,41 @@ test("follows a log: the area, the run and its acts, the route and the runs", as
   expect(texts).toContain("0:00");
   // the route of the act it is in, and what each area gives at its level
   expect(texts).toContain("The Halani Gates");
-  // its gems: Path of Exile 2 has no list
-  expect(texts).toContain("Path of Exile 2's gems are uncut gems, found as you go: there is no list to make.");
+  // its gems, in the tab beside the acts: Path of Exile 2 has no list
+  await app.press("text:Gems of the build");
+  await app.waitFor("text:Path of Exile 2's gems are uncut gems, found as you go: there is no list to make.");
+  // poenavi's guide to the area, translated
+  expect(texts).toContain("• Kill the boss “Rathbreaker”");
+  expect(texts).toContain("First visit");
+  // its layout's map, poenavi's, drawn
+  expect(app.shows("label:Map")).toBe(true);
+  // the guide and the map on the left, the route and the note on the right, under the bar of where the player is
+  const now = app.layout("id:leveling-now")!;
+  const guide = app.layout("id:leveling-guide")!;
+  const map = app.layout("id:leveling-map")!;
+  const route = app.layout("id:leveling-route")!;
+  expect(guide.y).toBeGreaterThanOrEqual(now.y + now.height);
+  expect(route.y).toBe(guide.y);
+  expect(route.x).toBeGreaterThanOrEqual(guide.x + guide.width);
+  expect(map.y).toBeGreaterThanOrEqual(guide.y + guide.height);
+});
+
+test("the overlay opens over the game, and closes", async () => {
+  const app = await start(TENCENT);
+  await app.waitFor("Vastiri Outskirts", { timeout: 15000 });
+  expect(app.windowIds()).not.toContain("leveling-overlay");
+  await app.press("label:Overlay");
+  await app.waitUntil(() => app.windowIds().includes("leveling-overlay"), { timeout: 5000 });
+  await app.press("label:Close the overlay");
+  await app.waitUntil(() => !app.windowIds().includes("leveling-overlay"), { timeout: 5000 });
+});
+
+test("a note on the area is kept", async () => {
+  const app = await start(TENCENT);
+  await app.waitFor("Vastiri Outskirts", { timeout: 15000 });
+  await app.type("label:Your note", "Spears point to the boss");
+  await app.waitUntil(() => (app.storage()["leveling.notes"] ?? "").includes("Spears point"), { timeout: 5000 });
+  expect(JSON.parse(app.storage()["leveling.notes"])).toEqual({ "poe2:G2_1": "Spears point to the boss" });
 });
 
 test("no log found: says where it looked, and how to add one", async () => {
@@ -42,6 +82,7 @@ test("in Simplified Chinese, the areas are named as Tencent's client names them"
   expect(texts).toContain("第 2 章");
   expect(texts).toContain("哈拉尼之门");
   expect(texts).toContain("阿杜拉的商队");
+  expect(texts).toContain("• 击败首领「摧寨魔」");
 });
 
 // Needs an installed Path of Building. The gems of the build open in POB, where a Ranger gets each in the campaign.
@@ -56,6 +97,7 @@ test("lists where the open build's gems are got, for its class", async () => {
     modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": settings } },
   });
   await app.waitFor("The Mud Flats", { timeout: 15000 });
+  await app.press("text:Gems of the build");
   await app.waitFor("Faster Attacks", { timeout: 30000 });
   const texts = app.texts();
   expect(texts).toContain("Act 1 · Reward of The Caged Brute · Nessa");
