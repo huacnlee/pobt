@@ -429,6 +429,25 @@ pub struct Listing {
     pub indexed: String,
     /// Its seller's account, so one seller's many listings count once.
     pub seller: String,
+    /// The item's level, when it has one.
+    #[serde(rename = "itemLevel", skip_serializing_if = "Option::is_none")]
+    pub item_level: Option<u32>,
+    /// The item's quality, when it has some.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quality: Option<u32>,
+}
+
+/// An item's quality as a fetched listing's properties say it (`{ name: "Quality", values: [["+20%", 1]] }`, Tencent's
+/// "品质"): the first property worded as a percentage of quality.
+fn quality_of(item: &Value) -> Option<u32> {
+    item["properties"].as_array()?.iter().find_map(|p| {
+        let name = p["name"].as_str()?;
+        if !(name.contains("Quality") || name.contains("品质") || name.contains("品質") || name.contains("퀄리티")) {
+            return None;
+        }
+        let v = p["values"][0][0].as_str()?;
+        v.trim_start_matches('+').trim_end_matches('%').parse().ok()
+    })
 }
 
 /// `request`'s cheapest listings on its realm's site, as JSON `{ listings, total, status, siteName }` or
@@ -481,6 +500,8 @@ fn listings(r: &PriceRequest) -> Result<Value, Failure> {
                 currency: currency.into(),
                 indexed: l["indexed"].as_str().unwrap_or("").into(),
                 seller: l["account"]["name"].as_str().unwrap_or("").into(),
+                item_level: hit["item"]["ilvl"].as_u64().map(|n| n as u32),
+                quality: quality_of(&hit["item"]),
             });
         }
     }
@@ -584,10 +605,11 @@ fn search_on(site: &Site, league: &str, search: &Value, limit: usize) -> Result<
     let body = site_search(site, search);
     let found = call(site, "search", &site.url("search", league), Some(&body))?;
     let id = found["id"].as_str().unwrap_or("").to_string();
-    let ids: Vec<&str> = found["result"].as_array().into_iter().flatten().filter_map(Value::as_str).take(limit.clamp(1, 10)).collect();
+    // the site fetches ten at a time
+    let ids: Vec<&str> = found["result"].as_array().into_iter().flatten().filter_map(Value::as_str).take(limit.clamp(1, 20)).collect();
     let mut listings = Vec::new();
-    if !ids.is_empty() {
-        let url = format!("{}api/{}/fetch/{}?query={}", site.host, site.api, ids.join(","), encode(&id));
+    for chunk in ids.chunks(10) {
+        let url = format!("{}api/{}/fetch/{}?query={}", site.host, site.api, chunk.join(","), encode(&id));
         let fetched = call(site, "fetch", &url, None)?;
         for hit in fetched["result"].as_array().into_iter().flatten() {
             let l = &hit["listing"];
@@ -597,6 +619,8 @@ fn search_on(site: &Site, league: &str, search: &Value, limit: usize) -> Result<
                 currency: currency.into(),
                 indexed: l["indexed"].as_str().unwrap_or("").into(),
                 seller: l["account"]["name"].as_str().unwrap_or("").into(),
+                item_level: hit["item"]["ilvl"].as_u64().map(|n| n as u32),
+                quality: quality_of(&hit["item"]),
             });
         }
     }
