@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Campaign } from "../campaign";
-import { CompassError, difficultyOf, inLab, isCompassUrl, type LabRun, parseCompass, placeOnCompass } from "../lab";
+import { COMPASS_SCRIPT, CompassError, difficultyOf, inLab, type LabRun, parseCompass, placeOnCompass, readPageMessage } from "../lab";
 import { parseLog } from "../log";
 import { advance, emptyProgress } from "../progress";
 import poe1 from "../../data/poe1.json";
@@ -73,9 +73,40 @@ test("what is no compass is told", () => {
   expect(code('{"rooms":[]}')).toBe("noDifficulty");
   expect(code('{"difficulty":"Normal","rooms":[]}')).toBe("noRooms");
   expect(code('{"difficulty":"Normal","rooms":[{"id":"1","name":"estate path","x":"a","y":"1","exits":{}}]}')).toBe("badRoom");
-  expect(isCompassUrl("https://www.poelab.com/wp-content/labfiles/abc.json")).toBe(true);
-  expect(isCompassUrl("https://www.poelab.com/wfbra/")).toBe(false);
-  expect(isCompassUrl("https://example.com/x.json")).toBe(false);
+});
+
+test("what poelab's page posts: the compass it asked for, why not, or no link on it", () => {
+  const page = readPageMessage(JSON.stringify({ kind: "compass", url: "https://www.poelab.com/wp-content/labfiles/x.json", text: COMPASS }));
+  expect(page.kind === "compass" && page.compass.difficulty).toBe("Merciless");
+  expect(readPageMessage(JSON.stringify({ kind: "compass", url: "x", text: "<!DOCTYPE html>Just a moment..." }))).toEqual({ kind: "error", key: "notJson" });
+  expect(readPageMessage(JSON.stringify({ kind: "error", url: "x", message: "TypeError: Failed to fetch" }))).toEqual({ kind: "error", key: "fetchFailed" });
+  expect(readPageMessage(JSON.stringify({ kind: "none" }))).toEqual({ kind: "none" });
+  expect(readPageMessage("not json")).toEqual({ kind: "error", key: "notJson" });
+});
+
+test("the script run in poelab's page finds the compass link and asks the page for it", async () => {
+  // a page as poelab's: its layout, the compass file linked under it, the site's API links (not a compass)
+  const posted: string[] = [];
+  const asked: string[] = [];
+  const links = ["https://www.poelab.com/wp-json/wp/v2/pages/1.json", "https://www.poelab.com/wp-content/labfiles/2026-12-09_merciless.json"];
+  const g = globalThis as Record<string, unknown>;
+  const saved = { window: g.window, location: g.location, document: g.document, fetch: g.fetch };
+  g.window = { nsh: { postMessage: (d: string) => posted.push(d) } };
+  g.location = { href: "https://www.poelab.com/riikv" };
+  g.document = { addEventListener: () => {}, querySelectorAll: () => links.map((href) => ({ href })), body: null };
+  g.fetch = (url: string) => {
+    asked.push(url);
+    return Promise.resolve({ text: () => Promise.resolve(COMPASS) });
+  };
+  try {
+    new Function(COMPASS_SCRIPT)();
+    await new Promise((r) => setTimeout(r, 0));
+  } finally {
+    Object.assign(g, saved);
+  }
+  expect(asked).toEqual([links[1]]);
+  const page = readPageMessage(posted[0]);
+  expect(page.kind === "compass" && page.compass.rooms.length).toBe(12);
 });
 
 test("the Labyrinth's areas, by their ids", () => {

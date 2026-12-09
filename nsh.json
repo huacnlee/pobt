@@ -43,10 +43,16 @@
         "pathofexile.tw",
         "poe.kakaogames.com",
         "pobt.madomd.com",
-        "poecurrency.top",
-        "www.poelab.com"
+        "poecurrency.top"
       ]
     },
+    "webview": {
+      "hosts": [
+        "www.poelab.com",
+        "poelab.com"
+      ]
+    },
+    "picker": true,
     "openUrl": {
       "schemes": [
         "https",

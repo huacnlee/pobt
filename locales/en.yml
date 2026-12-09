@@ -567,7 +567,7 @@ leveling:
   voice: Speak the guide
   title: Leveling
   subtitle: Your way through the campaign, from the game's log
-  intro: "POBT reads the game's log (logs/Client.txt beside the game) as you play to know the area you are in, and shows its guide, its map and the act's route. It reads the log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere but the one request for the Labyrinth's layout you give it (to poelab). The areas are known by their ids, so every client and language works, Tencent's included."
+  intro: "POBT reads the game's log (logs/Client.txt beside the game) as you play to know the area you are in, and shows its guide, its map and the act's route. It reads the log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas are known by their ids, so every client and language works, Tencent's included."
   add: Add a log
   reading: Reading the game's log…
   noLogs: No game log found
@@ -588,17 +588,29 @@ leveling:
   lab:
     title: Labyrinth
     map: Labyrinth map
-    placeholder: poelab's compass link (…json), or its JSON
+    open: Open poelab's lab layout
+    reload: Load another layout from poelab
+    openFile: Open file…
+    pasteJson: Or paste its JSON
+    placeholder: poelab's compass JSON
     load: Load
-    noCompass: "No layout loaded for today: copy the day's compass file from poelab.com and load it here."
-    noCompassOf: "No %{difficulty} layout loaded for today: copy its compass file from poelab.com and load it here."
-    how: "On poelab.com, open the day's lab of your difficulty, right-click the compass file link under its layout and copy the link (or open it and copy all its text), then load it here. POBT asks poelab for that one file only, when you load it, and keeps it until the day changes (midnight UTC)."
+    loaded: "Loaded the %{difficulty} layout of %{date}."
+    inBrowser: "poelab opened in your browser: download the day's compass file there, then open it here (or paste its JSON)."
+    noCompass: "No layout loaded for today: open poelab's lab layout here, or open the compass file you downloaded."
+    noCompassOf: "No %{difficulty} layout loaded for today: open poelab's lab layout here, or open the compass file you downloaded."
+    how: "poelab's page opens in a window of POBT's, as it is on poelab.com: open the day's lab of your difficulty and POBT takes its compass file from the page, as you would download it. A compass .json you downloaded can be opened, or dropped on this card. It is kept until the day changes (midnight UTC)."
     credit: "The layouts are poelab's: please support poelab by keeping its site open while you run the lab, with your ad blocker off. The way it is followed is Exile UI's (Lailloken, MIT)."
-    openLink: Open the link in your browser
     pickHint: Not the room you are in? Press the room you are in.
     inPlaza: "In the Aspirants' Plaza."
     inRoom: "In %{room}"
     lost: "In %{room}, which is not beside the last room on this map: press the room you are in."
+    browser:
+      hint: "Open the day's lab of your difficulty: POBT takes its compass file from the page and closes this window."
+      noLink: "No compass file linked on this page: open the day's lab of a difficulty."
+      difficulty: Difficulty
+      back: Back
+      reload: Reload
+      close: Close
     legend:
       here: You are here
       visited: Visited
@@ -614,13 +626,12 @@ leveling:
       Merciless: Merciless
       Uber: Uber
     errors:
-      notJson: "That is no compass: copy the compass file's link, or all of its text."
+      notJson: "That is no compass: open poelab's compass file, or paste all of its text."
       noRooms: The compass has no rooms.
       noDifficulty: The compass does not say its difficulty.
       badRoom: The compass has a room POBT cannot read.
-      notCompass: "Paste poelab's compass link (https://www.poelab.com/….json) or its JSON."
-      fetchFailed: "poelab did not answer: open the link in your browser, copy all of its text and paste it here."
-      blocked: "poelab's site asks a browser to open it: open the link in your browser, copy all of its text and paste it here."
+      fetchFailed: "poelab's page did not give its compass file: press its compass link, or download it and open the file."
+      readFailed: The file could not be read.
 
 price:
   slow: The trade site did not answer in time

@@ -95,7 +95,7 @@ test("the layout picked of an area is the map shown", async () => {
 });
 
 // Path of Exile 1's Labyrinth: a run of the official client's log, from the plaza into its fourth room, and the day's
-// compass of its difficulty as poelab writes it, which the player loads by its link.
+// compass of its difficulty as poelab writes it.
 const labLog = (tencent: boolean) => JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/poe1-lab.txt", tencent }]);
 const POE1 = JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe1", language: null });
 const LINK = "https://www.poelab.com/wp-content/labfiles/merciless.json";
@@ -121,46 +121,69 @@ const COMPASS = JSON.stringify({
   ],
 });
 
-// in Simplified Chinese, on Tencent's realm: the same log read as Tencent's client's (the rooms' ids are every realm's)
-const startLab = (network: Record<string, { status?: number; body: unknown }>, locale = "en") =>
+// in Simplified Chinese, on Tencent's realm: the same log read as Tencent's client's (the rooms' ids are every realm's);
+// `message`: what poelab's page posts
+const startLab = (locale = "en", message?: unknown) =>
   open("./leveling.fixture.tsx", {
     locale,
-    storage: locale === "en" ? {} : TENCENT_REALM,
+    storage: { ...(locale === "en" ? {} : TENCENT_REALM), ...(message ? { "test.poelabMessage": JSON.stringify(message) } : {}) },
     width: 1280,
     height: 1400,
     platform: "windows",
-    network,
+    network: {},
     modules: { "pobt/native": { "Pob.levelingFind": () => labLog(locale !== "en"), "Pob.settings": POE1 } },
   });
 
-test("in the Labyrinth: poelab's compass loaded by its link, the room the player is in on it", async () => {
-  const app = await startLab({ [LINK]: { body: COMPASS } });
+test("in the Labyrinth: the compass poelab's page gives loaded, the room the player is in on it", async () => {
+  const app = await startLab("en", { kind: "compass", url: LINK, text: COMPASS });
   await app.waitFor("In Basilica Passage", { timeout: 15000 });
-  // the Labyrinth in place of the guide, the compass of the run's difficulty wanted
+  // the Labyrinth in place of the guide, the compass of the run's difficulty wanted, poelab a press away
   expect(app.shows("id:leveling-lab")).toBe(true);
   expect(app.shows("id:leveling-guide")).toBe(false);
-  expect(app.texts()).toContain("No Merciless layout loaded for today: copy its compass file from poelab.com and load it here.");
-  await app.type("id:lab-input", LINK);
-  await app.press("id:lab-load");
+  expect(app.texts()).toContain("No Merciless layout loaded for today: open poelab's lab layout here, or open the compass file you downloaded.");
+  expect(app.shows("text:Open poelab's lab layout")).toBe(true);
+  await app.press("id:poelab-posts");
   await app.waitUntil(() => app.shows("label:Labyrinth map"), { timeout: 5000 });
   expect(app.texts().some((s) => s.startsWith("Merciless · "))).toBe(true);
   expect(app.texts()).toContain("In Basilica Passage");
   expect(app.texts()).toContain("Not the room you are in? Press the room you are in.");
+  // loaded, it offers another
+  expect(app.shows("text:Load another layout from poelab")).toBe(true);
   // poelab credited, its site a press away
   await app.press("text:poelab.com");
   expect(app.openedUrls()).toContain("https://www.poelab.com/");
 });
 
-test("poelab's site not handing the file over: the link opened in the browser, its JSON pasted", async () => {
-  const app = await startLab({ [LINK]: { status: 403, body: "<!DOCTYPE html><html><title>Just a moment...</title></html>" } }, "zh-CN");
+test("poelab's page giving no compass: why, said on the card", async () => {
+  const app = await startLab("zh-CN", { kind: "error", url: LINK, message: "TypeError: Failed to fetch" });
   await app.waitFor("在教堂过道", { timeout: 15000 });
-  await app.type("id:lab-input", LINK);
-  await app.press("id:lab-load");
-  await app.waitFor("poelab 网站要求用浏览器打开：请在浏览器中打开链接，复制全部文字后粘贴到这里。", { timeout: 5000 });
-  await app.press("text:在浏览器中打开链接");
-  expect(app.openedUrls()).toContain(LINK);
-  await app.type("id:lab-input", COMPASS);
-  await app.press("id:lab-load");
+  await app.press("id:poelab-posts");
+  await app.waitFor("poelab 页面没有给出 compass 文件：请点它的 compass 链接，或下载后打开文件。", { timeout: 5000 });
+  expect(app.shows("label:帝王试炼地图")).toBe(false);
+});
+
+test("a compass file downloaded: opened, or its JSON pasted", async () => {
+  const app = await startLab("zh-CN");
+  await app.waitFor("在教堂过道", { timeout: 15000 });
+  app.onPick(() => [{ name: "merciless.json", data: new TextEncoder().encode(COMPASS) }]);
+  await app.press("id:lab-file");
   await app.waitUntil(() => app.shows("label:帝王试炼地图"), { timeout: 5000 });
   expect(app.texts().some((s) => s.startsWith("无情 · "))).toBe(true);
+  expect(app.picks()[0].filters.map((f) => f.extensions)).toEqual([["json"]]);
+  // what is no compass, pasted, is told
+  await app.press("id:lab-paste");
+  await app.type("id:lab-input", "<!DOCTYPE html>");
+  await app.press("id:lab-load");
+  await app.waitFor("这不是 compass：请打开 poelab 的 compass 文件，或粘贴它的全部文字。", { timeout: 5000 });
+});
+
+test("a compass file dropped on the card is loaded", async () => {
+  const app = await startLab();
+  await app.waitFor("In Basilica Passage", { timeout: 15000 });
+  // a file of poelab's with no day in it: the day it is loaded
+  // the test's own folder, as a file manager drags a file from it
+  const file = `file:///${new URL("./testdata/lab-compass.json", import.meta.url).href.replace(/^file:\/+/, "")}`;
+  await app.dropFiles("id:leveling-lab", [file]);
+  await app.waitUntil(() => app.shows("label:Labyrinth map"), { timeout: 5000 });
+  expect(app.texts().some((s) => s.startsWith("Merciless · "))).toBe(true);
 });

@@ -1,19 +1,19 @@
-// The Labyrinth on the Leveling tab, as Exile UI shows it with poelab's compass: the day's layout the player loaded
-// from poelab.com drawn (its rooms where poelab puts them, their doors and secret passages, what is in them), the room
+// The Labyrinth on the Leveling tab, as Exile UI shows it with poelab's compass: poelab's page of the day's lab shown in
+// a window of POBT's (its page as it is, its ads too), which hands POBT its compass file; or that file opened or
+// dropped, or its JSON pasted. The day's layout drawn (its rooms where poelab puts them, their doors and secret passages, what is in them), the room
 // the player is in and the ones they went to, followed from the log; a press on a room tells POBT the player is
 // there. On the page and, while the player is in the Labyrinth, in the overlay in place of the area's map.
-import { Canvas, type CanvasRenderingContext2D, computed, openUrl, signal, Text, View } from "nsh";
+import { Canvas, type CanvasRenderingContext2D, computed, openUrl, Picker, signal, Text, View, WebView, type WebViewRef } from "nsh";
+import { Window, type WindowRef } from "nsh/desktop";
 import { t } from "nsh/i18n";
-import { Badge, Button, Card, Input } from "../ui";
+import { Badge, Button, Card, IconButton, Input, Segmented, toast } from "../ui";
 import { language } from "../editor/i18n";
 import type { Lang } from "./core/campaign";
-import { type Compass, CompassError, inLab, isCompassUrl, type LabPlace, type LabRun, PLAZA, placeOnCompass } from "./core/lab";
-import { compassOf, keepCompass, labAreaName, labDay, labNames, loadLab, markRoom, marksOf, readCompass, runDifficulty } from "./compass";
+import { COMPASS_SCRIPT, type Compass, inLab, type LabDifficulty, type LabPlace, type LabRun, PLAZA, placeOnCompass, POELAB, POELAB_PAGES } from "./core/lab";
+import { compassOf, labAreaName, labDay, labNames, type LabNotice, labNotice, loadLab, markRoom, marksOf, runDifficulty, takeCompassFile, takeCompassText, takePageMessage } from "./compass";
 import { now, type Watched } from "./store";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
-
-export const POELAB = "https://www.poelab.com/";
 
 /** What is in a room, drawn as a dot of its colour; what a legend names it. */
 type LegendKey = "here" | "visited" | "trial" | "goldenKey" | "silverKey" | "darkshrine" | "argus" | "gauntlet";
@@ -203,74 +203,175 @@ export function LabWhere(props: { run: LabRun | null; here: string | undefined; 
   );
 }
 
-/** The Labyrinth's card: the field for poelab's compass, the day's layout, where the player is on it, and poelab's
- * credit. */
+const DIFFICULTIES: LabDifficulty[] = ["Normal", "Cruel", "Merciless", "Uber"];
+
+/** A notice in words. */
+function noticeText(n: LabNotice): string {
+  if (n.kind === "loaded") return t("leveling.lab.loaded", { difficulty: t(`leveling.lab.difficulty.${n.compass.difficulty}`), date: n.compass.date ?? labDay(Date.now()) });
+  if (n.kind === "noLink") return t("leveling.lab.browser.noLink");
+  return t(`leveling.lab.errors.${n.key}`);
+}
+
+let browser: WindowRef | null = null;
+
+/** Takes what poelab's page posted: a compass loaded closes poelab's window and says so. */
+export function onPoelabMessage(data: string) {
+  const m = takePageMessage(data);
+  if (m.kind !== "compass") return;
+  toast(noticeText({ kind: "loaded", compass: m.compass }), "success");
+  const w = browser;
+  browser = null;
+  w?.close();
+}
+
+/** poelab's page of the day's lab of a difficulty, in a window of POBT's: the page as poelab shows it, which a script
+ * of POBT's (`COMPASS_SCRIPT`) reads the compass file of; the difficulties a press away, back and reload, what came of
+ * it. */
+function PoelabBrowser(props: { difficulty: LabDifficulty | null; onClose: () => void }) {
+  let web: WebViewRef | undefined;
+  const picked = signal<LabDifficulty | null>(props.difficulty);
+  const src = () => (picked() ? POELAB_PAGES[picked()!] : POELAB);
+  labNotice.set(null);
+  return (
+    <View class="flex-1 bg-background">
+      <View class="flex-row flex-wrap items-center gap-2 border-b border-border bg-card px-3 py-2">
+        <IconButton icon="chevron-left" size="sm" label={t("leveling.lab.browser.back")} onPress={() => web?.goBack()} />
+        <IconButton icon="refresh-cw" size="sm" label={t("leveling.lab.browser.reload")} onPress={() => web?.reload()} />
+        <Segmented
+          label={t("leveling.lab.browser.difficulty")}
+          items={DIFFICULTIES.map((d) => ({ value: d, label: t(`leveling.lab.difficulty.${d}`) }))}
+          value={picked() ?? ""}
+          onChange={(v) => picked.set(v as LabDifficulty)}
+        />
+        <Text class={`flex-1 text-xs ${labNotice()?.kind === "error" ? "text-destructive" : "text-muted-foreground"}`}>{labNotice() ? noticeText(labNotice()!) : t("leveling.lab.browser.hint")}</Text>
+        <IconButton icon="x" size="sm" label={t("leveling.lab.browser.close")} onPress={props.onClose} />
+      </View>
+      <WebView
+        ref={(r) => (web = r)}
+        class="flex-1"
+        src={src()}
+        allowNavigation={["www.poelab.com", "poelab.com"]}
+        injectedJavaScript={COMPASS_SCRIPT}
+        onMessage={(e) => onPoelabMessage(e.data)}
+        onError={(e) => toast(e.message, "error")}
+      />
+    </View>
+  );
+}
+
+/** Opens poelab's page of `difficulty`'s lab (its home without one): in POBT's window where a web view shows pages,
+ * else in the system's browser, the compass then downloaded and opened, or pasted. Whether it opened in POBT. */
+export async function openPoelab(difficulty: LabDifficulty | null): Promise<boolean> {
+  if (!(await WebView.available())) {
+    void openUrl(difficulty ? POELAB_PAGES[difficulty] : POELAB);
+    return false;
+  }
+  if (browser) {
+    browser.focus();
+    return true;
+  }
+  const close = () => {
+    const w = browser;
+    browser = null;
+    w?.close();
+  };
+  browser = Window.open(() => <PoelabBrowser difficulty={difficulty} onClose={close} />, {
+    id: "poelab",
+    kind: "normal",
+    title: "poelab · POBT",
+    defaultSize: { width: 1200, height: 860 },
+    restoreBounds: true,
+  });
+  browser.on("close", () => (browser = null));
+  return true;
+}
+
+/** The Labyrinth's card: the ways to load poelab's compass (its page in POBT, a file of it, its JSON pasted), the
+ * day's layout, where the player is on it, and poelab's credit. A compass file dropped on it is loaded. */
 export function LabCard(props: { w: Watched }) {
   const lab = labOf(() => props.w);
   const input = signal("");
-  const busy = signal(false);
-  const error = signal<string | null>(null);
-  // the link given, while poelab's site does not hand POBT its file: the player opens it in their browser
-  const blocked = signal<string | null>(null);
-  const load = async () => {
-    const text = input();
-    if (!text.trim()) return;
-    busy.set(true);
-    error.set(null);
-    blocked.set(null);
-    try {
-      keepCompass(await readCompass(text), Date.now());
+  // the field for its JSON, shown when asked for or when poelab opened in the system's browser
+  const pasting = signal(false);
+  const wanted = () => runDifficulty(lab.inside() ? lab.run() : null);
+  const paste = () => {
+    if (input().trim() && takeCompassText(input())) {
       input.set("");
-    } catch (e) {
-      const key = e instanceof CompassError ? e.key : "fetchFailed";
-      error.set(t(`leveling.lab.errors.${key}`));
-      // the link kept on its button, the field emptied for its JSON
-      if ((key === "blocked" || key === "fetchFailed") && isCompassUrl(text)) {
-        blocked.set(text.trim());
-        input.set("");
-      }
-    } finally {
-      busy.set(false);
+      pasting.set(false);
     }
   };
-  const wanted = () => runDifficulty(lab.inside() ? lab.run() : null);
+  const open = async () => {
+    if (!(await openPoelab(wanted() ?? lab.compass()?.difficulty ?? null))) {
+      labNotice.set(null);
+      pasting.set(true);
+      toast(t("leveling.lab.inBrowser"), "info");
+    }
+  };
+  const pickFile = async () => {
+    const [file] = await Picker.pickFiles({ filters: [{ name: "JSON", extensions: ["json"] }], maxSize: 4 * 1024 * 1024 });
+    if (!file) return;
+    if (file.file) void takeCompassFile(file.file);
+    else labNotice.set({ kind: "error", key: "readFailed" });
+  };
+  const drop = (e: { uris: string[]; files: { file: File | null }[] }) => {
+    const file = e.files.find((f) => f.file)?.file ?? e.uris.find((u) => u.startsWith("file:"));
+    if (file) void takeCompassFile(file);
+  };
   return (
-    <Card
-      title={t("leveling.lab.title")}
-      bodyClass="p-4 gap-3"
-      testID="leveling-lab"
-      actions={<If when={lab.compass()}>{(c) => <Badge label={`${t(`leveling.lab.difficulty.${c().difficulty}`)} · ${c().date ?? labDay(now())}`} tone="primary" />}</If>}
-    >
-      <LabWhere run={lab.run()} here={lab.here()} place={lab.place()} />
-      <If
-        when={lab.compass()}
-        else={
-          <Text class="text-sm text-muted-foreground">
-            {((d) => (d ? t("leveling.lab.noCompassOf", { difficulty: t(`leveling.lab.difficulty.${d}`) }) : t("leveling.lab.noCompass")))(wanted())}
-          </Text>
-        }
+    <View onFileDrop={drop}>
+      <Card
+        title={t("leveling.lab.title")}
+        bodyClass="p-4 gap-3"
+        testID="leveling-lab"
+        actions={<If when={lab.compass()}>{(c) => <Badge label={`${t(`leveling.lab.difficulty.${c().difficulty}`)} · ${c().date ?? labDay(now())}`} tone="primary" />}</If>}
       >
-        {(c) => (
-          <View class="gap-2">
-            <LabMap compass={c()} place={lab.place()} onPick={lab.pick} class="w-full rounded-sm" />
-            <LabLegend />
-            <If when={lab.inside()}>
-              <Text class="text-xs text-muted-foreground">{t("leveling.lab.pickHint")}</Text>
-            </If>
+        <LabWhere run={lab.run()} here={lab.here()} place={lab.place()} />
+        <If
+          when={lab.compass()}
+          else={
+            <Text class="text-sm text-muted-foreground">
+              {((d) => (d ? t("leveling.lab.noCompassOf", { difficulty: t(`leveling.lab.difficulty.${d}`) }) : t("leveling.lab.noCompass")))(wanted())}
+            </Text>
+          }
+        >
+          {(c) => (
+            <View class="gap-2">
+              <LabMap compass={c()} place={lab.place()} onPick={lab.pick} class="w-full rounded-sm" />
+              <LabLegend />
+              <If when={lab.inside()}>
+                <Text class="text-xs text-muted-foreground">{t("leveling.lab.pickHint")}</Text>
+              </If>
+            </View>
+          )}
+        </If>
+        <View class="flex-row flex-wrap items-center gap-2">
+          <Button
+            label={lab.compass() ? t("leveling.lab.reload") : t("leveling.lab.open")}
+            icon="globe"
+            variant={lab.compass() ? "outline" : "primary"}
+            onPress={() => void open()}
+            testID="lab-open"
+          />
+          <Button label={t("leveling.lab.openFile")} icon="folder-open" variant="outline" onPress={() => void pickFile()} testID="lab-file" />
+          <If when={!pasting()}>
+            <Button label={t("leveling.lab.pasteJson")} variant="ghost" size="sm" onPress={() => pasting.set(true)} testID="lab-paste" />
+          </If>
+        </View>
+        <If when={pasting()}>
+          <View class="flex-row items-center gap-2">
+            <Input class="flex-1" value={input()} onChange={(v) => input.set(v)} onSubmit={paste} placeholder={t("leveling.lab.placeholder")} testID="lab-input" />
+            <Button label={t("leveling.lab.load")} onPress={paste} testID="lab-load" />
           </View>
-        )}
-      </If>
-      <View class="flex-row items-center gap-2">
-        <Input class="flex-1" value={input()} onChange={(v) => input.set(v)} onSubmit={load} placeholder={t("leveling.lab.placeholder")} testID="lab-input" />
-        <Button label={t("leveling.lab.load")} icon="download" busy={busy()} onPress={load} testID="lab-load" />
-      </View>
-      <If when={error()}>{(e) => <Text class="text-xs text-destructive">{e()}</Text>}</If>
-      <If when={blocked()}>{(url) => <Button size="sm" variant="outline" icon="external-link" label={t("leveling.lab.openLink")} onPress={() => void openUrl(url())} class="self-start" />}</If>
-      <Text class="text-xs text-muted-foreground">{t("leveling.lab.how")}</Text>
-      <View class="flex-row flex-wrap items-center gap-2">
-        <Text class="flex-1 text-xs text-muted-foreground">{t("leveling.lab.credit")}</Text>
-        <Button size="sm" variant="ghost" icon="external-link" label="poelab.com" onPress={() => void openUrl(POELAB)} />
-      </View>
-    </Card>
+        </If>
+        <If when={labNotice()?.kind === "error" || labNotice()?.kind === "noLink" ? labNotice() : null}>
+          {(n) => <Text class="text-xs text-destructive">{noticeText(n())}</Text>}
+        </If>
+        <Text class="text-xs text-muted-foreground">{t("leveling.lab.how")}</Text>
+        <View class="flex-row flex-wrap items-center gap-2">
+          <Text class="flex-1 text-xs text-muted-foreground">{t("leveling.lab.credit")}</Text>
+          <Button size="sm" variant="ghost" icon="external-link" label="poelab.com" onPress={() => void openUrl(POELAB)} />
+        </View>
+      </Card>
+    </View>
   );
 }

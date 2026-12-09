@@ -1,9 +1,11 @@
 // The Labyrinth's compasses the player loaded from poelab (poelab.com), kept for the day (Storage "leveling.lab"): one
 // of each difficulty, dropped once the day of the game's servers (UTC) is another, and the rooms the player told they
-// were in. POBT asks poelab for the one file the player gives, when they give it, and nothing else.
+// were in. A compass comes from poelab's page shown in POBT (which asks for it itself), a file of it the player
+// downloaded (opened or dropped), or its JSON pasted; POBT itself asks poelab for nothing.
+import { readFile } from "fs/promises";
 import { signal, Storage } from "nsh";
 import type { Lang, Names } from "./core/campaign";
-import { type Compass, CompassError, difficultyOf, isCompassUrl, type LabDifficulty, type LabRun, parseCompass } from "./core/lab";
+import { type Compass, CompassError, difficultyOf, type LabDifficulty, type LabRun, type PageMessage, parseCompass, readPageMessage } from "./core/lab";
 import labUrl from "./data/labyrinth.json?url";
 
 const KEY = "leveling.lab";
@@ -64,23 +66,49 @@ export function compassOf(difficulty: LabDifficulty | null, today: string): Comp
 /** The difficulty of a run: its rooms' (the plaza is every difficulty's). */
 export const runDifficulty = (run: LabRun | null) => (run?.rooms.length ? difficultyOf(run.rooms[0].id) : null);
 
-/** The compass `input` gives: poelab's compass link, asked for once, or its JSON as the player copied it. Throws
- * `CompassError`: "notCompass" for what is neither, "fetchFailed" when the link is not answered, "blocked" when it is
- * answered with no compass (poelab's site asks a browser to show it is one). */
-export async function readCompass(input: string): Promise<Compass> {
-  const text = input.trim();
-  if (text.startsWith("{")) return parseCompass(text);
-  if (!isCompassUrl(text)) throw new CompassError("notCompass");
-  let body: string;
+/** What the last way of loading a compass said, for the card and poelab's window: a compass loaded (its difficulty
+ * and day), why none was, or that poelab's page has no compass link. */
+export type LabNotice = { kind: "loaded"; compass: Compass } | { kind: "error"; key: CompassError["key"] | "readFailed" } | { kind: "noLink" };
+export const labNotice = signal<LabNotice | null>(null);
+
+/** Keeps the compass `text` holds (a file of it, or its JSON pasted); says why not. */
+export function takeCompassText(text: string): Compass | null {
   try {
-    const response = await fetch(text);
-    body = await response.text();
-    if (!response.ok && !body.trimStart().startsWith("{")) throw new CompassError("blocked");
+    const compass = parseCompass(text);
+    keepCompass(compass, Date.now());
+    labNotice.set({ kind: "loaded", compass });
+    return compass;
   } catch (e) {
-    throw e instanceof CompassError ? e : new CompassError("fetchFailed");
+    labNotice.set({ kind: "error", key: e instanceof CompassError ? e.key : "notJson" });
+    return null;
   }
-  if (!body.trimStart().startsWith("{")) throw new CompassError("blocked");
-  return parseCompass(body);
+}
+
+/** Keeps the compass of a file the player chose or dropped: its bytes, or its path on disk (a `file:` URL). */
+export async function takeCompassFile(file: File | string): Promise<Compass | null> {
+  let text: string;
+  try {
+    if (typeof file !== "string") text = await file.text();
+    else {
+      // file:///C:/Users/… on Windows, file:///home/… elsewhere
+      const path = decodeURIComponent(new URL(file).pathname).replace(/^\/([A-Za-z]:)/, "$1");
+      text = await readFile(path, "utf8");
+    }
+  } catch {
+    labNotice.set({ kind: "error", key: "readFailed" });
+    return null;
+  }
+  return takeCompassText(text);
+}
+
+/** Takes what poelab's page posted (`COMPASS_SCRIPT`): its compass kept, or why there is none. */
+export function takePageMessage(data: string): PageMessage {
+  const m = readPageMessage(data);
+  if (m.kind === "compass") {
+    keepCompass(m.compass, Date.now());
+    labNotice.set({ kind: "loaded", compass: m.compass });
+  } else labNotice.set(m.kind === "none" ? { kind: "noLink" } : { kind: "error", key: m.key });
+  return m;
 }
 
 /** Keeps `compass` for its day, in place of the one of its difficulty. */

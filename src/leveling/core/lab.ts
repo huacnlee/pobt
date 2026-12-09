@@ -1,6 +1,6 @@
 // The Labyrinth of Path of Exile 1, as Exile UI (Lailloken/Exile-UI, MIT) follows it with poelab's compass: the day's
-// layout of a difficulty, which the player copies from poelab.com (its compass file, a link to a .json or the JSON
-// itself), made a graph of rooms; and the room the player is in, followed from the log. The log names each room the
+// layout of a difficulty, poelab.com's compass file (the .json its daily lab page links under the layout), made a
+// graph of rooms; and the room the player is in, followed from the log. The log names each room the
 // game makes by its area's id (`Generating level 68 area "3_Labyrinth_OH_branch_door" with seed 1963727259`), in
 // every language and realm alike; the compass names its rooms in English ("estate walkways"), the name of the area in
 // the game's files (data/labyrinth.json). A room is told apart from others of its name by the way the player came:
@@ -38,7 +38,7 @@ export interface Compass {
 
 /** Why a compass cannot be read: the key of its message (`leveling.lab.<key>`). */
 export class CompassError extends Error {
-  constructor(readonly key: "notJson" | "noRooms" | "noDifficulty" | "badRoom" | "notCompass" | "fetchFailed" | "blocked") {
+  constructor(readonly key: "notJson" | "noRooms" | "noDifficulty" | "badRoom" | "fetchFailed") {
     super(key);
   }
 }
@@ -49,10 +49,82 @@ const DIFFICULTIES: LabDifficulty[] = ["Normal", "Cruel", "Merciless", "Uber"];
  * Trial" and "aspirant's trial", "Aspirants’ Plaza"). */
 export const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z]/g, "");
 
-/** Whether `text` is a link to poelab's compass file: a .json on www.poelab.com. */
-export function isCompassUrl(text: string): boolean {
-  const t = text.trim();
-  return /^https:\/\/www\.poelab\.com\/\S+\.json(\?\S*)?$/i.test(t);
+/** poelab's site, and its page of each difficulty's lab of the day, the layout drawn with its compass file linked
+ * under it. */
+export const POELAB = "https://www.poelab.com/";
+export const POELAB_PAGES: Record<LabDifficulty, string> = {
+  Normal: "https://www.poelab.com/gtgax",
+  Cruel: "https://www.poelab.com/r8aws",
+  Merciless: "https://www.poelab.com/riikv",
+  Uber: "https://www.poelab.com/wfbra",
+};
+
+/** What runs in poelab's page once it loads, in POBT's web view: it finds the link to the day's compass file (a .json
+ * of poelab's, its lab files' first) and asks for it from the page itself, as the page's own request (the site's
+ * cookies, its Cloudflare check passed in the page), then posts what came (`window.nsh.postMessage`): `{ kind:
+ * "compass", url, text }`, `{ kind: "error", url, message }`, or `{ kind: "none" }` when the page has no such link
+ * (a page of the site that is no lab's, or its check still showing). A press on such a link is taken the same way.
+ * The page shows as it is: nothing on it is hidden or changed. */
+export const COMPASS_SCRIPT = `(function () {
+  if (window.__pobtCompass) return;
+  window.__pobtCompass = true;
+  var post = function (o) { if (window.nsh) window.nsh.postMessage(JSON.stringify(o)); };
+  var isCompass = function (href) {
+    try {
+      var u = new URL(href, location.href);
+      return /(^|\.)poelab\.com$/i.test(u.hostname) && /\.json$/i.test(u.pathname) && u.pathname.indexOf("/wp-json/") < 0;
+    } catch (e) { return false; }
+  };
+  var asked = {};
+  var ask = function (href) {
+    if (asked[href]) return;
+    asked[href] = true;
+    fetch(href, { credentials: "include" })
+      .then(function (r) { return r.text(); })
+      .then(function (text) { post({ kind: "compass", url: href, text: text }); })
+      .catch(function (e) { post({ kind: "error", url: href, message: String(e) }); });
+  };
+  if (isCompass(location.href)) {
+    post({ kind: "compass", url: location.href, text: document.body ? document.body.innerText : "" });
+    return;
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (a && isCompass(a.href)) { e.preventDefault(); asked[a.href] = false; ask(a.href); }
+  }, true);
+  var find = function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll("a[href]")).map(function (a) { return a.href; }).filter(isCompass);
+    var files = links.filter(function (h) { return h.indexOf("/labfiles/") >= 0; });
+    return files[0] || links[0] || null;
+  };
+  var tries = 0;
+  var look = function () {
+    var href = find();
+    if (href) ask(href);
+    else if (++tries < 20) setTimeout(look, 500);
+    else post({ kind: "none" });
+  };
+  look();
+})();`;
+
+/** What poelab's page posted (`COMPASS_SCRIPT`), read: the compass it gave, why it gave none, or that it has no
+ * compass link. What comes from the page is read as any compass is, never trusted as it is. */
+export type PageMessage = { kind: "compass"; compass: Compass } | { kind: "error"; key: CompassError["key"] } | { kind: "none" };
+
+export function readPageMessage(data: string): PageMessage {
+  let message: { kind?: unknown; text?: unknown };
+  try {
+    message = JSON.parse(data) as { kind?: unknown; text?: unknown };
+  } catch {
+    return { kind: "error", key: "notJson" };
+  }
+  if (message?.kind === "none") return { kind: "none" };
+  if (message?.kind !== "compass" || typeof message.text !== "string") return { kind: "error", key: "fetchFailed" };
+  try {
+    return { kind: "compass", compass: parseCompass(message.text) };
+  } catch (e) {
+    return { kind: "error", key: e instanceof CompassError ? e.key : "notJson" };
+  }
 }
 
 /** The compass `text` holds (poelab's JSON). Throws `CompassError`. */
