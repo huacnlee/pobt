@@ -57,6 +57,31 @@ impl Table {
         self.u64_at(4 + row * self.row_size + col).filter(|v| *v != 0xFEFE_FEFE_FEFE_FEFE).map(|v| v as usize)
     }
 
+    /// An array of `row` at byte `col` (its count, then where its items start in the variable data), each item
+    /// `size` bytes, read by `item` from its bytes.
+    fn array<T>(&self, row: usize, col: usize, size: usize, item: impl Fn(&[u8]) -> T) -> Vec<T> {
+        if row >= self.rows || col + 16 > self.row_size {
+            return Vec::new();
+        }
+        let at = 4 + row * self.row_size + col;
+        let (Some(n), Some(off)) = (self.u64_at(at), self.u64_at(at + 8)) else { return Vec::new() };
+        let start = self.data.saturating_add(off as usize);
+        match self.bytes.get(start..start.saturating_add((n as usize).saturating_mul(size))) {
+            Some(b) if n < 1 << 20 => b.chunks_exact(size).map(item).collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The rows of another table an array of keys of `row` at byte `col` refers to.
+    pub fn keys(&self, row: usize, col: usize) -> Vec<usize> {
+        self.array(row, col, 16, |b| u64::from_le_bytes(b[..8].try_into().unwrap()) as usize)
+    }
+
+    /// An array of numbers of `row` at byte `col`.
+    pub fn ints(&self, row: usize, col: usize) -> Vec<i32> {
+        self.array(row, col, 4, |b| i32::from_le_bytes(b.try_into().unwrap()))
+    }
+
     /// The string of `row` at byte `col` of the row, when that column holds one.
     pub fn string(&self, row: usize, col: usize) -> Option<String> {
         if row >= self.rows || col + 8 > self.row_size {

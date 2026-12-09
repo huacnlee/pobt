@@ -16,11 +16,13 @@ const MAGIC = "#8888ff";
 /** A tooltip's background. */
 const TOOLTIP = "#0b0b0b";
 
-/** A mod as the game will show it: its mark, its tag (a sample tier: the best), its text, in its colour. */
+/** A mod as the game will show it: its mark, its tag (with a sample tier, the best, when the patch tells its tiers),
+ * its text, in its colour. */
 function Preview(props: { unit: ModUnit; style?: ModStyle; config: ModConfig; game: Game }) {
   const tag = () => {
     const u = props.unit;
-    return u.affix && u.tiers ? tagOf(u.affix, props.game === "poe2" ? u.tiers : 1, props.config) : "";
+    if (!u.affix) return "";
+    return u.tiers ? tagOf(u.affix, props.game === "poe2" ? u.tiers : 1, props.config) : tagOf(u.affix, 0, { ...props.config, tier: false });
   };
   return (
     <View class="self-start rounded-sm px-2 py-1" style={{ backgroundColor: TOOLTIP }}>
@@ -90,7 +92,10 @@ function ModRow(props: { unit: ModUnit; config: ModConfig; game: Game; onStyle: 
         <Text class="text-xs text-muted-foreground">{props.unit.en === props.unit.text ? props.unit.key : `${props.unit.en} · ${props.unit.key}`}</Text>
       </View>
       <If when={props.unit.affix}>
-        {(a) => <Badge label={t("patch.mods.tiers", { affix: a() === "P" ? t("patch.mods.prefix") : t("patch.mods.suffix"), n: props.unit.tiers })} />}
+        {(a) => {
+          const affix = () => (a() === "P" ? t("patch.mods.prefix") : t("patch.mods.suffix"));
+          return <Badge label={props.unit.tiers ? t("patch.mods.tiers", { affix: affix(), n: props.unit.tiers }) : affix()} />;
+        }}
       </If>
     </View>
   );

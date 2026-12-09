@@ -12,13 +12,19 @@
 //! Eldritch altars' those of `primordial_altar_stat_descriptions` (their rewards) and of the altars' own mods (Path
 //! of Exile's: their downsides, worded with the common stats).
 //!
-//! A description is shared by every mod of its stats, so a tier is told by the value: the mods of a description's
-//! stats that roll as prefixes or suffixes on items make a ladder (those whose ids differ by their number alone,
-//! `IncreasedLife0` to `IncreasedLife12`: of several, the longest), each its range of the description's first stat; a description with a ladder of ranges apart gets a variant
-//! for each range, which says the tier, before its own variants. Path of Exile counts tiers from the best (T1, as its
-//! own advanced description does on a base that rolls the best), Path of Exile 2 from the least (its own way). A value
-//! no tier rolls (a unique's, an implicit's) gets no tier; a value of two mods added together (a prefix and a hybrid
-//! of the same stat) is told by what it adds up to, as with any patch of descriptions.
+//! A description is shared by every mod of its stats, on every base, so a tier is told by the value, and said only
+//! where the value tells it. The mods of a description's stats that roll as prefixes or suffixes on items (gear,
+//! flasks, jewels, abyss jewels…) make ladders: those of a domain whose ids differ by their number alone
+//! (`IncreasedLife0` to `IncreasedLife12`, `AbyssJewelAddedLife1` to `4`), each mod its range of the description's
+//! first stat. Path of Exile 2 counts a mod's tier up from its ladder's least, the same on every base. Path of Exile
+//! counts down from the best the item's base rolls, so one range is another tier on another base (+25 to 39 life:
+//! T11 on body armour, T6 on rings); the bases are told apart by the mods' spawn tags (`ring`, `body_armour`, the
+//! others `default`), and a range gets a tier only when every base that rolls it gives it the same one. A value in
+//! the ranges of several ladders (a gear's and a jewel's) gets what they all agree on: the affix, the tier, or none.
+//! Each range with something to say gets a variant before the description's own, which says it (`[P T1] `). A value
+//! no ladder rolls (a unique's, an implicit's) gets nothing; a value of two mods added together (a prefix and a
+//! hybrid of the same stat) is told by what it adds up to, as with any patch of descriptions. The game's advanced
+//! description (Alt) says each mod's own tier on its base.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io;
@@ -56,26 +62,29 @@ struct Layout {
     /// Of each group: the mods' domains, whether only their prefixes and suffixes count, and the files that are all
     /// the group's.
     groups: [(Group, &'static [u32], bool, &'static [&'static str]); 3],
-    /// Tiers counted from the best (Path of Exile) or from the least (Path of Exile 2).
+    /// Tiers counted from the best a base rolls, told by the mods' spawn tags (Path of Exile), or from the least
+    /// (Path of Exile 2).
     from_best: bool,
 }
 
+/// Path of Exile's item domains: gear, flasks, jewels, abyss jewels, cluster jewels, tinctures, charms.
 const POE1: Layout = Layout {
     dir: "metadata/statdescriptions/",
     tables: "data/",
     groups: [
-        (Group::Equip, &[1], true, &[]),
+        (Group::Equip, &[1, 2, 10, 13, 21, 34, 35], true, &[]),
         (Group::Map, &[5], true, &["map_stat_descriptions"]),
         (Group::Altar, &[29], false, &["primordial_altar_stat_descriptions"]),
     ],
     from_best: true,
 };
 
+/// Path of Exile 2's item domains: gear, flasks and charms, jewels.
 const POE2: Layout = Layout {
     dir: "data/statdescriptions/",
     tables: "data/balance/",
     groups: [
-        (Group::Equip, &[1], true, &[]),
+        (Group::Equip, &[1, 2, 11], true, &[]),
         (Group::Map, &[6], true, &["map_stat_descriptions", "endgame_map_stat_descriptions"]),
         (Group::Altar, &[], false, &["primordial_altar_stat_descriptions"]),
     ],
@@ -94,6 +103,10 @@ const MOD_STATS: [usize; 4] = [30, 46, 62, 78];
 const MOD_DOMAIN: usize = 94;
 const MOD_GENERATION: usize = 106;
 const MOD_RANGES: usize = 126;
+/// Path of Exile's: the tags of the bases a mod spawns on and its weight on each, in order (dat-schema's
+/// `SpawnWeight_TagsKeys` and `SpawnWeight_Values`, whose rows are the size of the game's).
+const MOD_SPAWN_TAGS: usize = 158;
+const MOD_SPAWN_WEIGHTS: usize = 174;
 const PREFIX: u32 = 1;
 const SUFFIX: u32 = 2;
 
@@ -142,25 +155,62 @@ pub fn dress(text: &str, style: Option<&Style>, tag: &str) -> String {
     }
 }
 
-/// The mods of a description's stats that roll as one kind of affix: each its ranges by stat.
+/// A mod of a ladder: its ranges by stat, and the bases it spawns on (Path of Exile's: tags and weights, in order).
+#[derive(Debug, Clone)]
+pub struct Rung {
+    pub ranges: BTreeMap<String, (i64, i64)>,
+    pub spawn: Vec<(String, i32)>,
+}
+
+impl Rung {
+    /// Whether it rolls on a base of `kind` (a spawn tag; `default`, a base of none of the ladder's): by the weight of
+    /// its first tag such a base has.
+    fn rolls(&self, kind: &str) -> bool {
+        self.spawn.iter().find(|(t, _)| t == kind || t == "default").is_some_and(|(_, w)| *w > 0)
+    }
+}
+
+/// The mods of a description's stats in one domain that differ by their number alone, all prefixes or all suffixes.
 #[derive(Debug, Clone)]
 pub struct Ladder {
     pub affix: char,
-    pub rungs: Vec<BTreeMap<String, (i64, i64)>>,
+    pub rungs: Vec<Rung>,
 }
 
 impl Ladder {
-    /// The ranges of the stat `lead`, least first, each with its tier; None when two of them meet (the value would not
-    /// tell them apart).
-    pub fn tiers(&self, lead: &str, from_best: bool) -> Option<Vec<(i64, i64, usize)>> {
-        let mut ranges: Vec<(i64, i64)> = self.rungs.iter().map(|r| r.get(lead).copied()).collect::<Option<_>>()?;
-        ranges.sort();
-        ranges.dedup();
-        if ranges.windows(2).any(|w| w[0].1 >= w[1].0) || ranges.iter().any(|r| r.0 > r.1) {
+    /// The ranges of the stat `lead`, each with its tier where every base that rolls it gives the same; None when two
+    /// ranges meet (the value would not tell them apart).
+    pub fn tiers(&self, lead: &str, from_best: bool) -> Option<Vec<(i64, i64, Option<usize>)>> {
+        let mut rungs: Vec<((i64, i64), &Rung)> = self.rungs.iter().map(|r| r.ranges.get(lead).map(|x| (*x, r))).collect::<Option<_>>()?;
+        rungs.sort_by_key(|(x, _)| *x);
+        rungs.dedup_by_key(|(x, _)| *x);
+        if rungs.windows(2).any(|w| w[0].0 .1 >= w[1].0 .0) || rungs.iter().any(|((a, b), _)| a > b) {
             return None;
         }
-        let n = ranges.len();
-        Some(ranges.into_iter().enumerate().map(|(i, (a, b))| (a, b, if from_best { n - i } else { i + 1 })).collect())
+        if !from_best {
+            return Some(rungs.iter().enumerate().map(|(i, ((a, b), _))| (*a, *b, Some(i + 1))).collect());
+        }
+        // Each kind of base a rung names (a ring, named to roll none of the best), the rungs it rolls, counted down
+        // from its best.
+        let mut kinds: Vec<&str> = rungs.iter().flat_map(|(_, r)| r.spawn.iter().map(|(t, _)| t.as_str())).collect();
+        kinds.push("default");
+        kinds.sort();
+        kinds.dedup();
+        let mut seen: Vec<HashSet<usize>> = vec![HashSet::new(); rungs.len()];
+        for kind in kinds {
+            let rolled: Vec<usize> = (0..rungs.len()).filter(|i| rungs[*i].1.rolls(kind)).collect();
+            for (k, i) in rolled.iter().enumerate() {
+                seen[*i].insert(rolled.len() - k);
+            }
+        }
+        Some(
+            rungs
+                .iter()
+                .zip(seen)
+                .filter(|(_, tiers)| !tiers.is_empty())
+                .map(|(((a, b), _), tiers)| (*a, *b, (tiers.len() == 1).then(|| *tiers.iter().next().unwrap())))
+                .collect(),
+        )
     }
 }
 
@@ -169,7 +219,8 @@ impl Ladder {
 pub struct Mods {
     pub stats: HashMap<Group, HashSet<String>>,
     /// By the stats, sorted and joined by a space.
-    pub ladders: HashMap<String, Ladder>,
+    pub ladders: HashMap<String, Vec<Ladder>>,
+    from_best: bool,
 }
 
 fn stats_key(stats: &[String]) -> String {
@@ -179,16 +230,17 @@ fn stats_key(stats: &[String]) -> String {
 }
 
 impl Mods {
-    /// Read from the game's Mods and Stats.
+    /// Read from the game's Mods, Stats (and Path of Exile's Tags).
     pub fn read(files: &mut Files, game: &str) -> io::Result<Mods> {
         let lay = layout(game);
         let stats = Table::parse(files.read(&format!("{}stats.datc64", lay.tables))?)?;
         let mods = Table::parse(files.read(&format!("{}mods.datc64", lay.tables))?)?;
+        let tags = if lay.from_best { Some(Table::parse(files.read(&format!("{}tags.datc64", lay.tables))?)?) } else { None };
         let stat_ids: Vec<String> = (0..stats.rows).map(|r| stats.string(r, 0).unwrap_or_default()).collect();
-        let mut out = Mods::default();
-        // Equipment's prefixes and suffixes by their stats, then by their ladder: the mod's id without its number
-        // (`IncreasedLife0` to `IncreasedLife12`; an essence's, `IncreasedLifeEssence1`, is another ladder).
-        let mut kinds: HashMap<String, HashMap<String, Vec<(u32, BTreeMap<String, (i64, i64)>)>>> = HashMap::new();
+        let mut out = Mods { from_best: lay.from_best, ..Mods::default() };
+        // Equipment's prefixes and suffixes by their stats, then by their ladder: their domain and their id without its
+        // number (`IncreasedLife0` to `IncreasedLife12`; an essence's, `IncreasedLifeEssence1`, is another).
+        let mut ladders: HashMap<String, HashMap<(u32, String), Vec<(u32, Rung)>>> = HashMap::new();
         for r in 0..mods.rows {
             let ids: Vec<(usize, String)> = MOD_STATS
                 .iter()
@@ -215,20 +267,41 @@ impl Mods {
                     (s.clone(), (mods.u32(r, at).unwrap_or(0) as i32 as i64, mods.u32(r, at + 4).unwrap_or(0) as i32 as i64))
                 })
                 .collect();
+            let spawn: Vec<(String, i32)> = match &tags {
+                Some(tags) => mods.keys(r, MOD_SPAWN_TAGS).iter().map(|k| tags.string(*k, 0).unwrap_or_default()).zip(mods.ints(r, MOD_SPAWN_WEIGHTS)).collect(),
+                None => Vec::new(),
+            };
+            // A mod of Path of Exile that spawns on no base (an essence's, a league's of old) is no tier.
+            if lay.from_best && !spawn.iter().any(|(_, w)| *w > 0) {
+                continue;
+            }
             let names: Vec<String> = ids.into_iter().map(|(_, s)| s).collect();
             let id = mods.string(r, 0).unwrap_or_default();
             let stem = id.trim_end_matches(|c: char| c.is_ascii_digit() || c == '_').to_string();
-            kinds.entry(stats_key(&names)).or_default().entry(stem).or_default().push((generation, ranges));
+            ladders.entry(stats_key(&names)).or_default().entry((domain, stem)).or_default().push((generation, Rung { ranges, spawn }));
         }
-        for (key, by_stem) in kinds {
-            // The ladder with the most mods (of the same count, the first by name).
-            let Some((_, rungs)) = by_stem.into_iter().max_by(|(a, x), (b, y)| x.len().cmp(&y.len()).then(b.cmp(a))) else { continue };
-            let generation = rungs[0].0;
-            if rungs.iter().any(|(g, _)| *g != generation) {
-                continue;
+        for (key, by_stem) in ladders {
+            let mut kept: Vec<((u32, String), Vec<(u32, Rung)>)> = by_stem.into_iter().collect();
+            kept.sort_by(|a, b| a.0.cmp(&b.0));
+            if !lay.from_best {
+                // Path of Exile 2's mods say not where they spawn: of a domain's ladders, the longest (of the same
+                // length, the first by name), the others (an essence's) being no tier.
+                let mut longest: HashMap<u32, ((u32, String), Vec<(u32, Rung)>)> = HashMap::new();
+                for (k, v) in kept {
+                    if longest.get(&k.0).is_none_or(|l| v.len() > l.1.len()) {
+                        longest.insert(k.0, (k, v));
+                    }
+                }
+                kept = longest.into_values().collect();
             }
-            let affix = if generation == PREFIX { 'P' } else { 'S' };
-            out.ladders.insert(key, Ladder { affix, rungs: rungs.into_iter().map(|(_, r)| r).collect() });
+            let list: Vec<Ladder> = kept
+                .into_iter()
+                .filter(|(_, rungs)| rungs.iter().all(|(g, _)| *g == rungs[0].0))
+                .map(|(_, rungs)| Ladder { affix: if rungs[0].0 == PREFIX { 'P' } else { 'S' }, rungs: rungs.into_iter().map(|(_, r)| r).collect() })
+                .collect();
+            if !list.is_empty() {
+                out.ladders.insert(key, list);
+            }
         }
         Ok(out)
     }
@@ -238,24 +311,51 @@ impl Mods {
         [Group::Equip, Group::Map, Group::Altar].into_iter().find(|g| self.stats.get(g).is_some_and(|s| block.stats.iter().all(|x| s.contains(x))))
     }
 
-    /// An equipment description's tiers: each range of its first stat, and the tag before a value in it (`[P T1] `).
-    pub fn tags(&self, block: &Block, game: &str, affix: bool, tier: bool) -> Vec<(i64, i64, String)> {
-        if !(affix || tier) {
-            return Vec::new();
+    /// An equipment description's ranges of its first stat with what all its ladders agree a value there is: the
+    /// affix and the tier (either None where they differ).
+    pub fn ranges(&self, block: &Block) -> Vec<(i64, i64, Option<char>, Option<usize>)> {
+        let Some(ladders) = self.ladders.get(&stats_key(&block.stats)) else { return Vec::new() };
+        let pieces: Vec<(i64, i64, char, Option<usize>)> = ladders
+            .iter()
+            .filter_map(|l| l.tiers(&block.stats[0], self.from_best).map(|t| t.into_iter().map(|(a, b, n)| (a, b, l.affix, n)).collect::<Vec<_>>()))
+            .flatten()
+            .collect();
+        let mut points: Vec<i64> = pieces.iter().flat_map(|(a, b, _, _)| [*a, b + 1]).collect();
+        points.sort();
+        points.dedup();
+        let mut out: Vec<(i64, i64, Option<char>, Option<usize>)> = Vec::new();
+        for w in points.windows(2) {
+            let (lo, hi) = (w[0], w[1] - 1);
+            let over: Vec<_> = pieces.iter().filter(|(a, b, _, _)| *a <= lo && hi <= *b).collect();
+            let Some(first) = over.first() else { continue };
+            let affix = over.iter().all(|p| p.2 == first.2).then_some(first.2);
+            let tier = first.3.filter(|t| over.iter().all(|p| p.3 == Some(*t)));
+            match out.last_mut() {
+                Some(last) if last.1 + 1 == lo && last.2 == affix && last.3 == tier => last.1 = hi,
+                _ => out.push((lo, hi, affix, tier)),
+            }
         }
-        let Some(ladder) = self.ladders.get(&stats_key(&block.stats)) else { return Vec::new() };
-        let Some(tiers) = ladder.tiers(&block.stats[0], layout(game).from_best) else { return Vec::new() };
-        tiers
-            .into_iter()
-            .map(|(a, b, t)| {
-                let tag = match (affix, tier) {
-                    (true, true) => format!("[{} T{t}] ", ladder.affix),
-                    (true, false) => format!("[{}] ", ladder.affix),
-                    _ => format!("[T{t}] "),
-                };
-                (a, b, tag)
-            })
-            .collect()
+        out
+    }
+
+    /// An equipment description's ranges with the tag before a value in them (`[P T1] `, `[P] `), those with one.
+    pub fn tags(&self, block: &Block, affix: bool, tier: bool) -> Vec<(i64, i64, String)> {
+        let mut out: Vec<(i64, i64, String)> = Vec::new();
+        for (a, b, p, t) in self.ranges(block) {
+            let p = p.filter(|_| affix);
+            let t = t.filter(|_| tier);
+            let tag = match (p, t) {
+                (Some(p), Some(t)) => format!("[{p} T{t}] "),
+                (Some(p), None) => format!("[{p}] "),
+                (None, Some(t)) => format!("[T{t}] "),
+                (None, None) => continue,
+            };
+            match out.last_mut() {
+                Some(last) if last.1 + 1 == a && last.2 == tag => last.1 = b,
+                _ => out.push((a, b, tag)),
+            }
+        }
+        out
     }
 }
 
@@ -327,7 +427,8 @@ pub struct Unit {
     /// Its text in the client's language, and in English.
     pub text: String,
     pub en: String,
-    /// An equipment mod's affix (`P`, `S`) and how many tiers the patch tells apart; none when it tells none.
+    /// An equipment mod's affix (`P`, `S`), when every value the patch tags says the same, and how many of its ranges
+    /// the patch says the tier of (0: none, the bases telling it differently).
     pub affix: Option<char>,
     pub tiers: usize,
 }
@@ -353,9 +454,10 @@ pub fn list(files: &mut Files, game: &str, language: &str) -> io::Result<Vec<Uni
             if text.is_empty() || en.starts_with("[DNT]") {
                 continue;
             }
-            let tiers = if group == Group::Equip { mods.tags(&block, game, true, true) } else { Vec::new() };
-            let affix = (!tiers.is_empty()).then(|| mods.ladders[&stats_key(&block.stats)].affix);
-            out.push(Unit { group, key, text, en, affix, tiers: tiers.len() });
+            let ranges = if group == Group::Equip { mods.ranges(&block) } else { Vec::new() };
+            let affix = ranges.first().and_then(|r| r.2).filter(|p| ranges.iter().all(|r| r.2 == Some(*p)));
+            let tiers = ranges.iter().filter(|r| r.3.is_some()).count();
+            out.push(Unit { group, key, text, en, affix, tiers });
         }
     }
     Ok(out)
@@ -377,7 +479,7 @@ pub fn patch(files: &mut Files, game: &str, config: &Config) -> io::Result<(Vec<
         for block in &blocks {
             let Some(group) = own.or_else(|| mods.group_of(block)) else { continue };
             let style = config.mods.get(&format!("{}/{}", group.name(), block.key()));
-            let tags = if group == Group::Equip { mods.tags(block, game, config.affix, config.tier) } else { Vec::new() };
+            let tags = if group == Group::Equip { mods.tags(block, config.affix, config.tier) } else { Vec::new() };
             if style.is_none() && tags.is_empty() {
                 continue;
             }
@@ -432,14 +534,50 @@ mod tests {
         assert_eq!(section_of("en"), "English");
     }
 
+    fn rung(a: i64, b: i64, spawn: &[(&str, i32)]) -> Rung {
+        Rung { ranges: BTreeMap::from([("base_maximum_life".to_string(), (a, b))]), spawn: spawn.iter().map(|(t, w)| (t.to_string(), *w)).collect() }
+    }
+
+    /// Path of Exile's life prefixes as the game spawns them (Mods `IncreasedLife0` to `12`, their ranges by tens).
+    fn life() -> Ladder {
+        let mut rungs: Vec<Rung> = (0..8).map(|i| rung(i * 10, i * 10 + 9, &[("weapon", 0), ("default", 1000)])).collect();
+        rungs.push(rung(80, 89, &[("weapon", 0), ("ring", 0), ("default", 1000)]));
+        rungs.push(rung(90, 99, &[("boots", 0), ("ring", 0), ("default", 1000)]));
+        rungs.push(rung(100, 109, &[("shield", 1000), ("body_armour", 1000), ("default", 0)]));
+        rungs.push(rung(110, 119, &[("body_armour", 1000), ("default", 0)]));
+        rungs.push(rung(120, 129, &[("body_armour", 1000), ("default", 0)]));
+        Ladder { affix: 'P', rungs }
+    }
+
     #[test]
-    fn ladders_tell_tiers_apart_by_value() {
-        let rung = |a, b| BTreeMap::from([("base_maximum_life".to_string(), (a, b))]);
-        let ladder = Ladder { affix: 'P', rungs: vec![rung(10, 19), rung(30, 39), rung(20, 29), rung(20, 29)] };
-        assert_eq!(ladder.tiers("base_maximum_life", true).unwrap(), vec![(10, 19, 3), (20, 29, 2), (30, 39, 1)]);
-        assert_eq!(ladder.tiers("base_maximum_life", false).unwrap()[2], (30, 39, 3));
-        let overlapping = Ladder { affix: 'P', rungs: vec![rung(10, 25), rung(20, 29)] };
+    fn a_tier_is_said_where_every_base_gives_the_same() {
+        let tiers = life().tiers("base_maximum_life", true).unwrap();
+        // The two best roll on body armours alone; the others are other tiers on shields, rings, boots, helmets.
+        assert_eq!(tiers[12], (120, 129, Some(1)));
+        assert_eq!(tiers[11], (110, 119, Some(2)));
+        assert!(tiers[..11].iter().all(|t| t.2.is_none()));
+        // Path of Exile 2 counts up, the same on every base.
+        assert_eq!(life().tiers("base_maximum_life", false).unwrap()[2], (20, 29, Some(3)));
+        let overlapping = Ladder { affix: 'P', rungs: vec![rung(10, 25, &[]), rung(20, 29, &[])] };
         assert!(overlapping.tiers("base_maximum_life", true).is_none());
-        assert!(ladder.tiers("another_stat", true).is_none());
+        assert!(life().tiers("another_stat", true).is_none());
+    }
+
+    #[test]
+    fn ladders_of_several_items_tell_what_they_agree_on() {
+        let block = desc::parse("description\n\t1 base_maximum_life\n\t1\n\t\t# \"{0:+d} to maximum Life\"\n").remove(0);
+        let jewel = Ladder { affix: 'P', rungs: vec![rung(115, 135, &[("default", 1000)])] };
+        let suffix = Ladder { affix: 'S', rungs: vec![rung(0, 4, &[("default", 1000)])] };
+        let mods = Mods { ladders: HashMap::from([("base_maximum_life".to_string(), vec![life(), jewel, suffix])]), from_best: true, ..Mods::default() };
+        let ranges = mods.ranges(&block);
+        assert_eq!(ranges[0], (0, 4, None, None));
+        assert_eq!(ranges[1], (5, 109, Some('P'), None));
+        // 115 to 119: a body armour's T2, a jewel's T1; 120 on: the best of both.
+        assert_eq!(&ranges[2..], &[(110, 114, Some('P'), Some(2)), (115, 119, Some('P'), None), (120, 135, Some('P'), Some(1))]);
+        assert_eq!(
+            mods.tags(&block, true, true),
+            vec![(5, 109, "[P] ".to_string()), (110, 114, "[P T2] ".to_string()), (115, 119, "[P] ".to_string()), (120, 135, "[P T1] ".to_string())]
+        );
+        assert_eq!(mods.tags(&block, false, true), vec![(110, 114, "[T2] ".to_string()), (120, 135, "[T1] ".to_string())]);
     }
 }

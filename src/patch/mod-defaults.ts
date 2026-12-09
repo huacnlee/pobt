@@ -118,6 +118,9 @@ export const MOD_DEFAULTS: DefaultStyle[] = [
     ["poe1"],
   ),
   ...both("altar", GOOD, undefined, ["chance_%_to_drop_additional_eldritch_chaos_orb", "chance_%_to_drop_additional_eldritch_orb_of_annulment"], ["poe1"]),
+  // More items and rarer ones in the area (the altar's description in Path of Exile is of two stats).
+  ...both("altar", GOOD, undefined, ["map_item_drop_rarity_+% chart_rarity_voyage_display_stat", "map_item_drop_quantity_+% chart_quantity_voyage_display_stat"], ["poe1"]),
+  ...both("altar", GOOD, undefined, ["map_item_drop_rarity_+%", "map_item_drop_quantity_+%"], ["poe2"]),
   ...both("altar", GOOD, undefined, [
     "map_boss_additional_eldritch_chaos_orb_to_drop",
     "map_boss_additional_eldritch_orb_of_annulment_to_drop",

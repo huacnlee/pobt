@@ -551,6 +551,9 @@ mod tests {
         Text(&'static str),
         /// A key to no row.
         Null,
+        /// An array of keys to rows, and of numbers.
+        Keys(Vec<u64>),
+        Ints(Vec<i32>),
     }
 
     /// A table of rows of `size` bytes, each the cells given at their byte.
@@ -563,6 +566,16 @@ mod tests {
                 match cell {
                     Cell::Int(v) => r[*col..*col + 4].copy_from_slice(&v.to_le_bytes()),
                     Cell::Null => r[*col..*col + 8].copy_from_slice(&[0xFE; 8]),
+                    Cell::Keys(keys) => {
+                        r[*col..*col + 8].copy_from_slice(&(keys.len() as u64).to_le_bytes());
+                        r[*col + 8..*col + 16].copy_from_slice(&(data.len() as u64).to_le_bytes());
+                        data.extend(keys.iter().flat_map(|k| [k.to_le_bytes(), 0u64.to_le_bytes()].concat()));
+                    }
+                    Cell::Ints(ints) => {
+                        r[*col..*col + 8].copy_from_slice(&(ints.len() as u64).to_le_bytes());
+                        r[*col + 8..*col + 16].copy_from_slice(&(data.len() as u64).to_le_bytes());
+                        data.extend(ints.iter().flat_map(|v| v.to_le_bytes()));
+                    }
                     Cell::Text(t) => {
                         r[*col..*col + 8].copy_from_slice(&(data.len() as u64).to_le_bytes());
                         data.extend(t.encode_utf16().flat_map(|u| u.to_le_bytes()));
@@ -584,11 +597,17 @@ mod tests {
     /// Path of Exile's stats of the test's mods: equipment's life, a map's reflect, an altar's downside.
     const STATS: [&str; 3] = ["base_maximum_life", "map_monsters_reflect_%_elemental_damage", "base_cold_damage_resistance_%"];
 
-    /// Mods: three tiers of a life prefix, a map's suffix, an altar's mod (domain 29); the columns `mods.rs` reads.
+    /// Path of Exile's tags of the bases the test's mods spawn on.
+    const TAGS: [&str; 2] = ["default", "body_armour"];
+
+    /// Mods: three tiers of a life prefix (the best on body armours alone), an essence's that spawns nowhere, an abyss
+    /// jewel's life prefix (domain 13), a map's suffix, an altar's mod (domain 29); the columns `mods.rs` reads.
     fn mods_table() -> Vec<u8> {
-        let row = |kind: u32, stat: u32, domain: u32, generation: u32, min: u32, max: u32| {
+        let row = |id: &'static str, stat: u32, domain: u32, generation: u32, min: u32, max: u32, spawn: &[(u64, i32)]| {
             vec![
-                (10, Cell::Int(kind)),
+                (0, Cell::Text(id)),
+                (158, Cell::Keys(spawn.iter().map(|s| s.0).collect())),
+                (174, Cell::Ints(spawn.iter().map(|s| s.1).collect())),
                 (30, Cell::Int(stat)),
                 (46, Cell::Null),
                 (62, Cell::Null),
@@ -599,7 +618,16 @@ mod tests {
                 (130, Cell::Int(max)),
             ]
         };
-        table(692, &[row(0, 0, 1, 1, 10, 19), row(0, 0, 1, 1, 30, 39), row(0, 0, 1, 1, 20, 29), row(1, 1, 5, 2, 10, 15), row(2, 2, 29, 3, 20, 20)])
+        let anywhere: &[(u64, i32)] = &[(0, 1000)];
+        table(692, &[
+            row("IncreasedLife1", 0, 1, 1, 10, 19, anywhere),
+            row("IncreasedLife3", 0, 1, 1, 30, 39, &[(1, 1000), (0, 0)]),
+            row("IncreasedLife2", 0, 1, 1, 20, 29, anywhere),
+            row("IncreasedLifeEssence1", 0, 1, 1, 12, 22, &[(0, 0)]),
+            row("AbyssJewelLife1", 0, 13, 1, 15, 24, anywhere),
+            row("MapReflect1", 1, 5, 2, 10, 15, anywhere),
+            row("AltarDownside", 2, 29, 3, 20, 20, &[]),
+        ])
     }
 
     /// The test's description files: the common one, the altars' and the maps' (which includes the common one).
@@ -624,6 +652,7 @@ mod tests {
         let mut tables = vec![
             ("data/stats.datc64", table(16, &STATS.iter().map(|s| vec![(0, Cell::Text(s))]).collect::<Vec<_>>())),
             ("data/mods.datc64", mods_table()),
+            ("data/tags.datc64", table(8, &TAGS.iter().map(|s| vec![(0, Cell::Text(s))]).collect::<Vec<_>>())),
         ];
         tables.extend(DESCRIPTIONS.iter().map(|(path, text)| (*path, crate::patch::desc::encode(text, true))));
         tables.extend([
@@ -721,7 +750,7 @@ mod tests {
         let units: Vec<(mods::Group, &str, &str, Option<char>, usize)> = listed.units.iter().map(|u| (u.group, u.key.as_str(), u.text.as_str(), u.affix, u.tiers)).collect();
         assert_eq!(listed.game, "poe1");
         assert_eq!(units, vec![
-            (mods::Group::Equip, "base_maximum_life", "+# 生命上限", Some('P'), 3),
+            (mods::Group::Equip, "base_maximum_life", "+# 生命上限", Some('P'), 1),
             (mods::Group::Map, "map_monsters_reflect_%_elemental_damage", "怪物会反射 #% 元素伤害", None, 0),
             (mods::Group::Altar, "base_cold_damage_resistance_%", "+#% to Cold Resistance", None, 0),
             (mods::Group::Map, "map_player_no_regeneration", "Players have no Life or Mana Regeneration", None, 0),
@@ -743,13 +772,13 @@ mod tests {
         let life = |lang: &str| common[0].section(lang).unwrap().variants.iter().map(|v| (v.conds.iter().map(|c| c.text()).collect::<Vec<_>>().join(" "), v.text.clone())).collect::<Vec<_>>();
         let green = |s: &str| format!("<rgb(34,197,94)>{{{{★ {s}}}}}");
         assert_eq!(life("English"), vec![
-            ("10|19".to_string(), green("[P T3] {0:+d} to maximum Life")),
-            ("20|29".to_string(), green("[P T2] {0:+d} to maximum Life")),
+            // Below 30 a value is another tier on another base (or an abyss jewel's): its affix alone.
+            ("10|29".to_string(), green("[P] {0:+d} to maximum Life")),
             ("30|39".to_string(), green("[P T1] {0:+d} to maximum Life")),
             ("1|#".to_string(), green("{0:+d} to maximum Life")),
             ("#|-1".to_string(), green("{0} to maximum Life")),
         ]);
-        assert_eq!(life("Simplified Chinese")[2], ("30|39".to_string(), green("[P T1] {0:+d} 生命上限")));
+        assert_eq!(life("Simplified Chinese")[1], ("30|39".to_string(), green("[P T1] {0:+d} 生命上限")));
         assert_eq!(common[1].section("Simplified Chinese").unwrap().variants[0].text, "<rgb(239,68,68)>{{▲ 怪物会反射 {0}% 元素伤害}}");
         assert_eq!(common[2].sections[0].variants[0].text, "{0:+d}% to Cold Resistance");
         assert_eq!(read(DESCRIPTIONS[1].0)[0].sections[1].variants[0].text, "<rgb(0,255,0)>{{最终首领掉落 {0} 个额外的神圣石}}");
@@ -791,9 +820,11 @@ mod live_mods {
             let mut store = Store::open(Path::new(root), false).unwrap();
             let index = Index::parse(&store.read("_.index.bin").unwrap()).unwrap();
             let mut files = Files::new(&mut store, index);
+            // Life's ranges as the patch tells them, on gear and jewels.
             let m = mods::Mods::read(&mut files, list.game).unwrap();
-            if let Some(l) = m.ladders.get("base_maximum_life") {
-                println!("  life ladder {} {:?}", l.affix, l.rungs.iter().map(|r| r["base_maximum_life"]).collect::<Vec<_>>());
+            let (text, _) = crate::patch::desc::decode(&files.read(if list.game == "poe2" { "data/statdescriptions/stat_descriptions.csd" } else { "metadata/statdescriptions/stat_descriptions.csd" }).unwrap()).unwrap();
+            if let Some(life) = crate::patch::desc::parse(&text).into_iter().find(|b| b.key() == "base_maximum_life") {
+                println!("  life {:?}", m.ranges(&life));
             }
             let config = mods::Config { affix: true, tier: true, mods: Default::default() };
             let (out, changed) = mods::patch(&mut files, list.game, &config).unwrap();
