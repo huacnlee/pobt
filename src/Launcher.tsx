@@ -20,6 +20,8 @@ import { t as editorT, language as editorLanguage, useLanguage } from "./editor/
 import { MarketStatus, MarketView } from "./market/Shell";
 import { AtlasView } from "./atlas/AtlasView";
 import { LevelingView } from "./leveling/LevelingView";
+import { PriceWindow } from "./pricecheck/PriceCheck";
+import { startPriceCheck } from "./pricecheck/store";
 import { Button as UiButton, Card as UiCard, ProgressBar as UiProgressBar, Toaster, toast } from "./ui";
 import { TooltipBubble } from "./ui/button";
 import {
@@ -1743,6 +1745,8 @@ export function App() {
   });
   // What Pro's parts lead to.
   provideApp({ openCharacters: () => openTab("characters"), openEditor: () => openTab("pob"), openPro });
+  // the price check's hotkey and clipboard, as chosen: from the start, whichever tab shows
+  void startPriceCheck();
   /** A tab's screen. */
   const screen = (tab: MainTab): JSX.Element => {
     if (tab === "home") return <Launcher />;
@@ -1818,6 +1822,7 @@ export function App() {
       <FpsOverlay />
       <SessionDialogHost />
       <McpDialogHost />
+      <PriceWindow />
       <Toaster />
     </View>
   );

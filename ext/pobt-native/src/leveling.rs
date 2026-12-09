@@ -132,6 +132,26 @@ pub fn speak(text: &str, language: &str) -> String {
     }
 }
 
+/// The price check's copy: presses Ctrl+C for the window in front (the game, over the item under the pointer), as the
+/// player would, the player's hotkey having asked for it. Whether it was sent (Windows only).
+pub fn copy_item() -> bool {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VK_CONTROL};
+        let key = |vk: u16, up: bool| INPUT {
+            r#type: INPUT_KEYBOARD,
+            Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: vk, wScan: 0, dwFlags: if up { KEYEVENTF_KEYUP } else { 0 }, time: 0, dwExtraInfo: 0 } },
+        };
+        let c = b'C' as u16;
+        let inputs = [key(VK_CONTROL, false), key(c, false), key(c, true), key(VK_CONTROL, true)];
+        // SAFETY: `inputs` is an array of whole INPUTs of the size given.
+        let sent = unsafe { SendInput(inputs.len() as u32, inputs.as_ptr(), std::mem::size_of::<INPUT>() as i32) };
+        sent as usize == inputs.len()
+    }
+    #[cfg(not(windows))]
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

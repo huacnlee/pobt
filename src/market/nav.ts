@@ -2,7 +2,7 @@
 import { createNavStack } from "nsh/base";
 import { type IconName } from "../ui";
 
-export type Section = "opportunities" | "market" | "watchlist" | "ledger" | "settings";
+export type Section = "opportunities" | "market" | "pricecheck" | "watchlist" | "ledger" | "settings";
 
 export type Route =
   | { page: Section }
@@ -12,6 +12,7 @@ export type Route =
 export const SECTIONS: { value: Section; label: string; icon: IconName }[] = [
   { value: "market", label: "nav.market", icon: "chart-candlestick" },
   { value: "opportunities", label: "nav.opportunities", icon: "sparkles" },
+  { value: "pricecheck", label: "nav.pricecheck", icon: "search" },
   { value: "watchlist", label: "nav.watchlist", icon: "star" },
   { value: "ledger", label: "nav.ledger", icon: "wallet" },
   { value: "settings", label: "nav.settings", icon: "settings" },

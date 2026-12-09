@@ -17,6 +17,7 @@ common:
   level: "%{level} 级"
 
 nav:
+  pricecheck: 查价
   tool: 市场
   opportunities: 机会
   market: 行情
@@ -619,3 +620,38 @@ leveling:
   noHistory: 完成的开荒会显示在这里。
   level: "%{level} 级"
   notes: "用时不计游戏关闭或 20 分钟无动静的时间。区域等级和宝石来自游戏自身的数据（exile-leveling 的整理，以及腾讯客户端）。"
+
+price:
+  slow: 市场数据没有及时返回
+  title: 查价
+  subtitle: 在游戏里复制物品，立刻看到价格
+  how: 查价方式
+  hotkey: 快捷键
+  shortcut: 按键
+  taken: 这个按键已被其他程序占用
+  hotkeyHint: "在游戏里把鼠标指向物品，按 %{keys}：POBT 会替你复制（游戏自己的 Ctrl+C），并在游戏上方的小窗里显示价格。"
+  watch: 复制即查价
+  watchHint: 监视剪贴板：你在游戏里用 Ctrl+C 复制的每件物品都会查价。
+  checked: 本次查过的物品
+  clear: 清空
+  none: 还没有查过物品
+  noneHint: 打开快捷键或剪贴板监视，然后在游戏里复制一件物品。
+  rare: 稀有和魔法物品没有市场价：在交易网站按底子搜索。
+  unknown: 市场里没有它
+  failed: "没有价格：%{error}"
+  borrowed: "~ 国际服的价格"
+  gem: "%{level} 级，%{quality}% 品质"
+  itemLevel: "物品等级 %{level}"
+  corrupted: 已腐化
+  trade: 在交易网站搜索
+  close: 关闭
+  notes: 价格是标题栏所选游戏和服务器的市场价（poe.ninja、腾讯服的 poecurrency.top），与市场页一致；交易网站上的是实时挂单。POBT 只读取游戏复制出的文字：它像你一样按下 Ctrl+C。
+  rarity:
+    normal: 普通
+    magic: 魔法
+    rare: 稀有
+    unique: 传奇
+    currency: 通货
+    gem: 宝石
+    card: 命运卡
+    other: 物品

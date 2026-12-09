@@ -1,0 +1,124 @@
+// An item as the game copies it (Ctrl+C over an item: its text, in the client's language), read for a price check:
+// its class and rarity, its name and base, how many there are, its gem level and quality, whether it is corrupted. The
+// official client's English, Tencent's Simplified Chinese, Traditional Chinese and Korean are read; no NSH in it
+// (`bun test src/pricecheck/core`).
+
+export type Rarity = "normal" | "magic" | "rare" | "unique" | "currency" | "gem" | "card" | "other";
+
+export interface CopiedItem {
+  /** Its class as the client words it ("Currency", "通货"). */
+  itemClass: string;
+  rarity: Rarity;
+  /** A unique's or a rare's own name; otherwise its name (a currency's, a gem's, a card's). */
+  name: string;
+  /** Its base ("Rustic Sash"): a unique's and a rare's line under its name; else its name. */
+  base: string;
+  /** Its stack's size (currency, cards). */
+  stack: number;
+  itemLevel?: number;
+  gemLevel?: number;
+  quality?: number;
+  corrupted: boolean;
+  /** The language the text is in, by its words. */
+  language: "en" | "zh-CN" | "zh-TW" | "ko";
+}
+
+const LANGUAGES = [
+  {
+    language: "en",
+    itemClass: "Item Class",
+    rarity: "Rarity",
+    rarities: { Normal: "normal", Magic: "magic", Rare: "rare", Unique: "unique", Currency: "currency", Gem: "gem", "Divination Card": "card" },
+    stack: "Stack Size",
+    itemLevel: "Item Level",
+    level: "Level",
+    quality: "Quality",
+    corrupted: "Corrupted",
+  },
+  {
+    language: "zh-CN",
+    itemClass: "物品类别",
+    rarity: "稀\\s*有\\s*度",
+    rarities: { 普通: "normal", 魔法: "magic", 稀有: "rare", 传奇: "unique", 通货: "currency", 宝石: "gem", 命运卡: "card" },
+    stack: "堆叠数量",
+    itemLevel: "物品等级",
+    level: "等级",
+    quality: "品质",
+    corrupted: "已腐化",
+  },
+  {
+    language: "zh-TW",
+    itemClass: "物品種類",
+    rarity: "稀\\s*有\\s*度",
+    rarities: { 普通: "normal", 魔法: "magic", 稀有: "rare", 傳奇: "unique", 通貨: "currency", 寶石: "gem", 命運卡: "card" },
+    stack: "堆疊數量",
+    itemLevel: "物品等級",
+    level: "等級",
+    quality: "品質",
+    corrupted: "已汙染",
+  },
+  {
+    language: "ko",
+    itemClass: "아이템 종류",
+    rarity: "아이템 희귀도",
+    rarities: { 일반: "normal", 마법: "magic", 희귀: "rare", 고유: "unique", 화폐: "currency", 젬: "gem", "점술 카드": "card" },
+    stack: "중첩 개수",
+    itemLevel: "아이템 레벨",
+    level: "레벨",
+    quality: "퀄리티",
+    corrupted: "타락",
+  },
+] as const;
+
+/** A line "Label: value" (an ASCII or a full-width colon) of `label` (a pattern): its value. */
+function field(lines: string[], label: string): string | undefined {
+  const re = new RegExp(`^${label}\\s*[:：]\\s*(.+)$`);
+  for (const l of lines) {
+    const m = re.exec(l);
+    if (m) return m[1].trim();
+  }
+  return undefined;
+}
+
+const firstNumber = (s: string | undefined) => {
+  const m = s ? /(\d+(?:\.\d+)?)/.exec(s.replace(/[,，\s]/g, "")) : null;
+  return m ? Number(m[1]) : undefined;
+};
+
+/** The item `text` is a copy of; null when it is not one (a copy of something else). */
+export function parseItem(text: string): CopiedItem | null {
+  const lines = text
+    .replace(/\r/g, "")
+    .split("\n")
+    .map((l) => l.trim());
+  for (const L of LANGUAGES) {
+    const itemClass = field(lines, L.itemClass);
+    const rarityText = field(lines, L.rarity);
+    if (itemClass === undefined || rarityText === undefined) continue;
+    const rarity: Rarity = (L.rarities as Record<string, Rarity>)[rarityText] ?? "other";
+    // the name: the lines after the rarity's, up to the first separator
+    const at = lines.findIndex((l) => new RegExp(`^${L.rarity}\\s*[:：]`).test(l));
+    const head: string[] = [];
+    for (let i = at + 1; i < lines.length && !/^-{4,}$/.test(lines[i]); i++) if (lines[i]) head.push(lines[i]);
+    if (!head.length) return null;
+    const named = rarity === "unique" || rarity === "rare";
+    const name = head[0];
+    const base = named && head[1] ? head[1] : name;
+    const stack = firstNumber(field(lines, L.stack)?.split(/[/／]/)[0]) ?? 1;
+    const gemLevel = rarity === "gem" ? firstNumber(field(lines, L.level)) : undefined;
+    const quality = firstNumber(field(lines, L.quality));
+    return {
+      itemClass,
+      rarity,
+      name,
+      base,
+      stack,
+      itemLevel: firstNumber(field(lines, L.itemLevel)),
+      gemLevel,
+      quality,
+      corrupted: lines.includes(L.corrupted),
+      language: L.language,
+    };
+  }
+  return null;
+}

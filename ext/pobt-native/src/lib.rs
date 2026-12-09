@@ -589,6 +589,12 @@ impl Pob {
         leveling::inspect_json(&log)
     }
 
+    /// The price check: presses Ctrl+C for the window in front (the game, over an item), as the player's hotkey asks;
+    /// whether it was sent (Windows only).
+    pub fn price_copy() -> bool {
+        leveling::copy_item()
+    }
+
     /// The Leveling tab: speaks `text` with the system's voice of `language` (`zh-CN`, `en`, …), stopping what it was
     /// saying ("" stops it); "" once started, or why not.
     pub fn leveling_speak(text: String, language: String) -> String {

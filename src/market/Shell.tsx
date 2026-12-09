@@ -15,6 +15,7 @@ import { Opportunities } from "./pages/Opportunities";
 import { OpportunityDetail } from "./pages/OpportunityDetail";
 import { Settings } from "./pages/Settings";
 import { Watchlist } from "./pages/Watchlist";
+import { PriceCheckPage } from "../pricecheck/PriceCheck";
 import { ago } from "./ui/format";
 import { IconButton, ProgressBar, Spinner, Tabs, toast } from "../ui";
 
@@ -33,6 +34,8 @@ function Screen(props: { route: Route }) {
       return <Watchlist />;
     case "ledger":
       return <Ledger />;
+    case "pricecheck":
+      return <PriceCheckPage />;
     case "settings":
       return <Settings />;
   }

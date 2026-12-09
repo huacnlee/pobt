@@ -17,6 +17,7 @@ common:
   level: "level %{level}"
 
 nav:
+  pricecheck: Price check
   tool: Market
   opportunities: Opportunities
   market: Market
@@ -619,3 +620,38 @@ leveling:
   noHistory: Finished runs show here.
   level: "Level %{level}"
   notes: "The time leaves out when the game is closed or nothing happens for 20 minutes. Area levels and gems come from the game's own data (exile-leveling's, and Tencent's client)."
+
+price:
+  slow: The market did not answer in time
+  title: Price check
+  subtitle: An item copied in the game, priced at once
+  how: How to check
+  hotkey: Hotkey
+  shortcut: Keys
+  taken: Another app holds these keys
+  hotkeyHint: "Point at an item in the game and press %{keys}: POBT copies it (the game's own Ctrl+C) and shows its price in a small window over the game."
+  watch: Price every item copied
+  watchHint: "Watch the clipboard: every item you copy in the game with Ctrl+C is priced."
+  checked: Checked this run
+  clear: Clear
+  none: Nothing checked yet
+  noneHint: Turn on the hotkey or the clipboard, then copy an item in the game.
+  rare: "Rare and magic items have no market price: search their base on the trade site."
+  unknown: Not in the market
+  failed: "No price: %{error}"
+  borrowed: "~ the official realm's price"
+  gem: "Level %{level}, %{quality}% quality"
+  itemLevel: "Item level %{level}"
+  corrupted: Corrupted
+  trade: Search on the trade site
+  close: Close
+  notes: "Prices are the market's of the game and realm chosen in the title bar (poe.ninja, Tencent's poecurrency.top), as the Market tab shows them; the trade site's are the live ones. POBT only reads what the game copies: it presses Ctrl+C as you would."
+  rarity:
+    normal: Normal
+    magic: Magic
+    rare: Rare
+    unique: Unique
+    currency: Currency
+    gem: Gem
+    card: Divination card
+    other: Item
