@@ -47,6 +47,7 @@ import { SessionDialogHost } from "./SessionDialog";
 import { McpDialogHost, openMcp, startMcp } from "./McpDialog";
 import { TranslationCheck } from "./TranslationCheck";
 import { registerPro } from "./pro";
+import { useTray } from "./tray";
 import { checkProInBackground, ProScreen, proLabel } from "./pro/Pro";
 import { accountsWereChanged, launcherItems, provideApp, tools } from "./pro/registry";
 // The icon at the size the launcher shows it (icon.png is the app's, 1024 square).
@@ -1668,6 +1669,8 @@ export function App() {
   checkProInBackground();
   // No system title bar: the app draws its own (TitleBar).
   currentWindow().set({ titleBar: { style: "hidden", height: TITLE_BAR } });
+  // Closing the window hides it in the tray (src/tray.ts).
+  useTray(currentWindow());
   // Everything in the language chosen on the bar.
   useLanguageOnce();
   const running = signal(false);

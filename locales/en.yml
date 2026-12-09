@@ -26,6 +26,10 @@ nav:
   patch: Price patch
   settings: Settings
 
+tray:
+  show: Show POBT
+  quit: Quit POBT
+
 category:
   Currency: Currency
   Fragment: Fragment

@@ -26,6 +26,10 @@ nav:
   patch: 物价补丁
   settings: 设置
 
+tray:
+  show: 显示 POBT
+  quit: 退出 POBT
+
 category:
   Currency: 通货
   Fragment: 碎片
