@@ -35,7 +35,8 @@ const SIZE: Record<ButtonSize, { box: string; text: string }> = {
 };
 
 /** A button: an icon and a label (or only an icon, its `tooltip` then saying what it does); `busy` turns a spinner
- * in place of the icon and takes no presses; `selected` keeps a toggle lit. */
+ * in place of the icon and takes no presses; `selected` keeps a toggle lit; `plain`: its label in the body's face
+ * and weight (a dense panel's, the price check's). */
 export function Button(props: {
   label?: string;
   onPress?: () => void;
@@ -50,6 +51,7 @@ export function Button(props: {
   accessibilityLabel?: string;
   class?: string;
   testID?: string;
+  plain?: boolean;
 }) {
   const v = () => VARIANT[props.variant ?? "default"];
   const s = () => SIZE[props.size ?? "md"];
@@ -69,7 +71,7 @@ export function Button(props: {
       </If>
       <If when={props.busy ? undefined : props.icon}>{(name) => <Icon name={name()} size="sm" tone={v().tone} />}</If>
       <If when={props.label}>
-        <Text class={`${s().text} font-medium truncate ${v().text}`}>{props.label}</Text>
+        <Text class={`${s().text} truncate ${props.plain ? v().text.replace(/font-S+|tracking-S+/g, "") : `font-medium ${v().text}`}`}>{props.label}</Text>
       </If>
       <If when={props.trailingIcon}>{(name) => <Icon name={name()} size="sm" tone={v().tone} />}</If>
     </BaseButton>

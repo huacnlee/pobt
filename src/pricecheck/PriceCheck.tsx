@@ -61,7 +61,7 @@ const agoText = (indexed: string) => {
 function Amount(props: { amount: number; currency: string }) {
   return (
     <View class="min-w-0 flex-row items-baseline gap-1">
-      <Text class="font-mono text-sm font-semibold tabular-nums text-primary">{trim(props.amount)}</Text>
+      <Text class="font-mono text-xs tabular-nums text-primary">{trim(props.amount)}</Text>
       <Text class="shrink truncate text-xs text-foreground">{currencyName(props.currency)}</Text>
     </View>
   );
@@ -80,7 +80,7 @@ function Chip(props: { label: string; on: boolean; onPress: () => void }) {
       onPress={props.onPress}
       class={`${CHIP} select-none px-2 hover:bg-foreground/10 ${chipTone(props.on)}`}
     >
-      <Text class={`text-sm ${props.on ? "text-foreground" : "text-muted-foreground"}`}>{props.label}</Text>
+      <Text class={`text-xs ${props.on ? "text-foreground" : "text-muted-foreground"}`}>{props.label}</Text>
     </View>
   );
 }
@@ -89,7 +89,7 @@ function Chip(props: { label: string; on: boolean; onPress: () => void }) {
 function Choice(props: { label: string; value: string; options: { value: string; title: string }[]; onChange: (v: string) => void; class?: string }) {
   return (
     <View class="flex-row items-center gap-1">
-      <Text class="text-sm text-muted-foreground">{props.label}</Text>
+      <Text class="text-xs text-muted-foreground">{props.label}</Text>
       <Select compact label={props.label} options={props.options} value={props.value} onChange={props.onChange} class={props.class ?? "w-16"} />
     </View>
   );
@@ -115,7 +115,7 @@ function NumberRow(props: { label: string; r: Range; onChange: (r: Range) => voi
         onPress={() => props.onChange({ ...props.r, on: !props.r.on })}
         class={`h-6 min-w-0 flex-1 select-none justify-center rounded-sm px-1 ${props.r.on ? "bg-primary/15" : "hover:bg-foreground/10"}`}
       >
-        <Text class={`truncate text-sm ${props.r.on ? "font-semibold text-primary" : "text-muted-foreground"}`}>{props.label}</Text>
+        <Text class={`truncate text-xs ${props.r.on ? "text-primary" : "text-muted-foreground"}`}>{props.label}</Text>
       </View>
       <NumberField compact label={`${props.label} ${t("price.min")}`} placeholder={t("price.min")} value={props.r.min} min={props.min} max={props.max} onChange={(min) => props.onChange({ ...props.r, min, on: true })} onSubmit={props.onSubmit} class="h-6 w-14" />
       <NumberField compact label={`${props.label} ${t("price.max")}`} placeholder={t("price.max")} value={props.r.max} min={props.min} max={props.max} onChange={(max) => props.onChange({ ...props.r, max, on: true })} onSubmit={props.onSubmit} class="h-6 w-14" />
@@ -156,10 +156,10 @@ function ModRow(props: { m: ModFilter; onChange: (m: ModFilter) => void; onSubmi
         />
       </If>
       <If when={m().tier !== undefined}>
-        <Text class={`w-6 text-center text-xs font-semibold tabular-nums ${m().tier! <= 2 ? "text-primary" : "text-muted-foreground"}`}>{t("price.tier", { n: m().tier! })}</Text>
+        <Text class={`w-6 text-center text-xs tabular-nums ${m().tier! <= 2 ? "text-primary" : "text-muted-foreground"}`}>{t("price.tier", { n: m().tier! })}</Text>
       </If>
       <Text
-        class={`min-w-0 flex-1 select-none text-sm leading-snug ${m().on ? "font-semibold text-primary" : "text-foreground"}`}
+        class={`min-w-0 flex-1 select-none text-xs leading-snug ${m().on ? "text-primary" : "text-foreground"}`}
         onPress={() => props.onChange({ ...m(), on: !m().on })}
       >
         {modText(m())}
@@ -219,7 +219,7 @@ function Filters(props: { c: Checked; f: PriceFilters; set: (change: Partial<Pri
   return (
     <View class="gap-2">
       <View class="flex-row flex-wrap items-center gap-1">
-        <If when={item().rarity === "unique"} else={<Text class={`mr-1 text-sm font-semibold ${tone()}`}>{item().name}</Text>}>
+        <If when={item().rarity === "unique"} else={<Text class={`mr-1 text-xs ${tone()}`}>{item().name}</Text>}>
           <Chip label={item().name} on={f().byName} onPress={() => props.set({ byName: !f().byName })} />
         </If>
         <If when={item().base !== item().name || item().rarity !== "unique"}>
@@ -351,7 +351,7 @@ function OfferTable(props: { c: Checked; have: string }) {
       <Each of={rows()} key="index">
         {(r, i) => (
           <View class={`${ROW} ${stripe(i())}`}>
-            <Text class="flex-1 font-mono text-xs font-semibold tabular-nums text-primary">{trim(r().each)}</Text>
+            <Text class="flex-1 font-mono text-xs tabular-nums text-primary">{trim(r().each)}</Text>
             <Text class="w-20 text-right text-xs tabular-nums text-foreground">{`${trim(r().pay)} / ${trim(r().get)}`}</Text>
             <Text class="w-10 text-right text-xs tabular-nums text-foreground">{trim(r().stock)}</Text>
             <Text class={`w-10 text-right text-xs tabular-nums ${r().fulfill ? "text-foreground" : "text-warning"}`}>{String(r().fulfill)}</Text>
@@ -439,7 +439,7 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
           when={draft()}
           else={
             <View class="gap-px">
-              <Text class="text-sm font-semibold text-foreground">{c().item.name}</Text>
+              <Text class="text-xs text-foreground">{c().item.name}</Text>
               <Text class="text-xs text-muted-foreground">{tx(`price.rarity.${c().item.rarity}`)}</Text>
             </View>
           }
@@ -470,11 +470,12 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
         </If>
       </View>
       <View class="flex-row items-center gap-2">
-        <Button label={t("price.search")} variant="primary" size="sm" busy={c().busy} onPress={search} />
-        <Button label={folded() ? t("price.expand") : t("price.collapse")} size="sm" variant="outline" onPress={() => folded.set(!folded())} />
+        <Button plain label={t("price.search")} variant="primary" size="sm" busy={c().busy} onPress={search} />
+        <Button plain label={folded() ? t("price.expand") : t("price.collapse")} size="sm" variant="outline" onPress={() => folded.set(!folded())} />
         <View class="flex-1" />
         <If when={tradeUrl()}>
           <Button
+            plain
             label={t("price.web")}
             trailingIcon="external-link"
             size="sm"
@@ -502,16 +503,16 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
             when={!c().error}
             else={
               <View class="flex-row items-center gap-2">
-                <Text class="flex-1 text-sm text-destructive">{t("price.failed", { error: c().error! })}</Text>
-                <Button label={t("price.retry")} size="sm" onPress={search} />
+                <Text class="flex-1 text-xs text-destructive">{t("price.failed", { error: c().error! })}</Text>
+                <Button plain label={t("price.retry")} size="sm" onPress={search} />
               </View>
             }
           >
             <View class="flex-row items-baseline gap-1.5">
-              <Text class="text-sm text-muted-foreground">{t("price.matched")}</Text>
-              <Text class="text-sm font-semibold tabular-nums text-foreground">{String(c().total)}</Text>
+              <Text class="text-xs text-muted-foreground">{t("price.matched")}</Text>
+              <Text class="text-xs tabular-nums text-foreground">{String(c().total)}</Text>
             </View>
-            <If when={c().listings.length || c().offers.length} else={<Text class="text-sm text-muted-foreground">{t("price.noListings")}</Text>}>
+            <If when={c().listings.length || c().offers.length} else={<Text class="text-xs text-muted-foreground">{t("price.noListings")}</Text>}>
               <If when={c().filters} else={<Offers c={c()} />}>
                 <ListingTable c={c()} />
               </If>
@@ -611,7 +612,7 @@ export function PriceWindow(): JSX.Element {
         () => (
           <View class="flex-1 rounded-(--radius) border border-trim-hi/50 bg-background" desktop={{ windowDrag: true }}>
             <View class="h-6 flex-row items-center gap-1.5 border-b border-border bg-card pl-2 pr-0.5">
-              <Text class="font-display text-xs tracking-widest text-primary">{t("price.title")}</Text>
+              <Text class="text-xs text-primary">{t("price.title")}</Text>
               <Text class="flex-1 truncate text-xs text-muted-foreground">{lastShown() ? [realmNameOf(lastShown()!.realm || "pc"), lastShown()!.league].filter(Boolean).join(" · ") : ""}</Text>
               <IconButton icon="x" size="sm" label={t("price.close")} onPress={close} />
             </View>
@@ -683,7 +684,7 @@ export function PriceCheckPage() {
           <Switch label={t("price.hotkey")} checked={s().hotkey} onChange={(v: boolean) => changePriceSettings({ hotkey: v })} />
           <Input value={s().shortcut} onChange={(v: string) => changePriceSettings({ shortcut: v.trim().toLowerCase() || "ctrl+d" })} accessibilityLabel={t("price.shortcut")} class="w-40" />
           <If when={s().hotkey && hotkeyTaken() === false}>
-            <Badge label={t("price.taken")} tone="warning" icon="triangle-alert" />
+            <Badge plain label={t("price.taken")} tone="warning" icon="triangle-alert" />
           </If>
         </View>
         <Text class="text-xs text-muted-foreground">{t("price.hotkeyHint", { keys: s().shortcut })}</Text>
