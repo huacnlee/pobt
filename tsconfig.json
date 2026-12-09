@@ -1,5 +1,5 @@
 {
   "extends": "./.nsh/tsconfig.json",
   "include": ["App.tsx", "src/**/*.ts", "src/**/*.tsx", "tests/**/*.tsx"],
-  "exclude": ["src/market/core/test", "src/atlas/core/test", "src/editor/pages/tree/test", "src/editor/recent/test", "src/editor/open/test", "src/patch/test"]
+  "exclude": ["src/market/core/test", "src/atlas/core/test", "src/editor/pages/tree/test", "src/editor/recent/test", "src/editor/open/test", "src/patch/test", "src/leveling/core/test"]
 }

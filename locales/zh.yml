@@ -523,3 +523,69 @@ patch:
     itemsHint: 通货、命运卡、碎片等可交易物品
     uniques: 传奇
     uniquesHint: 传奇，按挂单最多的版本
+
+leveling:
+  title: 练级
+  subtitle: 从游戏日志跟踪你的剧情进度
+  intro: "POBT 在你游戏时读取游戏日志（游戏目录下的 logs/Client.txt）：你所在的区域、角色等级、到达每一章的时间和用时，以及死亡次数。它只在本机读取日志，不碰游戏、内存或游戏文件，也不发送任何东西。区域按 ID 识别，所以任何客户端和语言都能用，包括腾讯服。"
+  add: 添加日志
+  addHint: 游戏目录下的 logs/Client.txt
+  remove: 不再跟踪
+  openFolder: 打开游戏文件夹
+  reading: 正在读取游戏日志…
+  noLogs: 没有找到游戏日志
+  noLogsHint: "POBT 会在游戏的常见安装位置查找（Steam、官方客户端、腾讯 WeGame）。如果你的游戏在别处，请添加游戏目录下的 logs/Client.txt。"
+  otherGame: "还没有 %{game} 的日志：先启动一次游戏，或添加它的日志。"
+  noRun: 还没有开荒记录
+  noRunHint: 新建一个角色开始游戏：所在区域、等级和每一章的用时会随着游戏显示在这里。
+  unknownArea: 剧情之外的区域
+  areaLevel: "区域等级 %{level}"
+  town: 城镇
+  waypoint: 传送点
+  now: 当前
+  character: 角色
+  xp: 经验
+  xpShare: "获得区域经验的 %{share}"
+  xpRating:
+    best: 最佳
+    fine: 无惩罚
+    low: 区域等级过低
+    high: 区域等级过高
+  xpHint:
+    best: 区域等级等于或略高于你的等级：经验最多，没有惩罚。
+    fine: 没有惩罚，不过比你高一两级的怪物给的经验更多。
+    low: 你的等级已经超出这个区域的安全范围，继续推进到后面的区域吧。
+    high: 这个区域的等级超出了你的安全范围：经验减少，怪物也更痛。
+  run: 开荒
+  running: 进行中
+  paused: 已暂停
+  finished: 剧情已完成
+  abandoned: 已放弃
+  deaths: 死亡
+  started: "开始于 %{when}"
+  acts: 章节
+  act: "第 %{act} 章"
+  interlude: "间章 %{n}"
+  reached: 到达
+  spent: 本章用时
+  vsBest: 对比最佳
+  route: 路线
+  routeHint: 本章的区域，按遇到的顺序排列；经验按你现在的等级计算。
+  visited: 已到过
+  here: 你在这里
+  gems: 构筑的宝石
+  gemsHint: 打开的构筑里的宝石在剧情中从哪里获得（按职业）：最早给它的任务奖励，和最早卖它的商人。
+  gemsTencent: 已包含腾讯服的任务奖励。
+  gemsOpen: 在 POB 中打开一个流放之路 1 的构筑，即可列出其宝石的获取方式。
+  gemsOpenButton: 打开 POB
+  gemsPoe2: 流放之路 2 的宝石是未切割的宝石，随游戏掉落获得，没有清单可列。
+  reward: "%{quest} 的奖励"
+  rewardFrom: "%{quest} 的奖励 · %{npc}"
+  sold: "完成 %{quest} 后 %{npc} 出售"
+  notInCampaign: 剧情中不奖励也不出售
+  available: 现在就能拿到
+  history: 开荒记录
+  best: 最佳
+  noHistory: 完成的开荒会显示在这里。
+  level: "%{level} 级"
+  notes: "用时不计游戏关闭或 20 分钟无动静的时间。区域等级和宝石来自游戏自身的数据（exile-leveling 的整理，以及腾讯客户端）。"

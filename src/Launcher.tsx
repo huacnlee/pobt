@@ -11,7 +11,7 @@ import { BuildEditor, editorBack, editorBackLabel, editorScreen } from "./editor
 import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
-import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, Map as MapIcon, Users, WandSparkles } from "nsh-icon-lucide";
+import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
 import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, pobConfiguring, saveSettings, translationCheck } from "./app-settings";
 import { chooseMarketRealm, isTencent, marketRealm, realmsOf } from "./editor/market-realm";
 import { PatchPage } from "./patch/PatchView";
@@ -19,6 +19,7 @@ import { createNavStack, NavStack } from "nsh/base";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
 import { MarketStatus, MarketView } from "./market/Shell";
 import { AtlasView } from "./atlas/AtlasView";
+import { LevelingView } from "./leveling/LevelingView";
 import { Button as UiButton, Card as UiCard, ProgressBar as UiProgressBar, Toaster, toast } from "./ui";
 import { TooltipBubble } from "./ui/button";
 import {
@@ -294,6 +295,7 @@ const launcherT = (key: Parameters<typeof editorT>[0]) => (void useLanguageOnce(
 const marketLabel = () => (void useLanguageOnce(), marketT("nav.tool"));
 const atlasLabel = () => (void useLanguageOnce(), marketT("atlas.tool"));
 const patchLabel = () => (void useLanguageOnce(), marketT("nav.patch"));
+const levelingLabel = () => (void useLanguageOnce(), marketT("leveling.title"));
 let languageSet: string | null | undefined;
 /** Puts the build editor in the launcher's language (its dictionary loads off the UI thread). */
 function useLanguageOnce() {
@@ -647,7 +649,7 @@ function BarMenu(props: { label: string; value: string; items: { value: string; 
   );
 }
 
-/** The main tabs: the home, Path of Building, the market, the price patch, the characters, the Atlas tree (Path of
+/** The main tabs: the home, Path of Building, the market, the price patch, the leveling, the characters, the Atlas tree (Path of
  * Exile 1's only), then the tools POBT Pro registers. Reactive. */
 function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
   return [
@@ -655,6 +657,7 @@ function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
     { id: "pob" as MainTab, label: t().pob },
     { id: "market" as MainTab, label: marketLabel() },
     { id: "patch" as MainTab, label: patchLabel() },
+    { id: "leveling" as MainTab, label: levelingLabel() },
     { id: "characters" as MainTab, label: accountStrings(currentLanguage()).open },
     ...(appGame() === "poe1" ? [{ id: "atlas" as MainTab, label: atlasLabel() }] : []),
     ...tools().map((tool) => ({ id: `tool:${tool.id}` as MainTab, label: tool.label() })),
@@ -811,7 +814,7 @@ function TitleBar(props: {
 }
 
 /** The icon of a feature's entry on the home. */
-const ENTRY_ICONS: Partial<Record<MainTab, string>> = { characters: Users, market: ChartCandlestick, patch: WandSparkles, atlas: MapIcon };
+const ENTRY_ICONS: Partial<Record<MainTab, string>> = { characters: Users, market: ChartCandlestick, patch: WandSparkles, leveling: Route, atlas: MapIcon };
 
 /** An entry of the home: a feature on a panel framed by the double trim line (the game cards' of old), its icon, its
  * name in the display face and a line of what it is; the trim lit and a cold glow on hover. Smaller than POB's. */
@@ -1753,6 +1756,7 @@ export function App() {
         </NavStack>
       );
     if (tab === "atlas") return <AtlasView />;
+    if (tab === "leveling") return <LevelingView />;
     const tool = tools().find((x) => `tool:${x.id}` === tab);
     return tool ? tool.render({ openEditor: () => openTab("pob") }) : <View />;
   };

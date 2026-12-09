@@ -12,6 +12,7 @@ pub mod frame;
 pub mod host;
 pub mod images;
 pub mod install;
+pub mod leveling;
 pub mod loading;
 pub mod lua;
 pub mod mcp;
@@ -564,6 +565,34 @@ impl Pob {
     /// or `{ error }`.
     pub async fn price_patch_restore(root: String) -> String {
         bridge::off_thread(move || patch::api::restore(&root)).await.unwrap_or_default()
+    }
+
+    /// The Leveling tab (`leveling.rs`): the game logs of the games found where they are often installed, JSON
+    /// `[{ root, log, tencent }]`.
+    pub async fn leveling_find() -> String {
+        bridge::off_thread(leveling::find_json).await.unwrap_or_default()
+    }
+
+    /// The Leveling tab: asks for a game's log (`Client.txt`, in the `logs` folder beside the game); its path, or ""
+    /// when cancelled.
+    pub async fn leveling_pick() -> String {
+        let dialog = nsh_core::file_dialog::OpenDialog::files().filter(nsh_core::file_dialog::FileFilter::new("Client.txt", ["txt"]));
+        match pick_paths(dialog).await {
+            Ok(Some(paths)) => paths.into_iter().next().map(|p| p.display().to_string()).unwrap_or_default(),
+            _ => String::new(),
+        }
+    }
+
+    /// The Leveling tab: a game log the player chose (`<game>/logs/Client.txt`), JSON `{ root, log, tencent }` as
+    /// `leveling_find` gives each.
+    pub fn leveling_inspect(log: String) -> String {
+        leveling::inspect_json(&log)
+    }
+
+    /// The Leveling tab: the whole lines of the game's log `path` from byte `from` (a number) with one of `marks` (JSON
+    /// `[string]`) in them, JSON `{ next, lines }` (`next`: where the next read starts), or `{ error }`.
+    pub async fn leveling_read(path: String, from: String, marks: String) -> String {
+        bridge::off_thread(move || leveling::read_json(&path, &from, &marks)).await.unwrap_or_default()
     }
 
     /// Starts POB from `dir` translated to `language` ("" for none); an

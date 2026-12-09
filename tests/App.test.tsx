@@ -55,11 +55,11 @@ async function chooseGame(app: App, game: "POE1" | "POE2") {
 test("the home's entries open the main features, whose tabs are then always on the bar and switch with no way back", async () => {
   const app = await open("../App.tsx", { width: 1280, height: 820, network: { "https://poe.ninja/*": () => ({ error: "offline" }) } });
   await home(app);
-  for (const entry of ["home-pob", "home-characters", "home-market", "home-patch", "home-atlas"]) await app.waitFor(`id:${entry}`);
+  for (const entry of ["home-pob", "home-characters", "home-market", "home-patch", "home-leveling", "home-atlas"]) await app.waitFor(`id:${entry}`);
   // On the home, its entries in place of the tabs
   expect(app.texts()).not.toContain("首页");
   await app.press("id:home-market");
-  for (const tab of ["main-home", "main-pob", "main-characters", "main-market", "main-patch", "main-atlas"]) await app.waitFor(`id:${tab}`);
+  for (const tab of ["main-home", "main-pob", "main-characters", "main-market", "main-patch", "main-leveling", "main-atlas"]) await app.waitFor(`id:${tab}`);
   await app.waitFor("id:nav-opportunities");
   await app.press("id:main-characters");
   await app.waitFor("text:获取角色");

@@ -48,6 +48,8 @@ return function(s)
 				gems[j] = {
 					index = j,
 					id = gem.gemData and gem.gemData.id or nil,
+					-- the game's id of the gem (BaseItemTypes.Id); a transfigured gem's is its base gem's
+					gameId = gem.gemData and gem.gemData.gameId or nil,
 					name = (gem.gemData and gem.gemData.name) or (effect and effect.name) or gem.nameSpec or "",
 					level = gem.level,
 					quality = gem.quality,

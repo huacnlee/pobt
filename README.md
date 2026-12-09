@@ -25,7 +25,7 @@ Chinese, Traditional Chinese and Korean are included.
 - The translations are plain CSV files in the `trs` folder beside `POBT.exe`: edit them to fix one or add your own (an update of POBT replaces the folder, so keep a copy of your changes).
 - POBT updates itself when a new version is out, and its translations in between: a fix to them reaches you within a few hours, with no new version, in POBT's settings folder (`%APPDATA%\pobt\trs`), which it then reads instead of the `trs` beside `POBT.exe`.
 - Path of Building's own updates (its game data and calculations) come as in Path of Building: once it has downloaded one, the build list shows **Update Path of Building**.
-- **One bar for everything**: the title bar's tabs (Home, POB, Import characters, Market, Price patch, Atlas tree) switch at any time, each kept as it was; the game (Path of Exile or Path of Exile 2), the market's realm and the language are chosen there, for the whole app.
+- **One bar for everything**: the title bar's tabs (Home, POB, Import characters, Market, Price patch, Leveling, Atlas tree) switch at any time, each kept as it was; the game (Path of Exile or Path of Exile 2), the market's realm and the language are chosen there, for the whole app.
 - **Import characters** from an account, as a build code or a build saved in Path of Building: see below.
 - **AI build analysis**: in the build editor's **Analysis** tab, have the AI already on your computer, Claude Code or Codex, rate the open build by damage, defence, recovery, ailments, utility and gear, with what to change first. POBT sends it no account and keeps no key: the agent runs as you signed it in.
 - **The build editor's tools**: an Overview, node power and timeless jewels on the tree, a support gem optimiser, and scenes of configuration. See below.
@@ -35,6 +35,7 @@ Chinese, Traditional Chinese and Korean are included.
 - **Atlas tree** (Path of Exile): a tab of its own, the Atlas passive tree with the official site's art, in your language: click a node to allocate the way to it, search, see the stats added up; import a link of pathofexile.com (or Tencent's, Taiwan's, Kakao's site, which poeplanner and other planners read and write too) and export one.
 - **Market** (Path of Exile and Path of Exile 2, the official realm and Tencent's): the prices dearest first and their search, what the market is doing, each item's history, the trades worth making, a watchlist with alerts and a ledger of your trades. See below.
 - **Price patch** (Path of Exile and Path of Exile 2): a tab of its own, today's prices written into the game's own item names, so the game shows them on the ground, in tooltips and in the stash (`Divine Orb ‹172C›`). See below.
+- **Leveling** (Path of Exile and Path of Exile 2, the official clients and Tencent's): a tab of its own that follows your way through the campaign from the game's log, as you play: the area you are in and the experience it gives you, the time of each act against your best run, the act's route, and where the open build's gems are got. See below.
 
 <p align="center"><img src="website/public/screenshots/ai-en.webp" alt="AI build analysis" width="800"></p>
 
@@ -84,6 +85,29 @@ WeGame) and takes any other folder.
 - Only the game's index and a bundle of POBT's own are written: the index as it was is kept in POBT's folder, and
   Restore writes it back. Changing the game's files is not something Grinding Gear Games or Tencent endorse: use it at
   your own risk.
+
+## Leveling
+
+The **Leveling** tab follows the campaign as you play, the way [poenavi](https://github.com/buri34/poenavi) does, from
+the game's log (`logs/Client.txt` beside the game). It finds the games installed in the usual places (Steam, the
+standalone client, Tencent's WeGame) and takes any other log you add; each log is a tab, the one of the game chosen in
+the title bar, latest played first.
+
+- **Now**: the area you are in (its act, level, town or waypoint), your character and its level, and how much of the
+  area's experience you get at that level (the game's experience penalty: best, no penalty, too low, too high).
+- **Run**: a new character's time from its first area to the town past the campaign's end (Karui Shores, the Ziggurat
+  Refuge), the time it reached each act and spent in it against your best run, and its deaths. The time leaves out
+  when the game is closed or nothing happens for 20 minutes. The runs before are listed below it, the best marked.
+- **Route**: each act's areas in the order you meet them, where you are and have been, and the experience each gives
+  you now.
+- **Gems of the build** (Path of Exile): the gems of the build open in POB and where its class gets them, the first
+  quest reward and the first vendor, those you can get now marked; Tencent's own quest rewards on Tencent's client.
+
+Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in every client and language, so
+Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). It reads the
+log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas,
+quests and gems come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and Tencent's
+client (Path of Exile 2), their names in each language from [poedb](https://poedb.tw).
 
 ## The build editor
 
@@ -238,6 +262,7 @@ welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding), the planner POBT runs.
 - [PoeCharm2](https://github.com/Chuanhsing/PoeCharm2), whose contributors wrote the translations ([`trs/SOURCE.md`](trs/SOURCE.md)).
 - [Native Shell](https://nsh.dev), the framework POBT is built with.
+- [poenavi](https://github.com/buri34/poenavi), whose leveling navigator the Leveling tab follows; [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (MIT), its campaign's areas, quests and gems.
 
 Path of Exile is a trademark of Grinding Gear Games. POBT is not affiliated with Grinding Gear Games or the Path of
 Building Community. POBT is licensed under the [Apache License 2.0](LICENSE).
