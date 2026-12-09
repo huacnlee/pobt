@@ -178,7 +178,8 @@ export function Select(props: {
   triggerContent?: JSX.Element;
   /** It opens: options costly to make can be asked for then. */
   onOpen?: () => void;
-  /** 20pt high with small text, for a dense panel (the price check's results bar). */
+  /** 20pt high with small text, for a dense panel (the price check's results bar); its popup as wide as its longest
+   * option, each on one line, though the field is narrower. */
   compact?: boolean;
 }) {
   const chosen = () => {
@@ -209,10 +210,10 @@ export function Select(props: {
       // The popup lines up with the trigger, so the trigger fills the field: the list is as wide as the field and
       // `offset` is the gap below its edge.
       class={`${props.compact ? "h-5" : "h-7"} select-none flex-row items-stretch ${FIELD} hover:bg-accent/40 focus-visible:border-ring ${props.class ?? ""}`}
-      popupClass={`max-h-80 rounded-(--radius) border border-border bg-popover p-1 shadow-lg ${POPUP}`}
+      popupClass={`max-h-80 rounded-(--radius) border border-border bg-popover p-1 shadow-lg ${props.compact ? "min-w-max" : ""} ${POPUP}`}
       popupStartingClass={POPUP_START}
       popupEndingClass={POPUP_END}
-      itemClass={`select-none rounded-sm px-2 py-1 text-sm text-popover-foreground ${WASH} hover:bg-accent focus:bg-accent checked:text-primary`}
+      itemClass={`select-none rounded-sm text-popover-foreground ${props.compact ? "whitespace-nowrap px-1.5 py-0.5 text-xs" : "px-2 py-1 text-sm"} ${WASH} hover:bg-accent focus:bg-accent checked:text-primary`}
       groupClass="px-2 pt-2 pb-1"
       searchClass={`mb-1 h-7 px-2 text-sm text-foreground placeholder:text-muted-foreground ${FIELD} focus:border-ring`}
       trigger={
