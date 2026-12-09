@@ -406,7 +406,7 @@ function LayoutPicker(props: { area: string; n: number }) {
   return (
     <Segmented
       label={t("leveling.map")}
-      items={Array.from({ length: props.n }, (_, i) => ({ value: String(i), label: String(i + 1) }))}
+      items={Array.from({ length: props.n }, (_, i) => ({ value: String(i), label: String(i + 1), testID: `layout-${i + 1}` }))}
       value={String(pickedOf(props.area, props.n))}
       onChange={(v) => pick(props.area, Number(v))}
     />

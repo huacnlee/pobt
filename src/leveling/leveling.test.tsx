@@ -104,3 +104,24 @@ test("lists where the open build's gems are got, for its class", async () => {
   expect(texts).toContain("Act 3 · Siosa sells it after A Fixture of Fate");
   expect(texts).toContain("Act 4 · Reward of Breaking the Seal · Oyun");
 });
+
+// Path of Exile's The Coast has eight layouts: the player picks theirs, the map shown follows, on the page and over
+// the game alike.
+test("the layout picked of an area is the map shown", async () => {
+  const logs = JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/poe1-coast.txt", tencent: false }]);
+  const settings = JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe1", language: null });
+  const app = await open("./leveling.fixture.tsx", {
+    locale: "en",
+    width: 1280,
+    height: 1400,
+    platform: "windows",
+    network: {},
+    modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": settings } },
+  });
+  await app.waitFor("The Coast", { timeout: 15000 });
+  expect(app.texts()).toContain("8 layouts: the game picks one; tell which by where you start");
+  expect(app.accessibility("id:layout-1")?.selected).toBe(true);
+  await app.press("id:layout-3");
+  await app.waitUntil(() => app.accessibility("id:layout-3")?.selected === true, { timeout: 3000 });
+  expect(app.accessibility("id:layout-1")?.selected).toBe(false);
+});
