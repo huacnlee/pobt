@@ -27,8 +27,8 @@
   "rust": "ext/pobt-native",
   "theme": "theme.json",
   "dependencies": {
-    "nsh-icon": "^0.2.3",
-    "nsh-icon-lucide": "^0.2.3",
+    "nsh-icon": "^0.2.4",
+    "nsh-icon-lucide": "^0.2.4",
     "nsmetry": "^0.1.1"
   },
   "capabilities": {
