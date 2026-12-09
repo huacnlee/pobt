@@ -1,16 +1,18 @@
 import { expect, test } from "bun:test";
-import { parseItem } from "../item";
-import { defaultFilters, hasBulkExchange, isBulk, searchOf, staticIdOf } from "../price";
+import { parseItem, weaponDps } from "../item";
+import { defaultFilters, hasBulkExchange, isBulk, searchOf, startMods, staticIdOf } from "../price";
 import type { ModFilter } from "../stats";
 
-const life: ModFilter = { id: "explicit.stat_3299347043", text: "+78 to maximum Life", type: "explicit", value: 78, min: 78, max: null, on: false };
-const fire: ModFilter = { id: "explicit.stat_3372524247", text: "+40% to Fire Resistance", type: "explicit", value: 40, min: 40, max: null, on: false };
+const life: ModFilter = { id: "explicit.stat_3299347043", text: "+78 to maximum Life", type: "explicit", stat: "+# to maximum Life", value: 78, min: 78, max: null, on: false };
+const fire: ModFilter = { id: "explicit.stat_3372524247", text: "+40% to Fire Resistance", type: "explicit", stat: "+#% to Fire Resistance", value: 40, min: 40, max: null, on: false };
+/** An item copied, its lines given apart. */
+const copied = (...lines: string[]) => parseItem(lines.join("\n"))!;
 
-test("a unique by its name and base, corrupted as it is, its mods not asked", () => {
-  const item = parseItem("Item Class: Belts\nRarity: Unique\nHeadhunter\nLeather Belt\n--------\nItem Level: 84\n--------\n+40 to maximum Life")!;
-  const f = defaultFilters(item, [life]);
-  expect(f.mods[0].on).toBe(false);
-  expect(searchOf(item, f)).toEqual({
+test("a unique by its name and base, corrupted as it is, its explicit mods ticked at their rolls", () => {
+  const item = copied("Item Class: Belts", "Rarity: Unique", "Headhunter", "Leather Belt", "--------", "Item Level: 84", "--------", "+40 to maximum Life");
+  const f = defaultFilters(item, startMods(item, [life], [], { spread: 0 }));
+  expect(f.mods[0]).toMatchObject({ on: true, min: 78 });
+  expect(searchOf(item, { ...f, mods: [] })).toEqual({
     query: {
       status: { option: "online" },
       name: "Headhunter",
@@ -22,9 +24,9 @@ test("a unique by its name and base, corrupted as it is, its mods not asked", ()
   });
 });
 
-test("a rare by its base and its mods at nine tenths of their rolls, any rarity but unique", () => {
-  const item = parseItem("Item Class: Rings\nRarity: Rare\nDoom Loop\nRuby Ring\n--------\nItem Level: 81\n--------\n+78 to maximum Life\n+40% to Fire Resistance")!;
-  const f = defaultFilters(item, [life, fire]);
+test("a rare by its base, never its name, any rarity but unique; its mods at nine tenths of their rolls", () => {
+  const item = copied("Item Class: Rings", "Rarity: Rare", "Doom Loop", "Ruby Ring", "--------", "Item Level: 81", "--------", "+78 to maximum Life", "+40% to Fire Resistance");
+  const f = defaultFilters(item, startMods(item, [life, fire], []));
   const q = searchOf(item, f).query;
   expect(q.type).toBe("Ruby Ring");
   expect(q.name).toBeUndefined();
@@ -38,12 +40,62 @@ test("a rare by its base and its mods at nine tenths of their rolls, any rarity 
       ],
     },
   ]);
-  // the player's changes: one mod off, item level and offline sellers asked
-  const changed = { ...f, online: false, itemLevel: { ...f.itemLevel, on: true }, mods: f.mods.map((m) => (m.id === fire.id ? { ...m, on: false } : m)) };
+  // the player's changes: one mod off, item level, any listing, by its category, not mirrored, fractured
+  const changed = {
+    ...f,
+    status: "any" as const,
+    byCategory: true,
+    mirrored: "no" as const,
+    fractured: "yes" as const,
+    itemLevel: { ...f.itemLevel, on: true },
+    mods: f.mods.map((m) => (m.id === fire.id ? { ...m, on: false } : m)),
+  };
   const q2 = searchOf(item, changed).query;
   expect(q2.status).toEqual({ option: "any" });
-  expect((q2.filters as Record<string, { filters: Record<string, unknown> }>).misc_filters.filters.ilvl).toEqual({ min: 81 });
+  expect(q2.type).toBeUndefined();
+  expect(q2.filters).toEqual({
+    type_filters: { filters: { category: { option: "accessory.ring" }, rarity: { option: "nonunique" } } },
+    misc_filters: { filters: { ilvl: { min: 81 }, mirrored: { option: "false" }, fractured_item: { option: "true" } } },
+  });
   expect((q2.stats as { filters: unknown[] }[])[0].filters).toHaveLength(1);
+});
+
+test("an item's defences, a weapon's damage per second, its influences, split and synthesised", () => {
+  const item = copied(
+    "Item Class: Body Armours",
+    "Rarity: Rare",
+    "Grim Shell",
+    "Astral Plate",
+    "--------",
+    "Armour: 1897 (augmented)",
+    "--------",
+    "Item Level: 85",
+    "--------",
+    "Shaper Item",
+    "Split",
+    "Synthesised Item",
+  );
+  expect(item).toMatchObject({ defences: { ar: 1897 }, influences: ["shaper"], split: true, synthesised: true, category: "armour.chest" });
+  const f = defaultFilters(item, []);
+  expect(f.ar).toEqual({ on: false, min: 1707.3, max: null });
+  const q = searchOf(item, { ...f, ar: { ...f.ar, on: true }, split: "yes", synthesised: "yes" }).query;
+  expect(q.filters).toMatchObject({
+    armour_filters: { filters: { ar: { min: 1707.3 } } },
+    misc_filters: { filters: { split: { option: "true" }, synthesised_item: { option: "true" }, shaper_item: { option: "true" } } },
+  });
+  const claw = copied("物品类别: 爪", "稀 有 度: 传奇", "贪婪之暗 ‹~6D›", "刺眼钩", "--------", "爪", "品质: +20% (augmented)", "物理伤害: 185-329 (augmented)", "攻击暴击率: 7.50%", "每秒攻击次数: 1.50", "--------", "物品等级: 85");
+  expect(claw.name).toBe("贪婪之暗");
+  expect(claw.weapon).toEqual({ dps: 385.5, pdps: 385.5, edps: 0, aps: 1.5, crit: 7.5 });
+  expect(claw.category).toBe("weapon.claw");
+  const wf = defaultFilters(claw, [], { spread: 0 });
+  expect(searchOf(claw, { ...wf, dps: { ...wf.dps, on: true } }).query.filters).toMatchObject({ weapon_filters: { filters: { dps: { min: 385.5 } } } });
+  // a weapon under 20% quality: its physical damage as at 20%
+  expect(weaponDps({ physical: 100, elemental: 0, chaos: 0, aps: 1 }, 0, 100).pdps).toBe(110);
+});
+
+test("the listings' status as chosen", () => {
+  const item = copied("Item Class: Belts", "Rarity: Unique", "Headhunter", "Leather Belt");
+  expect(searchOf(item, defaultFilters(item, [], { status: "securable" })).query.status).toEqual({ option: "securable" });
 });
 
 test("a gem by its level and quality; Tencent's words as they are", () => {
@@ -79,7 +131,7 @@ test("a currency or a card is priced by the bulk exchange, by its id in the site
 
 test("prices asked in a currency chosen; Tencent's site has no bulk exchange", () => {
   const item = parseItem(["Item Class: Belts", "Rarity: Unique", "Headhunter", "Leather Belt"].join("\n"))!;
-  const q = searchOf(item, defaultFilters(item, [], "divine")).query;
+  const q = searchOf(item, defaultFilters(item, [], { currency: "divine" })).query;
   expect(q.filters).toMatchObject({ trade_filters: { filters: { price: { option: "divine" } } } });
   expect(searchOf(item, defaultFilters(item, [])).query.filters).not.toHaveProperty("trade_filters");
   expect(hasBulkExchange("https://poe.game.qq.com/")).toBe(false);

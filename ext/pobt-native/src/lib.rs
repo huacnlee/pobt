@@ -632,8 +632,9 @@ impl Pob {
         leveling::inspect_json(&log)
     }
 
-    /// The price check: presses Ctrl+C for the window in front (the game, over an item), as the player's hotkey asks;
-    /// "" once sent, "elevated" when the game runs as administrator and POBT does not, else why not (Windows only).
+    /// The price check: presses Ctrl+Alt+C (the advanced copy) for the window in front (the game, over an item), as
+    /// the player's hotkey asks; "" once sent, "elevated" when the game runs as administrator and POBT does not, else
+    /// why not (Windows only).
     pub fn price_copy() -> String {
         leveling::copy_item()
     }

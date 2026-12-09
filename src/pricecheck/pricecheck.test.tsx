@@ -6,6 +6,10 @@ const LEAGUES = JSON.stringify({ result: [{ id: "Standard", text: "Standard", re
 const STATS = JSON.stringify([
   { id: "explicit.stat_3299347043", text: "+# to maximum Life", type: "explicit" },
   { id: "explicit.stat_3372524247", text: "+#% to Fire Resistance", type: "explicit" },
+  { id: "fractured.stat_3372524247", text: "+#% to Fire Resistance", type: "fractured" },
+  { id: "explicit.stat_2250533757", text: "#% increased Movement Speed", type: "explicit" },
+  { id: "pseudo.pseudo_total_life", text: "+# total maximum Life", type: "pseudo" },
+  { id: "pseudo.pseudo_total_elemental_resistance", text: "+#% total Elemental Resistance", type: "pseudo" },
 ]);
 
 type Search = { realm: string; league: string; search: { query: Record<string, any> } };
@@ -63,7 +67,7 @@ test("a unique copied is searched on the realm's trade site and shows its listin
   // each price apart, its currency by its name; a seller's two at one price on one row; how long ago each was listed
   await app.waitFor("text:× 2", { timeout: 20000 });
   const texts = app.texts();
-  expect(texts).toContain("Unique · Item level 84");
+  expect(texts).toContain("Headhunter");
   expect(texts).toContain("Leather Belt");
   for (const text of ["Price", "iLvl", "Seller", "Listed", "5", "Divine Orb", "6", "84", "a", "b", "c", "3 min ago", "5 h ago", "2 d ago"]) expect(texts).toContain(text);
   expect(texts).toContain("Matched");
@@ -72,30 +76,59 @@ test("a unique copied is searched on the realm's trade site and shows its listin
   expect(app.asked[0].search.query.filters.misc_filters.filters.corrupted).toEqual({ option: "true" });
 });
 
-test("a rare opens on its mods, not searched until Search: by its base and the mods ticked; a choice changed waits for Search", async () => {
+test("a rare opens on its filters, not searched: by its base and what is ticked (its pseudo totals in place of their mods) once Search is pressed", async () => {
   const app = await start();
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
-  await app.type("label:Copied", "Item Class: Rings|Rarity: Rare|Doom Loop|Ruby Ring|--------|Item Level: 81|--------|+78 to maximum Life|+40% to Fire Resistance");
+  await app.type("label:Copied", "Item Class: Rings|Rarity: Rare|Doom Loop|Ruby Ring|--------|Item Level: 81|--------|+78 to maximum Life|+40% to Fire Resistance|25% increased Movement Speed");
   await app.press("text:Run check");
   await app.waitFor("label:+40% to Fire Resistance", { timeout: 20000 });
   await app.waitFor("text:Tick the mods to search by, then Search.", { timeout: 5000 });
+  for (const text of ["Doom Loop", "Ruby Ring", "Type: Rings", "Rarity", "Corrupted", "Item level", "+78 total maximum Life", "+40% total Elemental Resistance", "Explicit"]) expect(app.texts()).toContain(text);
+  expect(app.accessibility("label:+78 to maximum Life")?.checked).toBe("false");
+  expect(app.accessibility("label:+78 total maximum Life")?.checked).toBe("true");
+  await app.wait(300);
   expect(app.asked).toHaveLength(0);
   await app.press("text:Search");
   await app.waitUntil(() => app.asked.length === 1, { timeout: 20000 });
-  expect(app.asked[0].search.query.type).toBe("Ruby Ring");
-  expect(app.asked[0].search.query.name).toBeUndefined();
-  expect(app.asked[0].search.query.stats[0].filters.map((f: { id: string }) => f.id)).toEqual(["explicit.stat_3299347043", "explicit.stat_3372524247"]);
+  const q = app.asked[0].search.query;
+  expect(q.type).toBe("Ruby Ring");
+  expect(q.name).toBeUndefined();
+  expect(q.filters.type_filters.filters.rarity).toEqual({ option: "nonunique" });
+  expect(q.stats[0].filters).toEqual([
+    { id: "pseudo.pseudo_total_life", value: { min: 70.2 }, disabled: false },
+    { id: "pseudo.pseudo_total_elemental_resistance", value: { min: 36 }, disabled: false },
+    { id: "explicit.stat_2250533757", value: { min: 22.5 }, disabled: false },
+  ]);
   await app.waitFor("text:Matched", { timeout: 10000 });
-  // a mod unticked, online only off: nothing asked until Search
+  // changed: the total off, its fire resistance on, by the ring's type; the last results stay, nothing asked till Search
+  await app.press("label:+40% total Elemental Resistance");
   await app.press("label:+40% to Fire Resistance");
-  await app.press("label:Online only");
-  await app.waitFor("text:Search", { timeout: 5000 });
-  await app.wait(500);
+  await app.press("label:Type: Rings");
+  await app.waitFor("text:Results of the last search: press Search for these filters.", { timeout: 5000 });
+  expect(app.texts()).toContain("Matched");
+  await app.wait(300);
   expect(app.asked).toHaveLength(1);
   await app.press("text:Search");
   await app.waitUntil(() => app.asked.length === 2, { timeout: 20000 });
-  expect(app.asked[1].search.query.stats[0].filters.map((f: { id: string }) => f.id)).toEqual(["explicit.stat_3299347043"]);
-  expect(app.asked[1].search.query.status).toEqual({ option: "any" });
+  const q2 = app.asked[1].search.query;
+  expect(q2.type).toBeUndefined();
+  expect(q2.filters.type_filters.filters.category).toEqual({ option: "accessory.ring" });
+  expect(q2.stats[0].filters.map((f: { id: string }) => f.id)).toEqual(["pseudo.pseudo_total_life", "explicit.stat_3372524247", "explicit.stat_2250533757"]);
+});
+
+test("a unique with mods opens on them, its explicit mods ticked; searched only by Search", async () => {
+  const app = await start();
+  await app.waitFor("Nothing checked yet", { timeout: 15000 });
+  await app.type("label:Copied", "Item Class: Belts|Rarity: Unique|Headhunter|Leather Belt|--------|Item Level: 84|--------|{ Unique Modifier — Life }|+60(50-60) to maximum Life");
+  await app.press("text:Run check");
+  await app.waitFor("label:+60 to maximum Life", { timeout: 20000 });
+  expect(app.accessibility("label:+60 to maximum Life")?.checked).toBe("true");
+  await app.wait(300);
+  expect(app.asked).toHaveLength(0);
+  await app.press("text:Search");
+  await app.waitUntil(() => app.asked.length === 1, { timeout: 20000 });
+  expect(app.asked[0].search.query).toMatchObject({ name: "Headhunter", type: "Leather Belt" });
+  expect(app.asked[0].search.query.stats[0].filters).toEqual([{ id: "explicit.stat_3299347043", value: { min: 54 }, disabled: false }]);
 });
 
 test("an item's links are searched as at least so many, typed", async () => {

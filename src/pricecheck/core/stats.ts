@@ -3,7 +3,11 @@
 // stats (`/api/trade/data/stats`, as Path of Building keeps them) in the client's words: the official site's English,
 // Tencent's Chinese. A line the site words the other way ("reduced" where it says "increased", 降低 for 提高) is its
 // stat with the value negated. A line's mark (" (implicit)", " (crafted)") says which kind of stat it is; a line with
-// none is an explicit one, else what the site has. No NSH in it.
+// none is an explicit one, else what the site has. The game's advanced copy (Ctrl+Alt+C) heads each mod with what it
+// is (`{ Prefix Modifier "Hale" (Tier: 2) — Life }`, Tencent's `{ 基底属性 — 生命 }`) and writes each roll's range
+// after it (`123(90-130)%`): its kind and tier come from the head, its range is dropped from the line; a mod worded
+// over two lines is read whole. Each mod keeps every kind the site has its stat as (explicit, fractured, enchant…), to
+// be searched as another. No NSH in it.
 
 /** A stat of the trade site, as `Pob.tradeSiteStats` gives it: its id, English text, type, and Tencent's wordings of it
  * (its site's, then the others its items say it with). */
@@ -14,18 +18,32 @@ export interface SiteStat {
   zh?: string[];
 }
 
+/** A kind of stat the site has a mod's stat as, and its id there. */
+export interface StatOption {
+  type: string;
+  id: string;
+}
+
 /** A mod of the item as a filter of the search: its stat, the line it is, its value, the range searched. */
 export interface ModFilter {
   id: string;
-  /** The line as the item says it. */
+  /** The line as the item says it (its rolls' ranges dropped). */
   text: string;
   type: string;
+  /** The site's English text of its stat ("+# to maximum Life"), what the pseudo totals are made of. */
+  stat: string;
   /** Its value (the average of a range's, "Adds 10 to 20": 15); null for a stat without a number. */
   value: number | null;
   min: number | null;
   max: number | null;
   /** Whether the search asks for it. */
   on: boolean;
+  /** The kinds of stat the site has it as, its own first. */
+  options?: StatOption[];
+  /** Its tier, as the advanced copy says it (1 the best). */
+  tier?: number;
+  /** A pseudo total's key (its words: `price.pseudo.<key>`). */
+  key?: string;
 }
 
 const NUMBER = /[+-]?\d+(?:\.\d+)?/g;
@@ -51,14 +69,50 @@ const MARKS: [RegExp, string[]][] = [
 ];
 const UNMARKED = ["explicit", "implicit", "crafted", "enchant", "fractured"];
 
+/** What an advanced copy's head says a mod is: the kinds of stat it is, and its tier. */
+export interface ModHead {
+  kinds: string[];
+  tier?: number;
+}
+
+/** The head of a mod in the advanced copy (`{ … }`), or null for another line. */
+export function headOf(line: string): ModHead | null {
+  const m = /^\{(.*)\}$/.exec(line.trim());
+  if (!m) return null;
+  const words = m[1].split(/\s[—–-]\s/)[0];
+  const tier = /(?:Tier|Rank|阶级|阶|等阶|级别)\s*[:：]?\s*(\d+)/.exec(words);
+  const kinds = /Implicit|基底|固定/.test(words)
+    ? ["implicit"]
+    : /Enchant|附魔/.test(words)
+      ? ["enchant"]
+      : /Crafted|工艺|大师/.test(words)
+        ? ["crafted"]
+        : /Fractured|破裂|分裂/.test(words)
+          ? ["fractured", "explicit"]
+          : /Scourge|灾魇/.test(words)
+            ? ["scourge"]
+            : ["explicit"];
+  return { kinds, tier: tier ? Number(tier[1]) : undefined };
+}
+
+/** A line of the advanced copy as the plain copy says it: each roll's range (`123(90-130)`) and the note on a value
+ * that does not scale (" — Unscalable Value", " — 数值不可调整") dropped. */
+export const plainLine = (line: string) =>
+  line
+    .replace(/(\d)\((?:[+-]?\d+(?:\.\d+)?)(?:-[+-]?\d+(?:\.\d+)?)?\)/g, "$1")
+    .replace(/\s+[—–]\s+(?:Unscalable Value|数值不可调整)$/, "")
+    .trim();
+
 /** The site's stats by their shape, in one language's words. */
 export class StatIndex {
   private byShape = new Map<string, SiteStat[]>();
+  private all: SiteStat[];
 
   /** The stats of `stats` in `language`'s words: "en" the English, "zh-CN" Tencent's; any other has none. */
   constructor(stats: SiteStat[], language: string) {
+    this.all = stats;
     for (const s of stats) {
-      if (s.type === "pseudo" || s.text.includes("\n")) continue;
+      if (s.type === "pseudo") continue;
       const texts = language === "en" ? [s.text] : language === "zh-CN" ? (s.zh ?? []) : [];
       for (const text of texts) {
         const key = shapeOf(text);
@@ -73,10 +127,16 @@ export class StatIndex {
     return this.byShape.size;
   }
 
-  /** The stat `line` is (of the kind its mark says), its value: null when the site has none it is. */
-  match(line: string): ModFilter | null {
-    let kinds = UNMARKED;
-    let text = line.trim();
+  /** The site's stat of `type` worded `text` in English ("+# total maximum Life", "pseudo"). */
+  statOf(text: string, type: string): SiteStat | undefined {
+    return this.all.find((s) => s.type === type && s.text === text);
+  }
+
+  /** The stat `line` is (of the kinds its mark, or its head's `kinds`, say), its value: null when the site has none it
+   * is. */
+  match(line: string, kindsOf?: string[]): ModFilter | null {
+    let kinds = kindsOf ?? UNMARKED;
+    let text = plainLine(line);
     for (const [mark, k] of MARKS) {
       if (mark.test(text)) {
         text = text.replace(mark, "");
@@ -94,17 +154,30 @@ export class StatIndex {
       const stat = kinds.map((k) => found.find((s) => s.type === k)).find(Boolean);
       if (!stat) continue;
       const v = value === null ? null : Math.round(value * sign * 100) / 100;
+      const options = [stat, ...found.filter((s) => s !== stat && UNMARKED.includes(s.type))].map((s) => ({ type: s.type, id: s.id }));
       // a negated value ("10% reduced Mana Cost": -10) is as good as it is or lower
-      return { id: stat.id, text: line.trim(), type: stat.type, value: v, min: sign > 0 ? v : null, max: sign > 0 ? null : v, on: false };
+      return { id: stat.id, text: text.replace(/\n/g, " "), type: stat.type, stat: stat.text, value: v, min: sign > 0 ? v : null, max: sign > 0 ? null : v, on: false, options };
     }
     return null;
   }
 
-  /** The mods of an item's lines, each stat once. */
+  /** The mods of an item's lines, each stat once; a mod worded over two or three lines read whole. */
   mods(lines: string[]): ModFilter[] {
     const out: ModFilter[] = [];
-    for (const l of lines) {
-      const m = this.match(l);
+    let head: ModHead | null = null;
+    for (let i = 0; i < lines.length; i++) {
+      const h = headOf(lines[i]);
+      if (h) {
+        head = h;
+        continue;
+      }
+      let m = this.match(lines[i], head?.kinds);
+      // a mod worded over the next lines of its head
+      for (let more = 1; !m && head && more <= 2 && i + more < lines.length && !headOf(lines[i + more]); more++) {
+        m = this.match(lines.slice(i, i + more + 1).join("\n"), head.kinds);
+        if (m) i += more;
+      }
+      if (m && head?.tier !== undefined) m.tier = head.tier;
       if (m && !out.some((o) => o.id === m.id)) out.push(m);
     }
     return out;

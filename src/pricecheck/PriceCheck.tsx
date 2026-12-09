@@ -1,15 +1,16 @@
-// The price check's page (a section of the Market tab: 查价) and its window, laid out and behaving as Awakened PoE
-// Trade's (MIT). The page: how to check (the hotkey, its keys, watching the clipboard) and the item checked last as
-// the window shows it. The window: one dense column over the game, the game's height beside the panel the item was in
-// (its place kept once the player moves it): the item's name and base, the search's filters as small buttons (its
-// name or base, links, item level, quality, corrupted, the mods shown or hidden) and the mods a line each with their
-// least and most; a bar with how many the site matched, online only, the currency prices are asked in and the search
-// on the trade site; then the listings a row each (price, item level, quality, seller, how long ago) or the bulk
-// exchange's offers (what one costs, pay / get, stock, fulfil, how long ago) with what the copied stack and a full one
-// are worth. Nothing but Search (or Enter) asks the site, the trade site's limits being few: a unique, a currency or
-// a card is searched once as it opens; an item with mods to choose waits for Search. It stays while the pointer goes
-// about, and closes on a click out of it (in the game), another window taking the keyboard, Escape, its close button,
-// the trade site opened.
+// The price check's page (a section of the Market tab: 查价) and its window, laid out as Awakened PoE Trade's (MIT)
+// and the Chinese checkers' "pick the filters, then search" panel. The page: how to check (the hotkey, its keys,
+// watching the clipboard, the mods ticked as an item opens, how far under a roll its least starts) and the item checked
+// last as the window shows it. The window: one column over the game, the game's height beside the panel the item was
+// in (kept where the player moves it): the item's name, base and type to search it by; its rarity and states
+// (corrupted, mirrored, fractured, split, synthesised, influences) to choose; its numbers (defences, damage per second,
+// item level, sockets, links, quality, gem level) with their least and most; its mods and pseudo totals a line each,
+// with the kind of stat each is searched as, its tier, its least and most; a bar of the league, the listings' status,
+// the currency prices are asked in, Search, the filters folded, the search on the trade site; then the listings a row
+// each or the bulk exchange's offers. Nothing but Search (or Enter) asks the site, the trade site's limits being few:
+// a currency or a card is searched once as it opens; an item with mods waits for Search; a filter changed leaves the
+// last results there, dimmed, until Search. It stays while the pointer goes about, and closes on a click out of it (in
+// the game), another window taking the keyboard, Escape, its close button, the trade site opened.
 import { effect, type JSX, openUrl, Scroll, signal, Storage, Text, untracked, View } from "nsh";
 import { displays, Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
@@ -18,9 +19,9 @@ import { Badge, Button, Card, Checkbox, Empty, IconButton, Input, NumberField, S
 import { t, tx } from "../market/data/i18n";
 import { Page } from "../market/ui/Page";
 import { trim } from "../market/ui/format";
-import { realmNameOf } from "../editor/market-realm";
+import { realmNameOf, realmsOf, siteQuery } from "../editor/market-realm";
 import { ageOf, listingRows, offerRows, offerSides, stackValue } from "./core/listing";
-import { type PriceFilters, priceOptions, type Range, rollFloor } from "./core/price";
+import { type Either, type PriceFilters, priceOptions, type Range, rollFloor, searchOf, type Status } from "./core/price";
 import type { ModFilter } from "./core/stats";
 import { follow, placement, type Point, type Rect, rectToPoints, type ScreenDisplay, toPoints } from "./core/window";
 import {
@@ -34,6 +35,7 @@ import {
   notice,
   priceSettings,
   searchAgain,
+  siteLeagues,
   startPriceCheck,
 } from "./store";
 
@@ -41,6 +43,12 @@ import {
 const currencyName = (id: string) => {
   const name = tx(`price.currency.${id}`);
   return name.endsWith(`price.currency.${id}`) ? id : name;
+};
+
+/** Words of a key made at run time, or `fallback` when locales/ has none. */
+const wordsOr = (key: string, fallback: string, options?: Record<string, unknown>) => {
+  const w = tx(key, options);
+  return w.endsWith(key) ? fallback : w;
 };
 
 /** How long ago `indexed` (ISO) was, in the player's words: "3 分钟前". */
@@ -53,46 +61,16 @@ const agoText = (indexed: string) => {
 function Amount(props: { amount: number; currency: string }) {
   return (
     <View class="min-w-0 flex-row items-baseline gap-1">
-      <Text class="font-mono text-xs font-semibold tabular-nums text-primary">{trim(props.amount)}</Text>
+      <Text class="font-mono text-sm font-semibold tabular-nums text-primary">{trim(props.amount)}</Text>
       <Text class="shrink truncate text-xs text-foreground">{currencyName(props.currency)}</Text>
     </View>
   );
 }
 
-/** The item checked, in two lines: its name in its rarity's colour and its base; its rarity, levels, corrupted. */
-function ItemHeader(props: { c: Checked }) {
-  const i = () => props.c.item;
-  const tone = () => (["normal", "magic", "rare", "unique"].includes(i().rarity) ? `text-rarity-${i().rarity}` : "text-foreground");
-  const facts = () =>
-    [
-      tx(`price.rarity.${i().rarity}`),
-      i().gemLevel ? t("price.gem", { level: i().gemLevel!, quality: i().quality ?? 0 }) : "",
-      i().itemLevel ? t("price.itemLevel", { level: i().itemLevel! }) : "",
-    ]
-      .filter(Boolean)
-      .join(" · ");
-  return (
-    <View class="gap-px">
-      <View class="flex-row flex-wrap items-baseline gap-x-1.5">
-        <Text class={`text-sm font-semibold ${tone()}`}>{i().name}</Text>
-        <If when={i().base !== i().name}>
-          <Text class="text-xs text-foreground">{i().base}</Text>
-        </If>
-      </View>
-      <View class="flex-row flex-wrap items-baseline gap-x-1.5">
-        <Text class="text-xs text-muted-foreground">{facts()}</Text>
-        <If when={i().corrupted}>
-          <Text class="text-xs text-destructive">{t("price.corrupted")}</Text>
-        </If>
-      </View>
-    </View>
-  );
-}
-
-const CHIP = "h-5 flex-row items-center gap-1 rounded-sm border";
+const CHIP = "h-6 flex-row items-center gap-1 rounded-sm border";
 const chipTone = (on: boolean) => (on ? "border-primary/70 bg-primary/15" : "border-border bg-foreground/5");
 
-/** A filter turned on and off (Awakened PoE Trade's logical button): bordered while on. */
+/** A filter turned on and off, bordered while on: the item's name, its base, its type, online only. */
 function Chip(props: { label: string; on: boolean; onPress: () => void }) {
   return (
     <View
@@ -100,59 +78,93 @@ function Chip(props: { label: string; on: boolean; onPress: () => void }) {
       accessibilityLabel={props.label}
       accessibilityState={{ checked: props.on }}
       onPress={props.onPress}
-      class={`${CHIP} select-none px-1.5 hover:bg-foreground/10 ${chipTone(props.on)}`}
+      class={`${CHIP} select-none px-2 hover:bg-foreground/10 ${chipTone(props.on)}`}
     >
-      <Text class={`text-xs ${props.on ? "text-foreground" : "text-muted-foreground"}`}>{props.label}</Text>
+      <Text class={`text-sm ${props.on ? "text-foreground" : "text-muted-foreground"}`}>{props.label}</Text>
     </View>
   );
 }
 
-/** A chip's name, turning its filter on and off. */
-function ChipName(props: { label: string; on: boolean; onPress: () => void }) {
+/** A choice of the search with its name before it (a rarity, a state, the league…). */
+function Choice(props: { label: string; value: string; options: { value: string; title: string }[]; onChange: (v: string) => void; class?: string }) {
   return (
-    <View role="checkbox" accessibilityLabel={props.label} accessibilityState={{ checked: props.on }} onPress={props.onPress} class="h-full select-none justify-center pl-1.5">
-      <Text class={`text-xs ${props.on ? "text-foreground" : "text-muted-foreground"}`}>{props.label}</Text>
+    <View class="flex-row items-center gap-1">
+      <Text class="text-sm text-muted-foreground">{props.label}</Text>
+      <Select compact label={props.label} options={props.options} value={props.value} onChange={props.onChange} class={props.class ?? "w-16"} />
     </View>
   );
 }
 
-/** A number filter (Awakened PoE Trade's numeric button): its name turning it on and off, then its least; a value typed
- * turns it on, Enter searches. */
-function NumberChip(props: { label: string; r: Range; onChange: (r: Range) => void; onSubmit: () => void; min?: number; max?: number }) {
+const EITHERS: Either[] = ["any", "yes", "no"];
+const eitherOptions = () => EITHERS.map((e) => ({ value: e, title: tx(`price.either.${e}`) }));
+
+/** A yes-or-no filter: any, yes, no. */
+function EitherChoice(props: { label: string; value: Either; onChange: (e: Either) => void }) {
+  return <Choice label={props.label} value={props.value} options={eitherOptions()} onChange={(v) => props.onChange(v as Either)} />;
+}
+
+/** A number filter, a line: its name turning it on and off, its least and most; a value typed turns it on, Enter
+ * searches. */
+function NumberRow(props: { label: string; r: Range; onChange: (r: Range) => void; onSubmit: () => void; min?: number; max?: number }) {
   return (
-    <View class={`${CHIP} pr-px ${chipTone(props.r.on)}`}>
-      <ChipName label={props.label} on={props.r.on} onPress={() => props.onChange({ ...props.r, on: !props.r.on })} />
-      <NumberField
-        compact
-        label={`${props.label} ${t("price.min")}`}
-        placeholder={t("price.min")}
-        value={props.r.min}
-        onChange={(min) => props.onChange({ ...props.r, min, on: true })}
-        onSubmit={props.onSubmit}
-        min={props.min}
-        max={props.max}
-        class="h-4 w-11 border-0"
-      />
+    <View class="w-1/2 flex-row items-center gap-1 pr-2">
+      <View
+        role="checkbox"
+        accessibilityLabel={props.label}
+        accessibilityState={{ checked: props.r.on }}
+        onPress={() => props.onChange({ ...props.r, on: !props.r.on })}
+        class={`h-6 min-w-0 flex-1 select-none justify-center rounded-sm px-1 ${props.r.on ? "bg-primary/15" : "hover:bg-foreground/10"}`}
+      >
+        <Text class={`truncate text-sm ${props.r.on ? "font-semibold text-primary" : "text-muted-foreground"}`}>{props.label}</Text>
+      </View>
+      <NumberField compact label={`${props.label} ${t("price.min")}`} placeholder={t("price.min")} value={props.r.min} min={props.min} max={props.max} onChange={(min) => props.onChange({ ...props.r, min, on: true })} onSubmit={props.onSubmit} class="h-6 w-14" />
+      <NumberField compact label={`${props.label} ${t("price.max")}`} placeholder={t("price.max")} value={props.r.max} min={props.min} max={props.max} onChange={(max) => props.onChange({ ...props.r, max, on: true })} onSubmit={props.onSubmit} class="h-6 w-14" />
     </View>
   );
 }
 
-/** A mod of the item as a filter (Awakened PoE Trade's modifier row), one line: ticked or not, its kind and line
- * (wrapped only when it must be), its least and most; a box left empty takes the roll's default once it is entered,
- * Enter searches. */
+/** A mod's words: a pseudo total's in the player's language, another's as the item says it. */
+const modText = (m: ModFilter) => (m.type === "pseudo" && m.key ? wordsOr(`price.pseudo.${m.key}`, m.text, { n: m.value ?? "" }) : m.text);
+
+/** The kind of stat a mod is searched as, in the player's words (外延, 基底, 综合…). */
+const kindName = (type: string) => wordsOr(`price.modType.${type}`, type);
+
+/** A mod of the item as a filter, a line: ticked or not; the kind of stat it is searched as (a choice when the site has
+ * it as more than one: switching it switches the stat); its tier (1 and 2 gold); its words (gold and bold when
+ * ticked), wrapped only when they must be; the site's stat on hover; its least and most. A box left empty takes the
+ * roll's default once it is entered, Enter searches. */
 function ModRow(props: { m: ModFilter; onChange: (m: ModFilter) => void; onSubmit: () => void }) {
   const m = () => props.m;
-  const kind = () => {
-    if (m().type === "explicit") return "";
-    const k = tx(`price.modType.${m().type}`);
-    return k.endsWith(`price.modType.${m().type}`) ? "" : `${k} `;
-  };
+  const options = () => m().options ?? [];
   return (
-    <View class="flex-row items-center gap-1.5 border-b border-border/40 py-0.5">
+    <View class="min-h-7 flex-row items-center gap-1.5 border-b border-border/40 py-0.5">
       <Checkbox label={m().text} hideLabel checked={m().on} onChange={(on: boolean) => props.onChange({ ...m(), on })} />
-      <Text class={`min-w-0 flex-1 select-none text-xs leading-tight ${m().on ? "text-foreground" : "text-muted-foreground"}`} onPress={() => props.onChange({ ...m(), on: !m().on })}>
-        {`${kind()}${m().text}`}
+      <If
+        when={options().length > 1}
+        else={<Text class="w-12 rounded-sm bg-foreground/10 text-center text-xs text-muted-foreground">{kindName(m().type)}</Text>}
+      >
+        <Select
+          compact
+          label={`${m().text} ${t("price.kind")}`}
+          options={options().map((o) => ({ value: o.type, title: kindName(o.type) }))}
+          value={m().type}
+          onChange={(type) => {
+            const o = options().find((x) => x.type === type);
+            if (o) props.onChange({ ...m(), type: o.type, id: o.id });
+          }}
+          class="w-12"
+        />
+      </If>
+      <If when={m().tier !== undefined}>
+        <Text class={`w-6 text-center text-xs font-semibold tabular-nums ${m().tier! <= 2 ? "text-primary" : "text-muted-foreground"}`}>{t("price.tier", { n: m().tier! })}</Text>
+      </If>
+      <Text
+        class={`min-w-0 flex-1 select-none text-sm leading-snug ${m().on ? "font-semibold text-primary" : "text-foreground"}`}
+        onPress={() => props.onChange({ ...m(), on: !m().on })}
+      >
+        {modText(m())}
       </Text>
+      <IconButton icon="info" size="sm" label={`${m().id} · ${m().stat}`} />
       <If when={m().value !== null}>
         <View class="flex-row gap-px">
           <NumberField
@@ -160,10 +172,10 @@ function ModRow(props: { m: ModFilter; onChange: (m: ModFilter) => void; onSubmi
             label={`${m().text} ${t("price.min")}`}
             placeholder={t("price.min")}
             value={m().min}
-            onFocus={() => m().min === null && m().value !== null && props.onChange({ ...m(), min: rollFloor(m().value!), on: true })}
+            onFocus={() => m().min === null && m().value !== null && props.onChange({ ...m(), min: rollFloor(m().value!, priceSettings().spread), on: true })}
             onChange={(min) => props.onChange({ ...m(), min, on: true })}
             onSubmit={props.onSubmit}
-            class="w-12"
+            class="h-6 w-14"
           />
           <NumberField
             compact
@@ -173,7 +185,7 @@ function ModRow(props: { m: ModFilter; onChange: (m: ModFilter) => void; onSubmi
             onFocus={() => m().max === null && m().value !== null && props.onChange({ ...m(), max: m().value, on: true })}
             onChange={(max) => props.onChange({ ...m(), max, on: true })}
             onSubmit={props.onSubmit}
-            class="w-12"
+            class="h-6 w-14"
           />
         </View>
       </If>
@@ -181,49 +193,70 @@ function ModRow(props: { m: ModFilter; onChange: (m: ModFilter) => void; onSubmi
   );
 }
 
-/** The search's filters, as Awakened PoE Trade's filter block: a wrapping row of small buttons (its name or base,
- * links, item level, gem level, quality, corrupted, how many mods are asked: it shows or hides them), then the mods a
- * line each. */
+const RARITIES = ["", "nonunique", "normal", "magic", "rare", "unique"];
+const INFLUENCES = ["shaper", "elder", "crusader", "redeemer", "hunter", "warlord"];
+
+/** The number filters an item has: its defences, a weapon's, then its levels, sockets, links, quality. */
+function numbersOf(c: Checked): { key: keyof PriceFilters; label: string; min?: number; max?: number }[] {
+  const i = c.item;
+  const out: { key: keyof PriceFilters; label: string; min?: number; max?: number }[] = [];
+  for (const k of ["ar", "ev", "es", "ward"] as const) if (i.defences[k]) out.push({ key: k, label: t(`price.${k}`) });
+  if (i.weapon) for (const k of ["dps", "pdps", "edps", "crit", "aps"] as const) if (k !== "edps" || i.weapon.edps) out.push({ key: k, label: t(`price.${k}`) });
+  if (i.itemLevel) out.push({ key: "itemLevel", label: t("price.itemLevelFilter") });
+  if (i.sockets) out.push({ key: "sockets", label: t("price.sockets"), min: 1, max: 6 });
+  if (i.links) out.push({ key: "links", label: t("price.links"), min: 1, max: 6 });
+  if (i.quality) out.push({ key: "quality", label: t("price.quality") });
+  if (i.gemLevel) out.push({ key: "gemLevel", label: t("price.gemLevel") });
+  return out;
+}
+
+/** The search's filters, top to bottom: the item's name, base and type to search it by; its rarity and states; its
+ * numbers; its mods and pseudo totals. */
 function Filters(props: { c: Checked; f: PriceFilters; set: (change: Partial<PriceFilters>) => void; onSubmit: () => void }) {
   const item = () => props.c.item;
   const f = () => props.f;
-  const modsShown = signal(item().rarity !== "unique");
-  const asked = () => f().mods.filter((m) => m.on).length;
+  const tone = () => (["normal", "magic", "rare", "unique"].includes(item().rarity) ? `text-rarity-${item().rarity}` : "text-foreground");
   return (
-    <View class="gap-1">
+    <View class="gap-2">
       <View class="flex-row flex-wrap items-center gap-1">
-        <If when={item().rarity === "unique"}>
-          <Chip label={t("price.byName")} on={f().byName} onPress={() => props.set({ byName: !f().byName })} />
+        <If when={item().rarity === "unique"} else={<Text class={`mr-1 text-sm font-semibold ${tone()}`}>{item().name}</Text>}>
+          <Chip label={item().name} on={f().byName} onPress={() => props.set({ byName: !f().byName })} />
         </If>
-        <Chip label={t("price.byBase")} on={f().byBase} onPress={() => props.set({ byBase: !f().byBase })} />
-        <If when={item().links}>
-          <NumberChip label={t("price.links")} r={f().links} onChange={(links) => props.set({ links })} onSubmit={props.onSubmit} min={1} max={6} />
+        <If when={item().base !== item().name || item().rarity !== "unique"}>
+          <Chip label={item().base} on={f().byBase && !f().byCategory} onPress={() => props.set({ byBase: !f().byBase || f().byCategory, byCategory: false })} />
         </If>
-        <If when={item().sockets}>
-          <NumberChip label={t("price.sockets")} r={f().sockets} onChange={(sockets) => props.set({ sockets })} onSubmit={props.onSubmit} min={1} max={6} />
-        </If>
-        <If when={item().itemLevel}>
-          <NumberChip label={t("price.itemLevelFilter")} r={f().itemLevel} onChange={(itemLevel) => props.set({ itemLevel })} onSubmit={props.onSubmit} />
-        </If>
-        <If when={item().gemLevel}>
-          <NumberChip label={t("price.gemLevel")} r={f().gemLevel} onChange={(gemLevel) => props.set({ gemLevel })} onSubmit={props.onSubmit} />
-        </If>
-        <If when={item().quality}>
-          <NumberChip label={t("price.quality")} r={f().quality} onChange={(quality) => props.set({ quality })} onSubmit={props.onSubmit} />
-        </If>
-        <Chip
-          label={item().corrupted ? t("price.corrupted") : t("price.notCorrupted")}
-          on={f().corrupted.on}
-          onPress={() => props.set({ corrupted: { ...f().corrupted, on: !f().corrupted.on } })}
-        />
-        <If when={f().mods.length}>
-          <Chip label={asked() ? t("price.mods", { on: asked(), count: f().mods.length }) : t("price.modsNone")} on={modsShown()} onPress={() => modsShown.set(!modsShown())} />
+        <If when={item().category}>
+          <Chip label={t("price.category", { name: item().itemClass })} on={f().byCategory} onPress={() => props.set({ byCategory: !f().byCategory })} />
         </If>
       </View>
-      <If when={modsShown() && f().mods.length}>
+      <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1">
+        <Choice
+          label={t("price.rarityFilter")}
+          value={f().rarity || "any"}
+          options={RARITIES.map((r) => ({ value: r || "any", title: tx(`price.rarityOption.${r || "any"}`) }))}
+          onChange={(v) => props.set({ rarity: v === "any" ? "" : v })}
+          class="w-20"
+        />
+        <EitherChoice label={t("price.corruptedFilter")} value={f().corrupted} onChange={(corrupted) => props.set({ corrupted })} />
+        <EitherChoice label={t("price.mirrored")} value={f().mirrored} onChange={(mirrored) => props.set({ mirrored })} />
+        <EitherChoice label={t("price.fractured")} value={f().fractured} onChange={(fractured) => props.set({ fractured })} />
+        <EitherChoice label={t("price.split")} value={f().split} onChange={(split) => props.set({ split })} />
+        <EitherChoice label={t("price.synthesised")} value={f().synthesised} onChange={(synthesised) => props.set({ synthesised })} />
+        <Each of={INFLUENCES.filter((i) => i in f().influences)}>
+          {(i) => <EitherChoice label={tx(`price.influence.${i()}`)} value={f().influences[i()]} onChange={(e) => props.set({ influences: { ...f().influences, [i()]: e } })} />}
+        </Each>
+      </View>
+      <If when={numbersOf(props.c).length}>
+        <View class="flex-row flex-wrap gap-y-1">
+          <Each of={numbersOf(props.c)} key={(n) => n.key}>
+            {(n) => <NumberRow label={n().label} r={f()[n().key] as Range} min={n().min} max={n().max} onChange={(r) => props.set({ [n().key]: r })} onSubmit={props.onSubmit} />}
+          </Each>
+        </View>
+      </If>
+      <If when={f().mods.length}>
         <View class="border-t border-border/40">
           <Each of={f().mods} key={(m) => m.id}>
-            {(m) => <ModRow m={m()} onSubmit={props.onSubmit} onChange={(next) => props.set({ mods: f().mods.map((x) => (x.id === next.id ? next : x)) })} />}
+            {(m) => <ModRow m={m()} onSubmit={props.onSubmit} onChange={(next) => props.set({ mods: f().mods.map((x) => (x.id === m().id ? next : x)) })} />}
           </Each>
         </View>
       </If>
@@ -233,7 +266,7 @@ function Filters(props: { c: Checked; f: PriceFilters; set: (change: Partial<Pri
 
 /** A table's head cell. */
 const Head = (props: { label: string; class: string }) => <Text class={`text-xs text-muted-foreground ${props.class}`}>{props.label}</Text>;
-const ROW = "h-5 flex-row items-center gap-1.5 px-1";
+const ROW = "h-6 flex-row items-center gap-1.5 px-1";
 const stripe = (i: number) => (i % 2 ? "bg-foreground/5" : "");
 
 /** A search's listings a row each, cheapest first (Awakened PoE Trade's result table): price, item level and quality
@@ -350,95 +383,141 @@ function Offers(props: { c: Checked }) {
   );
 }
 
-/** An item checked as Awakened PoE Trade shows it: its header, its search's filters, a bar of what the site matched and
- * the search's own choices, then what the site answered. A choice changed waits for Search; `onTrade`: the trade site
- * opened. */
+/** The search on the realm's trade site as the filters are, for the player's browser: the last search's own page when
+ * the filters are those it was made with; else the site's search page given the query (the official site's `?q=`). */
+function siteSearchUrl(c: Checked, f: PriceFilters | null, league: string | null, changed: boolean): string | null {
+  if (c.tradeUrl && !changed) return c.tradeUrl;
+  const realm = [...realmsOf("poe1"), ...realmsOf("poe2")].find((r) => r.id === c.realm);
+  if (!realm || !league) return null;
+  const api = realm.realm === "poe2" ? "trade2" : "trade";
+  if (!f) return `${realm.host}${api}/exchange/${encodeURIComponent(league)}`;
+  const q = siteQuery(realm, JSON.stringify({ query: searchOf(c.item, f).query }));
+  return `${realm.host}${api}/search/${encodeURIComponent(league)}?q=${encodeURIComponent(q)}`;
+}
+
+const STATUSES: Status[] = ["securable", "online", "any"];
+
+/** An item checked: its search's filters, a bar of the league, the listings' status, the currency, Search, the filters
+ * folded and the search on the trade site; then what the site answered, dimmed while the filters are not those it
+ * answered. Nothing but Search (or Enter) asks the site; `onTrade`: the trade site opened. */
 function CheckedView(props: { c: Checked; onTrade?: () => void }) {
   const c = () => props.c;
   const draft = signal<PriceFilters | null>(props.c.filters);
   const bulkOnline = signal(props.c.bulkOnline);
+  const league = signal<string | null>(props.c.league);
+  const folded = signal(false);
   // the item's search as it was last asked
   effect(() => {
     const kept = props.c.filters;
     const online = props.c.bulkOnline;
+    const asked = props.c.league;
     untracked(() => {
       draft.set(kept);
       bulkOnline.set(online);
+      if (asked) league.set(asked);
     });
   });
-  const changed = () => (c().filters ? !!draft() && JSON.stringify(draft()) !== JSON.stringify(c().filters) : bulkOnline() !== c().bulkOnline);
-  const waiting = () => !c().asked || changed();
+  const changed = () =>
+    league() !== c().league || (c().filters ? !!draft() && JSON.stringify(draft()) !== JSON.stringify(c().filters) : bulkOnline() !== c().bulkOnline);
   const search = () => {
     if (c().busy) return;
-    if (c().filters) void searchAgain(c().at, draft()!);
-    else void exchangeAgain(c().at, bulkOnline());
+    if (c().filters) void searchAgain(c().at, draft()!, league());
+    else void exchangeAgain(c().at, bulkOnline(), league());
   };
-  const online = () => (c().filters ? (draft()?.online ?? true) : bulkOnline());
-  const toggleOnline = () => (c().filters ? draft.set({ ...draft()!, online: !draft()!.online }) : bulkOnline.set(!bulkOnline()));
+  const leagues = () => {
+    const list = siteLeagues()[c().realm] ?? [];
+    const now = league();
+    return (now && !list.includes(now) ? [now, ...list] : list).map((l) => ({ value: l, title: l }));
+  };
   const options = priceOptions(appGame()).map((o) => ({ value: o || "any", title: tx(`price.priceOption.${o || "any"}`) }));
+  const tradeUrl = () => siteSearchUrl(c(), draft(), league(), changed() || !c().asked);
+  const results = () => c().asked && !c().busy;
   return (
-    <View class="gap-1.5">
-      <ItemHeader c={c()} />
-      <If when={draft()}>{(f) => <Filters c={c()} f={f()} set={(change) => draft.set({ ...f(), ...change })} onSubmit={search} />}</If>
-      <View class="h-5 flex-row items-center gap-1.5">
-        <Text class="text-xs text-muted-foreground">{t("price.matched")}</Text>
-        <Text class="text-xs font-semibold tabular-nums text-foreground">{c().busy || waiting() || c().error ? "…" : String(c().total)}</Text>
-        <Chip label={t("price.online")} on={online()} onPress={toggleOnline} />
-        <If when={draft()}>
-          {(f) => (
-            <Select
-              compact
-              label={t("price.priceIn")}
-              options={options}
-              value={f().currency || "any"}
-              onChange={(v) => draft.set({ ...f(), currency: v === "any" ? "" : v })}
-              class="w-24"
-            />
-          )}
-        </If>
-        <View class="flex-1" />
-        <If when={c().tradeUrl && !waiting() && !c().busy}>
-          <Text
-            role="link"
-            accessibilityLabel={t("price.tradeHint")}
-            class="select-none text-xs text-primary hover:underline"
-            onPress={() => {
-              openUrl(c().tradeUrl!);
-              props.onTrade?.();
-            }}
-          >
-            {`${t("price.trade")} ↗`}
-          </Text>
-        </If>
-      </View>
-      <If when={!c().busy} else={<Spinner size="sm" />}>
+    <View class="gap-2">
+      <If when={!folded()}>
         <If
-          when={!waiting()}
+          when={draft()}
           else={
-            <View class="flex-row items-center gap-2">
-              <Button label={t("price.search")} size="sm" variant="primary" onPress={search} />
-              <If when={!c().asked && c().filters?.mods.length}>
-                <Text class="flex-1 text-xs text-muted-foreground">{t("price.choose")}</Text>
-              </If>
+            <View class="gap-px">
+              <Text class="text-sm font-semibold text-foreground">{c().item.name}</Text>
+              <Text class="text-xs text-muted-foreground">{tx(`price.rarity.${c().item.rarity}`)}</Text>
             </View>
           }
         >
+          {(f) => <Filters c={c()} f={f()} set={(change) => draft.set({ ...f(), ...change })} onSubmit={search} />}
+        </If>
+      </If>
+      <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-2">
+        <If when={leagues().length}>
+          <Choice label={t("price.league")} value={league() ?? ""} options={leagues()} onChange={(v) => league.set(v)} class="w-28" />
+        </If>
+        <If when={!draft()}>
+          <Chip label={t("price.online")} on={bulkOnline()} onPress={() => bulkOnline.set(!bulkOnline())} />
+        </If>
+        <If when={draft()}>
+          {(f) => (
+            <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1">
+              <Choice
+                label={t("price.statusLabel")}
+                value={f().status}
+                options={STATUSES.map((s) => ({ value: s, title: tx(`price.status.${s}`) }))}
+                onChange={(v) => draft.set({ ...f(), status: v as Status })}
+                class="w-24"
+              />
+              <Choice label={t("price.priceIn")} value={f().currency || "any"} options={options} onChange={(v) => draft.set({ ...f(), currency: v === "any" ? "" : v })} class="w-24" />
+            </View>
+          )}
+        </If>
+      </View>
+      <View class="flex-row items-center gap-2">
+        <Button label={t("price.search")} variant="primary" size="sm" busy={c().busy} onPress={search} />
+        <Button label={folded() ? t("price.expand") : t("price.collapse")} size="sm" variant="outline" onPress={() => folded.set(!folded())} />
+        <View class="flex-1" />
+        <If when={tradeUrl()}>
+          <Button
+            label={t("price.web")}
+            trailingIcon="external-link"
+            size="sm"
+            variant="ghost"
+            tooltip={t("price.tradeHint")}
+            onPress={() => {
+              openUrl(tradeUrl()!);
+              props.onTrade?.();
+            }}
+          />
+        </If>
+      </View>
+      <If when={!c().asked && !c().busy && draft()?.mods.length}>
+        <Text class="text-xs text-muted-foreground">{t("price.choose")}</Text>
+      </If>
+      <If when={c().busy}>
+        <Spinner size="sm" />
+      </If>
+      <If when={results()}>
+        <View class={`gap-1 ${changed() ? "opacity-50" : ""}`}>
+          <If when={changed()}>
+            <Text class="text-xs text-warning">{t("price.stale")}</Text>
+          </If>
           <If
             when={!c().error}
             else={
               <View class="flex-row items-center gap-2">
-                <Text class="flex-1 text-xs text-destructive">{t("price.failed", { error: c().error! })}</Text>
+                <Text class="flex-1 text-sm text-destructive">{t("price.failed", { error: c().error! })}</Text>
                 <Button label={t("price.retry")} size="sm" onPress={search} />
               </View>
             }
           >
-            <If when={c().listings.length || c().offers.length} else={<Text class="text-xs text-muted-foreground">{t("price.noListings")}</Text>}>
+            <View class="flex-row items-baseline gap-1.5">
+              <Text class="text-sm text-muted-foreground">{t("price.matched")}</Text>
+              <Text class="text-sm font-semibold tabular-nums text-foreground">{String(c().total)}</Text>
+            </View>
+            <If when={c().listings.length || c().offers.length} else={<Text class="text-sm text-muted-foreground">{t("price.noListings")}</Text>}>
               <If when={c().filters} else={<Offers c={c()} />}>
                 <ListingTable c={c()} />
               </If>
             </If>
           </If>
-        </If>
+        </View>
       </If>
     </View>
   );
@@ -590,6 +669,9 @@ export function PriceWindow(): JSX.Element {
   return <View />;
 }
 
+/** How far under a roll its least may start, in percent. */
+const SPREADS = [0, 5, 10, 15, 20, 30];
+
 /** The Market tab's 查价 section. */
 export function PriceCheckPage() {
   void startPriceCheck();
@@ -610,6 +692,22 @@ export function PriceCheckPage() {
         </If>
         <Switch label={t("price.watch")} checked={s().watch} onChange={(v: boolean) => changePriceSettings({ watch: v })} />
         <Text class="text-xs text-muted-foreground">{t("price.watchHint")}</Text>
+        <View class="flex-row flex-wrap items-center gap-4">
+          <Choice
+            label={t("price.tickLabel")}
+            value={s().tick}
+            options={(["auto", "none"] as const).map((v) => ({ value: v, title: t(`price.tick.${v}`) }))}
+            onChange={(v) => changePriceSettings({ tick: v === "none" ? "none" : "auto" })}
+            class="w-28"
+          />
+          <Choice
+            label={t("price.spreadLabel")}
+            value={String(s().spread)}
+            options={SPREADS.map((n) => ({ value: String(n), title: n ? t("price.spreadPercent", { n }) : t("price.spreadExact") }))}
+            onChange={(v) => changePriceSettings({ spread: Number(v) })}
+            class="w-24"
+          />
+        </View>
       </Card>
       <Card title={t("price.last")} bodyClass="p-3">
         <If when={latest()} else={<Empty icon="search" title={t("price.none")} description={t("price.noneHint")} />}>

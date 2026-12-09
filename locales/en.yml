@@ -630,10 +630,10 @@ price:
   hotkey: Hotkey
   shortcut: Keys
   taken: Another app holds these keys
-  hotkeyHint: "Point at an item in the game and press %{keys}: POBT copies it (the game's own Ctrl+C), searches the trade site and shows the cheapest listings in a small window over the game, with the search's filters to change."
+  hotkeyHint: "Point at an item in the game and press %{keys}: POBT copies it (the game's own advanced copy, Ctrl+Alt+C, which says each mod's tier) and opens a window over the game with the search's filters to set, then Search."
   elevated: "The game runs as administrator (Tencent's client does) and POBT does not: Windows keeps POBT's Ctrl+C from reaching it. Close POBT and start it with \"Run as administrator\", or copy the item with Ctrl+C yourself and turn on \"Price every item copied\"."
   watch: Price every item copied
-  watchHint: "Watch the clipboard: every item you copy in the game with Ctrl+C is priced."
+  watchHint: "Watch the clipboard: every item you copy in the game with Ctrl+C (Ctrl+Alt+C: with its mods' tiers) is checked."
   last: Checked last
   none: Nothing checked yet
   noneHint: Turn on the hotkey or the clipboard, then copy an item in the game.
@@ -654,9 +654,8 @@ price:
     minutes: "%{n} min ago"
     hours: "%{n} h ago"
     days: "%{n} d ago"
-  mods: "%{on} of %{count} mods"
-  modsNone: No mods asked
   modType:
+    explicit: Explicit
     implicit: Implicit
     crafted: Crafted
     enchant: Enchant
@@ -664,6 +663,73 @@ price:
     scourge: Scourge
     pseudo: Pseudo
   retry: Retry
+  kind: kind
+  tier: "T%{n}"
+  category: "Type: %{name}"
+  rarityFilter: Rarity
+  rarityOption:
+    any: Any
+    nonunique: Non-unique
+    normal: Normal
+    magic: Magic
+    rare: Rare
+    unique: Unique
+  either:
+    any: Any
+    "yes": "Yes"
+    "no": "No"
+  corruptedFilter: Corrupted
+  mirrored: Mirrored
+  fractured: Fractured
+  split: Split
+  synthesised: Synthesised
+  influence:
+    shaper: Shaper
+    elder: Elder
+    crusader: Crusader
+    redeemer: Redeemer
+    hunter: Hunter
+    warlord: Warlord
+  ar: Armour
+  ev: Evasion
+  es: Energy Shield
+  ward: Ward
+  dps: DPS
+  pdps: Physical DPS
+  edps: Elemental DPS
+  crit: Crit chance
+  aps: Attacks per second
+  pseudo:
+    life: "+%{n} total maximum Life"
+    mana: "+%{n} total maximum Mana"
+    energyShield: "+%{n} total maximum Energy Shield"
+    elementalResistance: "+%{n}% total Elemental Resistance"
+    resistance: "+%{n}% total Resistance"
+    chaosResistance: "+%{n}% total Chaos Resistance"
+    strength: "+%{n} total Strength"
+    dexterity: "+%{n} total Dexterity"
+    intelligence: "+%{n} total Intelligence"
+    allAttributes: "+%{n} total to all Attributes"
+    attackSpeed: "+%{n}% total Attack Speed"
+    castSpeed: "+%{n}% total Cast Speed"
+    movementSpeed: "%{n}% increased Movement Speed"
+  league: League
+  statusLabel: Listings
+  status:
+    securable: Instant buyout
+    online: Online
+    any: Any
+  collapse: Fold filters
+  expand: Show filters
+  web: Trade site
+  stale: "Results of the last search: press Search for these filters."
+  tickLabel: Ticked as an item opens
+  tick:
+    auto: Auto
+    none: None
+  spreadLabel: A roll's least
+  spreadExact: As it is
+  spreadPercent: "−%{n}%"
   noItem: "No item was copied: point at an item in the game and press the keys again."
   choose: Tick the mods to search by, then Search.
   priceIn: Prices in
@@ -699,9 +765,6 @@ price:
   noLeague: The trade site lists no league
   language: "The item is in another language than the realm chosen in the title bar: choose the realm you play on."
   online: Online only
-  byName: By name
-  byBase: By base
-  notCorrupted: Not corrupted
   gemLevel: Gem level
   quality: Quality
   itemLevelFilter: Item level
@@ -710,10 +773,6 @@ price:
   min: min
   max: max
   search: Search
-  gem: "Level %{level}, %{quality}% quality"
-  itemLevel: "Item level %{level}"
-  corrupted: Corrupted
-  trade: Trade
   tradeHint: Open this search on the trade site
   close: Close
   notes: "Prices are the live listings of the trade site of the game and realm chosen in the title bar (a currency's and a card's from its bulk exchange), searched the way Awakened PoE Trade does. POBT only reads what the game copies: it presses Ctrl+C as you would."

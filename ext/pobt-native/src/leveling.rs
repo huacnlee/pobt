@@ -158,15 +158,15 @@ fn elevated(pid: u32) -> Option<bool> {
     }
 }
 
-/// The price check's copy: presses Ctrl+C for the window in front (the game, over the item under the pointer), as the
-/// player would, the player's hotkey having asked for it. Ctrl the player still holds (the hotkey's) is left held, as
-/// it is. "" once sent; "elevated" when the window in front runs as administrator and POBT does not (Tencent's client
+/// The price check's copy: presses Ctrl+Alt+C (the game's advanced copy, its mods' kinds, tiers and ranges with them)
+/// for the window in front (the game, over the item under the pointer), as the player would, the player's hotkey
+/// having asked for it. Ctrl the player still holds (the hotkey's) is left held, as it is. "" once sent; "elevated" when the window in front runs as administrator and POBT does not (Tencent's client
 /// does): Windows keeps the keys of a program from a program above it; else why not (Windows only).
 pub fn copy_item() -> String {
     #[cfg(windows)]
     {
         use windows_sys::Win32::System::Threading::GetCurrentProcessId;
-        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VK_CONTROL};
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VK_CONTROL, VK_MENU};
         use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
         // SAFETY: plain calls; `pid` is written by the call.
         let front = unsafe {
@@ -186,8 +186,13 @@ pub fn copy_item() -> String {
         let c = b'C' as u16;
         // SAFETY: a plain call; the high bit is set while the key is down.
         let held = unsafe { GetAsyncKeyState(VK_CONTROL as i32) } < 0;
-        let inputs: Vec<INPUT> =
-            if held { vec![key(c, false), key(c, true)] } else { vec![key(VK_CONTROL, false), key(c, false), key(c, true), key(VK_CONTROL, true)] };
+        // Alt with it: the advanced copy, each mod headed by its kind and tier and its rolls' ranges
+        let alt = VK_MENU;
+        let inputs: Vec<INPUT> = if held {
+            vec![key(alt, false), key(c, false), key(c, true), key(alt, true)]
+        } else {
+            vec![key(VK_CONTROL, false), key(alt, false), key(c, false), key(c, true), key(alt, true), key(VK_CONTROL, true)]
+        };
         // SAFETY: `inputs` holds whole INPUTs of the size given.
         let sent = unsafe { SendInput(inputs.len() as u32, inputs.as_ptr(), std::mem::size_of::<INPUT>() as i32) };
         if sent as usize == inputs.len() { String::new() } else { std::io::Error::last_os_error().to_string() }

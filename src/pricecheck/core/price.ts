@@ -1,7 +1,8 @@
 // An item copied, priced by the live listings of the trade site of the realm chosen, Awakened PoE Trade's way (MIT):
-// its search made of filters the player can change before it runs again (its name or base, its mods with the values
-// they roll, item level, links, quality, gem level, corrupted, online sellers only); a currency or a card is priced by
-// the site's bulk exchange instead, by its id there. What the site answers is `listing.ts`'s. No NSH in it.
+// its search made of filters the player can change before it runs (its name, base or category, its rarity, corrupted,
+// mirrored, fractured, split, synthesised, its influences, item level, links, sockets, quality, gem level, defences,
+// damage per second, its mods and pseudo totals with the values they roll, the listings' status, the currency asked
+// in); a currency or a card is priced by the site's bulk exchange instead, by its id there. What the site answers is `listing.ts`'s. No NSH in it.
 import type { CopiedItem } from "./item";
 import type { ModFilter } from "./stats";
 
@@ -12,58 +13,145 @@ export interface Range {
   max: number | null;
 }
 
+/** A filter of yes or no: either ("any"), only those that are, only those that are not. */
+export type Either = "any" | "yes" | "no";
+
+/** The listings searched: instant buyout ("securable"), of sellers online, any. */
+export type Status = "securable" | "online" | "any";
+
 /** The search of an item, as the player sets it. */
 export interface PriceFilters {
-  /** Only sellers online now (else any listing). */
-  online: boolean;
+  status: Status;
   /** The currencies its prices are asked in: the site's price option ("chaos", "divine", "chaos_divine"…); "" any. */
   currency: string;
   /** A unique by its name; a rare by none. */
   byName: boolean;
   /** By its base ("Ruby Ring"). */
   byBase: boolean;
+  /** By its class's category ("armour.chest"), the base left out. */
+  byCategory: boolean;
+  /** The rarity searched: the site's option ("nonunique", "unique", "rare"…); "" any. */
+  rarity: string;
+  corrupted: Either;
+  mirrored: Either;
+  fractured: Either;
+  split: Either;
+  synthesised: Either;
+  /** Its influences, each searched or not. */
+  influences: Record<string, Either>;
   itemLevel: Range;
   links: Range;
   sockets: Range;
   quality: Range;
   gemLevel: Range;
-  /** Corrupted or not, when searched. */
-  corrupted: { on: boolean; value: boolean };
+  /** Defences: armour, evasion, energy shield, ward. */
+  ar: Range;
+  ev: Range;
+  es: Range;
+  ward: Range;
+  /** A weapon's damage per second (all, physical, elemental), attacks per second, critical strike chance. */
+  dps: Range;
+  pdps: Range;
+  edps: Range;
+  aps: Range;
+  crit: Range;
   mods: ModFilter[];
 }
 
-const range = (on: boolean, min: number | null | undefined): Range => ({ on, min: min ?? null, max: null });
+/** How the filters start: which mods are ticked ("auto" as below, "none"), and how far under a roll its least is
+ * (percent: 0 the roll as it is, 10 nine tenths of it). */
+export interface StartOptions {
+  currency?: string;
+  status?: Status;
+  tick?: "auto" | "none";
+  spread?: number;
+}
 
 /** Whether an item is priced by the bulk exchange (a currency, a card, a fragment: what stacks). */
 export const isBulk = (item: CopiedItem) => item.rarity === "currency" || item.rarity === "card" || (item.rarity === "normal" && item.stack > 1);
 
-/** The least a roll `v` is searched at: nine tenths of it (of a negative one, eleven tenths), as Awakened PoE Trade's
- * default range. */
-export const rollFloor = (v: number) => Math.round(v * (v > 0 ? 0.9 : 1.1) * 10) / 10;
+/** The least a roll `v` is searched at, `spread` percent under it (of a negative one, over it): Awakened PoE Trade's
+ * default range is ten. */
+export const rollFloor = (v: number, spread = 10) => Math.round(v * (1 - (Math.sign(v) * spread) / 100) * 10) / 10;
 
-/** The search an item starts with: a unique by its name and base, its mods not asked; a gem by its level and quality;
- * a rare by its base and its mods, each at least nine tenths of its roll; corrupted as it is, when that changes its
- * price (a unique's, a gem's); five links and more as they are. */
-export function defaultFilters(item: CopiedItem, mods: ModFilter[], currency = ""): PriceFilters {
-  const rare = item.rarity === "rare" || item.rarity === "magic";
-  const asked = mods.map((m) => {
-    if (!rare || m.value === null) return { ...m, on: false };
-    return { ...m, on: true, min: m.min === null ? null : rollFloor(m.min), max: m.max };
-  });
+/** A pseudo total as a mod of the search: the site's stat of it (`id`), the mods it is made of. */
+export interface PseudoMod {
+  id: string;
+  key: string;
+  stat: string;
+  value: number;
+  from: ModFilter[];
+}
+
+const WEIGHTY = (m: ModFilter) => m.tier !== undefined && m.tier <= 2;
+
+/** The mods of an item's search, its pseudo totals first, ticked as the player chose ("none": none), else
+ * ("auto"): a unique's explicit mods and enchants, not its implicits or totals; another item's high tiers (1 and 2)
+ * and the totals a high tier makes, a total ticked in place of its mods; with no tiers known (a plain copy), its
+ * explicit mods and enchants, its life and elemental resistance totals in place of theirs (Awakened PoE Trade's). Each
+ * roll's least `spread` percent under it. */
+export function startMods(item: CopiedItem, mods: ModFilter[], totals: PseudoMod[], o: StartOptions = {}): ModFilter[] {
+  const spread = o.spread ?? 10;
+  const auto = (o.tick ?? "auto") === "auto";
+  const unique = item.rarity === "unique";
+  const tiered = mods.some((m) => m.tier !== undefined);
+  const pseudoOn = (t: PseudoMod) => auto && !unique && item.rarity !== "gem" && (tiered ? t.from.some(WEIGHTY) : t.key === "life" || t.key === "elementalResistance");
+  const pseudo: ModFilter[] = totals.map((t) => ({ id: t.id, text: t.stat.replace("#", String(t.value)), type: "pseudo", stat: t.stat, key: t.key, value: t.value, min: rollFloor(t.value, spread), max: null, on: pseudoOn(t) }));
+  const covered = new Set(totals.filter(pseudoOn).flatMap((t) => t.from));
+  const modOn = (m: ModFilter) => {
+    if (!auto || item.rarity === "gem") return false;
+    if (m.type === "enchant") return true;
+    if (m.type === "implicit") return false;
+    if (unique) return true;
+    if (covered.has(m)) return false;
+    return tiered ? WEIGHTY(m) : m.type !== "scourge";
+  };
+  return [
+    ...pseudo,
+    ...mods.map((m) => ({ ...m, on: modOn(m), min: m.min === null ? null : rollFloor(m.min, spread), max: m.min === null ? m.max : null })),
+  ];
+}
+
+const range = (on: boolean, min: number | null | undefined, max: number | null = null): Range => ({ on, min: min ?? null, max });
+
+/** The search an item starts with: a unique by its name and base; a gem by its level and quality; a rare by its base
+ * (not its name) and any rarity but unique; corrupted as it is when that changes its price (a unique's, a gem's);
+ * five links and more as they are; its influences as they are; its defences and damage per second there to tick,
+ * `spread` percent under them. `mods`: `startMods`'. */
+export function defaultFilters(item: CopiedItem, mods: ModFilter[], o: StartOptions = {}): PriceFilters {
+  const spread = o.spread ?? 10;
+  const floor = (v: number | undefined) => (v === undefined ? null : rollFloor(v, spread));
+  const unique = item.rarity === "unique";
   return {
-    online: true,
-    currency,
+    status: o.status ?? "online",
+    currency: o.currency ?? "",
     // an unidentified unique shows its base only
-    byName: item.rarity === "unique" && !item.unidentified,
+    byName: unique && !item.unidentified,
     // a magic item's name is its base among its affixes': not one the site knows
     byBase: item.rarity !== "magic",
+    byCategory: false,
+    rarity: item.rarity === "rare" || item.rarity === "magic" ? "nonunique" : unique && item.unidentified ? "unique" : "",
+    corrupted: unique || item.rarity === "gem" ? (item.corrupted ? "yes" : "no") : "any",
+    mirrored: "any",
+    fractured: "any",
+    split: "any",
+    synthesised: "any",
+    influences: Object.fromEntries(item.influences.map((i) => [i, "yes" as Either])),
     itemLevel: range(false, item.itemLevel),
     links: range((item.links ?? 0) >= 5, item.links),
     sockets: range(false, item.sockets),
     quality: range(item.rarity === "gem" && (item.quality ?? 0) > 0, item.quality),
     gemLevel: range(item.rarity === "gem" && !!item.gemLevel, item.gemLevel),
-    corrupted: { on: item.rarity === "unique" || item.rarity === "gem", value: item.corrupted },
-    mods: asked,
+    ar: range(false, floor(item.defences.ar)),
+    ev: range(false, floor(item.defences.ev)),
+    es: range(false, floor(item.defences.es)),
+    ward: range(false, floor(item.defences.ward)),
+    dps: range(false, floor(item.weapon?.dps)),
+    pdps: range(false, floor(item.weapon?.pdps)),
+    edps: range(false, floor(item.weapon?.edps)),
+    aps: range(false, floor(item.weapon?.aps)),
+    crit: range(false, floor(item.weapon?.crit)),
+    mods,
   };
 }
 
@@ -74,26 +162,55 @@ const value = (r: Range) => {
   return v;
 };
 
+const either = (e: Either) => ({ option: String(e === "yes") });
+
+/** The misc filters of the yes-or-no kinds, by the site's keys. */
+const EITHERS: ["corrupted" | "mirrored" | "fractured" | "split" | "synthesised", string][] = [
+  ["corrupted", "corrupted"],
+  ["mirrored", "mirrored"],
+  ["fractured", "fractured_item"],
+  ["split", "split"],
+  ["synthesised", "synthesised_item"],
+];
+
+/** The number filters, by their group and key on the site. */
+const RANGES: [keyof PriceFilters, string, string][] = [
+  ["itemLevel", "misc_filters", "ilvl"],
+  ["quality", "misc_filters", "quality"],
+  ["gemLevel", "misc_filters", "gem_level"],
+  ["links", "socket_filters", "links"],
+  ["sockets", "socket_filters", "sockets"],
+  ["ar", "armour_filters", "ar"],
+  ["ev", "armour_filters", "ev"],
+  ["es", "armour_filters", "es"],
+  ["ward", "armour_filters", "ward"],
+  ["dps", "weapon_filters", "dps"],
+  ["pdps", "weapon_filters", "pdps"],
+  ["edps", "weapon_filters", "edps"],
+  ["aps", "weapon_filters", "aps"],
+  ["crit", "weapon_filters", "crit"],
+];
+
 /** The trade site's search (`{ query, sort }`) of `item` by `f`, in the item's own words (the site of the client's
- * realm names items so); cheapest first. */
+ * realm names items so); cheapest first. A rare is never searched by its name. */
 export function searchOf(item: CopiedItem, f: PriceFilters): { query: Record<string, unknown>; sort: { price: "asc" } } {
-  const query: Record<string, unknown> = { status: { option: f.online ? "online" : "any" } };
+  const query: Record<string, unknown> = { status: { option: f.status } };
   if (f.byName && item.rarity === "unique") query.name = item.name;
-  if (f.byBase) query.type = item.rarity === "gem" || item.rarity === "normal" ? item.name : item.base;
+  if (f.byBase && !f.byCategory) query.type = item.rarity === "gem" || item.rarity === "normal" ? item.name : item.base;
   const filters: Record<string, { filters: Record<string, unknown> }> = {};
   const put = (group: string, key: string, v: unknown) => {
     filters[group] ??= { filters: {} };
     filters[group].filters[key] = v;
   };
-  if (item.rarity === "rare" || item.rarity === "magic") put("type_filters", "rarity", { option: "nonunique" });
+  if (f.byCategory && item.category) put("type_filters", "category", { option: item.category });
+  if (f.rarity) put("type_filters", "rarity", { option: f.rarity });
   if (f.currency) put("trade_filters", "price", { option: f.currency });
-  if (item.rarity === "unique" && !f.byName) put("type_filters", "rarity", { option: "unique" });
-  if (f.itemLevel.on) put("misc_filters", "ilvl", value(f.itemLevel));
-  if (f.quality.on) put("misc_filters", "quality", value(f.quality));
-  if (f.gemLevel.on) put("misc_filters", "gem_level", value(f.gemLevel));
-  if (f.corrupted.on) put("misc_filters", "corrupted", { option: String(f.corrupted.value) });
-  if (f.links.on) put("socket_filters", "links", value(f.links));
-  if (f.sockets.on) put("socket_filters", "sockets", value(f.sockets));
+  for (const [key, group, site] of RANGES) {
+    const r = f[key] as Range;
+    if (r.on) put(group, site, value(r));
+  }
+  for (const [key, site] of EITHERS) if (f[key] !== "any") put("misc_filters", site, either(f[key]));
+  for (const [influence, e] of Object.entries(f.influences)) if (e !== "any") put("misc_filters", `${influence}_item`, either(e));
   if (Object.keys(filters).length) query.filters = filters;
   const stats = f.mods.filter((m) => m.on).map((m) => ({ id: m.id, value: value(m), disabled: false }));
   query.stats = [{ type: "and", filters: stats }];

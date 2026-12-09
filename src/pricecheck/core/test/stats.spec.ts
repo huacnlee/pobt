@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { parseItem } from "../item";
-import { type SiteStat, shapeOf, StatIndex } from "../stats";
+import { headOf, plainLine, type SiteStat, shapeOf, StatIndex } from "../stats";
 
 // as Path of Building's TradeSiteStats.lua and Tencent's stats.csv word them
 const STATS: SiteStat[] = [
@@ -43,4 +43,39 @@ test("a Tencent item's mods in Tencent's words, each stat once", () => {
   expect(index.match("25% 移动速度提高")).toMatchObject({ id: "explicit.stat_2250533757", value: 25 });
   // a language with no words for the stats has no mods
   expect(new StatIndex(STATS, "ko").size).toBe(0);
+});
+
+test("the advanced copy: each mod's kind and tier by its head, its rolls' ranges dropped, a mod over two lines whole", () => {
+  const stats: SiteStat[] = [
+    ...STATS,
+    { id: "fractured.stat_3299347043", text: "+# to maximum Life", type: "fractured" },
+    { id: "explicit.stat_1", text: "Blinding an un-Blinded Rare or Unique Enemy\ngrants a random Shrine Buff for # seconds", type: "explicit" },
+  ];
+  const index = new StatIndex(stats, "en");
+  const mods = index.mods([
+    '{ Implicit Modifier — Life }',
+    "+40(30-40) to maximum Life",
+    '{ Prefix Modifier "Prime" (Tier: 1) — Life }',
+    "+120(120-129) to maximum Life — Unscalable Value",
+    '{ Suffix Modifier "of Haste" (Tier: 3) — Speed }',
+    "25(25-28)% increased Movement Speed",
+    "{ Unique Modifier }",
+    "Blinding an un-Blinded Rare or Unique Enemy",
+    "grants a random Shrine Buff for 15 seconds",
+  ]);
+  expect(mods.map((m) => [m.id, m.text, m.value, m.tier])).toEqual([
+    ["implicit.stat_3299347043", "+40 to maximum Life", 40, undefined],
+    ["explicit.stat_3299347043", "+120 to maximum Life", 120, 1],
+    ["explicit.stat_2250533757", "25% increased Movement Speed", 25, 3],
+    ["explicit.stat_1", "Blinding an un-Blinded Rare or Unique Enemy grants a random Shrine Buff for 15 seconds", 15, undefined],
+  ]);
+  // searched as another kind the site has its stat as
+  expect(mods[1].options).toEqual([
+    { type: "explicit", id: "explicit.stat_3299347043" },
+    { type: "implicit", id: "implicit.stat_3299347043" },
+    { type: "fractured", id: "fractured.stat_3299347043" },
+  ]);
+  expect(headOf('{ 基底属性 — 生命, 攻击 }')).toEqual({ kinds: ["implicit"], tier: undefined });
+  expect(headOf('{ 前缀属性 "健康的" (阶级: 2) — 生命 }')).toEqual({ kinds: ["explicit"], tier: 2 });
+  expect(plainLine("该装备附加 43(32-45) - 55(55-62) 基础物理伤害")).toBe("该装备附加 43 - 55 基础物理伤害");
 });

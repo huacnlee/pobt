@@ -21,7 +21,7 @@ export interface ScreenDisplay {
 }
 
 /** The narrowest the window opens, in points. */
-const MIN_WIDTH = 360;
+const MIN_WIDTH = 400;
 
 /** The width of the game's stash or inventory panel, for a game `height` high. */
 export const panelWidth = (height: number) => (height * 986) / 1600;
