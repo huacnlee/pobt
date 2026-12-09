@@ -600,9 +600,32 @@ price:
   none: Nothing checked yet
   noneHint: Turn on the hotkey or the clipboard, then copy an item in the game.
   noListings: Nothing listed for this search
-  total: "%{count} found"
-  sellers: "%{count} selling"
-  stock: "%{stock} in stock"
+  matched: Matched
+  price: Price
+  itemLevelColumn: iLvl
+  seller: Seller
+  listed: Listed
+  each: "Each, %{currency}"
+  payGet: Pay / get
+  stock: Stock
+  fulfill: Fulfill
+  youHave: You have
+  stack: Stack
+  ago:
+    now: just now
+    minutes: "%{n} min ago"
+    hours: "%{n} h ago"
+    days: "%{n} d ago"
+  mods: "%{on} of %{count} mods"
+  modsNone: No mods asked
+  modType:
+    implicit: Implicit
+    crafted: Crafted
+    enchant: Enchant
+    fractured: Fractured
+    scourge: Scourge
+    pseudo: Pseudo
+  retry: Retry
   currency:
     chaos: "Chaos Orb"
     divine: "Divine Orb"
@@ -639,11 +662,12 @@ price:
   sockets: Sockets
   min: min
   max: max
-  search: Search again
+  search: Search
   gem: "Level %{level}, %{quality}% quality"
   itemLevel: "Item level %{level}"
   corrupted: Corrupted
-  trade: Search on the trade site
+  trade: Trade
+  tradeHint: Open this search on the trade site
   close: Close
   notes: "Prices are the live listings of the trade site of the game and realm chosen in the title bar (a currency's and a card's from its bulk exchange), searched the way Awakened PoE Trade does. POBT only reads what the game copies: it presses Ctrl+C as you would."
   rarity:

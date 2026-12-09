@@ -16,6 +16,8 @@ export interface CopiedItem {
   base: string;
   /** Its stack's size (currency, cards). */
   stack: number;
+  /** The most a stack of it holds ("Stack Size: 3/20": 20). */
+  stackMax?: number;
   itemLevel?: number;
   gemLevel?: number;
   quality?: number;
@@ -163,7 +165,9 @@ export function parseItem(text: string): CopiedItem | null {
     const named = rarity === "unique" || rarity === "rare";
     const name = head[0];
     const base = named && head[1] ? head[1] : name;
-    const stack = firstNumber(field(lines, L.stack)?.split(/[/／]/)[0]) ?? 1;
+    const stackSize = field(lines, L.stack)?.split(/[/／]/);
+    const stack = firstNumber(stackSize?.[0]) ?? 1;
+    const stackMax = firstNumber(stackSize?.[1]);
     const gemLevel = rarity === "gem" ? firstNumber(field(lines, L.level)) : undefined;
     const quality = firstNumber(field(lines, L.quality));
     const end = lines.findIndex((l, i) => i > at && /^-{4,}$/.test(l));
@@ -174,6 +178,7 @@ export function parseItem(text: string): CopiedItem | null {
       name,
       base,
       stack,
+      stackMax,
       itemLevel: firstNumber(field(lines, L.itemLevel)),
       gemLevel,
       quality,

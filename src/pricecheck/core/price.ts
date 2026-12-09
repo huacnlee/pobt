@@ -1,8 +1,7 @@
 // An item copied, priced by the live listings of the trade site of the realm chosen, Awakened PoE Trade's way (MIT):
 // its search made of filters the player can change before it runs again (its name or base, its mods with the values
-// they roll, item level, links, quality, gem level, corrupted, online sellers only), and its cheapest listings, as
-// they are asked (each in its own currency) and how many ask the same; a currency or a card is priced by the site's
-// bulk exchange instead (what one costs in chaos, divines or exalted orbs). No NSH in it.
+// they roll, item level, links, quality, gem level, corrupted, online sellers only); a currency or a card is priced by
+// the site's bulk exchange instead, by its id there. What the site answers is `listing.ts`'s. No NSH in it.
 import type { CopiedItem } from "./item";
 import type { ModFilter } from "./stats";
 
@@ -36,6 +35,10 @@ const range = (on: boolean, min: number | null | undefined): Range => ({ on, min
 /** Whether an item is priced by the bulk exchange (a currency, a card, a fragment: what stacks). */
 export const isBulk = (item: CopiedItem) => item.rarity === "currency" || item.rarity === "card" || (item.rarity === "normal" && item.stack > 1);
 
+/** The least a roll `v` is searched at: nine tenths of it (of a negative one, eleven tenths), as Awakened PoE Trade's
+ * default range. */
+export const rollFloor = (v: number) => Math.round(v * (v > 0 ? 0.9 : 1.1) * 10) / 10;
+
 /** The search an item starts with: a unique by its name and base, its mods not asked; a gem by its level and quality;
  * a rare by its base and its mods, each at least nine tenths of its roll; corrupted as it is, when that changes its
  * price (a unique's, a gem's); five links and more as they are. */
@@ -43,8 +46,7 @@ export function defaultFilters(item: CopiedItem, mods: ModFilter[]): PriceFilter
   const rare = item.rarity === "rare" || item.rarity === "magic";
   const asked = mods.map((m) => {
     if (!rare || m.value === null) return { ...m, on: false };
-    const at = (v: number | null) => (v === null ? null : Math.round(v * (v > 0 ? 0.9 : 1.1) * 10) / 10);
-    return { ...m, on: true, min: m.min === null ? null : at(m.min), max: m.max === null ? null : m.max };
+    return { ...m, on: true, min: m.min === null ? null : rollFloor(m.min), max: m.max };
   });
   return {
     online: true,
@@ -92,68 +94,6 @@ export function searchOf(item: CopiedItem, f: PriceFilters): { query: Record<str
   const stats = f.mods.filter((m) => m.on).map((m) => ({ id: m.id, value: value(m), disabled: false }));
   query.stats = [{ type: "and", filters: stats }];
   return { query, sort: { price: "asc" } };
-}
-
-/** A listing of the site, as `Pob.tradeSearch` gives it. */
-export interface Listing {
-  amount: number;
-  currency: string;
-  indexed: string;
-  seller: string;
-}
-
-/** The same price asked by `count` listings. */
-export interface PriceGroup {
-  amount: number;
-  currency: string;
-  count: number;
-}
-
-/** Listings by their price, cheapest first as the site gave them: one seller's many listings at one price count once. */
-export function groupListings(listings: Listing[]): PriceGroup[] {
-  const out: PriceGroup[] = [];
-  const seen = new Set<string>();
-  for (const l of listings) {
-    const key = `${l.amount} ${l.currency}`;
-    const sellerKey = `${key} ${l.seller}`;
-    if (l.seller && seen.has(sellerKey)) continue;
-    seen.add(sellerKey);
-    const g = out.find((x) => x.amount === l.amount && x.currency === l.currency);
-    if (g) g.count++;
-    else out.push({ amount: l.amount, currency: l.currency, count: 1 });
-  }
-  return out;
-}
-
-/** An offer of the bulk exchange, as `Pob.tradeBulk` gives it: `pay` of `have` for `get` of what is priced. */
-export interface Offer {
-  have: string;
-  pay: number;
-  get: number;
-  stock: number;
-  seller: string;
-}
-
-/** What one costs in a currency `have`, by the offers' rates: the cheapest few, with how many each seller has. */
-export interface Rate {
-  have: string;
-  /** Of `have`, for one. */
-  each: number;
-  stock: number;
-}
-
-/** The cheapest rates of `offers`, `limit` of each currency paid with. */
-export function ratesOf(offers: Offer[], limit = 5): Rate[] {
-  const out: Rate[] = [];
-  const byHave = new Map<string, Rate[]>();
-  for (const o of offers) {
-    if (o.pay <= 0 || o.get <= 0) continue;
-    const list = byHave.get(o.have) ?? [];
-    list.push({ have: o.have, each: o.pay / o.get, stock: o.stock });
-    byHave.set(o.have, list);
-  }
-  for (const list of byHave.values()) out.push(...list.sort((a, b) => a.each - b.each).slice(0, limit));
-  return out;
 }
 
 /** The bulk exchange's id of an item by its name in the site's words (`/api/trade/data/static`). */

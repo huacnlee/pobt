@@ -7,6 +7,7 @@ test("reads the official client's English copy of a currency, a unique, a rare a
     name: "Divine Orb",
     base: "Divine Orb",
     stack: 3,
+    stackMax: 20,
     language: "en",
   });
   expect(parseItem("Item Class: Belts\nRarity: Unique\nHeadhunter\nLeather Belt\n--------\nItem Level: 84\n--------\nCorrupted")).toMatchObject({
@@ -21,7 +22,7 @@ test("reads the official client's English copy of a currency, a unique, a rare a
 });
 
 test("reads Tencent's Chinese, a full-width colon or spaced 稀 有 度 alike, and Korean", () => {
-  expect(parseItem("物品类别: 可堆叠通货\n稀 有 度: 通货\n神圣石\n--------\n堆叠数量: 12 / 20")).toMatchObject({ rarity: "currency", name: "神圣石", stack: 12, language: "zh-CN" });
+  expect(parseItem("物品类别: 可堆叠通货\n稀 有 度: 通货\n神圣石\n--------\n堆叠数量: 12 / 20")).toMatchObject({ rarity: "currency", name: "神圣石", stack: 12, stackMax: 20, language: "zh-CN" });
   expect(parseItem("物品类别：腰带\n稀有度：传奇\n猎首\n皮革腰带\n--------\n物品等级：84")).toMatchObject({ rarity: "unique", name: "猎首", base: "皮革腰带", itemLevel: 84 });
   expect(parseItem("아이템 종류: 화폐\n아이템 희귀도: 화폐\n신성한 오브\n--------\n중첩 개수: 2/20")).toMatchObject({ rarity: "currency", name: "신성한 오브", stack: 2, language: "ko" });
 });

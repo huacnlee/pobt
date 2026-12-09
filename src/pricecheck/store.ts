@@ -4,8 +4,9 @@
 // for the player (`Pob.priceCopy`: the game's own Ctrl+C) and prices what the clipboard then holds; or, the clipboard
 // watched, every item the player copies is. An item is searched with filters made from it (its name or base, its mods
 // as the site's stats, item level, links, gem level, quality, corrupted), which the player may change and search
-// again; a currency or a card is priced by the site's bulk exchange. Kept for the next runs: the choices; for this
-// run: the last items checked.
+// again; a currency or a card is priced by the site's bulk exchange. What the site answers is kept as it came (its
+// listings, its offers), shown as Awakened PoE Trade shows them. Kept for the next runs: the choices; for this run:
+// the last items checked.
 import { Clipboard, signal, Storage } from "nsh";
 import { GlobalShortcut } from "nsh/desktop";
 import { Pob } from "pobt/native";
@@ -14,7 +15,8 @@ import { t } from "../market/data/i18n";
 import { currentLeague } from "../editor/leagues";
 import { isTencent, leaguesOf, loadMarketRealm, type Realm, realmsOf } from "../editor/market-realm";
 import { type CopiedItem, parseItem } from "./core/item";
-import { defaultFilters, groupListings, isBulk, type Listing, type Offer, type PriceFilters, type PriceGroup, type Rate, ratesOf, searchOf, staticIdOf } from "./core/price";
+import type { Listing, Offer } from "./core/listing";
+import { defaultFilters, isBulk, type PriceFilters, searchOf, staticIdOf } from "./core/price";
 import { type SiteStat, StatIndex } from "./core/stats";
 
 export interface PriceCheckSettings {
@@ -26,7 +28,7 @@ export interface PriceCheckSettings {
   watch: boolean;
 }
 
-/** An item checked: what it is, the search it was priced by, what the site asks for it, where to see the search. */
+/** An item checked: what it is, the search it was priced by, what the site answered, where to see the search. */
 export interface Checked {
   /** When it was copied: the item's key. */
   at: number;
@@ -35,11 +37,13 @@ export interface Checked {
   filters: PriceFilters | null;
   /** Asked now. */
   busy: boolean;
-  /** The cheapest prices listed, as they are asked. */
-  prices: PriceGroup[];
-  /** The bulk exchange's rates: what one costs in each currency. */
-  rates: Rate[];
-  /** How many listings the search found. */
+  /** The search's listings, cheapest first (twenty at most). */
+  listings: Listing[];
+  /** The bulk exchange's offers. */
+  offers: Offer[];
+  /** The bulk exchange asked of sellers online only (a search's own filters say it for a search). */
+  bulkOnline: boolean;
+  /** How many listings or offers the site found. */
   total: number;
   /** The search on the realm's trade site. */
   tradeUrl: string | null;
@@ -127,7 +131,9 @@ const paidWith = (game: "poe1" | "poe2", want: string) => (game === "poe2" ? ["e
 async function price(c: Checked): Promise<Checked> {
   const game = appGame();
   const realm = await loadMarketRealm(game);
-  const base: Checked = { ...c, realm: realm.id, busy: false, prices: [], rates: [], total: 0, tradeUrl: null, error: undefined };
+  const base: Checked = { ...c, realm: realm.id, busy: false, listings: [], offers: [], total: 0, tradeUrl: null, error: undefined };
+  // the site names items in its realm's language: an item copied in another is not found by its name
+  if (c.item.language !== siteLanguage(realm)) return { ...base, error: t("price.language") };
   try {
     const league = c.league ?? (await inTime(leagueOf(realm, game)));
     if (!league) throw new Error(t("price.noLeague"));
@@ -136,18 +142,19 @@ async function price(c: Checked): Promise<Checked> {
       const statics = answer<{ id: string; text: string }[]>(await inTime(Pob.tradeStatics(realm.id)));
       const want = staticIdOf(c.item.name, statics);
       if (want) {
+        const status = c.bulkOnline ? "online" : "any";
         const r = answer<{ total: number; offers: Offer[]; url: string }>(
-          await inTime(Pob.tradeBulk(JSON.stringify({ realm: realm.id, league, have: paidWith(game, want), want }))),
+          await inTime(Pob.tradeBulk(JSON.stringify({ realm: realm.id, league, have: paidWith(game, want), want, status }))),
         );
-        return { ...base, rates: ratesOf(r.offers), total: r.total ?? 0, tradeUrl: r.url };
+        return { ...base, offers: r.offers ?? [], total: r.total ?? 0, tradeUrl: r.url };
       }
       // what the exchange does not trade is searched as an item
       base.filters = defaultFilters(c.item, []);
     }
     const r = answer<{ total: number; listings: Listing[]; url: string }>(
-      await inTime(Pob.tradeSearch(JSON.stringify({ realm: realm.id, league, search: searchOf(c.item, base.filters!), limit: 10 }))),
+      await inTime(Pob.tradeSearch(JSON.stringify({ realm: realm.id, league, search: searchOf(c.item, base.filters!), limit: 20 }))),
     );
-    return { ...base, prices: groupListings(r.listings), total: r.total ?? 0, tradeUrl: r.url };
+    return { ...base, listings: r.listings ?? [], total: r.total ?? 0, tradeUrl: r.url };
   } catch (e) {
     return { ...base, error: failure(e instanceof Error ? e.message : String(e), realm) };
   }
@@ -166,14 +173,8 @@ export async function check(text: string): Promise<Checked | null> {
   if (!item) return null;
   const game = appGame();
   const realm = await loadMarketRealm(game);
-  const c: Checked = { at: Date.now(), item, filters: null, busy: true, prices: [], rates: [], total: 0, tradeUrl: null, realm: realm.id, league: null };
+  const c: Checked = { at: Date.now(), item, filters: null, busy: true, listings: [], offers: [], bulkOnline: true, total: 0, tradeUrl: null, realm: realm.id, league: null };
   notice.set(null);
-  // the site names items in its realm's language: an item copied in another is not found by its name
-  if (item.language !== siteLanguage(realm)) {
-    const done = { ...c, busy: false, error: t("price.language") };
-    show(done, true);
-    return done;
-  }
   if (!isBulk(item)) {
     const index = await statsOf(game, item.language).catch(() => new StatIndex([], item.language));
     c.filters = defaultFilters(item, index.mods(item.body));
@@ -184,11 +185,24 @@ export async function check(text: string): Promise<Checked | null> {
   return done;
 }
 
+/** Item `at` as it was checked last. */
+const checkOf = (at: number) => checked().find((x) => x.at === at) ?? (lastShown()?.at === at ? lastShown()! : null);
+
 /** Searches item `at` again with the filters the player set. */
 export async function searchAgain(at: number, filters: PriceFilters): Promise<void> {
-  const c = checked().find((x) => x.at === at) ?? (lastShown()?.at === at ? lastShown()! : null);
+  const c = checkOf(at);
   if (!c) return;
   const asked: Checked = { ...c, filters, busy: true };
+  show(asked);
+  show(await price(asked));
+}
+
+/** Asks the bulk exchange again for item `at`: of sellers online only, or of any (`online`); as it was, after a
+ * failure. */
+export async function exchangeAgain(at: number, online: boolean): Promise<void> {
+  const c = checkOf(at);
+  if (!c) return;
+  const asked: Checked = { ...c, bulkOnline: online, busy: true };
   show(asked);
   show(await price(asked));
 }

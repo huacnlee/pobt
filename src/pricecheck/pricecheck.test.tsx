@@ -34,8 +34,8 @@ function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], 
         "Pob.tradeBulk": (json: string) => {
           bulk.push(JSON.parse(json));
           return JSON.stringify({ total: 2, url: "https://www.pathofexile.com/trade/exchange/Keepers/y", offers: [
-            { have: "chaos", pay: 170, get: 1, stock: 4, seller: "a" },
-            { have: "chaos", pay: 350, get: 2, stock: 9, seller: "b" },
+            { have: "chaos", pay: 350, get: 2, stock: 9, seller: "b", indexed: ago(2 * 3600) },
+            { have: "chaos", pay: 170, get: 1, stock: 4, seller: "a", indexed: ago(30 * 60) },
           ] });
         },
       },
@@ -43,25 +43,35 @@ function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], 
   }).then((app) => Object.assign(app, { asked, bulk }));
 }
 
-const listing = (amount: number, currency: string, seller: string) => ({ amount, currency, seller, indexed: "" });
+/** The ISO time `seconds` before now. */
+function ago(seconds: number) {
+  return new Date(Date.now() - seconds * 1000).toISOString();
+}
 
-test("a unique copied is searched on the realm's trade site and shows its cheapest listings", async () => {
-  const app = await start(() => ({ total: 3, url: "u", listings: [listing(5, "divine", "a"), listing(5, "divine", "b"), listing(6, "divine", "c")] }));
+const listing = (amount: number, currency: string, seller: string, seconds = 200) => ({ amount, currency, seller, indexed: ago(seconds), itemLevel: 84 });
+
+test("a unique copied is searched on the realm's trade site and shows its listings a row each", async () => {
+  const app = await start(() => ({
+    total: 4,
+    url: "u",
+    listings: [listing(5, "divine", "a"), listing(5, "divine", "a"), listing(5, "divine", "b", 5 * 3600), listing(6, "divine", "c", 2 * 86400)],
+  }));
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "Item Class: Belts|Rarity: Unique|Headhunter|Leather Belt|--------|Item Level: 84|--------|Corrupted");
   await app.press("text:Run check");
-  // each price apart from how many ask it, its currency by its name
-  await app.waitFor("text:2 selling", { timeout: 20000 });
+  // each price apart, its currency by its name; a seller's two at one price on one row; how long ago each was listed
+  await app.waitFor("text:× 2", { timeout: 20000 });
   const texts = app.texts();
   expect(texts).toContain("Unique");
   expect(texts).toContain("Leather Belt");
-  for (const text of ["5", "Divine Orb", "2 selling", "6", "1 selling"]) expect(texts).toContain(text);
-  expect(texts).toContain("3 found");
+  for (const text of ["Price", "iLvl", "Seller", "Listed", "5", "Divine Orb", "6", "84", "a", "b", "c", "3 min ago", "5 h ago", "2 d ago"]) expect(texts).toContain(text);
+  expect(texts).toContain("Matched");
+  expect(texts).toContain("4");
   expect(app.asked[0]).toMatchObject({ realm: "pc", league: "Keepers", search: { query: { name: "Headhunter", type: "Leather Belt" } } });
   expect(app.asked[0].search.query.filters.misc_filters.filters.corrupted).toEqual({ option: "true" });
 });
 
-test("a rare's mods are its search's filters: one unticked, searched again without it", async () => {
+test("a rare's mods are its search's filters: one unticked hides the listings until Search; online only searches at once", async () => {
   const app = await start();
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "Item Class: Rings|Rarity: Rare|Doom Loop|Ruby Ring|--------|Item Level: 81|--------|+78 to maximum Life|+40% to Fire Resistance");
@@ -71,9 +81,16 @@ test("a rare's mods are its search's filters: one unticked, searched again witho
   expect(app.asked[0].search.query.stats[0].filters.map((f: { id: string }) => f.id)).toEqual(["explicit.stat_3299347043", "explicit.stat_3372524247"]);
   await app.waitFor("label:+40% to Fire Resistance", { timeout: 10000 });
   await app.press("label:+40% to Fire Resistance");
-  await app.press("text:Search again");
+  await app.waitFor("text:Search", { timeout: 5000 });
+  expect(app.asked).toHaveLength(1);
+  await app.press("text:Search");
   await app.waitUntil(() => app.asked.length === 2, { timeout: 20000 });
   expect(app.asked[1].search.query.stats[0].filters.map((f: { id: string }) => f.id)).toEqual(["explicit.stat_3299347043"]);
+  await app.waitFor("label:Online only", { timeout: 10000 });
+  await app.press("label:Online only");
+  await app.waitUntil(() => app.asked.length === 3, { timeout: 20000 });
+  expect(app.asked[2].search.query.status).toEqual({ option: "any" });
+  expect(app.asked[2].search.query.stats[0].filters).toHaveLength(1);
 });
 
 test("an item's links are searched as at least 1 to 6, picked", async () => {
@@ -86,21 +103,26 @@ test("an item's links are searched as at least 1 to 6, picked", async () => {
   expect(app.asked[0].search.query.filters.socket_filters.filters.links).toEqual({ min: 6 });
   expect(app.accessibility("label:Links 6")?.checked).toBe("true");
   await app.press("label:Links 5");
-  await app.press("text:Search again");
+  await app.press("text:Search");
   await app.waitUntil(() => app.asked.length === 2, { timeout: 20000 });
   expect(app.asked[1].search.query.filters.socket_filters.filters.links).toEqual({ min: 5 });
 });
 
-test("a currency is priced by the bulk exchange", async () => {
+test("a currency is priced by the bulk exchange, cheapest for one first, with what the stack is worth", async () => {
   const app = await start();
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "Item Class: Stackable Currency|Rarity: Currency|Divine Orb|--------|Stack Size: 3/20");
   await app.press("text:Run check");
-  await app.waitFor("text:4 in stock", { timeout: 20000 });
-  expect(app.texts()).toContain("170");
-  expect(app.texts()).toContain("Chaos Orb");
-  expect(app.bulk[0]).toMatchObject({ realm: "pc", league: "Keepers", want: "divine", have: ["chaos"] });
+  await app.waitFor("text:You have × 3 → 510 Chaos Orb", { timeout: 20000 });
+  const texts = app.texts();
+  for (const text of ["Each, Chaos Orb", "Pay / get", "Stock", "Fulfill", "170", "170 / 1", "175", "350 / 2", "30 min ago", "2 h ago", "Stack × 20 → 3400 Chaos Orb"]) expect(texts).toContain(text);
+  // cheapest first
+  expect(texts.indexOf("170 / 1")).toBeLessThan(texts.indexOf("350 / 2"));
+  expect(app.bulk[0]).toMatchObject({ realm: "pc", league: "Keepers", want: "divine", have: ["chaos"], status: "online" });
   expect(app.asked).toHaveLength(0);
+  await app.press("label:Online only");
+  await app.waitUntil(() => app.bulk.length === 2, { timeout: 20000 });
+  expect(app.bulk[1]).toMatchObject({ status: "any" });
 });
 
 test("the site's failure is said, not waited on", async () => {
@@ -109,6 +131,8 @@ test("the site's failure is said, not waited on", async () => {
   await app.type("label:Copied", "Item Class: Belts|Rarity: Unique|Headhunter|Leather Belt");
   await app.press("text:Run check");
   await app.waitFor("text:No price: The trade site asks to wait 42 s before searching again", { timeout: 20000 });
+  await app.press("text:Retry");
+  await app.waitUntil(() => app.asked.length === 2, { timeout: 20000 });
 });
 
 test("the hotkey and the clipboard are off until turned on, and kept", async () => {

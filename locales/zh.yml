@@ -600,9 +600,32 @@ price:
   none: 还没有查过物品
   noneHint: 打开快捷键或剪贴板监视，然后在游戏里复制一件物品。
   noListings: 这个搜索没有挂单
-  total: "共 %{count} 个"
-  sellers: "%{count} 人在卖"
-  stock: "库存 %{stock}"
+  matched: 共找到
+  price: 价格
+  itemLevelColumn: 物等
+  seller: 卖家
+  listed: 上架
+  each: "单价（%{currency}）"
+  payGet: 支付 / 获得
+  stock: 库存
+  fulfill: 可成交
+  youHave: 你有
+  stack: 一组
+  ago:
+    now: 刚刚
+    minutes: "%{n} 分钟前"
+    hours: "%{n} 小时前"
+    days: "%{n} 天前"
+  mods: "已选 %{on}/%{count} 条词缀"
+  modsNone: 未选词缀
+  modType:
+    implicit: 固定
+    crafted: 工艺
+    enchant: 附魔
+    fractured: 破裂
+    scourge: 灾魇
+    pseudo: 伪属性
+  retry: 重试
   currency:
     chaos: "混沌石"
     divine: "神圣石"
@@ -639,11 +662,12 @@ price:
   sockets: 插槽
   min: 最小
   max: 最大
-  search: 重新搜索
+  search: 搜索
   gem: "%{level} 级，%{quality}% 品质"
   itemLevel: "物品等级 %{level}"
   corrupted: 已腐化
-  trade: 在交易网站搜索
+  trade: 交易网站
+  tradeHint: 在交易网站打开这个搜索
   close: 关闭
   notes: 价格是标题栏所选游戏和服务器的交易网站实时挂单（通货和命运卡取自通货交易），搜索方式参照 Awakened PoE Trade。POBT 只读取游戏复制出的文字：它像你一样按下 Ctrl+C。
   rarity:

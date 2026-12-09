@@ -124,11 +124,17 @@ export function NumberField(props: {
   placeholder?: string;
   class?: string;
   testID?: string;
+  /** The field took the keyboard focus. */
+  onFocus?: () => void;
+  /** Enter in the field. */
+  onSubmit?: () => void;
 }) {
   return (
     <NumberInput
       value={props.value}
       onChange={(e) => props.onChange(e.value)}
+      onFocus={props.onFocus}
+      onSubmit={props.onSubmit ? () => props.onSubmit?.() : undefined}
       min={props.min}
       max={props.max}
       step={props.step ?? 1}

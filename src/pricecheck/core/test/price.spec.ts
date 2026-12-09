@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { parseItem } from "../item";
-import { defaultFilters, groupListings, isBulk, ratesOf, searchOf, staticIdOf } from "../price";
+import { defaultFilters, isBulk, searchOf, staticIdOf } from "../price";
 import type { ModFilter } from "../stats";
 
 const life: ModFilter = { id: "explicit.stat_3299347043", text: "+78 to maximum Life", type: "explicit", value: 78, min: 78, max: null, on: false };
@@ -75,18 +75,4 @@ test("a currency or a card is priced by the bulk exchange, by its id in the site
   ];
   expect(staticIdOf("神圣石", statics)).toBe("divine");
   expect(staticIdOf("Nothing", statics)).toBeNull();
-});
-
-test("listings by price, one seller's same price once; the exchange's rates, cheapest first", () => {
-  const at = (amount: number, currency: string, seller: string) => ({ amount, currency, seller, indexed: "" });
-  expect(groupListings([at(5, "chaos", "a"), at(5, "chaos", "a"), at(5, "chaos", "b"), at(1, "divine", "c")])).toEqual([
-    { amount: 5, currency: "chaos", count: 2 },
-    { amount: 1, currency: "divine", count: 1 },
-  ]);
-  const offer = (have: string, pay: number, get: number, stock: number) => ({ have, pay, get, stock, seller: "" });
-  expect(ratesOf([offer("chaos", 360, 2, 10), offer("chaos", 170, 1, 3), offer("divine", 1, 1, 1)])).toEqual([
-    { have: "chaos", each: 170, stock: 3 },
-    { have: "chaos", each: 180, stock: 10 },
-    { have: "divine", each: 1, stock: 1 },
-  ]);
 });
