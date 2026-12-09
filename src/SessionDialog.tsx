@@ -2,7 +2,7 @@
 // for one), never by leading to the Characters page. It is checked against the site before it is kept, in the accounts
 // the Characters page keeps too (`Pob.keepTencentSession`, account.rs), and what waits for it is told
 // (`accountsWereChanged`: Pro's prices ask Tencent again). The Characters page keeps its own field, for its imports.
-import { signal, Text, View } from "nsh";
+import { effect, signal, Text, untracked, View } from "nsh";
 import { Pob } from "pobt/native";
 import { accountStrings, errorText, TENCENT_SITE } from "./accounts";
 import { language } from "./editor/i18n";
@@ -103,9 +103,22 @@ export function setSessionKeeper(keep: SessionKeeper | null) {
   keeper = keep ?? native;
 }
 
-/** The dialog, mounted once in the app; `openSessionDialog` shows it. */
+/** The POESESSID kept of Tencent's site (the Characters page's accounts keep it), "" when none is. */
+function keptSession(): string {
+  try {
+    const accounts = JSON.parse(Pob.accounts() || "[]") as { realm: string; sessid: string }[];
+    return accounts.find((a) => a.realm === "tencent")?.sessid ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** The dialog, mounted once in the app; `openSessionDialog` shows it, with the POESESSID kept in its field. */
 export function SessionDialogHost() {
   const value = signal("");
+  effect(() => {
+    if (shown()) untracked(() => value.set(keptSession()));
+  });
   const error = signal("");
   const busy = signal(false);
   const close = () => {
@@ -149,7 +162,7 @@ export function SessionDialogHost() {
         <Each of={strings().steps.map((step, i) => `${i + 1}. ${step}`)}>{(step) => <Text class="text-sm text-foreground">{step()}</Text>}</Each>
       </View>
       <Field label="POESESSID" error={error() || undefined} hint={accountStrings(language()).guide.warn}>
-        <Input masked value={value()} onChange={value.set} onSubmit={() => void save()} placeholder="POESESSID" accessibilityLabel="POESESSID" testID="poesessid" />
+        <Input value={value()} onChange={value.set} onSubmit={() => void save()} placeholder="POESESSID" accessibilityLabel="POESESSID" testID="poesessid" />
       </Field>
     </Modal>
   );
