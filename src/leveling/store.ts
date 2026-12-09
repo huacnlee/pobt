@@ -88,7 +88,12 @@ function gameOf(events: LogEvent[], all: Record<GameId, Campaign>): GameId | nul
 }
 
 function update(log: string, change: (w: Watched) => Watched) {
-  watched.update((list) => list.map((w) => (w.log === log ? change(w) : w)));
+  // what shows the logs runs as they change: a fault of it is its own, and the logs are followed on
+  try {
+    watched.update((list) => list.map((w) => (w.log === log ? change(w) : w)));
+  } catch (e) {
+    console.error("leveling: showing a log's progress failed", e);
+  }
 }
 
 /** Reads what `log` gained since it was last read. */

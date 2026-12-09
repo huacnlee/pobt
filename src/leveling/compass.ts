@@ -14,8 +14,9 @@ const KEY = "leveling.lab";
 export const labNames = signal<Record<string, Names> | null>(null);
 
 interface Kept {
-  /** The compasses, by difficulty, with the day each was loaded (UTC) for those whose file has none. */
-  compasses: Partial<Record<LabDifficulty, { compass: Compass; day: string }>>;
+  /** The compasses, by difficulty: each read, the text it was read from (what is kept: read again each run, as the
+   * reading of it changes), and the day it was loaded (UTC) for those whose file has none. */
+  compasses: Partial<Record<LabDifficulty, { compass: Compass; text: string; day: string }>>;
   /** The difficulty loaded last. */
   last: LabDifficulty | null;
   /** The rooms the player told they were in: the run's start (`LabRun.at`), and the compass's room of each room of the
@@ -28,10 +29,31 @@ export const labKept = signal<Kept>({ compasses: {}, last: null, marks: null });
 /** The day of the game's servers at `at`: the Labyrinth changes at midnight UTC. */
 export const labDay = (at: number) => new Date(at).toISOString().slice(0, 10);
 
+/** What Storage keeps of the compasses: their texts, never their reading. */
 const save = (kept: Kept) => {
   labKept.set(kept);
-  void Storage.setItem(KEY, JSON.stringify(kept)).catch(() => {});
+  const compasses = Object.fromEntries(Object.entries(kept.compasses).map(([d, c]) => [d, { text: c.text, day: c.day }]));
+  void Storage.setItem(KEY, JSON.stringify({ ...kept, compasses })).catch(() => {});
 };
+
+/** The compasses kept in Storage (`raw`, as it was written, by any version), read again from their texts: those of
+ * `today` that read; the others (another day's, a compass kept without its text) dropped. */
+export function readKept(raw: string, today: string): Kept {
+  const k = JSON.parse(raw) as { compasses?: Record<string, { text?: unknown; day?: unknown }>; last?: LabDifficulty | null; marks?: Kept["marks"] };
+  const compasses: Kept["compasses"] = {};
+  for (const c of Object.values(k.compasses ?? {})) {
+    if (typeof c?.text !== "string" || typeof c.day !== "string") continue;
+    try {
+      const compass = parseCompass(c.text);
+      if ((compass.date ?? c.day) === today) compasses[compass.difficulty] = { compass, text: c.text, day: c.day };
+    } catch {
+      // a text that does not read is no compass
+    }
+  }
+  const last = k.last && compasses[k.last] ? k.last : null;
+  const marks = k.marks && typeof k.marks.run === "number" && k.marks.rooms && typeof k.marks.rooms === "object" ? k.marks : null;
+  return { compasses, last, marks };
+}
 
 let loaded: Promise<void> | undefined;
 
@@ -45,10 +67,7 @@ export function loadLab(): Promise<void> {
     labNames.set(names.areas);
     if (!kept) return;
     try {
-      const k = JSON.parse(kept) as Kept;
-      const today = labDay(Date.now());
-      const compasses = Object.fromEntries(Object.entries(k.compasses ?? {}).filter(([, c]) => (c.compass.date ?? c.day) === today));
-      labKept.set({ compasses, last: k.last && compasses[k.last] ? k.last : null, marks: k.marks ?? null });
+      labKept.set(readKept(kept, labDay(Date.now())));
     } catch {
       // what was kept is not read: nothing is
     }
@@ -79,7 +98,7 @@ export const labNotice = signal<LabNotice | null>(null);
 export function takeCompassText(text: string): Compass | null {
   try {
     const compass = parseCompass(text);
-    keepCompass(compass, Date.now());
+    keepCompass(compass, text, Date.now());
     labNotice.set({ kind: "loaded", compass });
     return compass;
   } catch (e) {
@@ -109,16 +128,16 @@ export async function takeCompassFile(file: File | string): Promise<Compass | nu
 export function takePageMessage(data: string): PageMessage {
   const m = readPageMessage(data);
   if (m.kind === "compass") {
-    keepCompass(m.compass, Date.now());
+    keepCompass(m.compass, m.text, Date.now());
     labNotice.set({ kind: "loaded", compass: m.compass });
   } else labNotice.set(m.kind === "none" ? { kind: "noLink" } : { kind: "error", key: m.key });
   return m;
 }
 
-/** Keeps `compass` for its day, in place of the one of its difficulty. */
-export function keepCompass(compass: Compass, now: number) {
+/** Keeps `compass` (read from `text`) for its day, in place of the one of its difficulty. */
+export function keepCompass(compass: Compass, text: string, now: number) {
   const k = labKept();
-  save({ ...k, compasses: { ...k.compasses, [compass.difficulty]: { compass, day: labDay(now) } }, last: compass.difficulty });
+  save({ ...k, compasses: { ...k.compasses, [compass.difficulty]: { compass, text, day: labDay(now) } }, last: compass.difficulty });
 }
 
 /** The rooms the player told of `run`. */

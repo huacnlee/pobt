@@ -208,3 +208,33 @@ test("a compass of another difficulty than the run's: said so, the run's to load
   await app.press("text:Show the Uber layout loaded");
   await app.waitUntil(() => app.shows("label:Labyrinth map"), { timeout: 5000 });
 });
+
+// What an earlier POBT kept of a compass: its reading (rooms without their doors), not its text. It is dropped, not
+// shown as it was; a compass kept by its text is read again.
+test("a compass kept in an older shape is dropped; one kept by its text is read again", async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const rooms = JSON.parse(COMPASS).rooms.map((r: { id: string; name: string; x: string; y: string; contents: string[] }, i: number) => ({ id: r.id, name: r.name, x: Number(r.x), y: Number(r.y), exits: i < 5 ? [i + 1] : [], secret: [], contents: r.contents, trial: r.name === "aspirant's trial" }));
+  const old = { compasses: { Merciless: { compass: { difficulty: "Merciless", date: today, rooms }, day: today } }, last: "Merciless", marks: null };
+  const open1 = await open("./leveling.fixture.tsx", {
+    locale: "en",
+    storage: { "leveling.lab": JSON.stringify(old) },
+    width: 1280,
+    height: 1400,
+    platform: "windows",
+    network: {},
+    modules: { "pobt/native": { "Pob.levelingFind": () => labLog(false), "Pob.settings": POE1 } },
+  });
+  await open1.waitFor("In Basilica Passage", { timeout: 15000 });
+  expect(open1.texts()).toContain("No Merciless layout loaded for today: open poelab's lab layout here, or open the compass file you downloaded.");
+  const kept = { compasses: { Merciless: { text: COMPASS, day: today } }, last: "Merciless", marks: null };
+  const open2 = await open("./leveling.fixture.tsx", {
+    locale: "en",
+    storage: { "leveling.lab": JSON.stringify(kept) },
+    width: 1280,
+    height: 1400,
+    platform: "windows",
+    network: {},
+    modules: { "pobt/native": { "Pob.levelingFind": () => labLog(false), "Pob.settings": POE1 } },
+  });
+  await open2.waitFor("Next: the north-east door, to Izaro", { timeout: 15000 });
+});

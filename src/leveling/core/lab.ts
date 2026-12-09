@@ -112,7 +112,7 @@ export const COMPASS_SCRIPT = `(function () {
 
 /** What poelab's page posted (`COMPASS_SCRIPT`), read: the compass it gave, why it gave none, or that it has no
  * compass link. What comes from the page is read as any compass is, never trusted as it is. */
-export type PageMessage = { kind: "compass"; compass: Compass } | { kind: "error"; key: CompassError["key"] } | { kind: "none" };
+export type PageMessage = { kind: "compass"; compass: Compass; text: string } | { kind: "error"; key: CompassError["key"] } | { kind: "none" };
 
 export function readPageMessage(data: string): PageMessage {
   let message: { kind?: unknown; text?: unknown };
@@ -124,7 +124,7 @@ export function readPageMessage(data: string): PageMessage {
   if (message?.kind === "none") return { kind: "none" };
   if (message?.kind !== "compass" || typeof message.text !== "string") return { kind: "error", key: "fetchFailed" };
   try {
-    return { kind: "compass", compass: parseCompass(message.text) };
+    return { kind: "compass", compass: parseCompass(message.text), text: message.text };
   } catch (e) {
     return { kind: "error", key: e instanceof CompassError ? e.key : "notJson" };
   }
