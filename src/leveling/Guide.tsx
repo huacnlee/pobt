@@ -258,9 +258,9 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
         {(m) => (
           <>
             <If when={maps().length > 1}>
-              <View class="flex-row items-center gap-2">
-                <Text class="flex-1 text-xs text-muted-foreground">{t("leveling.layoutsShort", { n: maps().length })}</Text>
-                <LayoutPicker area={mapKey()} n={maps().length} />
+              <View class="flex-row items-center gap-1.5">
+                <Text class="text-[11px] text-muted-foreground">{t("leveling.layoutLabel")}</Text>
+                <LayoutPicker area={mapKey()} n={maps().length} bare />
               </View>
             </If>
             <LayoutCanvas map={m()} fill class="min-h-32 w-full flex-1 rounded-sm" />
@@ -413,8 +413,30 @@ const pickedLayouts = signal<Record<string, number>>({});
 const pickedOf = (key: string, n: number) => Math.min(pickedLayouts()[key] ?? 0, Math.max(n - 1, 0));
 const pick = (key: string, i: number) => pickedLayouts.set({ ...pickedLayouts(), [key]: i });
 
-/** The buttons of an area's layouts, the one shown pressed. */
-function LayoutPicker(props: { area: string; n: number }) {
+/** The buttons of an area's layouts, the one shown pressed; `bare`: small numbers on a see-through strip, for the
+ * overlay over the game. */
+function LayoutPicker(props: { area: string; n: number; bare?: boolean }) {
+  if (props.bare)
+    return (
+      <View role="tablist" accessibilityLabel={t("leveling.map")} class="flex-row rounded-sm bg-foreground/10">
+        <Each of={Array.from({ length: props.n }, (_, i) => i)}>
+          {(i) => {
+            const on = () => pickedOf(props.area, props.n) === i();
+            return (
+              <View
+                role="tab"
+                accessibilityState={{ selected: on() }}
+                testID={`layout-${i() + 1}`}
+                onPress={() => pick(props.area, i())}
+                class={`h-5 min-w-5 items-center justify-center rounded-sm px-1 ${on() ? "bg-primary/30" : "hover:bg-foreground/10"}`}
+              >
+                <Text class={`text-[11px] tabular-nums ${on() ? "font-medium text-primary" : "text-muted-foreground"}`}>{String(i() + 1)}</Text>
+              </View>
+            );
+          }}
+        </Each>
+      </View>
+    );
   return (
     <Segmented
       label={t("leveling.map")}
