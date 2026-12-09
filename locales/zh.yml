@@ -613,7 +613,7 @@ price:
   gemLevel: 宝石等级
   quality: 品质
   itemLevelFilter: 物品等级
-  links: 连线
+  links: 连接
   sockets: 插槽
   min: 最小
   max: 最大
