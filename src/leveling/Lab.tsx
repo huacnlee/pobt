@@ -170,19 +170,26 @@ export function labOf(w: () => Watched | undefined) {
   const run = () => w()?.progress.lab ?? null;
   const here = () => w()?.progress.area?.id;
   const inside = () => inLab(here());
-  const compass = computed(() => compassOf(runDifficulty(inside() ? run() : null), labDay(now())));
+  const wanted = () => runDifficulty(inside() ? run() : null);
+  const compass = computed(() => compassOf(wanted(), labDay(now())));
+  /** The compass shown is another difficulty's than the run's: the run is not followed on it. */
+  const other = () => {
+    const c = compass();
+    const w = wanted();
+    return c && w && c.difficulty !== w ? w : null;
+  };
   const place = computed((): LabPlace | null => {
     const c = compass();
     const r = run();
     const names = labNames();
-    if (!c || !r || !inside() || !names) return null;
+    if (!c || !r || !inside() || !names || other()) return null;
     return placeOnCompass(c, r, (id) => names[id]?.en, marksOf(r));
   });
   const pick = (room: number) => {
     const r = run();
     if (r && inside()) markRoom(r, room);
   };
-  return { run, here, inside, compass, place, pick };
+  return { run, here, inside, compass, other, place, pick };
 }
 
 /** Where the player is in the Labyrinth, in a line: the room (its name in the client's words), or why it is not told. */
@@ -336,6 +343,13 @@ export function LabCard(props: { w: Watched }) {
         >
           {(c) => (
             <View class="gap-2">
+              <If when={lab.other()}>
+                {(d) => (
+                  <Text class="text-xs text-warning">
+                    {t("leveling.lab.otherDifficulty", { shown: t(`leveling.lab.difficulty.${c().difficulty}`), run: t(`leveling.lab.difficulty.${d()}`) })}
+                  </Text>
+                )}
+              </If>
               <LabMap compass={c()} place={lab.place()} onPick={lab.pick} class="w-full rounded-sm" />
               <LabLegend />
               <If when={lab.inside()}>

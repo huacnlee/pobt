@@ -598,6 +598,7 @@ leveling:
     inBrowser: 已在浏览器中打开 poelab：在那里下载当天的 compass 文件，再在这里打开（或粘贴它的 JSON）。
     noCompass: 今天还没有载入布局：在这里打开 poelab 迷宫布局，或打开你下载的 compass 文件。
     noCompassOf: "今天还没有载入%{difficulty}帝王试炼的布局：在这里打开 poelab 迷宫布局，或打开你下载的 compass 文件。"
+    otherDifficulty: "这是%{shown}的布局，你正在跑%{run}：不跟踪你所在的房间，载入%{run}的布局后才会跟踪。"
     how: "poelab 的页面在 POBT 的窗口里打开，和在 poelab.com 上一样：打开当天对应难度的帝王试炼，POBT 会像你下载那样从页面取得它的 compass 文件。下载好的 compass .json 也可以打开，或拖到这张卡片上。保留到换日（UTC 零点）。"
     credit: "布局来自 poelab：跑帝王试炼时请保持 poelab 页面打开并关闭广告拦截，以支持 poelab。跟踪方式参照 Exile UI（Lailloken，MIT）。"
     pickHint: 不是你所在的房间？点一下你所在的房间。

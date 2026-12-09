@@ -187,3 +187,15 @@ test("a compass file dropped on the card is loaded", async () => {
   await app.waitUntil(() => app.shows("label:Labyrinth map"), { timeout: 5000 });
   expect(app.texts().some((s) => s.startsWith("Merciless · "))).toBe(true);
 });
+
+// Running the Merciless lab, the Uber lab's compass loaded: it shows, said to be another difficulty's, the room not
+// followed on it.
+test("a compass of another difficulty than the run's shows, said to be", async () => {
+  const app = await startLab();
+  await app.waitFor("In Basilica Passage", { timeout: 15000 });
+  const file = `file:///${new URL("./testdata/lab-compass-uber.json", import.meta.url).href.replace(/^file:\/+/, "")}`;
+  await app.dropFiles("id:leveling-lab", [file]);
+  await app.waitUntil(() => app.shows("label:Labyrinth map"), { timeout: 5000 });
+  expect(app.texts().some((s) => s.startsWith("Uber · "))).toBe(true);
+  expect(app.texts()).toContain("This is the Uber layout and you are running Merciless: your room is not followed until the Merciless layout is loaded.");
+});

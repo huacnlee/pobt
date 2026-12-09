@@ -598,6 +598,7 @@ leveling:
     inBrowser: "poelab opened in your browser: download the day's compass file there, then open it here (or paste its JSON)."
     noCompass: "No layout loaded for today: open poelab's lab layout here, or open the compass file you downloaded."
     noCompassOf: "No %{difficulty} layout loaded for today: open poelab's lab layout here, or open the compass file you downloaded."
+    otherDifficulty: "This is the %{shown} layout and you are running %{run}: your room is not followed until the %{run} layout is loaded."
     how: "poelab's page opens in a window of POBT's, as it is on poelab.com: open the day's lab of your difficulty and POBT takes its compass file from the page, as you would download it. A compass .json you downloaded can be opened, or dropped on this card. It is kept until the day changes (midnight UTC)."
     credit: "The layouts are poelab's: please support poelab by keeping its site open while you run the lab, with your ad blocker off. The way it is followed is Exile UI's (Lailloken, MIT)."
     pickHint: Not the room you are in? Press the room you are in.

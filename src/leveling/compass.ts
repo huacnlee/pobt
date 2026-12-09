@@ -59,8 +59,12 @@ export function loadLab(): Promise<void> {
 /** The compass of `difficulty` (the one loaded last without one), when it is of the day `today`. */
 export function compassOf(difficulty: LabDifficulty | null, today: string): Compass | null {
   const k = labKept();
-  const kept = k.compasses[difficulty ?? k.last ?? "Normal"];
-  return kept && (kept.compass.date ?? kept.day) === today ? kept.compass : null;
+  const ofToday = (d: LabDifficulty | null | undefined) => {
+    const kept = d ? k.compasses[d] : undefined;
+    return kept && (kept.compass.date ?? kept.day) === today ? kept.compass : null;
+  };
+  // the run's difficulty's, else the one loaded last today (shown as another difficulty's)
+  return ofToday(difficulty ?? k.last ?? "Normal") ?? ofToday(k.last);
 }
 
 /** The difficulty of a run: its rooms' (the plaza is every difficulty's). */
