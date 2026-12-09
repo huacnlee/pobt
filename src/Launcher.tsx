@@ -43,7 +43,7 @@ import {
 import { type BuildEntry } from "./analysis";
 import { PANEL, SmallButton } from "./AnalysisView";
 import { trCheckStrings } from "./trcheck";
-import { SessionDialogHost } from "./SessionDialog";
+import { openSessionDialog, SessionDialogHost } from "./SessionDialog";
 import { McpDialogHost, openMcp, startMcp } from "./McpDialog";
 import { TranslationCheck } from "./TranslationCheck";
 import { registerPro } from "./pro";
@@ -113,6 +113,8 @@ interface Strings {
   pob: string;
   /** A line under each feature's entry on the home. */
   entryHints: { characters: string; market: string; patch: string; atlas: string; leveling: string };
+  /** The title bar's realm menu: setting Tencent's POESESSID, which Tencent's trade site and its characters need. */
+  tencentSession: string;
   /** The classic Path of Building in the POB tab, not started: start it, and quit it. */
   classicStart: string;
   classicQuit: string;
@@ -164,6 +166,7 @@ const UI: Record<string, Strings> = {
     home: "Home",
     entryHints: { characters: "Builds from an account's characters", market: "Prices, movers and trades", patch: "Prices in the game's item names", atlas: "Plan the Atlas passive tree", leveling: "Your way through the campaign, with maps" },
     pob: "POB",
+    tencentSession: "Tencent POESESSID…",
     classicStart: "Start the classic Path of Building",
     classicQuit: "Quit the classic Path of Building",
     back: "Launcher",
@@ -199,6 +202,7 @@ const UI: Record<string, Strings> = {
     home: "首页",
     entryHints: { characters: "从账号角色导入构筑", market: "价格、涨跌与交易机会", patch: "把价格写进游戏物品名", atlas: "规划异界天赋树", leveling: "剧情进度、攻略与地图" },
     pob: "POB",
+    tencentSession: "设置腾讯服 POESESSID…",
     classicStart: "启动经典版 PoB",
     classicQuit: "退出经典版 PoB",
     back: "返回主界面",
@@ -234,6 +238,7 @@ const UI: Record<string, Strings> = {
     home: "首頁",
     entryHints: { characters: "從帳號角色匯入構築", market: "價格、漲跌與交易機會", patch: "把價格寫進遊戲物品名", atlas: "規劃異界天賦樹", leveling: "劇情進度、攻略與地圖" },
     pob: "POB",
+    tencentSession: "設定騰訊服 POESESSID…",
     classicStart: "啟動經典版 PoB",
     classicQuit: "退出經典版 PoB",
     back: "返回主介面",
@@ -269,6 +274,7 @@ const UI: Record<string, Strings> = {
     home: "홈",
     entryHints: { characters: "계정 캐릭터에서 빌드 가져오기", market: "시세, 등락과 거래 기회", patch: "게임 아이템 이름에 시세 표시", atlas: "아틀라스 패시브 트리 계획", leveling: "캠페인 진행, 공략과 지도" },
     pob: "POB",
+    tencentSession: "텐센트 POESESSID 설정…",
     classicStart: "클래식 PoB 시작",
     classicQuit: "클래식 PoB 종료",
     back: "처음 화면",
@@ -615,7 +621,15 @@ function MainTabItem(props: { label: string; selected: boolean; onPress: () => v
 
 /** A choice of the bar as a dropdown: what is chosen and a chevron, no frame (lit on hover), and the choices in a
  * menu, the chosen one checked. */
-function BarMenu(props: { label: string; value: string; items: { value: string; label: string }[]; onChoose: (value: string) => void; testID?: string }) {
+function BarMenu(props: {
+  label: string;
+  value: string;
+  items: { value: string; label: string }[];
+  onChoose: (value: string) => void;
+  /** Actions under the choices, apart from them. */
+  actions?: { label: string; onSelect: () => void; testID?: string }[];
+  testID?: string;
+}) {
   const open = signal(false);
   const hover = signal(false);
   const shown = () => props.items.find((i) => i.value === props.value)?.label ?? props.value;
@@ -648,6 +662,10 @@ function BarMenu(props: { label: string; value: string; items: { value: string; 
       }
     >
       <Each of={props.items}>{(i) => <CardMenuItem label={i().label} checked={i().value === props.value} onSelect={() => props.onChoose(i().value)} testID={props.testID && `${props.testID}-${i().value}`} />}</Each>
+      <If when={props.actions?.length}>
+        <View style={{ height: 1, marginVertical: 4, backgroundColor: C.trim }} />
+        <Each of={props.actions!}>{(a) => <CardMenuItem label={a().label} onSelect={a().onSelect} testID={a().testID} />}</Each>
+      </If>
     </Menu>
   );
 }
@@ -790,7 +808,14 @@ function TitleBar(props: {
           onChoose={(g) => chooseAppGame(g as "poe1" | "poe2")}
           testID="bar-game"
         />
-        <BarMenu label="realm" value={marketRealm(appGame()).id} items={realmItems()} onChoose={(id) => chooseMarketRealm(appGame(), id)} testID="bar-realm" />
+        <BarMenu
+          label="realm"
+          value={marketRealm(appGame()).id}
+          items={realmItems()}
+          onChoose={(id) => chooseMarketRealm(appGame(), id)}
+          actions={[{ label: props.t().tencentSession, onSelect: () => openSessionDialog(), testID: "bar-tencent-session" }]}
+          testID="bar-realm"
+        />
         <BarMenu
           label="language"
           value={appSettings().language ?? "en"}
