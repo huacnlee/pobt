@@ -530,6 +530,12 @@ leveling:
   noMap: 这个区域没有布局图。
   layouts: "%{n} 种布局：游戏随机选一种，按出生点判断是哪一种"
   mapHint: 箭头是路线；橙色是出口，蓝色是传送点或目标。点击放大。
+  layoutsShort: "%{n} 种布局，按出生点选"
+  legend:
+    way: 路线
+    exit: 出口
+    waypoint: 传送点/目标
+    ground: 可走区域
   more: 更多
   moreTabs:
     acts: 章节用时

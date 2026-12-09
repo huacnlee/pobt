@@ -530,6 +530,12 @@ leveling:
   noMap: No map of this area's layout.
   layouts: "%{n} layouts: the game picks one; tell which by where you start"
   mapHint: "Arrows are the way; orange marks the exits, blue the waypoint or the goal. Press to see it big."
+  layoutsShort: "%{n} layouts: pick yours by the start"
+  legend:
+    way: Way
+    exit: Exit
+    waypoint: Waypoint / goal
+    ground: Ground
   more: More
   moreTabs:
     acts: Acts

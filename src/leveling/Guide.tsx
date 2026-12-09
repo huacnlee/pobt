@@ -193,6 +193,14 @@ export function followVoice(here: () => Here | null) {
   });
 }
 
+/** What the colours of poenavi's maps mark. */
+const LEGEND: { key: "way" | "exit" | "waypoint" | "ground"; color: string }[] = [
+  { key: "way", color: "#d4759b" },
+  { key: "exit", color: "#d97b39" },
+  { key: "waypoint", color: "#4f8fb8" },
+  { key: "ground", color: "#8a90b8" },
+];
+
 /** The overlay's content: the area, its experience, the run's time, the short guide. */
 function OverlayContent(props: { here: () => Here | null; w: () => Watched | undefined; campaign: () => Campaign | undefined; onClose: () => void }) {
   const area = () => {
@@ -212,6 +220,8 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
     const c = props.campaign();
     return h && c ? layoutsOf(c.game, h.id, c.areas[h.id]?.act) : [];
   };
+  const mapKey = () => `${props.campaign()?.game}:${props.here()?.id}`;
+  const shownMap = () => maps()[pickedOf(mapKey(), maps().length)];
   const direction = () => {
     const g = props.here()?.guide;
     const d = g?.mini?.direction ?? g?.direction;
@@ -242,10 +252,28 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
           </View>
         )}
       </If>
-      <If when={maps().length} else={<If when={props.here()}><Text class="text-xs text-muted-foreground">{t("leveling.noMap")}</Text></If>}>
-        <View class="min-h-24 flex-1 flex-row gap-1.5">
-          <Each of={maps().slice(0, 4)}>{(m) => <LayoutCanvas map={m()} fill class="h-full flex-1 rounded-sm" />}</Each>
-        </View>
+      <If when={shownMap()} else={<If when={props.here()}><Text class="text-xs text-muted-foreground">{t("leveling.noMap")}</Text></If>}>
+        {(m) => (
+          <>
+            <If when={maps().length > 1}>
+              <View class="flex-row items-center gap-2">
+                <Text class="flex-1 text-xs text-muted-foreground">{t("leveling.layoutsShort", { n: maps().length })}</Text>
+                <LayoutPicker area={mapKey()} n={maps().length} />
+              </View>
+            </If>
+            <LayoutCanvas map={m()} fill class="min-h-32 w-full flex-1 rounded-sm" />
+            <View class="flex-row flex-wrap items-center gap-3">
+              <Each of={LEGEND}>
+                {(l) => (
+                  <View class="flex-row items-center gap-1">
+                    <View class="size-2 rounded-full" style={{ backgroundColor: l().color }} />
+                    <Text class="text-[11px] text-muted-foreground">{t(`leveling.legend.${l().key}`)}</Text>
+                  </View>
+                )}
+              </Each>
+            </View>
+          </>
+        )}
       </If>
       {/* a frameless window resizes by its edges and corners only */}
       <View class="absolute inset-y-3 left-0 w-1.5" desktop={{ windowResize: "left" }} />
@@ -271,7 +299,7 @@ export function Overlay(props: { here: () => Here | null; w: () => Watched | und
           id: "leveling-overlay",
           kind: "panel",
           title: "POBT",
-          defaultSize: { width: 420, height: 420 },
+          defaultSize: { width: 460, height: 480 },
           restoreBounds: true,
           level: "floating",
           frame: "none",
@@ -312,23 +340,33 @@ export function LevelingSwitches() {
 const paths = new WeakMap<LayoutMap, Path2D[]>();
 const pathsOf = (m: LayoutMap) => paths.get(m) ?? (paths.set(m, m.layers.map((l) => new Path2D(l.d))), paths.get(m)!);
 
-/** Draws a layout fitted in `width` × `height`, centred: its ground, the map, the way and the marks over it (drawn a
- * little thicker, to be seen small). */
+/** Draws a layout fitted in `width` × `height`, centred: the walkable ground lit and outlined over a dark field (the
+ * picture's own ground being near black, lost small or over the game), then the way and the marks over it, drawn
+ * as thick on the screen however small the map is. */
 function drawLayout(cx: CanvasRenderingContext2D, m: LayoutMap, width: number, height: number) {
   const s = Math.min(width / m.w, height / m.h);
+  const px = (n: number) => n / s;
   cx.save();
   cx.translate((width - m.w * s) / 2, (height - m.h * s) / 2);
   cx.scale(s, s);
-  cx.fillStyle = "#141826";
+  cx.fillStyle = "#0c0e16";
   cx.fillRect(0, 0, m.w, m.h);
+  cx.lineJoin = "round";
+  cx.lineCap = "round";
   pathsOf(m).forEach((p, i) => {
+    if (i === 0) {
+      cx.fillStyle = "#3d4260";
+      cx.fill(p, "evenodd");
+      cx.strokeStyle = "#8a90b8";
+      cx.lineWidth = px(1);
+      cx.stroke(p);
+      return;
+    }
     cx.fillStyle = m.layers[i].c;
     cx.fill(p, "evenodd");
-    if (i > 0) {
-      cx.strokeStyle = m.layers[i].c;
-      cx.lineWidth = 1.5 / Math.max(s, 0.5);
-      cx.stroke(p);
-    }
+    cx.strokeStyle = m.layers[i].c;
+    cx.lineWidth = px(2);
+    cx.stroke(p);
   });
   cx.restore();
 }
@@ -358,17 +396,30 @@ export function layoutsOf(game: "poe1" | "poe2", id: string | undefined, act: st
   return ((route && byRoute[route]) || byRoute[""] || Object.values(byRoute)[0] || []).map((n) => file.maps[n]);
 }
 
+/** The layout the player told is theirs, by area ("poe1:1_1_2"), the same on the page and in the overlay. */
+const pickedLayouts = signal<Record<string, number>>({});
+const pickedOf = (key: string, n: number) => Math.min(pickedLayouts()[key] ?? 0, Math.max(n - 1, 0));
+const pick = (key: string, i: number) => pickedLayouts.set({ ...pickedLayouts(), [key]: i });
+
+/** The buttons of an area's layouts, the one shown pressed. */
+function LayoutPicker(props: { area: string; n: number }) {
+  return (
+    <Segmented
+      label={t("leveling.map")}
+      items={Array.from({ length: props.n }, (_, i) => ({ value: String(i), label: String(i + 1) }))}
+      value={String(pickedOf(props.area, props.n))}
+      onChange={(v) => pick(props.area, Number(v))}
+    />
+  );
+}
+
 /** The area's layouts: the ones it may have (the game picks one), each shown big when pressed. */
 export function MapCard(props: { w: Watched; campaign: Campaign }) {
   const id = () => props.w.progress.area?.id;
   const list = () => layoutsOf(props.campaign.game, id(), id() ? props.campaign.areas[id()!]?.act : undefined);
-  const picked = signal(0);
+  const key = () => `${props.campaign.game}:${id()}`;
   const big = signal(false);
-  effect(() => {
-    id();
-    untracked(() => picked.set(0));
-  });
-  const shown = () => list()[Math.min(picked(), list().length - 1)];
+  const shown = () => list()[pickedOf(key(), list().length)];
   return (
     <Card title={t("leveling.map")} bodyClass="p-4 gap-3" testID="leveling-map">
       <If when={shown()} else={<Text class="text-sm text-muted-foreground">{t("leveling.noMap")}</Text>}>
@@ -377,7 +428,7 @@ export function MapCard(props: { w: Watched; campaign: Campaign }) {
             <If when={list().length > 1}>
               <View class="flex-row items-center gap-2">
                 <Text class="text-xs text-muted-foreground">{t("leveling.layouts", { n: list().length })}</Text>
-                <Segmented label={t("leveling.map")} items={list().map((_, i) => ({ value: String(i), label: String(i + 1) }))} value={String(picked())} onChange={(v) => picked.set(Number(v))} />
+                <LayoutPicker area={key()} n={list().length} />
               </View>
             </If>
             <LayoutCanvas map={m()} class="w-full rounded-sm" onPress={() => big.set(true)} />
