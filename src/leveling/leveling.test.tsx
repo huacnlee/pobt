@@ -146,6 +146,10 @@ test("in the Labyrinth: the compass poelab's page gives loaded, the room the pla
   await app.waitUntil(() => app.shows("label:Labyrinth map"), { timeout: 5000 });
   expect(app.texts().some((s) => s.startsWith("Merciless · "))).toBe(true);
   expect(app.texts()).toContain("In Basilica Passage");
+  // the room the player is in drawn large, where to go said, the whole layout under it
+  expect(app.shows("label:The room you are in")).toBe(true);
+  expect(app.texts()).toContain("Next: the north-east door, to Izaro");
+  expect(app.texts()).toContain("The whole layout");
   expect(app.texts()).toContain("Not the room you are in? Press the room you are in.");
   // loaded, it offers another
   expect(app.shows("text:Load another layout from poelab")).toBe(true);
@@ -188,14 +192,19 @@ test("a compass file dropped on the card is loaded", async () => {
   expect(app.texts().some((s) => s.startsWith("Merciless · "))).toBe(true);
 });
 
-// Running the Merciless lab, the Uber lab's compass loaded: it shows, said to be another difficulty's, the room not
-// followed on it.
-test("a compass of another difficulty than the run's shows, said to be", async () => {
+// Running the Merciless lab, the Uber lab's compass loaded: said first to be another difficulty's, with the run's a
+// press away; its map folded, and faded when shown, the room not followed on it.
+test("a compass of another difficulty than the run's: said so, the run's to load, its map folded", async () => {
   const app = await startLab();
   await app.waitFor("In Basilica Passage", { timeout: 15000 });
   const file = `file:///${new URL("./testdata/lab-compass-uber.json", import.meta.url).href.replace(/^file:\/+/, "")}`;
   await app.dropFiles("id:leveling-lab", [file]);
-  await app.waitUntil(() => app.shows("label:Labyrinth map"), { timeout: 5000 });
+  await app.waitFor("id:lab-other", { timeout: 5000 });
   expect(app.texts().some((s) => s.startsWith("Uber · "))).toBe(true);
   expect(app.texts()).toContain("This is the Uber layout and you are running Merciless: your room is not followed until the Merciless layout is loaded.");
+  expect(app.texts()).toContain("Load the Merciless layout");
+  expect(app.shows("label:Labyrinth map")).toBe(false);
+  expect(app.shows("label:The room you are in")).toBe(false);
+  await app.press("text:Show the Uber layout loaded");
+  await app.waitUntil(() => app.shows("label:Labyrinth map"), { timeout: 5000 });
 });

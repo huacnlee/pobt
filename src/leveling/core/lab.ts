@@ -22,6 +22,9 @@ export interface LabRoom {
   exits: number[];
   /** The rooms a secret passage of it leads to. */
   secret: number[];
+  /** Its doors as the compass gives them: where each is in the room ("NW", "N", "NE", "E", "SE", "S", "SW", "W"; "C"
+   * a secret passage) and the room it leads to. */
+  doors: { dir: string; to: number }[];
   /** What is in it: "darkshrine", "golden-key", "golden-door", "silver-key", "silver-door", "argus", "Trap gauntlet" … */
   contents: string[];
   /** An Aspirant's Trial: Izaro's room, which ends a section. */
@@ -155,6 +158,7 @@ export function parseCompass(text: string): Compass {
     if (typeof room.name !== "string" || !Number.isFinite(x) || !Number.isFinite(y)) throw new CompassError("badRoom");
     const exits: number[] = [];
     const secret: number[] = [];
+    const doors: { dir: string; to: number }[] = [];
     if (room.exits && typeof room.exits === "object") {
       for (const [direction, to] of Object.entries(room.exits as Record<string, unknown>)) {
         const target = index.get(str(to) ?? "");
@@ -162,11 +166,12 @@ export function parseCompass(text: string): Compass {
         // "C": a secret passage, the others the compass's directions ("NW", "N", "NE" …)
         const list = direction === "C" ? secret : exits;
         if (!list.includes(target)) list.push(target);
+        doors.push({ dir: direction.toUpperCase(), to: target });
       }
     }
     const contents = Array.isArray(room.contents) ? room.contents.filter((c): c is string => typeof c === "string" && c.trim() !== "") : [];
     const name = room.name.trim().toLowerCase();
-    return { id: str(room.id)!, name, x, y, exits, secret, contents, trial: nameKey(name) === nameKey("Aspirant's Trial") };
+    return { id: str(room.id)!, name, x, y, exits, secret, doors, contents, trial: nameKey(name) === nameKey("Aspirant's Trial") };
   });
   const date = typeof json.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(json.date) ? json.date : null;
   return { difficulty, date, rooms };
@@ -251,4 +256,50 @@ export function placeOnCompass(compass: Compass, run: LabRun, english: (id: stri
     current = room;
   });
   return { path, current, visited: [...visited] };
+}
+
+/** Izaro's last room: the last Aspirant's Trial of the compass, where the run ends. */
+export const finalTrial = (compass: Compass): number => compass.rooms.findLastIndex((r) => r.trial);
+
+/** The shortest way from room `start` (the compass's first room) to Izaro's last room, by doors and secret passages,
+ * as rooms (the fewest rooms; the compass says nothing of which door a golden key opens, so its doors count as any).
+ * Empty when the compass has no way there. */
+export function routeOf(compass: Compass, start = 0): number[] {
+  const end = finalTrial(compass);
+  if (end < 0 || !compass.rooms[start]) return [];
+  const from = new Map<number, number>([[start, -1]]);
+  const queue = [start];
+  while (queue.length) {
+    const at = queue.shift()!;
+    if (at === end) break;
+    for (const to of [...compass.rooms[at].exits, ...compass.rooms[at].secret]) {
+      if (from.has(to)) continue;
+      from.set(to, at);
+      queue.push(to);
+    }
+  }
+  if (!from.has(end)) return [];
+  const route: number[] = [];
+  for (let at = end; at !== -1; at = from.get(at)!) route.unshift(at);
+  return route;
+}
+
+/** The room after `room` on `route`; the route's first from the plaza (`room` null). */
+export function nextOnRoute(route: number[], room: number | null): number | null {
+  if (room === null) return route[0] ?? null;
+  const i = route.indexOf(room);
+  return i >= 0 && i + 1 < route.length ? route[i + 1] : null;
+}
+
+/** The start of the ids of a difficulty's rooms ("3" of "3_Labyrinth_OH_branch_door"). */
+export const ID_START: Record<LabDifficulty, string> = { Normal: "1", Cruel: "2", Merciless: "3", Uber: "EndGame" };
+
+/** The names of a difficulty's rooms in each language, by their English name (`nameKey`), from the names of the
+ * Labyrinth's areas by id: each name is one room kind's, of one difficulty (Tencent's Chinese names a kind
+ * differently from one difficulty to another). */
+export function roomNames<N extends { en: string }>(areas: Record<string, N>, difficulty: LabDifficulty): Map<string, N> {
+  const start = `${ID_START[difficulty]}_Labyrinth_`;
+  const out = new Map<string, N>();
+  for (const [id, n] of Object.entries(areas)) if (id.startsWith(start)) out.set(nameKey(n.en), n);
+  return out;
 }

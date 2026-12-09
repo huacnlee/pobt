@@ -612,15 +612,46 @@ leveling:
       back: 后退
       reload: 刷新
       close: 关闭
+    roomMap: 你所在的房间
+    whole: 整张布局
+    showWhole: 显示整张布局
+    showRoom: 显示所在房间
+    start: 起点
+    trial: 试炼
+    izaro: 伊泽洛
+    hereTag: 你在这里
+    nextTag: 下一步
+    secret: 密道
+    door: "%{dir}门"
+    from: "来自%{room}"
+    nextDoor: "下一步：走%{door}门，去%{room}"
+    nextRoom: "下一步：去%{room}"
+    loadFor: "载入%{difficulty}的布局"
+    showOther: "查看已载入的%{difficulty}布局"
+    hideOther: "收起%{difficulty}布局"
+    dir:
+      N: 北
+      NE: 东北
+      E: 东
+      SE: 东南
+      S: 南
+      SW: 西南
+      W: 西
+      NW: 西北
+      C: 密道
     legend:
       here: 你在这里
+      route: 去伊泽洛的路
       visited: 去过
       trial: 升华试炼
+      secret: 密道
       goldenKey: 金钥匙
-      silverKey: 银钥匙或银门
+      goldenDoor: 金门
+      silverKey: 银钥匙
+      silverDoor: 银门
       darkshrine: 黑影祭坛
       argus: 阿格斯
-      gauntlet: 陷阱或谜题
+      trap: 陷阱或谜题
     difficulty:
       Normal: 普通
       Cruel: 残酷

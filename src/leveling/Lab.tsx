@@ -1,170 +1,23 @@
 // The Labyrinth on the Leveling tab, as Exile UI shows it with poelab's compass: poelab's page of the day's lab shown in
 // a window of POBT's (its page as it is, its ads too), which hands POBT its compass file; or that file opened or
-// dropped, or its JSON pasted. The day's layout drawn (its rooms where poelab puts them, their doors and secret passages, what is in them), the room
-// the player is in and the ones they went to, followed from the log; a press on a room tells POBT the player is
-// there. On the page and, while the player is in the Labyrinth, in the overlay in place of the area's map.
-import { Canvas, type CanvasRenderingContext2D, computed, openUrl, Picker, signal, Text, View, WebView, type WebViewRef } from "nsh";
+// dropped, or its JSON pasted. The room the player is in, followed from the log, drawn large with its doors and where
+// they lead (LabMaps.tsx), the way to Izaro marked; the whole layout under it; a press on a room of it tells POBT the
+// player is there. On the page and, while the player is in the Labyrinth, in the overlay in place of the area's map.
+import { computed, openUrl, Picker, signal, Text, View, WebView, type WebViewRef } from "nsh";
 import { Window, type WindowRef } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import { Badge, Button, Card, IconButton, Input, Segmented, toast } from "../ui";
 import { language } from "../editor/i18n";
-import type { Lang } from "./core/campaign";
-import { COMPASS_SCRIPT, type Compass, inLab, type LabDifficulty, type LabPlace, type LabRun, PLAZA, placeOnCompass, POELAB, POELAB_PAGES } from "./core/lab";
+import { type Lang, nameIn } from "./core/campaign";
+import { COMPASS_SCRIPT, inLab, type LabDifficulty, type LabPlace, nameKey, PLAZA, placeOnCompass, POELAB, POELAB_PAGES, roomNames, routeOf } from "./core/lab";
+import { LabGraph, LabLegend, type LabWords, RoomMap } from "./LabMaps";
 import { compassOf, labAreaName, labDay, labNames, type LabNotice, labNotice, loadLab, markRoom, marksOf, runDifficulty, takeCompassFile, takeCompassText, takePageMessage } from "./compass";
 import { now, type Watched } from "./store";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
 
-/** What is in a room, drawn as a dot of its colour; what a legend names it. */
-type LegendKey = "here" | "visited" | "trial" | "goldenKey" | "silverKey" | "darkshrine" | "argus" | "gauntlet";
-const CONTENTS: { key: LegendKey; color: string; is: (c: string) => boolean }[] = [
-  { key: "goldenKey", color: "#facc15", is: (c) => c === "golden-key" },
-  { key: "silverKey", color: "#cbd5e1", is: (c) => c === "silver-key" || c === "silver-door" },
-  { key: "darkshrine", color: "#a855f7", is: (c) => c === "darkshrine" },
-  { key: "argus", color: "#ef4444", is: (c) => c === "argus" },
-  { key: "gauntlet", color: "#f08a3c", is: (c) => /gauntlet|puzzle/i.test(c) },
-];
-
-const LINE = "#8a90a8";
-const SECRET = "#a78bfa";
-const ROOM = "#1c2033";
-const VISITED = "#4ade80";
-const HERE = "#facc15";
-const TRIAL = "#f87171";
-
-/** Where the compass's rooms are drawn in `width` × `height`: their box fitted in it, with room around. */
-function frame(compass: Compass, width: number, height: number) {
-  const xs = compass.rooms.map((r) => r.x);
-  const ys = compass.rooms.map((r) => r.y);
-  const pad = 30;
-  const x0 = Math.min(...xs) - pad;
-  const y0 = Math.min(...ys) - pad;
-  const w = Math.max(...xs) + pad - x0;
-  const h = Math.max(...ys) + pad - y0;
-  const s = Math.min(width / w, height / h);
-  const ox = (width - w * s) / 2 - x0 * s;
-  const oy = (height - h * s) / 2 - y0 * s;
-  return { at: (x: number, y: number) => [ox + x * s, oy + y * s] as const, size: Math.max(6, Math.min(13, s * 14)) };
-}
-
-/** Draws `compass`: its doors and secret passages, its rooms (the trials as diamonds, a golden door ringed), the room
- * the player is in and those they went to, what is in each. `bare`: no field, the overlay's backdrop under it. */
-function drawLab(cx: CanvasRenderingContext2D, compass: Compass, place: LabPlace | null, width: number, height: number, bare: boolean) {
-  const { at, size } = frame(compass, width, height);
-  if (!bare) {
-    cx.fillStyle = "#0c0e16";
-    cx.fillRect(0, 0, width, height);
-  }
-  cx.lineWidth = 2;
-  compass.rooms.forEach((r, i) => {
-    const [x, y] = at(r.x, r.y);
-    for (const [list, color, dash] of [
-      [r.exits, LINE, []],
-      [r.secret, SECRET, [4, 4]],
-    ] as const) {
-      for (const to of list) {
-        // a secret passage is listed by both its rooms: drawn once
-        if (list === r.secret && to < i) continue;
-        const [tx, ty] = at(compass.rooms[to].x, compass.rooms[to].y);
-        cx.strokeStyle = color;
-        cx.setLineDash([...dash]);
-        cx.beginPath();
-        cx.moveTo(x, y);
-        cx.lineTo(tx, ty);
-        cx.stroke();
-      }
-    }
-  });
-  cx.setLineDash([]);
-  const visited = new Set(place?.visited ?? []);
-  compass.rooms.forEach((r, i) => {
-    const [x, y] = at(r.x, r.y);
-    const here = place?.current === i;
-    cx.beginPath();
-    if (r.trial) {
-      cx.moveTo(x, y - size * 1.2);
-      cx.lineTo(x + size * 1.2, y);
-      cx.lineTo(x, y + size * 1.2);
-      cx.lineTo(x - size * 1.2, y);
-      cx.closePath();
-    } else cx.rect(x - size, y - size, size * 2, size * 2);
-    cx.fillStyle = here ? HERE : visited.has(i) ? VISITED : ROOM;
-    cx.fill();
-    cx.lineWidth = here ? 3 : 1.5;
-    cx.strokeStyle = r.trial ? TRIAL : here ? "#ffffff" : LINE;
-    cx.stroke();
-    if (r.contents.includes("golden-door")) {
-      cx.lineWidth = 2;
-      cx.strokeStyle = "#facc15";
-      cx.strokeRect(x - size - 4, y - size - 4, size * 2 + 8, size * 2 + 8);
-    }
-    // what is in it, dots under it
-    const dots = CONTENTS.filter((c) => r.contents.some(c.is));
-    const d = Math.max(2.5, size / 3.5);
-    dots.forEach((c, k) => {
-      cx.fillStyle = c.color;
-      cx.beginPath();
-      cx.arc(x - ((dots.length - 1) * d * 2.6) / 2 + k * d * 2.6, y + size + d + 4, d, 0, Math.PI * 2);
-      cx.fill();
-    });
-  });
-}
-
-/** The compass drawn: as wide as it is given (`fill`: as tall too, the overlay's, which a press elsewhere drags); a
- * press on a room tells the player is there (`onPick`). */
-export function LabMap(props: { compass: Compass; place: LabPlace | null; fill?: boolean; onPick?: (room: number) => void; class?: string }) {
-  let size = { width: 0, height: 0 };
-  const pick = (x: number, y: number) => {
-    const { at, size: r } = frame(props.compass, size.width, size.height);
-    let best = -1;
-    let dist = Infinity;
-    props.compass.rooms.forEach((room, i) => {
-      const [rx, ry] = at(room.x, room.y);
-      const d = Math.hypot(rx - x, ry - y);
-      if (d < dist) [best, dist] = [i, d];
-    });
-    if (best >= 0 && dist <= r * 2) props.onPick?.(best);
-  };
-  return (
-    <Canvas
-      class={props.class ?? "w-full"}
-      style={props.fill ? undefined : { aspectRatio: 2.6 }}
-      desktop={props.fill ? { windowDrag: true } : undefined}
-      accessibilityLabel={t("leveling.lab.map")}
-      testID="lab-map"
-      onPress={(e) => (e ? pick(e.position.x, e.position.y) : undefined)}
-      draw={(cx, area) => {
-        size = area;
-        drawLab(cx, props.compass, props.place, area.width, area.height, !!props.fill);
-      }}
-    />
-  );
-}
-
-/** What the colours of the Labyrinth's map mark. */
-export function LabLegend() {
-  const items: { key: LegendKey; color: string }[] = [
-    { key: "here", color: HERE },
-    { key: "visited", color: VISITED },
-    { key: "trial", color: TRIAL },
-    ...CONTENTS,
-  ];
-  return (
-    <View class="flex-row flex-wrap items-center gap-3">
-      <Each of={items}>
-        {(l) => (
-          <View class="flex-row items-center gap-1">
-            <View class="size-2 rounded-full" style={{ backgroundColor: l().color }} />
-            <Text class="text-[11px] text-muted-foreground">{t(`leveling.lab.legend.${l().key}`)}</Text>
-          </View>
-        )}
-      </Each>
-    </View>
-  );
-}
-
-/** What the Labyrinth shows of a log: its last run, the compass of its difficulty (of the day), where the player is
- * on it. */
+/** What the Labyrinth shows of a log: its last run, the compass of its difficulty (of the day; else the one loaded last,
+ * said to be another's), where the player is on it, the way on to Izaro, the rooms' names in the player's language. */
 export function labOf(w: () => Watched | undefined) {
   void loadLab();
   const run = () => w()?.progress.lab ?? null;
@@ -185,28 +38,142 @@ export function labOf(w: () => Watched | undefined) {
     if (!c || !r || !inside() || !names || other()) return null;
     return placeOnCompass(c, r, (id) => names[id]?.en, marksOf(r));
   });
+  /** In the plaza: on the run's compass, before its first room. */
+  const inPlaza = () => here() === PLAZA && !!compass() && !other();
+  /** The way on to Izaro: from the room the player is in, from the start in the plaza, the whole way elsewhere. */
+  const route = computed(() => {
+    const c = compass();
+    if (!c) return [];
+    const at = place()?.current;
+    return at !== null && at !== undefined ? routeOf(c, at) : routeOf(c);
+  });
+  /** The next room on the way: the first room from the plaza. */
+  const next = () => (inPlaza() ? (route()[0] ?? null) : place()?.current !== null && place()?.current !== undefined ? (route()[1] ?? null) : null);
+  const words = computed((): LabWords | null => {
+    const c = compass();
+    if (!c) return null;
+    const byName = roomNames(labNames() ?? {}, c.difficulty);
+    const l = lang();
+    return {
+      // the game's name of the room, in the player's language; the compass's own when the game's files have none
+      name: (i) => {
+        const n = byName.get(nameKey(c.rooms[i].name));
+        return n ? nameIn(n, l) : c.rooms[i].name.replace(/\b\w/g, (x) => x.toUpperCase());
+      },
+      start: t("leveling.lab.start"),
+      trial: t("leveling.lab.trial"),
+      izaro: t("leveling.lab.izaro"),
+      here: t("leveling.lab.hereTag"),
+      next: t("leveling.lab.nextTag"),
+      secret: t("leveling.lab.secret"),
+      door: (dir) => t("leveling.lab.door", { dir: t(`leveling.lab.dir.${dir as "N"}`) }),
+      from: (room) => t("leveling.lab.from", { room }),
+    };
+  });
   const pick = (room: number) => {
     const r = run();
     if (r && inside()) markRoom(r, room);
   };
-  return { run, here, inside, compass, other, place, pick };
+  return { run, here, inside, wanted, compass, other, place, inPlaza, route, next, words, pick };
 }
 
-/** Where the player is in the Labyrinth, in a line: the room (its name in the client's words), or why it is not told. */
-export function LabWhere(props: { run: LabRun | null; here: string | undefined; place: LabPlace | null }) {
+type Lab = ReturnType<typeof labOf>;
+
+/** Where the player is in the Labyrinth and where to go, in words: the room (its name in the client's words), the
+ * door to take and the room it leads to; or why it is not told. */
+export function LabWhere(props: { lab: Lab }) {
   const text = () => {
-    const id = props.here;
+    const id = props.lab.here();
     if (!id || !inLab(id)) return "";
     if (id === PLAZA) return t("leveling.lab.inPlaza");
     const name = labAreaName(id, lang()) ?? id;
-    return props.place && props.place.current === null ? t("leveling.lab.lost", { room: name }) : t("leveling.lab.inRoom", { room: name });
+    const p = props.lab.place();
+    return p && p.current === null ? t("leveling.lab.lost", { room: name }) : t("leveling.lab.inRoom", { room: name });
+  };
+  const nextText = () => {
+    const c = props.lab.compass();
+    const words = props.lab.words();
+    const to = props.lab.next();
+    if (!c || !words || to === null) return "";
+    const room = c.rooms[to].trial ? (to === c.rooms.findLastIndex((r) => r.trial) ? words.izaro : words.trial) : words.name(to);
+    const at = props.lab.place()?.current;
+    const door = at !== null && at !== undefined ? c.rooms[at].doors.find((d) => d.to === to) : undefined;
+    return door ? t("leveling.lab.nextDoor", { door: t(`leveling.lab.dir.${door.dir as "N"}`), room }) : t("leveling.lab.nextRoom", { room });
   };
   return (
     <If when={text()}>
-      <Text class="text-xs text-foreground" testID="lab-where">
-        {text()}
-      </Text>
+      <View class="gap-0.5">
+        <Text class="text-sm font-semibold text-foreground" testID="lab-where">
+          {text()}
+        </Text>
+        <If when={nextText()}>
+          <Text class="text-sm font-semibold text-success" testID="lab-next">
+            {nextText()}
+          </Text>
+        </If>
+      </View>
     </If>
+  );
+}
+
+/** The maps of the Labyrinth: the room the player is in large and the whole layout small while they are on the run's
+ * compass; the whole layout alone elsewhere; `fill`: the overlay's, the room alone or the whole layout as `whole` says. */
+function LabMaps(props: { lab: Lab; fill?: boolean; whole?: boolean }) {
+  const lab = props.lab;
+  // the room drawn large: the one the player is in, or the plaza
+  const room = () => (lab.inPlaza() ? { at: null } : lab.place()?.current !== null && lab.place()?.current !== undefined ? { at: lab.place()!.current } : null);
+  const plaza = () => labAreaName(PLAZA, lang()) ?? "";
+  const graph = (fill: boolean) => (
+    <If when={lab.compass() && lab.words() ? { c: lab.compass()!, words: lab.words()! } : null}>
+      {(x) => <LabGraph compass={x().c} place={lab.place()} route={lab.route()} words={x().words} onPick={lab.pick} fill={fill} class={fill ? "h-full w-full" : "w-full rounded-sm"} />}
+    </If>
+  );
+  return (
+    <If when={room() && !props.whole ? room() : null} else={<View class={props.fill ? "min-h-32 flex-1" : "gap-2"}>{graph(!!props.fill)}</View>}>
+      {(r) => (
+        <View class={props.fill ? "min-h-32 flex-1" : "gap-2"}>
+          <RoomMap
+            compass={lab.compass()!}
+            room={r().at}
+            from={((p) => (p && p.path.length > 1 ? p.path[p.path.length - 2] : null))(lab.place())}
+            next={lab.next()}
+            visited={lab.place()?.visited ?? []}
+            words={lab.words()!}
+            plaza={plaza()}
+            fill={props.fill}
+            class={props.fill ? "h-full w-full" : "w-full rounded-sm"}
+          />
+          <If when={!props.fill}>
+            <Text class="text-xs font-semibold text-muted-foreground">{t("leveling.lab.whole")}</Text>
+            <View class="w-full self-center" style={{ maxWidth: 560 }}>
+              {graph(false)}
+            </View>
+          </If>
+        </View>
+      )}
+    </If>
+  );
+}
+
+/** The overlay's Labyrinth map: the room the player is in (or, a press away, the whole layout); a compass of another
+ * difficulty said to be, not drawn. Where to go is said over it (`LabWhere`), folded too. */
+export function LabOverlay(props: { lab: Lab }) {
+  const whole = signal(false);
+  return (
+    <View class="min-h-32 flex-1 gap-1.5">
+      <View class="flex-row items-start justify-end gap-2">
+        <If when={props.lab.compass() && !props.lab.other()}>
+          <IconButton icon={whole() ? "map-pin" : "map"} size="sm" label={t(whole() ? "leveling.lab.showRoom" : "leveling.lab.showWhole")} onPress={() => whole.set(!whole())} />
+        </If>
+      </View>
+      <If when={props.lab.compass()} else={<Text class="text-xs text-muted-foreground">{t("leveling.lab.noCompass")}</Text>}>
+        {(c) => (
+          <If when={props.lab.other()} else={<LabMaps lab={props.lab} fill whole={whole()} />}>
+            {(d) => <Text class="text-sm font-semibold text-warning">{t("leveling.lab.otherDifficulty", { shown: t(`leveling.lab.difficulty.${c().difficulty}`), run: t(`leveling.lab.difficulty.${d()}`) })}</Text>}
+          </If>
+        )}
+      </If>
+    </View>
   );
 }
 
@@ -300,6 +267,8 @@ export function LabCard(props: { w: Watched }) {
   const input = signal("");
   // the field for its JSON, shown when asked for or when poelab opened in the system's browser
   const pasting = signal(false);
+  // the layout of another difficulty than the run's, unfolded
+  const showOther = signal(false);
   const wanted = () => runDifficulty(lab.inside() ? lab.run() : null);
   const paste = () => {
     if (input().trim() && takeCompassText(input())) {
@@ -332,7 +301,7 @@ export function LabCard(props: { w: Watched }) {
         testID="leveling-lab"
         actions={<If when={lab.compass()}>{(c) => <Badge label={`${t(`leveling.lab.difficulty.${c().difficulty}`)} · ${c().date ?? labDay(now())}`} tone="primary" />}</If>}
       >
-        <LabWhere run={lab.run()} here={lab.here()} place={lab.place()} />
+        <LabWhere lab={lab} />
         <If
           when={lab.compass()}
           else={
@@ -342,20 +311,43 @@ export function LabCard(props: { w: Watched }) {
           }
         >
           {(c) => (
-            <View class="gap-2">
-              <If when={lab.other()}>
-                {(d) => (
-                  <Text class="text-xs text-warning">
-                    {t("leveling.lab.otherDifficulty", { shown: t(`leveling.lab.difficulty.${c().difficulty}`), run: t(`leveling.lab.difficulty.${d()}`) })}
-                  </Text>
-                )}
-              </If>
-              <LabMap compass={c()} place={lab.place()} onPick={lab.pick} class="w-full rounded-sm" />
-              <LabLegend />
-              <If when={lab.inside()}>
-                <Text class="text-xs text-muted-foreground">{t("leveling.lab.pickHint")}</Text>
-              </If>
-            </View>
+            <If
+              when={lab.other()}
+              else={
+                <View class="gap-2">
+                  <LabMaps lab={lab} />
+                  <LabLegend />
+                  <If when={lab.inside()}>
+                    <Text class="text-xs text-muted-foreground">{t("leveling.lab.pickHint")}</Text>
+                  </If>
+                </View>
+              }
+            >
+              {(d) => (
+                // another difficulty's compass: said so first, the run's to load a press away, the one loaded folded
+                <View class="gap-2">
+                  <View class="gap-2 rounded-(--radius) border border-warning/60 bg-warning/10 p-3" testID="lab-other">
+                    <Text class="text-sm font-semibold text-warning">
+                      {t("leveling.lab.otherDifficulty", { shown: t(`leveling.lab.difficulty.${c().difficulty}`), run: t(`leveling.lab.difficulty.${d()}`) })}
+                    </Text>
+                    <View class="flex-row flex-wrap gap-2">
+                      <Button label={t("leveling.lab.loadFor", { difficulty: t(`leveling.lab.difficulty.${d()}`) })} icon="globe" variant="primary" onPress={() => void open()} testID="lab-load-run" />
+                      <Button label={t("leveling.lab.openFile")} icon="folder-open" variant="outline" onPress={() => void pickFile()} />
+                    </View>
+                  </View>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    label={t(showOther() ? "leveling.lab.hideOther" : "leveling.lab.showOther", { difficulty: t(`leveling.lab.difficulty.${c().difficulty}`) })}
+                    onPress={() => showOther.set(!showOther())}
+                    class="self-start"
+                  />
+                  <If when={showOther() ? lab.words() : null}>
+                    {(words) => <LabGraph compass={c()} place={null} route={lab.route()} words={words()} dim class="w-full rounded-sm" />}
+                  </If>
+                </View>
+              )}
+            </If>
           )}
         </If>
         <View class="flex-row flex-wrap items-center gap-2">

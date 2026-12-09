@@ -12,7 +12,7 @@ import { ARROWS, type Guide, type GuideFile, guideFor, MARKS, pieces, plainText,
 import { changeLevelingSettings, levelingSettings } from "./settings";
 import { type LayoutMap, layouts, type Watched } from "./store";
 import { labAreaName } from "./compass";
-import { LabMap, LabWhere, labOf } from "./Lab";
+import { LabOverlay, labOf, LabWhere } from "./Lab";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
 
@@ -199,7 +199,7 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
         )}
       </If>
       <If when={lab.inside()}>
-        <LabWhere run={lab.run()} here={lab.here()} place={lab.place()} />
+        <LabWhere lab={lab} />
       </If>
       </View>
       <If when={levelingSettings().overlayMap && props.here() && props.campaign()}>
@@ -207,13 +207,7 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
           when={lab.inside()}
           else={<AreaMap game={props.campaign()!.game} id={props.here()!.id} fill />}
         >
-          <If when={lab.compass()} else={<Text class="text-xs text-muted-foreground">{t("leveling.lab.noCompass")}</Text>}>
-            {(c) => (
-              <View class="min-h-32 flex-1">
-                <LabMap compass={c()} place={lab.place()} onPick={lab.pick} fill class="h-full w-full rounded-sm" />
-              </View>
-            )}
-          </If>
+          <LabOverlay lab={lab} />
         </If>
       </If>
       {/* a frameless window resizes by its edges and corners only */}

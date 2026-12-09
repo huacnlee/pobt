@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Campaign } from "../campaign";
-import { COMPASS_SCRIPT, CompassError, difficultyOf, inLab, type LabRun, parseCompass, placeOnCompass, readPageMessage } from "../lab";
+import { COMPASS_SCRIPT, CompassError, difficultyOf, finalTrial, inLab, type LabRun, nextOnRoute, parseCompass, placeOnCompass, readPageMessage, roomNames, routeOf } from "../lab";
 import { parseLog } from "../log";
 import { advance, emptyProgress } from "../progress";
 import poe1 from "../../data/poe1.json";
@@ -52,7 +52,20 @@ test("reads poelab's compass: its difficulty, day, rooms, doors, secret passages
   expect(c.difficulty).toBe("Merciless");
   expect(c.date).toBe("2026-12-09");
   expect(c.rooms.length).toBe(12);
-  expect(c.rooms[0]).toEqual({ id: "1", name: "estate walkways", x: 40, y: 128, exits: [1, 2], secret: [], contents: ["silver-key"], trial: false });
+  expect(c.rooms[0]).toEqual({
+    id: "1",
+    name: "estate walkways",
+    x: 40,
+    y: 128,
+    exits: [1, 2],
+    secret: [],
+    doors: [
+      { dir: "N", to: 1 },
+      { dir: "NE", to: 2 },
+    ],
+    contents: ["silver-key"],
+    trial: false,
+  });
   expect(c.rooms[3].trial).toBe(true);
   expect(c.rooms[8].secret).toEqual([10]);
   expect(c.rooms[8].exits).toEqual([9]);
@@ -182,4 +195,23 @@ test("a room not beside the last is not told, until the player tells it or its n
   expect(place.path).toEqual([0, null, null, 9]);
   expect(place.current).toBe(9);
   expect(placeOnCompass(c, run(["3_Labyrinth_OH_branch_door", 1], ["3_Labyrinth_DG_quad", 2]), english, { 1: 1 }).current).toBe(1);
+});
+
+test("the way from the first room to Izaro: the fewest rooms, by doors and secret passages", () => {
+  const c = parseCompass(COMPASS);
+  expect(finalTrial(c)).toBe(11);
+  expect(routeOf(c)).toEqual([0, 1, 3, 4, 5, 7, 8, 9, 11]);
+  expect(nextOnRoute(routeOf(c), null)).toBe(0);
+  expect(nextOnRoute(routeOf(c), 4)).toBe(5);
+  expect(nextOnRoute(routeOf(c), 6)).toBeNull();
+  // from a room off the way: its own way on
+  expect(routeOf(c, 2)).toEqual([2, 3, 4, 5, 7, 8, 9, 11]);
+});
+
+test("a room's name of a difficulty, in Tencent's words of that difficulty", () => {
+  const areas = (labyrinth as { areas: Record<string, { en: string; "zh-rCN": string }> }).areas;
+  // Sanitorium Passage is 病栋小径 in the Merciless lab, 病栋过道 in the others
+  expect(roomNames(areas, "Merciless").get("sanitoriumpassage")?.["zh-rCN"]).toBe("病栋小径");
+  expect(roomNames(areas, "Uber").get("sanitoriumpassage")?.["zh-rCN"]).toBe("病栋过道");
+  expect(roomNames(areas, "Normal").get("aspirantstrial")?.["zh-rCN"]).toBe("升华试炼");
 });

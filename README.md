@@ -127,10 +127,14 @@ found; with several, each is a tab.
   [Exile UI](https://github.com/Lailloken/Exile-UI)'s lab overlay does it. **Open poelab's lab layout** shows poelab's
   page of the day's lab in a window of POBT's, as it is on poelab.com (its ads too): the page's compass file (the
   `.json` linked under the layout) is taken from the page itself, as you would download it, and the window closes. A
-  compass file you downloaded can be opened or dropped on the card, or its JSON pasted. Its rooms are drawn where
-  poelab puts them, with their doors, secret passages, trials, golden doors, keys, darkshrines and Argus. While you run
-  it, the room you are in and those you went to are marked, on the page and in the overlay (in place of the area's
-  map). The log names each room the game makes by its area's id, on every client and in every language; the game's
+  compass file you downloaded can be opened or dropped on the card, or its JSON pasted. While you run it, the room
+  you are in is drawn large, on the page and in the overlay (in place of the area's map): its doors where the compass
+  puts them (north-east, west…), each with the room it leads to and what is in that room, the door on the shortest way
+  to Izaro green and tagged, and "Next: the north-east door, to …" said over it. The rooms' own shapes are not drawn:
+  no picture of them is free to use, so a room is a box with its doors on its sides. Under it, the whole layout: each
+  room named in your language (Tencent's Chinese of that difficulty), keys, golden and silver doors, darkshrines,
+  Argus and traps as icons, the trials and Izaro, the way to Izaro, where you are and have been. A layout of another
+  difficulty than the one you run is said to be, with the right one a press away. The log names each room the game makes by its area's id, on every client and in every language; the game's
   name of it (data/labyrinth.json, from the game's files) is the compass's, and of the rooms of that name, it is the one
   beside the room you came from (the one gone back to by its seed). When it cannot tell, press the room you are in.
   A layout is kept until the day changes (midnight UTC). Please support poelab: keep its site open while you run the

@@ -612,15 +612,46 @@ leveling:
       back: Back
       reload: Reload
       close: Close
+    roomMap: The room you are in
+    whole: The whole layout
+    showWhole: Show the whole layout
+    showRoom: Show the room you are in
+    start: Start
+    trial: Trial
+    izaro: Izaro
+    hereTag: You are here
+    nextTag: Next
+    secret: Secret passage
+    door: "%{dir} door"
+    from: "From %{room}"
+    nextDoor: "Next: the %{door} door, to %{room}"
+    nextRoom: "Next: %{room}"
+    loadFor: "Load the %{difficulty} layout"
+    showOther: "Show the %{difficulty} layout loaded"
+    hideOther: "Hide the %{difficulty} layout"
+    dir:
+      N: north
+      NE: north-east
+      E: east
+      SE: south-east
+      S: south
+      SW: south-west
+      W: west
+      NW: north-west
+      C: secret
     legend:
       here: You are here
-      visited: Visited
+      route: Way to Izaro
+      visited: Been there
       trial: Aspirant's Trial
+      secret: Secret passage
       goldenKey: Golden key
-      silverKey: Silver key or door
+      goldenDoor: Golden door
+      silverKey: Silver key
+      silverDoor: Silver door
       darkshrine: Darkshrine
       argus: Argus
-      gauntlet: Trap or puzzle
+      trap: Trap or puzzle
     difficulty:
       Normal: Normal
       Cruel: Cruel
