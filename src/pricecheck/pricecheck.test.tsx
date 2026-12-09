@@ -50,11 +50,12 @@ test("a unique copied is searched on the realm's trade site and shows its cheape
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "Item Class: Belts|Rarity: Unique|Headhunter|Leather Belt|--------|Item Level: 84|--------|Corrupted");
   await app.press("text:Run check");
-  await app.waitFor("text:2 × 5 divine", { timeout: 20000 });
+  // each price apart from how many ask it, its currency by its name
+  await app.waitFor("text:2 selling", { timeout: 20000 });
   const texts = app.texts();
   expect(texts).toContain("Unique");
   expect(texts).toContain("Leather Belt");
-  expect(texts).toContain("6 divine");
+  for (const text of ["5", "Divine Orb", "2 selling", "6", "1 selling"]) expect(texts).toContain(text);
   expect(texts).toContain("3 found");
   expect(app.asked[0]).toMatchObject({ realm: "pc", league: "Keepers", search: { query: { name: "Headhunter", type: "Leather Belt" } } });
   expect(app.asked[0].search.query.filters.misc_filters.filters.corrupted).toEqual({ option: "true" });
@@ -95,7 +96,9 @@ test("a currency is priced by the bulk exchange", async () => {
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "Item Class: Stackable Currency|Rarity: Currency|Divine Orb|--------|Stack Size: 3/20");
   await app.press("text:Run check");
-  await app.waitFor("text:170 chaos each (4 in stock)", { timeout: 20000 });
+  await app.waitFor("text:4 in stock", { timeout: 20000 });
+  expect(app.texts()).toContain("170");
+  expect(app.texts()).toContain("Chaos Orb");
   expect(app.bulk[0]).toMatchObject({ realm: "pc", league: "Keepers", want: "divine", have: ["chaos"] });
   expect(app.asked).toHaveLength(0);
 });

@@ -11,6 +11,22 @@ import { realmNameOf } from "../editor/market-realm";
 import type { PriceFilters, Range } from "./core/price";
 import { type Checked, changePriceSettings, checked, copyBlocked, hotkeyTaken, lastShown, notice, priceSettings, searchAgain, startPriceCheck } from "./store";
 
+/** A currency of the trade site (its id: "divine") in the player's words: 神圣石, Divine Orb. */
+const currencyName = (id: string) => {
+  const name = tx(`price.currency.${id}`);
+  return name === `price.currency.${id}` ? id : name;
+};
+
+/** A price: its amount, then its currency, apart. */
+function Amount(props: { amount: number; currency: string; big?: boolean }) {
+  return (
+    <View class="flex-row items-baseline gap-1.5">
+      <Text class={`font-mono font-semibold tabular-nums text-primary ${props.big ? "text-xl" : "text-base"}`}>{trim(props.amount)}</Text>
+      <Text class={`text-foreground ${props.big ? "text-sm" : "text-xs"}`}>{currencyName(props.currency)}</Text>
+    </View>
+  );
+}
+
 /** What the site asks for an item checked: its cheapest prices with how many ask each, or the exchange's rates. */
 function Prices(props: { c: Checked; big?: boolean }) {
   const c = () => props.c;
@@ -19,16 +35,22 @@ function Prices(props: { c: Checked; big?: boolean }) {
       <If when={!c().busy} else={<Spinner size="sm" />}>
         <If when={!c().error} else={<Text class="text-sm text-destructive">{t("price.failed", { error: c().error! })}</Text>}>
           <If when={c().prices.length || c().rates.length} else={<Text class="text-sm text-muted-foreground">{t("price.noListings")}</Text>}>
-            <View class="flex-row flex-wrap gap-x-3 gap-y-1">
-              <Each of={c().prices.slice(0, props.big ? 8 : 4)} key={(p) => `${p.amount} ${p.currency}`}>
+            <View class="gap-0.5">
+              <Each of={c().prices.slice(0, props.big ? 5 : 3)} key={(p) => `${p.amount} ${p.currency}`}>
                 {(p) => (
-                  <Text class={`font-mono tabular-nums text-primary ${props.big ? "text-base" : "text-sm"}`}>
-                    {p().count > 1 ? t("price.asked", { count: p().count, price: `${trim(p().amount)} ${p().currency}` }) : `${trim(p().amount)} ${p().currency}`}
-                  </Text>
+                  <View class="flex-row items-baseline justify-between gap-4 border-b border-border/40 py-0.5">
+                    <Amount amount={p().amount} currency={p().currency} big={props.big} />
+                    <Text class="text-xs text-muted-foreground">{t("price.sellers", { count: p().count })}</Text>
+                  </View>
                 )}
               </Each>
-              <Each of={c().rates.slice(0, props.big ? 6 : 3)} key={(r) => `${r.have} ${r.each} ${r.stock}`}>
-                {(r) => <Text class={`font-mono tabular-nums text-primary ${props.big ? "text-base" : "text-sm"}`}>{t("price.rate", { price: `${trim(r().each)} ${r().have}`, stock: r().stock })}</Text>}
+              <Each of={c().rates.slice(0, props.big ? 5 : 3)} key={(r) => `${r.have} ${r.each} ${r.stock}`}>
+                {(r) => (
+                  <View class="flex-row items-baseline justify-between gap-4 border-b border-border/40 py-0.5">
+                    <Amount amount={r().each} currency={r().have} big={props.big} />
+                    <Text class="text-xs text-muted-foreground">{t("price.stock", { stock: r().stock })}</Text>
+                  </View>
+                )}
               </Each>
             </View>
             <Text class="text-xs text-muted-foreground">{t("price.total", { count: c().total })}</Text>
@@ -74,12 +96,13 @@ function CheckedRow(props: { c: Checked; big?: boolean }) {
 function RangeRow(props: { label: string; r: Range; onChange: (r: Range) => void; withMax?: boolean }) {
   return (
     <View class="flex-row items-center gap-2">
-      <View class="flex-1">
-        <Checkbox label={props.label} checked={props.r.on} onChange={(on: boolean) => props.onChange({ ...props.r, on })} />
-      </View>
-      <NumberField label={`${props.label} ${t("price.min")}`} placeholder={t("price.min")} value={props.r.min} onChange={(min) => props.onChange({ ...props.r, min, on: true })} class="w-20" />
+      <Checkbox label={props.label} hideLabel checked={props.r.on} onChange={(on: boolean) => props.onChange({ ...props.r, on })} />
+      <Text class={`flex-1 text-sm ${props.r.on ? "text-foreground" : "text-muted-foreground"}`} onPress={() => props.onChange({ ...props.r, on: !props.r.on })}>
+        {props.label}
+      </Text>
+      <NumberField label={`${props.label} ${t("price.min")}`} placeholder={t("price.min")} value={props.r.min} onChange={(min) => props.onChange({ ...props.r, min, on: true })} class="w-16" />
       <If when={props.withMax}>
-        <NumberField label={`${props.label} ${t("price.max")}`} placeholder={t("price.max")} value={props.r.max} onChange={(max) => props.onChange({ ...props.r, max, on: true })} class="w-20" />
+        <NumberField label={`${props.label} ${t("price.max")}`} placeholder={t("price.max")} value={props.r.max} onChange={(max) => props.onChange({ ...props.r, max, on: true })} class="w-16" />
       </If>
     </View>
   );

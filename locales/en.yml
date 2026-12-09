@@ -596,9 +596,27 @@ price:
   none: Nothing checked yet
   noneHint: Turn on the hotkey or the clipboard, then copy an item in the game.
   noListings: Nothing listed for this search
-  asked: "%{count} × %{price}"
-  rate: "%{price} each (%{stock} in stock)"
   total: "%{count} found"
+  sellers: "%{count} selling"
+  stock: "%{stock} in stock"
+  currency:
+    chaos: "Chaos Orb"
+    divine: "Divine Orb"
+    exalted: "Exalted Orb"
+    alch: "Orb of Alchemy"
+    alt: "Orb of Alteration"
+    fusing: "Orb of Fusing"
+    jewellers: "Jeweller's Orb"
+    chrome: "Chromatic Orb"
+    regal: "Regal Orb"
+    vaal: "Vaal Orb"
+    chance: "Orb of Chance"
+    scour: "Orb of Scouring"
+    mirror: "Mirror of Kalandra"
+    annul: "Orb of Annulment"
+    gcp: "Gemcutter's Prism"
+    transmute: "Orb of Transmutation"
+    aug: "Orb of Augmentation"
   failed: "No price: %{error}"
   needsLogin: "Tencent's trade site answers only a signed-in account: add your POESESSID on the Characters page."
   unsupported: This realm has no trade site POBT can search

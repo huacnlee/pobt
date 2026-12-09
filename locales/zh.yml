@@ -596,9 +596,27 @@ price:
   none: 还没有查过物品
   noneHint: 打开快捷键或剪贴板监视，然后在游戏里复制一件物品。
   noListings: 这个搜索没有挂单
-  asked: "%{count} × %{price}"
-  rate: "每个 %{price}（库存 %{stock}）"
   total: "共 %{count} 个"
+  sellers: "%{count} 人在卖"
+  stock: "库存 %{stock}"
+  currency:
+    chaos: "混沌石"
+    divine: "神圣石"
+    exalted: "崇高石"
+    alch: "点金石"
+    alt: "改造石"
+    fusing: "链结石"
+    jewellers: "工匠石"
+    chrome: "幻色石"
+    regal: "富豪石"
+    vaal: "瓦尔宝珠"
+    chance: "机会石"
+    scour: "重铸石"
+    mirror: "卡兰德的魔镜"
+    annul: "剥离石"
+    gcp: "宝石匠的棱镜"
+    transmute: "蜕变石"
+    aug: "增幅石"
   failed: "没有价格：%{error}"
   needsLogin: 腾讯服的交易网站只回应已登录的账号：请在角色页添加 POESESSID。
   unsupported: 这个服务器没有 POBT 能搜索的交易网站
