@@ -18,7 +18,7 @@ export interface LevelingSettings {
 }
 
 const KEY = "leveling.settings";
-const DEFAULTS: LevelingSettings = { routes: {}, overlay: false, overlayOpacity: 0.3, overlayMap: true, overlayHeight: 480, voice: false };
+const DEFAULTS: LevelingSettings = { routes: {}, overlay: false, overlayOpacity: 0.1, overlayMap: true, overlayHeight: 480, voice: false };
 
 export const levelingSettings = signal<LevelingSettings>(DEFAULTS);
 

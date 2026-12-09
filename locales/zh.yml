@@ -532,15 +532,15 @@ patch:
 leveling:
   map: 地图
   noMap: 这个区域没有布局图。
-  mapHint: "左上角小图是开局时小地图的样子，用它判断是哪种布局。地图来自 Exile UI（Lailloken，MIT）。点击放大。"
+  mapHint: "按出生点附近的样子选布局。地图来自 Exile UI（Lailloken，MIT）。点击放大。"
   layoutLabel: 布局
-  startLabel: 开局时小地图的样子
   thenLabel: 细分
   legend:
     ground: 地形
-    point: 出入口/目标
+    exit: 门
+    point: 目标
     waypoint: 传送点
-    clue: 开局线索
+    clue: 线索
   guide: 攻略
   guideCredit: 攻略来自 poenavi（作者 Buri，MIT），已翻译。
   visit1: 第一次到达
@@ -560,7 +560,7 @@ leveling:
   overlayClose: 关闭悬浮窗
   foldMap: 收起地图
   unfoldMap: 展开地图
-  opacity: 背景透明度
+  opacity: 背景不透明度
   voice: 语音播报攻略
   title: 剧情
   subtitle: 从游戏日志跟踪你的剧情进度

@@ -532,15 +532,15 @@ patch:
 leveling:
   map: Map
   noMap: No map of this area's layout.
-  mapHint: "The small map in the corner is how the start looks: tell your layout by it. Maps by Exile UI (Lailloken, MIT). Press to see it big."
+  mapHint: "Pick your layout by how its start looks. Maps by Exile UI (Lailloken, MIT). Press to see it big."
   layoutLabel: Layout
-  startLabel: The map at the start
   thenLabel: Then
   legend:
     ground: Ground
-    point: Exit / goal
+    exit: Door
+    point: Goal
     waypoint: Waypoint
-    clue: Clue at the start
+    clue: Clue
   guide: Guide
   guideCredit: "The guide is poenavi's (by Buri, MIT), translated."
   visit1: First visit
@@ -560,7 +560,7 @@ leveling:
   overlayClose: Close the overlay
   foldMap: Fold the map
   unfoldMap: Show the map
-  opacity: See-through
+  opacity: Backdrop
   voice: Speak the guide
   title: Leveling
   subtitle: Your way through the campaign, from the game's log

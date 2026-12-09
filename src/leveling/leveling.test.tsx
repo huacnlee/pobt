@@ -6,9 +6,13 @@ const TENCENT = JSON.stringify([{ root: "src/leveling/testdata", log: "src/level
 // The game chosen in the title bar: Path of Exile 2, whatever the settings of the machine say.
 const POE2 = JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe2", language: null });
 
+// The realm chosen in the title bar: Tencent's, the log of whose client is shown.
+const TENCENT_REALM = { "market.realm": JSON.stringify({ poe1: "tencent", poe2: "tencent-poe2" }) };
+
 const start = (logs: string, locale = "en") =>
   open("./leveling.fixture.tsx", {
     locale,
+    storage: TENCENT_REALM,
     width: 1280,
     height: 1400,
     platform: "windows",
@@ -66,7 +70,7 @@ test("in Simplified Chinese, the areas are named as Tencent's client names them"
   expect(texts).toContain("• 击败首领「摧寨魔」");
 });
 
-// Path of Exile's The Coast has seven starts, each with its own layouts: the player picks theirs, the map shown follows,
+// Path of Exile's The Coast has seven starts, the sixth with two layouts: the player picks theirs, the map shown follows,
 // on the page and over the game alike.
 test("the layout picked of an area is the map shown", async () => {
   const logs = JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/poe1-coast.txt", tencent: false }]);
@@ -85,9 +89,7 @@ test("the layout picked of an area is the map shown", async () => {
   await app.waitUntil(() => app.accessibility("id:layout-6")?.selected === true, { timeout: 3000 });
   expect(app.accessibility("id:layout-1")?.selected).toBe(false);
   // the start picked has its own layouts: the first shown, the second picked
-  expect(app.accessibility("id:layout-6-1")?.selected).toBe(true);
+  await app.waitUntil(() => app.accessibility("id:layout-6-1")?.selected === true, { timeout: 3000 });
   await app.press("id:layout-6-2");
   await app.waitUntil(() => app.accessibility("id:layout-6-2")?.selected === true, { timeout: 3000 });
-  // what the map looks like at the start, beside it
-  expect(app.shows("label:The map at the start")).toBe(true);
 });

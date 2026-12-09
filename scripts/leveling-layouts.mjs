@@ -1,10 +1,10 @@
 // Exile UI's maps of the campaign's areas (Lailloken/Exile-UI, MIT: its act-decoder's pictures, the branches `layouts`
 // for Path of Exile 1 and `layouts_2` for Path of Exile 2): each area's layouts as the game's own map draws them, white
-// lines on black, with what to look for at the start and where to go. Made SVG paths for the Leveling tab:
+// lines on black, with where to go. Made SVG paths for the Leveling tab:
 // src/leveling/data/maps-<game>.json, `{ areas: { <id>: [<n of maps>] }, maps: [{ name, w, h, layers: [{ k, c, d }] }] }`.
 //
 // A picture's name is its area and its place among the area's: "1" … the layouts (or, with "1_1" …, what the start of
-// layout 1 looks like, its layouts "1_1" … after it); "x" its notes (words, not kept).
+// layout 1 looks like, its layouts "1_1" … after it: the start not kept); "x" its notes (words, not kept).
 //
 //   git clone --depth 1 -b layouts   https://github.com/Lailloken/Exile-UI.git <work>/layouts
 //   git clone --depth 1 -b layouts_2 https://github.com/Lailloken/Exile-UI.git <work>/layouts_2
@@ -101,7 +101,8 @@ const KINDS = [
   { k: "waypoint", c: "#7cb4f0", is: (h, s, l) => h >= 195 && h <= 235 && s > 0.3 && l > 0.45 },
   { k: "exit", c: "#f08a3c", is: (h, s, l) => h >= 10 && h < 45 && s > 0.5 && l > 0.3 },
   { k: "alt", c: "#e8d44d", is: (h, s, l) => h >= 45 && h < 75 && s > 0.45 && l > 0.3 },
-  { k: "point", c: "#9b5fa8", is: (h, s, l) => (h >= 270 || h < 10) && s > 0.2 && l > 0.08 && l <= 0.5 },
+  // Exile UI's purple squares round a mark (a door, a point to go to): dropped, a point of their own a small dot
+  { k: "point", c: "#facc15", is: (h, s, l) => (h >= 270 || h < 10) && s > 0.2 && l > 0.08 && l <= 0.5 },
   { k: "boss", c: "#e05555", is: (h, s, l) => (h >= 345 || h < 10) && s > 0.5 && l > 0.5 },
 ];
 /** The frame some pictures have (white: the start; orange: a layout), dropped. */
@@ -138,17 +139,63 @@ const area = (ring) => {
 /** The maps' size, of the pictures' (600 × 600). */
 const SCALE = 0.5;
 
+/** Exile UI's squares (purple, or grey for an optional one; each round a door's icon or a white dot: a point to go
+ * to) made what is in them: the square and its white frame cleared, a door left as it is, a point a dot of the
+ * point's colour. `grey`: the picture's dark grey pixels, the grey squares' fill among them. */
+function squares(masks, grey, w, h) {
+  const at = (name) => KINDS.findIndex((k) => k.k === name);
+  const purple = masks[at("point")], line = masks[at("line")], exit = masks[at("exit")], alt = masks[at("alt")];
+  const fill = purple.map((v, i) => v | grey[i]);
+  const seen = new Uint8Array(w * h);
+  const dots = [];
+  for (let i = 0; i < w * h; i++) {
+    if (!fill[i] || seen[i]) continue;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0, n = 0;
+    const stack = [i];
+    seen[i] = 1;
+    while (stack.length) {
+      const p = stack.pop(), x = p % w, y = (p - x) / w;
+      n++;
+      x0 = Math.min(x0, x), y0 = Math.min(y0, y), x1 = Math.max(x1, x), y1 = Math.max(y1, y);
+      for (const q of [p - 1, p + 1, p - w, p + w]) if (q >= 0 && q < w * h && fill[q] && !seen[q]) (seen[q] = 1), stack.push(q);
+    }
+    // a square: as wide as tall, filled (its fill, its icon and its frame; a speck, or a map's grey shading, is not)
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    if (n < 60 || bw > 70 || bh > 70 || Math.abs(bw - bh) > Math.max(bw, bh) * 0.35) continue;
+    let filled = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) filled += fill[y * w + x] | exit[y * w + x] | alt[y * w + x] | line[y * w + x];
+    if (filled < bw * bh * 0.7) continue;
+    const pad = 4;
+    let door = false;
+    for (let y = Math.max(0, y0 - pad); y <= Math.min(h - 1, y1 + pad); y++)
+      for (let x = Math.max(0, x0 - pad); x <= Math.min(w - 1, x1 + pad); x++) {
+        const q = y * w + x;
+        if (exit[q] || alt[q]) door = true;
+        line[q] = 0;
+      }
+    if (!door) dots.push([(x0 + x1) / 2, (y0 + y1) / 2]);
+  }
+  purple.fill(0);
+  for (const [cx, cy] of dots)
+    for (let y = Math.round(cy - 7); y <= cy + 7; y++)
+      for (let x = Math.round(cx - 7); x <= cx + 7; x++)
+        if (x >= 0 && y >= 0 && x < w && y < h && (x - cx) ** 2 + (y - cy) ** 2 <= 49) purple[y * w + x] = 1;
+}
+
 export async function vectorize(path) {
   const img = await decode(path);
   const { width: w, height: h, data } = img;
   const masks = KINDS.map(() => new Uint8Array(w * h));
+  const grey = new Uint8Array(w * h);
   for (let y = FRAME; y < h - FRAME; y++)
     for (let x = FRAME; x < w - FRAME; x++) {
       const i = y * w + x;
       const [hue, s, l] = hsl(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
       const k = KINDS.findIndex((kind) => kind.is(hue, s, l));
       if (k >= 0) masks[k][i] = 1;
+      else if (s < 0.15 && l > 0.12 && l < 0.4) grey[i] = 1;
     }
+  squares(masks, grey, w, h);
   // the lines a pixel wider, to be traced whole (a line one pixel wide breaks into specks)
   const line = masks[0], wide = new Uint8Array(w * h);
   for (let y = 1; y < h - 1; y++)
@@ -179,8 +226,11 @@ async function build(game, dir) {
   const files = readdirSync(dir)
     .filter((f) => /^\S+ [\d_]+\.(jpe?g|png)$/i.test(f))
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  const names = new Set(files.map((f) => f.replace(/\.\w+$/, "")));
   for (const f of files) {
     const [, area, name] = /^(\S+) ([\d_]+)\./.exec(f);
+    // a start, its layouts after it
+    if (names.has(`${area} ${name}_1`)) continue;
     const id = ids.get(area.toLowerCase());
     if (!id) {
       lost.add(area);

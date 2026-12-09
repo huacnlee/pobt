@@ -4,7 +4,8 @@
 import { computed, signal, Text, View } from "nsh";
 import { createNavStack, NavStack } from "nsh/base";
 import { t } from "nsh/i18n";
-import { Badge, Button, Card, Empty, Icon, IconButton, Popover, Segmented, Spinner, Tabs, toast } from "../ui";
+import { Badge, Button, Card, Empty, Icon, IconButton, Popover, Segmented, Spinner, toast } from "../ui";
+import { isTencent, marketRealm } from "../editor/market-realm";
 import { Page } from "../market/ui/Page";
 import { appGame } from "../app-settings";
 import { language } from "../editor/i18n";
@@ -20,13 +21,6 @@ const lang = (): Lang => (language() ?? "en") as Lang;
 const actName = (act: string) => (act.startsWith("I") ? t("leveling.interlude", { n: act.slice(1) }) : t("leveling.act", { act }));
 
 const gameName = (game: "poe1" | "poe2") => (game === "poe2" ? "POE2" : "POE1");
-const folderName = (path: string) => path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() ?? path;
-/** A log's tab: its game and realm (`POE1 · 腾讯服`), its folder's name beside them when another has the same. */
-function tabLabel(w: Watched, all: Watched[]): string {
-  const name = (x: Watched) => `${x.game ? gameName(x.game) : folderName(x.root)} · ${x.tencent ? t("patch.tencent") : t("patch.official")}`;
-  const own = name(w);
-  return all.filter((x) => name(x) === own).length > 1 ? `${own} (${folderName(w.root)})` : own;
-}
 
 /** Where the player is: the area, its act and level, the visit it is, a town or a waypoint. */
 function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undefined }) {
@@ -153,10 +147,12 @@ function LevelingPage() {
   void startLeveling();
   void loadLevelingSettings();
   const chosen = signal<string | null>(null);
-  // the logs of the game chosen in the title bar (and those whose game no area has said yet), the latest played first
+  // the logs of the game and realm chosen in the title bar (Tencent's client's, or the others'; those whose game no
+  // area has said yet too), the latest played first
+  const tencent = () => isTencent(marketRealm(appGame()));
   const list = computed(() =>
     watched()
-      .filter((w) => w.game === appGame() || (w.game === null && w.ready))
+      .filter((w) => (w.game === appGame() || (w.game === null && w.ready)) && w.tencent === tencent())
       .sort((a, b) => b.lastAt - a.lastAt),
   );
   const shown = () => list().find((w) => w.log === chosen()) ?? list()[0];
@@ -195,16 +191,13 @@ function LevelingPage() {
       }
     >
       <Overlay here={() => here()} w={shown} campaign={campaignShown} />
-      <If when={list().length > 1}>
-        <Tabs label={t("leveling.title")} items={list().map((w) => ({ value: w.log, label: tabLabel(w, list()) }))} value={shown()?.log ?? ""} onChange={(log: string) => chosen.set(log)} class="h-9 border-b border-border" />
-      </If>
       <If when={searched() ? campaigns() : null} else={<Spinner />}>
         {(all) => (
           <If
             when={shown()}
             else={
               watched().length ? (
-                <Empty icon="file-text" title={t("leveling.noLogs")} description={t("leveling.otherGame", { game: gameName(appGame()) })} action={<Button label={t("leveling.add")} icon="file-plus" onPress={add} />} />
+                <Empty icon="file-text" title={t("leveling.noLogs")} description={t("leveling.otherGame", { game: `${gameName(appGame())} · ${tencent() ? t("patch.tencent") : t("patch.official")}` })} action={<Button label={t("leveling.add")} icon="file-plus" onPress={add} />} />
               ) : (
                 <Empty icon="file-text" title={t("leveling.noLogs")} description={t("leveling.noLogsHint")} action={<Button label={t("leveling.add")} icon="file-plus" onPress={add} />} />
               )

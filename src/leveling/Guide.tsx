@@ -268,7 +268,7 @@ export function LevelingSwitches() {
         <View class="w-48 flex-row items-center gap-2">
           <Text class="text-xs text-muted-foreground">{t("leveling.opacity")}</Text>
           <View class="flex-1">
-            <Slider label={t("leveling.opacity")} min={0} max={1} step={0.05} value={1 - levelingSettings().overlayOpacity} onChange={(v) => changeLevelingSettings({ overlayOpacity: 1 - v })} />
+            <Slider label={t("leveling.opacity")} min={0} max={1} step={0.05} value={levelingSettings().overlayOpacity} onChange={(v) => changeLevelingSettings({ overlayOpacity: v })} />
           </View>
         </View>
       </If>
@@ -322,24 +322,22 @@ export function LayoutCanvas(props: { map: LayoutMap; class?: string; fill?: boo
   );
 }
 
-/** One of an area's layouts as Exile UI tells them apart: what the map looks like at the start (`start`, when the
- * layouts under it share it) and the whole layouts it may then be. */
+/** One of an area's layouts as Exile UI tells them apart by how their start looks: the whole layouts that start may
+ * then be. */
 export interface LayoutGroup {
-  start: LayoutMap | null;
   layouts: LayoutMap[];
 }
 
-/** The layouts of an area, by what the map looks like at the start: "1", "2" … each a layout, or with "1_1" … under
- * it, the start the layouts under it share. */
+/** The layouts of an area, by their start: "1", "2" … each a layout, or "1_1", "1_2" … the layouts of start 1. */
 export function layoutsOf(game: "poe1" | "poe2", id: string | undefined): LayoutGroup[] {
   const file = layouts()?.[game];
-  const list = (id && file?.areas[id]?.map((n) => file.maps[n])) || [];
-  return list
-    .filter((m) => !m.name.includes("_"))
-    .map((top) => {
-      const under = list.filter((m) => m.name.startsWith(`${top.name}_`));
-      return under.length ? { start: top, layouts: under } : { start: null, layouts: [top] };
-    });
+  const groups = new Map<string, LayoutMap[]>();
+  for (const n of (id && file?.areas[id]) || []) {
+    const m = file!.maps[n];
+    const start = m.name.split("_")[0];
+    groups.set(start, [...(groups.get(start) ?? []), m]);
+  }
+  return [...groups.values()].map((layouts) => ({ layouts }));
 }
 
 /** The layout the player told is theirs, by area ("poe1:1_1_2"): its group, then the layout in it; the same on the
@@ -352,11 +350,11 @@ const pickedOf = (key: string, groups: LayoutGroup[]): [number, number] => {
 };
 const pick = (key: string, g: number, l = 0) => pickedLayouts.set({ ...pickedLayouts(), [key]: [g, l] });
 
-/** What an area's map shows: the layout picked, and the start it shares with others. */
+/** What an area's map shows: the layout picked. */
 function shownOf(key: string, groups: LayoutGroup[]) {
   const [g, l] = pickedOf(key, groups);
   const group = groups[g];
-  return group ? { start: group.start, layout: group.layouts[l], g, l } : null;
+  return group ? { layout: group.layouts[l], g, l } : null;
 }
 
 /** Small numbers to pick one of `n` by, on a see-through strip; `id` names each for the tests. */
@@ -402,9 +400,10 @@ function LayoutPicker(props: { area: string; groups: LayoutGroup[] }) {
 }
 
 /** What the colours of the maps mark. */
-const LEGEND: { key: "ground" | "point" | "waypoint" | "clue"; color: string }[] = [
+const LEGEND: { key: "ground" | "exit" | "point" | "waypoint" | "clue"; color: string }[] = [
   { key: "ground", color: "#d6dbef" },
-  { key: "point", color: "#9b5fa8" },
+  { key: "exit", color: "#f08a3c" },
+  { key: "point", color: "#facc15" },
   { key: "waypoint", color: "#7cb4f0" },
   { key: "clue", color: "#4ade80" },
 ];
@@ -424,7 +423,7 @@ function Legend() {
   );
 }
 
-/** An area's map: the buttons of its layouts, the layout picked, the start it shares (small, in a corner), the legend.
+/** An area's map: the buttons of its layouts, the layout picked, the legend.
  * `fill`: as tall as the room it is given (the overlay's). */
 export function AreaMap(props: { game: "poe1" | "poe2"; id: string; fill?: boolean; onPress?: () => void }) {
   const key = () => `${props.game}:${props.id}`;
@@ -437,13 +436,6 @@ export function AreaMap(props: { game: "poe1" | "poe2"; id: string; fill?: boole
           <LayoutPicker area={key()} groups={groups()} />
           <View class={props.fill ? "min-h-32 flex-1" : ""}>
             <LayoutCanvas map={s().layout} fill={props.fill} class={props.fill ? "h-full w-full rounded-sm" : "w-full rounded-sm"} onPress={props.onPress} />
-            <If when={s().start}>
-              {(start) => (
-                <View class="absolute left-0 top-0 w-1/4 rounded-sm border border-foreground/20 bg-background/70" accessibilityLabel={t("leveling.startLabel")}>
-                  <LayoutCanvas map={start()} class="w-full" fill={false} />
-                </View>
-              )}
-            </If>
           </View>
           <Legend />
         </View>
