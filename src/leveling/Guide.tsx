@@ -242,11 +242,18 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
           </View>
         )}
       </If>
-      <If when={maps().length}>
-        <View class="flex-row flex-wrap gap-1.5">
-          <Each of={maps().slice(0, 4)}>{(m) => <LayoutCanvas map={m()} class={maps().length > 1 ? "w-[48%] rounded-sm" : "w-full rounded-sm"} />}</Each>
+      <If when={maps().length} else={<If when={props.here()}><Text class="text-xs text-muted-foreground">{t("leveling.noMap")}</Text></If>}>
+        <View class="min-h-24 flex-1 flex-row gap-1.5">
+          <Each of={maps().slice(0, 4)}>{(m) => <LayoutCanvas map={m()} fill class="h-full flex-1 rounded-sm" />}</Each>
         </View>
       </If>
+      {/* a frameless window resizes by its edges and corners only */}
+      <View class="absolute inset-y-3 left-0 w-1.5" desktop={{ windowResize: "left" }} />
+      <View class="absolute inset-y-3 right-0 w-1.5" desktop={{ windowResize: "right" }} />
+      <View class="absolute inset-x-3 top-0 h-1.5" desktop={{ windowResize: "top" }} />
+      <View class="absolute inset-x-3 bottom-0 h-1.5" desktop={{ windowResize: "bottom" }} />
+      <View class="absolute bottom-0 left-0 size-3" desktop={{ windowResize: "bottomLeft" }} />
+      <View class="absolute bottom-0 right-0 size-3" desktop={{ windowResize: "bottomRight" }} />
     </View>
   );
 }
@@ -264,7 +271,7 @@ export function Overlay(props: { here: () => Here | null; w: () => Watched | und
           id: "leveling-overlay",
           kind: "panel",
           title: "POBT",
-          defaultSize: { width: 400, height: 220 },
+          defaultSize: { width: 420, height: 420 },
           restoreBounds: true,
           level: "floating",
           frame: "none",
@@ -326,12 +333,14 @@ function drawLayout(cx: CanvasRenderingContext2D, m: LayoutMap, width: number, h
   cx.restore();
 }
 
-/** A layout drawn, as wide as it is given, as tall as its proportions. */
-export function LayoutCanvas(props: { map: LayoutMap; class?: string; onPress?: () => void }) {
+/** A layout drawn, as wide as it is given, as tall as its proportions; `fill`: fitted in the room it is given (the
+ * overlay's, which a press anywhere drags). */
+export function LayoutCanvas(props: { map: LayoutMap; class?: string; fill?: boolean; onPress?: () => void }) {
   return (
     <Canvas
       class={props.class ?? "w-full"}
-      style={{ aspectRatio: props.map.w / props.map.h }}
+      style={props.fill ? undefined : { aspectRatio: props.map.w / props.map.h }}
+      desktop={props.fill ? { windowDrag: true } : undefined}
       accessibilityLabel={t("leveling.map")}
       onPress={props.onPress}
       draw={(cx, area) => drawLayout(cx, props.map, area.width, area.height)}
