@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseItem } from "../item";
+import { parseItem, unlabeled } from "../item";
 
 test("reads the official client's English copy of a currency, a unique, a rare and a gem", () => {
   expect(parseItem("Item Class: Stackable Currency\nRarity: Currency\nDivine Orb\n--------\nStack Size: 3/20\n--------\nRandomises the numeric values")).toMatchObject({
@@ -57,4 +57,26 @@ test("a Tencent rare as its client copies it: its sockets, links and mods' lines
 test("anything else copied is no item", () => {
   expect(parseItem("hello world")).toBeNull();
   expect(parseItem("")).toBeNull();
+});
+
+test("the price a price patch wrote into the game's names is no part of the item", () => {
+  for (const [patched, name] of [
+    ["神圣石 ‹447C›", "神圣石"],
+    ["混沌石 ‹1C› ‹2C›", "混沌石"],
+    ["混沌石=1.5E", "混沌石"],
+    ["混沌石=<1C", "混沌石"],
+    ["[12D|贪婪之触]", "贪婪之触"],
+    ["Headhunter[<<3.2D>>]", "Headhunter"],
+    ["Headhunter<<[3.2D]>>", "Headhunter"],
+    ["Orb of Alchemy", "Orb of Alchemy"],
+    ["1=2", "1=2"],
+    ["[Sic|est]", "[Sic|est]"],
+  ])
+    expect(unlabeled(patched)).toBe(name);
+  // a unique patched: its name and base as the game names them
+  const unique = parseItem(["Item Class: Belts", "Rarity: Unique", "Headhunter ‹3D›", "Leather Belt", "--------", "Item Level: 84"].join("\n"))!;
+  expect(unique).toMatchObject({ name: "Headhunter", base: "Leather Belt" });
+  // a currency patched, its price on a line of its own
+  const orb = parseItem(["Item Class: Stackable Currency", "Rarity: Currency", "Divine Orb", "[172C]", "--------", "Stack Size: 3/20"].join("\n"))!;
+  expect(orb).toMatchObject({ name: "Divine Orb", base: "Divine Orb", stack: 3 });
 });

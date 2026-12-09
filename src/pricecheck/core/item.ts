@@ -113,6 +113,33 @@ const firstNumber = (s: string | undefined) => {
   return m ? Number(m[1]) : undefined;
 };
 
+/** Whether `s` is a price as the price patches write one: `<1` or a number, then a unit (`1.5E`, `<1C`, `12d`). */
+const isPrice = (s: string) => /^(<1|\d+(\.\d+)?)[CDEcde]$/.test(s);
+
+/** `name` without the price a price patch wrote into the game's names (the Price patch tab's `神圣石 ‹172C›`, and
+ * poe2_price's `混沌石=1.5E`, `[1.5E|贪婪之触]`, `名字[<<1.5E>>]`, `名字<<[1.5E]>>`, `名字 [1.5E]`), as the game
+ * names it: what the trade site knows. The same as ext/pobt-native/src/patch/names.rs's `strip`. */
+export function unlabeled(name: string): string {
+  let s = name;
+  for (;;) {
+    const before = s;
+    const open = s.lastIndexOf("‹");
+    if (open >= 0 && s.endsWith("›")) s = s.slice(0, open).trimEnd();
+    const eq = s.lastIndexOf("=");
+    if (eq >= 0 && isPrice(s.slice(eq + 1))) s = s.slice(0, eq);
+    if (s.startsWith("[") && s.endsWith("]")) {
+      const bar = s.indexOf("|");
+      if (bar > 0 && (isPrice(s.slice(1, bar)) || s.slice(1, bar) === "?")) s = s.slice(bar + 1, -1);
+    }
+    for (const [o, c] of [["[<<", ">>]"], ["<<[", "]>>"], [" [", "]"]]) {
+      if (!s.endsWith(c)) continue;
+      const at = s.lastIndexOf(o);
+      if (at >= 0 && isPrice(s.slice(at + o.length, s.length - c.length))) s = s.slice(0, at);
+    }
+    if (s === before) return s;
+  }
+}
+
 /** The item `text` is a copy of; null when it is not one (a copy of something else). */
 export function parseItem(text: string): CopiedItem | null {
   const lines = text
@@ -127,7 +154,11 @@ export function parseItem(text: string): CopiedItem | null {
     // the name: the lines after the rarity's, up to the first separator
     const at = lines.findIndex((l) => new RegExp(`^${L.rarity}\\s*[:：]`).test(l));
     const head: string[] = [];
-    for (let i = at + 1; i < lines.length && !/^-{4,}$/.test(lines[i]); i++) if (lines[i]) head.push(lines[i]);
+    // a price patch's price dropped: on the name's line, or on a line of its own under it (`[1.5E]`)
+    for (let i = at + 1; i < lines.length && !/^-{4,}$/.test(lines[i]); i++) {
+      const line = unlabeled(lines[i]);
+      if (line && !(line.startsWith("[") && line.endsWith("]") && isPrice(line.slice(1, -1)))) head.push(line);
+    }
     if (!head.length) return null;
     const named = rarity === "unique" || rarity === "rare";
     const name = head[0];
