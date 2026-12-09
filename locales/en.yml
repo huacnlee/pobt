@@ -528,19 +528,15 @@ patch:
 leveling:
   map: Map
   noMap: No map of this area's layout.
-  layouts: "%{n} layouts: the game picks one; tell which by where you start"
-  mapHint: "Arrows are the way; orange marks the exits, blue the waypoint or the goal. Press to see it big."
+  mapHint: "The small map in the corner is how the start looks: tell your layout by it. Maps by Exile UI (Lailloken, MIT). Press to see it big."
   layoutLabel: Layout
+  startLabel: The map at the start
+  thenLabel: Then
   legend:
-    way: Way
-    exit: Exit
-    waypoint: Waypoint / goal
     ground: Ground
-  more: More
-  moreTabs:
-    acts: Acts
-    gems: Gems of the build
-    runs: Runs
+    point: Exit / goal
+    waypoint: Waypoint
+    clue: Clue at the start
   guide: Guide
   guideCredit: "The guide is poenavi's (by Buri, MIT), translated."
   visit1: First visit
@@ -556,79 +552,32 @@ leveling:
     standard: Usual
     library_detour: By the Library
     underbelly: By the Hidden Underbelly
-  note: Your note
-  noteHint: "Your own note on %{area}, kept."
-  notePlaceholder: What to remember here…
   overlay: Overlay
   overlayClose: Close the overlay
   foldMap: Fold the map
   unfoldMap: Show the map
-  opacity: Backdrop
+  opacity: See-through
   voice: Speak the guide
   title: Leveling
   subtitle: Your way through the campaign, from the game's log
-  intro: "POBT reads the game's log (logs/Client.txt beside the game) as you play: the area you are in, your character's level, each act you reach and how long it took, and your deaths. It reads the log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas are known by their ids, so every client and language works, Tencent's included."
+  intro: "POBT reads the game's log (logs/Client.txt beside the game) as you play to know the area you are in, and shows its guide, its map and the act's route. It reads the log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas are known by their ids, so every client and language works, Tencent's included."
   add: Add a log
-  addHint: The game's logs/Client.txt
-  remove: Stop following
-  openFolder: Open the game's folder
   reading: Reading the game's log…
   noLogs: No game log found
   noLogsHint: "POBT looks where games are often installed (Steam, the standalone client, Tencent's WeGame). Add the game's logs/Client.txt if yours is elsewhere."
   otherGame: "No log of %{game} yet: start the game once, or add its log."
-  noRun: No campaign yet
-  noRunHint: "Start a new character and play: the area, the level and the time of each act show here as you go."
   unknownArea: An area outside the campaign
   areaLevel: "Area level %{level}"
   town: Town
   waypoint: Waypoint
-  now: Now
-  character: Character
-  xp: Experience
-  xpShare: "%{share} of the area's experience"
-  xpRating:
-    best: Best
-    fine: No penalty
-    low: Area too low
-    high: Area too high
-  xpHint:
-    best: "The area is at or a little over your level: the most experience, no penalty."
-    fine: No penalty, but monsters a level or two over you give more.
-    low: You are past the safe distance over this area's level; go on to the next areas.
-    high: This area is past the safe distance over your level; experience drops and monsters hit harder.
-  run: Run
-  running: Running
-  paused: Paused
-  finished: Campaign done
-  abandoned: Left
-  deaths: Deaths
-  started: "Started %{when}"
   acts: Acts
   act: "Act %{act}"
   interlude: "Interlude %{n}"
-  reached: Reached
-  spent: In the act
-  vsBest: vs best
   route: Route
-  routeHint: "The act's areas in the order you meet them; experience at your level now."
+  routeHint: The act's areas in the order you meet them, with their levels.
   visited: Visited
   here: You are here
-  gems: Gems of the build
-  gemsHint: "Where the open build's gems are got in the campaign, for its class: the first quest that gives each, and the first vendor that sells it."
-  gemsTencent: Tencent's quest rewards included.
-  gemsOpen: Open a build of Path of Exile 1 in POB to list where its gems are got.
-  gemsOpenButton: Open POB
-  gemsPoe2: "Path of Exile 2's gems are uncut gems, found as you go: there is no list to make."
-  reward: "Reward of %{quest}"
-  rewardFrom: "Reward of %{quest} · %{npc}"
-  sold: "%{npc} sells it after %{quest}"
-  notInCampaign: Not given or sold in the campaign
-  available: Can be had now
-  history: Runs
-  best: Best
-  noHistory: Finished runs show here.
-  level: "Level %{level}"
-  notes: "The time leaves out when the game is closed or nothing happens for 20 minutes. Area levels and gems come from the game's own data (exile-leveling's, and Tencent's client)."
+  notes: "Area levels come from the game's own data (exile-leveling's, and Tencent's client)."
 
 price:
   slow: The market did not answer in time

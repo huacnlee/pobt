@@ -39,18 +39,21 @@ export interface Watched extends Found {
 }
 
 export const campaigns = signal<Record<GameId, Campaign> | null>(null);
-/** A picture of an area's layout made SVG paths (scripts/leveling-maps.mjs): the map, then the way and the marks. */
+/** A picture of Exile UI's of an area's layout made SVG paths (scripts/leveling-layouts.mjs): `name` its place among
+ * the area's ("1", "1_2"), each layer what it draws (`k`: "line" the map's lines, "point", "waypoint", "clue" …) in its
+ * colour. */
 export interface LayoutMap {
+  name: string;
   w: number;
   h: number;
-  layers: { c: string; d: string }[];
+  layers: { k: string; c: string; d: string }[];
 }
-/** The layouts of each area, by route ("" the usual), as numbers of `maps`. */
+/** The layouts of each area, as numbers of `maps`. */
 export interface MapFile {
-  areas: Record<string, Record<string, number[]>>;
+  areas: Record<string, number[]>;
   maps: LayoutMap[];
 }
-/** poenavi's maps of the areas' layouts: by game, once loaded. */
+/** Exile UI's maps of the areas' layouts: by game, once loaded. */
 export const layouts = signal<Record<GameId, MapFile> | null>(null);
 
 /** poenavi's guides, translated: by game. */

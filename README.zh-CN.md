@@ -92,27 +92,21 @@ Path of Building 的构筑列表。
 ## 剧情
 
 **剧情** Tab 参照 [poenavi](https://github.com/buri34/poenavi) 的做法，在你游戏时从游戏日志（游戏目录下的
-`logs/Client.txt`）跟踪剧情进度。会自动找常见位置的游戏（Steam、官方客户端、腾讯 WeGame），也可以手动添加日志；
-每个日志一个 Tab，显示标题栏所选游戏的日志，最近玩过的在前。
+`logs/Client.txt`）知道你在哪，并告诉你接下来怎么走。会自动找常见位置的游戏（Steam、官方客户端、腾讯 WeGame），找不到时
+可以手动添加日志；有多个日志时每个一个 Tab。
 
-- **当前**：所在区域（章节、等级、城镇或传送点）、角色和等级，以及按这个等级能拿到区域经验的多少（游戏的经验惩罚：
-  最佳、无惩罚、区域等级过低、过高）。
-- **开荒**：新角色从第一个区域到剧情结束后的城镇的用时，到达每一章的时间和本章用时（与最佳
-  记录对比），以及死亡次数。用时不计游戏关闭或 20 分钟无动静的时间。下面列出以前的开荒，最佳的有标记。
+- **当前**：所在区域、章节和等级、第几次到达、城镇或传送点。
 - **攻略**：poenavi 的区域攻略（已翻译为英文、简体中文（腾讯服译名）、繁体中文和韩文）：要做什么、往哪走、按出生点
   判断布局、注意事项；按你第几次到达该区域、进度（到过的区域、遇到的首领）以及第 3、8 章选择的路线给出。
-- **地图**：区域可能出现的几种布局（游戏随机选一种），poenavi 的布局图转成矢量路径（每张几 KB，随应用打包）：路线、
-  出口和传送点。点击放大。
-- **路线**：每一章的区域按遇到的顺序排列，标出你在哪、去过哪，以及每个区域现在给你的经验。
-- **我的笔记**：每个区域一条你自己的笔记，会保存下来。
-- **悬浮窗**：游戏上方的小窗，显示区域、经验、开荒用时、简要攻略、方向箭头和区域地图，跑图时瞄一眼即可。**语音播报
-  攻略**在进入区域时用系统对应语言的语音读出简要攻略。
-- 下方的标签页：章节用时，以及**构筑的宝石**（流放之路）：在 POB 中打开的构筑里的宝石，按它的职业列出最早的任务奖励和最早的商人，现在就能拿到的
-  有标记；腾讯服客户端会包含腾讯服独有的任务奖励。
+- **地图**：区域可能出现的几种布局（游戏随机选一种），[Exile UI](https://github.com/Lailloken/Exile-UI) 的地图转成矢量路径
+  （每张几 KB，随应用打包）：先看开局时小地图的样子判断是哪种布局，再看整张布局图和出口、传送点。点击放大。
+- **流程**：每一章的区域按遇到的顺序排列，标出你在哪、去过哪，以及区域等级。
+- **悬浮窗**：游戏上方半透明的小窗，显示区域、简要攻略、方向箭头和区域地图（地图可以收起），跑图时瞄一眼即可。
+  **语音播报攻略**在进入区域时用系统对应语言的语音读出简要攻略。
 
 区域按 ID 识别（`Generating level 12 area "1_1_7_1"`），各客户端、各语言都一样，所以腾讯服和其他客户端一样能用；
-名字以你的语言显示（简体中文用腾讯服的译名）。它只在本机读取日志，不碰游戏、内存或游戏文件，也不发送任何东西。区域、
-任务和宝石数据来自 [exile-leveling](https://github.com/HeartofPhos/exile-leveling)（流放之路）和腾讯服客户端（流放之路 2），
+名字以你的语言显示（简体中文用腾讯服的译名）。它只在本机读取日志，不碰游戏、内存或游戏文件，也不发送任何东西。区域
+数据来自 [exile-leveling](https://github.com/HeartofPhos/exile-leveling)（流放之路）和腾讯服客户端（流放之路 2），
 各语言的名字来自 [poedb](https://poedb.tw)。
 
 ## 构筑编辑器
@@ -250,7 +244,7 @@ curl -fsSL https://huacnlee.github.io/pobt/install.sh | bash
 - [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding)：POBT 运行的构筑工具。
 - [PoeCharm2](https://github.com/Chuanhsing/PoeCharm2)：翻译数据由其贡献者整理（[`trs/SOURCE.md`](trs/SOURCE.md)）。
 - [Native Shell](https://nsh.dev)：POBT 使用的框架。
-- [poenavi](https://github.com/buri34/poenavi)（MIT，作者 Buri）：剧情 Tab 参照了它的练级导航，并使用了它的攻略和地图（已翻译）；[exile-leveling](https://github.com/HeartofPhos/exile-leveling)（MIT）：剧情的区域、任务和宝石数据。
+- [poenavi](https://github.com/buri34/poenavi)（MIT，作者 Buri）：剧情 Tab 参照了它的练级导航，并使用了它的攻略（已翻译）；[Exile UI](https://github.com/Lailloken/Exile-UI)（MIT，作者 Lailloken）：剧情的区域布局图；[exile-leveling](https://github.com/HeartofPhos/exile-leveling)（MIT）：剧情的区域、任务和宝石数据。
 
 Path of Exile（流放之路）是 Grinding Gear Games 的商标。POBT 与 Grinding Gear Games 及 Path of Building Community
 无关。POBT 以 [Apache License 2.0](LICENSE) 开源。

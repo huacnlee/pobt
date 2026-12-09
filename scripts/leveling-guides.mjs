@@ -282,53 +282,6 @@ function flagsOf(game, ids) {
   return out;
 }
 
-// ---- the maps: poenavi's pictures of an area's layouts (maps/<PoE1|PoE2>/<its Japanese name>[~<route>][#2]/…,
-// "#2" the area as Acts 6 to 10 have it), made SVG paths (scripts/leveling-maps.mjs): src/leveling/data/maps-<game>.json,
-// `{ areas: { <id>: { <route or "">: [<n of maps>] } }, maps: [{ w, h, layers: [{ c, d }] }] }`.
-
-async function mapsOf(game, ids) {
-  const { vectorize } = await import("./leveling-maps.mjs");
-  const folder = game === "poe1" ? "PoE1" : "PoE2";
-  const dir = join(poenavi, "maps", folder);
-  const zones = Object.entries(json(join(poenavi, "data", "zone_data.json")).zone_data_by_version[game]).flatMap(([act, list]) =>
-    list.map((z) => ({ ...z, act: Number(GAMES[game].acts(act).replace("I", "")) || 0 })),
-  );
-  const out = { areas: {}, maps: [] };
-  const lost = [];
-  for (const name of existsSync(dir) ? readdirSync(dir).sort() : []) {
-    const [, ja, route = "", part2] = /^(.*?)(?:~([a-z_]+))?(#2)?$/.exec(name);
-    // the area of that name in the acts of its part (1 to 5, or 6 to 10 with "#2")
-    const zone = zones.filter((z) => z.zone === ja && (game === "poe2" || (part2 ? z.act >= 6 : z.act <= 5)));
-    let areaIds = [...new Set(zone.flatMap((z) => ids[z.id]?.ids ?? []))];
-    // a name poenavi's areas have not: the game's area of that Japanese name (poedb's), in the acts of its part
-    if (!areaIds.length) {
-      const campaign = json(new URL(GAMES[game].campaign, DATA));
-      const english = [...poedbs[game].ja.values()].find((n) => n.local === ja)?.english;
-      const named = english ? Object.keys(campaign.areas).filter((id) => key(campaign.areas[id].name.en.replace(/^the /i, "")) === key(english.replace(/^the /i, ""))) : [];
-      // the one of its part, else the one there is (an area only Acts 6 to 10 have, its folder without "#2")
-      const ofPart = named.filter((id) => {
-        const act = Number(campaign.areas[id].act.replace("I", "")) || 0;
-        return game === "poe2" || (part2 ? act >= 6 : act <= 5);
-      });
-      areaIds = ofPart.length ? ofPart : named;
-    }
-    if (!areaIds.length) {
-      lost.push(name);
-      continue;
-    }
-    const files = readdirSync(join(dir, name)).filter((f) => /\.(png|jpe?g)$/i.test(f)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
-    const n = [];
-    for (const f of files) {
-      n.push(out.maps.length);
-      out.maps.push(await vectorize(join(dir, name, f)));
-    }
-    for (const id of areaIds) (out.areas[id] ??= {})[route] = n;
-  }
-  if (lost.length) console.log(`${game}: maps of no area: ${lost.join(", ")}`);
-  writeFileSync(new URL(`maps-${game}.json`, DATA), JSON.stringify(out) + "\n");
-  console.log(`maps-${game}.json: ${out.maps.length} maps of ${Object.keys(out.areas).length} areas`);
-}
-
 // ---- the steps
 
 /** The translations of the files written before, by the Japanese they translate. */
@@ -460,7 +413,6 @@ if (step === "extract") {
     }
     writeFileSync(new URL(`guide-${game}.json`, DATA), JSON.stringify(out) + "\n");
     console.log(`guide-${game}.json: ${Object.keys(areas).length} areas, ${strings.size} texts`);
-    await mapsOf(game, shapes[game].ids);
   }
   if (lacking.length) console.log(`${lacking.length} translations lacking: ${lacking.slice(0, 20).join("; ")}${lacking.length > 20 ? "…" : ""}`);
 }

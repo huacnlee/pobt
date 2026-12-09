@@ -102,35 +102,28 @@ WeGame) and takes any other folder.
 ## Leveling
 
 The **Leveling** tab follows the campaign as you play, the way [poenavi](https://github.com/buri34/poenavi) does, from
-the game's log (`logs/Client.txt` beside the game). It finds the games installed in the usual places (Steam, the
-standalone client, Tencent's WeGame) and takes any other log you add; each log is a tab, the one of the game chosen in
-the title bar, latest played first.
+the game's log (`logs/Client.txt` beside the game), to show where you are and how to go on. It finds the games
+installed in the usual places (Steam, the standalone client, Tencent's WeGame), or takes a log you add when none is
+found; with several, each is a tab.
 
-- **Now**: the area you are in (its act, level, town or waypoint), your character and its level, and how much of the
-  area's experience you get at that level (the game's experience penalty: best, no penalty, too low, too high).
-- **Run**: a new character's time from its first area to the town past the campaign's end (Karui Shores, the Ziggurat
-  Refuge), the time it reached each act and spent in it against your best run, and its deaths. The time leaves out
-  when the game is closed or nothing happens for 20 minutes. The runs before are listed below it, the best marked.
+- **Now**: the area you are in, its act and level, the visit it is, a town or a waypoint.
 - **Guide**: poenavi's guide to the area, translated (English, Simplified Chinese in Tencent's words, Traditional
   Chinese, Korean): what to do, which way to go, how to tell the layout from where you start, tips; by your visit of
   the area (the first, the second…), how far you are (an area reached, a boss met), and the route chosen of Act 3 and
   Act 8.
-- **Map**: the layouts an area may have (the game picks one), poenavi's pictures made vector paths (a few KB each, in
-  the app): the way through, the exits, the waypoint. Press one to see it big.
-- **Route**: each act's areas in the order you meet them, where you are and have been, and the experience each gives
-  you now.
-- **Your note** on each area, kept.
-- **Overlay**: a small window over the game with the area, its experience, the run's time, the short guide, its
-  direction and the area's maps, to glance at while you run. **Speak the guide** reads each area's short guide aloud
-  as you go in, with the system's voice of your language.
-- Under them, in tabs: the run's acts, and the **gems of the build** (Path of Exile): the gems of the build open in POB and where its class gets them, the first
-  quest reward and the first vendor, those you can get now marked; Tencent's own quest rewards on Tencent's client.
+- **Map**: the layouts an area may have (the game picks one), [Exile UI](https://github.com/Lailloken/Exile-UI)'s maps
+  made vector paths (a few KB each, in the app): what the map looks like at the start, to tell your layout by, then the
+  whole layout with its exits and waypoint. Press one to see it big.
+- **Route**: each act's areas in the order you meet them, where you are and have been, and their levels.
+- **Overlay**: a small see-through window over the game with the area, its short guide and direction, and its map
+  (folded away when you want), to glance at while you run. **Speak the guide** reads each area's short guide aloud as
+  you go in, with the system's voice of your language.
 
 Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in every client and language, so
 Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). It reads the
-log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas,
-quests and gems come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and Tencent's
-client (Path of Exile 2), their names in each language from [poedb](https://poedb.tw).
+log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas
+come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and Tencent's client (Path of
+Exile 2), their names in each language from [poedb](https://poedb.tw).
 
 ## The build editor
 
@@ -286,7 +279,8 @@ welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [PoeCharm2](https://github.com/Chuanhsing/PoeCharm2), whose contributors wrote the translations ([`trs/SOURCE.md`](trs/SOURCE.md)).
 - [Native Shell](https://nsh.dev), the framework POBT is built with.
 - [poenavi](https://github.com/buri34/poenavi) (MIT, by Buri), whose leveling navigator the Leveling tab follows, and
-  whose guide and maps it shows, translated; [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (MIT), its campaign's areas, quests and gems.
+  whose guide it shows, translated; [Exile UI](https://github.com/Lailloken/Exile-UI) (MIT, by Lailloken), whose maps of
+  the areas' layouts it shows; [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (MIT), its campaign's areas, quests and gems.
 
 Path of Exile is a trademark of Grinding Gear Games. POBT is not affiliated with Grinding Gear Games or the Path of
 Building Community. POBT is licensed under the [Apache License 2.0](LICENSE).

@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
 import type { Campaign } from "../campaign";
-import { gameIdOf, gemSources } from "../gems";
 import { parseLine, parseLog } from "../log";
 import { actTimes, advance, bestRun, emptyProgress, played } from "../progress";
 import { safeZone, xpMultiplier, xpRating } from "../xp";
@@ -119,29 +118,6 @@ test("the campaign: its acts' areas in their names, each language", () => {
   for (const c of [POE1, POE2]) for (const a of Object.values(c.areas)) for (const l of ["zh-rCN", "zh-rTW", "ko-KR"] as const) expect(a.name[l]).toBeTruthy();
 });
 
-test("a build's gems: the first quest and vendor for its class, Tencent's own rewards on Tencent's realm only", () => {
-  const gems = [
-    { id: "Metadata/Items/Gems/SupportGemArcaneSurge", name: "Arcane Surge Support", support: true },
-    { id: "Metadata/Items/Gems/SkillGemFireball", name: "Fireball", support: false },
-    { id: "Metadata/Items/Gems/SkillGemFireballAltX", name: "Fireball of Splitting", support: false },
-    { id: "Metadata/Items/Gems/SupportGemMinionDamage", name: "Minion Damage Support", support: true },
-  ];
-  const witch = gemSources(POE1, gems, "Witch", false);
-  expect(witch.map((s) => s.gem.name)).toEqual(["Fireball", "Arcane Surge Support", "Minion Damage Support", "Fireball of Splitting"]);
-  expect(witch[0].vendor).toMatchObject({ quest: "a1q1", npc: "Nessa" });
-  expect(witch[3].act).toBe(Infinity);
-  // a Templar is given Minion Damage by Tencent's The Root of the Problem only
-  const official = gemSources(POE1, gems, "Templar", false).find((s) => s.gem.name === "Minion Damage Support")!;
-  const tencent = gemSources(POE1, gems, "Templar", true).find((s) => s.gem.name === "Minion Damage Support")!;
-  expect(official.reward).toBeUndefined();
-  expect(tencent.reward).toMatchObject({ quest: "a2q9", tencent: true });
-});
-
-test("a gem of Path of Building's is known by the game's id; a transfigured one by its own", () => {
-  expect(gameIdOf("Metadata/Items/Gems/SkillGemSupportFasterAttacks", "Metadata/Items/Gems/SupportGemFasterAttack")).toBe("Metadata/Items/Gems/SupportGemFasterAttack");
-  expect(gameIdOf("Metadata/Items/Gems/SkillGemFireballAltX", "Metadata/Items/Gems/SkillGemFireball")).toBe("Metadata/Items/Gems/SkillGemFireballAltX");
-  expect(gameIdOf("Metadata/Items/Gems/SkillGemFireball", "Metadata/Items/Gems/SkillGemFireball")).toBe("Metadata/Items/Gems/SkillGemFireball");
-});
 
 import guide1 from "../../data/guide-poe1.json";
 import guide2 from "../../data/guide-poe2.json";

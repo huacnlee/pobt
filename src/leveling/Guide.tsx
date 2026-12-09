@@ -4,12 +4,12 @@ import { Canvas, type CanvasRenderingContext2D, computed, effect, type JSX, Path
 import { Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
-import { Badge, Card, IconButton, Modal, Segmented, Slider, Switch, TextArea } from "../ui";
+import { Badge, Card, IconButton, Modal, Segmented, Slider, Switch } from "../ui";
 import { tx } from "../market/data/i18n";
 import { language } from "../editor/i18n";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
 import { ARROWS, type Guide, type GuideFile, guideFor, MARKS, pieces, plainText, ROUTES, textIn } from "./core/guide";
-import { changeLevelingSettings, levelingSettings, noteOf, setNote } from "./settings";
+import { changeLevelingSettings, levelingSettings } from "./settings";
 import { type LayoutMap, layouts, type Watched } from "./store";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
@@ -132,37 +132,6 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
   );
 }
 
-/** The player's own note on the area they are in, kept. */
-export function NoteCard(props: { w: Watched; campaign: Campaign }) {
-  const id = () => props.w.progress.area?.id;
-  const draft = signal("");
-  effect(() => {
-    const a = id();
-    const g = props.campaign.game;
-    untracked(() => draft.set(a ? noteOf(g, a) : ""));
-  });
-  return (
-    <Card title={t("leveling.note")} bodyClass="p-4 gap-2" testID="leveling-note">
-      <If when={id()} else={<Text class="text-sm text-muted-foreground">{t("leveling.noArea")}</Text>}>
-        {(a) => (
-          <>
-            <Text class="text-xs text-muted-foreground">{t("leveling.noteHint", { area: nameIn(props.campaign.areas[a()]?.name, lang()) || a() })}</Text>
-            <TextArea
-              value={draft()}
-              onChange={(v) => {
-                draft.set(v);
-                setNote(props.campaign.game, a(), v);
-              }}
-              placeholder={t("leveling.notePlaceholder")}
-              accessibilityLabel={t("leveling.note")}
-            />
-          </>
-        )}
-      </If>
-    </Card>
-  );
-}
-
 const SPEECH: Record<string, string> = { en: "en", "zh-rCN": "zh-CN", "zh-rTW": "zh-TW", "ko-KR": "ko" };
 
 /** Speaks the short guide of each area as the player goes in, while the voice is on. */
@@ -182,14 +151,6 @@ export function followVoice(here: () => Here | null) {
   });
 }
 
-/** What the colours of poenavi's maps mark. */
-const LEGEND: { key: "way" | "exit" | "waypoint" | "ground"; color: string }[] = [
-  { key: "way", color: "#d4759b" },
-  { key: "exit", color: "#d97b39" },
-  { key: "waypoint", color: "#4f8fb8" },
-  { key: "ground", color: "#8a90b8" },
-];
-
 /** The overlay's content: the area, its short guide, its map. */
 function OverlayContent(props: { here: () => Here | null; w: () => Watched | undefined; campaign: () => Campaign | undefined; onClose: () => void; onFold: (top: number) => void }) {
   // the height of what shows folded (the area and its short guide), for the window to be as tall
@@ -203,14 +164,6 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
     const g = props.here()?.guide;
     return textIn(g?.mini?.text ?? g?.objective, lang());
   };
-  // the area's layouts, the game picking one of them: the player tells which by its start
-  const maps = () => {
-    const h = props.here();
-    const c = props.campaign();
-    return h && c ? layoutsOf(c.game, h.id, c.areas[h.id]?.act) : [];
-  };
-  const mapKey = () => `${props.campaign()?.game}:${props.here()?.id}`;
-  const shownMap = () => maps()[pickedOf(mapKey(), maps().length)];
   const direction = () => {
     const g = props.here()?.guide;
     const d = g?.mini?.direction ?? g?.direction;
@@ -242,30 +195,8 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
         )}
       </If>
       </View>
-      <If when={levelingSettings().overlayMap}>
-      <If when={shownMap()} else={<If when={props.here()}><Text class="text-xs text-muted-foreground">{t("leveling.noMap")}</Text></If>}>
-        {(m) => (
-          <>
-            <If when={maps().length > 1}>
-              <View class="flex-row items-center gap-1.5">
-                <Text class="text-[11px] text-muted-foreground">{t("leveling.layoutLabel")}</Text>
-                <LayoutPicker area={mapKey()} n={maps().length} bare />
-              </View>
-            </If>
-            <LayoutCanvas map={m()} fill class="min-h-32 w-full flex-1 rounded-sm" />
-            <View class="flex-row flex-wrap items-center gap-3">
-              <Each of={LEGEND}>
-                {(l) => (
-                  <View class="flex-row items-center gap-1">
-                    <View class="size-2 rounded-full" style={{ backgroundColor: l().color }} />
-                    <Text class="text-[11px] text-muted-foreground">{t(`leveling.legend.${l().key}`)}</Text>
-                  </View>
-                )}
-              </Each>
-            </View>
-          </>
-        )}
-      </If>
+      <If when={levelingSettings().overlayMap && props.here() && props.campaign()}>
+        <AreaMap game={props.campaign()!.game} id={props.here()!.id} fill />
       </If>
       {/* a frameless window resizes by its edges and corners only */}
       <View class="absolute inset-y-3 left-0 w-1.5" desktop={{ windowResize: "left" }} />
@@ -337,7 +268,7 @@ export function LevelingSwitches() {
         <View class="w-48 flex-row items-center gap-2">
           <Text class="text-xs text-muted-foreground">{t("leveling.opacity")}</Text>
           <View class="flex-1">
-            <Slider label={t("leveling.opacity")} min={0} max={1} step={0.05} value={levelingSettings().overlayOpacity} onChange={(v) => changeLevelingSettings({ overlayOpacity: v })} />
+            <Slider label={t("leveling.opacity")} min={0} max={1} step={0.05} value={1 - levelingSettings().overlayOpacity} onChange={(v) => changeLevelingSettings({ overlayOpacity: 1 - v })} />
           </View>
         </View>
       </If>
@@ -352,12 +283,10 @@ export function LevelingSwitches() {
 const paths = new WeakMap<LayoutMap, Path2D[]>();
 const pathsOf = (m: LayoutMap) => paths.get(m) ?? (paths.set(m, m.layers.map((l) => new Path2D(l.d))), paths.get(m)!);
 
-/** Draws a layout fitted in `width` × `height`, centred: the walkable ground lit and outlined over a dark field (the
- * picture's own ground being near black, lost small or over the game), then the way and the marks over it, drawn
- * as thick on the screen however small the map is. `bare`: no field, the overlay's backdrop under it. */
+/** Draws a layout fitted in `width` × `height`, centred: its lines and marks in their colours, drawn a little thicker
+ * when the map is small. `bare`: no field, the overlay's backdrop under it. */
 function drawLayout(cx: CanvasRenderingContext2D, m: LayoutMap, width: number, height: number, bare = false) {
   const s = Math.min(width / m.w, height / m.h);
-  const px = (n: number) => n / s;
   cx.save();
   cx.translate((width - m.w * s) / 2, (height - m.h * s) / 2);
   cx.scale(s, s);
@@ -366,21 +295,14 @@ function drawLayout(cx: CanvasRenderingContext2D, m: LayoutMap, width: number, h
     cx.fillRect(0, 0, m.w, m.h);
   }
   cx.lineJoin = "round";
-  cx.lineCap = "round";
   pathsOf(m).forEach((p, i) => {
-    if (i === 0) {
-      cx.fillStyle = "#3d4260";
-      cx.fill(p, "evenodd");
-      cx.strokeStyle = "#8a90b8";
-      cx.lineWidth = px(1);
-      cx.stroke(p);
-      return;
-    }
     cx.fillStyle = m.layers[i].c;
     cx.fill(p, "evenodd");
-    cx.strokeStyle = m.layers[i].c;
-    cx.lineWidth = px(2);
-    cx.stroke(p);
+    if (s < 1) {
+      cx.strokeStyle = m.layers[i].c;
+      cx.lineWidth = (1 - s) / s;
+      cx.stroke(p);
+    }
   });
   cx.restore();
 }
@@ -400,79 +322,151 @@ export function LayoutCanvas(props: { map: LayoutMap; class?: string; fill?: boo
   );
 }
 
-/** The layouts of the area the player is in, of the route chosen of its act (the usual's when it has none). */
-export function layoutsOf(game: "poe1" | "poe2", id: string | undefined, act: string | undefined): LayoutMap[] {
-  const file = layouts()?.[game];
-  if (!file || !id) return [];
-  const byRoute = file.areas[id];
-  if (!byRoute) return [];
-  const route = act ? levelingSettings().routes[act] : undefined;
-  return ((route && byRoute[route]) || byRoute[""] || Object.values(byRoute)[0] || []).map((n) => file.maps[n]);
+/** One of an area's layouts as Exile UI tells them apart: what the map looks like at the start (`start`, when the
+ * layouts under it share it) and the whole layouts it may then be. */
+export interface LayoutGroup {
+  start: LayoutMap | null;
+  layouts: LayoutMap[];
 }
 
-/** The layout the player told is theirs, by area ("poe1:1_1_2"), the same on the page and in the overlay. */
-const pickedLayouts = signal<Record<string, number>>({});
-const pickedOf = (key: string, n: number) => Math.min(pickedLayouts()[key] ?? 0, Math.max(n - 1, 0));
-const pick = (key: string, i: number) => pickedLayouts.set({ ...pickedLayouts(), [key]: i });
+/** The layouts of an area, by what the map looks like at the start: "1", "2" … each a layout, or with "1_1" … under
+ * it, the start the layouts under it share. */
+export function layoutsOf(game: "poe1" | "poe2", id: string | undefined): LayoutGroup[] {
+  const file = layouts()?.[game];
+  const list = (id && file?.areas[id]?.map((n) => file.maps[n])) || [];
+  return list
+    .filter((m) => !m.name.includes("_"))
+    .map((top) => {
+      const under = list.filter((m) => m.name.startsWith(`${top.name}_`));
+      return under.length ? { start: top, layouts: under } : { start: null, layouts: [top] };
+    });
+}
 
-/** The buttons of an area's layouts, the one shown pressed; `bare`: small numbers on a see-through strip, for the
- * overlay over the game. */
-function LayoutPicker(props: { area: string; n: number; bare?: boolean }) {
-  if (props.bare)
-    return (
-      <View role="tablist" accessibilityLabel={t("leveling.map")} class="flex-row rounded-sm bg-foreground/10">
-        <Each of={Array.from({ length: props.n }, (_, i) => i)}>
-          {(i) => {
-            const on = () => pickedOf(props.area, props.n) === i();
-            return (
-              <View
-                role="tab"
-                accessibilityState={{ selected: on() }}
-                testID={`layout-${i() + 1}`}
-                onPress={() => pick(props.area, i())}
-                class={`h-5 min-w-5 items-center justify-center rounded-sm px-1 ${on() ? "bg-primary/30" : "hover:bg-foreground/10"}`}
-              >
-                <Text class={`text-[11px] tabular-nums ${on() ? "font-medium text-primary" : "text-muted-foreground"}`}>{String(i() + 1)}</Text>
-              </View>
-            );
-          }}
-        </Each>
-      </View>
-    );
+/** The layout the player told is theirs, by area ("poe1:1_1_2"): its group, then the layout in it; the same on the
+ * page and in the overlay. */
+const pickedLayouts = signal<Record<string, [number, number]>>({});
+const pickedOf = (key: string, groups: LayoutGroup[]): [number, number] => {
+  const [g, l] = pickedLayouts()[key] ?? [0, 0];
+  const gi = Math.min(g, Math.max(groups.length - 1, 0));
+  return [gi, Math.min(l, Math.max((groups[gi]?.layouts.length ?? 1) - 1, 0))];
+};
+const pick = (key: string, g: number, l = 0) => pickedLayouts.set({ ...pickedLayouts(), [key]: [g, l] });
+
+/** What an area's map shows: the layout picked, and the start it shares with others. */
+function shownOf(key: string, groups: LayoutGroup[]) {
+  const [g, l] = pickedOf(key, groups);
+  const group = groups[g];
+  return group ? { start: group.start, layout: group.layouts[l], g, l } : null;
+}
+
+/** Small numbers to pick one of `n` by, on a see-through strip; `id` names each for the tests. */
+function Numbers(props: { n: number; on: number; onPick: (i: number) => void; id: (i: number) => string; label: string }) {
   return (
-    <Segmented
-      label={t("leveling.map")}
-      items={Array.from({ length: props.n }, (_, i) => ({ value: String(i), label: String(i + 1), testID: `layout-${i + 1}` }))}
-      value={String(pickedOf(props.area, props.n))}
-      onChange={(v) => pick(props.area, Number(v))}
-    />
+    <View role="tablist" accessibilityLabel={props.label} class="flex-row rounded-sm bg-foreground/10">
+      <Each of={Array.from({ length: props.n }, (_, i) => i)}>
+        {(i) => {
+          const on = () => props.on === i();
+          return (
+            <View
+              role="tab"
+              accessibilityState={{ selected: on() }}
+              testID={props.id(i())}
+              onPress={() => props.onPick(i())}
+              class={`h-5 min-w-5 items-center justify-center rounded-sm px-1 ${on() ? "bg-primary/30" : "hover:bg-foreground/10"}`}
+            >
+              <Text class={`text-[11px] tabular-nums ${on() ? "font-medium text-primary" : "text-muted-foreground"}`}>{String(i() + 1)}</Text>
+            </View>
+          );
+        }}
+      </Each>
+    </View>
+  );
+}
+
+/** The buttons of an area's layouts: its starts, then the layouts of the start picked when it has several. */
+function LayoutPicker(props: { area: string; groups: LayoutGroup[] }) {
+  const at = () => pickedOf(props.area, props.groups);
+  const under = () => props.groups[at()[0]]?.layouts.length ?? 0;
+  return (
+    <View class="flex-row flex-wrap items-center gap-1.5">
+      <If when={props.groups.length > 1}>
+        <Text class="text-[11px] text-muted-foreground">{t("leveling.layoutLabel")}</Text>
+        <Numbers n={props.groups.length} on={at()[0]} onPick={(g) => pick(props.area, g)} id={(g) => `layout-${g + 1}`} label={t("leveling.layoutLabel")} />
+      </If>
+      <If when={under() > 1}>
+        <Text class="text-[11px] text-muted-foreground">{t("leveling.thenLabel")}</Text>
+        <Numbers n={under()} on={at()[1]} onPick={(l) => pick(props.area, at()[0], l)} id={(l) => `layout-${at()[0] + 1}-${l + 1}`} label={t("leveling.thenLabel")} />
+      </If>
+    </View>
+  );
+}
+
+/** What the colours of the maps mark. */
+const LEGEND: { key: "ground" | "point" | "waypoint" | "clue"; color: string }[] = [
+  { key: "ground", color: "#d6dbef" },
+  { key: "point", color: "#9b5fa8" },
+  { key: "waypoint", color: "#7cb4f0" },
+  { key: "clue", color: "#4ade80" },
+];
+
+function Legend() {
+  return (
+    <View class="flex-row flex-wrap items-center gap-3">
+      <Each of={LEGEND}>
+        {(l) => (
+          <View class="flex-row items-center gap-1">
+            <View class="size-2 rounded-full" style={{ backgroundColor: l().color }} />
+            <Text class="text-[11px] text-muted-foreground">{t(`leveling.legend.${l().key}`)}</Text>
+          </View>
+        )}
+      </Each>
+    </View>
+  );
+}
+
+/** An area's map: the buttons of its layouts, the layout picked, the start it shares (small, in a corner), the legend.
+ * `fill`: as tall as the room it is given (the overlay's). */
+export function AreaMap(props: { game: "poe1" | "poe2"; id: string; fill?: boolean; onPress?: () => void }) {
+  const key = () => `${props.game}:${props.id}`;
+  const groups = () => layoutsOf(props.game, props.id);
+  const shown = () => shownOf(key(), groups());
+  return (
+    <If when={shown()} else={<Text class="text-xs text-muted-foreground">{t("leveling.noMap")}</Text>}>
+      {(s) => (
+        <View class={props.fill ? "flex-1 gap-1.5" : "gap-2"}>
+          <LayoutPicker area={key()} groups={groups()} />
+          <View class={props.fill ? "min-h-32 flex-1" : ""}>
+            <LayoutCanvas map={s().layout} fill={props.fill} class={props.fill ? "h-full w-full rounded-sm" : "w-full rounded-sm"} onPress={props.onPress} />
+            <If when={s().start}>
+              {(start) => (
+                <View class="absolute left-0 top-0 w-1/4 rounded-sm border border-foreground/20 bg-background/70" accessibilityLabel={t("leveling.startLabel")}>
+                  <LayoutCanvas map={start()} class="w-full" fill={false} />
+                </View>
+              )}
+            </If>
+          </View>
+          <Legend />
+        </View>
+      )}
+    </If>
   );
 }
 
 /** The area's layouts: the ones it may have (the game picks one), each shown big when pressed. */
 export function MapCard(props: { w: Watched; campaign: Campaign }) {
   const id = () => props.w.progress.area?.id;
-  const list = () => layoutsOf(props.campaign.game, id(), id() ? props.campaign.areas[id()!]?.act : undefined);
-  const key = () => `${props.campaign.game}:${id()}`;
   const big = signal(false);
-  const shown = () => list()[pickedOf(key(), list().length)];
   return (
     <Card title={t("leveling.map")} bodyClass="p-4 gap-3" testID="leveling-map">
-      <If when={shown()} else={<Text class="text-sm text-muted-foreground">{t("leveling.noMap")}</Text>}>
-        {(m) => (
-          <View class="gap-3">
-            <If when={list().length > 1}>
-              <View class="flex-row items-center gap-2">
-                <Text class="text-xs text-muted-foreground">{t("leveling.layouts", { n: list().length })}</Text>
-                <LayoutPicker area={key()} n={list().length} />
-              </View>
-            </If>
-            <LayoutCanvas map={m()} class="w-full rounded-sm" onPress={() => big.set(true)} />
+      <If when={id()} else={<Text class="text-sm text-muted-foreground">{t("leveling.noMap")}</Text>}>
+        {(a) => (
+          <>
+            <AreaMap game={props.campaign.game} id={a()} onPress={() => big.set(true)} />
             <Text class="text-xs text-muted-foreground">{t("leveling.mapHint")}</Text>
             <Modal open={big()} onOpenChange={(o) => big.set(o)} title={t("leveling.map")} class="w-[880px]">
-              <LayoutCanvas map={m()} class="w-full" />
+              <AreaMap game={props.campaign.game} id={a()} />
             </Modal>
-          </View>
+          </>
         )}
       </If>
     </Card>
