@@ -283,8 +283,90 @@ export function LevelingSwitches() {
 const paths = new WeakMap<LayoutMap, Path2D[]>();
 const pathsOf = (m: LayoutMap) => paths.get(m) ?? (paths.set(m, m.layers.map((l) => new Path2D(l.d))), paths.get(m)!);
 
-/** Draws a layout fitted in `width` × `height`, centred: its lines and marks in their colours, drawn a little thicker
- * when the map is small. `bare`: no field, the overlay's backdrop under it. */
+/** A mark of a map: what is there (a door, the waypoint, a boss, a point to go to, the start, an item to take). */
+export type MarkKind = "exit" | "waypoint" | "boss" | "point" | "start" | "item";
+
+/** The marks' colours, the same on every map and in the legend. */
+const MARK_COLOURS: Record<MarkKind, string> = {
+  exit: "#f08a3c",
+  waypoint: "#60a5fa",
+  boss: "#ef4444",
+  point: "#facc15",
+  start: "#4ade80",
+  item: "#c084fc",
+};
+
+/** Draws mark `k` centred on (x, y), `r` its radius: the same shape on every map, on a dark ring to stand out of the
+ * map's lines. */
+function drawMark(cx: CanvasRenderingContext2D, k: MarkKind, x: number, y: number, r: number) {
+  const colour = MARK_COLOURS[k];
+  cx.save();
+  cx.translate(x, y);
+  cx.lineJoin = "round";
+  cx.lineWidth = r * 0.28;
+  cx.strokeStyle = "#0c0e16";
+  cx.fillStyle = colour;
+  const shape = () => {
+    cx.beginPath();
+    switch (k) {
+      // a door: an arch
+      case "exit":
+        cx.moveTo(-r * 0.7, r);
+        cx.lineTo(-r * 0.7, -r * 0.1);
+        cx.arc(0, -r * 0.1, r * 0.7, Math.PI, 0);
+        cx.lineTo(r * 0.7, r);
+        cx.closePath();
+        break;
+      // the waypoint: a diamond
+      case "waypoint":
+        cx.moveTo(0, -r);
+        cx.lineTo(r, 0);
+        cx.lineTo(0, r);
+        cx.lineTo(-r, 0);
+        cx.closePath();
+        break;
+      // a point to go to: a star
+      case "point":
+        for (let i = 0; i < 10; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          const d = i % 2 ? r * 0.45 : r;
+          if (i) cx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+          else cx.moveTo(Math.cos(a) * d, Math.sin(a) * d);
+        }
+        cx.closePath();
+        break;
+      // an item: a square on its side's half
+      case "item":
+        cx.rect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+        break;
+      // the start, a boss: a disc
+      default:
+        cx.arc(0, 0, r * 0.8, 0, Math.PI * 2);
+    }
+  };
+  shape();
+  cx.stroke();
+  cx.fill();
+  // what sets them apart inside: the door's opening, the waypoint's eye, the boss's eyes
+  cx.fillStyle = "#0c0e16";
+  if (k === "exit") cx.fillRect(-r * 0.25, r * 0.05, r * 0.5, r * 0.95);
+  if (k === "waypoint") {
+    cx.beginPath();
+    cx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+    cx.fill();
+  }
+  if (k === "boss") {
+    cx.beginPath();
+    cx.arc(-r * 0.3, -r * 0.1, r * 0.17, 0, Math.PI * 2);
+    cx.arc(r * 0.3, -r * 0.1, r * 0.17, 0, Math.PI * 2);
+    cx.fill();
+  }
+  cx.restore();
+}
+
+/** Draws a layout fitted in `width` × `height`, centred: its lines in their colours, drawn a little thicker when the map
+ * is small, then its marks, as large on the screen however small the map is. `bare`: no field, the overlay's
+ * backdrop under it. */
 function drawLayout(cx: CanvasRenderingContext2D, m: LayoutMap, width: number, height: number, bare = false) {
   const s = Math.min(width / m.w, height / m.h);
   cx.save();
@@ -304,6 +386,8 @@ function drawLayout(cx: CanvasRenderingContext2D, m: LayoutMap, width: number, h
       cx.stroke(p);
     }
   });
+  const r = Math.max(5, Math.min(9, Math.min(width, height) / 40)) / s;
+  for (const k of m.marks ?? []) drawMark(cx, k.k, k.x, k.y, r);
   cx.restore();
 }
 
@@ -399,23 +483,29 @@ function LayoutPicker(props: { area: string; groups: LayoutGroup[] }) {
   );
 }
 
-/** What the colours of the maps mark. */
-const LEGEND: { key: "ground" | "exit" | "point" | "waypoint" | "clue"; color: string }[] = [
-  { key: "ground", color: "#d6dbef" },
-  { key: "exit", color: "#f08a3c" },
-  { key: "point", color: "#facc15" },
-  { key: "waypoint", color: "#7cb4f0" },
-  { key: "clue", color: "#4ade80" },
-];
-
-function Legend() {
+/** What the map shown has, said: its lines, its clues when it has some, each kind of mark it has, drawn as on it. */
+function Legend(props: { map: LayoutMap }) {
+  const kinds = () => [...new Set((props.map.marks ?? []).map((m) => m.k))];
+  const line = (k: string) => props.map.layers.find((l) => l.k === k)?.c;
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <Each of={LEGEND}>
-        {(l) => (
+      <View class="flex-row items-center gap-1">
+        <View class="h-0.5 w-3" style={{ backgroundColor: line("line") ?? "#d6dbef" }} />
+        <Text class="text-[11px] text-muted-foreground">{t("leveling.legend.ground")}</Text>
+      </View>
+      <If when={line("clue")}>
+        {(c) => (
           <View class="flex-row items-center gap-1">
-            <View class="size-2 rounded-full" style={{ backgroundColor: l().color }} />
-            <Text class="text-[11px] text-muted-foreground">{t(`leveling.legend.${l().key}`)}</Text>
+            <View class="h-0.5 w-3" style={{ backgroundColor: c() }} />
+            <Text class="text-[11px] text-muted-foreground">{t("leveling.legend.clue")}</Text>
+          </View>
+        )}
+      </If>
+      <Each of={kinds()}>
+        {(k) => (
+          <View class="flex-row items-center gap-1">
+            <Canvas class="size-3.5" draw={(cx, area) => drawMark(cx, k(), area.width / 2, area.height / 2, Math.min(area.width, area.height) / 2 - 1)} />
+            <Text class="text-[11px] text-muted-foreground">{t(`leveling.legend.${k()}`)}</Text>
           </View>
         )}
       </Each>
@@ -437,7 +527,7 @@ export function AreaMap(props: { game: "poe1" | "poe2"; id: string; fill?: boole
           <View class={props.fill ? "min-h-32 flex-1" : ""}>
             <LayoutCanvas map={s().layout} fill={props.fill} class={props.fill ? "h-full w-full rounded-sm" : "w-full rounded-sm"} onPress={props.onPress} />
           </View>
-          <Legend />
+          <Legend map={s().layout} />
         </View>
       )}
     </If>

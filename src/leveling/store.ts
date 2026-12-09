@@ -15,6 +15,7 @@ import guide1Url from "./data/guide-poe1.json?url";
 import guide2Url from "./data/guide-poe2.json?url";
 import maps1Url from "./data/maps-poe1.json?url";
 import maps2Url from "./data/maps-poe2.json?url";
+import type { MarkKind } from "./Guide";
 
 export type GameId = "poe1" | "poe2";
 
@@ -47,6 +48,8 @@ export interface LayoutMap {
   w: number;
   h: number;
   layers: { k: string; c: string; d: string }[];
+  /** Where its marks are and what they are (a door, the waypoint …), drawn alike on every map. */
+  marks?: { k: MarkKind; x: number; y: number }[];
 }
 /** The layouts of each area, as numbers of `maps`. */
 export interface MapFile {

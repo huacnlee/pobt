@@ -94,15 +94,16 @@ function simplify(points, eps) {
   return points.filter((_, i) => keep[i]);
 }
 
-/** What a pixel draws: the map's lines (white), the marks over them by their colour, or nothing (black). */
+/** What a pixel draws: the map's lines (white) and clues (green), traced; the marks' colours, made marks (`marksOf`); or
+ * nothing (black). */
 const KINDS = [
-  { k: "line", c: "#d6dbef", is: (h, s, l) => l > 0.5 && s < 0.35 },
-  { k: "clue", c: "#4ade80", is: (h, s, l) => h >= 85 && h <= 165 && s > 0.35 && l > 0.25 },
+  { k: "line", c: "#d6dbef", trace: true, is: (h, s, l) => l > 0.5 && s < 0.35 },
+  { k: "clue", c: "#4ade80", trace: true, is: (h, s, l) => h >= 85 && h <= 165 && s > 0.35 && l > 0.25 },
   { k: "waypoint", c: "#7cb4f0", is: (h, s, l) => h >= 195 && h <= 235 && s > 0.3 && l > 0.45 },
   { k: "exit", c: "#f08a3c", is: (h, s, l) => h >= 10 && h < 45 && s > 0.5 && l > 0.3 },
   { k: "alt", c: "#e8d44d", is: (h, s, l) => h >= 45 && h < 75 && s > 0.45 && l > 0.3 },
-  // Exile UI's purple squares round a mark (a door, a point to go to): dropped, a point of their own a small dot
-  { k: "point", c: "#facc15", is: (h, s, l) => (h >= 270 || h < 10) && s > 0.2 && l > 0.08 && l <= 0.5 },
+  // Exile UI's purple squares round a mark (a door, a point to go to, a boss)
+  { k: "point", c: "#9b5fa8", is: (h, s, l) => (h >= 270 || h < 10) && s > 0.2 && l > 0.08 && l <= 0.5 },
   { k: "boss", c: "#e05555", is: (h, s, l) => (h >= 345 || h < 10) && s > 0.5 && l > 0.5 },
 ];
 /** The frame some pictures have (white: the start; orange: a layout), dropped. */
@@ -139,17 +140,12 @@ const area = (ring) => {
 /** The maps' size, of the pictures' (600 × 600). */
 const SCALE = 0.5;
 
-/** Exile UI's squares (purple, or grey for an optional one; each round a door's icon or a white dot: a point to go
- * to) made what is in them: the square and its white frame cleared, a door left as it is, a point a dot of the
- * point's colour. `grey`: the picture's dark grey pixels, the grey squares' fill among them. */
-function squares(masks, grey, w, h) {
-  const at = (name) => KINDS.findIndex((k) => k.k === name);
-  const purple = masks[at("point")], line = masks[at("line")], exit = masks[at("exit")], alt = masks[at("alt")];
-  const fill = purple.map((v, i) => v | grey[i]);
+/** Each group of `mask`'s pixels (those within `near` of one another one group): its box and its count. */
+function groups(mask, w, h, near = 1) {
   const seen = new Uint8Array(w * h);
-  const dots = [];
+  const out = [];
   for (let i = 0; i < w * h; i++) {
-    if (!fill[i] || seen[i]) continue;
+    if (!mask[i] || seen[i]) continue;
     let x0 = w, y0 = h, x1 = 0, y1 = 0, n = 0;
     const stack = [i];
     seen[i] = 1;
@@ -157,45 +153,87 @@ function squares(masks, grey, w, h) {
       const p = stack.pop(), x = p % w, y = (p - x) / w;
       n++;
       x0 = Math.min(x0, x), y0 = Math.min(y0, y), x1 = Math.max(x1, x), y1 = Math.max(y1, y);
-      for (const q of [p - 1, p + 1, p - w, p + w]) if (q >= 0 && q < w * h && fill[q] && !seen[q]) (seen[q] = 1), stack.push(q);
+      for (let dy = -near; dy <= near; dy++)
+        for (let dx = -near; dx <= near; dx++) {
+          const nx = x + dx, ny = y + dy, q = ny * w + nx;
+          if (nx >= 0 && ny >= 0 && nx < w && ny < h && mask[q] && !seen[q]) (seen[q] = 1), stack.push(q);
+        }
     }
-    // a square: as wide as tall, filled (its fill, its icon and its frame; a speck, or a map's grey shading, is not)
-    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-    if (n < 60 || bw > 70 || bh > 70 || Math.abs(bw - bh) > Math.max(bw, bh) * 0.35) continue;
-    let filled = 0;
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) filled += fill[y * w + x] | exit[y * w + x] | alt[y * w + x] | line[y * w + x];
-    if (filled < bw * bh * 0.7) continue;
-    const pad = 4;
-    let door = false;
-    for (let y = Math.max(0, y0 - pad); y <= Math.min(h - 1, y1 + pad); y++)
-      for (let x = Math.max(0, x0 - pad); x <= Math.min(w - 1, x1 + pad); x++) {
-        const q = y * w + x;
-        if (exit[q] || alt[q]) door = true;
-        line[q] = 0;
-      }
-    if (!door) dots.push([(x0 + x1) / 2, (y0 + y1) / 2]);
+    out.push({ x0, y0, x1, y1, n });
   }
-  purple.fill(0);
-  for (const [cx, cy] of dots)
-    for (let y = Math.round(cy - 7); y <= cy + 7; y++)
-      for (let x = Math.round(cx - 7); x <= cx + 7; x++)
-        if (x >= 0 && y >= 0 && x < w && y < h && (x - cx) ** 2 + (y - cy) ** 2 <= 49) purple[y * w + x] = 1;
+  return out;
+}
+
+/** The marks of a picture, cleared from its masks and given as where they are and what they are: Exile UI's squares
+ * (purple, or grey for an optional one) by what is in them, a door ("exit"), a skull ("boss"), dots ("point": a
+ * point to go to, as many dots as its place in the order), an item's picture ("item", in a grey one), nothing
+ * ("start"); a door with no square ("exit"); the waypoint ("waypoint"). Drawn alike in every map, as POBT's own. */
+function marksOf(masks, ink, w, h) {
+  const at = (name) => masks[KINDS.findIndex((k) => k.k === name)];
+  const purple = at("point"), line = at("line"), exit = at("exit"), alt = at("alt"), boss = at("boss"), waypoint = at("waypoint");
+  const fill = ink;
+  const marks = [];
+  const clear = (b, pad) => {
+    for (let y = Math.max(0, b.y0 - pad); y <= Math.min(h - 1, b.y1 + pad); y++)
+      for (let x = Math.max(0, b.x0 - pad); x <= Math.min(w - 1, b.x1 + pad); x++) {
+        const q = y * w + x;
+        line[q] = exit[q] = alt[q] = boss[q] = purple[q] = waypoint[q] = 0;
+      }
+  };
+  const mark = (k, b) => marks.push({ k, x: Math.round(((b.x0 + b.x1) / 2) * SCALE), y: Math.round(((b.y0 + b.y1) / 2) * SCALE) });
+  for (const b of groups(fill, w, h)) {
+    // a square: as wide as tall, filled (its fill, its icon and its frame; a speck, or a map's grey shading, is not)
+    const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1;
+    if (b.n < 60 || bw > 70 || bh > 70 || Math.abs(bw - bh) > Math.max(bw, bh) * 0.35) continue;
+    let filled = 0, purples = 0, doors = 0, whites = 0, golds = 0, reds = 0, blues = 0;
+    for (let y = b.y0; y <= b.y1; y++)
+      for (let x = b.x0; x <= b.x1; x++) {
+        const q = y * w + x;
+        filled += fill[q] | exit[q] | alt[q] | line[q] | boss[q];
+        purples += purple[q];
+        doors += exit[q];
+        golds += alt[q];
+        reds += boss[q];
+        blues += waypoint[q];
+        // white at its middle: a dot, a skull (its frame is white too, round its edge)
+        if (Math.abs(x - (b.x0 + b.x1) / 2) < bw * 0.25 && Math.abs(y - (b.y0 + b.y1) / 2) < bh * 0.25) whites += line[q];
+      }
+    // the waypoint's round icon, not a square
+    if (filled < bw * bh * 0.7 || blues > b.n * 0.2) continue;
+    const area = bw * bh;
+    const kind =
+      doors > area * 0.05 ? "exit"
+      : golds + reds > area * 0.05 ? "boss"
+      : purples < b.n * 0.5 ? "item"
+      : whites > area * 0.06 ? "boss"
+      : whites > 3 ? "point"
+      : "start";
+    mark(kind, b);
+    clear(b, 4);
+  }
+  // a door with no square round it
+  for (const b of groups(exit, w, h, 3)) if (b.n >= 40) mark("exit", b), clear(b, 2);
+  // the waypoint: a ring of strokes
+  for (const b of groups(waypoint, w, h, 4)) if (b.n >= 30) mark("waypoint", b), clear(b, 2);
+  return marks;
 }
 
 export async function vectorize(path) {
   const img = await decode(path);
   const { width: w, height: h, data } = img;
   const masks = KINDS.map(() => new Uint8Array(w * h));
-  const grey = new Uint8Array(w * h);
+  const ink = new Uint8Array(w * h);
   for (let y = FRAME; y < h - FRAME; y++)
     for (let x = FRAME; x < w - FRAME; x++) {
       const i = y * w + x;
       const [hue, s, l] = hsl(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
       const k = KINDS.findIndex((kind) => kind.is(hue, s, l));
       if (k >= 0) masks[k][i] = 1;
-      else if (s < 0.15 && l > 0.12 && l < 0.4) grey[i] = 1;
+      // what a square may be filled with: anything but black, the white lines and the green clues (purple, grey, an
+      // item's picture)
+      if ((l > 0.1 || k >= 0) && k !== 0 && k !== 1) ink[i] = 1;
     }
-  squares(masks, grey, w, h);
+  const marks = marksOf(masks, ink, w, h);
   // the lines a pixel wider, to be traced whole (a line one pixel wide breaks into specks)
   const line = masks[0], wide = new Uint8Array(w * h);
   for (let y = 1; y < h - 1; y++)
@@ -204,18 +242,22 @@ export async function vectorize(path) {
       if (line[i] || line[i - 1] || line[i + 1] || line[i - w] || line[i + w]) wide[i] = 1;
     }
   masks[0] = wide;
+  // the lines and the clues traced; what is left of the marks' colours (specks) dropped
   const layers = [];
   KINDS.forEach((kind, i) => {
+    if (!kind.trace) return;
     const d = pathOf(masks[i], w, h, 3);
     if (d) layers.push({ k: kind.k, c: kind.c, d });
   });
-  return { w: Math.round(w * SCALE), h: Math.round(h * SCALE), layers };
+  return { w: Math.round(w * SCALE), h: Math.round(h * SCALE), layers, marks };
 }
 
 const svgOf = (m) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${m.w} ${m.h}"><rect width="${m.w}" height="${m.h}" fill="#0c0e16"/>${m.layers
     .map((l) => `<path fill="${l.c}" fill-rule="evenodd" d="${l.d}"/>`)
-    .join("")}</svg>`;
+    .join("")}${m.marks.map((k) => `<circle cx="${k.x}" cy="${k.y}" r="6" fill="${MARK_COLOURS[k.k]}"/><text x="${k.x + 8}" y="${k.y + 4}" fill="#fff" font-size="10">${k.k}</text>`).join("")}</svg>`;
+/** The marks' colours in a picture made to look at (`--one`). */
+const MARK_COLOURS = { exit: "#f08a3c", waypoint: "#7cb4f0", boss: "#e05555", point: "#facc15", start: "#4ade80", item: "#c084fc" };
 
 /** The areas' maps of a game, from the pictures in `dir`, for the areas of its campaign. */
 async function build(game, dir) {

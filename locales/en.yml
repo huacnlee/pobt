@@ -539,6 +539,9 @@ leveling:
     ground: Ground
     exit: Door
     point: Goal
+    start: Start
+    item: Item
+    boss: Boss
     waypoint: Waypoint
     clue: Clue
   guide: Guide

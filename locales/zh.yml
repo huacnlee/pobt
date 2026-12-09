@@ -539,6 +539,9 @@ leveling:
     ground: 地形
     exit: 门
     point: 目标
+    start: 起点
+    item: 物品
+    boss: 首领
     waypoint: 传送点
     clue: 线索
   guide: 攻略
