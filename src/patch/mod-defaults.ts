@@ -129,6 +129,7 @@ export const MOD_DEFAULTS: DefaultStyle[] = [
     "%_chance_to_duplicate_dropped_scarabs",
     "%_chance_to_duplicate_dropped_uniques",
   ]),
-  // Their downsides that stop builds.
+  // Their downsides: those that stop builds, then those that hurt most (chaos damage taken while a flask is on).
   ...both("altar", DEADLY, "▲", ["curses_reflected_to_self"], ["poe1"]),
+  ...both("altar", BAD, undefined, ["chaos_damage_per_minute_while_affected_by_flask"], ["poe1"]),
 ];
