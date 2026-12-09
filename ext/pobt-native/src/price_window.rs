@@ -31,12 +31,12 @@ pub fn game_area() -> Value {
     Value::Null
 }
 
-/// The pointer on the screen and the modifiers held, `{ x, y, ctrl, alt }` (pixels); null off Windows.
+/// The pointer on the screen and a mouse button down or not, `{ x, y, pressed }` (pixels); null off Windows.
 pub fn pointer() -> Value {
     #[cfg(windows)]
     {
         use windows_sys::Win32::Foundation::POINT;
-        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_CONTROL, VK_MENU};
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_MBUTTON, VK_RBUTTON};
         use windows_sys::Win32::UI::WindowsAndMessaging::GetCursorPos;
         let mut p = POINT { x: 0, y: 0 };
         // SAFETY: plain calls; `p` is written by the call; the high bit of a key's state is set while it is down.
@@ -44,7 +44,8 @@ pub fn pointer() -> Value {
             if GetCursorPos(&mut p) == 0 {
                 return Value::Null;
             }
-            json!({ "x": p.x, "y": p.y, "ctrl": GetAsyncKeyState(VK_CONTROL as i32) < 0, "alt": GetAsyncKeyState(VK_MENU as i32) < 0 })
+            let pressed = [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].iter().any(|&k| GetAsyncKeyState(k as i32) < 0);
+            json!({ "x": p.x, "y": p.y, "pressed": pressed })
         }
     }
     #[cfg(not(windows))]

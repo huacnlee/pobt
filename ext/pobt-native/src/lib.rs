@@ -644,8 +644,8 @@ impl Pob {
         price_window::game_area().to_string()
     }
 
-    /// The price check's window, closed as Awakened PoE Trade's: the pointer on the screen and the modifiers held,
-    /// JSON `{ x, y, ctrl, alt }` in pixels, or `null`.
+    /// The price check's window, closed by a click outside it: the pointer on the screen and a mouse button down or
+    /// not, JSON `{ x, y, pressed }` in pixels, or `null`.
     pub fn price_pointer() -> String {
         price_window::pointer().to_string()
     }

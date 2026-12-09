@@ -19,13 +19,10 @@ test("the screen's pixels in points, by the display they are on", () => {
   expect(rectToPoints({ x: 0, y: 0, width: 2560, height: 1440 }, displays)).toEqual({ x: 0, y: 0, width: 2560 / 1.5, height: 960 });
 });
 
-test("closes as the pointer moves away unheld; held, it may go in, and closes once it leaves", () => {
-  const from = { x: 300, y: 400 };
+test("stays as the pointer goes about, in it or out of it; a press out of it closes it", () => {
   const win = { x: 592, y: 0, width: 360, height: 960 };
-  expect(follow(from, { x: 320, y: 410 }, false, win, false)).toBe("stay");
-  expect(follow(from, { x: 400, y: 400 }, false, win, false)).toBe("close");
-  expect(follow(from, { x: 450, y: 400 }, true, win, false)).toBe("stay");
-  expect(follow(from, { x: 700, y: 400 }, true, win, false)).toBe("focus");
-  expect(follow(from, { x: 700, y: 400 }, false, win, true)).toBe("stay");
-  expect(follow(from, { x: 100, y: 400 }, false, win, true)).toBe("close");
+  expect(follow({ x: 100, y: 400 }, false, win)).toBe("stay");
+  expect(follow({ x: 700, y: 400 }, false, win)).toBe("stay");
+  expect(follow({ x: 700, y: 400 }, true, win)).toBe("stay");
+  expect(follow({ x: 100, y: 400 }, true, win)).toBe("close");
 });

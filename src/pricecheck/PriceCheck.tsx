@@ -7,9 +7,9 @@
 // on the trade site; then the listings a row each (price, item level, quality, seller, how long ago) or the bulk
 // exchange's offers (what one costs, pay / get, stock, fulfil, how long ago) with what the copied stack and a full one
 // are worth. Nothing but Search (or Enter) asks the site, the trade site's limits being few: a unique, a currency or
-// a card is searched once as it opens; an item with mods to choose waits for Search. It closes as Awakened PoE Trade's
-// does: the pointer moving away from the item without the hotkey's modifier held, leaving the window it went into,
-// another window taking the keyboard (a click in the game), Escape, the trade site opened.
+// a card is searched once as it opens; an item with mods to choose waits for Search. It stays while the pointer goes
+// about, and closes on a click out of it (in the game), another window taking the keyboard, Escape, its close button,
+// the trade site opened.
 import { effect, type JSX, openUrl, Scroll, signal, Storage, Text, untracked, View } from "nsh";
 import { displays, Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
@@ -492,10 +492,10 @@ const parse = <T,>(json: string): T | null => {
 
 const screens = (): ScreenDisplay[] => displays().map((d) => ({ bounds: { ...d.bounds.origin, ...d.bounds.size }, scaleFactor: d.scaleFactor }));
 
-/** The pointer in points, and the hotkey's modifier held or not. */
-function pointerNow(): { at: Point; ctrl: boolean; alt: boolean } | null {
-  const p = parse<{ x: number; y: number; ctrl: boolean; alt: boolean } | null>(Pob.pricePointer());
-  return p ? { at: toPoints(p, screens()), ctrl: p.ctrl, alt: p.alt } : null;
+/** The pointer in points, and a mouse button down or not. */
+function pointerNow(): { at: Point; pressed: boolean } | null {
+  const p = parse<{ x: number; y: number; pressed: boolean } | null>(Pob.pricePointer());
+  return p ? { at: toPoints(p, screens()), pressed: p.pressed } : null;
 }
 
 /** Where the window opens for an item checked at `from`: beside the game's panel on its side (the primary display's
@@ -527,19 +527,12 @@ export function PriceWindow(): JSX.Element {
     if (tick) clearInterval(tick);
     tick = null;
   };
-  // Awakened PoE Trade's: the hotkey's modifier held keeps it open while the pointer goes to it
-  const held = (p: { ctrl: boolean; alt: boolean }) => {
-    const keys = priceSettings().shortcut;
-    return keys.includes("alt") && !keys.includes("ctrl") ? p.alt : p.ctrl;
-  };
+  // a click out of it (in the game, which keeps the keyboard, so the window's focus does not say it): it closes
   const follows = () => {
     const state = win?.state();
     const p = pointerNow();
-    if (!win || !state || !p || !from) return;
-    const bounds = { ...state.bounds.origin, ...state.bounds.size };
-    const what = follow(from, p.at, held(p), bounds, state.focused);
-    if (what === "close") close();
-    else if (what === "focus") win.focus();
+    if (!win || !state || !p) return;
+    if (follow(p.at, p.pressed, { ...state.bounds.origin, ...state.bounds.size }) === "close") close();
   };
   effect(() => {
     const c = lastShown();
