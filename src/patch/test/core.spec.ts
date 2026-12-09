@@ -72,9 +72,9 @@ test("Tencent's: its Chinese names kept to match, what it borrowed marked with ~
 // ---- the mod patch's settings
 
 const units: ModUnit[] = [
-  { group: "equip", key: "base_maximum_life", text: "+# 最大生命", en: "+# to maximum Life", affix: "P", tiers: 13 },
-  { group: "equip", key: "base_fire_damage_resistance_%", text: "+#% 火焰抗性", en: "+#% to Fire Resistance", affix: "S", tiers: 8 },
-  { group: "altar", key: "map_boss_additional_divine_orb_to_drop", text: "最终首领掉落 # 个额外的神圣石", en: "Final Boss drops # additional Divine Orb", affix: null, tiers: 0 },
+  { group: "equip", key: "base_maximum_life", text: "+# 最大生命", en: "+# to maximum Life", affix: "P", tiers: 13, shared: false },
+  { group: "equip", key: "base_fire_damage_resistance_%", text: "+#% 火焰抗性", en: "+#% to Fire Resistance", affix: "S", tiers: 8, shared: false },
+  { group: "altar", key: "map_boss_additional_divine_orb_to_drop", text: "最终首领掉落 # 个额外的神圣石", en: "Final Boss drops # additional Divine Orb", affix: null, tiers: 0, shared: false },
 ];
 
 test("the defaults: each game's own, prefixes, suffixes and tiers shown", () => {
@@ -97,7 +97,8 @@ test("the shipped defaults are the mods' of their groups, in the palette's colou
     expect(colors.has(d.color)).toBe(true);
     if (d.mark) expect(MARKS).toContain(d.mark);
   }
-  // The user's example: the altars' Divine Orbs, the brightest green with a star.
+  // Equipment's mods get no colour; the altars' Divine Orbs (the user's example) the brightest green with a star.
+  expect(MOD_DEFAULTS.some((d) => d.group === "equip")).toBe(false);
   expect(defaultConfig("poe1", MOD_DEFAULTS).mods["altar/chance_%_to_drop_additional_divine_orb"]).toEqual({ color: "#00ff00", mark: "★" });
 });
 

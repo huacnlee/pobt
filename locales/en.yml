@@ -553,6 +553,7 @@ patch:
     color: Colour
     mark: Mark
     noMark: None
+    shared: Equipment shows this text too (the game's one for both), so it is left as it is, to change neither
     clear: Clear
     none: No mod matches
     reset: Defaults

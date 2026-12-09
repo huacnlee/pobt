@@ -2,7 +2,8 @@
 // in the colour and with the mark the player chose, as the game will show them (on a tooltip's dark, magic mods'
 // blue when they have no colour), and whether equipment's mods say their prefix or suffix and tier. Search finds a mod
 // by its text, its English or its stats. The styles are the game's (Path of Exile, Path of Exile 2), kept as they are
-// changed; Defaults puts the starting ones back. They are written when the price patch is applied with the mod patch
+// changed; Defaults puts the starting ones back. A mod equipment shares with maps or altars (one description of the
+// game's for both) cannot be styled: it is listed with the maps' or altars', saying so. They are written when the price patch is applied with the mod patch
 // ticked.
 import { List, resource, signal, Text, View } from "nsh";
 import { t } from "nsh/i18n";
@@ -69,6 +70,7 @@ function ModRow(props: { unit: ModUnit; config: ModConfig; game: Game; onStyle: 
   const style = () => props.config.mods[modId(props.unit.group, props.unit.key)];
   return (
     <View class="flex-row items-center gap-3 border-b border-border py-2" testID={`mod-${props.unit.key}`}>
+      <If when={!props.unit.shared} else={<View class="h-8 w-8 items-center justify-center rounded-sm border border-dashed border-border" testID={`mod-shared-${props.unit.key}`} />}>
       <Popover
         trigger={
           <View
@@ -87,9 +89,13 @@ function ModRow(props: { unit: ModUnit; config: ModConfig; game: Game; onStyle: 
       >
         <StyleChoice style={style()} onChange={props.onStyle} />
       </Popover>
+      </If>
       <View class="flex-1 gap-1">
         <Preview unit={props.unit} style={style()} config={props.config} game={props.game} />
         <Text class="text-xs text-muted-foreground">{props.unit.en === props.unit.text ? props.unit.key : `${props.unit.en} · ${props.unit.key}`}</Text>
+        <If when={props.unit.shared}>
+          <Text class="text-xs text-muted-foreground">{t("patch.mods.shared")}</Text>
+        </If>
       </View>
       <If when={props.unit.affix}>
         {(a) => {

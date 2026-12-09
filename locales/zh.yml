@@ -553,6 +553,7 @@ patch:
     color: 颜色
     mark: 标记
     noMark: 无
+    shared: 装备也用这条词缀文字（游戏里是同一条），为免影响装备或这里，不改它
     clear: 清除
     none: 没有符合的词缀
     reset: 恢复默认

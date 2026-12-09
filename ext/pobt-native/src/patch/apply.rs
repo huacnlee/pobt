@@ -601,7 +601,8 @@ mod tests {
     const TAGS: [&str; 2] = ["default", "body_armour"];
 
     /// Mods: three tiers of a life prefix (the best on body armours alone), an essence's that spawns nowhere, an abyss
-    /// jewel's life prefix (domain 13), a map's suffix, an altar's mod (domain 29); the columns `mods.rs` reads.
+    /// jewel's life prefix (domain 13), a map's suffix, an altar's mod (domain 29) of a stat a gear suffix has too; the
+    /// columns `mods.rs` reads.
     fn mods_table() -> Vec<u8> {
         let row = |id: &'static str, stat: u32, domain: u32, generation: u32, min: u32, max: u32, spawn: &[(u64, i32)]| {
             vec![
@@ -627,6 +628,7 @@ mod tests {
             row("AbyssJewelLife1", 0, 13, 1, 15, 24, anywhere),
             row("MapReflect1", 1, 5, 2, 10, 15, anywhere),
             row("AltarDownside", 2, 29, 3, 20, 20, &[]),
+            row("ColdResist1", 2, 1, 2, 10, 20, anywhere),
         ])
     }
 
@@ -749,6 +751,8 @@ mod tests {
         let listed = list_mods(&root, "zh-CN").unwrap();
         let units: Vec<(mods::Group, &str, &str, Option<char>, usize)> = listed.units.iter().map(|u| (u.group, u.key.as_str(), u.text.as_str(), u.affix, u.tiers)).collect();
         assert_eq!(listed.game, "poe1");
+        // Cold resistance is a gear suffix's and an altar's: one description, left as it is.
+        assert_eq!(listed.units.iter().filter(|u| u.shared).map(|u| u.key.as_str()).collect::<Vec<_>>(), ["base_cold_damage_resistance_%"]);
         assert_eq!(units, vec![
             (mods::Group::Equip, "base_maximum_life", "+# 生命上限", Some('P'), 1),
             (mods::Group::Map, "map_monsters_reflect_%_elemental_damage", "怪物会反射 #% 元素伤害", None, 0),
@@ -759,7 +763,9 @@ mod tests {
         let config: mods::Config = serde_json::from_str(r##"{ "affix": true, "tier": true, "mods": {
             "equip/base_maximum_life": { "color": "#22c55e", "mark": "★" },
             "map/map_monsters_reflect_%_elemental_damage": { "color": "#ef4444", "mark": "▲" },
-            "altar/map_boss_additional_divine_orb_to_drop": { "color": "#00ff00" } } }"##).unwrap();
+            "altar/map_boss_additional_divine_orb_to_drop": { "color": "#00ff00" },
+            "equip/base_cold_damage_resistance_%": { "color": "#4ade80" },
+            "altar/base_cold_damage_resistance_%": { "color": "#ff2020" } } }"##).unwrap();
         let done = apply(&Request { mods: Some(config), ..priced("450C") }).unwrap();
         assert_eq!(done.mods, 3);
         let read = |path: &str| {

@@ -129,6 +129,8 @@ export interface ModUnit {
   en: string;
   affix: "P" | "S" | null;
   tiers: number;
+  /** An equipment mod's description that maps or altars show too: the patch leaves it as the game ships it. */
+  shared: boolean;
 }
 
 /** How a mod shows: its colour (`#rrggbb`) and the mark before it. */

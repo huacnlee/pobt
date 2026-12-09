@@ -10,7 +10,10 @@
 //! shows. Equipment's are the descriptions in `stat_descriptions` of the stats of items' prefixes and suffixes (Mods:
 //! domain item, generation type prefix or suffix); maps' those of the map files and of areas' prefixes and suffixes;
 //! Eldritch altars' those of `primordial_altar_stat_descriptions` (their rewards) and of the altars' own mods (Path
-//! of Exile's: their downsides, worded with the common stats).
+//! of Exile's: their downsides, worded with the common stats). The game shows a stat with the one description of the
+//! common file wherever it is (the altar's file has none of those downsides, and includes nothing), so a description
+//! that equipment shares with maps or altars (an altar's "-#% to Cold Resistance") is left as it is: a colour, a mark
+//! or a tier written for one would show on the other. The page lists it with its map's or altar's, as shared.
 //!
 //! A description is shared by every mod of its stats, on every base, so a tier is told by the value, and said only
 //! where the value tells it. The mods of a description's stats that roll as prefixes or suffixes on items (gear,
@@ -308,7 +311,19 @@ impl Mods {
 
     /// The group of a block of the common file, by its stats: the first whose mods have all of them.
     fn group_of(&self, block: &Block) -> Option<Group> {
+        if self.shared(block) {
+            return [Group::Map, Group::Altar].into_iter().find(|g| self.stats.get(g).is_some_and(|s| block.stats.iter().any(|x| s.contains(x))));
+        }
         [Group::Equip, Group::Map, Group::Altar].into_iter().find(|g| self.stats.get(g).is_some_and(|s| block.stats.iter().all(|x| s.contains(x))))
+    }
+
+    /// Whether a block of the common file is an equipment mod's that maps' or altars' mods also show (an altar's
+    /// "-#% to Cold Resistance"): the game shows them all with it, so the patch changes it for none of them.
+    pub fn shared(&self, block: &Block) -> bool {
+        let has = |g: Group, all: bool| {
+            self.stats.get(&g).is_some_and(|s| if all { block.stats.iter().all(|x| s.contains(x)) } else { block.stats.iter().any(|x| s.contains(x)) })
+        };
+        has(Group::Equip, true) && (has(Group::Map, false) || has(Group::Altar, false))
     }
 
     /// An equipment description's ranges of its first stat with what all its ladders agree a value there is: the
@@ -431,6 +446,8 @@ pub struct Unit {
     /// the patch says the tier of (0: none, the bases telling it differently).
     pub affix: Option<char>,
     pub tiers: usize,
+    /// Shown on equipment and on maps or altars alike (the game's one description of them all), so not styled.
+    pub shared: bool,
 }
 
 /// The descriptions of each group of the game in `files`, in the client's `language`.
@@ -457,7 +474,8 @@ pub fn list(files: &mut Files, game: &str, language: &str) -> io::Result<Vec<Uni
             let ranges = if group == Group::Equip { mods.ranges(&block) } else { Vec::new() };
             let affix = ranges.first().and_then(|r| r.2).filter(|p| ranges.iter().all(|r| r.2 == Some(*p)));
             let tiers = ranges.iter().filter(|r| r.3.is_some()).count();
-            out.push(Unit { group, key, text, en, affix, tiers });
+            let shared = own.is_none() && mods.shared(&block);
+            out.push(Unit { group, key, text, en, affix, tiers, shared });
         }
     }
     Ok(out)
@@ -478,6 +496,11 @@ pub fn patch(files: &mut Files, game: &str, config: &Config) -> io::Result<(Vec<
         let mut edits = HashMap::new();
         for block in &blocks {
             let Some(group) = own.or_else(|| mods.group_of(block)) else { continue };
+            // A description equipment shares with maps or altars stays as the game ships it: a style of either would
+            // show on the other.
+            if own.is_none() && mods.shared(block) {
+                continue;
+            }
             let style = config.mods.get(&format!("{}/{}", group.name(), block.key()));
             let tags = if group == Group::Equip { mods.tags(block, config.affix, config.tier) } else { Vec::new() };
             if style.is_none() && tags.is_empty() {

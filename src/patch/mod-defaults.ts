@@ -1,4 +1,5 @@
-// The mod patch's starting styles: the mods most players want to tell at a glance, by the game's own stat ids (the
+// The mod patch's starting styles: the maps' and Eldritch altars' mods most players want to tell at a glance (an
+// equipment mod gets none: its prefix or suffix and tier say enough), by the game's own stat ids (the
 // description a style is for: `<group>/<stats>`, as `ext/pobt-native/src/patch/mods.rs` keys them). Green says good
 // for the player, red bad; the brighter, the more so (`PALETTE` in core.ts). A mod a game does not have is not
 // listed by it, so a style of the other game's does nothing there. The player changes, adds and clears styles on the
@@ -30,18 +31,6 @@ const both = (group: ModGroup, color: string, mark: string | undefined, keys: st
   keys.map((key) => ({ group, key, color, mark, games }));
 
 export const MOD_DEFAULTS: DefaultStyle[] = [
-  // Equipment: what every build wants.
-  ...both("equip", GOOD, undefined, [
-    "base_maximum_life",
-    "base_maximum_energy_shield",
-    "base_fire_damage_resistance_%",
-    "base_cold_damage_resistance_%",
-    "base_lightning_damage_resistance_%",
-    "base_chaos_damage_resistance_%",
-    "base_resist_all_elements_%",
-  ]),
-  ...both("equip", JACKPOT, "★", ["base_movement_velocity_+%"]),
-
   // Maps of Path of Exile: what stops builds, then what hurts them (reflect is no map's mod any more).
   ...both(
     "map",
