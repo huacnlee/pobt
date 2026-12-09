@@ -580,30 +580,50 @@ leveling:
   notes: "区域等级来自游戏自身的数据（exile-leveling 的整理，以及腾讯客户端）。"
 
 price:
-  slow: 市场数据没有及时返回
+  slow: 交易网站没有及时返回
   title: 查价
-  subtitle: 在游戏里复制物品，立刻看到价格
+  subtitle: 在游戏里复制物品，用交易网站的实时挂单查价
   how: 查价方式
   hotkey: 快捷键
   shortcut: 按键
   taken: 这个按键已被其他程序占用
-  hotkeyHint: "在游戏里把鼠标指向物品，按 %{keys}：POBT 会替你复制（游戏自己的 Ctrl+C），并在游戏上方的小窗里显示价格。"
+  hotkeyHint: "在游戏里把鼠标指向物品，按 %{keys}：POBT 会替你复制（游戏自己的 Ctrl+C），在交易网站搜索，并在游戏上方的小窗里显示最便宜的挂单，可调整搜索条件。"
+  elevated: "游戏以管理员身份运行（腾讯客户端如此），而 POBT 不是：Windows 不让 POBT 的 Ctrl+C 送到游戏。请关闭 POBT 后用「以管理员身份运行」启动，或在游戏里自己按 Ctrl+C 并打开「复制即查价」。"
   watch: 复制即查价
   watchHint: 监视剪贴板：你在游戏里用 Ctrl+C 复制的每件物品都会查价。
   checked: 本次查过的物品
   clear: 清空
   none: 还没有查过物品
   noneHint: 打开快捷键或剪贴板监视，然后在游戏里复制一件物品。
-  rare: 稀有和魔法物品没有市场价：在交易网站按底子搜索。
-  unknown: 市场里没有它
+  noListings: 这个搜索没有挂单
+  asked: "%{count} × %{price}"
+  rate: "每个 %{price}（库存 %{stock}）"
+  total: "共 %{count} 个"
   failed: "没有价格：%{error}"
-  borrowed: "~ 国际服的价格"
+  needsLogin: 腾讯服的交易网站只回应已登录的账号：请在角色页添加 POESESSID。
+  unsupported: 这个服务器没有 POBT 能搜索的交易网站
+  rateLimited: "交易网站要求等待 %{seconds} 秒后再搜索"
+  unknownName: "%{site} 不认识这个物品的名称"
+  noLeague: 交易网站没有列出赛季
+  language: 物品的语言与标题栏所选服务器不同：请选择你所玩的服务器。
+  online: 仅在线
+  byName: 按名称
+  byBase: 按基底
+  notCorrupted: 未腐化
+  gemLevel: 宝石等级
+  quality: 品质
+  itemLevelFilter: 物品等级
+  links: 连线
+  sockets: 插槽
+  min: 最小
+  max: 最大
+  search: 重新搜索
   gem: "%{level} 级，%{quality}% 品质"
   itemLevel: "物品等级 %{level}"
   corrupted: 已腐化
   trade: 在交易网站搜索
   close: 关闭
-  notes: 价格是标题栏所选游戏和服务器的市场价（poe.ninja、腾讯服的 poecurrency.top），与市场页一致；交易网站上的是实时挂单。POBT 只读取游戏复制出的文字：它像你一样按下 Ctrl+C。
+  notes: 价格是标题栏所选游戏和服务器的交易网站实时挂单（通货和命运卡取自通货交易），搜索方式参照 Awakened PoE Trade。POBT 只读取游戏复制出的文字：它像你一样按下 Ctrl+C。
   rarity:
     normal: 普通
     magic: 魔法

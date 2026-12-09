@@ -26,6 +26,34 @@ test("reads Tencent's Chinese, a full-width colon or spaced 稀 有 度 alike, a
   expect(parseItem("아이템 종류: 화폐\n아이템 희귀도: 화폐\n신성한 오브\n--------\n중첩 개수: 2/20")).toMatchObject({ rarity: "currency", name: "신성한 오브", stack: 2, language: "ko" });
 });
 
+test("a Tencent rare as its client copies it: its sockets, links and mods' lines", () => {
+  const text = [
+    "物品类别: 胸甲",
+    "稀 有 度: 稀有",
+    "末日 外衣",
+    "圣者链甲",
+    "--------",
+    "护甲: 520 (augmented)",
+    "--------",
+    "需求:",
+    "等级: 68",
+    "--------",
+    "插槽: R-R-G-B B",
+    "--------",
+    "物品等级: 84",
+    "--------",
+    "+92 最大生命",
+    "+40% 火焰抗性",
+    "--------",
+    "已复制",
+  ].join("\r\n");
+  const item = parseItem(text)!;
+  expect(item).toMatchObject({ rarity: "rare", name: "末日 外衣", base: "圣者链甲", itemLevel: 84, sockets: 5, links: 4, mirrored: true, corrupted: false, language: "zh-CN" });
+  expect(item.body).toContain("+92 最大生命");
+  expect(item.body).toContain("+40% 火焰抗性");
+  expect(item.body).not.toContain("--------");
+});
+
 test("anything else copied is no item", () => {
   expect(parseItem("hello world")).toBeNull();
   expect(parseItem("")).toBeNull();

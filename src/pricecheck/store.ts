@@ -1,21 +1,21 @@
-// The price check (poenavi's ぽえとれ, Awakened PoE Trade's way): an item copied in the game priced at once. A hotkey
-// (Ctrl+D by default, wherever the keyboard is) copies the item under the pointer for the player (`Pob.priceCopy`:
-// the game's own Ctrl+C) and prices what the clipboard then holds; or, the clipboard watched, every item the player
-// copies is. A price is the market's of the realm chosen in the title bar (poe.ninja's, Tencent's poecurrency.top's,
-// as the Market tab shows), for the game chosen; an item the market does not price by name (a rare) has its search
-// on the realm's trade site. Kept for the next runs: the choices; for this run: the last items checked.
+// The price check (poenavi's ぽえとれ, Awakened PoE Trade's way): an item copied in the game priced at once by the live
+// listings of the trade site of the realm chosen in the title bar (the official site, Kakao's, Garena's, Tencent's,
+// as the Market tab's realm). A hotkey (Ctrl+D by default, wherever the keyboard is) copies the item under the pointer
+// for the player (`Pob.priceCopy`: the game's own Ctrl+C) and prices what the clipboard then holds; or, the clipboard
+// watched, every item the player copies is. An item is searched with filters made from it (its name or base, its mods
+// as the site's stats, item level, links, gem level, quality, corrupted), which the player may change and search
+// again; a currency or a card is priced by the site's bulk exchange. Kept for the next runs: the choices; for this
+// run: the last items checked.
 import { Clipboard, signal, Storage } from "nsh";
 import { GlobalShortcut } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { appGame } from "../app-settings";
 import { t } from "../market/data/i18n";
 import { currentLeague } from "../editor/leagues";
-import { leaguesOf, loadMarketRealm, marketLanguage, realmsOf, siteQuery, siteUrl, isTencent } from "../editor/market-realm";
-import { marketPricesOf } from "../market/data/engine";
-import { sourceOf } from "../market/data/source";
-import type { Price } from "../market/core/types";
+import { isTencent, leaguesOf, loadMarketRealm, type Realm, realmsOf } from "../editor/market-realm";
 import { type CopiedItem, parseItem } from "./core/item";
-import { type Priced, priceOf, tradeQuery } from "./core/price";
+import { defaultFilters, groupListings, isBulk, type Listing, type Offer, type PriceFilters, type PriceGroup, type Rate, ratesOf, searchOf, staticIdOf } from "./core/price";
+import { type SiteStat, StatIndex } from "./core/stats";
 
 export interface PriceCheckSettings {
   /** The hotkey copies the item under the pointer and prices it. */
@@ -26,18 +26,25 @@ export interface PriceCheckSettings {
   watch: boolean;
 }
 
-/** An item checked: what it is, its price (none: the market has it not by name), where to search it. */
+/** An item checked: what it is, the search it was priced by, what the site asks for it, where to see the search. */
 export interface Checked {
+  /** When it was copied: the item's key. */
   at: number;
   item: CopiedItem;
-  priced: Priced | null;
-  /** The price of a divine orb in the market's base unit, to show a big price in divines. */
-  divine: number;
-  /** The market's base unit: "c" (chaos), or Path of Exile 2's "ex". */
-  unit: string;
+  /** Its search's filters; null for one priced by the bulk exchange. */
+  filters: PriceFilters | null;
+  /** Asked now. */
+  busy: boolean;
+  /** The cheapest prices listed, as they are asked. */
+  prices: PriceGroup[];
+  /** The bulk exchange's rates: what one costs in each currency. */
+  rates: Rate[];
+  /** How many listings the search found. */
+  total: number;
   /** The search on the realm's trade site. */
   tradeUrl: string | null;
   realm: string;
+  league: string | null;
   error?: string;
 }
 
@@ -49,43 +56,108 @@ export const priceSettings = signal<PriceCheckSettings>(DEFAULTS);
 export const checked = signal<Checked[]>([]);
 /** The hotkey is held by the system for POBT (false: another app has it). */
 export const hotkeyTaken = signal<boolean | null>(null);
+/** The hotkey's copy could not reach the game the last time: it runs as administrator and POBT does not (Tencent's
+ * client does), and Windows keeps a program's keys from a program above it. */
+export const copyBlocked = signal(false);
 
 let registered: string | null = null;
 let watching: ReturnType<typeof setInterval> | null = null;
 let lastClip = "";
 
-/** The market's prices of the game's realm, kept a while: the item checked next is priced at once. */
-let cache: { key: string; at: number; prices: Price[]; divine: number; named: Map<string, string> } | null = null;
-
-async function marketOf(game: "poe1" | "poe2") {
-  const realm = await loadMarketRealm(game);
-  const lang = marketLanguage(realm);
-  const key = `${game}:${realm.id}:${lang}`;
-  if (cache && cache.key === key && Date.now() - cache.at < 30 * 60_000) return { realm, ...cache };
-  const { prices } = await marketPricesOf(sourceOf(game, isTencent(realm)));
-  const divine = prices.find((p) => p.name === "Divine Orb")?.chaos ?? 0;
-  // the market's English in the client's words (Tencent's market names its own: `local`)
-  const named = new Map<string, string>();
-  if (lang && !isTencent(realm)) {
-    const local = JSON.parse(Pob.gameNames(game, lang, JSON.stringify(prices.map((p) => p.name)))) as string[];
-    prices.forEach((p, i) => local[i] && local[i] !== p.name && named.set(p.name, local[i]));
-  }
-  cache = { key, at: Date.now(), prices, divine, named };
-  return { realm, ...cache };
+/** The language a realm's site names items and stats in, as a copied item's `language` says it. */
+function siteLanguage(realm: Realm): CopiedItem["language"] {
+  if (isTencent(realm)) return "zh-CN";
+  if (realm.host.includes("pathofexile.tw")) return "zh-TW";
+  if (realm.host.includes("kakaogames")) return "ko";
+  return "en";
 }
 
 const leagues = new Map<string, string>();
 
-/** The search for `item` on the realm's trade site, in its current league. */
-async function searchOf(game: "poe1" | "poe2", item: CopiedItem): Promise<string | null> {
-  const realm = await loadMarketRealm(game);
+/** The current league of a realm's site, asked once a run. */
+async function leagueOf(realm: Realm, game: "poe1" | "poe2"): Promise<string | null> {
   let league = leagues.get(realm.id);
   if (!league) {
     league = currentLeague(await leaguesOf(realm, realmsOf(game)).catch(() => [])) ?? undefined;
     if (league) leagues.set(realm.id, league);
   }
-  if (!league) return null;
-  return `${siteUrl(realm)}/search/${encodeURIComponent(league)}?q=${encodeURIComponent(siteQuery(realm, tradeQuery(item)))}`;
+  return league ?? null;
+}
+
+const indexes = new Map<string, Promise<StatIndex>>();
+
+/** The site's stats of `game` in the words of `language`, read once a run (from the Path of Building install). */
+function statsOf(game: "poe1" | "poe2", language: string): Promise<StatIndex> {
+  const key = `${game}:${language}`;
+  let index = indexes.get(key);
+  if (!index) {
+    index = Pob.tradeSiteStats(game).then((json) => new StatIndex(JSON.parse(json || "[]") as SiteStat[], language));
+    index.catch(() => indexes.delete(key));
+    indexes.set(key, index);
+  }
+  return index;
+}
+
+/** A call to the site given up after a while (offline, its site down, a long wait for its limits). */
+function inTime<T>(p: Promise<T>): Promise<T> {
+  return Promise.race([p, new Promise<never>((_, fail) => setTimeout(() => fail(new Error(t("price.slow"))), 25_000))]);
+}
+
+/** A failure of the site in the player's words. */
+function failure(error: string, realm: Realm): string {
+  if (error === "needs-login") return t("price.needsLogin");
+  if (error === "unsupported") return t("price.unsupported");
+  if (error.startsWith("rate-limited")) return t("price.rateLimited", { seconds: error.split(":")[1] || "60" });
+  if (/unknown item name/i.test(error) || error === "unknown-name") return t("price.unknownName", { site: realm.host });
+  return error.replace(/^network: /, "");
+}
+
+/** What `json` from the native side is, or its `error` thrown. */
+function answer<T>(json: string): T {
+  const v = JSON.parse(json || "{}") as T & { error?: string };
+  if (v.error) throw new Error(v.error);
+  return v;
+}
+
+/** The currencies an item is priced in on the bulk exchange: chaos and divine orbs (exalted and divine in Path of
+ * Exile 2), not the item itself. */
+const paidWith = (game: "poe1" | "poe2", want: string) => (game === "poe2" ? ["exalted", "divine"] : ["chaos", "divine"]).filter((h) => h !== want);
+
+/** Prices `c` (its filters as they are): its listings, or the bulk exchange's rates. */
+async function price(c: Checked): Promise<Checked> {
+  const game = appGame();
+  const realm = await loadMarketRealm(game);
+  const base: Checked = { ...c, realm: realm.id, busy: false, prices: [], rates: [], total: 0, tradeUrl: null, error: undefined };
+  try {
+    const league = c.league ?? (await inTime(leagueOf(realm, game)));
+    if (!league) throw new Error(t("price.noLeague"));
+    base.league = league;
+    if (!c.filters) {
+      const statics = answer<{ id: string; text: string }[]>(await inTime(Pob.tradeStatics(realm.id)));
+      const want = staticIdOf(c.item.name, statics);
+      if (want) {
+        const r = answer<{ total: number; offers: Offer[]; url: string }>(
+          await inTime(Pob.tradeBulk(JSON.stringify({ realm: realm.id, league, have: paidWith(game, want), want }))),
+        );
+        return { ...base, rates: ratesOf(r.offers), total: r.total ?? 0, tradeUrl: r.url };
+      }
+      // what the exchange does not trade is searched as an item
+      base.filters = defaultFilters(c.item, []);
+    }
+    const r = answer<{ total: number; listings: Listing[]; url: string }>(
+      await inTime(Pob.tradeSearch(JSON.stringify({ realm: realm.id, league, search: searchOf(c.item, base.filters!), limit: 10 }))),
+    );
+    return { ...base, prices: groupListings(r.listings), total: r.total ?? 0, tradeUrl: r.url };
+  } catch (e) {
+    return { ...base, error: failure(e instanceof Error ? e.message : String(e), realm) };
+  }
+}
+
+/** Puts `c` in place of the check of the same item, and in the price window when it shows that item (`open`: opens
+ * it with it). */
+function show(c: Checked, open = false) {
+  checked.update((list) => (list.some((x) => x.at === c.at) ? list.map((x) => (x.at === c.at ? c : x)) : [c, ...list].slice(0, 30)));
+  if (open || lastShown()?.at === c.at) lastShown.set(c);
 }
 
 /** Prices `text` when it is an item copied; null when it is not one. */
@@ -93,31 +165,51 @@ export async function check(text: string): Promise<Checked | null> {
   const item = parseItem(text);
   if (!item) return null;
   const game = appGame();
-  const unit = game === "poe2" ? "ex" : "c";
-  let result: Checked;
-  try {
-    // the market of a realm, asked for when not kept: given up after a while (offline, its site down)
-    const market = await Promise.race([
-      marketOf(game),
-      new Promise<never>((_, fail) => setTimeout(() => fail(new Error(t("price.slow"))), 12_000)),
-    ]);
-    const priced = priceOf(item, market.prices, market.named);
-    result = { at: Date.now(), item, priced, divine: market.divine, unit, tradeUrl: await searchOf(game, item), realm: market.realm.id };
-  } catch (e) {
-    result = { at: Date.now(), item, priced: null, divine: 0, unit, tradeUrl: null, realm: "", error: e instanceof Error ? e.message : String(e) };
+  const realm = await loadMarketRealm(game);
+  const c: Checked = { at: Date.now(), item, filters: null, busy: true, prices: [], rates: [], total: 0, tradeUrl: null, realm: realm.id, league: null };
+  notice.set(null);
+  // the site names items in its realm's language: an item copied in another is not found by its name
+  if (item.language !== siteLanguage(realm)) {
+    const done = { ...c, busy: false, error: t("price.language") };
+    show(done, true);
+    return done;
   }
-  checked.update((list) => [result, ...list].slice(0, 30));
-  lastShown.set(result);
-  return result;
+  if (!isBulk(item)) {
+    const index = await statsOf(game, item.language).catch(() => new StatIndex([], item.language));
+    c.filters = defaultFilters(item, index.mods(item.body));
+  }
+  show(c, true);
+  const done = await price(c);
+  show(done);
+  return done;
+}
+
+/** Searches item `at` again with the filters the player set. */
+export async function searchAgain(at: number, filters: PriceFilters): Promise<void> {
+  const c = checked().find((x) => x.at === at) ?? (lastShown()?.at === at ? lastShown()! : null);
+  if (!c) return;
+  const asked: Checked = { ...c, filters, busy: true };
+  show(asked);
+  show(await price(asked));
 }
 
 /** The item checked last, for the price window; null once it is closed. */
 export const lastShown = signal<Checked | null>(null);
+/** What the price window says in place of an item: why the hotkey could not copy one. */
+export const notice = signal<string | null>(null);
 
 /** The hotkey's press: the game's copy of the item under the pointer, then its price. */
 async function onHotkey() {
   const before = await Clipboard.readText().catch(() => "");
-  if (!Pob.priceCopy()) return;
+  const why = Pob.priceCopy();
+  copyBlocked.set(why === "elevated");
+  if (why) {
+    if (why === "elevated") {
+      lastShown.set(null);
+      notice.set(t("price.elevated"));
+    }
+    return;
+  }
   // the game answers in a frame or two
   for (let i = 0; i < 10; i++) {
     await new Promise((r) => setTimeout(r, 40));

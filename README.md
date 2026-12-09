@@ -34,7 +34,7 @@ Chinese, Traditional Chinese and Korean are included.
 - **Copy for the market**: every item and gem of a build has a copy button for its name as the game writes it (a unique's name, another item's base, a gem's name; Tencent's names in Simplified Chinese), to paste into the game's trade search.
 - **Atlas tree** (Path of Exile): a tab of its own, the Atlas passive tree with the official site's art, in your language: click a node to allocate the way to it, search, see the stats added up; import a link of pathofexile.com (or Tencent's, Taiwan's, Kakao's site, which poeplanner and other planners read and write too) and export one.
 - **Market** (Path of Exile and Path of Exile 2, the official realm and Tencent's): the prices dearest first and their search, what the market is doing, each item's history, the trades worth making, a watchlist with alerts and a ledger of your trades. See below.
-- **Price check** (in the Market tab): point at an item in the game and press a hotkey (Ctrl+D, once turned on), or just copy it: its price shows in a small window over the game, the market's of the realm chosen; a rare's search opens on the realm's trade site. See below.
+- **Price check** (in the Market tab): point at an item in the game and press a hotkey (Ctrl+D, once turned on), or just copy it: the cheapest live listings of the realm's trade site show in a small window over the game, with the search's filters (its mods, links, levels) to change and search again. See below.
 - **Price patch** (Path of Exile and Path of Exile 2): a tab of its own, today's prices written into the game's own item names, so the game shows them on the ground, in tooltips and in the stash (`Divine Orb ‹172C›`). See below.
 - **Leveling** (Path of Exile and Path of Exile 2, the official clients and Tencent's): a tab of its own that follows your way through the campaign from the game's log, as you play: the area you are in and the experience it gives you, the time of each act against your best run, the act's route, and where the open build's gems are got. See below.
 
@@ -78,9 +78,14 @@ keys you like) and press it pointing at an item in the game; POBT copies it as y
 shows its price in a small window over the game. Or have it price every item you copy. The text is read in English,
 Tencent's Simplified Chinese, Traditional Chinese and Korean.
 
-- Currency, uniques, gems, cards and the like are priced by the market of the game and realm chosen in the title bar
-  (poe.ninja, Tencent's poecurrency.top), a stack by its size; a rare or magic item has no market price, and opens its
-  base's search (its item level) on the realm's trade site, as any item can.
+- Prices are the live listings of the trade site of the game and realm chosen in the title bar (the official site,
+  Tencent's, Garena's, Kakao's), searched as Awakened PoE Trade searches them: a unique by its name and base, a gem by
+  its level and quality, a rare by its base and its mods (read as the site's stats, at nine tenths of their rolls),
+  with links, item level and corrupted as filters. The window lists them to tick, untick and change, and searches again;
+  it shows the cheapest listings, each in its own currency with how many ask it, and opens the search on the site.
+  Currency and cards are priced by the site's bulk exchange. Tencent's site needs the POESESSID the Characters page keeps.
+- Tencent's client runs as administrator, and Windows keeps a program's keys from a program above it: for the hotkey,
+  start POBT as administrator too (POBT says so when it happens), or copy the item yourself with the clipboard watched.
 - Both are off until turned on: a hotkey held for POBT is held from every app.
 
 ## Price patch
@@ -281,6 +286,8 @@ welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [poenavi](https://github.com/buri34/poenavi) (MIT, by Buri), whose leveling navigator the Leveling tab follows, and
   whose guide it shows, translated; [Exile UI](https://github.com/Lailloken/Exile-UI) (MIT, by Lailloken), whose maps of
   the areas' layouts it shows; [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (MIT), its campaign's areas, quests and gems.
+- [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) (MIT, by SnosMe), whose price check the Price check
+  follows: an item's mods read as the trade site's stats, the filters made from them, the listings and the bulk exchange.
 
 Path of Exile is a trademark of Grinding Gear Games. POBT is not affiliated with Grinding Gear Games or the Path of
 Building Community. POBT is licensed under the [Apache License 2.0](LICENSE).

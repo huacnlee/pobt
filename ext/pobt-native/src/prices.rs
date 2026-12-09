@@ -83,11 +83,41 @@ pub fn site(realm: &str) -> Option<Site> {
     Some(Site { host, api: if poe2 { "trade2" } else { "trade" }, login, language, game: if poe2 { "poe2" } else { "poe1" } })
 }
 
+/// The trade site of any realm, for a search of its live listings (the price check's): `site`'s, else the official
+/// site (`pc`, `poe2`) or Kakao's (`kakao`, `kakao-poe2`), which serves the official realm too.
+pub fn trade_site(realm: &str) -> Option<Site> {
+    if let Some(s) = site(realm) {
+        return Some(s);
+    }
+    let poe2 = realm == "poe2" || realm.ends_with("-poe2");
+    let (host, language) = match realm.strip_suffix("-poe2").unwrap_or(realm) {
+        "pc" | "poe2" => ("https://www.pathofexile.com/", ""),
+        "kakao" => ("https://poe.kakaogames.com/", "ko-KR"),
+        _ => return None,
+    };
+    Some(Site { host, api: if poe2 { "trade2" } else { "trade" }, login: false, language, game: if poe2 { "poe2" } else { "poe1" } })
+}
+
 impl Site {
+    /// Whether it is Tencent's site.
+    fn tencent(&self) -> bool {
+        self.host.contains("qq.com")
+    }
+
+    /// The User-Agent it is asked with: Tencent's and Garena's sites are for browsers (as account.rs asks them); the
+    /// official site and Kakao's are told it is POBT.
+    fn agent(&self) -> String {
+        if self.host.contains("pathofexile.com") || self.host.contains("kakaogames") {
+            format!("POBT/{} (+https://github.com/huacnlee/pobt)", env!("CARGO_PKG_VERSION"))
+        } else {
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36".into()
+        }
+    }
+
     /// The listing status a search of this site takes for `wanted`: Tencent's list only instant buyout ("securable"),
     /// and a status a site does not list finds nothing.
     fn status(&self, wanted: &str) -> String {
-        if self.host.contains("qq.com") { crate::trade_stats::tencent_status(self.game, wanted) } else { wanted.to_string() }
+        if self.tencent() { crate::trade_stats::tencent_status(self.game, wanted) } else { wanted.to_string() }
     }
 
     fn url(&self, call: &str, league: &str) -> String {
@@ -274,12 +304,10 @@ fn call(site: &Site, kind: &str, url: &str, body: Option<&Value>) -> Result<Valu
         log::info!("prices: waiting {wait:.1} s for {}", site.host);
         std::thread::sleep(Duration::from_secs_f64(wait));
     }
-    // Tencent's site is for browsers, as account.rs asks it.
-    let agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
     let req = if body.is_some() { crate::proxy::post(url) } else { crate::proxy::get(url) };
     let mut req = req
         .timeout(Duration::from_secs(30))
-        .set("User-Agent", agent)
+        .set("User-Agent", &site.agent())
         .set("Accept", "application/json")
         .set("Referer", &format!("{}{}", site.host, site.api));
     if let Some(s) = &sessid {
@@ -517,6 +545,169 @@ pub fn exchange(json: &str) -> String {
     }
 }
 
+// ---- the price check's searches
+
+/// What the price check asks (`Pob.tradeSearch`): a search made as the trade site's own page makes it (`{ query,
+/// sort }`, the item's names in the realm's words, the site's stat ids) on `realm`'s site in `league`; `limit` of its
+/// cheapest listings fetched.
+#[derive(Debug, Clone, Deserialize)]
+pub struct SearchRequest {
+    pub realm: String,
+    pub league: String,
+    pub search: Value,
+    #[serde(default)]
+    pub limit: Option<usize>,
+}
+
+/// A search as `site` takes it: Tencent's, with its listing status and without the stats it does not list
+/// (tencent_query.rs; the copied item's names are Tencent's already).
+fn site_search(site: &Site, search: &Value) -> Value {
+    if !site.tencent() {
+        return search.clone();
+    }
+    serde_json::from_str(&crate::tencent_query::tencent_query(site.game, &search.to_string(), |_| None)).unwrap_or_else(|_| search.clone())
+}
+
+/// Whether a failure is the official site's answer to an app (a Cloudflare check: a page, not JSON), which Kakao's
+/// site, serving the same realm, may answer in its place.
+fn turned_away(site: &Site, failure: &str) -> bool {
+    site.host.contains("pathofexile.com") && (failure == "network: not JSON" || failure.starts_with("network: HTTP 403"))
+}
+
+/// The site after `site` for the same realm: Kakao's for the official one.
+fn stand_in(site: &Site) -> Option<Site> {
+    trade_site(if site.game == "poe2" { "kakao-poe2" } else { "kakao" })
+}
+
+/// `search` on `site`: its id, its total, and the listings of its first `limit` results.
+fn search_on(site: &Site, league: &str, search: &Value, limit: usize) -> Result<Value, Failure> {
+    let body = site_search(site, search);
+    let found = call(site, "search", &site.url("search", league), Some(&body))?;
+    let id = found["id"].as_str().unwrap_or("").to_string();
+    let ids: Vec<&str> = found["result"].as_array().into_iter().flatten().filter_map(Value::as_str).take(limit.clamp(1, 10)).collect();
+    let mut listings = Vec::new();
+    if !ids.is_empty() {
+        let url = format!("{}api/{}/fetch/{}?query={}", site.host, site.api, ids.join(","), encode(&id));
+        let fetched = call(site, "fetch", &url, None)?;
+        for hit in fetched["result"].as_array().into_iter().flatten() {
+            let l = &hit["listing"];
+            let (Some(amount), Some(currency)) = (l["price"]["amount"].as_f64(), l["price"]["currency"].as_str()) else { continue };
+            listings.push(Listing {
+                amount,
+                currency: currency.into(),
+                indexed: l["indexed"].as_str().unwrap_or("").into(),
+                seller: l["account"]["name"].as_str().unwrap_or("").into(),
+            });
+        }
+    }
+    let url = format!("{}{}/search/{}/{}", site.host, site.api, encode(league), encode(&id));
+    Ok(json!({ "id": id, "total": found["total"], "listings": listings, "url": url, "host": site.host }))
+}
+
+/// The price check's search (`request` as `SearchRequest`) on its realm's site, the official site's turned to
+/// Kakao's when it turns an app away: JSON `{ id, total, listings: [{ amount, currency, indexed, seller }], url, host
+/// }` (`url`: the search on the site, for the player's browser), or `{ error }`.
+pub fn search(json: &str) -> String {
+    let result = serde_json::from_str::<SearchRequest>(json).map_err(|e| format!("network: {e}")).and_then(|r| {
+        let site = trade_site(&r.realm).ok_or("unsupported")?;
+        let limit = r.limit.unwrap_or(10);
+        match search_on(&site, &r.league, &r.search, limit) {
+            Err(e) if turned_away(&site, &e) => match stand_in(&site) {
+                Some(other) => search_on(&other, &r.league, &r.search, limit),
+                None => Err(e),
+            },
+            other => other,
+        }
+    });
+    match result {
+        Ok(v) => v.to_string(),
+        Err(e) => json!({ "error": e }).to_string(),
+    }
+}
+
+/// What the price check asks of a bulk exchange (`Pob.tradeBulk`): `want` (a trade id: "divine") bought with each of
+/// `have` on `realm`'s site.
+#[derive(Debug, Clone, Deserialize)]
+pub struct BulkRequest {
+    pub realm: String,
+    pub league: String,
+    pub have: Vec<String>,
+    pub want: String,
+    #[serde(default)]
+    pub status: Option<String>,
+}
+
+fn bulk_on(site: &Site, r: &BulkRequest) -> Result<Value, Failure> {
+    let status = site.status(r.status.as_deref().unwrap_or("online"));
+    let body = json!({ "query": { "status": { "option": status }, "have": r.have, "want": [r.want] }, "sort": { "have": "asc" }, "engine": "new" });
+    let answer = call(site, "exchange", &site.url("exchange", &r.league), Some(&body))?;
+    let mut offers = Vec::new();
+    for have in &r.have {
+        offers.extend(offers_of(&answer, have, &r.want).into_iter().map(|o| (have.clone(), o)));
+    }
+    let offers: Vec<Value> = offers.into_iter().map(|(have, o)| json!({ "have": have, "pay": o.pay, "get": o.get, "stock": o.stock, "seller": o.seller, "indexed": o.indexed })).collect();
+    let id = answer["id"].as_str().unwrap_or("");
+    let url = format!("{}{}/exchange/{}/{}", site.host, site.api, encode(&r.league), encode(id));
+    Ok(json!({ "total": answer["total"], "offers": offers, "url": url, "host": site.host }))
+}
+
+/// The price check's bulk exchange (`request` as `BulkRequest`), the official site's turned to Kakao's when it turns
+/// an app away: JSON `{ total, offers: [{ have, pay, get, stock, seller, indexed }], url, host }` (`pay` of `have`
+/// for `get` of `want`), or `{ error }`.
+pub fn bulk(json: &str) -> String {
+    let result = serde_json::from_str::<BulkRequest>(json).map_err(|e| format!("network: {e}")).and_then(|r| {
+        let site = trade_site(&r.realm).ok_or("unsupported")?;
+        match bulk_on(&site, &r) {
+            Err(e) if turned_away(&site, &e) => match stand_in(&site) {
+                Some(other) => bulk_on(&other, &r),
+                None => Err(e),
+            },
+            other => other,
+        }
+    });
+    match result {
+        Ok(v) => v.to_string(),
+        Err(e) => json!({ "error": e }).to_string(),
+    }
+}
+
+static STATICS: LazyLock<Mutex<HashMap<String, String>>> = LazyLock::new(Default::default);
+
+/// The items `site`'s bulk exchange trades (`/api/<trade>/data/static`): `[{ id, text }]`, each group's entries.
+fn statics_on(site: &Site) -> Result<String, Failure> {
+    let answer = call(site, "data", &format!("{}api/{}/data/static", site.host, site.api), None)?;
+    let mut out = Vec::new();
+    for group in answer["result"].as_array().into_iter().flatten() {
+        for e in group["entries"].as_array().into_iter().flatten() {
+            if let (Some(id), Some(text)) = (e["id"].as_str(), e["text"].as_str()) {
+                out.push(json!({ "id": id, "text": text }));
+            }
+        }
+    }
+    Ok(Value::Array(out).to_string())
+}
+
+/// The items the bulk exchange of `realm`'s site trades, as JSON `[{ id, text }]` (its words), or `{ error }`; asked
+/// once a run for each site.
+pub fn statics(realm: &str) -> String {
+    let Some(site) = trade_site(realm) else { return json!({ "error": "unsupported" }).to_string() };
+    let key = format!("{}{}", site.host, site.api);
+    if let Some(hit) = STATICS.lock().unwrap().get(&key) {
+        return hit.clone();
+    }
+    let result = match statics_on(&site) {
+        Err(e) if turned_away(&site, &e) => stand_in(&site).ok_or(e).and_then(|s| statics_on(&s)),
+        other => other,
+    };
+    match result {
+        Ok(list) => {
+            STATICS.lock().unwrap().insert(key, list.clone());
+            list
+        }
+        Err(e) => json!({ "error": e }).to_string(),
+    }
+}
+
 // ---- rates, for the bridge
 
 /// A realm's currency rates as src/prices gives them (`Pob.setPriceRates`): for one league, chaos per divine and
@@ -601,6 +792,21 @@ mod tests {
             assert!(site(r).is_none(), "{r}");
         }
         assert_eq!(t.url("search", "S31赛季"), "https://poe.game.qq.com/api/trade/search/S31%E8%B5%9B%E5%AD%A3");
+    }
+
+    #[test]
+    fn trade_sites_of_every_realm() {
+        let pc = trade_site("pc").unwrap();
+        assert_eq!((pc.host, pc.api, pc.login), ("https://www.pathofexile.com/", "trade", false));
+        assert_eq!(trade_site("poe2").unwrap().api, "trade2");
+        assert_eq!(trade_site("kakao-poe2").unwrap().host, "https://poe.kakaogames.com/");
+        assert_eq!(trade_site("tencent"), site("tencent"));
+        assert!(trade_site("xbox").is_none());
+        // the official site turns an app away with a page: Kakao's serves the realm
+        assert!(turned_away(&pc, "network: HTTP 403 "));
+        assert!(!turned_away(&site("garena").unwrap(), "network: not JSON"));
+        assert_eq!(stand_in(&pc).unwrap().host, "https://poe.kakaogames.com/");
+        assert!(pc.agent().starts_with("POBT/"));
     }
 
     #[test]

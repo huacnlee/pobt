@@ -132,24 +132,68 @@ pub fn speak(text: &str, language: &str) -> String {
     }
 }
 
+/// Whether the process `pid` runs as administrator (elevated); `None` when Windows does not tell.
+#[cfg(windows)]
+fn elevated(pid: u32) -> Option<bool> {
+    use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
+    use windows_sys::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation};
+    use windows_sys::Win32::System::Threading::{OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION};
+    // SAFETY: plain calls; every handle opened is closed, `info` is a whole TOKEN_ELEVATION of the size given.
+    unsafe {
+        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if process.is_null() {
+            return None;
+        }
+        let mut token: HANDLE = std::ptr::null_mut();
+        let opened = OpenProcessToken(process, TOKEN_QUERY, &mut token) != 0;
+        CloseHandle(process);
+        if !opened {
+            return None;
+        }
+        let mut info = TOKEN_ELEVATION { TokenIsElevated: 0 };
+        let mut len = 0u32;
+        let read = GetTokenInformation(token, TokenElevation, (&mut info as *mut TOKEN_ELEVATION).cast(), std::mem::size_of::<TOKEN_ELEVATION>() as u32, &mut len) != 0;
+        CloseHandle(token);
+        read.then_some(info.TokenIsElevated != 0)
+    }
+}
+
 /// The price check's copy: presses Ctrl+C for the window in front (the game, over the item under the pointer), as the
-/// player would, the player's hotkey having asked for it. Whether it was sent (Windows only).
-pub fn copy_item() -> bool {
+/// player would, the player's hotkey having asked for it. Ctrl the player still holds (the hotkey's) is left held, as
+/// it is. "" once sent; "elevated" when the window in front runs as administrator and POBT does not (Tencent's client
+/// does): Windows keeps the keys of a program from a program above it; else why not (Windows only).
+pub fn copy_item() -> String {
     #[cfg(windows)]
     {
-        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VK_CONTROL};
+        use windows_sys::Win32::System::Threading::GetCurrentProcessId;
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VK_CONTROL};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
+        // SAFETY: plain calls; `pid` is written by the call.
+        let front = unsafe {
+            let mut pid = 0u32;
+            GetWindowThreadProcessId(GetForegroundWindow(), &mut pid);
+            pid
+        };
+        // SAFETY: a plain call.
+        let own = unsafe { GetCurrentProcessId() };
+        if front != 0 && elevated(front) == Some(true) && elevated(own) == Some(false) {
+            return "elevated".into();
+        }
         let key = |vk: u16, up: bool| INPUT {
             r#type: INPUT_KEYBOARD,
             Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: vk, wScan: 0, dwFlags: if up { KEYEVENTF_KEYUP } else { 0 }, time: 0, dwExtraInfo: 0 } },
         };
         let c = b'C' as u16;
-        let inputs = [key(VK_CONTROL, false), key(c, false), key(c, true), key(VK_CONTROL, true)];
-        // SAFETY: `inputs` is an array of whole INPUTs of the size given.
+        // SAFETY: a plain call; the high bit is set while the key is down.
+        let held = unsafe { GetAsyncKeyState(VK_CONTROL as i32) } < 0;
+        let inputs: Vec<INPUT> =
+            if held { vec![key(c, false), key(c, true)] } else { vec![key(VK_CONTROL, false), key(c, false), key(c, true), key(VK_CONTROL, true)] };
+        // SAFETY: `inputs` holds whole INPUTs of the size given.
         let sent = unsafe { SendInput(inputs.len() as u32, inputs.as_ptr(), std::mem::size_of::<INPUT>() as i32) };
-        sent as usize == inputs.len()
+        if sent as usize == inputs.len() { String::new() } else { std::io::Error::last_os_error().to_string() }
     }
     #[cfg(not(windows))]
-    false
+    "unsupported".into()
 }
 
 #[cfg(test)]

@@ -580,30 +580,50 @@ leveling:
   notes: "Area levels come from the game's own data (exile-leveling's, and Tencent's client)."
 
 price:
-  slow: The market did not answer in time
+  slow: The trade site did not answer in time
   title: Price check
-  subtitle: An item copied in the game, priced at once
+  subtitle: An item copied in the game, priced by the trade site's live listings
   how: How to check
   hotkey: Hotkey
   shortcut: Keys
   taken: Another app holds these keys
-  hotkeyHint: "Point at an item in the game and press %{keys}: POBT copies it (the game's own Ctrl+C) and shows its price in a small window over the game."
+  hotkeyHint: "Point at an item in the game and press %{keys}: POBT copies it (the game's own Ctrl+C), searches the trade site and shows the cheapest listings in a small window over the game, with the search's filters to change."
+  elevated: "The game runs as administrator (Tencent's client does) and POBT does not: Windows keeps POBT's Ctrl+C from reaching it. Close POBT and start it with \"Run as administrator\", or copy the item with Ctrl+C yourself and turn on \"Price every item copied\"."
   watch: Price every item copied
   watchHint: "Watch the clipboard: every item you copy in the game with Ctrl+C is priced."
   checked: Checked this run
   clear: Clear
   none: Nothing checked yet
   noneHint: Turn on the hotkey or the clipboard, then copy an item in the game.
-  rare: "Rare and magic items have no market price: search their base on the trade site."
-  unknown: Not in the market
+  noListings: Nothing listed for this search
+  asked: "%{count} × %{price}"
+  rate: "%{price} each (%{stock} in stock)"
+  total: "%{count} found"
   failed: "No price: %{error}"
-  borrowed: "~ the official realm's price"
+  needsLogin: "Tencent's trade site answers only a signed-in account: add your POESESSID on the Characters page."
+  unsupported: This realm has no trade site POBT can search
+  rateLimited: "The trade site asks to wait %{seconds} s before searching again"
+  unknownName: "%{site} does not know this item's name"
+  noLeague: The trade site lists no league
+  language: "The item is in another language than the realm chosen in the title bar: choose the realm you play on."
+  online: Online only
+  byName: By name
+  byBase: By base
+  notCorrupted: Not corrupted
+  gemLevel: Gem level
+  quality: Quality
+  itemLevelFilter: Item level
+  links: Links
+  sockets: Sockets
+  min: min
+  max: max
+  search: Search again
   gem: "Level %{level}, %{quality}% quality"
   itemLevel: "Item level %{level}"
   corrupted: Corrupted
   trade: Search on the trade site
   close: Close
-  notes: "Prices are the market's of the game and realm chosen in the title bar (poe.ninja, Tencent's poecurrency.top), as the Market tab shows them; the trade site's are the live ones. POBT only reads what the game copies: it presses Ctrl+C as you would."
+  notes: "Prices are the live listings of the trade site of the game and realm chosen in the title bar (a currency's and a card's from its bulk exchange), searched the way Awakened PoE Trade does. POBT only reads what the game copies: it presses Ctrl+C as you would."
   rarity:
     normal: Normal
     magic: Magic

@@ -1,5 +1,6 @@
 // An item as the game copies it (Ctrl+C over an item: its text, in the client's language), read for a price check:
-// its class and rarity, its name and base, how many there are, its gem level and quality, whether it is corrupted. The
+// its class and rarity, its name and base, how many there are, its gem level and quality, its sockets and links,
+// whether it is corrupted, mirrored or unidentified, and the lines its mods are among (`stats.ts` reads them). The
 // official client's English, Tencent's Simplified Chinese, Traditional Chinese and Korean are read; no NSH in it
 // (`bun test src/pricecheck/core`).
 
@@ -19,6 +20,13 @@ export interface CopiedItem {
   gemLevel?: number;
   quality?: number;
   corrupted: boolean;
+  mirrored: boolean;
+  unidentified: boolean;
+  /** Its sockets, and the most of them linked (Path of Exile's "R-G-B B": 4 and 3). */
+  sockets?: number;
+  links?: number;
+  /** The lines under its name's section: its properties, requirements and mods, as the game wrote them. */
+  body: string[];
   /** The language the text is in, by its words. */
   language: "en" | "zh-CN" | "zh-TW" | "ko";
 }
@@ -34,6 +42,9 @@ const LANGUAGES = [
     level: "Level",
     quality: "Quality",
     corrupted: "Corrupted",
+    mirrored: "Mirrored",
+    unidentified: "Unidentified",
+    sockets: "Sockets",
   },
   {
     language: "zh-CN",
@@ -45,6 +56,9 @@ const LANGUAGES = [
     level: "等级",
     quality: "品质",
     corrupted: "已腐化",
+    mirrored: "已复制",
+    unidentified: "未鉴定",
+    sockets: "插槽",
   },
   {
     language: "zh-TW",
@@ -56,6 +70,9 @@ const LANGUAGES = [
     level: "等級",
     quality: "品質",
     corrupted: "已汙染",
+    mirrored: "已複製",
+    unidentified: "未鑑定",
+    sockets: "插槽",
   },
   {
     language: "ko",
@@ -67,6 +84,9 @@ const LANGUAGES = [
     level: "레벨",
     quality: "퀄리티",
     corrupted: "타락",
+    mirrored: "복제된",
+    unidentified: "미확인",
+    sockets: "소켓",
   },
 ] as const;
 
@@ -78,6 +98,14 @@ function field(lines: string[], label: string): string | undefined {
     if (m) return m[1].trim();
   }
   return undefined;
+}
+
+/** The sockets and the largest linked group of a "Sockets" line ("R-G-B B": 4, 3). */
+function socketsOf(value: string | undefined): { sockets?: number; links?: number } {
+  if (!value) return {};
+  const groups = value.split(/\s+/).filter(Boolean).map((g) => g.split("-").filter(Boolean).length);
+  if (!groups.length) return {};
+  return { sockets: groups.reduce((a, b) => a + b, 0), links: Math.max(...groups) };
 }
 
 const firstNumber = (s: string | undefined) => {
@@ -107,6 +135,8 @@ export function parseItem(text: string): CopiedItem | null {
     const stack = firstNumber(field(lines, L.stack)?.split(/[/／]/)[0]) ?? 1;
     const gemLevel = rarity === "gem" ? firstNumber(field(lines, L.level)) : undefined;
     const quality = firstNumber(field(lines, L.quality));
+    const end = lines.findIndex((l, i) => i > at && /^-{4,}$/.test(l));
+    const body = end < 0 ? [] : lines.slice(end + 1).filter((l) => l && !/^-{4,}$/.test(l));
     return {
       itemClass,
       rarity,
@@ -117,6 +147,10 @@ export function parseItem(text: string): CopiedItem | null {
       gemLevel,
       quality,
       corrupted: lines.includes(L.corrupted),
+      mirrored: lines.includes(L.mirrored),
+      unidentified: lines.includes(L.unidentified),
+      ...socketsOf(field(lines, L.sockets)),
+      body,
       language: L.language,
     };
   }

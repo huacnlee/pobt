@@ -32,7 +32,7 @@ POBT 直接运行你电脑上已有的 [Path of Building Community](https://path
 
 - **一键复制买装备**：构筑里每件物品、每颗技能石都有复制按钮，复制的是游戏里的名称（传奇复制名字，其他物品复制底材，技能石复制宝石名；简体中文用腾讯服译名），粘贴到游戏的交易搜索里就能找。
 - **市场**（流放之路、流放之路 2，国际服和腾讯服）：价格从贵到便宜排行并可搜索、市场在发生什么、物品走势、现在买卖什么能赚、带提醒的自选和记录交易的账本。见下文。
-- **查价**（市场 Tab 里）：在游戏里指着物品按快捷键（打开后默认 Ctrl+D），或直接复制它：价格显示在游戏上方的小窗里，用所选服务器的市场价；稀有物品会在该服务器的交易网站打开搜索。见下文。
+- **查价**（市场 Tab 里）：在游戏里指着物品按快捷键（打开后默认 Ctrl+D），或直接复制它：所选服务器交易网站最便宜的实时挂单显示在游戏上方的小窗里，可调整搜索条件（词缀、连线、等级）后重新搜索。见下文。
 - **物价补丁**（流放之路、流放之路 2）：单独一个 Tab，把当前价格写进游戏的物品名，地上、物品说明和仓库里都能直接看到（`神圣石 ‹172C›`）。见下文。
 - **剧情**（流放之路、流放之路 2，国际服和腾讯服）：单独一个 Tab，边玩边从游戏日志跟踪剧情进度：所在区域和它给你的经验、每一章的用时与最佳记录对比、本章路线，以及打开的构筑里的宝石从哪里拿。见下文。
 
@@ -73,8 +73,12 @@ Path of Building 的构筑列表。
 指着物品按下，POBT 会像你一样复制它（游戏自己的 Ctrl+C），并在游戏上方的小窗里显示价格。也可以设为复制即查价。物品文字
 支持英文、腾讯服简体中文、繁体中文和韩文。
 
-- 通货、传奇、宝石、命运卡等按标题栏所选游戏和服务器的市场价（poe.ninja、腾讯服的 poecurrency.top），一叠按数量算；稀有和
-  魔法物品没有市场价，可以在该服务器的交易网站按底子（和物品等级）搜索，任何物品都可以这样搜索。
+- 价格是标题栏所选游戏和服务器的交易网站实时挂单（国际服、腾讯服、台服、韩服），搜索方式参照 Awakened PoE Trade：传奇按
+  名称和基底，宝石按等级和品质，稀有物品按基底和词缀（识别为交易网站的词缀，取数值的九成），连线、物品等级、是否腐化也可作为
+  条件。小窗里可勾选、取消和修改这些条件并重新搜索；显示最便宜的挂单（各自的通货，以及同价的数量），并可在网站打开搜索。
+  通货和命运卡用交易网站的通货交易查价。腾讯服的交易网站需要角色页保存的 POESESSID。
+- 腾讯客户端以管理员身份运行，而 Windows 不让普通程序向它发送按键：要用快捷键，请也以管理员身份启动 POBT（遇到时 POBT 会提示），
+  或打开复制即查价，自己按 Ctrl+C。
 - 两者默认都关闭：快捷键一旦被 POBT 占用，其他程序就用不了它。
 
 ## 物价补丁
@@ -245,6 +249,7 @@ curl -fsSL https://huacnlee.github.io/pobt/install.sh | bash
 - [PoeCharm2](https://github.com/Chuanhsing/PoeCharm2)：翻译数据由其贡献者整理（[`trs/SOURCE.md`](trs/SOURCE.md)）。
 - [Native Shell](https://nsh.dev)：POBT 使用的框架。
 - [poenavi](https://github.com/buri34/poenavi)（MIT，作者 Buri）：剧情 Tab 参照了它的练级导航，并使用了它的攻略（已翻译）；[Exile UI](https://github.com/Lailloken/Exile-UI)（MIT，作者 Lailloken）：剧情的区域布局图；[exile-leveling](https://github.com/HeartofPhos/exile-leveling)（MIT）：剧情的区域、任务和宝石数据。
+- [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)（MIT，作者 SnosMe）：查价参照了它的做法，把物品词缀识别为交易网站的词缀、据此生成搜索条件、实时挂单和通货交易。
 
 Path of Exile（流放之路）是 Grinding Gear Games 的商标。POBT 与 Grinding Gear Games 及 Path of Building Community
 无关。POBT 以 [Apache License 2.0](LICENSE) 开源。

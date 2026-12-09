@@ -319,6 +319,48 @@ impl Pob {
         rx.await.unwrap_or_default()
     }
 
+    /// The price check's search of a realm's live listings (`prices.rs`), off the UI thread: `json` `{ realm, league,
+    /// search: { query, sort }, limit? }`; JSON `{ id, total, listings: [{ amount, currency, indexed, seller }], url,
+    /// host }`, or `{ error }` (`needs-login`, `unsupported`, `rate-limited:<seconds>`, `network: …`).
+    pub async fn trade_search(json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(prices::search(&json));
+        });
+        rx.await.unwrap_or_default()
+    }
+
+    /// The price check's bulk exchange of a realm (`prices.rs`), off the UI thread: `json` `{ realm, league, have:
+    /// [trade ids], want, status? }`; JSON `{ total, offers: [{ have, pay, get, stock, seller, indexed }], url, host }`,
+    /// or `{ error }`.
+    pub async fn trade_bulk(json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(prices::bulk(&json));
+        });
+        rx.await.unwrap_or_default()
+    }
+
+    /// The items the bulk exchange of `realm`'s site trades, off the UI thread: JSON `[{ id, text }]` in the site's
+    /// words, or `{ error }`.
+    pub async fn trade_statics(realm: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(prices::statics(&realm));
+        });
+        rx.await.unwrap_or_default()
+    }
+
+    /// The trade site's stats of `game` (`"poe1"`, `"poe2"`), as the Path of Building install keeps them
+    /// (`Data/TradeSiteStats.lua`), off the UI thread: JSON `[{ id, text, type, zh? }]` (`zh`: Tencent's wording).
+    pub async fn trade_site_stats(game: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(trade_stats::site_stats_json(&game).as_str().to_string());
+        });
+        rx.await.unwrap_or_else(|_| "[]".into())
+    }
+
     /// Keeps a realm's currency rates (src/prices), as JSON `{ league, divine, chaos: { <trade id>: chaos per unit },
     /// source, at }` ("" drops them), for the bridge to value a listing at its own realm's rates; whether they are kept.
     pub fn set_price_rates(realm: String, json: String) -> bool {
@@ -590,8 +632,8 @@ impl Pob {
     }
 
     /// The price check: presses Ctrl+C for the window in front (the game, over an item), as the player's hotkey asks;
-    /// whether it was sent (Windows only).
-    pub fn price_copy() -> bool {
+    /// "" once sent, "elevated" when the game runs as administrator and POBT does not, else why not (Windows only).
+    pub fn price_copy() -> String {
         leveling::copy_item()
     }
 

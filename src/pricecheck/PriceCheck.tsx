@@ -1,50 +1,50 @@
 // The price check's page (a section of the Market tab: 查价) and its window. The page: how to check (the hotkey, its
 // keys, watching the clipboard), and the items checked this run with their prices. The window: the item checked last,
-// over the game, closed by a press or after a while.
-import { effect, type JSX, openUrl, Text, untracked, View } from "nsh";
+// over the game, with its search's filters to change and search again (Awakened PoE Trade's way, MIT).
+import { effect, type JSX, openUrl, Scroll, signal, Text, untracked, View } from "nsh";
 import { Window, type WindowRef } from "nsh/desktop";
-import { Badge, Button, Card, Empty, IconButton, Input, Switch } from "../ui";
+import { Badge, Button, Card, Checkbox, Empty, IconButton, Input, NumberField, Spinner, Switch } from "../ui";
 import { t, tx } from "../market/data/i18n";
 import { Page } from "../market/ui/Page";
 import { trim } from "../market/ui/format";
 import { realmNameOf } from "../editor/market-realm";
-import { type Checked, changePriceSettings, checked, hotkeyTaken, lastShown, priceSettings, startPriceCheck } from "./store";
+import type { PriceFilters, Range } from "./core/price";
+import { type Checked, changePriceSettings, checked, copyBlocked, hotkeyTaken, lastShown, notice, priceSettings, searchAgain, startPriceCheck } from "./store";
 
-/** A price in the market's base unit, in divines once it is worth one. */
-function amount(c: Checked, value: number): string {
-  if (c.divine > 0 && value >= c.divine) return `${trim(value / c.divine)} div`;
-  return `${trim(value)} ${c.unit}`;
-}
-
-/** What an item checked is worth, or why not. */
-function Worth(props: { c: Checked; big?: boolean }) {
-  const p = () => props.c.priced;
+/** What the site asks for an item checked: its cheapest prices with how many ask each, or the exchange's rates. */
+function Prices(props: { c: Checked; big?: boolean }) {
+  const c = () => props.c;
   return (
-    <If
-      when={p()}
-      else={<Text class="text-sm text-muted-foreground">{props.c.error ? t("price.failed", { error: props.c.error }) : props.c.item.rarity === "rare" || props.c.item.rarity === "magic" ? t("price.rare") : t("price.unknown")}</Text>}
-    >
-      {(x) => (
-        <View class="items-end">
-          <Text class={`font-mono tabular-nums text-primary ${props.big ? "text-2xl" : "text-base"}`}>{amount(props.c, x().total)}</Text>
-          <If when={props.c.item.stack > 1}>
-            <Text class="text-xs tabular-nums text-muted-foreground">{`${props.c.item.stack} × ${amount(props.c, x().price.chaos)}`}</Text>
+    <View class="gap-1">
+      <If when={!c().busy} else={<Spinner size="sm" />}>
+        <If when={!c().error} else={<Text class="text-sm text-destructive">{t("price.failed", { error: c().error! })}</Text>}>
+          <If when={c().prices.length || c().rates.length} else={<Text class="text-sm text-muted-foreground">{t("price.noListings")}</Text>}>
+            <View class="flex-row flex-wrap gap-x-3 gap-y-1">
+              <Each of={c().prices.slice(0, props.big ? 8 : 4)} key={(p) => `${p.amount} ${p.currency}`}>
+                {(p) => (
+                  <Text class={`font-mono tabular-nums text-primary ${props.big ? "text-base" : "text-sm"}`}>
+                    {p().count > 1 ? t("price.asked", { count: p().count, price: `${trim(p().amount)} ${p().currency}` }) : `${trim(p().amount)} ${p().currency}`}
+                  </Text>
+                )}
+              </Each>
+              <Each of={c().rates.slice(0, props.big ? 6 : 3)} key={(r) => `${r.have} ${r.each} ${r.stock}`}>
+                {(r) => <Text class={`font-mono tabular-nums text-primary ${props.big ? "text-base" : "text-sm"}`}>{t("price.rate", { price: `${trim(r().each)} ${r().have}`, stock: r().stock })}</Text>}
+              </Each>
+            </View>
+            <Text class="text-xs text-muted-foreground">{t("price.total", { count: c().total })}</Text>
           </If>
-          <If when={x().price.borrowed}>
-            <Text class="text-xs text-muted-foreground">{t("price.borrowed")}</Text>
-          </If>
-        </View>
-      )}
-    </If>
+        </If>
+      </If>
+    </View>
   );
 }
 
-/** An item checked: its name and base, rarity, price, and its search on the trade site. */
+/** An item checked: its name and base, rarity, what it costs, and its search on the trade site. */
 function CheckedRow(props: { c: Checked; big?: boolean }) {
   const i = () => props.c.item;
   return (
-    <View class="flex-row items-center gap-3">
-      <View class="flex-1 gap-0.5">
+    <View class="flex-row items-start gap-3">
+      <View class="flex-1 gap-1">
         <Text class={`text-foreground ${props.big ? "font-display text-lg" : "text-sm"}`}>{i().name}</Text>
         <View class="flex-row flex-wrap items-center gap-1.5">
           <Badge label={tx(`price.rarity.${i().rarity}`)} />
@@ -61,8 +61,8 @@ function CheckedRow(props: { c: Checked; big?: boolean }) {
             <Badge label={t("price.corrupted")} tone="destructive" />
           </If>
         </View>
+        <Prices c={props.c} big={props.big} />
       </View>
-      <Worth c={props.c} big={props.big} />
       <If when={props.c.tradeUrl}>
         {(url) => <IconButton icon="external-link" size="sm" label={t("price.trade")} onPress={() => openUrl(url())} />}
       </If>
@@ -70,51 +70,140 @@ function CheckedRow(props: { c: Checked; big?: boolean }) {
   );
 }
 
-/** The window of the item checked last: over the game, closed by its button, Escape, or after 15 seconds. */
+/** A number filter: ticked or not, its least (and most) value. */
+function RangeRow(props: { label: string; r: Range; onChange: (r: Range) => void; withMax?: boolean }) {
+  return (
+    <View class="flex-row items-center gap-2">
+      <View class="flex-1">
+        <Checkbox label={props.label} checked={props.r.on} onChange={(on: boolean) => props.onChange({ ...props.r, on })} />
+      </View>
+      <NumberField label={`${props.label} ${t("price.min")}`} placeholder={t("price.min")} value={props.r.min} onChange={(min) => props.onChange({ ...props.r, min, on: true })} class="w-20" />
+      <If when={props.withMax}>
+        <NumberField label={`${props.label} ${t("price.max")}`} placeholder={t("price.max")} value={props.r.max} onChange={(max) => props.onChange({ ...props.r, max, on: true })} class="w-20" />
+      </If>
+    </View>
+  );
+}
+
+/** The filters of an item's search, to change and search again (Awakened PoE Trade's price check): changed here, and
+ * searched by the button. */
+export function FiltersEditor(props: { c: Checked }) {
+  const draft = signal<PriceFilters>(props.c.filters!);
+  // the item's search as it was last asked
+  effect(() => {
+    const kept = props.c.filters;
+    untracked(() => kept && draft.set(kept));
+  });
+  const f = () => draft();
+  const set = (change: Partial<PriceFilters>) => draft.set({ ...f(), ...change });
+  const item = () => props.c.item;
+  return (
+    <View class="gap-1">
+      <View class="flex-row flex-wrap items-center gap-x-3">
+        <Checkbox label={t("price.online")} checked={f().online} onChange={(online: boolean) => set({ online })} />
+        <If when={item().rarity === "unique"}>
+          <Checkbox label={t("price.byName")} checked={f().byName} onChange={(byName: boolean) => set({ byName })} />
+        </If>
+        <Checkbox label={t("price.byBase")} checked={f().byBase} onChange={(byBase: boolean) => set({ byBase })} />
+        <Checkbox
+          label={item().corrupted ? t("price.corrupted") : t("price.notCorrupted")}
+          checked={f().corrupted.on}
+          onChange={(on: boolean) => set({ corrupted: { ...f().corrupted, on } })}
+        />
+      </View>
+      <If when={item().gemLevel}>
+        <RangeRow label={t("price.gemLevel")} r={f().gemLevel} onChange={(gemLevel) => set({ gemLevel })} />
+      </If>
+      <If when={item().quality}>
+        <RangeRow label={t("price.quality")} r={f().quality} onChange={(quality) => set({ quality })} />
+      </If>
+      <If when={item().itemLevel}>
+        <RangeRow label={t("price.itemLevelFilter")} r={f().itemLevel} onChange={(itemLevel) => set({ itemLevel })} />
+      </If>
+      <If when={item().links}>
+        <RangeRow label={t("price.links")} r={f().links} onChange={(links) => set({ links })} />
+      </If>
+      <If when={item().sockets}>
+        <RangeRow label={t("price.sockets")} r={f().sockets} onChange={(sockets) => set({ sockets })} />
+      </If>
+      <Each of={f().mods} key={(m) => m.id}>
+        {(m) => (
+          <RangeRow
+            label={m().text}
+            r={m()}
+            withMax
+            onChange={(r) => set({ mods: f().mods.map((x) => (x.id === m().id ? { ...x, ...r } : x)) })}
+          />
+        )}
+      </Each>
+      <View class="flex-row justify-end pt-1">
+        <Button label={t("price.search")} size="sm" disabled={props.c.busy} onPress={() => void searchAgain(props.c.at, f())} />
+      </View>
+    </View>
+  );
+}
+
+/** The window of the item checked last: over the game, its filters and prices; closed by its button or Escape, one
+ * with no filters (a currency's rates, a notice) after 30 seconds too. */
 export function PriceWindow(): JSX.Element {
   let win: WindowRef | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  const close = () => lastShown.set(null);
+  const close = () => {
+    lastShown.set(null);
+    notice.set(null);
+  };
   effect(() => {
     const c = lastShown();
+    const said = notice();
     untracked(() => {
       if (timer) clearTimeout(timer);
-      if (!c) {
+      if (!c && !said) {
         win?.close();
         win = null;
         return;
       }
-      timer = setTimeout(close, 15_000);
+      // a search's filters stay to be changed; a rate or a notice goes after a while
+      if (!c?.filters) timer = setTimeout(close, 30_000);
       if (win) return;
       win = Window.open(
         () => (
           <View class="flex-1 gap-2 rounded-(--radius) border border-trim-hi/40 bg-background/95 p-3" desktop={{ windowDrag: true }}>
             <View class="flex-row items-center gap-2">
-              <Text class="flex-1 text-xs text-muted-foreground">{lastShown() ? `${t("price.title")} · ${realmNameOf(lastShown()!.realm || "pc")}` : ""}</Text>
+              <Text class="flex-1 text-xs text-muted-foreground">{lastShown() ? `${t("price.title")} · ${realmNameOf(lastShown()!.realm || "pc")}` : t("price.title")}</Text>
               <IconButton icon="x" size="sm" label={t("price.close")} onPress={close} />
             </View>
-            <If when={lastShown()}>{(x) => <CheckedRow c={x()} big />}</If>
+            <If when={lastShown()} else={<Text class="text-sm text-warning">{notice() ?? ""}</Text>}>
+              {(x) => (
+                <Scroll class="flex-1" contentClass="gap-3" scrollbar>
+                  <CheckedRow c={x()} big />
+                  <If when={x().filters}>
+                    <FiltersEditor c={x()} />
+                  </If>
+                </Scroll>
+              )}
+            </If>
           </View>
         ),
         {
           id: "price-check",
           kind: "panel",
           title: "POBT",
-          defaultSize: { width: 420, height: 130 },
+          defaultSize: { width: 460, height: 520 },
           restoreBounds: true,
           level: "floating",
           frame: "none",
           transparent: true,
           shadow: false,
           taskbar: false,
-          focusable: false,
+          // its numbers are typed in: it takes the keyboard once clicked, not when it opens over the game
+          focusable: true,
           activate: false,
           closeOnEscape: true,
         },
       );
       win.on("close", () => {
         win = null;
-        if (lastShown()) close();
+        if (lastShown() || notice()) close();
       });
     });
   });
@@ -136,13 +225,24 @@ export function PriceCheckPage() {
           </If>
         </View>
         <Text class="text-xs text-muted-foreground">{t("price.hotkeyHint", { keys: s().shortcut })}</Text>
+        <If when={copyBlocked()}>
+          <Text class="text-sm text-warning">{t("price.elevated")}</Text>
+        </If>
         <Switch label={t("price.watch")} checked={s().watch} onChange={(v: boolean) => changePriceSettings({ watch: v })} />
         <Text class="text-xs text-muted-foreground">{t("price.watchHint")}</Text>
       </Card>
       <Card title={t("price.checked")} bodyClass="p-4 gap-3" actions={checked().length ? <Button label={t("price.clear")} size="sm" variant="ghost" onPress={() => checked.set([])} /> : undefined}>
         <If when={checked().length} else={<Empty icon="search" title={t("price.none")} description={t("price.noneHint")} />}>
           <Each of={checked()} key={(c) => c.at}>
-            {(c) => <CheckedRow c={c()} />}
+            {(c) => (
+              <View class="gap-2">
+                <CheckedRow c={c()} />
+                {/* the newest item's search, to change here as in the window */}
+                <If when={c().filters && c().at === checked()[0]?.at}>
+                  <FiltersEditor c={c()} />
+                </If>
+              </View>
+            )}
           </Each>
         </If>
       </Card>
