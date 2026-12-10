@@ -154,17 +154,23 @@ pub fn parse(text: &str) -> Vec<Block> {
         i += 1;
         let mut block = Block { stats, sections: Vec::new() };
         let mut lang = "English".to_string();
+        // A block with a variant read as anything but conditions, a text and handlers (Path of Exile 2's
+        // `# table_only "…"`, a quote in its handlers) is kept as the game shipped it: it is read past, its count of
+        // lines exactly, and never offered for rewriting, so a count is never written for lines it misread.
+        let mut whole = true;
         loop {
             let Some(count) = lines.get(i).and_then(|l| l.trim().parse::<usize>().ok()) else { break };
             let count_line = i;
             i += 1;
             let mut variants = Vec::with_capacity(count);
-            while variants.len() < count && i < lines.len() {
-                if let Some((before, text, _)) = split_variant(lines[i]) {
+            for _ in 0..count {
+                let read = lines.get(i).and_then(|l| split_variant(l)).and_then(|(before, text, after)| {
                     let conds: Option<Vec<Cond>> = before.split_whitespace().map(Cond::parse).collect();
-                    if let Some(conds) = conds {
-                        variants.push(Variant { line: i, conds, text: text.to_string() });
-                    }
+                    conds.filter(|c| c.len() == block.stats.len() && !after.contains('"')).map(|conds| Variant { line: i, conds, text: text.to_string() })
+                });
+                match read {
+                    Some(v) => variants.push(v),
+                    None => whole = false,
                 }
                 i += 1;
             }
@@ -177,7 +183,9 @@ pub fn parse(text: &str) -> Vec<Block> {
                 None => break,
             }
         }
-        blocks.push(block);
+        if whole {
+            blocks.push(block);
+        }
     }
     blocks
 }
@@ -227,6 +235,41 @@ pub fn rewrite(text: &str, blocks: &[Block], edits: &std::collections::HashMap<u
     out
 }
 
+/// The `description` blocks of `text`, walked as the game reads them: each count of variants followed by that many
+/// lines holding a quoted text, then a `lang` line or the block's end; None when a count runs past its lines (onto a
+/// `lang` line, the next block, the file's end). What a rewrite gives is written only when it walks as the file it
+/// came from does, as many blocks, so a misread file never reaches the game.
+pub fn walk(text: &str) -> Option<usize> {
+    let lines: Vec<&str> = text.split('\n').map(|l| l.trim_end_matches('\r')).collect();
+    let mut blocks = 0;
+    let mut i = 0;
+    while i < lines.len() {
+        let head = lines[i].trim_start_matches('\u{feff}');
+        if head.split_whitespace().next() != Some("description") || head.starts_with(char::is_whitespace) {
+            i += 1;
+            continue;
+        }
+        blocks += 1;
+        i += 2;
+        loop {
+            let Some(count) = lines.get(i).and_then(|l| l.trim().parse::<usize>().ok()) else { break };
+            i += 1;
+            for _ in 0..count {
+                let line = lines.get(i)?.trim();
+                if line.starts_with("lang ") || line.starts_with("description") || line.matches('"').count() < 2 {
+                    return None;
+                }
+                i += 1;
+            }
+            match lines.get(i).map(|l| l.trim()) {
+                Some(l) if l.starts_with("lang ") => i += 1,
+                _ => break,
+            }
+        }
+    }
+    Some(blocks)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -244,6 +287,27 @@ mod tests {
         assert_eq!(life.sections[0].variants[1].conds, vec![Cond::Range(None, Some(-1))]);
         assert_eq!(life.section("Simplified Chinese").unwrap().variants[0].text, "{0:+d} 生命上限");
         assert_eq!(blocks[1].sections[0].variants[0].conds.len(), 2);
+    }
+
+    /// Path of Exile 2's `table_only` before a variant's text (its passive tree's table): the block is read past by its
+    /// counts, not offered, and the blocks after it read as they are; a file rewritten around it keeps its counts.
+    #[test]
+    fn reads_past_a_block_it_cannot_rewrite() {
+        let text = "description\r\n\t1 critical_damage_bonus_vs_full_life\r\n\t1\r\n\t\t# table_only \"Bonus vs full life enemies@{0}%\"\r\n\tlang \"Simplified Chinese\"\r\n\t1\r\n\t\t# table_only \"对满血敌人的暴击伤害加成@{0}%\"\r\n\r\ndescription\r\n\t1 base_maximum_life\r\n\t1\r\n\t\t# \"{0:+d} to maximum Life\"\r\n\tlang \"Simplified Chinese\"\r\n\t1\r\n\t\t# \"{0:+d} 生命上限\"\r\n";
+        let blocks = parse(text);
+        assert_eq!(blocks.iter().map(Block::key).collect::<Vec<_>>(), ["base_maximum_life"]);
+        assert_eq!(blocks[0].section("Simplified Chinese").unwrap().variants[0].text, "{0:+d} 生命上限");
+        let v = &blocks[0].sections[0].variants[0];
+        let mut edits = HashMap::new();
+        edits.insert(v.line, vec![(vec![Cond::Range(Some(10), Some(19))], "T1 {0:+d}".to_string()), (v.conds.clone(), "{0:+d}".to_string())]);
+        let out = rewrite(text, &blocks, &edits);
+        // the unreadable block as it was, the other's count the lines it now has
+        assert!(out.starts_with("description\r\n\t1 critical_damage_bonus_vs_full_life\r\n\t1\r\n\t\t# table_only"));
+        assert!(out.contains("\t1 base_maximum_life\r\n\t2\r\n\t\t10|19 \"T1 {0:+d}\"\r\n\t\t# \"{0:+d}\"\r\n\tlang"));
+        assert_eq!(walk(&out), walk(text));
+        assert_eq!(walk(text), Some(2));
+        // a count past its lines (what the misread file the game refused had): onto the `lang` line
+        assert_eq!(walk(&text.replacen("\t1\r\n\t\t# table_only", "\t2\r\n\t\t# table_only", 1)), None);
     }
 
     #[test]
@@ -283,3 +347,4 @@ mod tests {
         assert_eq!(again[1].key(), "local_minimum_added_fire_damage local_maximum_added_fire_damage");
     }
 }
+

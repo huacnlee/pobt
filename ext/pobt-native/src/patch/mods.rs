@@ -526,7 +526,13 @@ pub fn patch(files: &mut Files, game: &str, config: &Config) -> io::Result<(Vec<
             }
         }
         if !edits.is_empty() {
-            out.push((path, desc::encode(&desc::rewrite(&text, &blocks, &edits), bom)));
+            let rewritten = desc::rewrite(&text, &blocks, &edits);
+            // written only when the game reads it as it reads the file shipped: else the file is left as shipped
+            if desc::walk(&rewritten).is_none() || desc::walk(&rewritten) != desc::walk(&text) {
+                log::warn!("the mod patch leaves {path} as shipped: its rewrite does not read as the game reads it");
+                continue;
+            }
+            out.push((path, desc::encode(&rewritten, bom)));
         }
     }
     Ok((out, changed))
