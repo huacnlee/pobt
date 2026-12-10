@@ -42,8 +42,9 @@ jobs:
           key: nsh-target-${{ steps.toolchain.outputs.cachekey }}-${{ hashFiles('ext/pobt-native/Cargo.lock') }}
           restore-keys: nsh-target-${{ steps.toolchain.outputs.cachekey }}-
 
-      - name: Install the NSH CLI of the nsh-core Cargo.lock locks
-        run: scripts/setup-nsh.sh
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: v0.9.0
 
       - name: Check
         run: nsh check
