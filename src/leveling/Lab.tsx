@@ -107,7 +107,7 @@ export function LabWhere(props: { lab: Lab }) {
           {text()}
         </Text>
         <If when={nextText()}>
-          <Text class="text-sm font-semibold text-success" testID="lab-next">
+          <Text class="text-sm font-semibold text-up" testID="lab-next">
             {nextText()}
           </Text>
         </If>
