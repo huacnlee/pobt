@@ -102,9 +102,9 @@ test("the price patch's mod patch: ticked with the prices, its page styles the g
   const root = "D:/Games/POE";
   const install = { root, game: "poe1", tencent: true, ggpk: false, languages: ["en", "zh-CN"], language: "zh-CN", patch: null, undone: false };
   const units = [
-    { group: "equip", key: "base_maximum_life", text: "+# 最大生命", en: "+# to maximum Life", affix: "P", tiers: 13 },
-    { group: "altar", key: "map_boss_additional_divine_orb_to_drop", text: "最终首领掉落 # 个额外的神圣石", en: "Final Boss drops # additional Divine Orb", affix: null, tiers: 0 },
-    { group: "altar", key: "map_boss_additional_regal_orb_to_drop", text: "最终首领掉落 # 个额外的富豪石", en: "Final Boss drops # additional Regal Orb", affix: null, tiers: 0 },
+    { group: "equip", key: "base_maximum_life", text: "+# 最大生命", en: "+# to maximum Life", affix: "P" },
+    { group: "altar", key: "map_boss_additional_divine_orb_to_drop", text: "最终首领掉落 # 个额外的神圣石", en: "Final Boss drops # additional Divine Orb", affix: null },
+    { group: "altar", key: "map_boss_additional_regal_orb_to_drop", text: "最终首领掉落 # 个额外的富豪石", en: "Final Boss drops # additional Regal Orb", affix: null },
   ];
   const app = await open("../App.tsx", {
     width: 1280,
@@ -125,10 +125,10 @@ test("the price patch's mod patch: ticked with the prices, its page styles the g
 
   await app.press("id:patch-mods-configure");
   await app.waitFor("id:page-mods");
-  // Equipment's life as the game will show it: the default green, its prefix and best tier.
-  await app.waitFor("text:[P T1] +# 最大生命");
-  await app.press("label:等阶（T）");
+  // Equipment's life as the game will show it: no colour of its own, its prefix; with the prefixes off, its text alone.
   await app.waitFor("text:[P] +# 最大生命");
+  await app.press("label:前缀/后缀（P、S）");
+  await app.waitFor("text:+# 最大生命");
   // The altars': the Divine Orbs starred by default; another styled red and marked.
   await app.press("id:mods-group-altar");
   await app.waitFor("text:★ 最终首领掉落 # 个额外的神圣石");
@@ -139,7 +139,7 @@ test("the price patch's mod patch: ticked with the prices, its page styles the g
   await app.press("id:mod-mark-▲");
   await app.waitFor("text:▲ 最终首领掉落 # 个额外的富豪石");
   const saved = JSON.parse(app.storage()["patch.mods.poe1"]);
-  expect(saved.tier).toBe(false);
+  expect(saved.affix).toBe(false);
   expect(saved.mods["altar/map_boss_additional_regal_orb_to_drop"]).toEqual({ color: "#ff2020", mark: "▲" });
 
   await app.keyboard.press("escape");

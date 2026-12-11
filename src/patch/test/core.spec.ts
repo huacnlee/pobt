@@ -72,19 +72,18 @@ test("Tencent's: its Chinese names kept to match, what it borrowed marked with ~
 // ---- the mod patch's settings
 
 const units: ModUnit[] = [
-  { group: "equip", key: "base_maximum_life", text: "+# 最大生命", en: "+# to maximum Life", affix: "P", tiers: 13, shared: false },
-  { group: "equip", key: "base_fire_damage_resistance_%", text: "+#% 火焰抗性", en: "+#% to Fire Resistance", affix: "S", tiers: 8, shared: false },
-  { group: "altar", key: "map_boss_additional_divine_orb_to_drop", text: "最终首领掉落 # 个额外的神圣石", en: "Final Boss drops # additional Divine Orb", affix: null, tiers: 0, shared: false },
+  { group: "equip", key: "base_maximum_life", text: "+# 最大生命", en: "+# to maximum Life", affix: "P", shared: false },
+  { group: "equip", key: "base_fire_damage_resistance_%", text: "+#% 火焰抗性", en: "+#% to Fire Resistance", affix: "S", shared: false },
+  { group: "altar", key: "map_boss_additional_divine_orb_to_drop", text: "最终首领掉落 # 个额外的神圣石", en: "Final Boss drops # additional Divine Orb", affix: null, shared: false },
 ];
 
-test("the defaults: each game's own, prefixes, suffixes and tiers shown", () => {
+test("the defaults: each game's own, prefixes and suffixes shown", () => {
   const defaults = [
     { group: "equip" as const, key: "base_maximum_life", color: "#4ade80" },
     { group: "map" as const, key: "map_player_no_regeneration", color: "#ff2020", mark: "▲", games: ["poe1" as const] },
   ];
   expect(defaultConfig("poe1", defaults)).toEqual({
     affix: true,
-    tier: true,
     mods: { "equip/base_maximum_life": { color: "#4ade80" }, "map/map_player_no_regeneration": { color: "#ff2020", mark: "▲" } },
   });
   expect(Object.keys(defaultConfig("poe2", defaults).mods)).toEqual(["equip/base_maximum_life"]);
@@ -103,7 +102,7 @@ test("the shipped defaults are the mods' of their groups, in the palette's colou
 });
 
 test("a style is set, changed and cleared; a colour not #rrggbb is none", () => {
-  let c: ModConfig = { affix: true, tier: true, mods: {} };
+  let c: ModConfig = { affix: true, mods: {} };
   c = withStyle(c, "equip/base_maximum_life", { color: "#4ADE80" });
   c = withStyle(c, "equip/base_maximum_life", { ...c.mods["equip/base_maximum_life"], mark: "★" });
   expect(c.mods["equip/base_maximum_life"]).toEqual({ color: "#4ade80", mark: "★" });
@@ -112,7 +111,7 @@ test("a style is set, changed and cleared; a colour not #rrggbb is none", () => 
 });
 
 test("search: a group's mods by their text, English or stats, every word, the styled first", () => {
-  const c: ModConfig = { affix: true, tier: true, mods: { "equip/base_fire_damage_resistance_%": { color: "#4ade80" } } };
+  const c: ModConfig = { affix: true, mods: { "equip/base_fire_damage_resistance_%": { color: "#4ade80" } } };
   expect(searchUnits(units, "equip", "", c).map((u) => u.key)).toEqual(["base_fire_damage_resistance_%", "base_maximum_life"]);
   expect(searchUnits(units, "equip", "生命", c).map((u) => u.key)).toEqual(["base_maximum_life"]);
   expect(searchUnits(units, "equip", "maximum life", c).map((u) => u.key)).toEqual(["base_maximum_life"]);
@@ -120,10 +119,8 @@ test("search: a group's mods by their text, English or stats, every word, the st
 });
 
 test("the tag before a value, and a copied line without what the patch added", () => {
-  expect(tagOf("P", 1, { affix: true, tier: true })).toBe("[P T1] ");
-  expect(tagOf("S", 3, { affix: true, tier: false })).toBe("[S] ");
-  expect(tagOf("S", 3, { affix: false, tier: true })).toBe("[T3] ");
-  expect(tagOf("S", 3, { affix: false, tier: false })).toBe("");
+  expect(tagOf("P", { affix: true })).toBe("[P] ");
+  expect(tagOf("S", { affix: false })).toBe("");
   expect(stripModPatch("★ [P T1] +120 to maximum Life")).toBe("+120 to maximum Life");
   expect(stripModPatch("[S] +30% to Fire Resistance")).toBe("+30% to Fire Resistance");
   expect(stripModPatch("[Thread] rewards")).toBe("[Thread] rewards");

@@ -121,14 +121,13 @@ export type ModGroup = "equip" | "map" | "altar";
 export const MOD_GROUPS: ModGroup[] = ["equip", "altar", "map"];
 
 /** A mod the player may style, as the native side lists the game's: its description's stats (`key`), its text in the
- * client's language and in English, an equipment mod's affix and how many tiers the patch tells apart. */
+ * client's language and in English, an equipment mod's affix. */
 export interface ModUnit {
   group: ModGroup;
   key: string;
   text: string;
   en: string;
   affix: "P" | "S" | null;
-  tiers: number;
   /** An equipment mod's description that maps or altars show too: the patch leaves it as the game ships it. */
   shared: boolean;
 }
@@ -140,10 +139,10 @@ export interface ModStyle {
 }
 
 /** The player's mod patch of a game: the styles by `<group>/<stats>`, and whether equipment's mods say their prefix
- * or suffix (`P`, `S`) and their tier (`T1`) before their value. */
+ * or suffix (`P`, `S`) before their value. (A configuration kept by an earlier POBT may have `tier`: tiers are no
+ * longer told, `mods.rs` reads it past.) */
 export interface ModConfig {
   affix: boolean;
-  tier: boolean;
   mods: Record<string, ModStyle>;
 }
 
@@ -169,14 +168,14 @@ export const MARKS = ["★", "☆", "◆", "◇", "▲", "△", "●", "○", "�
 
 export const modId = (group: ModGroup, key: string) => `${group}/${key}`;
 
-/** The styles `defaults` start a game's patch with, prefixes, suffixes and tiers shown. */
+/** The styles `defaults` start a game's patch with, prefixes and suffixes shown. */
 export function defaultConfig(game: Game, defaults: { group: ModGroup; key: string; color: string; mark?: string; games?: Game[] }[]): ModConfig {
   const mods: Record<string, ModStyle> = {};
   for (const d of defaults) {
     if (d.games && !d.games.includes(game)) continue;
     mods[modId(d.group, d.key)] = d.mark ? { color: d.color, mark: d.mark } : { color: d.color };
   }
-  return { affix: true, tier: true, mods };
+  return { affix: true, mods };
 }
 
 /** `config` with `id`'s style changed; an empty style removes it. */
@@ -203,15 +202,13 @@ export function searchUnits(units: ModUnit[], group: ModGroup, query: string, co
   return found.map((u, i) => [u, i] as const).sort((a, b) => styled(a[0]) - styled(b[0]) || a[1] - b[1]).map(([u]) => u);
 }
 
-/** The tag the patch writes before an equipment mod's value in tier `tier` (`[P T1] `), as `mods.rs` does. */
-export function tagOf(affix: "P" | "S", tier: number, config: Pick<ModConfig, "affix" | "tier">): string {
-  if (config.affix && config.tier) return `[${affix} T${tier}] `;
-  if (config.affix) return `[${affix}] `;
-  return config.tier ? `[T${tier}] ` : "";
+/** The tag the patch writes before an equipment mod's value (`[P] `), as `mods.rs` does. */
+export function tagOf(affix: "P" | "S", config: Pick<ModConfig, "affix">): string {
+  return config.affix ? `[${affix}] ` : "";
 }
 
-/** A line of a copied item without what the mod patch put before it (a mark, `[P T1] `): its text as the game ships
- * it, for whatever reads copied items. */
+/** A line of a copied item without what the mod patch put before it (a mark, `[P] `, and an earlier POBT's
+ * `[P T1] `): its text as the game ships it, for whatever reads copied items. */
 export function stripModPatch(line: string): string {
   let s = line;
   for (const mark of MARKS) if (s.startsWith(`${mark} `)) s = s.slice(mark.length + 1);

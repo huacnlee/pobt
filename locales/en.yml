@@ -543,10 +543,7 @@ patch:
       map: Maps
     search: Search a mod, its English or stat id
     affix: Prefix/suffix (P, S)
-    tier: Tier (T)
-    tierHint1: "Tiers are told by the value. In Path of Exile a value is another tier on another base (+30 life is T11 on a body armour, T6 on a ring), so a T is written only where every base that rolls the value gives the same (mostly the best tiers, of one kind of base); elsewhere only P or S. The advanced description (Alt) says each mod's tier on its own base. Two mods of the same stat shown together are told by their total."
-    tierHint2: "Tiers are told by the value, counted as the game does, higher is better. Two mods of the same stat shown together are told by their total."
-    tiers: "%{affix} · tier in %{n} ranges"
+    affixHint: "Prefix (P) or suffix (S) is told by the value; two mods of the same stat shown together are told by their total. Each mod's tier is in the game's advanced description (hold Alt)."
     prefix: Prefix
     suffix: Suffix
     style: Colour and mark

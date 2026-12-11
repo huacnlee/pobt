@@ -749,16 +749,16 @@ mod tests {
 
         // The mod patch with the prices: its page's list, then the texts written, then restored with the names.
         let listed = list_mods(&root, "zh-CN").unwrap();
-        let units: Vec<(mods::Group, &str, &str, Option<char>, usize)> = listed.units.iter().map(|u| (u.group, u.key.as_str(), u.text.as_str(), u.affix, u.tiers)).collect();
+        let units: Vec<(mods::Group, &str, &str, Option<char>)> = listed.units.iter().map(|u| (u.group, u.key.as_str(), u.text.as_str(), u.affix)).collect();
         assert_eq!(listed.game, "poe1");
         // Cold resistance is a gear suffix's and an altar's: one description, left as it is.
         assert_eq!(listed.units.iter().filter(|u| u.shared).map(|u| u.key.as_str()).collect::<Vec<_>>(), ["base_cold_damage_resistance_%"]);
         assert_eq!(units, vec![
-            (mods::Group::Equip, "base_maximum_life", "+# 生命上限", Some('P'), 1),
-            (mods::Group::Map, "map_monsters_reflect_%_elemental_damage", "怪物会反射 #% 元素伤害", None, 0),
-            (mods::Group::Altar, "base_cold_damage_resistance_%", "+#% to Cold Resistance", None, 0),
-            (mods::Group::Map, "map_player_no_regeneration", "Players have no Life or Mana Regeneration", None, 0),
-            (mods::Group::Altar, "map_boss_additional_divine_orb_to_drop", "最终首领掉落 # 个额外的神圣石", None, 0),
+            (mods::Group::Equip, "base_maximum_life", "+# 生命上限", Some('P')),
+            (mods::Group::Map, "map_monsters_reflect_%_elemental_damage", "怪物会反射 #% 元素伤害", None),
+            (mods::Group::Altar, "base_cold_damage_resistance_%", "+#% to Cold Resistance", None),
+            (mods::Group::Map, "map_player_no_regeneration", "Players have no Life or Mana Regeneration", None),
+            (mods::Group::Altar, "map_boss_additional_divine_orb_to_drop", "最终首领掉落 # 个额外的神圣石", None),
         ]);
         let config: mods::Config = serde_json::from_str(r##"{ "affix": true, "tier": true, "mods": {
             "equip/base_maximum_life": { "color": "#22c55e", "mark": "★" },
@@ -778,13 +778,12 @@ mod tests {
         let life = |lang: &str| common[0].section(lang).unwrap().variants.iter().map(|v| (v.conds.iter().map(|c| c.text()).collect::<Vec<_>>().join(" "), v.text.clone())).collect::<Vec<_>>();
         let green = |s: &str| format!("<rgb(34,197,94)>{{{{★ {s}}}}}");
         assert_eq!(life("English"), vec![
-            // Below 30 a value is another tier on another base (or an abyss jewel's): its affix alone.
-            ("10|29".to_string(), green("[P] {0:+d} to maximum Life")),
-            ("30|39".to_string(), green("[P T1] {0:+d} to maximum Life")),
+            // the values its ladders roll, its affix (a configuration's "tier" of an earlier POBT read past)
+            ("10|39".to_string(), green("[P] {0:+d} to maximum Life")),
             ("1|#".to_string(), green("{0:+d} to maximum Life")),
             ("#|-1".to_string(), green("{0} to maximum Life")),
         ]);
-        assert_eq!(life("Simplified Chinese")[1], ("30|39".to_string(), green("[P T1] {0:+d} 生命上限")));
+        assert_eq!(life("Simplified Chinese")[0], ("10|39".to_string(), green("[P] {0:+d} 生命上限")));
         assert_eq!(common[1].section("Simplified Chinese").unwrap().variants[0].text, "<rgb(239,68,68)>{{▲ 怪物会反射 {0}% 元素伤害}}");
         assert_eq!(common[2].sections[0].variants[0].text, "{0:+d}% to Cold Resistance");
         assert_eq!(read(DESCRIPTIONS[1].0)[0].sections[1].variants[0].text, "<rgb(0,255,0)>{{最终首领掉落 {0} 个额外的神圣石}}");
@@ -818,11 +817,8 @@ mod live_mods {
         for root in dirs.split(';').filter(|s| !s.is_empty()) {
             let list = list_mods(Path::new(root), "zh-CN").unwrap();
             let count = |g: mods::Group| list.units.iter().filter(|u| u.group == g).count();
-            let tiered = list.units.iter().filter(|u| u.tiers > 0).count();
-            println!("== {root} {}: equip {} (tiers {tiered}), map {}, altar {}", list.game, count(mods::Group::Equip), count(mods::Group::Map), count(mods::Group::Altar));
-            for u in list.units.iter().filter(|u| u.tiers > 0).take(12) {
-                println!("  {} {:?} T{} {}", u.key, u.affix, u.tiers, u.text);
-            }
+            let tagged = list.units.iter().filter(|u| u.affix.is_some()).count();
+            println!("== {root} {}: equip {} (affix told {tagged}), map {}, altar {}", list.game, count(mods::Group::Equip), count(mods::Group::Map), count(mods::Group::Altar));
             let mut store = Store::open(Path::new(root), false).unwrap();
             let index = Index::parse(&store.read("_.index.bin").unwrap()).unwrap();
             let mut files = Files::new(&mut store, index);
@@ -832,7 +828,7 @@ mod live_mods {
             if let Some(life) = crate::patch::desc::parse(&text).into_iter().find(|b| b.key() == "base_maximum_life") {
                 println!("  life {:?}", m.ranges(&life));
             }
-            let config = mods::Config { affix: true, tier: true, mods: Default::default() };
+            let config = mods::Config { affix: true, mods: Default::default() };
             let (out, changed) = mods::patch(&mut files, list.game, &config).unwrap();
             for (path, bytes) in &out {
                 println!("  {path}: {} bytes, {changed} descriptions", bytes.len());

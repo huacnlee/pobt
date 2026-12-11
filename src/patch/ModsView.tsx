@@ -1,6 +1,6 @@
 // The mod patch's page, opened from the price patch's: the game's mods (equipment's, Eldritch altars', maps'), each
 // in the colour and with the mark the player chose, as the game will show them (on a tooltip's dark, magic mods'
-// blue when they have no colour), and whether equipment's mods say their prefix or suffix and tier. Search finds a mod
+// blue when they have no colour), and whether equipment's mods say their prefix or suffix. Search finds a mod
 // by its text, its English or its stats. The styles are the game's (Path of Exile, Path of Exile 2), kept as they are
 // changed; Defaults puts the starting ones back. A mod equipment shares with maps or altars (one description of the
 // game's for both) cannot be styled: it is listed with the maps' or altars', saying so. They are written when the price patch is applied with the mod patch
@@ -17,13 +17,12 @@ const MAGIC = "#8888ff";
 /** A tooltip's background. */
 const TOOLTIP = "#0b0b0b";
 
-/** A mod as the game will show it: its mark, its tag (with a sample tier, the best, when the patch tells its tiers),
- * its text, in its colour. */
+/** A mod as the game will show it: its mark, its tag, its text, in its colour. */
 function Preview(props: { unit: ModUnit; style?: ModStyle; config: ModConfig; game: Game }) {
   const tag = () => {
     const u = props.unit;
     if (!u.affix) return "";
-    return u.tiers ? tagOf(u.affix, props.game === "poe2" ? u.tiers : 1, props.config) : tagOf(u.affix, 0, { ...props.config, tier: false });
+    return tagOf(u.affix, props.config);
   };
   return (
     <View class="self-start rounded-sm px-2 py-1" style={{ backgroundColor: TOOLTIP }}>
@@ -65,7 +64,7 @@ function StyleChoice(props: { style?: ModStyle; onChange: (s: ModStyle | null) =
   );
 }
 
-/** A mod of the list: its look, its English, its affix and tiers, and the button choosing its style. */
+/** A mod of the list: its look, its English, its affix, and the button choosing its style. */
 function ModRow(props: { unit: ModUnit; config: ModConfig; game: Game; onStyle: (s: ModStyle | null) => void }) {
   const style = () => props.config.mods[modId(props.unit.group, props.unit.key)];
   return (
@@ -100,7 +99,7 @@ function ModRow(props: { unit: ModUnit; config: ModConfig; game: Game; onStyle: 
       <If when={props.unit.affix}>
         {(a) => {
           const affix = () => (a() === "P" ? t("patch.mods.prefix") : t("patch.mods.suffix"));
-          return <Badge label={props.unit.tiers ? t("patch.mods.tiers", { affix: affix(), n: props.unit.tiers }) : affix()} />;
+          return <Badge label={affix()} />;
         }}
       </If>
     </View>
@@ -148,10 +147,9 @@ export function ModsPage(props: { root: string; game: Game; language: string; ti
               <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("patch.mods.search")} icon="search" class="w-72" testID="mods-search" />
               <View class="flex-1" />
               <Switch label={t("patch.mods.affix")} checked={c().affix} onChange={(v) => change({ ...c(), affix: v })} />
-              <Switch label={t("patch.mods.tier")} checked={c().tier} onChange={(v) => change({ ...c(), tier: v })} />
             </View>
             <If when={group() === "equip"}>
-              <Text class="text-xs text-muted-foreground">{props.game === "poe2" ? t("patch.mods.tierHint2") : t("patch.mods.tierHint1")}</Text>
+              <Text class="text-xs text-muted-foreground">{t("patch.mods.affixHint")}</Text>
             </If>
             <If when={!units.error()} else={<ErrorState message={String(units.error())} onRetry={() => units.refetch()} />}>
               <If when={units()} else={<SkeletonList rows={6} rowClass="h-12" />}>

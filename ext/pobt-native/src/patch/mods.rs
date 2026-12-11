@@ -1,5 +1,5 @@
 //! The mod patch: the texts of mods (`desc.rs`) in colours the player chose, a mark before them (`★`), and an
-//! equipment mod's prefix or suffix and tier before its value (`[P T1] +120 to maximum Life`), written with the price
+//! equipment mod's prefix or suffix before its value (`[P] +120 to maximum Life`), written with the price
 //! patch into POBT's bundle.
 //!
 //! A text is coloured with the game's own markup, `<rgb(r,g,b)>{{…}}`, as the game's strings colour theirs
@@ -123,13 +123,12 @@ pub struct Style {
 }
 
 /// The player's mod patch: the styles by `<group>/<stats>` (`equip/base_maximum_life`), and whether equipment's mods
-/// say their prefix or suffix and their tier.
+/// say their prefix or suffix. (A configuration of an earlier POBT may also say `tier`: tiers are no longer told, it is
+/// read past.)
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct Config {
     #[serde(default)]
     pub affix: bool,
-    #[serde(default)]
-    pub tier: bool,
     #[serde(default)]
     pub mods: HashMap<String, Style>,
 }
@@ -353,18 +352,14 @@ impl Mods {
         out
     }
 
-    /// An equipment description's ranges with the tag before a value in them (`[P T1] `, `[P] `), those with one.
-    pub fn tags(&self, block: &Block, affix: bool, tier: bool) -> Vec<(i64, i64, String)> {
+    /// An equipment description's ranges with the tag before a value in them (`[P] `, `[S] `), those with one. The tier
+    /// is not said: a value is another tier on another base, and the ladders read from the game's tables told it wrong
+    /// on the players' items in both games; the game's advanced description (Alt) says each mod's own.
+    pub fn tags(&self, block: &Block, affix: bool) -> Vec<(i64, i64, String)> {
         let mut out: Vec<(i64, i64, String)> = Vec::new();
-        for (a, b, p, t) in self.ranges(block) {
-            let p = p.filter(|_| affix);
-            let t = t.filter(|_| tier);
-            let tag = match (p, t) {
-                (Some(p), Some(t)) => format!("[{p} T{t}] "),
-                (Some(p), None) => format!("[{p}] "),
-                (None, Some(t)) => format!("[T{t}] "),
-                (None, None) => continue,
-            };
+        for (a, b, p, _) in self.ranges(block) {
+            let Some(p) = p.filter(|_| affix) else { continue };
+            let tag = format!("[{p}] ");
             match out.last_mut() {
                 Some(last) if last.1 + 1 == a && last.2 == tag => last.1 = b,
                 _ => out.push((a, b, tag)),
@@ -442,10 +437,8 @@ pub struct Unit {
     /// Its text in the client's language, and in English.
     pub text: String,
     pub en: String,
-    /// An equipment mod's affix (`P`, `S`), when every value the patch tags says the same, and how many of its ranges
-    /// the patch says the tier of (0: none, the bases telling it differently).
+    /// An equipment mod's affix (`P`, `S`), when every value the patch tags says the same.
     pub affix: Option<char>,
-    pub tiers: usize,
     /// Shown on equipment and on maps or altars alike (the game's one description of them all), so not styled.
     pub shared: bool,
 }
@@ -473,9 +466,8 @@ pub fn list(files: &mut Files, game: &str, language: &str) -> io::Result<Vec<Uni
             }
             let ranges = if group == Group::Equip { mods.ranges(&block) } else { Vec::new() };
             let affix = ranges.first().and_then(|r| r.2).filter(|p| ranges.iter().all(|r| r.2 == Some(*p)));
-            let tiers = ranges.iter().filter(|r| r.3.is_some()).count();
             let shared = own.is_none() && mods.shared(&block);
-            out.push(Unit { group, key, text, en, affix, tiers, shared });
+            out.push(Unit { group, key, text, en, affix, shared });
         }
     }
     Ok(out)
@@ -483,7 +475,7 @@ pub fn list(files: &mut Files, game: &str, language: &str) -> io::Result<Vec<Uni
 
 /// The description files `config` changes, as the game will read them, and how many descriptions it changed.
 pub fn patch(files: &mut Files, game: &str, config: &Config) -> io::Result<(Vec<(String, Vec<u8>)>, usize)> {
-    let tags_wanted = config.affix || config.tier;
+    let tags_wanted = config.affix;
     if config.mods.is_empty() && !tags_wanted {
         return Ok((Vec::new(), 0));
     }
@@ -502,7 +494,7 @@ pub fn patch(files: &mut Files, game: &str, config: &Config) -> io::Result<(Vec<
                 continue;
             }
             let style = config.mods.get(&format!("{}/{}", group.name(), block.key()));
-            let tags = if group == Group::Equip { mods.tags(block, config.affix, config.tier) } else { Vec::new() };
+            let tags = if group == Group::Equip { mods.tags(block, config.affix) } else { Vec::new() };
             if style.is_none() && tags.is_empty() {
                 continue;
             }
@@ -603,10 +595,8 @@ mod tests {
         assert_eq!(ranges[1], (5, 109, Some('P'), None));
         // 115 to 119: a body armour's T2, a jewel's T1; 120 on: the best of both.
         assert_eq!(&ranges[2..], &[(110, 114, Some('P'), Some(2)), (115, 119, Some('P'), None), (120, 135, Some('P'), Some(1))]);
-        assert_eq!(
-            mods.tags(&block, true, true),
-            vec![(5, 109, "[P] ".to_string()), (110, 114, "[P T2] ".to_string()), (115, 119, "[P] ".to_string()), (120, 135, "[P T1] ".to_string())]
-        );
-        assert_eq!(mods.tags(&block, false, true), vec![(110, 114, "[T2] ".to_string()), (120, 135, "[T1] ".to_string())]);
+        // the tags say the affix alone, the ranges of one joined
+        assert_eq!(mods.tags(&block, true), vec![(5, 135, "[P] ".to_string())]);
+        assert!(mods.tags(&block, false).is_empty());
     }
 }
