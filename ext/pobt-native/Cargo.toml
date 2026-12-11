@@ -47,3 +47,8 @@ opt-level = 2
 
 [profile.dev.package.pobt-native]
 opt-level = 1
+
+# NSH's `nightly` tag for nsh-core, the crates that use it too (nsh-icon, nsmetry) included: `scripts/setup-nsh.sh`
+# locally, and CI's NSH nightly with Cargo.lock locked to its commit, build with NSH's latest nightly.
+[patch.crates-io]
+nsh-core = { git = "https://github.com/longbridge/nsh", tag = "nightly" }

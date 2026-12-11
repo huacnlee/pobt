@@ -75,7 +75,18 @@ jobs:
 
       - uses: native-shell/setup-nsh@v1
         with:
-          version: v0.9.0
+          version: nightly
+
+      # nsh stops on an app whose nsh-core is another commit than its own: nsh-core (ext/pobt-native/Cargo.toml
+      # [patch.crates-io], NSH's nightly tag) locked to the commit the nightly installed was built from.
+      - name: Lock nsh-core to the NSH nightly installed
+        run: |
+          commit=$(curl -fsSL https://github.com/longbridge/nsh/releases/download/nightly/nsh-release.json |
+            sed -n 's/.*"commit": *"\([0-9a-f]\{40\}\)".*/\1/p')
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::No commit in the nightly's nsh-release.json"; exit 1; }
+          nsh --version | grep -q " (${commit:0:7} " ||
+            { echo "::error::NSH's nightly moved while it was installed ($(nsh --version), now $commit): run again"; exit 1; }
+          cargo update --quiet --manifest-path ext/pobt-native/Cargo.toml -p nsh-core --precise "$commit"
 
       # The app trusts the keys `nsh.json` names (CONTRIBUTING.md "Releasing"): placeholders would ship an app that
       # takes no update.
@@ -238,7 +249,7 @@ jobs:
 
       - uses: native-shell/setup-nsh@v1
         with:
-          version: v0.9.0
+          version: nightly
 
       - name: Write the update manifest
         env:
