@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { deflateSync } from "zlib";
-import { buildsPage, CHARACTER_SCRIPT, characterOf, parseBuildIndex, readNinjaMessage } from "../core";
+import { buildsPage, CHARACTER_SCRIPT, characterOf, leagueName, parseBuildIndex, readNinjaMessage } from "../core";
+import names from "../data/names.zh-CN.json";
 import index from "./poe1-index.json";
 
 // A Path of Building code as POB writes one: its XML deflated, in URL-safe base64.
@@ -113,4 +114,19 @@ test("the page's script takes a code the page copies, and the copy goes on", asy
   p.doc.activeElement = { value: `x${CODE}`, selectionStart: 1, selectionEnd: CODE.length + 1 };
   p.fire("copy");
   expect(p.posted.length).toBe(2);
+});
+
+test("a league's name in Tencent's words, the ways it is played kept, a private league's as it is", () => {
+  const w = names.poe2;
+  expect(leagueName("Conquerors of Wraeclast", w)).toBe("瓦尔克拉斯征服者");
+  expect(leagueName("HC Conquerors of Wraeclast", w)).toBe("HC 瓦尔克拉斯征服者");
+  expect(leagueName("HC SSF Conquerors of Wraeclast", w)).toBe("HC SSF 瓦尔克拉斯征服者");
+  expect(leagueName("Rise of the Abyssal", w)).toBe("深渊崛起");
+  expect(leagueName("THC IV Forbidden Rites (PL86433)", w)).toBe("THC IV Forbidden Rites (PL86433)");
+  expect(leagueName("Friends of Conquerors of Wraeclast", w)).toBe("Friends of Conquerors of Wraeclast");
+  expect(leagueName("Covens", names.poe1)).toBe("Covens");
+  expect(leagueName("Conquerors of Wraeclast", undefined)).toBe("Conquerors of Wraeclast");
+  // the games word some alike in English apart
+  expect(names.poe2.classes.Monk).toBe("行者");
+  expect(names.poe1.classes.Assassin).not.toBe(names.poe2.classes.Assassin);
 });

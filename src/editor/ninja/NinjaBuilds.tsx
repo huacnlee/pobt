@@ -8,9 +8,10 @@ import { BODY, C } from "../../ui/launcher";
 import { WASH } from "../../ui/motion";
 import { openTab } from "../../app-settings";
 import { nsmetry } from "../../analytics";
-import { t, tr } from "../i18n";
+import { language, t, tr } from "../i18n";
 import { openBuild, service, startService } from "../session";
-import { buildsPage, CHARACTER_SCRIPT, characterOf, NINJA_HOSTS, type NinjaCharacter, type NinjaGame, type NinjaStat, readNinjaMessage } from "./core";
+import { buildsPage, CHARACTER_SCRIPT, characterOf, leagueName, NINJA_HOSTS, type NinjaCharacter, type NinjaGame, type NinjaStat, type NinjaWords, readNinjaMessage } from "./core";
+import names from "./data/names.zh-CN.json";
 import { loadNinjaLeagues, ninjaError, ninjaLeagues, ninjaLoading } from "./store";
 
 /** The league chosen in Popular, by game: the first poe.ninja lists until one is. */
@@ -18,15 +19,21 @@ const chosen = signal<Partial<Record<NinjaGame, string>>>({});
 
 const percent = (n: number) => `${n.toFixed(n < 10 ? 2 : 1)}%`;
 
+/** The game's classes and leagues in Tencent's words, in Simplified Chinese: each game's own, as they differ. */
+const words = (game: NinjaGame): NinjaWords | undefined => (language() === "zh-rCN" ? (names as Record<NinjaGame, NinjaWords>)[game] : undefined);
+
+/** A class or ascendancy in the language in use: the game's own word, else the dictionary's. */
+const classIn = (game: NinjaGame, en: string) => words(game)?.classes[en] ?? tr(en);
+
 /** A class and skill of the league: its rank, class (in gold), skill, its share as a bar and a number, its trend. */
-function StatRow(props: { rank: number; stat: NinjaStat; top: number; onOpen: () => void }) {
+function StatRow(props: { game: NinjaGame; rank: number; stat: NinjaStat; top: number; onOpen: () => void }) {
   const s = () => props.stat;
   const hover = signal(false);
   const trend = () => (s().trend > 0 ? "popularRising" : s().trend < 0 ? "popularFalling" : "popularSteady");
   return (
     <View
       role="button"
-      accessibilityLabel={[tr(s().cls), s().skill ? tr(s().skill) : "", percent(s().percentage)].filter(Boolean).join(" · ")}
+      accessibilityLabel={[classIn(props.game, s().cls), s().skill ? tr(s().skill) : "", percent(s().percentage)].filter(Boolean).join(" · ")}
       onPress={props.onOpen}
       onMouseEnter={() => hover.set(true)}
       onMouseLeave={() => hover.set(false)}
@@ -37,7 +44,7 @@ function StatRow(props: { rank: number; stat: NinjaStat; top: number; onOpen: ()
         {String(props.rank)}
       </Text>
       <Text class="w-44 truncate" style={{ fontFamily: BODY, fontSize: 14, color: C.gold }}>
-        {tr(s().cls)}
+        {classIn(props.game, s().cls)}
       </Text>
       <Text class="flex-1 truncate" style={{ fontFamily: BODY, fontSize: 14, color: C.text }}>
         {s().skill ? tr(s().skill) : ""}
@@ -82,7 +89,7 @@ export function PopularBuilds(props: { game: NinjaGame }) {
       <View class="flex-row items-center gap-3 px-3">
         <Select
           label={t("popularLeague")}
-          options={ninjaLeagues().map((l) => ({ value: l.url, title: l.name }))}
+          options={ninjaLeagues().map((l) => ({ value: l.url, title: leagueName(l.name, words(props.game)) }))}
           value={league()?.url ?? null}
           onChange={(v) => chosen.set({ ...chosen(), [props.game]: v })}
           class="w-64"
@@ -122,7 +129,7 @@ export function PopularBuilds(props: { game: NinjaGame }) {
         {(l) => (
           <Scroll class="flex-1" scrollbar>
             <Each of={l().stats} key={(s: NinjaStat) => `${s.cls}|${s.skill ?? ""}`}>
-              {(s, i) => <StatRow rank={i() + 1} stat={s()} top={l().stats[0]?.percentage || 1} onOpen={() => open({ cls: s().cls, skill: s().skill })} />}
+              {(s, i) => <StatRow game={props.game} rank={i() + 1} stat={s()} top={l().stats[0]?.percentage || 1} onOpen={() => open({ cls: s().cls, skill: s().skill })} />}
             </Each>
           </Scroll>
         )}
@@ -210,7 +217,7 @@ function NinjaBrowser(props: { onClose: () => void }) {
   const who = () => {
     const c = shown();
     if (!c) return "";
-    return [c.name ?? t("ninjaUnknown"), c.cls ? tr(c.cls) : "", c.level ? `${t("level")} ${c.level}` : ""].filter(Boolean).join(" · ");
+    return [c.name ?? t("ninjaUnknown"), c.cls ? classIn(ninjaGame(), c.cls) : "", c.level ? `${t("level")} ${c.level}` : ""].filter(Boolean).join(" · ");
   };
   return (
     <View class="flex-1 bg-background">

@@ -166,3 +166,23 @@ export function readNinjaMessage(data: string): NinjaCharacter | null {
     page,
   };
 }
+
+/** A game's classes, ascendancies and leagues in a language (`data/names.zh-CN.json`, `scripts/ninja-names.mjs`). */
+export type NinjaWords = { classes: Record<string, string>; leagues: Record<string, string> };
+
+/** The words of the ways a league is played, which poe.ninja puts before its name ("HC SSF Covens"). */
+const MODES = /^(?:(?:HC|Hardcore|SSF|Solo Self-Found|R|Ruthless)\s+)*$/i;
+
+/** A league's name in `words`: the league's own name (the longest the words have, as a whole word) put in their words,
+ * the ways it is played before it kept ("HC SSF 瓦尔克拉斯征服者"). A name with anything else in it (a private league's,
+ * named by its players) is kept as it is. */
+export function leagueName(name: string, words: NinjaWords | undefined): string {
+  if (!words) return name;
+  let best: [string, string] | undefined;
+  for (const [en, zh] of Object.entries(words.leagues)) {
+    if (name.toLowerCase().endsWith(en.toLowerCase()) && (!best || en.length > best[0].length)) best = [en, zh];
+  }
+  if (!best) return name;
+  const before = name.slice(0, name.length - best[0].length);
+  return before === "" || (/\s$/.test(before) && MODES.test(before)) ? `${before}${best[1]}` : name;
+}

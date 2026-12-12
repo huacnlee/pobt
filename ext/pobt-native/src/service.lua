@@ -133,7 +133,8 @@ function ops.pobUpdateCheck()
 end
 
 -- After opening a build. POB refusing one (a PoE1 build in PoE2's) shows its error and goes back to its build list:
--- its message is the answer, and its prompt is dismissed so the next error shows too.
+-- its message is the answer, and its prompt is dismissed so the next error shows too. A popup it left open (its
+-- conversion's, for a build of another game version) is closed: no one can press it here.
 local function opened()
 	local b = build()
 	if main.mode == "BUILD" and b and b.calcsTab and b.calcsTab.mainOutput then
@@ -142,6 +143,13 @@ local function opened()
 	local why = __pobt_lastError
 	__pobt_lastError = nil
 	launch.promptMsg = nil
+	local converting = main.popups and main.popups[1] and b and main.mode == "BUILD" and not b.targetVersion
+	while main.popups and main.popups[1] do
+		main:ClosePopup()
+	end
+	if converting then
+		why = why or "the build is of another game version than this Path of Building's; open it in Path of Building to convert it"
+	end
 	error("Path of Building did not open the build" .. (why and ": " .. why:gsub("%^%x", "") or ""), 0)
 end
 
@@ -241,8 +249,14 @@ function ops.open(a)
 		assert(xml and xml ~= "", "this is not a Path of Building build code")
 	end
 	local path = a.path and a.path ~= dkjson.null and a.path ~= "" and entryPath(a.path) or false
+	-- A build given as code or XML (no file of it) of another game version than POB's (poe.ninja's characters, an old
+	-- code) is opened converted, as POB's conversion popup's Convert does: here no one can press it, and its Convert
+	-- reads the build again from its file, which a pasted build has none of. A file keeps POB's own way (its popup,
+	-- closed by `opened` with what it says): converting it would change it on its next save.
+	local version = not path and xml:match("<Build%s[^>]-targetVersion=\"([^\"]*)\"") or nil
+	local convert = not path and (version or legacyTargetVersion) ~= liveTargetVersion
 	keep()
-	main:SetMode("BUILD", path, a.name or "POBT", xml)
+	main:SetMode("BUILD", path, a.name or "POBT", xml, convert)
 	after = function()
 		opened()
 		if a.unsaved == false then
@@ -567,7 +581,8 @@ local function continueRevisions()
 	mode.Init = function(self, ...)
 		local last = self.outputRevision or 0
 		init(self, ...)
-		self.outputRevision = self.outputRevision + last
+		-- a build POB refused (unreadable, or of another game version) leaves Init before it counts
+		self.outputRevision = (self.outputRevision or 0) + last
 	end
 end
 
