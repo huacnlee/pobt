@@ -250,7 +250,26 @@ fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
             return;
         }
     }
-    for job in jobs {
+    loop {
+        // While a sub script runs (POB's update check, its downloads), what it asks of POB (MakeDir, GetScriptPath:
+        // each waits for its answer) is answered within a few milliseconds, not only when the next request comes: an
+        // update check makes the folders of each file it brings, thousands of calls.
+        let busy = super::with_host(|h| !h.subs.is_empty()).unwrap_or(false);
+        let job = if busy {
+            match jobs.recv_timeout(std::time::Duration::from_millis(4)) {
+                Ok(job) => job,
+                Err(mpsc::RecvTimeoutError::Timeout) => {
+                    super::run_subscripts(l);
+                    continue;
+                }
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
+            }
+        } else {
+            match jobs.recv() {
+                Ok(job) => job,
+                Err(_) => break,
+            }
+        };
         if job.op == REGISTER {
             let code = REGISTERED.lock().unwrap().iter().find(|(n, _)| *n == job.args).map(|(_, c)| c.clone());
             if let Some(code) = code {

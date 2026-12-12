@@ -777,9 +777,19 @@ fn publish(shared: &Shared) {
 fn run_subscripts(l: Lua) {
     let ids: Vec<u32> = with_host(|h| h.subs.keys().copied().collect()).unwrap_or_default();
     for id in ids {
+        // A call the sub script waits on (MakeDir, GetScriptPath) is answered, and its next is waited for a moment: it
+        // comes as soon as the script has the answer, and an update check makes thousands one after another.
+        let mut answered = false;
         loop {
-            let msg = with_host(|h| h.subs.get(&id).and_then(|s| s.rx.try_recv().ok())).flatten();
+            let msg = with_host(|h| {
+                h.subs.get(&id).and_then(|s| match answered {
+                    true => s.rx.recv_timeout(std::time::Duration::from_millis(20)).ok(),
+                    false => s.rx.try_recv().ok(),
+                })
+            })
+            .flatten();
             let Some(msg) = msg else { break };
+            answered = matches!(msg, SubMsg::Func(..));
             let id_value = || {
                 // POB keys its sub scripts by the light userdata it got.
                 Value::Num(id as f64)
