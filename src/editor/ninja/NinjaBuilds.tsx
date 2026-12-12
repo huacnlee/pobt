@@ -1,7 +1,7 @@
 // The build list's Popular: what a league plays most, from poe.ninja (core.ts), each a press away from its
 // characters on poe.ninja's own pages, shown in a window of POBT's as poelab's lab layout is (Lab.tsx); the character
 // the page shows is opened in the build editor from there.
-import { effect, openUrl, Scroll, signal, Text, untracked, View, WebView, type WebViewRef } from "nsh";
+import { Clipboard, effect, openUrl, Scroll, signal, Text, untracked, View, WebView, type WebViewRef } from "nsh";
 import { isAvailable as desktop, Window, type WindowRef } from "nsh/desktop";
 import { Button, Empty, ErrorState, Icon, IconButton, Select, SkeletonList, toast } from "../../ui";
 import { BODY, C } from "../../ui/launcher";
@@ -227,6 +227,14 @@ function NinjaBrowser(props: { onClose: () => void }) {
         <IconButton icon="refresh-cw" size="sm" label={t("ninjaReload")} onPress={() => web?.reload()} />
         <If when={shown()} else={<Text class="flex-1 text-xs text-muted-foreground">{t("ninjaHint")}</Text>}>
           <Text class="flex-1 truncate text-sm text-primary">{who()}</Text>
+          <IconButton
+            icon="copy"
+            label={t("copyCode")}
+            onPress={() => {
+              const c = shown();
+              if (c) void Clipboard.writeText(c.code).then(() => toast(t("copied"), "success"));
+            }}
+          />
           <Button label={t("ninjaOpen")} icon="download" variant="primary" busy={busy()} onPress={() => void open()} />
         </If>
         <IconButton icon="x" size="sm" label={t("ninjaClose")} onPress={props.onClose} />
