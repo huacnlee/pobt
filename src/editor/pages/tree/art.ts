@@ -6,8 +6,9 @@ import { Pob } from "pobt/native";
 import { pob } from "../../session";
 import { edgeKey } from "./model";
 
-/** `[image, u0, v0, u1, v1, w, h]`: the part of image `image` (1-based), as fractions, and its size in POB's art pixels. */
-type Sprite = [number, number, number, number, number, number, number];
+/** `[image, u0, v0, u1, v1, w, h, dim?]`: the part of image `image` (1-based), as fractions, and its size in POB's art
+ * pixels; `dim` 1: drawn at POB's halfGray (an unallocated icon of a tree with no dimmed copy of its icons). */
+type Sprite = [number, number, number, number, number, number, number, number?];
 
 type NodeArt = {
   id: number[];
@@ -73,7 +74,12 @@ export type Art = {
   byPair: Map<string, Connector[]>;
   /** A group's ascendancy id. */
   groupAsc: (g: ArtData["groups"][number]) => string | undefined;
+  /** The sprites drawn at halfGray, made by the host (drawn plain where they could not be). */
+  dim?: Tinted;
 };
+
+/** POB's halfGray (PassiveTreeView), the colour of an unallocated icon. */
+const HALF_GRAY = "#808080";
 
 /** PassiveTreeView:DrawAsset's scale: art pixels to tree units (each side of the centre). */
 export const ART_SCALE = 1.33;
@@ -111,7 +117,13 @@ const arts = new Map<string, Promise<Art>>();
 export function loadArt(key: string): Promise<Art> {
   let a = arts.get(key);
   if (!a) {
-    a = pob<ArtData>("tree.art").then(makeArt);
+    a = pob<ArtData>("tree.art").then(async (data) => {
+      const art = makeArt(data);
+      const dim: [number, string][] = [];
+      data.sprites.forEach((sp, i) => sp[7] === 1 && dim.push([i + 1, HALF_GRAY]));
+      if (dim.length) art.dim = await loadTinted(art, dim).catch(() => undefined);
+      return art;
+    });
     a.catch(() => arts.delete(key));
     arts.set(key, a);
   }
@@ -130,6 +142,7 @@ export function spriteExtent(art: Art, s: number): { hw: number; hh: number } | 
 export function drawSprite(cx: CanvasRenderingContext2D, art: Art, s: number, x: number, y: number, half = false): boolean {
   const sp = art.data.sprites[s - 1];
   if (!sp) return false;
+  if (sp[7] === 1 && !half && drawTinted(cx, art, art.dim, s, HALF_GRAY, x, y)) return true;
   const img = art.data.images[sp[0] - 1];
   const url = art.urls[sp[0] - 1];
   if (!img || !url) return false;

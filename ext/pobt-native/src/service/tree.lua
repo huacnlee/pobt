@@ -271,11 +271,12 @@ return function(s)
 			return spriteIndex[data]
 		end
 
-		-- PoE2's tree (its PassiveTree's `ddsCoords`): its art is texture arrays, a picture being a layer, drawn at the
-		-- size PassiveTreeView gives it (the node's `targetSize`, a class's background size), `width` each side of the
-		-- centre: DrawAsset's scale is 1 (`scaleImage`), not 1.33. The icons have a dimmed copy (skills-disabled) for
-		-- nodes not allocated, as POB dims them.
-		local poe2 = tree.ddsCoords and next(tree.ddsCoords) ~= nil
+		-- PoE2's tree (its PassiveTree has a `ddsMap`): its art is texture arrays (`ddsCoords`, a picture being a
+		-- layer) or, from 1_0, sprite sheets (`spriteCoords`, in `spriteMap`), drawn at the size PassiveTreeView gives
+		-- it (the node's `targetSize`, a class's background size), `width` each side of the centre: DrawAsset's scale
+		-- is 1 (`scaleImage`), not 1.33. The icons of nodes not allocated are dimmed: a texture array's dimmed copy
+		-- (skills-disabled), else the icon at POB's halfGray.
+		local poe2 = tree.ddsMap ~= nil
 		local art2
 		if poe2 then
 			local handles, byName = { }, { }
@@ -332,7 +333,8 @@ return function(s)
 			end
 			local made = { }
 			-- the picture named `name` (a ddsMap, assets or spriteMap name), `w` × `h` each side of its centre (its own
-			-- size when not given); `off`: the dimmed one where there is one. A sprite number, 0 for none.
+			-- size when not given); `off`: dimmed, its dimmed copy where there is one, else marked to be drawn at
+			-- halfGray (the sprite's 8th entry, 1). A sprite number, 0 for none.
 			art2 = function(name, w, h, off)
 				if not name then
 					return 0
@@ -355,7 +357,8 @@ return function(s)
 					local img = image(asset.handle)
 					if img then
 						local uv = type(asset[1]) == "number" and asset or { 0, 0, 1, 1 }
-						sprites[#sprites + 1] = { img, uv[1], uv[2], uv[3], uv[4], w or asset.width or images[img].w, h or asset.height or images[img].h }
+						sprites[#sprites + 1] = { img, uv[1], uv[2], uv[3], uv[4], w or asset.width or images[img].w, h or asset.height or images[img].h,
+							off and 1 or nil }
 						out = #sprites
 					end
 				end
@@ -828,7 +831,7 @@ return function(s)
 					local useAltArt = node.expansionJewel and not (jewel.base and jewel.base.subType == "Blightcore")
 					local overlay
 					local tree = sp.tree
-					if tree.ddsCoords and next(tree.ddsCoords) ~= nil then
+					if tree.ddsMap ~= nil then
 						-- PoE2's POB draws the jewel itself: a unique's own art where the tree has it, else its base's
 						local own = jewel.rarity == "UNIQUE" and jewel.title
 							and (tree.ddsMap and tree.ddsMap[jewel.title] or tree.assets[jewel.title] or tree.spriteMap and tree.spriteMap[jewel.title])
