@@ -42,7 +42,7 @@ export const chooseAppGame = (game: "poe1" | "poe2") => saveSettings({ game: gam
 /** The main tabs: the home (the launcher's settings), Path of Building (POBT's build editor, or the classic one), the
  * characters, the market, the price patch, the leveling (the campaign from the game's log), the Atlas tree (Path of
  * Exile 1's), and the tools POBT Pro registers (`tool:<id>`). */
-export type MainTab = "home" | "pob" | "characters" | "market" | "patch" | "leveling" | "atlas" | `tool:${string}`;
+export type MainTab = "home" | "pob" | "characters" | "market" | "filters" | "patch" | "leveling" | "atlas" | `tool:${string}`;
 
 const tab = signal<MainTab>("home");
 

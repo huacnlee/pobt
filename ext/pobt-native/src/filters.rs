@@ -1,0 +1,546 @@
+//! Install all strictness levels together. Each file records its update preferences.
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::{BTreeSet, HashMap},
+    fs,
+    io::{Read, Write},
+    path::Path,
+    time::Duration,
+};
+
+const HEADER: &str = "# POBT-NeverSink ";
+const LEVELS: [&str; 7] = [
+    "SOFT",
+    "REGULAR",
+    "SEMI-STRICT",
+    "STRICT",
+    "VERY-STRICT",
+    "UBER-STRICT",
+    "UBER-PLUS-STRICT",
+];
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+struct Options {
+    custom: bool,
+    auto: bool,
+}
+
+#[derive(Serialize, Deserialize, Debug, PartialEq)]
+struct Installed {
+    options: Options,
+    hash: String,
+    sounds: BTreeSet<String>,
+}
+
+// The release URL is stable even when its contents change. HEAD also works
+// with GitHub's asset redirects, where conditional GET can still return 200.
+fn version(response: &ureq::Response) -> Option<String> {
+    response
+        .header("ETag")
+        .or_else(|| response.header("Last-Modified"))
+        .map(str::to_owned)
+}
+
+fn cached_download(path: &Path, url: &str, limit: u64) -> Result<Vec<u8>, String> {
+    let agent = crate::proxy::agent(url)
+        .timeout(Duration::from_secs(60))
+        .build();
+    if let Ok(mut cached) = fs::read(path)
+        && let Some(i) = cached.iter().position(|b| *b == b'\n')
+        && let Ok(tag) = std::str::from_utf8(&cached[..i])
+        && let Ok(head) = agent.head(url).call()
+        && version(&head).as_deref() == Some(tag)
+    {
+        return Ok(cached.split_off(i + 1));
+    }
+    let response = agent.get(url).call().map_err(|e| e.to_string())?;
+    let tag = version(&response);
+    let mut bytes = Vec::new();
+    response
+        .into_reader()
+        .take(limit + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| e.to_string())?;
+    if bytes.len() as u64 > limit {
+        return Err("Download too large".into());
+    }
+    if let Some(tag) = tag {
+        let mut data = tag.into_bytes();
+        data.push(b'\n');
+        data.extend_from_slice(&bytes);
+        if let Err(e) = replace(path, &data) {
+            log::warn!("Caching {}: {e}", path.display());
+        }
+    }
+    Ok(bytes)
+}
+
+fn fetch(game: &str, level: usize) -> Result<String, String> {
+    let label = LEVELS.get(level).ok_or("Invalid strictness")?;
+    let (suffix, number) = if game == "poe2" {
+        ("-for-PoE2", "%202")
+    } else {
+        ("", "")
+    };
+    let url = crate::settings::github_url(&format!(
+        "https://raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter{suffix}/HEAD/NeverSink%27s%20filter{number}%20-%20{level}-{label}.filter"
+    ));
+    let path = crate::images::cache_dir()
+        .join("filters")
+        .join(format!("{game}-{level}.cache"));
+    let data = String::from_utf8(cached_download(&path, &url, 16 * 1024 * 1024)?)
+        .map_err(|e| e.to_string())?;
+    if data.len() < 10000
+        || !data.contains("\nShow")
+        || !data.contains("PlayAlertSound")
+        || !data.contains("NeverSink")
+    {
+        return Err("Invalid NeverSink download".into());
+    }
+    Ok(data.trim_start_matches('\u{feff}').to_owned())
+}
+
+const MANIFEST: &str = include_str!("mapping.json");
+#[derive(Deserialize)]
+struct Pack {
+    folder: String,
+    files: HashMap<String, String>,
+    items: HashMap<String, String>,
+}
+static PACK: std::sync::LazyLock<Pack> = std::sync::LazyLock::new(|| {
+    let mut pack: Pack = serde_json::from_str(MANIFEST).expect("embedded sound mapping");
+    // The two games differ in the capitalization of e.g. An Audience with the King.
+    pack.items = pack
+        .items
+        .into_iter()
+        .map(|(name, file)| (name.to_ascii_lowercase(), file))
+        .collect();
+    pack
+});
+
+const SOUND_URL: &str = "https://github.com/huacnlee/pobt/releases/download/v0.13.0/sounds.zip";
+
+// The release asset may be replaced in place. Fetch once per batch.
+fn download_sounds() -> Result<Vec<u8>, String> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let path = crate::images::cache_dir().join("filters/sounds.cache");
+    cached_download(
+        &path,
+        &crate::settings::github_url(SOUND_URL),
+        64 * 1024 * 1024,
+    )
+}
+
+fn install_sounds(dir: &Path, data: Vec<u8>) -> Result<(), String> {
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(data)).map_err(|e| e.to_string())?;
+    // Read only the expected paths. Finish extraction before replacing any existing sound.
+    let mut files = Vec::new();
+    for name in PACK.files.values() {
+        let mut entry = zip.by_name(name).map_err(|e| format!("{name}: {e}"))?;
+        if entry.size() > 8 * 1024 * 1024 {
+            return Err(format!("{name} is too large"));
+        }
+        let mut bytes = Vec::new();
+        entry.read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+        files.push((dir.join(name), bytes));
+    }
+    files.push((dir.join("mapping.json"), MANIFEST.as_bytes().to_vec()));
+    fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    for (path, bytes) in files {
+        if fs::read(&path).ok().as_ref() != Some(&bytes) {
+            replace(&path, &bytes).map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(())
+}
+
+fn category(block: &[&str]) -> Option<&'static str> {
+    let has = |key: &str| block.iter().any(|l| l.trim().starts_with(key));
+    let class = block
+        .iter()
+        .find_map(|l| l.trim().strip_prefix("Class "))?
+        .trim_start_matches("==")
+        .trim()
+        .trim_matches('"');
+    let unique = has("Rarity Unique") || has("Rarity == Unique");
+    Some(match class {
+        "Maps" | "Waystones" if has("AnyEnchantment True") => "附魔地图",
+        "Maps" | "Waystones" if has("WaystoneTier >= 15") || has("MapTier >= 15") => "高级地图",
+        "Maps" | "Waystones" => "地图",
+        "Map Fragments" => "地图碎片",
+        "Jewels" | "Abyss Jewels" => {
+            if unique {
+                "传奇珠宝"
+            } else {
+                "珠宝"
+            }
+        }
+        "Relics" | "Sanctum Relics" => {
+            if unique {
+                "传奇遗物"
+            } else {
+                "遗物"
+            }
+        }
+        "Flasks" | "Life Flasks" | "Mana Flasks" | r#"Life Flasks" "Mana Flasks"# => {
+            if unique {
+                "传奇药剂"
+            } else {
+                "药剂"
+            }
+        }
+        "Quest Items" | r#"Instance Local Items" "Quest Items"# => "任务物品",
+        "Skill Gems"
+        | "Support Gems"
+        | "Active Skill Gems"
+        | "Uncut Skill Gems"
+        | r#"Skill Gems" "Support Gems"# => "宝石",
+        "Expedition Logbooks" => "探险日志",
+        "Tablets" | "Precursor Tablets" => "墓碑",
+        _ if unique => "传奇装备",
+        _ => return None,
+    })
+}
+
+fn family(name: &str, high: bool) -> Option<&'static str> {
+    Some(match name {
+        n if n.contains("Essence of ") => {
+            if high || n.starts_with("Greater ") || n.starts_with("Perfect ") {
+                "高级精华"
+            } else {
+                "精华"
+            }
+        }
+        n if n.starts_with("Omen of ") => {
+            if high {
+                "高级预兆"
+            } else {
+                "预兆"
+            }
+        }
+        n if n.ends_with(" Catalyst") => "催化剂",
+        n if n.ends_with(" Artifact") => "文物",
+        n if n.contains("Soul Core of ") => "核心",
+        n if n.ends_with(" Rune") => "符文",
+        n if n.ends_with(" Shard") => "通货碎片",
+        n if n.ends_with(" Breachstone") => "裂隙石",
+        n if n.ends_with(" Precursor Tablet") => "墓碑",
+        n if n.starts_with("Uncut ") && n.contains("Gem") => "宝石",
+        _ => return None,
+    })
+}
+
+fn tokens(line: &str) -> impl Iterator<Item = &str> {
+    line.split('#').next().unwrap_or("").split_whitespace()
+}
+
+// Split only exact, quoted alternatives, preserving all other conditions and
+// Continue semantics. Each item can still match at most one copy of the rule.
+fn render(source: &str) -> (String, BTreeSet<String>) {
+    let folder = &PACK.folder;
+    let mut used = BTreeSet::new();
+    let mut output = String::with_capacity(source.len());
+    let lines: Vec<_> = source.lines().collect();
+    let mut starts: Vec<_> = lines
+        .iter()
+        .enumerate()
+        .filter_map(|(i, l)| {
+            matches!(tokens(l).next(), Some("Show" | "Hide" | "Minimal")).then_some(i)
+        })
+        .collect();
+    starts.push(lines.len());
+    for line in &lines[..starts[0]] {
+        output.push_str(line);
+        output.push('\n')
+    }
+    for pair in starts.windows(2) {
+        let block = &lines[pair[0]..pair[1]];
+        let find = |key: &str| block.iter().position(|l| tokens(l).next() == Some(key));
+        let alert = block.iter().position(|l| {
+            matches!(
+                tokens(l).next(),
+                Some("PlayAlertSound" | "PlayAlertSoundPositional")
+            )
+        });
+        if tokens(block[0]).next() != Some("Show")
+            || alert.is_none()
+            || find("CustomAlertSound").is_some()
+            || find("CustomAlertSoundOptional").is_some()
+        {
+            for line in block {
+                output.push_str(line);
+                output.push('\n')
+            }
+            continue;
+        }
+        let alert = alert.unwrap();
+        let base = find("BaseType");
+        let header = block[0];
+        let high = header.contains("!apex_") || header.contains("!currency_a");
+        let tag = if header.contains("$type->gems") {
+            Some("宝石")
+        } else if header.contains("$type->exoticbases") {
+            Some("高阶装备底子")
+        } else if header.contains("$type->uniques") {
+            Some("传奇装备")
+        } else {
+            None
+        };
+        let fallback = category(block).or(tag).and_then(|s| PACK.files.get(s));
+        let mut groups: std::collections::BTreeMap<Option<&String>, Vec<&str>> = Default::default();
+        if let Some(i) = base {
+            let code = block[i].split('#').next().unwrap().trim();
+            if let Some(list) = code
+                .strip_prefix("BaseType")
+                .and_then(|s| s.trim_start().strip_prefix("=="))
+            {
+                let parts: Vec<_> = list.split('"').collect();
+                if parts.len() >= 3
+                    && parts.len() % 2 == 1
+                    && parts.iter().step_by(2).all(|s| s.trim().is_empty())
+                {
+                    for &name in parts.iter().skip(1).step_by(2) {
+                        let sound = PACK
+                            .items
+                            .get(&name.to_ascii_lowercase())
+                            .or_else(|| family(name, high).and_then(|s| PACK.files.get(s)))
+                            .or(fallback);
+                        groups.entry(sound).or_default().push(name);
+                    }
+                }
+            }
+        }
+        if groups.is_empty() {
+            groups.insert(fallback, vec![]);
+        }
+        let split = groups.len() > 1;
+        for (sound, names) in groups {
+            for (i, line) in block.iter().enumerate() {
+                if Some(i) == base && split {
+                    output.push_str(&format!("\tBaseType == \"{}\"", names.join("\" \"")));
+                } else if let Some(file) = sound.filter(|_| i == alert) {
+                    used.insert(file.clone());
+                    let volume = tokens(line).nth(2).unwrap_or("300");
+                    output.push_str(&format!("\tCustomAlertSound \"{folder}\\{file}\" {volume}"));
+                } else {
+                    output.push_str(line)
+                }
+                output.push('\n');
+            }
+        }
+    }
+    (output, used)
+}
+
+fn digest(s: &str) -> String {
+    format!("{:x}", Sha256::digest(s.as_bytes()))
+}
+
+fn installed(path: &Path) -> Result<Option<Installed>, String> {
+    let data = match fs::read_to_string(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        other => other.map_err(|e| e.to_string())?,
+    };
+    let conflict = format!(
+        "{} has local changes. Rename it before installing.",
+        path.display()
+    );
+    let (header, body) = data.split_once('\n').ok_or_else(|| conflict.clone())?;
+    let info: Installed = serde_json::from_str(
+        header
+            .strip_prefix(HEADER)
+            .ok_or_else(|| conflict.clone())?,
+    )
+    .map_err(|_| conflict.clone())?;
+    if digest(body) != info.hash {
+        return Err(conflict);
+    }
+    Ok(Some(info))
+}
+
+fn replace(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    fs::create_dir_all(path.parent().unwrap())?;
+    let temp = path.with_extension(format!("{}.tmp", std::process::id()));
+    let mut file = fs::File::create_new(&temp)?;
+    let result = (|| {
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&temp, path)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(temp);
+    }
+    result
+}
+
+#[rustfmt::skip]
+const NAMES: [(&str, [&str; 7]); 4] = [
+    ("en", ["Start", "Campaign", "League Start", "Atlas", "Atlas Gear", "Atlas Speed", "Treasure"]),
+    ("zh-rCN", ["起步", "剧情", "开荒通用", "异界", "异界成型", "异界速刷", "打宝"]),
+    ("zh-rTW", ["起步", "劇情", "拓荒通用", "異界", "異界成形", "異界速刷", "打寶"]),
+    ("ko-KR", ["시작", "캠페인", "리그 시작", "아틀라스", "장비 완성", "아틀라스 속도전", "득템"]),
+];
+
+#[rustfmt::skip]
+const OLD_NAMES: [[&str; 7]; 4] = [
+    ["Soft","Regular","Semi-Strict","Strict","Very-Strict","Uber-Strict","Uber-Plus"],
+    ["宽松","常规","半严格","严格","非常严格","超严格","极严格"],
+    ["寬鬆","一般","半嚴格","嚴格","非常嚴格","超嚴格","極嚴格"],
+    ["느슨함","일반","약간 엄격","엄격","매우 엄격","초엄격","최고 엄격"],
+];
+
+fn run(
+    language: &str,
+    root: &Path,
+    game: &str,
+    action: &str,
+    download: impl Fn(&str, usize) -> Result<String, String>,
+    audio: impl FnOnce() -> Result<Vec<u8>, String>,
+) -> Result<Value, String> {
+    let dir = root.join(match game {
+        "poe1" => "Path of Exile",
+        "poe2" => "Path of Exile 2",
+        _ => return Err("Invalid game".into()),
+    });
+    if action == "directory" {
+        fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        return Ok(json!({"path":dir}));
+    }
+    let labels = &NAMES
+        .iter()
+        .find(|(lang, _)| *lang == language)
+        .unwrap_or(&NAMES[0])
+        .1;
+    let names: [String; 7] = std::array::from_fn(|level| format!("POBT-{level}-{}", labels[level]));
+    let paths = names
+        .each_ref()
+        .map(|name| dir.join(format!("{name}.filter")));
+    // A language switch must not lose the subscription. Only migrate intact managed files.
+    let mut obsolete = Vec::new();
+    for (level, label) in LEVELS.iter().enumerate() {
+        let legacy = format!("POBT-NeverSink-{level}-{label}.filter");
+        let variants = NAMES
+            .iter()
+            .map(|(_, list)| format!("POBT-{level}-{}.filter", list[level]));
+        let old = OLD_NAMES
+            .iter()
+            .map(|list| format!("POBT-{}.filter", list[level]));
+        for file in variants.chain(old).chain([legacy]).collect::<BTreeSet<_>>() {
+            let path = dir.join(file);
+            if path != paths[level]
+                && let Ok(Some(info)) = installed(&path)
+            {
+                obsolete.push((level, path, info));
+            }
+        }
+    }
+    let single = dir.join("POBT-NeverSink.filter");
+    if let Ok(Some(info)) = installed(&single) {
+        obsolete.push((2, single, info));
+    }
+    let mut current = paths
+        .iter()
+        .map(|path| installed(path))
+        .collect::<Result<Vec<_>, _>>()?;
+    let previous = current
+        .iter()
+        .flatten()
+        .next()
+        .or_else(|| obsolete.first().map(|(_, _, info)| info))
+        .map(|i| i.options.clone());
+    let options = match action {
+        "status" => None,
+        "check" => previous,
+        "startup" => previous.filter(|o| o.auto),
+        _ => Some(serde_json::from_str::<Options>(action).map_err(|e| e.to_string())?),
+    };
+    let shared = dir.join(&PACK.folder);
+    if let Some(options) = options {
+        // No partial install on network failure, even if the last level fails.
+        let mut pending = Vec::new();
+        for (level, path) in paths.iter().enumerate() {
+            let source = download(game, level).map_err(|e| format!("{}: {e}", LEVELS[level]))?;
+            let (body, sounds) = if options.custom {
+                render(&source)
+            } else {
+                (source, BTreeSet::new())
+            };
+            let next = Installed {
+                options: options.clone(),
+                hash: digest(&body),
+                sounds,
+            };
+            if current[level].as_ref() != Some(&next) {
+                let header = serde_json::to_string(&next).map_err(|e| e.to_string())?;
+                pending.push((level, path, next, format!("{HEADER}{header}\n{body}")));
+            }
+        }
+        if action == "check" {
+            let updates: Vec<_> = pending
+                .iter()
+                .map(|(level, _, _, _)| &names[*level])
+                .collect();
+            return Ok(json!({"updates":updates}));
+        }
+        let pack = if options.custom { Some(audio()?) } else { None };
+        for (level, path, _, _) in &pending {
+            if installed(path)? != current[*level] {
+                return Err(format!("{} changed during download", path.display()));
+            }
+        }
+        if let Some(data) = pack {
+            install_sounds(&shared, data)?;
+        }
+        for (level, path, next, data) in pending {
+            replace(path, data.as_bytes()).map_err(|e| e.to_string())?;
+            current[level] = Some(next);
+        }
+        for (_, path, info) in obsolete {
+            if installed(&path)?.as_ref() == Some(&info) {
+                fs::remove_file(path).map_err(|e| e.to_string())?;
+            }
+        }
+    } else {
+        for (level, _, info) in obsolete {
+            current[level].get_or_insert(info);
+        }
+    }
+    let count = current.iter().flatten().count();
+    let options = current.iter().flatten().next().map(|i| &i.options);
+    Ok(
+        json!({"names":names,"options":options,"count":count,"total":LEVELS.len(),"path":dir,"shared":shared}),
+    )
+}
+
+pub fn api(game: &str, action: &str, language: &str) -> String {
+    static LOCKS: [std::sync::Mutex<()>; 2] =
+        [std::sync::Mutex::new(()), std::sync::Mutex::new(())];
+    // Reads can use the last installed files while a startup download is in progress.
+    let _guard = (!matches!(action, "status" | "directory")).then(|| {
+        LOCKS[usize::from(game == "poe2")]
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+    });
+    let result = dirs::document_dir()
+        .ok_or_else(|| "Documents unavailable".to_string())
+        .and_then(|dir| {
+            run(
+                language,
+                &dir.join("My Games"),
+                game,
+                action,
+                fetch,
+                download_sounds,
+            )
+        });
+    result
+        .unwrap_or_else(|error| json!({"error":error}))
+        .to_string()
+}
+
+#[cfg(test)]
+mod tests;

@@ -11,7 +11,8 @@ import { BuildEditor, editorBack, editorBackLabel, editorScreen } from "./editor
 import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
-import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
+import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, Funnel, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
+import { Filters, filterLabel, startFilters } from "./Filters";
 import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, pobConfiguring, saveSettings, translationCheck } from "./app-settings";
 import { chooseMarketRealm, isTencent, marketRealm, realmsOf } from "./editor/market-realm";
 import { PatchPage } from "./patch/PatchView";
@@ -678,6 +679,7 @@ function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
     { id: "pob" as MainTab, label: t().pob },
     { id: "market" as MainTab, label: marketLabel() },
     { id: "patch" as MainTab, label: patchLabel() },
+    { id: "filters" as MainTab, label: filterLabel() },
     { id: "leveling" as MainTab, label: levelingLabel() },
     { id: "characters" as MainTab, label: accountStrings(currentLanguage()).open },
     ...(appGame() === "poe1" ? [{ id: "atlas" as MainTab, label: atlasLabel() }] : []),
@@ -842,7 +844,7 @@ function TitleBar(props: {
 }
 
 /** The icon of a feature's entry on the home. */
-const ENTRY_ICONS: Partial<Record<MainTab, string>> = { characters: Users, market: ChartCandlestick, patch: WandSparkles, leveling: Route, atlas: MapIcon };
+const ENTRY_ICONS: Partial<Record<MainTab, string>> = { characters: Users, filters: Funnel, market: ChartCandlestick, patch: WandSparkles, leveling: Route, atlas: MapIcon };
 
 /** An entry of the home: a feature on a panel framed by the double trim line (the game cards' of old), its icon, its
  * name in the display face and a line of what it is; the trim lit and a cold glow on hover. Smaller than POB's. */
@@ -915,7 +917,7 @@ function Launcher() {
               {(x) => (
                 <HomeEntry
                   label={x().label}
-                  hint={(t().entryHints as Record<string, string>)[x().id]}
+                  hint={x().id === "filters" ? "NeverSink · PoE 1 / 2" : (t().entryHints as Record<string, string>)[x().id]}
                   icon={ENTRY_ICONS[x().id]}
                   onPress={() => openTab(x().id)}
                   testID={`home-${x().id.replace(":", "-")}`}
@@ -1775,12 +1777,14 @@ export function App() {
   provideApp({ openCharacters: () => openTab("characters"), openEditor: () => openTab("pob"), openPro });
   // the price check's hotkey and clipboard, as chosen: from the start, whichever tab shows
   void startPriceCheck();
+  startFilters();
   /** A tab's screen. */
   const screen = (tab: MainTab): JSX.Element => {
     if (tab === "home") return <Launcher />;
     if (tab === "pob") return <PobTab t={t} running={running} progress={progress} onStartClassic={startClassic} configuring={configuring} onConfigured={() => configuring.set(false)} />;
     if (tab === "characters") return <Characters t={t} />;
     if (tab === "market") return <MarketView />;
+    if (tab === "filters") return <Filters />;
     if (tab === "patch")
       return (
         <NavStack state={patchStack} class="flex-1">

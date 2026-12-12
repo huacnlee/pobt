@@ -89,6 +89,49 @@ test("opens the market in its tab", async () => {
   await app.waitFor("text:离线：连不上 poe.ninja（可能需要代理）", { timeout: 15000 });
 });
 
+test("opens NeverSink filters from the launcher", async () => {
+  const names = ["0-起步", "1-剧情", "2-开荒通用", "3-异界", "4-异界成型", "5-异界速刷", "6-打宝"].map((name) => "POBT-" + name);
+  const actions: string[] = [];
+  let opened = "";
+  const app = await open("../App.tsx", {
+    width: 960, height: 640,
+    modules: {
+      "pobt/native": {
+        "Pob.openDir": (path: string) => { opened = path; },
+        "Pob.lootFilter": (_game: string, action: string) => {
+          if (action === "check") return JSON.stringify({ updates: ["POBT-4-异界成型"] });
+          if (action.startsWith("{")) actions.push(action);
+          const options = actions.length ? JSON.parse(actions[0]) : null;
+          return JSON.stringify({ names, options, count: options ? 7 : 0, total: 7, path: "test", shared: "test/sounds" });
+        },
+      },
+    },
+  });
+  await home(app);
+  await app.press("id:home-filters");
+  await app.waitFor("id:main-filters");
+  await app.waitFor("id:filter-install");
+  await app.waitFor("text:全部安装");
+  await app.press("打开过滤器目录");
+  expect(opened).toBe("test");
+  expect(app.texts()).toContain("一次安装 7 档，在游戏内切换");
+  for (const name of names) expect(app.texts()).toContain(name);
+  expect(app.texts()).toContain("新手和赛季开荒推荐直接用 2 档。剧情期间不用按角色等级换档。");
+  expect(app.texts()).toContain("新手首选 · 剧情练级和赛季开荒");
+  const poe2 = app.texts().some((text) => text.includes("Path of Exile 2"));
+  expect(app.texts().some((text) => text.includes(poe2 ? "区域等级 65" : "物品等级 68"))).toBe(true);
+  expect(app.texts()).toContain(poe2 ? "T14+ 引路石，优先捡通货" : "T11+ 地图，重视清图速度");
+  expect(app.texts()).not.toContain("2 · Semi-Strict");
+  await app.press("使用中文掉落音效（51 个 MP3）");
+  expect(app.texts().some((text) => text.endsWith("sounds"))).toBe(true);
+  await app.press("id:filter-install");
+  await app.waitFor("text:已安装 7 / 7");
+  await app.press("检查更新");
+  await app.waitFor("text:可更新 · POBT-4-异界成型");
+  expect(actions.length).toBe(1);
+  expect(actions[0]).toBe(JSON.stringify({ custom: true, auto: true }));
+});
+
 test("opens the price patch in its tab", async () => {
   // No game kept: it offers to add one's folder.
   const app = await open("../App.tsx", { width: 1280, height: 820, storage: { "patch.games": "[]" }, network: { "https://poe.ninja/*": () => ({ error: "offline" }) } });
