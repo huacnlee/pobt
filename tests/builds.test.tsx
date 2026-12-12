@@ -1,6 +1,7 @@
 import { exists } from "fs/promises";
 import { homedir } from "os";
 import { expect, open, test } from "nsh/test";
+import index from "../src/editor/ninja/test/poe1-index.json";
 
 // builds.fixture.tsx's builds folder
 const BUILDS = `${homedir().replace(/\\/g, "/")}/.pobt-test/builds/`;
@@ -30,4 +31,21 @@ test("moves a folder into another by dragging it there", async () => {
   for (let i = 0; i < 50 && !(await exists(`${BUILDS}Act/Maps`)); i++) await new Promise((r) => setTimeout(r, 200));
   expect(await exists(`${BUILDS}Act/Maps`)).toBe(true);
   expect(await exists(`${BUILDS}Maps`)).toBe(false);
+});
+
+// Needs an installed Path of Building. Popular: what poe.ninja says the league plays most; a class and skill opens its
+// characters on poe.ninja (in the system's browser here, where no web view shows pages).
+test("shows the league's most played builds from poe.ninja and opens one's characters there", async () => {
+  const app = await open("../src/editor/builds.fixture.tsx", {
+    width: 1200,
+    height: 800,
+    network: { "https://poe.ninja/poe1/api/data/build-index-state": { body: index }, "*": { error: "offline" } },
+  });
+  await app.waitFor("id:builds-popular", { timeout: 25000 });
+  await app.press("id:builds-popular");
+  await app.waitFor("text:Righteous Fire", { timeout: 10000 });
+  expect(app.texts()).toContain("124,456 characters on poe.ninja");
+  await app.press("text:Righteous Fire");
+  await app.waitUntil(() => app.openedUrls().length > 0, { timeout: 5000 });
+  expect(app.openedUrls()).toContain("https://poe.ninja/poe1/builds/covens?class=Chieftain&skills=Righteous%20Fire");
 });

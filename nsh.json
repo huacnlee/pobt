@@ -49,7 +49,9 @@
     "webview": {
       "hosts": [
         "www.poelab.com",
-        "poelab.com"
+        "poelab.com",
+        "poe.ninja",
+        "www.poe.ninja"
       ]
     },
     "picker": true,

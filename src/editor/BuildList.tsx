@@ -13,6 +13,7 @@ import { applyPobUpdate, build, type BuildEntry, checkPobUpdate, deleteEntry, li
 import { nsmetry } from "../analytics";
 import { className, listingBuilds, loadEveryBuild, rememberedMode, shown, usedAgo } from "./BuildPicker";
 import { loadOpened } from "./recent/opened";
+import { PopularBuilds } from "./ninja/NinjaBuilds";
 
 /** The folders expanded and the sort: kept while the editor is open, as POB keeps them. */
 const expanded = signal<string[]>([]);
@@ -190,8 +191,9 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
   const filter = signal("");
   const typed = signal("");
   const error = signal("");
-  // Recent (every build, the most recently written or opened first) or Folders (POB's tree): remembered
-  const { mode, set: setMode } = rememberedMode("builds.listMode");
+  // Recent (every build, the most recently written or opened first), Folders (POB's tree) or Popular (what poe.ninja
+  // says a league plays most): remembered
+  const { mode, set: setMode } = rememberedMode("builds.listMode", ["recent", "folders", "popular"] as const);
   void loadOpened();
   effect(() => {
     if (mode() === "recent") untracked(() => void loadEveryBuild());
@@ -425,11 +427,13 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
             items={[
               { value: "recent", label: t("pickerRecent"), testID: "builds-recent" },
               { value: "folders", label: t("pickerFolders"), testID: "builds-folders" },
+              { value: "popular", label: t("pickerPopular"), testID: "builds-popular" },
             ]}
             value={mode()}
-            onChange={setMode}
+            onChange={(v) => setMode(v as "recent" | "folders" | "popular")}
           />
-          {/* the search and, by folder, its order: one field */}
+          {/* the search and, by folder, its order: one field; Popular has none */}
+          <If when={mode() !== "popular"}>
           <View class="flex-row items-center">
             <Input
               value={typed()}
@@ -449,7 +453,8 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
               />
             </If>
           </View>
-          <If when={typed()}>
+          </If>
+          <If when={typed() && mode() !== "popular"}>
             <Text style={{ fontFamily: BODY, fontSize: 12, color: C.muted }}>{`${mode() === "recent" ? recent().length : entries().length}`}</Text>
           </If>
           <View class="flex-1" />
@@ -484,6 +489,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
               paddingBottom: 4,
             }}
           >
+            <If when={mode() !== "popular"} else={<PopularBuilds game={service.game() ?? "poe1"} />}>
             <If
               when={mode() === "folders"}
               else={
@@ -513,6 +519,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
               renderItem={(e) => <Row entry={byId.get(e.id)} tree={e} onMenu={(ev) => void menu(byId.get(e.id), ev)} drag={drag(e.id)} />}
               empty={<Empty class="flex-1" title={top.loading() ? "" : t("emptyFolder")} description={top.loading() ? "" : t("emptyFolderHint")} />}
             />
+            </If>
             </If>
           </View>
           <View style={{ position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", pointerEvents: "box-none" }}>
