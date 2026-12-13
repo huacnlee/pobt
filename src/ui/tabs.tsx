@@ -12,12 +12,26 @@ export interface TabItem<T extends string> {
   testID?: string;
   /** A small gold icon before its name (a crown: POBT Pro's, not opened by the account). */
   icon?: IconName;
+  /** A small dot of this colour before its name (data's colour: a weapon set's, as Path of Building colours it). */
+  dot?: string;
 }
 
 /** A tab's name, after its icon when it has one. */
-function Label(props: { icon?: IconName; class: string; classList: Record<string, boolean>; children: string }) {
+function Label(props: { icon?: IconName; dot?: string; class: string; classList: Record<string, boolean>; children: string }) {
+  const plain = () => (
+    <If when={props.dot} else={<Text class={props.class} classList={props.classList}>{props.children}</Text>}>
+      {(dot) => (
+        <View class="flex-row items-center gap-1.5">
+          <View class="size-2 rounded-full" style={{ backgroundColor: dot() }} />
+          <Text class={props.class} classList={props.classList}>
+            {props.children}
+          </Text>
+        </View>
+      )}
+    </If>
+  );
   return (
-    <If when={props.icon} else={<Text class={props.class} classList={props.classList}>{props.children}</Text>}>
+    <If when={props.icon} else={plain()}>
       {(icon) => (
         <View class="flex-row items-center gap-1">
           <Icon name={icon()} size="xs" tone="primary" />
@@ -53,6 +67,7 @@ export function Segmented<T extends string>(props: { items: TabItem<T>[]; value:
             >
               <Label
                 icon={item().icon}
+                dot={item().dot}
                 class={`text-xs ${WASH}`}
                 classList={{ "font-medium text-foreground": props.value === item().value, "text-muted-foreground": props.value !== item().value }}
               >

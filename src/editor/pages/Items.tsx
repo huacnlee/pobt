@@ -8,7 +8,7 @@ import { CopyName, copyName, marketKind, marketName } from "../copy";
 import { plain } from "../ColoredText";
 import { t, tr } from "../i18n";
 import { build } from "../session";
-import { equip, equipItem, type ItemInfo, type ItemsData, itemTitle, rarityOf, readItems, setActiveSet, setFlask, setWeaponSet, type SlotInfo, type TipLine, tooltipOf } from "./items/data";
+import { equip, equipItem, type ItemInfo, type ItemsData, itemTitle, rarityOf, readItems, setActiveSet, setFlask, setWeaponSet, type SlotInfo, type WeaponSet, type TipLine, tooltipOf } from "./items/data";
 import { ItemHover } from "./items/ItemHover";
 import { ItemTip, RARITY_TEXT } from "./items/ItemTip";
 import { ItemWindow, type WindowKind } from "./items/ItemWindow";
@@ -122,12 +122,9 @@ export function ItemsPage() {
           </Text>
           <Segmented
             label={s("weaponSet")}
-            value={d()?.weaponSet === 2 ? "2" : "1"}
-            onChange={(k) => void setWeaponSet(k === "2" ? 2 : 1)}
-            items={[
-              { value: "1", label: "I" },
-              { value: "2", label: "II" },
-            ]}
+            value={String(d()?.weaponSet ?? 1)}
+            onChange={(k) => void setWeaponSet(Number(k) as WeaponSet)}
+            items={(["I", "II", "III"] as const).slice(0, Math.max(2, d()?.weaponSets ?? 2)).map((label, i) => ({ value: String(i + 1), label }))}
           />
           <View class="flex-1" />
           <If when={build.busy() || data.loading()}>

@@ -869,6 +869,33 @@ return function(s)
 		return out
 	end
 
+	-- PoE2's weapon set passives (POB's `allocMode`): the set the tree allocates for now (0: the main tree), how many
+	-- sets the build can use, each set's colour (POB's WEAPONSET<n>), and the allocated nodes of a set as
+	-- `{ id, set }`. Nil on a POB without them (PoE1's).
+	local function weaponSets(b, sp)
+		if sp.allocMode == nil then
+			return nil
+		end
+		local nodes, most = { }, 0
+		for id, node in pairs(sp.allocNodes) do
+			local set = node.allocMode or 0
+			if set > 0 then
+				nodes[#nodes + 1] = { id, set }
+				most = math.max(most, set)
+			end
+		end
+		table.sort(nodes, function(x, y)
+			return x[1] < y[1]
+		end)
+		local t = b.itemsTab
+		local count = math.max(t and s.weaponSetCount and s.weaponSetCount(t) or 2, most)
+		local colours = { }
+		for set = 1, count do
+			colours[set] = colorCodes["WEAPONSET" .. set] or colorCodes.NORMAL
+		end
+		return { mode = sp.allocMode, count = count, colours = colours, nodes = nodes }
+	end
+
 	-- What changes as the build changes: the allocation, class and ascendancy, points, the spec list, the search, and
 	-- cluster jewel nodes (`extra`).
 	function ops.read()
@@ -903,6 +930,7 @@ return function(s)
 			matches = matches(b.treeTab.viewer.searchStr),
 			extra = { nodes = nodeColumns(extraNodes, ascIndex), edges = extraEdges, asc = asc },
 			jewels = jewels(b, sp, env and env.grantedPassives),
+			weaponSets = weaponSets(b, sp),
 			convert = convertLine(b, sp),
 			-- PassiveTreeView's view as the build saved it (zoomLevel, and the offset of the tree's centre in pixels)
 			view = { level = b.treeTab.viewer.zoomLevel or 3, x = b.treeTab.viewer.zoomX or 0, y = b.treeTab.viewer.zoomY or 0 },
@@ -982,7 +1010,9 @@ return function(s)
 		end)
 		local path = { }
 		if not node.alloc and node.path and #(node.intuitiveLeapLikesAffecting or { }) == 0 then
-			path = ids(node.path)
+			-- PoE2's: the path the weapon set allocated for takes (PassiveSpec:GetEffectiveAllocationPath)
+			local sp = b.spec
+			path = ids(sp.GetEffectiveAllocationPath and sp:GetEffectiveAllocationPath(node) or node.path)
 		end
 		return {
 			id = node.id,
@@ -1001,6 +1031,68 @@ return function(s)
 		b.buildFlag = true
 	end
 
+	-- The choices a PoE2 passive offers when it is allocated, as `{ id, label }` (the option's place, its name and
+	-- stats joined by " / "): a multiple-choice passive's variants, an attribute passive's unlocked attributes. Nil for
+	-- the others.
+	local function choicesOf(sp, node)
+		local tree = sp.tree.nodes[node.id]
+		if not tree or not tree.options then
+			return nil
+		end
+		local out = { }
+		if tree.isMultipleChoiceVariant and sp.SwitchVariantNode then
+			for i, option in ipairs(tree.options) do
+				local parts = { option.name or "" }
+				for _, line in ipairs(option.sd or option.stats or { }) do
+					parts[#parts + 1] = line
+				end
+				out[#out + 1] = { id = i, label = table.concat(parts, " / ") }
+			end
+		elseif tree.isAttribute and sp.SwitchAttributeNode and sp.GetUnlockedAttributeListForNodeId then
+			local unlocked = { }
+			for _, name in ipairs(sp:GetUnlockedAttributeListForNodeId(node.id)) do
+				unlocked[name] = true
+			end
+			for i, option in ipairs(tree.options) do
+				if unlocked[option.dn] then
+					local parts = { option.dn }
+					for _, line in ipairs(option.sd or { }) do
+						parts[#parts + 1] = line
+					end
+					out[#out + 1] = { id = i, label = table.concat(parts, " / ") }
+				end
+			end
+		end
+		return #out > 0 and out or nil
+	end
+
+	-- PassiveTreeView:IsConnectedToWeaponSetNodes: the path to `node`, or a neighbour, holds a weapon set's node.
+	local function connectedToWeaponSet(node)
+		for i = 2, #(node.path or { }) do
+			if node.path[i].alloc and (node.path[i].allocMode or 0) > 0 then
+				return true
+			end
+		end
+		for _, other in ipairs(node.linked or { }) do
+			if other.alloc and (other.allocMode or 0) > 0 then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- PoE2: the weapon set the tree allocates for (`{ set }`, 0 the main tree), as PassiveTreeView's Alt+wheel sets it.
+	function ops.allocMode(a)
+		local b = s.build()
+		local sp = spec()
+		assert(sp.allocMode ~= nil, "this Path of Building has no weapon set passives")
+		local set = math.floor(tonumber(a.set) or 0)
+		local sets = weaponSets(b, sp)
+		assert(set >= 0 and set <= sets.count, "the build has no weapon set " .. tostring(a.set))
+		sp.allocMode = set
+		return { mode = set }
+	end
+
 	-- PassiveTreeView's left click on node `id`: deallocate it (with what depends on it), or allocate the path to it;
 	-- on another ascendancy's node, change to that ascendancy first (`{ confirm }` when that would reset the tree:
 	-- call again with `choice` "continue" to reset or "connect" to connect a start node of the class).
@@ -1009,10 +1101,23 @@ return function(s)
 		local b = s.build()
 		local sp = spec()
 		local node = nodeOf(a.id)
+		-- PoE2's weapon set passives (PassiveTreeView's rules): keystones and jewel sockets are the main tree's only
+		local mode = sp.allocMode or 0
+		local global = node.type == "Keystone" or node.type == "Socket" or node.containJewelSocket
 		if node.alloc then
+			if global and mode > 0 and (node.allocMode or 0) == 0 then
+				return { done = false }
+			end
+			-- an attribute node goes back to a plain Attribute
+			if node.isAttribute and sp.hashOverrides then
+				sp.hashOverrides[node.id] = nil
+			end
 			sp:DeallocNode(node)
 			changed()
 			return { done = true }
+		end
+		if global and node.path and (mode > 0 or connectedToWeaponSet(node)) then
+			return { done = false }
 		end
 		if node.ascendancyName then
 			if node.isBloodline and sp.tree.alternate_ascendancies then
@@ -1087,6 +1192,12 @@ return function(s)
 			if node.type == "Mastery" and node.masteryEffects then
 				return { masteries = masteryEffects(node) }
 			end
+			-- PoE2: a passive of several kinds asks which (TreeTab:ModifyVariantPopup), an attribute passive which
+			-- attribute (TreeTab:ModifyAttributePopup); `tree.mastery` with its `kind` takes the answer
+			local options = choicesOf(sp, node)
+			if options then
+				return { masteries = options, kind = node.isMultipleChoiceVariant and "variant" or "attribute" }
+			end
 			sp:AllocNode(node)
 			changed()
 		end
@@ -1097,6 +1208,30 @@ return function(s)
 	function ops.mastery(a)
 		local tt = s.build().treeTab
 		local node = nodeOf(a.id)
+		local sp = spec()
+		if a.kind == "variant" then
+			local option = assert(node.options and node.options[tonumber(a.effect)], "no such choice")
+			assert(sp:SwitchVariantNode(node.id, option.effectId), "Path of Building did not take that choice")
+			node = sp.nodes[node.id] or node
+			if node.alloc then
+				sp:BuildAllDependsAndPaths()
+			else
+				sp:AllocNode(node)
+			end
+			changed()
+			return { done = true }
+		elseif a.kind == "attribute" then
+			local index = tonumber(a.effect)
+			assert(node.isAttribute and node.options and node.options[index], "no such attribute")
+			sp:SwitchAttributeNode(node.id, index)
+			sp.attributeIndex = index
+			node = sp.nodes[node.id] or node
+			if not node.alloc then
+				sp:AllocNode(node)
+			end
+			changed()
+			return { done = true }
+		end
 		assert(node.type == "Mastery" and node.masteryEffects, "not a mastery")
 		tt:SaveMasteryPopup(node, { selValue = { id = tonumber(a.effect) } })
 		return { done = true }

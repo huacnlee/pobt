@@ -3,7 +3,7 @@
 // tree does (allocate the path, deallocate with dependants, change ascendancy, choose a mastery effect); the tooltip is
 // POB's own, stat changes included.
 import { computed, resource, Scroll, signal, View } from "nsh";
-import { Button, Empty, Row, Modal, Text, Input, Icon } from "../../ui";
+import { Button, Empty, Row, Modal, Segmented, Text, Input, Icon } from "../../ui";
 import { ColoredText, plain } from "../ColoredText";
 import { t, tr } from "../i18n";
 import { PobControl } from "../PobControl";
@@ -33,6 +33,9 @@ type TreeState = {
   search: string;
   matches: number[];
   extra: Extra;
+  /** PoE2's weapon set passives: the set a click allocates for (0: the main tree), how many sets there are, each one's
+   * colour (POB's colour codes), and the allocated nodes of a set as `[id, set]`. Absent on PoE1's Path of Building. */
+  weaponSets?: { mode: number; count: number; colours: string[]; nodes: [number, number][] };
   /** TreeTab's older-tree line (POB's text and its buttons' labels), when the tree is not the latest version. */
   convert?: { text: string; button: string; allButton: string; current: string; latest: string };
 };
@@ -56,6 +59,9 @@ type ClickAnswer = {
   done?: boolean;
   confirm?: { title: string; text: string; continue: string; connect: string };
   masteries?: Mastery[];
+  /** PoE2: what the choices are, when they are not a mastery's effects: an attribute passive's attributes, or a
+   * multiple-choice passive's kinds. */
+  kind?: "attribute" | "variant";
 };
 
 /** How many search results the list shows. */
@@ -88,6 +94,23 @@ export function TreePage() {
   const overlay = () => (power.on() || power.compare() ? undefined : buildOverlay()?.tree);
   const tint = computed(() => overlay()?.tint() ?? power.tint(alloc()));
   const lit = computed(() => overlay()?.lit() ?? power.lit());
+  // PoE2's weapon set passives, drawn in their set's colour
+  const weaponSets = computed(() => {
+    const w = state()?.weaponSets;
+    if (!w) return undefined;
+    return { colours: w.colours.map((c) => c.replace(/^\^x/, "#")), of: new Map(w.nodes) };
+  });
+  const allocFor = async (set: number) => {
+    build.busy.set(true);
+    try {
+      await pob("tree.allocMode", { set });
+      await reload();
+    } catch (e) {
+      build.error.set(String((e as Error).message ?? e));
+    } finally {
+      build.busy.set(false);
+    }
+  };
 
   // the node under the pointer, and what POB says of it
   const hovered = signal<number | null>(null);
@@ -175,7 +198,7 @@ export function TreePage() {
 
   // a click, as PassiveTreeView takes it; a class change or a mastery asks first
   const confirm = signal<{ id: number; ask: NonNullable<ClickAnswer["confirm"]> } | null>(null);
-  const mastery = signal<{ id: number; name: string; effects: Mastery[] } | null>(null);
+  const mastery = signal<{ id: number; name: string; effects: Mastery[]; kind?: "attribute" | "variant" } | null>(null);
   const run = async (op: string, args: unknown) => {
     build.busy.set(true);
     try {
@@ -186,7 +209,11 @@ export function TreePage() {
       }
       if (answer.masteries) {
         const id = (args as { id: number }).id;
-        mastery.set({ id, name: model()?.byId.get(id)?.name ?? "", effects: answer.masteries });
+        mastery.set({ id, name: model()?.byId.get(id)?.name ?? "", effects: answer.masteries, kind: answer.kind });
+        return;
+      }
+      if (answer.done === false && state()?.weaponSets) {
+        build.error.set(tt("globalBlocked"));
         return;
       }
       await pob("settle");
@@ -243,6 +270,24 @@ export function TreePage() {
             </Text>
             <ColoredText raw text={state()?.points ?? ""} class="font-mono text-xs" />
           </View>
+          <If when={state()?.weaponSets}>
+            {(w) => (
+              <View class="flex-row items-center gap-2" accessibilityHint={tt("allocForHint")}>
+                <Text variant="label" tone="muted">
+                  {tt("allocFor")}
+                </Text>
+                <Segmented
+                  label={tt("allocFor")}
+                  value={String(w().mode)}
+                  onChange={(k) => void allocFor(Number(k))}
+                  items={[
+                    { value: "0", label: tt("mainTree") },
+                    ...w().colours.map((colour, i) => ({ value: String(i + 1), label: ["I", "II", "III"][i] ?? String(i + 1), dot: colour.replace(/^\^x/, "#") })),
+                  ]}
+                />
+              </View>
+            )}
+          </If>
           <PowerTools power={power} />
           <View class="flex-1" />
           <Timeless onShow={show} />
@@ -296,6 +341,7 @@ export function TreePage() {
               focus={focus()}
               tint={tint()}
               lit={lit()}
+              weaponSets={weaponSets()}
             />
           </If>
           <PowerPanel power={power} onFocus={show} has={(id) => !!model()?.byId.has(id)} />
@@ -416,7 +462,7 @@ export function TreePage() {
         <Modal
           open={!!mastery()}
           onOpenChange={(open) => open || (() => mastery.set(null))()}
-          title={`${tr(mastery()?.name ?? "")} · ${tt("chooseMastery")}`}
+          title={`${tr(mastery()?.name ?? "")} · ${tt(mastery()?.kind === "attribute" ? "chooseAttribute" : mastery()?.kind === "variant" ? "chooseVariant" : "chooseMastery")}`}
           footer={<Button variant="ghost" label={tt("cancel")} onPress={() => mastery.set(null)} />}
         >
           <If when={mastery()?.effects.length} else={<Text tone="muted">{tt("noEffects")}</Text>}>
@@ -429,7 +475,7 @@ export function TreePage() {
                       onPress={() => {
                         const m = mastery();
                         mastery.set(null);
-                        if (m) void run("tree.mastery", { id: m.id, effect: e().id });
+                        if (m) void run("tree.mastery", { id: m.id, effect: e().id, kind: m.kind });
                       }}
                     >
                       <View class="flex-1 gap-0.5 py-1">

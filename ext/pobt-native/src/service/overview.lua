@@ -119,13 +119,20 @@ return function(s)
 			end
 
 			-- a weapon set unused holding weapons while the one in use holds none of its own (or set 1 is in use)
-			local second = t.activeItemSet and t.activeItemSet.useSecondWeaponSet
-			local swapHeld = holds(t, "Weapon 1 Swap") or holds(t, "Weapon 2 Swap")
-			local mainHeld = holds(t, "Weapon 1") or holds(t, "Weapon 2")
-			if not second and swapHeld then
-				hints[#hints + 1] = { kind = "weaponSet", set = 2, from = 1 }
-			elseif second and mainHeld and not swapHeld then
-				hints[#hints + 1] = { kind = "weaponSet", set = 1, from = 2 }
+			local inUse = s.weaponSetOf(t)
+			local function setHolds(set)
+				local function slot(name)
+					return weaponSetSlotName and weaponSetSlotName(name, set) or set == 2 and name .. " Swap" or name
+				end
+				return holds(t, slot("Weapon 1")) or holds(t, slot("Weapon 2"))
+			end
+			if inUse == 1 or not setHolds(inUse) then
+				for set = 1, s.weaponSetCount(t) do
+					if set ~= inUse and setHolds(set) and (set > 1 or inUse > 1) then
+						hints[#hints + 1] = { kind = "weaponSet", set = set, from = inUse }
+						break
+					end
+				end
 			end
 		end
 		if emptySockets > 0 then
@@ -134,8 +141,14 @@ return function(s)
 
 		-- passive points not spent, by POB's own points line ("118 / 123   8 / 8")
 		local points = b.controls.pointDisplay and b.controls.pointDisplay.str or ""
-		local used, max, ascUsed, ascMax = points:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):match("(%d+)%s*/%s*(%d+)%s+(%d+)%s*/%s*(%d+)")
-		if used and (tonumber(used) < tonumber(max) or tonumber(ascUsed) < tonumber(ascMax)) then
+		-- the passives first and the ascendancy's last: PoE2's POB puts each weapon set's points between them
+		local counts = { }
+		for u, m in points:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):gmatch("(%d+)%s*/%s*(%d+)") do
+			counts[#counts + 1] = { u, m }
+		end
+		local used, max = unpack(counts[1] or { })
+		local ascUsed, ascMax = unpack(#counts > 1 and counts[#counts] or { })
+		if used and ascUsed and (tonumber(used) < tonumber(max) or tonumber(ascUsed) < tonumber(ascMax)) then
 			hints[#hints + 1] = { kind = "points", points = points }
 		end
 

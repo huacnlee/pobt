@@ -109,6 +109,18 @@ test("tree_drawing_is_shaped_for_tiles", async () => {
   expect(Number(m?.[3])).toBeGreaterThanOrEqual(512);
 });
 
+// PoE2's weapon set passives are drawn in their set's colour, as POB draws them: the connector between the set's two
+// allocated nodes (and the one to the main tree's node next to them), then a ring round each.
+test("tree_weapon_set_passives_in_their_colour", async () => {
+  const app = await open("./tree.fixture.tsx", { width: 1000, height: 700 });
+  await app.waitUntil(() => app.texts().some((t) => /^draws [1-9]/.test(t)), { timeout: 10000 });
+  await app.press("text:Sets");
+  await app.waitFor("text:sets strokes 2", { timeout: 5000 });
+  // still in the shape NSH's tiles need
+  const shape = app.texts().find((t) => t.startsWith("shape "))!;
+  expect(shape).toMatch(/^shape save\|translate\(slot,slot\)\|scale\(zoom\)\|…\|restore /);
+});
+
 // A trackpad's two-finger scroll zooms the tree, as the classic one does; nsh/test cannot send a wheel, so the mapping is tested.
 test("trackpad_scroll_zooms_tree", async () => {
   const pixel = (y: number) => wheelAction({ deltaMode: "pixels", delta: { x: 30, y } });

@@ -31,6 +31,13 @@ const EN = {
   allocate: "Allocate",
   deallocate: "Deallocate",
   pointsDetail: "Points used and available, as Path of Building estimates them",
+  chooseAttribute: "Choose an attribute",
+  chooseVariant: "Choose what this passive grants",
+  allocFor: "Allocate for",
+  allocForHint: "Which tree a click allocates passives in: the main tree, or a weapon set's passives (PoE2), coloured as Path of Building colours them",
+  mainTree: "Main tree",
+  weaponSetNodes: "Weapon set passives",
+  globalBlocked: "Keystones and jewel sockets are the main tree's: allocate or free them with Main tree chosen, and not through a weapon set's passives",
 };
 
 type Strings = typeof EN;
@@ -67,6 +74,13 @@ const BY_LANG: Record<string, Partial<Strings>> = {
     allocate: "点亮",
     deallocate: "取消",
     pointsDetail: "已用和可用的天赋点（Path of Building 的估算）",
+    chooseAttribute: "选择属性",
+    chooseVariant: "选择这个天赋的效果",
+    allocFor: "分配到",
+    allocForHint: "点击时天赋点加在哪里：主天赋树，或某个武器组的天赋（PoE2），颜色与 Path of Building 一致",
+    mainTree: "主天赋树",
+    weaponSetNodes: "武器组天赋",
+    globalBlocked: "基石天赋和珠宝插槽只属于主天赋树：请切到「主天赋树」再分配或取消，且不能经过武器组的天赋点",
   },
   "zh-rTW": {
     treeLabel: "天賦樹",
@@ -98,6 +112,13 @@ const BY_LANG: Record<string, Partial<Strings>> = {
     allocate: "點亮",
     deallocate: "取消",
     pointsDetail: "已用和可用的天賦點（Path of Building 的估算）",
+    chooseAttribute: "選擇屬性",
+    chooseVariant: "選擇這個天賦的效果",
+    allocFor: "分配到",
+    allocForHint: "點擊時天賦點加在哪裡：主天賦樹，或某個武器組的天賦（PoE2），顏色與 Path of Building 一致",
+    mainTree: "主天賦樹",
+    weaponSetNodes: "武器組天賦",
+    globalBlocked: "基石天賦和珠寶插槽只屬於主天賦樹：請切到「主天賦樹」再分配或取消，且不能經過武器組的天賦點",
   },
   "ko-KR": {
     treeLabel: "패시브 트리",
@@ -129,6 +150,13 @@ const BY_LANG: Record<string, Partial<Strings>> = {
     allocate: "할당",
     deallocate: "할당 해제",
     pointsDetail: "사용한 포인트와 사용 가능한 포인트 (Path of Building 추정)",
+    chooseAttribute: "능력치 선택",
+    chooseVariant: "이 패시브의 효과 선택",
+    allocFor: "할당 대상",
+    allocForHint: "클릭으로 패시브를 찍을 곳: 메인 트리 또는 무기 세트 패시브 (PoE2), Path of Building과 같은 색",
+    mainTree: "메인 트리",
+    weaponSetNodes: "무기 세트 패시브",
+    globalBlocked: "키스톤과 주얼 소켓은 메인 트리 전용입니다: 메인 트리를 선택한 상태에서 찍거나 해제하고, 무기 세트 패시브를 거쳐 찍을 수 없습니다",
   },
 };
 

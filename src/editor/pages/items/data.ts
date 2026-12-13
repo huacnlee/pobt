@@ -24,7 +24,11 @@ export type SlotInfo = {
   enabled: boolean;
 };
 
-export type ItemsData = { sets: Control; weaponSet: 1 | 2; slots: SlotInfo[]; items: ItemInfo[] };
+/** A weapon set: PoE2's Path of Building has a third with "Gain an additional Weapon Set". */
+export type WeaponSet = 1 | 2 | 3;
+
+/** The Items tab: its item sets, the weapon set in use and how many the build can use, its slots and items. */
+export type ItemsData = { sets: Control; weaponSet: WeaponSet; weaponSets?: number; slots: SlotInfo[]; items: ItemInfo[] };
 
 /** A line of POB's tooltip: its text (colour codes kept) and POB's font size, or a rule. */
 export type { TipLine } from "../../PobTip";
@@ -58,8 +62,8 @@ export const setFlask = (slot: string, on: boolean) => act(["itemsTab", "slots",
 /** Picks the item set at `index` (1-based) of POB's drop-down. */
 export const setActiveSet = (index: number) => change("items.setActiveSet", { index });
 
-/** Uses weapon set 1 or 2 (POB's "Weapon Set: I / II" buttons). */
-export const setWeaponSet = (set: 1 | 2) => change("items.setWeaponSet", { set });
+/** Uses weapon set 1, 2 or 3 (POB's "Weapon Set: I / II / III" buttons). */
+export const setWeaponSet = (set: WeaponSet) => change("items.setWeaponSet", { set });
 
 /** Equips an item where POB's double-click in its item list puts it (ItemsTab:EquipItemInSet). */
 export const equipItem = (id: number) => change("items.equipItem", { id });

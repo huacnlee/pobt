@@ -591,8 +591,8 @@ fn tools() -> Vec<Tool> {
             schema(json!({ "text": { "type": "string" }, "slot": { "type": "string", "description": "\"Helmet\", \"Ring 2\", \"Weapon 1\", ... as get_items names them" } }), &["text"]), equip_item),
         tool("unequip_slot", Change, "Empties a slot of the active item set (the item stays in the build).", schema(json!({ "slot": { "type": "string" } }), &["slot"]),
             |a| change("act", json!({ "path": ["itemsTab", "slots", req_str(a, "slot")?], "value": 1 }))),
-        tool("select_item_set", Change, "Uses item set `index` (1-based as get_items lists them) and/or weapon set 1 or 2.",
-            schema(json!({ "index": { "type": "integer", "minimum": 1 }, "weapon_set": { "enum": [1, 2] } }), &[]), select_item_set),
+        tool("select_item_set", Change, "Uses item set `index` (1-based as get_items lists them) and/or weapon set 1, 2 or 3 (PoE2's third, with \"Gain an additional Weapon Set\"; get_items says how many the build has).",
+            schema(json!({ "index": { "type": "integer", "minimum": 1 }, "weapon_set": { "enum": [1, 2, 3] } }), &[]), select_item_set),
         // the tree
         tool("get_tree", Read, "The open build's passive tree: class, ascendancy, points used, the specs, and the allocated keystones, notables, masteries (with the effect chosen), jewel sockets and ascendancy nodes by id, name and stats.", none(), |_| call("mcp.tree", json!({}))),
         tool("search_tree_nodes", Read, "The tree's nodes whose name or stats contain `query`, the nearest first: id, name, type, allocated, `pathDist` (points to reach it) and stats; a mastery's effects with their ids.",

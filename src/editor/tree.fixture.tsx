@@ -72,6 +72,9 @@ const fakeArt = makeArt({
 });
 const heatTint = new Map(ids.map((id) => [id, `#${((id * 2654435761) >>> 8).toString(16).padStart(6, "0").slice(-6)}`] as const));
 const art = signal<Art | undefined>(undefined);
+// "Sets": nodes 2 and 3 allocated for PoE2's weapon set 2, in its colour ("sets …": the strokes in that colour)
+const sets = signal<{ colours: string[]; of: Map<number, number> } | undefined>(undefined);
+const setStrokes = signal("");
 const heat = signal("");
 
 const draws = signal(0);
@@ -136,6 +139,8 @@ mount(() => (
       />
       <Text>{assets ? heat() : `no art ${heat()}`}</Text>
       <Button label="Heat" onPress={() => art.set(fakeArt)} />
+      <Text>{setStrokes()}</Text>
+      <Button label="Sets" onPress={() => sets.set({ colours: ["#dd0022", "#33ff77"], of: new Map([[2, 2], [3, 2]]) })} />
     </View>
     <TreeView
       model={model}
@@ -155,12 +160,18 @@ mount(() => (
       action=""
       tint={art() ? heatTint : undefined}
       lit={art() ? "all" : undefined}
+      weaponSets={sets()}
       probe={{
         onDraw: (cx) => {
           count++;
           queueMicrotask(() => {
             draws.set(count);
             shape.set(describe());
+            if (sets()) {
+              const at = calls.findIndex((c) => c.name === "strokeStyle=" && c.args[0] === "#33ff77");
+              const strokes = at < 0 ? 0 : calls.slice(at).filter((c) => c.name === "stroke").length;
+              setStrokes.set(`sets strokes ${strokes}`);
+            }
             if (art()) {
               const composites = calls.filter((c) => c.name === "globalCompositeOperation=" && c.args[0] !== "source-over").length;
               const tinted = calls.filter((c) => c.name === "drawImage" && String(c.args[0]).includes("/tinted-")).length;

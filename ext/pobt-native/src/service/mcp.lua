@@ -127,7 +127,8 @@ return function(s)
 		return {
 			sets = sets,
 			activeSet = t.activeItemSetId,
-			weaponSet = t.activeItemSet.useSecondWeaponSet and 2 or 1,
+			weaponSet = s.weaponSetOf(t),
+			weaponSets = s.weaponSetCount(t),
 			slots = slots,
 			unequipped = unequipped,
 		}

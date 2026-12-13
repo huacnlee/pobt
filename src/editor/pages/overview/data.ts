@@ -1,12 +1,13 @@
 // The Overview's data (service/overview.lua): the build at a glance as Path of Building calculates it, and sharing it
 // through POB's own Share (its Import/Export tab).
 import { pob } from "../../session";
+import type { WeaponSet } from "../items/data";
 
 /** A number as POB's sidebar shows it: its label, and its value formatted by POB, in its colour codes. */
 export type Stat = { stat: string; label: string; value: string; color?: string };
 
 export type Hint =
-  | { kind: "weaponSet"; set: 1 | 2; from: 1 | 2 }
+  | { kind: "weaponSet"; set: WeaponSet; from: WeaponSet }
   | { kind: "jewelSockets"; count: number }
   | { kind: "resist"; stat: string; label: string; value: string; max: string }
   | { kind: "points"; points: string }

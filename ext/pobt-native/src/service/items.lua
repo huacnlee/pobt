@@ -86,6 +86,29 @@ return function(s)
 		return slots
 	end
 
+	-- The weapon set in use: PoE2's POB from 0.25 numbers it (`weaponSet`, 1 to 3), older ones flag the second.
+	local function weaponSetOf(t)
+		local set = t.activeItemSet
+		return set and (tonumber(set.weaponSet) or set.useSecondWeaponSet and 2) or 1
+	end
+	s.weaponSetOf = weaponSetOf
+
+	-- How many weapon sets the build can use: PoE2's POB from 0.25 gives a third with "Gain an additional Weapon Set",
+	-- or while weapons are in it (a build imported with them, the modifier not yet on its gear).
+	local function weaponSetCount(t)
+		local count = t.GetWeaponSetCount and t:GetWeaponSetCount() or 2
+		if count < 3 and t.controls.weaponSwap3 then
+			for _, name in ipairs({ "Weapon 1 Set 3", "Weapon 2 Set 3" }) do
+				local slot = t.slots[name]
+				if slot and t.items[slot.selItemId or 0] then
+					return 3
+				end
+			end
+		end
+		return count
+	end
+	s.weaponSetCount = weaponSetCount
+
 	-- The slot EquipItemInSet would fill with `item` in the active set, if POB has that slot (jewels have none: they go
 	-- in a socket of the tree).
 	local function primarySlot(t, item)
@@ -96,8 +119,9 @@ return function(s)
 		if not ok or not name or not t.slots[name] then
 			return nil
 		end
-		if t.slots[name].weaponSet == 1 and t.activeItemSet.useSecondWeaponSet then
-			name = name .. " Swap"
+		local set = weaponSetOf(t)
+		if t.slots[name].weaponSet == 1 and set > 1 then
+			name = weaponSetSlotName and weaponSetSlotName(name, set) or name .. " Swap"
 		end
 		return t.slots[name] and name or nil
 	end
@@ -118,8 +142,9 @@ return function(s)
 		end
 		return {
 			sets = s.control(t.controls.setSelect),
-			-- the weapon set in use (POB's "Weapon Set: I / II" buttons)
-			weaponSet = t.activeItemSet.useSecondWeaponSet and 2 or 1,
+			-- the weapon set in use (POB's "Weapon Set: I / II / III" buttons), and how many there are
+			weaponSet = weaponSetOf(t),
+			weaponSets = weaponSetCount(t),
 			slots = slotList(t),
 			items = items,
 		}
@@ -133,11 +158,13 @@ return function(s)
 		return { }
 	end
 
-	-- Uses weapon set 1 or 2, through POB's "Weapon Set: I / II" buttons (their handlers also move the main skill to a
-	-- skill of that set).
+	-- Uses weapon set `{ set }` (1 to 3), through POB's "Weapon Set: I / II / III" buttons (their handlers also move
+	-- the main skill to a skill of that set).
 	function ops.setWeaponSet(a)
 		local t = tab()
-		local button = tonumber(a.set) == 2 and t.controls.weaponSwap2 or t.controls.weaponSwap1
+		local set = tonumber(a.set) or 1
+		assert(set >= 1 and set <= weaponSetCount(t), "the build has no weapon set " .. tostring(a.set))
+		local button = assert(t.controls["weaponSwap" .. set], "Path of Building has no weapon set " .. set)
 		button.onClick()
 		return { }
 	end

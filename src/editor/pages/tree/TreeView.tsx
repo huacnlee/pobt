@@ -51,6 +51,9 @@ export type TreeViewProps = {
   /** The nodes drawn allocated besides `alloc`: all of them with the heat map on (`"all"`, as POB shows it), else
    * those allocated only in the tree compared. */
   lit?: Set<number> | "all";
+  /** PoE2's weapon set passives: each set's colour (`#rrggbb`) and the set of each allocated node that is a set's.
+   * POB draws their frames and connectors in their set's colour; here a ring and the connectors over the art. */
+  weaponSets?: { colours: string[]; of: Map<number, number> };
   /** A node to bring into view (a search result chosen from the list). */
   focus?: { id: number; seq: number };
   /** Tests: `onDraw` hears each recording of the tree and may return the context to record it on instead (a spy
@@ -287,6 +290,7 @@ export function TreeView(props: TreeViewProps) {
     const art = props.art;
     if (art) drawArt(cx, m, art);
     else drawPlain(cx, m);
+    drawWeaponSets(cx, m);
     cx.restore();
   };
 
@@ -408,6 +412,34 @@ export function TreeView(props: TreeViewProps) {
   };
 
   const jewelsById = () => new Map(props.jewels.map((j) => [j[0], j] as const));
+
+  // PoE2's weapon set passives over the tree, in their set's colour (PassiveTreeView's WEAPONSET<n>): the connectors
+  // between allocated nodes one of which is a set's, then a ring round each of the set's nodes
+  const drawWeaponSets = (cx: CanvasRenderingContext2D, m: TreeModel) => {
+    const w = props.weaponSets;
+    if (!w?.of.size) return;
+    const alloc = props.alloc;
+    w.colours.forEach((colour, i) => {
+      const set = i + 1;
+      const edges = m.edges.filter((e) => alloc.has(e.a) && alloc.has(e.b) && (w.of.get(e.a) === set || w.of.get(e.b) === set));
+      const nodes = [...w.of].filter(([, s]) => s === set).map(([id]) => m.byId.get(id)).filter((n): n is PlacedNode => !!n);
+      if (!edges.length && !nodes.length) return;
+      cx.strokeStyle = colour;
+      cx.globalAlpha = 0.85;
+      if (edges.length) {
+        cx.beginPath();
+        for (const e of edges) edgePath(cx, e);
+        cx.lineWidth = width(2, 10);
+        cx.stroke();
+      }
+      if (nodes.length) {
+        circles(cx, nodes, 4);
+        cx.lineWidth = width(2, 8);
+        cx.stroke();
+      }
+      cx.globalAlpha = 1;
+    });
+  };
 
   // without POB's art (until it has loaded): lines, arcs and circles
   const drawPlain = (cx: CanvasRenderingContext2D, m: TreeModel) => {
