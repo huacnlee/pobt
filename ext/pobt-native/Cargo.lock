@@ -1361,7 +1361,7 @@ dependencies = [
 [[package]]
 name = "nsh-core"
 version = "0.9.0"
-source = "git+https://github.com/longbridge/nsh?tag=nightly#7183348247db189fdea6a0bf491f6b78f6a63c58"
+source = "git+https://github.com/longbridge/nsh?tag=nightly#4a2c6963e7cf00aa086faa58795e6becf2c2e2c8"
 dependencies = [
  "cap-std",
  "crc32fast",
@@ -1413,7 +1413,7 @@ dependencies = [
 [[package]]
 name = "nsh-macros"
 version = "0.9.0"
-source = "git+https://github.com/longbridge/nsh?tag=nightly#7183348247db189fdea6a0bf491f6b78f6a63c58"
+source = "git+https://github.com/longbridge/nsh?tag=nightly#4a2c6963e7cf00aa086faa58795e6becf2c2e2c8"
 dependencies = [
  "imagesize",
  "proc-macro2",
@@ -2006,7 +2006,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8050abb251097357e24aff63ba2c52a6309ecb7d23a5474023df960a02694d8"
 dependencies = [
  "annotate-snippets",
- "base64 0.23.1",
+ "base64 0.22.1",
  "encoding_rs_io",
  "granit-parser",
  "nohash-hasher",
