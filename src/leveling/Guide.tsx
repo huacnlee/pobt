@@ -1,7 +1,7 @@
 // The guide to the area the player is in (poenavi's, translated), the player's own note on it, and the overlay: a small
 // window over the game with the area, the experience, the run's time and the guide's short form (poenavi's みになび).
 import { computed, effect, Image, type JSX, resource, signal, Text, untracked, View } from "nsh";
-import { Window, type WindowRef } from "nsh/desktop";
+import { GlobalShortcut, Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
 import { Badge, Button, Card, IconButton, Modal, Segmented, Slider, Spinner, Switch as Toggle } from "../ui";
@@ -12,7 +12,7 @@ import { ARROWS, type Guide, type GuideFile, guideFor, MARKS, pieces, plainText,
 import { changeLevelingSettings, levelingSettings, type MapTurn } from "./settings";
 import type { Watched } from "./store";
 import { backOf, type LayoutGame, type LayoutStep, pickOf, stepOf } from "./core/layouts";
-import { areaLayouts, dropLayoutPicture, layoutPicture, layoutsFailure, layoutsLoading, loadLayouts, prefetchArea } from "./layouts";
+import { areaLayouts, clearLayoutPicture, dropLayoutPicture, layoutPicture, layoutsFailure, layoutsLoading, loadLayouts, prefetchArea } from "./layouts";
 import { labAreaName } from "./compass";
 import { LabOverlay, labOf, LabWhere } from "./Lab";
 
@@ -158,7 +158,14 @@ export function followVoice(here: () => Here | null) {
 }
 
 /** The overlay's content: the area, its short guide, its map. */
-function OverlayContent(props: { here: () => Here | null; w: () => Watched | undefined; campaign: () => Campaign | undefined; onClose: () => void; onFold: (top: number) => void }) {
+function OverlayContent(props: {
+  here: () => Here | null;
+  w: () => Watched | undefined;
+  campaign: () => Campaign | undefined;
+  onClose: () => void;
+  onFold: (top: number) => void;
+  onScale: (by: number) => void;
+}) {
   // the height of what shows folded (the area and its short guide), for the window to be as tall
   let top = 0;
   // in the Labyrinth: the day's layout in place of the area's map
@@ -184,6 +191,8 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
       <View class="gap-1.5" onLayout={(e) => (top = e.bounds.size.height)}>
       <View class="flex-row items-center gap-2">
         <Text class="flex-1 truncate font-display text-sm text-primary">{area() ? nameIn(area()!.name, lang()) : ((props.here() && labAreaName(props.here()!.id, lang())) ?? t("leveling.noArea"))}</Text>
+        <IconButton icon="minus" size="sm" label={t("leveling.overlaySmaller")} onPress={() => props.onScale(1 / SCALE_STEP)} />
+        <IconButton icon="plus" size="sm" label={t("leveling.overlayLarger")} onPress={() => props.onScale(SCALE_STEP)} />
         <IconButton
           icon={levelingSettings().overlayMap ? "chevron-up" : "chevron-down"}
           size="sm"
@@ -209,7 +218,7 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
       <If when={levelingSettings().overlayMap && props.here() && props.campaign()}>
         <If
           when={lab.inside()}
-          else={<AreaMap game={props.campaign()!.game} id={props.here()!.id} seed={props.here()!.seed} fill />}
+          else={<AreaMap game={props.campaign()!.game} id={props.here()!.id} seed={props.here()!.seed} fill clear={levelingSettings().overlayClear} />}
         >
           <LabOverlay lab={lab} />
         </If>
@@ -224,6 +233,12 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
     </View>
   );
 }
+
+/** How much larger or smaller the overlay gets at a press or a hotkey. */
+const SCALE_STEP = 1.2;
+/** The overlay's hotkeys, held while it is open: larger, smaller (the game's own keys rarely use Alt with these). */
+export const OVERLAY_LARGER = "alt+=";
+export const OVERLAY_SMALLER = "alt+-";
 
 /** The overlay window, open while the setting says: always above the game, where the player left it. */
 export function Overlay(props: { here: () => Here | null; w: () => Watched | undefined; campaign: () => Campaign | undefined }): JSX.Element {
@@ -242,11 +257,35 @@ export function Overlay(props: { here: () => Here | null; w: () => Watched | und
       win?.setBounds({ size: { height: s.overlayHeight } });
     }
   };
+  // larger or smaller as a whole, from its top left; folded, only as wide
+  const scale = (by: number) => {
+    const b = win?.state()?.bounds.size;
+    if (!b) return;
+    const width = Math.round(Math.min(1800, Math.max(260, b.width * by)));
+    const by2 = width / b.width;
+    if (!levelingSettings().overlayMap) {
+      win?.setBounds({ size: { width } });
+      return;
+    }
+    const height = Math.round(Math.min(1800, Math.max(200, b.height * by2)));
+    win?.setBounds({ size: { width, height } });
+    changeLevelingSettings({ overlayHeight: height });
+  };
+  const hotkeys = (on: boolean) => {
+    if (on) {
+      void GlobalShortcut.register(OVERLAY_LARGER, () => scale(SCALE_STEP)).catch(() => false);
+      void GlobalShortcut.register(OVERLAY_SMALLER, () => scale(1 / SCALE_STEP)).catch(() => false);
+    } else {
+      GlobalShortcut.unregister(OVERLAY_LARGER);
+      GlobalShortcut.unregister(OVERLAY_SMALLER);
+    }
+  };
   effect(() => {
     const on = levelingSettings().overlay;
     untracked(() => {
       if (on && !win) {
-        win = Window.open(() => <OverlayContent here={props.here} w={props.w} campaign={props.campaign} onClose={close} onFold={fold} />, {
+        hotkeys(true);
+        win = Window.open(() => <OverlayContent here={props.here} w={props.w} campaign={props.campaign} onClose={close} onFold={fold} onScale={scale} />, {
           id: "leveling-overlay",
           kind: "panel",
           title: "POBT",
@@ -263,11 +302,13 @@ export function Overlay(props: { here: () => Here | null; w: () => Watched | und
         });
         win.on("close", () => {
           win = null;
+          hotkeys(false);
           if (levelingSettings().overlay) close();
         });
       } else if (!on && win) {
         const w = win;
         win = null;
+        hotkeys(false);
         w.close();
       }
     });
@@ -288,6 +329,9 @@ export function LevelingSwitches() {
           </View>
         </View>
       </If>
+      <If when={levelingSettings().overlay}>
+        <Toggle label={t("leveling.overlayClear")} checked={levelingSettings().overlayClear} onChange={(v: boolean) => changeLevelingSettings({ overlayClear: v })} />
+      </If>
       <Toggle label={t("leveling.voice")} checked={levelingSettings().voice} onChange={(v: boolean) => changeLevelingSettings({ voice: v })} />
     </View>
   );
@@ -305,14 +349,14 @@ const ROTATIONS = ["", "rotate-90", "rotate-180", "-rotate-90"];
 const turnClass = (turn?: MapTurn) => [ROTATIONS[(turn?.r ?? 0) % 4], turn?.m ? "-scale-x-100" : ""].filter(Boolean).join(" ") || undefined;
 
 /** One of Exile UI's pictures, fitted in `size` (square: the pictures are), shown from its file once kept. */
-function LayoutPicture(props: { game: LayoutGame; file: string; size: number; label: string; turn?: MapTurn }) {
+function LayoutPicture(props: { game: LayoutGame; file: string; size: number; label: string; turn?: MapTurn; clear?: boolean }) {
   const src = resource(
-    () => props.file,
-    (file) => layoutPicture(props.game, file),
+    () => `${props.clear ? "clear:" : ""}${props.file}`,
+    () => (props.clear ? clearLayoutPicture(props.game, props.file) : layoutPicture(props.game, props.file)),
   );
   const fallback = signal<string | null>(null);
   return (
-    <View class="items-center justify-center rounded-sm bg-black" style={{ width: props.size, height: props.size }}>
+    <View class={`items-center justify-center rounded-sm ${props.clear ? "" : "bg-black"}`} style={{ width: props.size, height: props.size }}>
       <If when={fallback() ?? src()} else={<Spinner size="sm" />}>
         {(s) => (
           <Image
@@ -348,7 +392,7 @@ function columnsFor(n: number, width: number, height: number, gap: number): { co
  * layout is not known, the pictures to tell it by (what the map looks like near where the player came in, then further
  * in), each pressed when it looks like the player's own; then the whole layout. `fill`: as large as the room it is
  * given (the overlay's, the big view's); otherwise as wide as it is given. */
-export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fill?: boolean; onExpand?: () => void }) {
+export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fill?: boolean; clear?: boolean; onExpand?: () => void }) {
   effect(() => loadLayouts(props.game));
   const area = () => areaLayouts(props.game, props.id);
   effect(() => {
@@ -412,7 +456,7 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
               onPress={() => choose(pickOf(s(), n()))}
               class="rounded-sm border-2 border-transparent hover:border-primary"
             >
-              <LayoutPicture game={props.game} file={n().file} size={grid().side - 4} label={t("leveling.mapChoice", { n: i() + 1 })} turn={turn()} />
+              <LayoutPicture game={props.game} file={n().file} size={grid().side - 4} label={t("leveling.mapChoice", { n: i() + 1 })} turn={turn()} clear={props.clear} />
               <View class="absolute left-1 top-1 min-w-5 items-center rounded-sm bg-primary px-1">
                 <Text class="text-xs font-semibold tabular-nums text-primary-foreground">{String(i() + 1)}</Text>
               </View>
@@ -425,7 +469,7 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
       <If when={s().layout} else={choices}>
         {(l) => (
           <View class="items-center" testID="layout-whole" desktop={props.fill ? { windowDrag: true } : undefined} onPress={props.fill ? undefined : props.onExpand}>
-            <LayoutPicture game={props.game} file={l().file} size={grid().side} label={t("leveling.map")} turn={turn()} />
+            <LayoutPicture game={props.game} file={l().file} size={grid().side} label={t("leveling.map")} turn={turn()} clear={props.clear} />
           </View>
         )}
       </If>

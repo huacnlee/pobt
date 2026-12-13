@@ -4,6 +4,7 @@
 // fetched again. Through the gh-proxy.org mirror when the launcher's GitHub mirror is on. With no data folder (the
 // headless tests) a picture is shown from its URL.
 import { signal } from "nsh";
+import { Pob } from "pobt/native";
 import { appSettings } from "../app-settings";
 import { CACHE } from "../market/data/cache";
 import { dataFolder, exists, pathOf, readJson, removeAll, writeBytes, writeJson } from "../market/data/store";
@@ -111,6 +112,31 @@ export function layoutPicture(game: LayoutGame, file: string): Promise<string> {
   if (!hit) {
     hit = keep(game, file);
     known.set(key, hit);
+  }
+  return hit;
+}
+
+/** What each picture is shown from in the overlay: made clear where it is black (`Pob.levelingClearMap`), for the
+ * game to show through; the picture as it is when it was not kept as a file. */
+const clearKnown = new Map<string, Promise<string>>();
+
+/** Where to show a picture from with its black made clear (the overlay's): a PNG kept beside it. */
+export function clearLayoutPicture(game: LayoutGame, file: string): Promise<string> {
+  const key = `${game}/${file}`;
+  let hit = clearKnown.get(key);
+  if (!hit) {
+    hit = (async () => {
+      const src = await layoutPicture(game, file);
+      // shown from its URL: not kept, nothing to make clear
+      const kept = pathOf("");
+      if (!src.startsWith(kept)) return src;
+      const name = `${src.slice(kept.length).replace(/\.[^./]+$/, "")}.clear.png`;
+      const dst = pathOf(name);
+      if (await exists(name)) return dst;
+      const why = await Pob.levelingClearMap(src, dst).catch((e: unknown) => String(e));
+      return why ? src : dst;
+    })();
+    clearKnown.set(key, hit);
   }
   return hit;
 }

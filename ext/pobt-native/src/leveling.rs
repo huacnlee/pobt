@@ -81,6 +81,37 @@ pub fn inspect_json(log: &str) -> String {
 /// The guide spoken now: stopped when the next one starts.
 static SPEAKING: std::sync::Mutex<Option<std::process::Child>> = std::sync::Mutex::new(None);
 
+/// A map picture of Exile UI's (a JPEG, its lines on black) made clear where it is black, to `dst` as a PNG: the
+/// overlay shows the game through it. Each pixel's alpha is how bright it is (its brightest channel, the JPEG's noise
+/// near black dropped), its colour brought back to full so the lines stay as bright. "" once written, or why not.
+pub fn clear_map(src: &str, dst: &str) -> String {
+    let img = match image::open(src) {
+        Ok(i) => i.to_rgba8(),
+        Err(e) => return e.to_string(),
+    };
+    match cleared(img).save_with_format(dst, image::ImageFormat::Png) {
+        Ok(()) => String::new(),
+        Err(e) => e.to_string(),
+    }
+}
+
+/// Black made clear: alpha by brightness, from `FLOOR` (the JPEG's noise) up, full a little above it.
+fn cleared(mut img: image::RgbaImage) -> image::RgbaImage {
+    const FLOOR: u32 = 28;
+    for p in img.pixels_mut() {
+        let [r, g, b, _] = p.0;
+        let m = u32::from(r.max(g).max(b));
+        if m <= FLOOR {
+            p.0 = [0, 0, 0, 0];
+            continue;
+        }
+        let a = ((m - FLOOR) * 255 * 2 / (255 - FLOOR)).min(255);
+        let up = |c: u8| (u32::from(c) * 255 / m).min(255) as u8;
+        p.0 = [up(r), up(g), up(b), a as u8];
+    }
+    img
+}
+
 /// Speaks `text` with the system's voice of `language` (`zh-CN`, `en`, `zh-TW`, `ko`…; its first voice of that
 /// language, else its default), stopping what it was saying: Windows' voices (System.Speech, through PowerShell with no
 /// window), macOS's `say`. "" once started, or why not.
@@ -203,6 +234,21 @@ pub fn copy_item() -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn black_is_clear_and_lines_stay_bright() {
+        let mut img = image::RgbaImage::new(3, 1);
+        img.put_pixel(0, 0, image::Rgba([0, 0, 0, 255]));
+        img.put_pixel(1, 0, image::Rgba([10, 12, 8, 255]));
+        img.put_pixel(2, 0, image::Rgba([120, 240, 60, 255]));
+        let out = super::cleared(img);
+        assert_eq!(out.get_pixel(0, 0).0[3], 0);
+        assert_eq!(out.get_pixel(1, 0).0[3], 0);
+        let line = out.get_pixel(2, 0).0;
+        assert_eq!(line[3], 255);
+        assert_eq!(line[1], 255);
+        assert_eq!(line[0], 127);
+    }
+
     use super::*;
 
     #[test]

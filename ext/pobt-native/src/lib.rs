@@ -670,6 +670,12 @@ impl Pob {
         leveling::speak(&text, &language)
     }
 
+    /// The Leveling tab: Exile UI's map picture `src` made clear where it is black, written to `dst` as a PNG, for
+    /// the overlay to show the game through; "" once written, or why not.
+    pub async fn leveling_clear_map(src: String, dst: String) -> String {
+        bridge::off_thread(move || leveling::clear_map(&src, &dst)).await.unwrap_or_default()
+    }
+
     /// The Leveling tab: the whole lines of the game's log `path` from byte `from` (a number) with one of `marks` (JSON
     /// `[string]`) in them, JSON `{ next, lines }` (`next`: where the next read starts), or `{ error }`.
     pub async fn leveling_read(path: String, from: String, marks: String) -> String {

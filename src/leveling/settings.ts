@@ -15,6 +15,8 @@ export interface LevelingSettings {
   overlayHeight: number;
   /** Speak each area's short guide as the player goes in. */
   voice: boolean;
+  /** The overlay's map is clear where it is black: the game shows through it. */
+  overlayClear: boolean;
   /** How an area's map pictures are turned to face as the game's map does, by "<game>:<area id>": quarter turns
    * clockwise (0 to 3), and mirrored left to right. */
   mapTurns: Record<string, MapTurn>;
@@ -27,7 +29,7 @@ export interface MapTurn {
 }
 
 const KEY = "leveling.settings";
-const DEFAULTS: LevelingSettings = { routes: {}, overlay: false, overlayOpacity: 0.1, overlayMap: true, overlayHeight: 480, voice: false, mapTurns: {} };
+const DEFAULTS: LevelingSettings = { routes: {}, overlay: false, overlayOpacity: 0.1, overlayMap: true, overlayHeight: 480, voice: false, overlayClear: true, mapTurns: {} };
 
 export const levelingSettings = signal<LevelingSettings>(DEFAULTS);
 

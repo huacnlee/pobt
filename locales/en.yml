@@ -572,6 +572,9 @@ leveling:
   mapBack: Back a step
   mapNotes: What the colours and marks say
   mapBig: See it big
+  overlaySmaller: "Smaller (Alt + -)"
+  overlayLarger: "Larger (Alt + =)"
+  overlayClear: Clear map
   mapRotate: Turn the map a quarter turn clockwise (to face as the game's map does)
   mapFlip: Mirror the map left to right
   mapTurned: "%{deg}°%{mirror}"

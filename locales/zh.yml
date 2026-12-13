@@ -572,6 +572,9 @@ leveling:
   mapBack: 上一步
   mapNotes: 颜色与标记说明
   mapBig: 放大查看
+  overlaySmaller: "缩小（Alt + -）"
+  overlayLarger: "放大（Alt + =）"
+  overlayClear: 地图透明
   mapRotate: 顺时针旋转 90°（转到和游戏地图同一方向）
   mapFlip: 左右镜像
   mapTurned: "%{deg}°%{mirror}"
