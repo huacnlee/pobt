@@ -1641,7 +1641,7 @@ dependencies = [
 
 [[package]]
 name = "pobt-native"
-version = "0.15.2"
+version = "0.15.3"
 dependencies = [
  "ab_glyph",
  "arboard",
