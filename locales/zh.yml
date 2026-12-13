@@ -575,6 +575,21 @@ leveling:
   overlaySmaller: "缩小（Alt + -）"
   overlayLarger: "放大（Alt + =）"
   overlayClear: 地图透明
+  legend:
+    entrance: 进入点（从上一区进来的地方）
+    point: 要去的点（点数是建议顺序）
+    optional: 灰底：可选，可以跳过
+    alternative: 绿底或黄框：几个可能的位置之一
+    exit: 出口门（去下一区；带骷髅是 Boss 战场）
+    boss: Boss（银色是可选 Boss）
+    waypoint: 传送点
+    checkpoint: 检查点
+    quest: 任务物品
+    somewhere: 大致在这一带
+    route: 要走的路线
+    edge: 沿着边走
+    road: 道路
+    rough: 橙框图片：只是大致布局，仅供参考
   mapRotate: 顺时针旋转 90°（转到和游戏地图同一方向）
   mapFlip: 左右镜像
   mapTurned: "%{deg}°%{mirror}"

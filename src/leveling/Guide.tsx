@@ -520,9 +520,80 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
           <View class={props.fill ? "min-h-32 flex-1" : ""} onLayout={(e) => room.set({ width: e.bounds.size.width, height: e.bounds.size.height })}>
             <If when={grid().side > 0}>{shown(s)}</If>
           </View>
+          <If when={!notes()}>
+            <MapLegend />
+          </If>
         </View>
       )}
     </If>
+  );
+}
+
+// ---- what the marks on Exile UI's pictures say: its own (the squares, their frames and dots, the lines) and the game's
+// map icons it puts in them, each drawn here small as it looks, with words
+
+/** A square as Exile UI frames a place: its ground and frame say how needed it is, its dots the order. */
+function Square(props: { ground: string; frame: string; dots?: number; children?: JSX.Element }) {
+  return (
+    <View class="size-4 items-center justify-center rounded-[3px] border" style={{ backgroundColor: props.ground, borderColor: props.frame }}>
+      {props.children ?? (props.dots ? <Text class="text-[7px] leading-none text-white">{"•".repeat(props.dots)}</Text> : null)}
+    </View>
+  );
+}
+
+/** A door of the game's map (an area's way out): an orange arch. */
+const Door = () => <View class="h-2.5 w-2 rounded-t-full bg-[#e8642a]" />;
+
+const Line = (props: { color: string; dotted?: boolean }) => (
+  <If when={props.dotted} else={<View class="h-0.5 w-4 rounded-full" style={{ backgroundColor: props.color }} />}>
+    <Text class="text-[10px] font-bold leading-none tracking-[-1px]" style={{ color: props.color }}>
+      {"••••"}
+    </Text>
+  </If>
+);
+
+const Mark = (props: { color: string; children: string }) => (
+  <Text class="w-4 text-center text-xs font-bold leading-none" style={{ color: props.color }}>
+    {props.children}
+  </Text>
+);
+
+const PURPLE = "#2e0a33";
+const PURPLE_FRAME = "#e8d8ec";
+const GREY = "#3a3a3a";
+
+type LegendKey = "entrance" | "point" | "optional" | "alternative" | "exit" | "boss" | "waypoint" | "checkpoint" | "quest" | "somewhere" | "route" | "edge" | "road" | "rough";
+
+/** The legend under a map: each kind of mark on Exile UI's pictures, and what it says. */
+export function MapLegend() {
+  const item = (mark: JSX.Element, key: LegendKey) => (
+    <View class="flex-row items-center gap-1.5">
+      <View class="w-4 items-center">{mark}</View>
+      <Text class="text-[11px] text-muted-foreground">{t(`leveling.legend.${key}`)}</Text>
+    </View>
+  );
+  return (
+    <View class="flex-row flex-wrap gap-x-3 gap-y-1" testID="map-legend">
+      {item(<Square ground={PURPLE} frame={PURPLE_FRAME} />, "entrance")}
+      {item(<Square ground={PURPLE} frame={PURPLE_FRAME} dots={2} />, "point")}
+      {item(<Square ground={GREY} frame="#d0d0d0" dots={1} />, "optional")}
+      {item(<Square ground="#1d4a1d" frame="#d8e070" />, "alternative")}
+      {item(
+        <Square ground={PURPLE} frame={PURPLE_FRAME}>
+          <Door />
+        </Square>,
+        "exit",
+      )}
+      {item(<Mark color="#e0b040">☠</Mark>, "boss")}
+      {item(<Mark color="#8fb4ff">✦</Mark>, "waypoint")}
+      {item(<Mark color="#6fc8ff">♦</Mark>, "checkpoint")}
+      {item(<Mark color="#f0d020">!</Mark>, "quest")}
+      {item(<View class="size-3.5 rounded-full bg-[#b4501e]" />, "somewhere")}
+      {item(<Line color="#33dd33" />, "route")}
+      {item(<Line color="#33dd33" dotted />, "edge")}
+      {item(<Line color="#e8642a" />, "road")}
+      {item(<View class="size-3.5 rounded-[2px] border-2 border-[#e8642a]" />, "rough")}
+    </View>
   );
 }
 

@@ -575,6 +575,21 @@ leveling:
   overlaySmaller: "Smaller (Alt + -)"
   overlayLarger: "Larger (Alt + =)"
   overlayClear: Clear map
+  legend:
+    entrance: Where you come in
+    point: A place to go (the dots are the order)
+    optional: Grey, may be skipped
+    alternative: Green or yellow-framed, one of a few places it may be
+    exit: Door out (to the next area; with a skull, the boss's arena)
+    boss: Boss (silver, may be skipped)
+    waypoint: Waypoint
+    checkpoint: Checkpoint
+    quest: Quest item
+    somewhere: Somewhere about here
+    route: The way to go
+    edge: Follow the edge
+    road: Road
+    rough: Orange-framed picture, only a rough guide
   mapRotate: Turn the map a quarter turn clockwise (to face as the game's map does)
   mapFlip: Mirror the map left to right
   mapTurned: "%{deg}°%{mirror}"

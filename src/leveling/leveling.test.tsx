@@ -133,6 +133,10 @@ test("the layout picked of an area is the map shown", async () => {
   await app.press("id:layout-6_2");
   await app.waitFor("id:layout-whole", { timeout: 3000 });
   expect(app.texts()).toContain("Layout 6 › 6_2");
+  // under the map, what its marks say
+  expect(app.shows("id:map-legend")).toBe(true);
+  expect(app.texts()).toContain("Where you come in");
+  expect(app.texts()).toContain("Door out (to the next area; with a skull, the boss's arena)");
   // turned to face as the game's map does: a quarter turn at a press, mirrored at another, kept for the area
   expect(app.shows("id:layout-turn")).toBe(false);
   await app.press("id:layout-rotate");
