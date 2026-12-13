@@ -560,18 +560,18 @@ patch:
 leveling:
   map: Map
   noMap: No map of this area's layout.
-  mapHint: "Pick your layout by how its start looks. Maps by Exile UI (Lailloken, MIT). Press to see it big."
-  layoutLabel: Layout
-  thenLabel: Then
-  legend:
-    ground: Ground
-    exit: Door
-    point: Goal
-    start: Start
-    item: Item
-    boss: Boss
-    waypoint: Waypoint
-    clue: Clue
+  mapHint: "The maps are Exile UI's (Lailloken, MIT), as the game draws its map. The game makes one of an area's layouts: press the picture that looks like your map (the in-game map, Tab) where you came in, then further in if asked, down to the whole layout."
+  mapHintPoe2: "Exile UI's author says its Path of Exile 2 layouts are partly out of date (they predate 1.0): if none looks like your map, trust the in-game map. Newer pictures are fetched as soon as Exile UI publishes them."
+  mapLoading: Getting the maps…
+  mapFailed: "The maps could not be got (%{why}). If GitHub cannot be reached, turn on the GitHub mirror on the home page."
+  mapRetry: Try again
+  mapPick: "Which looks like your map where you came in?"
+  mapPickFurther: "Further in: which looks like yours?"
+  mapChoice: "Picture %{n}"
+  mapLayout: "Layout %{n}"
+  mapBack: Back a step
+  mapNotes: What the colours and marks say
+  mapBig: See it big
   guide: Guide
   guideCredit: "The guide is poenavi's (by Buri, MIT), translated."
   visit1: First visit

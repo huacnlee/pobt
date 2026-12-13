@@ -1,4 +1,15 @@
 import { expect, open, test } from "nsh/test";
+import poe2Pictures from "./testdata/layouts-poe2.json";
+
+// Exile UI's pictures of the areas' layouts, as its GitHub branches give them: their version, their list; each picture
+// not found (shown as it fails).
+const EXILE_UI = {
+  "https://raw.githubusercontent.com/Lailloken/Exile-UI/layouts_2/version%202.json": { body: { version: 1 } },
+  "https://raw.githubusercontent.com/Lailloken/Exile-UI/layouts_2/file-list%202.json": { body: poe2Pictures },
+  "https://raw.githubusercontent.com/Lailloken/Exile-UI/layouts/version.json": { body: { version: 1 } },
+  "https://raw.githubusercontent.com/Lailloken/Exile-UI/layouts/file-list.json": { body: { "1_1_2 1.jpg": 1, "1_1_2 2.jpg": 1, "1_1_2 6.jpg": 1, "1_1_2 6_1.jpg": 1, "1_1_2 6_2.jpg": 1 } },
+  "https://raw.githubusercontent.com/Lailloken/Exile-UI/*.jpg": { status: 404, body: "" },
+};
 
 // Tencent's Path of Exile 2 client's log: a new character through Act 1 into Act 2.
 const TENCENT = JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/Client.txt", tencent: true }]);
@@ -9,16 +20,33 @@ const POE2 = JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe2", lang
 // The realm chosen in the title bar: Tencent's, the log of whose client is shown.
 const TENCENT_REALM = { "market.realm": JSON.stringify({ poe1: "tencent", poe2: "tencent-poe2" }) };
 
-const start = (logs: string, locale = "en") =>
+const start = (logs: string, locale = "en", storage: Record<string, string> = TENCENT_REALM) =>
   open("./leveling.fixture.tsx", {
     locale,
-    storage: TENCENT_REALM,
+    storage,
     width: 1280,
     height: 1400,
     platform: "windows",
-    network: {},
+    network: EXILE_UI,
     modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": POE2 } },
   });
+
+// Path of Exile 2's 1.0, on the official realm: Act 5's areas known (poe2db's, scripts/leveling-poe2-acts.mjs), the
+// route's acts 1.0's (the interludes, gone from 1.0, not among them); Tencent's client, not on 1.0, keeps its
+// interludes and has no Acts 5 and 6.
+test("1.0's Act 5 on the official realm; the interludes only Tencent's", async () => {
+  const official = JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/poe2-act5.txt", tencent: false }]);
+  const app = await start(official, "en", { "market.realm": JSON.stringify({ poe1: "pc", poe2: "poe2" }) });
+  await app.waitFor("Oriath Harbour", { timeout: 15000 });
+  expect(app.texts()).toContain("Act 5");
+  expect(app.texts()).toContain("Area level 54");
+  expect(app.texts()).toContain("The Hideaway");
+  expect(app.texts().some((s) => s.startsWith("Interlude"))).toBe(false);
+  const tencent = await start(TENCENT);
+  await tencent.waitFor("Vastiri Outskirts", { timeout: 15000 });
+  expect(tencent.texts()).toContain("Interlude 1");
+  expect(tencent.shows("label:6")).toBe(false);
+});
 
 test("follows a log: the area, its guide and map, the act's route", async () => {
   const app = await start(TENCENT);
@@ -31,8 +59,19 @@ test("follows a log: the area, its guide and map, the act's route", async () => 
   // poenavi's guide to the area, translated
   expect(texts).toContain("• Kill the boss “Rathbreaker”");
   expect(texts).toContain("First visit");
-  // its layouts' map, Exile UI's, drawn
-  expect(app.shows("label:Map")).toBe(true);
+  // its layouts' map: Exile UI's pictures, its one start passed, the three layouts it may then be to pick from
+  await app.waitFor("id:layout-1_1", { timeout: 5000 });
+  expect(app.shows("id:layout-1_2")).toBe(true);
+  expect(app.shows("id:layout-1_3")).toBe(true);
+  expect(app.texts()).toContain("Further in: which looks like yours?");
+  // Exile UI's Path of Exile 2 pictures are partly out of date, as its author says: said under them
+  expect(app.shows("id:map-hint-poe2")).toBe(true);
+  await app.press("id:layout-1_2");
+  await app.waitFor("id:layout-whole", { timeout: 3000 });
+  expect(app.texts()).toContain("Layout 1 › 1_2");
+  // back to the three
+  await app.press("id:layout-back");
+  await app.waitFor("id:layout-1_3", { timeout: 3000 });
   // the guide and the map on the left, the route on the right, under the bar of where the player is
   const now = app.layout("id:leveling-now")!;
   const guide = app.layout("id:leveling-guide")!;
@@ -70,8 +109,8 @@ test("in Simplified Chinese, the areas are named as Tencent's client names them"
   expect(texts).toContain("• 击败首领「摧寨魔」");
 });
 
-// Path of Exile's The Coast has seven starts, the sixth with two layouts: the player picks theirs, the map shown follows,
-// on the page and over the game alike.
+// Path of Exile's The Coast: the starts it may have, the sixth with two layouts under it: the player picks theirs, down to
+// the whole layout, and it stays picked for the same instance of the area.
 test("the layout picked of an area is the map shown", async () => {
   const logs = JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/poe1-coast.txt", tencent: false }]);
   const settings = JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe1", language: null });
@@ -80,18 +119,23 @@ test("the layout picked of an area is the map shown", async () => {
     width: 1280,
     height: 1400,
     platform: "windows",
-    network: {},
+    network: EXILE_UI,
     modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": settings } },
   });
   await app.waitFor("The Coast", { timeout: 15000 });
-  expect(app.accessibility("id:layout-1")?.selected).toBe(true);
+  await app.waitFor("id:layout-6", { timeout: 5000 });
+  expect(app.texts()).toContain("Which looks like your map where you came in?");
+  expect(app.shows("id:map-hint-poe2")).toBe(false);
+  expect(app.shows("id:layout-1")).toBe(true);
+  expect(app.shows("id:layout-2")).toBe(true);
   await app.press("id:layout-6");
-  await app.waitUntil(() => app.accessibility("id:layout-6")?.selected === true, { timeout: 3000 });
-  expect(app.accessibility("id:layout-1")?.selected).toBe(false);
-  // the start picked has its own layouts: the first shown, the second picked
-  await app.waitUntil(() => app.accessibility("id:layout-6-1")?.selected === true, { timeout: 3000 });
-  await app.press("id:layout-6-2");
-  await app.waitUntil(() => app.accessibility("id:layout-6-2")?.selected === true, { timeout: 3000 });
+  await app.waitFor("id:layout-6_2", { timeout: 3000 });
+  await app.press("id:layout-6_2");
+  await app.waitFor("id:layout-whole", { timeout: 3000 });
+  expect(app.texts()).toContain("Layout 6 › 6_2");
+  // seen big, the same layout
+  await app.press("id:layout-big");
+  await app.waitUntil(() => app.texts().filter((s) => s === "Layout 6 › 6_2").length === 2, { timeout: 3000 });
 });
 
 // Path of Exile 1's Labyrinth: a run of the official client's log, from the plaza into its fourth room, and the day's
@@ -185,8 +229,8 @@ test("a compass file dropped on the card is loaded", async () => {
   const app = await startLab();
   await app.waitFor("In Basilica Passage", { timeout: 15000 });
   // a file of poelab's with no day in it: the day it is loaded
-  // the test's own folder, as a file manager drags a file from it
-  const file = `file:///${new URL("./testdata/lab-compass.json", import.meta.url).href.replace(/^file:\/+/, "")}`;
+  // the test's own folder (its URL is asset:/… or file:///…), as a file manager drags a file from it
+  const file = `file:///${new URL("./testdata/lab-compass.json", import.meta.url).href.replace(/^[a-z]+:\/*/, "")}`;
   await app.dropFiles("id:leveling-lab", [file]);
   await app.waitUntil(() => app.shows("label:Labyrinth map"), { timeout: 5000 });
   expect(app.texts().some((s) => s.startsWith("Merciless · "))).toBe(true);
@@ -197,7 +241,7 @@ test("a compass file dropped on the card is loaded", async () => {
 test("a compass of another difficulty than the run's: said so, the run's to load, its map folded", async () => {
   const app = await startLab();
   await app.waitFor("In Basilica Passage", { timeout: 15000 });
-  const file = `file:///${new URL("./testdata/lab-compass-uber.json", import.meta.url).href.replace(/^file:\/+/, "")}`;
+  const file = `file:///${new URL("./testdata/lab-compass-uber.json", import.meta.url).href.replace(/^[a-z]+:\/*/, "")}`;
   await app.dropFiles("id:leveling-lab", [file]);
   await app.waitFor("id:lab-other", { timeout: 5000 });
   expect(app.texts().some((s) => s.startsWith("Uber · "))).toBe(true);

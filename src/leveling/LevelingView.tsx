@@ -73,11 +73,17 @@ function RouteCard(props: { w: Watched; campaign: Campaign; run: Run | undefined
   const picked = signal<string | null>(null);
   const act = () => picked() ?? currentAct();
   const areas = () => props.campaign.acts.find((a) => a.act === act())?.areas ?? [];
+  // Path of Exile 2's 1.0 made Acts 5 and 6 of what were the interludes: Tencent's client, not on 1.0 yet, has the
+  // interludes still and the others Acts 5 and 6 only. The act the player is in always shows.
+  const acts = () =>
+    props.campaign.acts.filter(
+      (a) => props.campaign.game !== "poe2" || a.act === currentAct() || (props.w.tencent ? !["5", "6"].includes(a.act) : !a.act.startsWith("I")),
+    );
   return (
     <Card title={t("leveling.route")} bodyClass="p-4 gap-3" testID="leveling-route">
       <Segmented
         label={t("leveling.acts")}
-        items={props.campaign.acts.map((a) => ({ value: a.act, label: a.act.startsWith("I") ? `${t("leveling.interlude", { n: a.act.slice(1) })}` : a.act }))}
+        items={acts().map((a) => ({ value: a.act, label: a.act.startsWith("I") ? `${t("leveling.interlude", { n: a.act.slice(1) })}` : a.act }))}
         value={act()}
         onChange={(v) => picked.set(v === currentAct() ? null : v)}
         class="self-start"

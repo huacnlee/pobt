@@ -560,18 +560,18 @@ patch:
 leveling:
   map: 地图
   noMap: 这个区域没有布局图。
-  mapHint: "按出生点附近的样子选布局。地图来自 Exile UI（Lailloken，MIT）。点击放大。"
-  layoutLabel: 布局
-  thenLabel: 细分
-  legend:
-    ground: 地形
-    exit: 门
-    point: 目标
-    start: 起点
-    item: 物品
-    boss: 首领
-    waypoint: 传送点
-    clue: 线索
+  mapHint: "地图来自 Exile UI（Lailloken，MIT），与游戏内地图画法一致。每个区域游戏会随机一种布局：对照刚进区域时的游戏地图（Tab），点选长得一样的那张；如需再往里走一段，继续点选，直到得出完整布局。"
+  mapHintPoe2: "Exile UI 作者说明其流放之路 2 的地图部分已过时（早于 1.0）：若没有一张像你的地图，请以游戏内地图为准。Exile UI 一发布新图，这里会自动更新。"
+  mapLoading: 正在获取地图…
+  mapFailed: "无法获取地图（%{why}）。如果连不上 GitHub，请在首页打开「GitHub 加速」。"
+  mapRetry: 重试
+  mapPick: 刚进区域时，你的地图像哪一张？
+  mapPickFurther: 再往里走一段，像哪一张？
+  mapChoice: "第 %{n} 张"
+  mapLayout: "布局 %{n}"
+  mapBack: 上一步
+  mapNotes: 颜色与标记说明
+  mapBig: 放大查看
   guide: 攻略
   guideCredit: 攻略来自 poenavi（作者 Buri，MIT），已翻译。
   visit1: 第一次到达

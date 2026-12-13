@@ -26,7 +26,7 @@ export function Modal(props: {
       {/* its content is made as it opens, so it starts fresh each time */}
       <If when={props.open}>
         {/* its title and body are a page's: their text is selected and copied as a page's */}
-        <View selectable class="shrink gap-3">
+        <View selectable class="min-h-0 shrink gap-3">
           <View class="gap-1">
             <Text role="header" class="font-display text-lg tracking-wide text-popover-foreground">
               {props.title}

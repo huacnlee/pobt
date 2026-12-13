@@ -13,9 +13,6 @@ import poe1Url from "./data/poe1.json?url";
 import poe2Url from "./data/poe2.json?url";
 import guide1Url from "./data/guide-poe1.json?url";
 import guide2Url from "./data/guide-poe2.json?url";
-import maps1Url from "./data/maps-poe1.json?url";
-import maps2Url from "./data/maps-poe2.json?url";
-import type { MarkKind } from "./Guide";
 
 export type GameId = "poe1" | "poe2";
 
@@ -40,24 +37,6 @@ export interface Watched extends Found {
 }
 
 export const campaigns = signal<Record<GameId, Campaign> | null>(null);
-/** A picture of Exile UI's of an area's layout made SVG paths (scripts/leveling-layouts.mjs): `name` its place among
- * the area's ("1", "1_2"), each layer what it draws (`k`: "line" the map's lines, "point", "waypoint", "clue" …) in its
- * colour. */
-export interface LayoutMap {
-  name: string;
-  w: number;
-  h: number;
-  layers: { k: string; c: string; d: string }[];
-  /** Where its marks are and what they are (a door, the waypoint …), drawn alike on every map. */
-  marks?: { k: MarkKind; x: number; y: number }[];
-}
-/** The layouts of each area, as numbers of `maps`. */
-export interface MapFile {
-  areas: Record<string, number[]>;
-  maps: LayoutMap[];
-}
-/** Exile UI's maps of the areas' layouts: by game, once loaded. */
-export const layouts = signal<Record<GameId, MapFile> | null>(null);
 
 /** poenavi's guides, translated: by game. */
 export const guides = signal<Record<GameId, GuideFile> | null>(null);
@@ -143,7 +122,6 @@ export async function startLeveling() {
   const speakers = [guide1, guide2].flatMap((g: GuideFile) => Object.values(g.flags.says).flatMap((r) => Object.values(r.speaker))).map((n) => `] ${n}: `);
   MARKS = JSON.stringify([...LINE_MARKS, ...speakers]);
   campaigns.set({ poe1, poe2 } as Record<GameId, Campaign>);
-  void Promise.all([load(maps1Url), load(maps2Url)]).then(([m1, m2]) => layouts.set({ poe1: m1, poe2: m2 } as Record<GameId, MapFile>));
   const found = JSON.parse((await Pob.levelingFind()) || "[]") as Found[];
   const added = JSON.parse((await Storage.getItem(ADDED).catch(() => null)) ?? "[]") as string[];
   for (const f of found) follow(f);

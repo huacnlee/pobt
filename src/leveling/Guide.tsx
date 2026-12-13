@@ -1,16 +1,18 @@
 // The guide to the area the player is in (poenavi's, translated), the player's own note on it, and the overlay: a small
 // window over the game with the area, the experience, the run's time and the guide's short form (poenavi's みになび).
-import { Canvas, type CanvasRenderingContext2D, computed, effect, type JSX, Path2D, signal, Text, untracked, View } from "nsh";
+import { computed, effect, Image, type JSX, resource, signal, Text, untracked, View } from "nsh";
 import { Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
-import { Badge, Card, IconButton, Modal, Segmented, Slider, Switch } from "../ui";
+import { Badge, Button, Card, IconButton, Modal, Segmented, Slider, Spinner, Switch as Toggle } from "../ui";
 import { tx } from "../market/data/i18n";
 import { language } from "../editor/i18n";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
 import { ARROWS, type Guide, type GuideFile, guideFor, MARKS, pieces, plainText, ROUTES, textIn } from "./core/guide";
 import { changeLevelingSettings, levelingSettings } from "./settings";
-import { type LayoutMap, layouts, type Watched } from "./store";
+import type { Watched } from "./store";
+import { backOf, type LayoutGame, type LayoutStep, pickOf, stepOf } from "./core/layouts";
+import { areaLayouts, dropLayoutPicture, layoutPicture, layoutsFailure, layoutsLoading, loadLayouts, prefetchArea } from "./layouts";
 import { labAreaName } from "./compass";
 import { LabOverlay, labOf, LabWhere } from "./Lab";
 
@@ -20,6 +22,8 @@ const lang = (): Lang => (language() ?? "en") as Lang;
 export interface Here {
   id: string;
   level: number;
+  /** The instance of the area (the log's seed). */
+  seed: number;
   act?: string;
   visit: number;
   guide: Guide | null;
@@ -36,7 +40,7 @@ export function hereOf(w: Watched, campaign: Campaign, file: GuideFile | undefin
   const ownAct = campaign.areas[area.id]?.act;
   const route = ownAct ? levelingSettings().routes[ownAct] : undefined;
   const guide = file ? guideFor(file, area.id, act, visit, new Set(run?.flags ?? []), route) : null;
-  return { id: area.id, level: area.level, act, visit, guide };
+  return { id: area.id, level: area.level, seed: area.seed, act, visit, guide };
 }
 
 /** A guide's text: its lines, colours (poenavi's, game-like on the dark theme) and marks. */
@@ -205,7 +209,7 @@ function OverlayContent(props: { here: () => Here | null; w: () => Watched | und
       <If when={levelingSettings().overlayMap && props.here() && props.campaign()}>
         <If
           when={lab.inside()}
-          else={<AreaMap game={props.campaign()!.game} id={props.here()!.id} fill />}
+          else={<AreaMap game={props.campaign()!.game} id={props.here()!.id} seed={props.here()!.seed} fill />}
         >
           <LabOverlay lab={lab} />
         </If>
@@ -246,7 +250,7 @@ export function Overlay(props: { here: () => Here | null; w: () => Watched | und
           id: "leveling-overlay",
           kind: "panel",
           title: "POBT",
-          defaultSize: { width: 460, height: 480 },
+          defaultSize: { width: 520, height: 640 },
           restoreBounds: true,
           level: "floating",
           frame: "none",
@@ -275,7 +279,7 @@ export function Overlay(props: { here: () => Here | null; w: () => Watched | und
 export function LevelingSwitches() {
   return (
     <View class="flex-row items-center gap-4">
-      <Switch label={t("leveling.overlay")} checked={levelingSettings().overlay} onChange={(v: boolean) => changeLevelingSettings({ overlay: v })} />
+      <Toggle label={t("leveling.overlay")} checked={levelingSettings().overlay} onChange={(v: boolean) => changeLevelingSettings({ overlay: v })} />
       <If when={levelingSettings().overlay}>
         <View class="w-48 flex-row items-center gap-2">
           <Text class="text-xs text-muted-foreground">{t("leveling.opacity")}</Text>
@@ -284,281 +288,194 @@ export function LevelingSwitches() {
           </View>
         </View>
       </If>
-      <Switch label={t("leveling.voice")} checked={levelingSettings().voice} onChange={(v: boolean) => changeLevelingSettings({ voice: v })} />
+      <Toggle label={t("leveling.voice")} checked={levelingSettings().voice} onChange={(v: boolean) => changeLevelingSettings({ voice: v })} />
     </View>
   );
 }
 
 
-// ---- the maps of an area's layouts
+// ---- the maps of an area's layouts: Exile UI's pictures (layouts.ts), as the game draws its map
 
-const paths = new WeakMap<LayoutMap, Path2D[]>();
-const pathsOf = (m: LayoutMap) => paths.get(m) ?? (paths.set(m, m.layers.map((l) => new Path2D(l.d))), paths.get(m)!);
+/** The pictures picked of each instance of an area ("poe2:G1_2:<seed>"), from the start down: the same on the page and
+ * in the overlay, and the same again in the same instance (a portal back); a new instance starts over. */
+const picks = signal<Record<string, string[]>>({});
 
-/** A mark of a map: what is there (a door, the waypoint, a boss, a point to go to, the start, an item to take). */
-export type MarkKind = "exit" | "waypoint" | "boss" | "point" | "start" | "item";
-
-/** The marks' colours, the same on every map and in the legend. */
-const MARK_COLOURS: Record<MarkKind, string> = {
-  exit: "#f08a3c",
-  waypoint: "#60a5fa",
-  boss: "#ef4444",
-  point: "#facc15",
-  start: "#4ade80",
-  item: "#c084fc",
-};
-
-/** Draws mark `k` centred on (x, y), `r` its radius: the same shape on every map, on a dark ring to stand out of the
- * map's lines. */
-function drawMark(cx: CanvasRenderingContext2D, k: MarkKind, x: number, y: number, r: number) {
-  const colour = MARK_COLOURS[k];
-  cx.save();
-  cx.translate(x, y);
-  cx.lineJoin = "round";
-  cx.lineWidth = r * 0.28;
-  cx.strokeStyle = "#0c0e16";
-  cx.fillStyle = colour;
-  const shape = () => {
-    cx.beginPath();
-    switch (k) {
-      // a door: an arch
-      case "exit":
-        cx.moveTo(-r * 0.7, r);
-        cx.lineTo(-r * 0.7, -r * 0.1);
-        cx.arc(0, -r * 0.1, r * 0.7, Math.PI, 0);
-        cx.lineTo(r * 0.7, r);
-        cx.closePath();
-        break;
-      // the waypoint: a diamond
-      case "waypoint":
-        cx.moveTo(0, -r);
-        cx.lineTo(r, 0);
-        cx.lineTo(0, r);
-        cx.lineTo(-r, 0);
-        cx.closePath();
-        break;
-      // a point to go to: a star
-      case "point":
-        for (let i = 0; i < 10; i++) {
-          const a = -Math.PI / 2 + (i * Math.PI) / 5;
-          const d = i % 2 ? r * 0.45 : r;
-          if (i) cx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
-          else cx.moveTo(Math.cos(a) * d, Math.sin(a) * d);
-        }
-        cx.closePath();
-        break;
-      // an item: a square on its side's half
-      case "item":
-        cx.rect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
-        break;
-      // the start, a boss: a disc
-      default:
-        cx.arc(0, 0, r * 0.8, 0, Math.PI * 2);
-    }
-  };
-  shape();
-  cx.stroke();
-  cx.fill();
-  // what sets them apart inside: the door's opening, the waypoint's eye, the boss's eyes
-  cx.fillStyle = "#0c0e16";
-  if (k === "exit") cx.fillRect(-r * 0.25, r * 0.05, r * 0.5, r * 0.95);
-  if (k === "waypoint") {
-    cx.beginPath();
-    cx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
-    cx.fill();
-  }
-  if (k === "boss") {
-    cx.beginPath();
-    cx.arc(-r * 0.3, -r * 0.1, r * 0.17, 0, Math.PI * 2);
-    cx.arc(r * 0.3, -r * 0.1, r * 0.17, 0, Math.PI * 2);
-    cx.fill();
-  }
-  cx.restore();
+/** One of Exile UI's pictures, fitted in `size` (square: the pictures are), shown from its file once kept. */
+function LayoutPicture(props: { game: LayoutGame; file: string; size: number; label: string }) {
+  const src = resource(
+    () => props.file,
+    (file) => layoutPicture(props.game, file),
+  );
+  const fallback = signal<string | null>(null);
+  return (
+    <View class="items-center justify-center rounded-sm bg-black" style={{ width: props.size, height: props.size }}>
+      <If when={fallback() ?? src()} else={<Spinner size="sm" />}>
+        {(s) => (
+          <Image
+            src={s()}
+            style={{ width: props.size, height: props.size, objectFit: "contain" }}
+            accessibilityLabel={props.label}
+            onError={() => !fallback() && fallback.set(dropLayoutPicture(props.game, props.file))}
+          />
+        )}
+      </If>
+    </View>
+  );
 }
 
-/** Draws a layout fitted in `width` × `height`, centred: its lines in their colours, drawn a little thicker when the map
- * is small, then its marks, as large on the screen however small the map is. `bare`: no field, the overlay's
- * backdrop under it. */
-function drawLayout(cx: CanvasRenderingContext2D, m: LayoutMap, width: number, height: number, bare = false) {
-  const s = Math.min(width / m.w, height / m.h);
-  cx.save();
-  cx.translate((width - m.w * s) / 2, (height - m.h * s) / 2);
-  cx.scale(s, s);
-  if (!bare) {
-    cx.fillStyle = "#0c0e16";
-    cx.fillRect(0, 0, m.w, m.h);
+/** How many columns `n` squares are laid in, to be as large as `width` × `height` lets them (`height` 0: no limit,
+ * three at most to a row). */
+function columnsFor(n: number, width: number, height: number, gap: number): { cols: number; side: number } {
+  if (!height) {
+    const cols = n <= 2 ? n : n === 4 ? 2 : Math.min(3, n);
+    return { cols, side: Math.floor((width - (cols - 1) * gap) / cols) };
   }
-  cx.lineJoin = "round";
-  pathsOf(m).forEach((p, i) => {
-    cx.fillStyle = m.layers[i].c;
-    cx.fill(p, "evenodd");
-    if (s < 1) {
-      cx.strokeStyle = m.layers[i].c;
-      cx.lineWidth = (1 - s) / s;
-      cx.stroke(p);
-    }
+  let best = { cols: 1, side: 0 };
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    const side = Math.floor(Math.min((width - (cols - 1) * gap) / cols, (height - (rows - 1) * gap) / rows));
+    if (side > best.side) best = { cols, side };
+  }
+  return best;
+}
+
+/** An area's map: Exile UI's pictures of what the area may look like, as large as the room lets them. While the
+ * layout is not known, the pictures to tell it by (what the map looks like near where the player came in, then further
+ * in), each pressed when it looks like the player's own; then the whole layout. `fill`: as large as the room it is
+ * given (the overlay's, the big view's); otherwise as wide as it is given. */
+export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fill?: boolean; onExpand?: () => void }) {
+  effect(() => loadLayouts(props.game));
+  const area = () => areaLayouts(props.game, props.id);
+  effect(() => {
+    const a = area();
+    if (a) untracked(() => prefetchArea(props.game, a));
   });
-  const r = Math.max(5, Math.min(9, Math.min(width, height) / 40)) / s;
-  for (const k of m.marks ?? []) drawMark(cx, k.k, k.x, k.y, r);
-  cx.restore();
-}
-
-/** A layout drawn, as wide as it is given, as tall as its proportions; `fill`: fitted in the room it is given (the
- * overlay's, which a press anywhere drags). */
-export function LayoutCanvas(props: { map: LayoutMap; class?: string; fill?: boolean; onPress?: () => void }) {
-  return (
-    <Canvas
-      class={props.class ?? "w-full"}
-      style={props.fill ? undefined : { aspectRatio: props.map.w / props.map.h }}
-      desktop={props.fill ? { windowDrag: true } : undefined}
-      accessibilityLabel={t("leveling.map")}
-      onPress={props.onPress}
-      draw={(cx, area) => drawLayout(cx, props.map, area.width, area.height, props.fill)}
-    />
-  );
-}
-
-/** One of an area's layouts as Exile UI tells them apart by how their start looks: the whole layouts that start may
- * then be. */
-export interface LayoutGroup {
-  layouts: LayoutMap[];
-}
-
-/** The layouts of an area, by their start: "1", "2" … each a layout, or "1_1", "1_2" … the layouts of start 1. */
-export function layoutsOf(game: "poe1" | "poe2", id: string | undefined): LayoutGroup[] {
-  const file = layouts()?.[game];
-  const groups = new Map<string, LayoutMap[]>();
-  for (const n of (id && file?.areas[id]) || []) {
-    const m = file!.maps[n];
-    const start = m.name.split("_")[0];
-    groups.set(start, [...(groups.get(start) ?? []), m]);
-  }
-  return [...groups.values()].map((layouts) => ({ layouts }));
-}
-
-/** The layout the player told is theirs, by area ("poe1:1_1_2"): its group, then the layout in it; the same on the
- * page and in the overlay. */
-const pickedLayouts = signal<Record<string, [number, number]>>({});
-const pickedOf = (key: string, groups: LayoutGroup[]): [number, number] => {
-  const [g, l] = pickedLayouts()[key] ?? [0, 0];
-  const gi = Math.min(g, Math.max(groups.length - 1, 0));
-  return [gi, Math.min(l, Math.max((groups[gi]?.layouts.length ?? 1) - 1, 0))];
-};
-const pick = (key: string, g: number, l = 0) => pickedLayouts.set({ ...pickedLayouts(), [key]: [g, l] });
-
-/** What an area's map shows: the layout picked. */
-function shownOf(key: string, groups: LayoutGroup[]) {
-  const [g, l] = pickedOf(key, groups);
-  const group = groups[g];
-  return group ? { layout: group.layouts[l], g, l } : null;
-}
-
-/** Small numbers to pick one of `n` by, on a see-through strip; `id` names each for the tests. */
-function Numbers(props: { n: number; on: number; onPick: (i: number) => void; id: (i: number) => string; label: string }) {
-  return (
-    <View role="tablist" accessibilityLabel={props.label} class="flex-row rounded-sm bg-foreground/10">
-      <Each of={Array.from({ length: props.n }, (_, i) => i)}>
-        {(i) => {
-          const on = () => props.on === i();
-          return (
-            <View
-              role="tab"
-              accessibilityState={{ selected: on() }}
-              testID={props.id(i())}
-              onPress={() => props.onPick(i())}
-              class={`h-5 min-w-5 items-center justify-center rounded-sm px-1 ${on() ? "bg-primary/30" : "hover:bg-foreground/10"}`}
-            >
-              <Text class={`text-[11px] tabular-nums ${on() ? "font-medium text-primary" : "text-muted-foreground"}`}>{String(i() + 1)}</Text>
+  const key = () => `${props.game}:${props.id}:${props.seed ?? 0}`;
+  const step = () => (area() ? stepOf(area()!, picks()[key()] ?? []) : null);
+  const choose = (names: string[]) => picks.set({ ...picks(), [key()]: names });
+  const notes = signal(false);
+  const room = signal({ width: 0, height: 0 });
+  const GAP = 6;
+  const grid = () => {
+    const s = step();
+    const n = notes() || !s || s.layout ? 1 : s.choices.length;
+    return columnsFor(n, room().width, props.fill ? room().height : 0, GAP);
+  };
+  const where = () =>
+    step()!
+      .path.map((n) => n.name)
+      .join(" › ");
+  const status = (
+    <If
+      when={layoutsLoading(props.game)}
+      else={
+        <If when={layoutsFailure(props.game)} else={<Text class="text-xs text-muted-foreground">{t("leveling.noMap")}</Text>}>
+          {(why) => (
+            <View class="items-start gap-2">
+              <Text class="text-xs text-destructive">{t("leveling.mapFailed", { why: why() })}</Text>
+              <Button size="sm" variant="outline" icon="refresh-cw" label={t("leveling.mapRetry")} onPress={() => loadLayouts(props.game)} />
             </View>
-          );
-        }}
-      </Each>
-    </View>
-  );
-}
-
-/** The buttons of an area's layouts: its starts, then the layouts of the start picked when it has several. */
-function LayoutPicker(props: { area: string; groups: LayoutGroup[] }) {
-  const at = () => pickedOf(props.area, props.groups);
-  const under = () => props.groups[at()[0]]?.layouts.length ?? 0;
-  return (
-    <View class="flex-row flex-wrap items-center gap-1.5">
-      <If when={props.groups.length > 1}>
-        <Text class="text-[11px] text-muted-foreground">{t("leveling.layoutLabel")}</Text>
-        <Numbers n={props.groups.length} on={at()[0]} onPick={(g) => pick(props.area, g)} id={(g) => `layout-${g + 1}`} label={t("leveling.layoutLabel")} />
-      </If>
-      <If when={under() > 1}>
-        <Text class="text-[11px] text-muted-foreground">{t("leveling.thenLabel")}</Text>
-        <Numbers n={under()} on={at()[1]} onPick={(l) => pick(props.area, at()[0], l)} id={(l) => `layout-${at()[0] + 1}-${l + 1}`} label={t("leveling.thenLabel")} />
-      </If>
-    </View>
-  );
-}
-
-/** What the map shown has, said: its lines, its clues when it has some, each kind of mark it has, drawn as on it. */
-function Legend(props: { map: LayoutMap }) {
-  const kinds = () => [...new Set((props.map.marks ?? []).map((m) => m.k))];
-  const line = (k: string) => props.map.layers.find((l) => l.k === k)?.c;
-  return (
-    <View class="flex-row flex-wrap items-center gap-3">
-      <View class="flex-row items-center gap-1">
-        <View class="h-0.5 w-3" style={{ backgroundColor: line("line") ?? "#d6dbef" }} />
-        <Text class="text-[11px] text-muted-foreground">{t("leveling.legend.ground")}</Text>
+          )}
+        </If>
+      }
+    >
+      <View class="flex-row items-center gap-2">
+        <Spinner size="sm" />
+        <Text class="text-xs text-muted-foreground">{t("leveling.mapLoading")}</Text>
       </View>
-      <If when={line("clue")}>
-        {(c) => (
-          <View class="flex-row items-center gap-1">
-            <View class="h-0.5 w-3" style={{ backgroundColor: c() }} />
-            <Text class="text-[11px] text-muted-foreground">{t("leveling.legend.clue")}</Text>
+    </If>
+  );
+  const shown = (s: () => LayoutStep) => {
+    const choices = (
+      <View class="flex-row flex-wrap justify-center" style={{ gap: GAP }} role="list" accessibilityLabel={t("leveling.mapPick")}>
+        <Each of={s().choices} key={(n) => n.file}>
+          {(n, i) => (
+            <View
+              role="button"
+              accessibilityLabel={t("leveling.mapChoice", { n: i() + 1 })}
+              testID={`layout-${n().name}`}
+              onPress={() => choose(pickOf(s(), n()))}
+              class="rounded-sm border-2 border-transparent hover:border-primary"
+            >
+              <LayoutPicture game={props.game} file={n().file} size={grid().side - 4} label={t("leveling.mapChoice", { n: i() + 1 })} />
+              <View class="absolute left-1 top-1 min-w-5 items-center rounded-sm bg-primary px-1">
+                <Text class="text-xs font-semibold tabular-nums text-primary-foreground">{String(i() + 1)}</Text>
+              </View>
+            </View>
+          )}
+        </Each>
+      </View>
+    );
+    const layout = (
+      <If when={s().layout} else={choices}>
+        {(l) => (
+          <View class="items-center" testID="layout-whole" desktop={props.fill ? { windowDrag: true } : undefined} onPress={props.fill ? undefined : props.onExpand}>
+            <LayoutPicture game={props.game} file={l().file} size={grid().side} label={t("leveling.map")} />
           </View>
         )}
       </If>
-      <Each of={kinds()}>
-        {(k) => (
-          <View class="flex-row items-center gap-1">
-            <Canvas class="size-3.5" draw={(cx, area) => drawMark(cx, k(), area.width / 2, area.height / 2, Math.min(area.width, area.height) / 2 - 1)} />
-            <Text class="text-[11px] text-muted-foreground">{t(`leveling.legend.${k()}`)}</Text>
+    );
+    return (
+      <If when={notes() ? area()!.notes : null} else={layout}>
+        {(file) => (
+          <View class="items-center" onPress={() => notes.set(false)}>
+            <LayoutPicture game={props.game} file={file()} size={grid().side} label={t("leveling.mapNotes")} />
           </View>
         )}
-      </Each>
-    </View>
-  );
-}
-
-/** An area's map: the buttons of its layouts, the layout picked, the legend.
- * `fill`: as tall as the room it is given (the overlay's). */
-export function AreaMap(props: { game: "poe1" | "poe2"; id: string; fill?: boolean; onPress?: () => void }) {
-  const key = () => `${props.game}:${props.id}`;
-  const groups = () => layoutsOf(props.game, props.id);
-  const shown = () => shownOf(key(), groups());
+      </If>
+    );
+  };
   return (
-    <If when={shown()} else={<Text class="text-xs text-muted-foreground">{t("leveling.noMap")}</Text>}>
+    <If when={step()} else={status}>
       {(s) => (
-        <View class={props.fill ? "flex-1 gap-1.5" : "gap-2"}>
-          <LayoutPicker area={key()} groups={groups()} />
-          <View class={props.fill ? "min-h-32 flex-1" : ""}>
-            <LayoutCanvas map={s().layout} fill={props.fill} class={props.fill ? "h-full w-full rounded-sm" : "w-full rounded-sm"} onPress={props.onPress} />
+        <View class={props.fill ? "flex-1 gap-1.5" : "gap-2"} testID="layout-map">
+          <View class="flex-row items-center gap-1.5">
+            <Text class="flex-1 text-xs text-muted-foreground" testID="layout-where">
+              {notes()
+                ? t("leveling.mapNotes")
+                : s().layout
+                  ? t("leveling.mapLayout", { n: where() })
+                  : s().path.length
+                    ? t("leveling.mapPickFurther")
+                    : t("leveling.mapPick")}
+            </Text>
+            <If when={!notes() && backOf(area()!, s()).length < s().path.length}>
+              <IconButton icon="chevron-left" size="sm" label={t("leveling.mapBack")} testID="layout-back" onPress={() => choose(backOf(area()!, s()))} />
+            </If>
+            <If when={area()!.notes}>
+              <IconButton icon="info" size="sm" selected={notes()} label={t("leveling.mapNotes")} testID="layout-notes" onPress={() => notes.set(!notes())} />
+            </If>
+            <If when={props.onExpand}>
+              <IconButton icon="maximize" size="sm" label={t("leveling.mapBig")} testID="layout-big" onPress={() => props.onExpand?.()} />
+            </If>
           </View>
-          <Legend map={s().layout} />
+          <View class={props.fill ? "min-h-32 flex-1" : ""} onLayout={(e) => room.set({ width: e.bounds.size.width, height: e.bounds.size.height })}>
+            <If when={grid().side > 0}>{shown(s)}</If>
+          </View>
         </View>
       )}
     </If>
   );
 }
 
-/** The area's layouts: the ones it may have (the game picks one), each shown big when pressed. */
+/** The area's map, on the page: Exile UI's pictures, and the same big in a window of its own when asked. */
 export function MapCard(props: { w: Watched; campaign: Campaign }) {
-  const id = () => props.w.progress.area?.id;
+  const area = () => props.w.progress.area;
   const big = signal(false);
   return (
     <Card title={t("leveling.map")} bodyClass="p-4 gap-3" testID="leveling-map">
-      <If when={id()} else={<Text class="text-sm text-muted-foreground">{t("leveling.noMap")}</Text>}>
+      <If when={area()} else={<Text class="text-sm text-muted-foreground">{t("leveling.noMap")}</Text>}>
         {(a) => (
           <>
-            <AreaMap game={props.campaign.game} id={a()} onPress={() => big.set(true)} />
+            <AreaMap game={props.campaign.game} id={a().id} seed={a().seed} onExpand={() => big.set(true)} />
             <Text class="text-xs text-muted-foreground">{t("leveling.mapHint")}</Text>
-            <Modal open={big()} onOpenChange={(o) => big.set(o)} title={t("leveling.map")} class="w-[880px]">
-              <AreaMap game={props.campaign.game} id={a()} />
+            <If when={props.campaign.game === "poe2"}>
+              <Text class="text-xs text-muted-foreground" testID="map-hint-poe2">{t("leveling.mapHintPoe2")}</Text>
+            </If>
+            <Modal open={big()} onOpenChange={(o) => big.set(o)} title={t("leveling.map")} class="h-[820px] w-[960px]">
+              <View class="h-[740px] min-h-0 shrink">
+                <AreaMap game={props.campaign.game} id={a().id} seed={a().seed} fill />
+              </View>
             </Modal>
           </>
         )}

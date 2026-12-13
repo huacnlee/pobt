@@ -43,8 +43,9 @@ export interface Progress {
   character: string | null;
   className: string | null;
   level: number | null;
-  /** The area the player is in: its id and level, and when they went in. */
-  area: { id: string; level: number; at: number } | null;
+  /** The area the player is in: its id and level, its seed (the same instance of it again, the same seed), and when
+   * they went in. */
+  area: { id: string; level: number; seed: number; at: number } | null;
   /** The runs, oldest first; the last one may be running. */
   runs: Run[];
   /** The last run of the Labyrinth, from its plaza; null before one. */
@@ -112,7 +113,7 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
       continue;
     }
     // an area
-    progress.area = { id: e.id, level: e.level, at: e.at };
+    progress.area = { id: e.id, level: e.level, seed: e.seed, at: e.at };
     if (e.id === PLAZA) progress.lab = { at: e.at, rooms: [] };
     else if (progress.lab && isLabRoom(e.id)) progress.lab.rooms.push({ id: e.id, seed: e.seed, at: e.at });
     if (e.id === start && (!running || running.character !== null)) {

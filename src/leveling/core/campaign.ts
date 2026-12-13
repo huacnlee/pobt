@@ -9,7 +9,8 @@ export type Lang = "en" | "zh-rCN" | "zh-rTW" | "ko-KR";
 export type Names = { en: string } & Partial<Record<Lang, string>>;
 
 export interface Area {
-  /** "1" to "10"; Path of Exile 2's "1" to "4", and its interludes' "I1" to "I3". */
+  /** "1" to "10"; Path of Exile 2's "1" to "6" (1.0's 5 and 6 from poe2db, scripts/leveling-poe2-acts.mjs), and the
+   * interludes' "I1" to "I3" that Tencent's client, not on 1.0 yet, still has. */
   act: string;
   level: number;
   town: boolean;
