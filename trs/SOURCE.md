@@ -33,6 +33,16 @@ Simplified and Traditional Chinese), made by `bun scripts/legion-names.mjs`, onl
 each realm's own passive tree page (Tencent's, Garena's, Kakao's), joined to Grinding Gear Games' English export by
 each passive's id, made by `bun scripts/tree-names.mjs`; it does not come from PoeCharm2.
 
+`*/tree_poe2.csv` 是流放之路 2 天赋树中其他文件没有的文字（新版本的天赋、升华等，例如 1.0 的天赋树），取自 [poe2db](https://poe2db.tw)
+天赋树页面的数据（游戏客户端自身的繁体中文、韩文），按天赋 id 与英文对应，由 `bun scripts/tree-names-poe2.mjs` 生成，不来自 PoeCharm2。
+简体中文取自腾讯的客户端：腾讯还没有这个版本时（poe2db 给的是英文），暂由繁体中文经 ICU 的繁简转换（`scripts/hans.swift`）得来，腾讯有了以后重新生成即换成腾讯的用词。
+`*/tree_poe2.csv` holds Path of Exile 2's passive tree words no other file has (a version's new passives and
+ascendancies, such as 1.0's tree), from the data of [poe2db](https://poe2db.tw)'s passive tree page (the game clients'
+own Traditional Chinese and Korean), joined to the English by each passive's id, made by
+`bun scripts/tree-names-poe2.mjs`; it does not come from PoeCharm2. Simplified Chinese is Tencent's client's: while
+Tencent has no such version (poe2db gives the English), it is the Traditional made Simplified by ICU's transform
+(`scripts/hans.swift`), replaced by Tencent's words when the file is made again once Tencent has them.
+
 `*/item_names.csv` 是魔法物品名称的组成部分（前缀、后缀的名称和游戏组合它们的格式）以及其他文件没有的物品基底，
 繁体中文、韩文取自官方客户端，简体中文的词缀取自词典已有的词、格式取自腾讯的客户端，由 `bun scripts/magic-names.mjs` 生成，
 不来自 PoeCharm2。

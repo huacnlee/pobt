@@ -1095,6 +1095,19 @@ mod tests {
         assert_eq!(tw.translate("Arcane Conservation").as_deref(), Some("奧法封存"));
     }
 
+    /// Path of Exile 2's new passives (1.0's tree), by the game clients' own words through poe2db (`tree_poe2.csv`,
+    /// `scripts/tree-names-poe2.mjs`): Traditional Chinese and Korean; Simplified Chinese once Tencent's client has it.
+    #[test]
+    fn tree_poe2_names() {
+        let tw = Dictionary::load("zh-rTW");
+        assert_eq!(tw.translate("Arcane Archery").as_deref(), Some("秘能箭術"));
+        let ko = Dictionary::load("ko-KR");
+        assert!(ko.translate("Arcane Archery").is_some_and(|k| !k.is_ascii()));
+        // Simplified Chinese: the Traditional made Simplified until Tencent's client has 1.0
+        let cn = Dictionary::load("zh-rCN");
+        assert_eq!(cn.translate("Arcane Archery").as_deref(), Some("秘能箭术"));
+    }
+
     /// The timeless jewels' passives, by the game's own names (`tree_legion.csv`, `scripts/legion-names.mjs`).
     #[test]
     fn timeless_passive_names() {

@@ -100,7 +100,10 @@ page, made by `bun scripts/legion-names.mjs` when a league adds some.
 The words of the passive tree that the other files lack (a league's new passives and bloodlines:
 `trs/<language>/tree_official.csv`) are the realm's own, from its site's passive tree page (Tencent's, Garena's,
 Kakao's), joined to Grinding Gear Games' English export by each passive's id; `bun scripts/tree-names.mjs` makes them
-when a league changes the tree. A magic item's name ("Alchemist's Diamond Flask of Incision") is put together from its
+when a league changes the tree. Path of Exile 2's (`trs/<language>/tree_poe2.csv`) are its clients' own, from
+poe2db's passive tree data by each passive's id: `bun scripts/tree-names-poe2.mjs [version]` when a version changes the
+tree (Simplified Chinese: Tencent's once its client has the version, until then the Traditional made Simplified by
+`scripts/hans.swift` on macOS). A magic item's name ("Alchemist's Diamond Flask of Incision") is put together from its
 affixes' names around its base's, as the game's format for the language puts them (`trs/<language>/item_names.csv`,
 which also holds the bases the other files lack): `bun scripts/magic-names.mjs ["<流放之路：降临 folder>"]` reads
 the English, Traditional Chinese and Korean from the official client on Grinding Gear Games' patch server, and for
