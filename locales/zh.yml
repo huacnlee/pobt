@@ -572,6 +572,10 @@ leveling:
   mapBack: 上一步
   mapNotes: 颜色与标记说明
   mapBig: 放大查看
+  mapRotate: 顺时针旋转 90°（转到和游戏地图同一方向）
+  mapFlip: 左右镜像
+  mapTurned: "%{deg}°%{mirror}"
+  mapMirrored: " · 镜像"
   guide: 攻略
   guideCredit: 攻略来自 poenavi（作者 Buri，MIT），已翻译。
   visit1: 第一次到达

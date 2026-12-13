@@ -9,7 +9,7 @@ import { tx } from "../market/data/i18n";
 import { language } from "../editor/i18n";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
 import { ARROWS, type Guide, type GuideFile, guideFor, MARKS, pieces, plainText, ROUTES, textIn } from "./core/guide";
-import { changeLevelingSettings, levelingSettings } from "./settings";
+import { changeLevelingSettings, levelingSettings, type MapTurn } from "./settings";
 import type { Watched } from "./store";
 import { backOf, type LayoutGame, type LayoutStep, pickOf, stepOf } from "./core/layouts";
 import { areaLayouts, dropLayoutPicture, layoutPicture, layoutsFailure, layoutsLoading, loadLayouts, prefetchArea } from "./layouts";
@@ -300,8 +300,12 @@ export function LevelingSwitches() {
  * in the overlay, and the same again in the same instance (a portal back); a new instance starts over. */
 const picks = signal<Record<string, string[]>>({});
 
+// A turn's classes, whole so the styles see them: a quarter turn each, the mirror before it.
+const ROTATIONS = ["", "rotate-90", "rotate-180", "-rotate-90"];
+const turnClass = (turn?: MapTurn) => [ROTATIONS[(turn?.r ?? 0) % 4], turn?.m ? "-scale-x-100" : ""].filter(Boolean).join(" ") || undefined;
+
 /** One of Exile UI's pictures, fitted in `size` (square: the pictures are), shown from its file once kept. */
-function LayoutPicture(props: { game: LayoutGame; file: string; size: number; label: string }) {
+function LayoutPicture(props: { game: LayoutGame; file: string; size: number; label: string; turn?: MapTurn }) {
   const src = resource(
     () => props.file,
     (file) => layoutPicture(props.game, file),
@@ -313,6 +317,7 @@ function LayoutPicture(props: { game: LayoutGame; file: string; size: number; la
         {(s) => (
           <Image
             src={s()}
+            class={turnClass(props.turn)}
             style={{ width: props.size, height: props.size, objectFit: "contain" }}
             accessibilityLabel={props.label}
             onError={() => !fallback() && fallback.set(dropLayoutPicture(props.game, props.file))}
@@ -353,6 +358,16 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
   const key = () => `${props.game}:${props.id}:${props.seed ?? 0}`;
   const step = () => (area() ? stepOf(area()!, picks()[key()] ?? []) : null);
   const choose = (names: string[]) => picks.set({ ...picks(), [key()]: names });
+  // The game's map may face another way than Exile UI drew it: the player turns and mirrors the area's pictures,
+  // kept for the area (every visit, the overlay and the big view alike).
+  const turnKey = () => `${props.game}:${props.id}`;
+  const turn = (): MapTurn => levelingSettings().mapTurns?.[turnKey()] ?? { r: 0, m: false };
+  const setTurn = (t: MapTurn) => {
+    const all = { ...(levelingSettings().mapTurns ?? {}) };
+    if (t.r % 4 === 0 && !t.m) delete all[turnKey()];
+    else all[turnKey()] = { r: t.r % 4, m: t.m };
+    changeLevelingSettings({ mapTurns: all });
+  };
   const notes = signal(false);
   const room = signal({ width: 0, height: 0 });
   const GAP = 6;
@@ -397,7 +412,7 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
               onPress={() => choose(pickOf(s(), n()))}
               class="rounded-sm border-2 border-transparent hover:border-primary"
             >
-              <LayoutPicture game={props.game} file={n().file} size={grid().side - 4} label={t("leveling.mapChoice", { n: i() + 1 })} />
+              <LayoutPicture game={props.game} file={n().file} size={grid().side - 4} label={t("leveling.mapChoice", { n: i() + 1 })} turn={turn()} />
               <View class="absolute left-1 top-1 min-w-5 items-center rounded-sm bg-primary px-1">
                 <Text class="text-xs font-semibold tabular-nums text-primary-foreground">{String(i() + 1)}</Text>
               </View>
@@ -410,7 +425,7 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
       <If when={s().layout} else={choices}>
         {(l) => (
           <View class="items-center" testID="layout-whole" desktop={props.fill ? { windowDrag: true } : undefined} onPress={props.fill ? undefined : props.onExpand}>
-            <LayoutPicture game={props.game} file={l().file} size={grid().side} label={t("leveling.map")} />
+            <LayoutPicture game={props.game} file={l().file} size={grid().side} label={t("leveling.map")} turn={turn()} />
           </View>
         )}
       </If>
@@ -441,6 +456,15 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
             </Text>
             <If when={!notes() && backOf(area()!, s()).length < s().path.length}>
               <IconButton icon="chevron-left" size="sm" label={t("leveling.mapBack")} testID="layout-back" onPress={() => choose(backOf(area()!, s()))} />
+            </If>
+            <If when={!notes()}>
+              <If when={turn().r || turn().m}>
+                <Text class="text-xs tabular-nums text-muted-foreground" testID="layout-turn">
+                  {t("leveling.mapTurned", { deg: turn().r * 90, mirror: turn().m ? t("leveling.mapMirrored") : "" })}
+                </Text>
+              </If>
+              <IconButton icon="rotate-cw" size="sm" label={t("leveling.mapRotate")} testID="layout-rotate" onPress={() => setTurn({ ...turn(), r: turn().r + 1 })} />
+              <IconButton icon="flip-horizontal" size="sm" selected={turn().m} label={t("leveling.mapFlip")} testID="layout-flip" onPress={() => setTurn({ ...turn(), m: !turn().m })} />
             </If>
             <If when={area()!.notes}>
               <IconButton icon="info" size="sm" selected={notes()} label={t("leveling.mapNotes")} testID="layout-notes" onPress={() => notes.set(!notes())} />

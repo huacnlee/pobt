@@ -572,6 +572,10 @@ leveling:
   mapBack: Back a step
   mapNotes: What the colours and marks say
   mapBig: See it big
+  mapRotate: Turn the map a quarter turn clockwise (to face as the game's map does)
+  mapFlip: Mirror the map left to right
+  mapTurned: "%{deg}°%{mirror}"
+  mapMirrored: " · mirrored"
   guide: Guide
   guideCredit: "The guide is poenavi's (by Buri, MIT), translated."
   visit1: First visit

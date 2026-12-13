@@ -133,9 +133,22 @@ test("the layout picked of an area is the map shown", async () => {
   await app.press("id:layout-6_2");
   await app.waitFor("id:layout-whole", { timeout: 3000 });
   expect(app.texts()).toContain("Layout 6 › 6_2");
-  // seen big, the same layout
+  // turned to face as the game's map does: a quarter turn at a press, mirrored at another, kept for the area
+  expect(app.shows("id:layout-turn")).toBe(false);
+  await app.press("id:layout-rotate");
+  await app.waitFor("90°", { timeout: 3000 });
+  await app.press("id:layout-rotate");
+  await app.press("id:layout-flip");
+  await app.waitFor("180° · mirrored", { timeout: 3000 });
+  // seen big, the same layout, turned the same
   await app.press("id:layout-big");
   await app.waitUntil(() => app.texts().filter((s) => s === "Layout 6 › 6_2").length === 2, { timeout: 3000 });
+  expect(app.texts().filter((s) => s === "180° · mirrored").length).toBe(2);
+  // two more quarter turns and the mirror off, in the big view: as Exile UI drew it
+  await app.press("id:layout-flip >> nth=0");
+  await app.press("id:layout-rotate >> nth=0");
+  await app.press("id:layout-rotate >> nth=0");
+  await app.waitUntil(() => !app.shows("id:layout-turn"), { timeout: 3000 });
 });
 
 // Path of Exile 1's Labyrinth: a run of the official client's log, from the plaza into its fourth room, and the day's
