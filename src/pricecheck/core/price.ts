@@ -164,36 +164,65 @@ const value = (r: Range) => {
 
 const either = (e: Either) => ({ option: String(e === "yes") });
 
-/** The misc filters of the yes-or-no kinds, by the site's keys. */
-const EITHERS: ["corrupted" | "mirrored" | "fractured" | "split" | "synthesised", string][] = [
-  ["corrupted", "corrupted"],
-  ["mirrored", "mirrored"],
-  ["fractured", "fractured_item"],
-  ["split", "split"],
-  ["synthesised", "synthesised_item"],
-];
+type Game = "poe1" | "poe2";
 
-/** The number filters, by their group and key on the site. */
-const RANGES: [keyof PriceFilters, string, string][] = [
-  ["itemLevel", "misc_filters", "ilvl"],
-  ["quality", "misc_filters", "quality"],
-  ["gemLevel", "misc_filters", "gem_level"],
-  ["links", "socket_filters", "links"],
-  ["sockets", "socket_filters", "sockets"],
-  ["ar", "armour_filters", "ar"],
-  ["ev", "armour_filters", "ev"],
-  ["es", "armour_filters", "es"],
-  ["ward", "armour_filters", "ward"],
-  ["dps", "weapon_filters", "dps"],
-  ["pdps", "weapon_filters", "pdps"],
-  ["edps", "weapon_filters", "edps"],
-  ["aps", "weapon_filters", "aps"],
-  ["crit", "weapon_filters", "crit"],
-];
+/** The misc filters of the yes-or-no kinds, by the site's keys, of each game's site: Path of Exile 2's has no split
+ * or synthesised items. */
+const EITHERS: Record<Game, ["corrupted" | "mirrored" | "fractured" | "split" | "synthesised", string][]> = {
+  poe1: [
+    ["corrupted", "corrupted"],
+    ["mirrored", "mirrored"],
+    ["fractured", "fractured_item"],
+    ["split", "split"],
+    ["synthesised", "synthesised_item"],
+  ],
+  poe2: [
+    ["corrupted", "corrupted"],
+    ["mirrored", "mirrored"],
+    ["fractured", "fractured_item"],
+  ],
+};
 
-/** The trade site's search (`{ query, sort }`) of `item` by `f`, in the item's own words (the site of the client's
- * realm names items so); cheapest first. A rare is never searched by its name. */
-export function searchOf(item: CopiedItem, f: PriceFilters): { query: Record<string, unknown>; sort: { price: "asc" } } {
+/** The number filters, by their group and key on each game's site: Path of Exile 2's (`/api/trade2/data/filters`)
+ * has a weapon's and an armour's numbers in one group, `equipment_filters`, its item level and quality among the
+ * type's, rune sockets in place of sockets and no links. */
+const RANGES: Record<Game, [keyof PriceFilters, string, string][]> = {
+  poe1: [
+    ["itemLevel", "misc_filters", "ilvl"],
+    ["quality", "misc_filters", "quality"],
+    ["gemLevel", "misc_filters", "gem_level"],
+    ["links", "socket_filters", "links"],
+    ["sockets", "socket_filters", "sockets"],
+    ["ar", "armour_filters", "ar"],
+    ["ev", "armour_filters", "ev"],
+    ["es", "armour_filters", "es"],
+    ["ward", "armour_filters", "ward"],
+    ["dps", "weapon_filters", "dps"],
+    ["pdps", "weapon_filters", "pdps"],
+    ["edps", "weapon_filters", "edps"],
+    ["aps", "weapon_filters", "aps"],
+    ["crit", "weapon_filters", "crit"],
+  ],
+  poe2: [
+    ["itemLevel", "type_filters", "ilvl"],
+    ["quality", "type_filters", "quality"],
+    ["gemLevel", "misc_filters", "gem_level"],
+    ["sockets", "equipment_filters", "rune_sockets"],
+    ["ar", "equipment_filters", "ar"],
+    ["ev", "equipment_filters", "ev"],
+    ["es", "equipment_filters", "es"],
+    ["ward", "equipment_filters", "ward"],
+    ["dps", "equipment_filters", "dps"],
+    ["pdps", "equipment_filters", "pdps"],
+    ["edps", "equipment_filters", "edps"],
+    ["aps", "equipment_filters", "aps"],
+    ["crit", "equipment_filters", "crit"],
+  ],
+};
+
+/** The trade site's search (`{ query, sort }`) of `item` by `f` on `game`'s site, in the item's own words (the site
+ * of the client's realm names items so); cheapest first. A rare is never searched by its name. */
+export function searchOf(item: CopiedItem, f: PriceFilters, game: Game = "poe1"): { query: Record<string, unknown>; sort: { price: "asc" } } {
   const query: Record<string, unknown> = { status: { option: f.status } };
   if (f.byName && item.rarity === "unique") query.name = item.name;
   if (f.byBase && !f.byCategory) query.type = item.rarity === "gem" || item.rarity === "normal" ? item.name : item.base;
@@ -205,12 +234,12 @@ export function searchOf(item: CopiedItem, f: PriceFilters): { query: Record<str
   if (f.byCategory && item.category) put("type_filters", "category", { option: item.category });
   if (f.rarity) put("type_filters", "rarity", { option: f.rarity });
   if (f.currency) put("trade_filters", "price", { option: f.currency });
-  for (const [key, group, site] of RANGES) {
+  for (const [key, group, site] of RANGES[game]) {
     const r = f[key] as Range;
     if (r.on) put(group, site, value(r));
   }
-  for (const [key, site] of EITHERS) if (f[key] !== "any") put("misc_filters", site, either(f[key]));
-  for (const [influence, e] of Object.entries(f.influences)) if (e !== "any") put("misc_filters", `${influence}_item`, either(e));
+  for (const [key, site] of EITHERS[game]) if (f[key] !== "any") put("misc_filters", site, either(f[key]));
+  if (game === "poe1") for (const [influence, e] of Object.entries(f.influences)) if (e !== "any") put("misc_filters", `${influence}_item`, either(e));
   if (Object.keys(filters).length) query.filters = filters;
   const stats = f.mods.filter((m) => m.on).map((m) => ({ id: m.id, value: value(m), disabled: false }));
   query.stats = [{ type: "and", filters: stats }];

@@ -93,6 +93,20 @@ test("an item's defences, a weapon's damage per second, its influences, split an
   expect(weaponDps({ physical: 100, elemental: 0, chaos: 0, aps: 1 }, 0, 100).pdps).toBe(110);
 });
 
+test("Path of Exile 2's weapons: their damage per second searched among its site's equipment filters", () => {
+  // the client words its crit "Critical Hit Chance" (暴击率), and may give each element's damage a line
+  const bow = copied("Item Class: Bows", "Rarity: Rare", "Storm Thirst", "Gemini Bow", "--------", "Quality: +20% (augmented)", "Physical Damage: 50-100 (augmented)", "Fire Damage: 10-20 (augmented)", "Lightning Damage: 5-55 (augmented)", "Critical Hit Chance: 5.00%", "Attacks per Second: 1.10", "--------", "Item Level: 80");
+  expect(bow.weapon).toEqual({ dps: 132, pdps: 82.5, edps: 49.5, aps: 1.1, crit: 5 });
+  const cn = copied("物品类别: 弓", "稀 有 度: 稀有", "风暴之渴", "双子弓", "--------", "物理伤害: 50-100 (augmented)", "元素伤害: 10-20 (augmented), 5-55 (augmented)", "暴击率: 5.00%", "每秒攻击次数: 1.10", "--------", "物品等级: 80");
+  expect(cn.weapon).toMatchObject({ edps: 49.5, crit: 5 });
+  const f = defaultFilters(bow, [], { spread: 0 });
+  const q = searchOf(bow, { ...f, dps: { ...f.dps, on: true }, pdps: { ...f.pdps, on: true }, crit: { ...f.crit, on: true }, itemLevel: { ...f.itemLevel, on: true }, split: "yes" }, "poe2").query;
+  expect(q.filters).toEqual({
+    type_filters: { filters: { rarity: { option: "nonunique" }, ilvl: { min: 80 } } },
+    equipment_filters: { filters: { dps: { min: 132 }, pdps: { min: 82.5 }, crit: { min: 5 } } },
+  });
+});
+
 test("the listings' status as chosen", () => {
   const item = copied("Item Class: Belts", "Rarity: Unique", "Headhunter", "Leather Belt");
   expect(searchOf(item, defaultFilters(item, [], { status: "securable" })).query.status).toEqual({ option: "securable" });

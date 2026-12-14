@@ -196,7 +196,11 @@ function ModRow(props: { m: ModFilter; onChange: (m: ModFilter) => void; onSubmi
 const RARITIES = ["", "nonunique", "normal", "magic", "rare", "unique"];
 const INFLUENCES = ["shaper", "elder", "crusader", "redeemer", "hunter", "warlord"];
 
-/** The number filters an item has: its defences, a weapon's, then its levels, sockets, links, quality. */
+/** The game of the site an item was checked on, by its realm's id ("poe2", "tencent-poe2"). */
+const gameOf = (c: Checked): "poe1" | "poe2" => (c.realm === "poe2" || c.realm.endsWith("-poe2") ? "poe2" : "poe1");
+
+/** The number filters an item has: its defences, a weapon's, then its levels, sockets, links (none on Path of Exile
+ * 2's site), quality. */
 function numbersOf(c: Checked): { key: keyof PriceFilters; label: string; min?: number; max?: number }[] {
   const i = c.item;
   const out: { key: keyof PriceFilters; label: string; min?: number; max?: number }[] = [];
@@ -204,7 +208,7 @@ function numbersOf(c: Checked): { key: keyof PriceFilters; label: string; min?: 
   if (i.weapon) for (const k of ["dps", "pdps", "edps", "crit", "aps"] as const) if (k !== "edps" || i.weapon.edps) out.push({ key: k, label: t(`price.${k}`) });
   if (i.itemLevel) out.push({ key: "itemLevel", label: t("price.itemLevelFilter") });
   if (i.sockets) out.push({ key: "sockets", label: t("price.sockets"), min: 1, max: 6 });
-  if (i.links) out.push({ key: "links", label: t("price.links"), min: 1, max: 6 });
+  if (i.links && gameOf(c) === "poe1") out.push({ key: "links", label: t("price.links"), min: 1, max: 6 });
   if (i.quality) out.push({ key: "quality", label: t("price.quality") });
   if (i.gemLevel) out.push({ key: "gemLevel", label: t("price.gemLevel") });
   return out;
@@ -240,8 +244,10 @@ function Filters(props: { c: Checked; f: PriceFilters; set: (change: Partial<Pri
         <EitherChoice label={t("price.corruptedFilter")} value={f().corrupted} onChange={(corrupted) => props.set({ corrupted })} />
         <EitherChoice label={t("price.mirrored")} value={f().mirrored} onChange={(mirrored) => props.set({ mirrored })} />
         <EitherChoice label={t("price.fractured")} value={f().fractured} onChange={(fractured) => props.set({ fractured })} />
-        <EitherChoice label={t("price.split")} value={f().split} onChange={(split) => props.set({ split })} />
-        <EitherChoice label={t("price.synthesised")} value={f().synthesised} onChange={(synthesised) => props.set({ synthesised })} />
+        <If when={gameOf(props.c) === "poe1"}>
+          <EitherChoice label={t("price.split")} value={f().split} onChange={(split) => props.set({ split })} />
+          <EitherChoice label={t("price.synthesised")} value={f().synthesised} onChange={(synthesised) => props.set({ synthesised })} />
+        </If>
         <Each of={INFLUENCES.filter((i) => i in f().influences)}>
           {(i) => <EitherChoice label={tx(`price.influence.${i()}`)} value={f().influences[i()]} onChange={(e) => props.set({ influences: { ...f().influences, [i()]: e } })} />}
         </Each>
@@ -391,7 +397,7 @@ function siteSearchUrl(c: Checked, f: PriceFilters | null, league: string | null
   if (!realm || !league) return null;
   const api = realm.realm === "poe2" ? "trade2" : "trade";
   if (!f) return `${realm.host}${api}/exchange/${encodeURIComponent(league)}`;
-  const q = siteQuery(realm, JSON.stringify({ query: searchOf(c.item, f).query }));
+  const q = siteQuery(realm, JSON.stringify({ query: searchOf(c.item, f, gameOf(c)).query }));
   return `${realm.host}${api}/search/${encodeURIComponent(league)}?q=${encodeURIComponent(q)}`;
 }
 

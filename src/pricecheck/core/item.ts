@@ -110,7 +110,8 @@ const LANGUAGES = [
 const MORE: Partial<Record<CopiedItem["language"], {
   defences: Record<"ar" | "ev" | "es" | "ward", string>;
   physical: string;
-  elemental: string;
+  /** Elemental damage: Path of Exile's one line, or Path of Exile 2's each element's own. */
+  elemental: string[];
   chaos: string;
   aps: string;
   crit: string;
@@ -122,10 +123,11 @@ const MORE: Partial<Record<CopiedItem["language"], {
   en: {
     defences: { ar: "Armour", ev: "Evasion Rating", es: "Energy Shield", ward: "Ward" },
     physical: "Physical Damage",
-    elemental: "Elemental Damage",
+    elemental: ["Elemental Damage", "Fire Damage", "Cold Damage", "Lightning Damage"],
     chaos: "Chaos Damage",
     aps: "Attacks per Second",
-    crit: "Critical Strike Chance",
+    // Path of Exile 2's "Critical Hit Chance"
+    crit: "Critical (?:Strike|Hit) Chance",
     fractured: "Fractured Item",
     split: "Split",
     synthesised: "Synthesised Item",
@@ -134,10 +136,11 @@ const MORE: Partial<Record<CopiedItem["language"], {
   "zh-CN": {
     defences: { ar: "护甲", ev: "闪避值", es: "能量护盾", ward: "结界" },
     physical: "物理伤害",
-    elemental: "元素伤害",
+    elemental: ["元素伤害", "火焰伤害", "冰霜伤害", "闪电伤害"],
     chaos: "混沌伤害",
     aps: "每秒攻击次数",
-    crit: "攻击暴击率",
+    // Path of Exile 2's "暴击率"
+    crit: "(?:攻击)?暴击率",
     fractured: "分裂物品",
     split: "已分裂",
     synthesised: "忆境物品",
@@ -285,7 +288,7 @@ export function parseItem(text: string): CopiedItem | null {
       }
       const aps = firstNumber(field(lines, more.aps));
       if (aps) {
-        const w = { physical: damageOf(field(lines, more.physical)), elemental: damageOf(field(lines, more.elemental)), chaos: damageOf(field(lines, more.chaos)), aps };
+        const w = { physical: damageOf(field(lines, more.physical)), elemental: more.elemental.reduce((sum, label) => sum + damageOf(field(lines, label)), 0), chaos: damageOf(field(lines, more.chaos)), aps };
         // the physical damage the item's mods increase: as they are, its quality's apart
         const increased = body.map((l) => /^(\d+)(?:\([^)]*\))?%\s*increased Physical Damage$|^物理伤害提高\s*(\d+)(?:\([^)]*\))?%$/.exec(l)).reduce((sum, m) => sum + (m ? Number(m[1] ?? m[2]) : 0), 0);
         weapon = { ...weaponDps(w, quality ?? 0, increased), aps, crit: firstNumber(field(lines, more.crit)) };

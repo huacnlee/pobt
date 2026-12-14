@@ -172,7 +172,7 @@ async function price(c: Checked): Promise<Checked> {
     // what the exchange does not trade (or a site without one) is searched as an item
     if (!base.filters) base.filters = defaultFilters(c.item, [], startOptions(game));
     const r = answer<{ total: number; listings: Listing[]; url: string }>(
-      await inTime(Pob.tradeSearch(JSON.stringify({ realm: realm.id, league, search: searchOf(c.item, base.filters!), limit: 20 }))),
+      await inTime(Pob.tradeSearch(JSON.stringify({ realm: realm.id, league, search: searchOf(c.item, base.filters!, game), limit: 20 }))),
     );
     return { ...base, listings: r.listings ?? [], total: r.total ?? 0, tradeUrl: r.url };
   } catch (e) {
