@@ -41,6 +41,10 @@ test("1.0's Act 5 on the official realm; the interludes only Tencent's", async (
   expect(app.texts()).toContain("Act 5");
   expect(app.texts()).toContain("Area level 54");
   expect(app.texts()).toContain("The Hideaway");
+  // the guide poenavi's has not yet, made of poe2db's: its boss and its quest
+  await app.waitUntil(() => app.texts().some((s) => s.includes("Kill the boss “Odyg, the Watch Sergeant”")), { timeout: 15000 });
+  expect(app.texts().some((s) => s.includes("The Siege of Oriath"))).toBe(true);
+  expect(app.texts().some((s) => s.startsWith("poenavi's guide has no word on this area yet"))).toBe(true);
   expect(app.texts().some((s) => s.startsWith("Interlude"))).toBe(false);
   const tencent = await start(TENCENT);
   await tencent.waitFor("Vastiri Outskirts", { timeout: 15000 });

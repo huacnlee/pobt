@@ -596,6 +596,7 @@ leveling:
   mapMirrored: " · mirrored"
   guide: Guide
   guideCredit: "The guide is poenavi's (by Buri, MIT), translated."
+  guideCreditPoe2db: "poenavi's guide has no word on this area yet: this one is made of poe2db's data (its bosses, quests, world map and connections)."
   visit1: First visit
   visitN: "Visit %{n}"
   objective: Objective

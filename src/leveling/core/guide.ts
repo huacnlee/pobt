@@ -40,6 +40,8 @@ export interface Guide {
   /** The area's level the guide says, when it differs on a later visit. */
   level?: number;
   mini?: { text?: Texts; voice?: Texts; direction?: string; expFarm?: boolean };
+  /** POBT's own guide (`pobt/…` texts: scripts/leveling-poe2-guide.mjs, from poe2db), not poenavi's. */
+  own?: boolean;
 }
 
 /** The routes an act may be taken by, by act (Path of Exile 1's). */
@@ -146,7 +148,9 @@ export function guideFor(file: GuideFile, id: string, act: string | undefined, v
 function shape(g: Raw, file: GuideFile): Guide {
   const text = (v: unknown): Texts | undefined => (typeof v === "string" && v.startsWith("@") ? file.texts[v.slice(1)] : undefined);
   const mini = isObject(g.mini_navi) ? g.mini_navi : null;
+  const own = ["objective", "layout", "tips", "summary"].some((k) => typeof g[k] === "string" && (g[k] as string).startsWith("@pobt/"));
   return {
+    own: own || undefined,
     objective: text(g.objective),
     layout: text(g.layout),
     tips: text(g.tips),

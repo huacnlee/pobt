@@ -596,6 +596,7 @@ leveling:
   mapMirrored: " · 镜像"
   guide: 攻略
   guideCredit: 攻略来自 poenavi（作者 Buri，MIT），已翻译。
+  guideCreditPoe2db: poenavi 的攻略还没有这个区域：本攻略由 poe2db 的数据整理（首领、任务、世界地图与相连区域）。
   visit1: 第一次到达
   visitN: "第 %{n} 次到达"
   objective: 目标

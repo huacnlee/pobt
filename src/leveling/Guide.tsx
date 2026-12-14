@@ -133,7 +133,7 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
           </View>
         )}
       </If>
-      <Text class="text-xs text-muted-foreground">{t("leveling.guideCredit")}</Text>
+      <Text class="text-xs text-muted-foreground">{here()?.guide?.own ? t("leveling.guideCreditPoe2db") : t("leveling.guideCredit")}</Text>
     </Card>
   );
 }
