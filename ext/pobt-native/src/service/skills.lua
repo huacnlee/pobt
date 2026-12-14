@@ -133,6 +133,21 @@ return function(s)
 				activeSet = index
 			end
 		end
+		-- PoE2's weapon sets a group is used in (its "Set 1 / 2 / 3" boxes): the sets the build has, of those the group
+		-- is not turned off in (`setN == false`); none on POB without weapon sets per group
+		local setCount = st.controls.set1Enabled and (b.itemsTab.GetWeaponSetCount and b.itemsTab:GetWeaponSetCount() or 2)
+		local function weaponSetsOf(group)
+			if not setCount then
+				return nil
+			end
+			local list = { }
+			for set = 1, setCount do
+				if group["set" .. set] ~= false then
+					list[#list + 1] = set
+				end
+			end
+			return list
+		end
 		local groups = { }
 		for i, group in ipairs(st.socketGroupList) do
 			-- the group's first active skill gem, whose picture the list shows
@@ -153,6 +168,7 @@ return function(s)
 				source = group.source and sourceName(group) or nil,
 				activeGem = active,
 				count = #group.gemList,
+				weaponSets = weaponSetsOf(group),
 			}
 		end
 		local detail
@@ -182,6 +198,10 @@ return function(s)
 				imbuedLabel = s.control(c.imbuedSupportLabel),
 				imbued = s.control(c.imbuedSupport),
 				imbuedClear = s.control(c.imbuedSupportClear),
+				-- PoE2's "Set 1:", "Set 2:", "Set 3:" boxes (the third shown with a third weapon set)
+				set1 = s.control(c.set1Enabled),
+				set2 = s.control(c.set2Enabled),
+				set3 = s.control(c.set3Enabled),
 				gems = gems,
 			}
 		end
@@ -206,6 +226,7 @@ return function(s)
 			sets = sets,
 			activeSet = activeSet,
 			main = b.mainSocketGroup,
+			weaponSetCount = setCount or s.json.null,
 			groups = groups,
 			detail = detail or s.json.null,
 		}
@@ -362,6 +383,15 @@ return function(s)
 	function ops.setEnabled(a)
 		local st = display(a.group)
 		s.act(st.controls.groupEnabled, a.on)
+		return { }
+	end
+
+	-- PoE2's "Set N:" box of a group (`{ group, set, on }`): whether it is used in weapon set `set`. POB keeps one set
+	-- on at least, and leaves a group an item grants to its item's set.
+	function ops.setWeaponSet(a)
+		local st = display(a.group)
+		local box = assert(st.controls["set" .. tostring(a.set) .. "Enabled"], "Path of Building has no weapon set " .. tostring(a.set))
+		s.act(box, a.on)
 		return { }
 	end
 

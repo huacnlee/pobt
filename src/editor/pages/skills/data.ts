@@ -45,6 +45,8 @@ export type Group = {
   /** The name of the group's first active skill gem, for its picture. */
   activeGem?: string;
   count: number;
+  /** PoE2: the weapon sets (1 to 3) the group is used in, of those the build has; missing on POB without them. */
+  weaponSets?: number[];
 };
 
 export type Detail = {
@@ -64,6 +66,10 @@ export type Detail = {
   imbuedLabel?: Control;
   imbued?: Control;
   imbuedClear?: Control;
+  /** PoE2's "Set 1:", "Set 2:", "Set 3:" boxes: the weapon sets the group is used in. */
+  set1?: Control;
+  set2?: Control;
+  set3?: Control;
   gems: Gem[];
 };
 
@@ -84,6 +90,8 @@ export type SkillsView = {
   activeSet: number;
   /** The main socket group, 1-based (build.mainSocketGroup). */
   main: number;
+  /** PoE2: how many weapon sets the build has (2, or 3); null without weapon sets per group. */
+  weaponSetCount: number | null;
   groups: Group[];
   detail: Detail | null;
 };
@@ -118,6 +126,19 @@ export function groupTitle(g: Group): string {
     .join(", ");
 }
 
+const NUMERALS = ["I", "II", "III"];
+
+/** The weapon sets a group is used in, as the Items page names them ("Weapon set I", "Weapon set I, II"); "" for one
+ * used in every set the build has, or without weapon sets. */
+export function weaponSetTitle(g: Group, count: number | null | undefined): string {
+  const sets = Array.isArray(g.weaponSets) ? g.weaponSets : [];
+  if (!count || !sets.length || sets.length >= count) return "";
+  return `${s("weaponSet")} ${sets.map((n) => NUMERALS[n - 1] ?? String(n)).join(", ")}`;
+}
+
+/** A weapon set's numeral, as the Items page's (I, II, III). */
+export const weaponSetNumeral = (n: number) => NUMERALS[n - 1] ?? String(n);
+
 /** A slot's name ("Weapon 1 Swap" as "Weapon 1 (Swap)", the form POB's dictionaries know). */
 export function slotTitle(slot: string): string {
   const swap = slot.match(/^(.*) Swap$/);
@@ -146,6 +167,7 @@ const STRINGS = {
     noGroups: "This skill set has no socket groups.",
     disabled: "Disabled",
     fullDps: "Full DPS",
+    weaponSet: "Weapon set",
   },
   "zh-rCN": {
     settings: "插槽组设置",
@@ -168,6 +190,7 @@ const STRINGS = {
     noGroups: "这个技能集没有插槽组。",
     disabled: "已禁用",
     fullDps: "最终总和DPS",
+    weaponSet: "武器组",
   },
   "zh-rTW": {
     settings: "插槽組設定",
@@ -190,6 +213,7 @@ const STRINGS = {
     noGroups: "此技能集沒有插槽組。",
     disabled: "已停用",
     fullDps: "最終總和DPS",
+    weaponSet: "武器組",
   },
   "ko-KR": {
     settings: "그룹 설정",
@@ -212,6 +236,7 @@ const STRINGS = {
     noGroups: "이 스킬 세트에는 소켓 그룹이 없습니다.",
     disabled: "비활성",
     fullDps: "전체 DPS",
+    weaponSet: "무기 세트",
   },
 };
 

@@ -25,6 +25,8 @@ import {
   s,
   slotTitle,
   tipOf,
+  weaponSetNumeral,
+  weaponSetTitle,
 } from "./skills/data";
 import { PobHover } from "./skills/Tip";
 import { GemOptimiser } from "./skills/Gems";
@@ -152,6 +154,7 @@ export function SkillsPage() {
                     group={groups()[i() - 1] ?? NO_GROUP}
                     index={i()}
                     main={view()?.main === i()}
+                    weaponSets={view()?.weaponSetCount}
                     selected={shown() === i()}
                     onPress={() => choose(i())}
                   />
@@ -260,6 +263,19 @@ export function SkillsPage() {
                     <Inline control={detail()?.includeInFullDPS} label="Include in Full DPS" onAct={(v) => void edit("setFullDPS", { on: v })} />
                     <Inline control={detail()?.count} label="Count" class="h-7 w-16" onAct={(v) => void edit("setGroupCount", { value: String(v) })} />
                   </View>
+                  {/* PoE2: the weapon sets the group is used in (POB's "Set 1: Set 2: Set 3:") */}
+                  <If when={detail()?.set1?.shown}>
+                    <View class="flex-row flex-wrap items-center gap-x-4 gap-y-1.5">
+                      <Text variant="caption" tone="muted">
+                        {s("weaponSet")}
+                      </Text>
+                      <Each of={[1, 2, 3] as const}>
+                        {(n) => (
+                          <Inline control={detail()?.[`set${n()}`]} label={weaponSetNumeral(n())} onAct={(v) => void edit("setWeaponSet", { set: n(), on: v })} />
+                        )}
+                      </Each>
+                    </View>
+                  </If>
                   <If when={detail()?.sockets?.shown}>
                     <View class="flex-row flex-wrap items-center gap-x-4 gap-y-1.5">
                       <ColoredText text={detail()?.sockets?.label ?? ""} class="text-xs" />
@@ -468,8 +484,10 @@ function GemOptions(props: { options: Options; onDone: () => void }) {
 }
 
 /** A socket group in the list: main marker, name, slot, its states; POB's group tooltip on hover. */
-function GroupRow(props: { group: Group; index: number; main: boolean; selected: boolean; onPress: () => void }) {
+function GroupRow(props: { group: Group; index: number; main: boolean; weaponSets?: number | null; selected: boolean; onPress: () => void }) {
   const title = () => groupTitle(props.group);
+  // PoE2: the weapon sets it is used in, when not every one
+  const sets = () => weaponSetTitle(props.group, props.weaponSets);
   const where = () => (props.group.slot ? slotTitle(props.group.slot) : "");
   const off = () => !props.group.enabled || !props.group.slotEnabled;
   return (
@@ -479,7 +497,7 @@ function GroupRow(props: { group: Group; index: number; main: boolean; selected:
         selected={props.selected}
         onPress={props.onPress}
         label={title()}
-        hint={[props.main ? s("isMain") : "", off() ? s("disabled") : "", where()].filter(Boolean).join(", ")}
+        hint={[props.main ? s("isMain") : "", off() ? s("disabled") : "", where(), sets()].filter(Boolean).join(", ")}
         class="py-1"
       >
         <GemIcon name={props.group.activeGem} size={24} />
@@ -498,6 +516,9 @@ function GroupRow(props: { group: Group; index: number; main: boolean; selected:
             </Text>
           </If>
         </View>
+        <If when={sets()}>
+          <Badge label={sets()} />
+        </If>
         <If when={props.group.includeInFullDPS}>
           <Badge label={s("fullDps")} />
         </If>
