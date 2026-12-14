@@ -78,4 +78,7 @@ test("the advanced copy: each mod's kind and tier by its head, its rolls' ranges
   expect(headOf('{ 基底属性 — 生命, 攻击 }')).toEqual({ kinds: ["implicit"], tier: undefined });
   expect(headOf('{ 前缀属性 "健康的" (阶级: 2) — 生命 }')).toEqual({ kinds: ["explicit"], tier: 2 });
   expect(plainLine("该装备附加 43(32-45) - 55(55-62) 基础物理伤害")).toBe("该装备附加 43 - 55 基础物理伤害");
+  // Path of Exile 2's Tencent client: a space before the range
+  expect(plainLine("附加 50 (47-59) - 79 (74-97) 火焰伤害")).toBe("附加 50 - 79 火焰伤害");
+  expect(plainLine("物理伤害提高 51 (50-64)%")).toBe("物理伤害提高 51%");
 });

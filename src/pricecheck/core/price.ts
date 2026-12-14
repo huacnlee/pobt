@@ -116,8 +116,8 @@ const range = (on: boolean, min: number | null | undefined, max: number | null =
 
 /** The search an item starts with: a unique by its name and base; a gem by its level and quality; a rare by its base
  * (not its name) and any rarity but unique; corrupted as it is when that changes its price (a unique's, a gem's);
- * five links and more as they are; its influences as they are; its defences and damage per second there to tick,
- * `spread` percent under them. `mods`: `startMods`'. */
+ * five links and more as they are; its influences as they are; a weapon not unique by its damage per second; its
+ * defences and other weapon numbers there to tick, `spread` percent under them. `mods`: `startMods`'. */
 export function defaultFilters(item: CopiedItem, mods: ModFilter[], o: StartOptions = {}): PriceFilters {
   const spread = o.spread ?? 10;
   const floor = (v: number | undefined) => (v === undefined ? null : rollFloor(v, spread));
@@ -146,7 +146,8 @@ export function defaultFilters(item: CopiedItem, mods: ModFilter[], o: StartOpti
     ev: range(false, floor(item.defences.ev)),
     es: range(false, floor(item.defences.es)),
     ward: range(false, floor(item.defences.ward)),
-    dps: range(false, floor(item.weapon?.dps)),
+    // a weapon not unique is priced by its damage per second first (Awakened PoE Trade's)
+    dps: range(!!item.weapon?.dps && !unique, floor(item.weapon?.dps)),
     pdps: range(false, floor(item.weapon?.pdps)),
     edps: range(false, floor(item.weapon?.edps)),
     aps: range(false, floor(item.weapon?.aps)),

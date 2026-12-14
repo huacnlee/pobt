@@ -176,7 +176,10 @@ async function price(c: Checked): Promise<Checked> {
     );
     return { ...base, listings: r.listings ?? [], total: r.total ?? 0, tradeUrl: r.url };
   } catch (e) {
-    return { ...base, error: failure(e instanceof Error ? e.message : String(e), realm) };
+    const error = e instanceof Error ? e.message : String(e);
+    // the site's own answer, for a failure the player's words do not tell apart
+    console.error("price check", realm.id, base.league, error, base.filters ? JSON.stringify(searchOf(c.item, base.filters, game)) : "");
+    return { ...base, error: failure(error, realm) };
   }
 }
 

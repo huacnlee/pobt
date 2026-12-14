@@ -99,7 +99,8 @@ export function headOf(line: string): ModHead | null {
  * that does not scale (" — Unscalable Value", " — 数值不可调整") dropped. */
 export const plainLine = (line: string) =>
   line
-    .replace(/(\d)\((?:[+-]?\d+(?:\.\d+)?)(?:-[+-]?\d+(?:\.\d+)?)?\)/g, "$1")
+    // Path of Exile 2's clients put a space before it (`50 (47-59)`)
+    .replace(/(\d) ?\((?:[+-]?\d+(?:\.\d+)?)(?:-[+-]?\d+(?:\.\d+)?)?\)/g, "$1")
     .replace(/\s+[—–]\s+(?:Unscalable Value|数值不可调整)$/, "")
     .trim();
 

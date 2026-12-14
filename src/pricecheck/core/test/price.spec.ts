@@ -100,6 +100,8 @@ test("Path of Exile 2's weapons: their damage per second searched among its site
   const cn = copied("物品类别: 弓", "稀 有 度: 稀有", "风暴之渴", "双子弓", "--------", "物理伤害: 50-100 (augmented)", "元素伤害: 10-20 (augmented), 5-55 (augmented)", "暴击率: 5.00%", "每秒攻击次数: 1.10", "--------", "物品等级: 80");
   expect(cn.weapon).toMatchObject({ edps: 49.5, crit: 5 });
   const f = defaultFilters(bow, [], { spread: 0 });
+  // a weapon not unique: by its damage per second at first
+  expect(f.dps).toEqual({ on: true, min: 132, max: null });
   const q = searchOf(bow, { ...f, dps: { ...f.dps, on: true }, pdps: { ...f.pdps, on: true }, crit: { ...f.crit, on: true }, itemLevel: { ...f.itemLevel, on: true }, split: "yes" }, "poe2").query;
   expect(q.filters).toEqual({
     type_filters: { filters: { rarity: { option: "nonunique" }, ilvl: { min: 80 } } },
