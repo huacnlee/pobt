@@ -17,9 +17,10 @@ import { appGame } from "../app-settings";
 import { t } from "../market/data/i18n";
 import { currentLeague } from "../editor/leagues";
 import { isTencent, leaguesOf, loadMarketRealm, type Realm, realmsOf } from "../editor/market-realm";
+import type { Game } from "../editor/session";
 import { type CopiedItem, parseItem } from "./core/item";
 import type { Listing, Offer } from "./core/listing";
-import { bulkCurrencies, defaultFilters, hasBulkExchange, isBulk, type PriceFilters, type PseudoMod, type StartOptions, type Status, searchOf, startMods, staticIdOf } from "./core/price";
+import { bulkCurrencies, defaultFilters, hasBulkExchange, isBulk, type PriceFilters, priceOptions, type PseudoMod, type StartOptions, type Status, searchOf, startMods, staticIdOf } from "./core/price";
 import { totalsOf } from "./core/pseudo";
 import { type SiteStat, StatIndex } from "./core/stats";
 
@@ -30,8 +31,9 @@ export interface PriceCheckSettings {
   shortcut: string;
   /** Every item copied is priced. */
   watch: boolean;
-  /** The currency a search asks prices in: the site's price option ("chaos", "divine"…); "" any. */
-  currency: string;
+  /** The currency a search asks prices in, for each game: its site's price option ("chaos", "exalted", "divine"…); ""
+   * any. Each game's site has its own options: Path of Exile 2's knows no chaos_divine. */
+  currency: Partial<Record<Game, string>>;
   /** The currency the bulk exchange's offers show first ("chaos", "divine"…); "" the most offered. */
   bulkHave: string;
   /** The listings a search asks for: instant buyout, of sellers online, any. */
@@ -70,7 +72,7 @@ export interface Checked {
 }
 
 const KEY = "pricecheck.settings";
-const DEFAULTS: PriceCheckSettings = { hotkey: false, shortcut: "ctrl+d", watch: false, currency: "", bulkHave: "", status: "online", tick: "auto", spread: 10 };
+const DEFAULTS: PriceCheckSettings = { hotkey: false, shortcut: "ctrl+d", watch: false, currency: {}, bulkHave: "", status: "online", tick: "auto", spread: 10 };
 
 export const priceSettings = signal<PriceCheckSettings>(DEFAULTS);
 /** The item checked last, for the page (it stays once the window is closed). */
@@ -168,7 +170,7 @@ async function price(c: Checked): Promise<Checked> {
       }
     }
     // what the exchange does not trade (or a site without one) is searched as an item
-    if (!base.filters) base.filters = defaultFilters(c.item, [], startOptions());
+    if (!base.filters) base.filters = defaultFilters(c.item, [], startOptions(game));
     const r = answer<{ total: number; listings: Listing[]; url: string }>(
       await inTime(Pob.tradeSearch(JSON.stringify({ realm: realm.id, league, search: searchOf(c.item, base.filters!), limit: 20 }))),
     );
@@ -189,20 +191,20 @@ function show(c: Checked, open = false) {
  * unique or an unidentified item without mods to choose). */
 const searchedAtOnce = (item: CopiedItem, mods: number) => isBulk(item) || item.rarity === "card" || (!mods && (item.rarity === "unique" || item.unidentified));
 
-/** How the filters start, as the player chose. */
-const startOptions = (): StartOptions => {
+/** How the filters of `game`'s items start, as the player chose. */
+const startOptions = (game: Game): StartOptions => {
   const s = priceSettings();
-  return { currency: s.currency, status: s.status, tick: s.tick, spread: s.spread };
+  return { currency: s.currency[game] ?? "", status: s.status, tick: s.tick, spread: s.spread };
 };
 
 /** The mods of an item with their pseudo totals, ticked as the player chose. */
-export function modsOf(item: CopiedItem, index: StatIndex) {
+export function modsOf(item: CopiedItem, index: StatIndex, game: Game = appGame()) {
   const mods = index.mods(item.body);
   const totals: PseudoMod[] = totalsOf(mods, item.rarity === "unique").flatMap((t) => {
     const stat = index.statOf(t.pseudo, "pseudo");
     return stat ? [{ id: stat.id, key: t.key, stat: t.pseudo, value: t.value, from: t.from }] : [];
   });
-  return startMods(item, mods, totals, startOptions());
+  return startMods(item, mods, totals, startOptions(game));
 }
 
 /** Prices `text` when it is an item copied; null when it is not one. */
@@ -215,7 +217,7 @@ export async function check(text: string): Promise<Checked | null> {
   notice.set(null);
   if (!isBulk(item)) {
     const index = await statsOf(game, item.language).catch(() => new StatIndex([], item.language));
-    c.filters = defaultFilters(item, modsOf(item, index), startOptions());
+    c.filters = defaultFilters(item, modsOf(item, index, game), startOptions(game));
   }
   // the first search: at once for what is priced by its name; an item with mods to choose waits for Search
   if (!searchedAtOnce(item, c.filters?.mods.length ?? 0)) {
@@ -239,7 +241,9 @@ const checkOf = (at: number) => (latest()?.at === at ? latest() : lastShown()?.a
 export async function searchAgain(at: number, filters: PriceFilters, league?: string | null): Promise<void> {
   const c = checkOf(at);
   if (!c) return;
-  if (filters.currency !== priceSettings().currency || filters.status !== priceSettings().status) changePriceSettings({ currency: filters.currency, status: filters.status });
+  const s = priceSettings();
+  const game = appGame();
+  if (filters.currency !== (s.currency[game] ?? "") || filters.status !== s.status) changePriceSettings({ currency: { ...s.currency, [game]: filters.currency }, status: filters.status });
   const asked: Checked = { ...c, filters, league: league ?? c.league, busy: true, asked: true };
   show(asked);
   show(await price(asked));
@@ -317,13 +321,23 @@ async function apply() {
 
 let started = false;
 
+/** The currencies kept, by game: before there was one for each game, one served both, which is each game's whose
+ * site has that option. */
+function currencyOf(kept: PriceCheckSettings["currency"] | string | undefined): PriceCheckSettings["currency"] {
+  if (typeof kept !== "string") return kept ?? {};
+  return Object.fromEntries((["poe1", "poe2"] as const).filter((g) => priceOptions(g).includes(kept)).map((g) => [g, kept]));
+}
+
 /** Reads the choices and applies them, once (the app's start). */
 export async function startPriceCheck() {
   if (started) return;
   started = true;
   try {
     const kept = await Storage.getItem(KEY);
-    if (kept) priceSettings.set({ ...DEFAULTS, ...(JSON.parse(kept) as Partial<PriceCheckSettings>) });
+    if (kept) {
+      const read = JSON.parse(kept) as Partial<Omit<PriceCheckSettings, "currency">> & { currency?: PriceCheckSettings["currency"] | string };
+      priceSettings.set({ ...DEFAULTS, ...read, currency: currencyOf(read.currency) });
+    }
   } catch {
     // the defaults
   }

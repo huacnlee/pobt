@@ -1,7 +1,13 @@
 import { expect, open, test } from "nsh/test";
 
 const POE1 = JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe1", language: null });
-const LEAGUES = JSON.stringify({ result: [{ id: "Standard", text: "Standard", realm: "pc" }, { id: "Keepers", text: "Keepers", realm: "pc" }] });
+const POE2 = JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe2", language: null });
+const LEAGUES = JSON.stringify({ result: [
+  { id: "Standard", text: "Standard", realm: "pc" },
+  { id: "Keepers", text: "Keepers", realm: "pc" },
+  { id: "Standard", text: "Standard", realm: "poe2" },
+  { id: "Conquerors of Wraeclast", text: "Conquerors of Wraeclast", realm: "poe2" },
+] });
 // the trade site's stats as Path of Building keeps them
 const STATS = JSON.stringify([
   { id: "explicit.stat_3299347043", text: "+# to maximum Life", type: "explicit" },
@@ -15,7 +21,7 @@ const STATS = JSON.stringify([
 type Search = { realm: string; league: string; search: { query: Record<string, any> } };
 
 /** The page, its searches of the trade site answered by `listings` and kept in `asked`. */
-function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], url: "https://www.pathofexile.com/trade/search/Keepers/x" }), storage?: Record<string, string>) {
+function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], url: "https://www.pathofexile.com/trade/search/Keepers/x" }), storage?: Record<string, string>, settings = POE1) {
   const asked: Search[] = [];
   const bulk: object[] = [];
   return open("./pricecheck.fixture.tsx", {
@@ -28,7 +34,7 @@ function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], 
     },
     modules: {
       "pobt/native": {
-        "Pob.settings": POE1,
+        "Pob.settings": settings,
         "Pob.tradeSiteStats": () => STATS,
         "Pob.tradeSearch": (json: string) => {
           const s = JSON.parse(json) as Search;
@@ -175,6 +181,25 @@ test("Tencent's site has no bulk exchange: a currency is searched there as an it
   await app.waitFor("text:You have × 3 → 510 Chaos Orb", { timeout: 20000 });
   expect(app.asked[0]).toMatchObject({ realm: "tencent", search: { query: { type: "神圣石" } } });
   expect(app.bulk).toHaveLength(0);
+});
+
+test("the currency prices are asked in is each game's: Path of Exile 2's site knows no chaos_divine", async () => {
+  // kept as one for both games, before each had its own
+  const kept = { "pricecheck.settings": JSON.stringify({ currency: "chaos_divine" }) };
+  const unique = "Item Class: Belts|Rarity: Unique|Headhunter|Leather Belt|--------|Item Level: 84";
+  const two = await start(undefined, kept, POE2);
+  await two.waitFor("Nothing checked yet", { timeout: 15000 });
+  await two.type("label:Copied", unique);
+  await two.press("text:Run check");
+  await two.waitUntil(() => two.asked.length === 1, { timeout: 20000 });
+  expect(two.asked[0]!.league).toBe("Conquerors of Wraeclast");
+  expect(two.asked[0]!.search.query.filters?.trade_filters).toBeUndefined();
+  const one = await start(undefined, kept);
+  await one.waitFor("Nothing checked yet", { timeout: 15000 });
+  await one.type("label:Copied", unique);
+  await one.press("text:Run check");
+  await one.waitUntil(() => one.asked.length === 1, { timeout: 20000 });
+  expect(one.asked[0]!.search.query.filters.trade_filters.filters.price).toEqual({ option: "chaos_divine" });
 });
 
 test("the site's failure is said, not waited on", async () => {
