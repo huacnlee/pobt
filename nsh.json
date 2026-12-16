@@ -2,7 +2,7 @@
   "name": "POBT",
   "id": "com.huacnlee.pobt",
   "icon": "icon.png",
-  "version": "0.15.5",
+  "version": "0.15.6",
   "build": 1,
   "updater": {
     "github": "huacnlee/pobt",
