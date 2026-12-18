@@ -1361,7 +1361,7 @@ dependencies = [
 [[package]]
 name = "nsh-core"
 version = "0.10.0"
-source = "git+https://github.com/longbridge/nsh?tag=nightly#0c63dbb168fda71790ab454961c1e898dd3544ae"
+source = "git+https://github.com/longbridge/nsh?tag=nightly#f930f60a27af8e42499193f66cc77debf0ecf456"
 dependencies = [
  "cap-std",
  "crc32fast",
@@ -1413,7 +1413,7 @@ dependencies = [
 [[package]]
 name = "nsh-macros"
 version = "0.10.0"
-source = "git+https://github.com/longbridge/nsh?tag=nightly#0c63dbb168fda71790ab454961c1e898dd3544ae"
+source = "git+https://github.com/longbridge/nsh?tag=nightly#f930f60a27af8e42499193f66cc77debf0ecf456"
 dependencies = [
  "imagesize",
  "proc-macro2",
@@ -2006,7 +2006,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8050abb251097357e24aff63ba2c52a6309ecb7d23a5474023df960a02694d8"
 dependencies = [
  "annotate-snippets",
- "base64 0.23.1",
+ "base64 0.22.1",
  "encoding_rs_io",
  "granit-parser",
  "nohash-hasher",
@@ -2251,9 +2251,9 @@ dependencies = [
 
 [[package]]
 name = "taffy"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cae92eb1b204bfd239b5c463e1bd2c3ce4913d2d3abfb5c64f5cfee9d65e5c68"
+checksum = "53d148f24fdaab91dc43a46c92c0f7e5723ed36d5a6b1f3c7bda93203420a574"
 dependencies = [
  "serde",
  "slotmap",
