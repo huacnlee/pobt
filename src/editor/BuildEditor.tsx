@@ -273,7 +273,7 @@ function Header() {
       {/* what Pro adds (the market everything trade-related follows) */}
       <Each of={editorHeader()}>{(part) => part()(service.game() ?? "poe1")}</Each>
       {/* the build's tools, one group of icons named by their hints: the translation check, the game's build planner,
-          a share, a copy under another name; then the save */}
+          a share, a copy under another name; then the save (importing into the build is beside its loadouts) */}
       <ButtonGroup label={ps("tools")} items={tools()} />
       <Button
         label={saveState() === "saving" ? t("saving") : saveState() === "saved" ? t("saved") : t("save")}

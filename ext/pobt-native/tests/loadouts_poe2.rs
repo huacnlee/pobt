@@ -66,4 +66,23 @@ fn loadouts_poe2() {
     let r = call("loadouts.read", json!({}));
     assert!(!names(&r).contains(&"Act 1".to_string()), "{r}");
     println!("after: {r}");
+
+    // another build brought in: as a new version (in use once the build is opened again), then in place of the one in
+    // use with the configuration kept
+    call("new", json!({}));
+    let first = call("export", json!({}))["xml"].as_str().unwrap().to_string();
+    let other = first.replace("level=\"1\"", "level=\"42\"");
+    let r = call("loadouts.import", json!({ "xml": other, "mode": "add", "name": "Imported", "config": false }));
+    call("open", json!({ "xml": r["xml"], "name": "imported" }));
+    call("settle", json!({}));
+    let l = call("loadouts.read", json!({}));
+    assert_eq!(l["active"], "Imported", "{l}");
+    assert_eq!(l["loadouts"].as_array().unwrap().len(), 2, "{l}");
+    let r = call("loadouts.import", json!({ "xml": other, "mode": "replace", "config": false }));
+    let xml = r["xml"].as_str().unwrap();
+    assert!(xml.contains("level=\"42\""), "the level of the build brought in");
+    call("open", json!({ "xml": xml, "name": "imported" }));
+    call("settle", json!({}));
+    let l = call("loadouts.read", json!({}));
+    assert_eq!(l["loadouts"].as_array().unwrap().len(), 2, "{l}");
 }

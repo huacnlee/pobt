@@ -1,6 +1,7 @@
 // The build open in POBT's build editor, held by the official Path of Building running with no window
 // (ext/pobt-native/src/host/service.rs). Every number and list comes from POB itself, and every change goes through
 // POB's own controls, so the editor follows each POB update with nothing here to change.
+import { codeOfWeGameShare, isWeGameShare } from "./wegame-share";
 import { batch, signal } from "nsh";
 import { Pob } from "pobt/native";
 import type { AiProgress } from "../analysis";
@@ -369,10 +370,13 @@ export async function applyPobUpdate(): Promise<void> {
   pobUpdate.applying.set(false);
 }
 
-/** What the user pasted, as POB opens it: the XML, or a build code (a link is fetched first, by POB's site list). */
+/** What the user pasted, as POB opens it: the XML, or a build code (a link is fetched first, by POB's site list; a
+ * WeGame share link's character exported). */
 async function source(input: string): Promise<{ xml?: string; code?: string }> {
   const text = input.trim();
   if (text.startsWith("<")) return { xml: text };
+  // a WeGame share link (Tencent's Path of Exile 2): its character, exported as the Characters page exports it
+  if (isWeGameShare(text)) return { code: await codeOfWeGameShare(text) };
   if (/^https?:\/\//i.test(text)) {
     const url = await pob<string | null>("link", { url: text });
     if (!url) throw new PobError("Path of Building does not know this site");
@@ -387,6 +391,16 @@ async function source(input: string): Promise<{ xml?: string; code?: string }> {
 /** Opens a pasted build beside the builds open. */
 export async function openBuild(input: string, name?: string): Promise<void> {
   await run(async () => pob("open", { ...(await source(input)), name }), name);
+}
+
+/** Another build (pasted: a build code, a link, the XML) brought into the open one (loadouts.lua `import`): as a new
+ * version named `name`, or in place of the version in use; its configuration only with `config`. The open build is
+ * then opened again with it, on the same file, unsaved. */
+export async function importIntoBuild(input: string, o: { mode: "add" | "replace"; name?: string; config: boolean }): Promise<void> {
+  const from = await source(input);
+  const { xml } = await pob<{ xml: string }>("loadouts.import", { ...from, ...o });
+  const sum = build.sidebar()?.summary;
+  await run(async () => pob("open", { xml, name: sum?.name, path: sum?.path ?? undefined }), sum?.name);
 }
 
 /** The build code of the open build. */

@@ -1,11 +1,12 @@
-// The build's versions (Path of Building's loadouts: a passive tree with the skill set, item set and configuration of
+// The build's loadouts (配装; Path of Building's loadouts: a passive tree with the skill set, item set and configuration of
 // the same name), in the middle of the editor's header: the one in use, chosen from a drop-down; a new one (a copy of
-// the one in use, or empty); and a dialog to rename and delete them. Read through service/loadouts.lua; each change
+// the one in use, or empty); a dialog to rename and delete them; and Import, another build brought in as a loadout or
+// as an update of the one in use. Read through service/loadouts.lua; each change
 // goes through POB and recalculates (session.ts `change`). Hidden on a POB without loadouts.
 import { resource, signal, View } from "nsh";
-import { Button, confirm, IconButton, Input, Modal, Row, Select, Switch, Text } from "../ui";
+import { Button, confirm, IconButton, Input, Modal, Row, Segmented, Select, Switch, Text, TextArea } from "../ui";
 import { language } from "./i18n";
-import { build, change, pob } from "./session";
+import { build, change, importIntoBuild, pob } from "./session";
 
 /** A loadout as POB lists it: `name` POB's (what it is found by), `title` without POB's link in braces. */
 type Loadout = { name: string; title: string };
@@ -22,6 +23,7 @@ export function LoadoutSwitcher() {
   const list = () => data()?.loadouts ?? [];
   const adding = signal(false);
   const managing = signal(false);
+  const importing = signal(false);
   return (
     <If when={data()?.available}>
       <View class="flex-row items-center gap-1">
@@ -38,6 +40,11 @@ export function LoadoutSwitcher() {
         />
         <IconButton icon="plus" label={ls("add")} onPress={() => adding.set(true)} />
         <IconButton icon="settings" label={ls("manage")} onPress={() => managing.set(true)} />
+        {/* another build into this one: a new loadout of it, or an update of the one in use */}
+        <Button label={ls("importShort")} icon="download" size="sm" onPress={() => importing.set(true)} />
+        <If when={importing()}>
+          <ImportDialog onClose={() => importing.set(false)} />
+        </If>
         <If when={adding()}>
           <AddDialog current={data()?.active ?? null} taken={list().map((l) => l.title)} onClose={() => adding.set(false)} />
         </If>
@@ -49,7 +56,7 @@ export function LoadoutSwitcher() {
   );
 }
 
-/** A new version: its name, and whether it starts as a copy of the one in use (else empty). */
+/** A new loadout: its name, and whether it starts as a copy of the one in use (else empty). */
 function AddDialog(props: { current: string | null; taken: string[]; onClose: () => void }) {
   const name = signal("");
   const copy = signal(!!props.current);
@@ -90,7 +97,7 @@ function AddDialog(props: { current: string | null; taken: string[]; onClose: ()
   );
 }
 
-/** The versions: each renamed in place, deleted (the last one stays), or used. */
+/** The loadouts: each renamed in place, deleted (the last one stays), or used. */
 function ManageDialog(props: { list: Loadout[]; active: string | null; onClose: () => void }) {
   const editing = signal<string | null>(null);
   const text = signal("");
@@ -158,91 +165,207 @@ function ManageDialog(props: { list: Loadout[]; active: string | null; onClose: 
   );
 }
 
+/** Another build (a code, a link) brought into the open one: as a new loadout, or in place of the loadout in use (an
+ * update from the character). Its configuration is the loadout's only when ticked: by default the one in use stays. */
+export function ImportDialog(props: { onClose: () => void }) {
+  const text = signal("");
+  // an update of the loadout in use by default (a character re-imported); a new loadout when chosen
+  const mode = signal<"add" | "replace">("replace");
+  const name = signal("");
+  const config = signal(false);
+  const busy = signal(false);
+  const error = signal("");
+  const ready = () => !!text().trim() && (mode() === "replace" || !!name().trim());
+  const go = async () => {
+    if (!ready() || busy()) return;
+    busy.set(true);
+    error.set("");
+    try {
+      await importIntoBuild(text(), { mode: mode(), name: name().trim(), config: config() });
+      changes.set(changes() + 1);
+      props.onClose();
+    } catch (e) {
+      const m = String((e as Error).message ?? e);
+      error.set(m === "busy" ? ls("importBusy") : m);
+    } finally {
+      busy.set(false);
+    }
+  };
+  return (
+    <Modal
+      open
+      onOpenChange={(o) => !o && props.onClose()}
+      title={ls("importTitle")}
+      description={ls("importHint")}
+      class="w-[560px]"
+      footer={
+        <View class="flex-row justify-end gap-2">
+          <Button label={ls("cancel")} onPress={props.onClose} />
+          <Button label={ls("importGo")} variant="primary" busy={busy()} disabled={!ready()} onPress={() => void go()} />
+        </View>
+      }
+    >
+      <View class="gap-3">
+        <TextArea value={text()} onChange={(v) => text.set(v)} placeholder={ls("importPlaceholder")} accessibilityLabel={ls("importPlaceholder")} autoFocus class="h-24" />
+        <Segmented<"add" | "replace">
+          label={ls("importAs")}
+          value={mode()}
+          onChange={(m) => mode.set(m)}
+          items={[
+            { value: "add", label: ls("asNew") },
+            { value: "replace", label: ls("asReplace") },
+          ]}
+        />
+        <If when={mode() === "add"}>
+          <Input accessibilityLabel={ls("name")} value={name()} onChange={(v) => name.set(v)} placeholder={ls("namePlaceholder")} onSubmit={() => void go()} />
+        </If>
+        <Switch checked={config()} onChange={(on) => config.set(on)} label={ls("importConfig")} />
+        <Text variant="caption" tone="muted">
+          {config() ? ls("importConfigOn") : ls("importConfigOff")}
+        </Text>
+        <If when={error()}>
+          <Text variant="caption" tone="negative">
+            {error()}
+          </Text>
+        </If>
+      </View>
+    </Modal>
+  );
+}
+
 const EN = {
-  version: "Version",
-  none: "No version",
-  add: "New version",
-  manage: "Manage versions",
-  addTitle: "New version",
-  addHint: "A version has its own passive tree, skills, items and configuration: one for the campaign, one for mapping, one for the endgame…",
+  version: "Loadout",
+  none: "No loadout",
+  add: "New loadout",
+  manage: "Manage loadouts",
+  addTitle: "New loadout",
+  addHint: "A loadout has its own passive tree, skills, items and configuration: one for the campaign, one for mapping, one for the endgame…",
   name: "Name",
   namePlaceholder: "Campaign, Early maps, Endgame…",
-  copyCurrent: "Start as a copy of the version in use",
-  taken: "A version of that name is there already.",
+  copyCurrent: "Start as a copy of the loadout in use",
+  taken: "A loadout of that name is there already.",
   cancel: "Cancel",
-  manageTitle: "Versions",
-  manageHint: "Press a version to use it.",
+  manageTitle: "Loadouts",
+  manageHint: "Press a loadout to use it.",
   inUse: "In use",
   rename: "Rename",
   delete: "Delete",
-  deleteTitle: "Delete this version?",
+  deleteTitle: "Delete this loadout?",
   deleteHint: "{0}: its passive tree, skills, items and configuration go with it.",
   done: "Done",
+  importTitle: "Import into this build",
+  importHint: "A build code, a link, or a WeGame share link: as a new loadout of this build, or in place of the loadout in use (to update it).",
+  importPlaceholder: "Paste a build code or a link",
+  importAs: "Import as",
+  asNew: "A new loadout",
+  asReplace: "Replace the loadout in use",
+  importConfig: "Take its configuration too",
+  importConfigOff: "The configuration in use stays (enemy, buffs, conditions…).",
+  importConfigOn: "Its configuration replaces the one in use.",
+  importGo: "Import",
+  importShort: "Import",
+  importBusy: "Characters are being read already (the Characters page): try again once it is done.",
 };
 type Key = keyof typeof EN;
 const STRINGS: Record<string, Partial<Record<Key, string>>> = {
   "zh-rCN": {
-    version: "版本",
-    none: "无版本",
-    add: "新建版本",
-    manage: "管理版本",
-    addTitle: "新建版本",
-    addHint: "每个版本有自己的天赋树、技能、装备和配置：剧情一套、开荒一套、终局一套……",
+    version: "配装",
+    none: "无配装",
+    add: "新建配装",
+    manage: "管理配装",
+    addTitle: "新建配装",
+    addHint: "每个配装有自己的天赋树、技能、装备和配置：剧情一套、开荒一套、终局一套……",
     name: "名称",
     namePlaceholder: "剧情、开荒、异界、终局……",
-    copyCurrent: "以当前版本为副本开始",
-    taken: "已有同名版本。",
+    copyCurrent: "以当前配装为副本开始",
+    taken: "已有同名配装。",
     cancel: "取消",
-    manageTitle: "版本",
-    manageHint: "点按一个版本即可切换。",
+    manageTitle: "配装",
+    manageHint: "点按一个配装即可切换。",
     inUse: "使用中",
     rename: "重命名",
     delete: "删除",
-    deleteTitle: "删除这个版本？",
+    deleteTitle: "删除这个配装？",
     deleteHint: "{0}：它的天赋树、技能、装备和配置会一起删除。",
     done: "完成",
+    importTitle: "导入到当前构筑",
+    importHint: "构筑分享码、链接或 WeGame 分享链接：作为当前构筑的新配装，或替换正在使用的配装（用于更新）。",
+    importPlaceholder: "粘贴构筑分享码或链接",
+    importAs: "导入为",
+    asNew: "新配装",
+    asReplace: "替换当前配装",
+    importConfig: "同时覆盖配置",
+    importConfigOff: "保留当前的配置（敌人、增益、条件等）。",
+    importConfigOn: "用导入构筑的配置替换当前配置。",
+    importGo: "导入",
+    importShort: "导入",
+    importBusy: "正在读取角色（角色导入页），完成后再试。",
   },
   "zh-rTW": {
-    version: "版本",
-    none: "無版本",
-    add: "新建版本",
-    manage: "管理版本",
-    addTitle: "新建版本",
-    addHint: "每個版本有自己的天賦樹、技能、裝備和設定：劇情一套、開荒一套、終局一套……",
+    version: "配裝",
+    none: "無配裝",
+    add: "新建配裝",
+    manage: "管理配裝",
+    addTitle: "新建配裝",
+    addHint: "每個配裝有自己的天賦樹、技能、裝備和設定：劇情一套、開荒一套、終局一套……",
     name: "名稱",
     namePlaceholder: "劇情、開荒、異界、終局……",
-    copyCurrent: "以目前版本為副本開始",
-    taken: "已有同名版本。",
+    copyCurrent: "以目前配裝為副本開始",
+    taken: "已有同名配裝。",
     cancel: "取消",
-    manageTitle: "版本",
-    manageHint: "點按一個版本即可切換。",
+    manageTitle: "配裝",
+    manageHint: "點按一個配裝即可切換。",
     inUse: "使用中",
     rename: "重新命名",
     delete: "刪除",
-    deleteTitle: "刪除這個版本？",
+    deleteTitle: "刪除這個配裝？",
     deleteHint: "{0}：它的天賦樹、技能、裝備和設定會一起刪除。",
     done: "完成",
+    importTitle: "匯入到目前構築",
+    importHint: "構築分享碼、連結或 WeGame 分享連結：作為目前構築的新配裝，或取代正在使用的配裝（用於更新）。",
+    importPlaceholder: "貼上構築分享碼或連結",
+    importAs: "匯入為",
+    asNew: "新配裝",
+    asReplace: "取代目前配裝",
+    importConfig: "同時覆蓋設定",
+    importConfigOff: "保留目前的設定（敵人、增益、條件等）。",
+    importConfigOn: "用匯入構築的設定取代目前設定。",
+    importGo: "匯入",
+    importShort: "匯入",
+    importBusy: "正在讀取角色（角色匯入頁），完成後再試。",
   },
   "ko-KR": {
-    version: "버전",
-    none: "버전 없음",
-    add: "새 버전",
-    manage: "버전 관리",
-    addTitle: "새 버전",
-    addHint: "버전마다 패시브 트리, 스킬, 아이템, 설정이 따로 있습니다: 캠페인, 초반 맵, 엔드게임…",
+    version: "로드아웃",
+    none: "로드아웃 없음",
+    add: "새 로드아웃",
+    manage: "로드아웃 관리",
+    addTitle: "새 로드아웃",
+    addHint: "로드아웃마다 패시브 트리, 스킬, 아이템, 설정이 따로 있습니다: 캠페인, 초반 맵, 엔드게임…",
     name: "이름",
     namePlaceholder: "캠페인, 초반 맵, 엔드게임…",
-    copyCurrent: "사용 중인 버전의 사본으로 시작",
-    taken: "같은 이름의 버전이 이미 있습니다.",
+    copyCurrent: "사용 중인 로드아웃의 사본으로 시작",
+    taken: "같은 이름의 로드아웃이 이미 있습니다.",
     cancel: "취소",
-    manageTitle: "버전",
-    manageHint: "버전을 누르면 그 버전을 사용합니다.",
+    manageTitle: "로드아웃",
+    manageHint: "로드아웃을 누르면 그 로드아웃을 사용합니다.",
     inUse: "사용 중",
     rename: "이름 바꾸기",
     delete: "삭제",
-    deleteTitle: "이 버전을 삭제할까요?",
+    deleteTitle: "이 로드아웃을 삭제할까요?",
     deleteHint: "{0}: 패시브 트리, 스킬, 아이템, 설정이 함께 삭제됩니다.",
     done: "완료",
+    importTitle: "이 빌드로 가져오기",
+    importHint: "빌드 코드나 링크: 이 빌드의 새 로드아웃으로, 또는 사용 중인 로드아웃을 대신해(업데이트) 가져옵니다.",
+    importPlaceholder: "빌드 코드나 링크를 붙여넣기",
+    importAs: "가져오기 방식",
+    asNew: "새 로드아웃",
+    asReplace: "사용 중인 로드아웃 교체",
+    importConfig: "설정도 덮어쓰기",
+    importConfigOff: "사용 중인 설정(적, 버프, 조건 등)을 유지합니다.",
+    importConfigOn: "가져온 빌드의 설정으로 바꿉니다.",
+    importGo: "가져오기",
+    importShort: "가져오기",
+    importBusy: "캐릭터를 읽는 중입니다(캐릭터 가져오기). 끝난 뒤 다시 시도하세요.",
   },
 };
 

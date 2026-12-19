@@ -29,10 +29,13 @@ same items. A release's GitHub notes carry both; then this list starts again.
   glance, taller striped rows; a pressed value opens its breakdown in a panel at the side, as steps and then its
   modifiers grouped by where they come from.
 
-### Build versions
-- The editor's header has the build's versions (Path of Building's loadouts), for a character's stages: campaign,
+### Loadouts
+- The editor's header has the build's loadouts (Path of Building's), for a character's stages: campaign,
   early maps, endgame… Each has its own passive tree, skills, items and configuration. Switch between them, add one
   (empty or a copy of the one in use), rename or delete them.
+- Import into the open build (beside its loadouts): a build code, a link or a WeGame share link (Tencent's Path of
+  Exile 2), as a new loadout or as an update of the one in use. The configuration in use stays unless you choose to
+  take the imported one.
 
 ### Sharing and the in-game build planner (PoE2)
 - Sharing and the build planner moved to the header's tools (with the translation check and Save as), each in a dialog.
