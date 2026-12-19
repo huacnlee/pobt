@@ -100,6 +100,34 @@ test("opens the market in its tab", async () => {
   await app.waitFor("text:离线：连不上 poe.ninja（可能需要代理）", { timeout: 15000 });
 });
 
+test("on Windows, the bar's end keeps clear of the window controls at the least width, with the market's state on it", async () => {
+  // Headless, a window has no controls (its title bar's area is 0 wide): it is opened as wide as the least window
+  // leaves beside Windows' three caption buttons (46pt each), the bar's end then where they start.
+  const app = await open("../App.tsx", { width: 960 - 3 * 46, height: 640, platform: "windows", network: { "https://poe.ninja/*": () => ({ error: "offline" }) } });
+  await home(app);
+  // the issue's: Path of Exile 2's international market, a long state
+  await chooseGame(app, "POE2");
+  await app.press("id:bar-realm");
+  await app.press("id:bar-realm-poe2");
+  await app.press("id:home-market");
+  await app.waitFor("text:离线：连不上 poe.ninja（可能需要代理）", { timeout: 15000 });
+  const bar = app.layout("id:title-bar")!;
+  let end = 0;
+  for (const id of ["update-refresh", "bar-game", "bar-realm", "bar-language", "bar-mcp", "bar-pro"]) {
+    // on screen, whole
+    const item = app.layout(`id:${id}`);
+    expect(item?.clipped).toBe(false);
+    if (!item) return;
+    // in order, none over the one before it
+    expect(item.x).toBeGreaterThanOrEqual(end);
+    end = item.x + item.width;
+  }
+  expect(end).toBeLessThanOrEqual(bar.x + bar.width - 12);
+  // the tab shown still on the bar
+  expect(app.layout("id:main-market")!.clipped).toBe(false);
+  await chooseGame(app, "POE1");
+});
+
 test("opens NeverSink filters from the launcher", async () => {
   const names = ["0-起步", "1-剧情", "2-开荒通用", "3-异界", "4-异界成型", "5-异界速刷", "6-打宝"].map((name) => "POBT-" + name);
   const actions: string[] = [];

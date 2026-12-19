@@ -17,7 +17,7 @@ import { Settings } from "./pages/Settings";
 import { Watchlist } from "./pages/Watchlist";
 import { PriceCheckPage } from "../pricecheck/PriceCheck";
 import { ago } from "./ui/format";
-import { IconButton, ProgressBar, Spinner, Tabs, toast } from "../ui";
+import { IconButton, ProgressBar, Spinner, Tabs, toast, TooltipBubble } from "../ui";
 
 function Screen(props: { route: Route }) {
   const r = props.route;
@@ -81,11 +81,17 @@ export function MarketStatus() {
   };
   return (
     <If when={ready()}>
-      <View class="flex-row items-center gap-2" accessibilityLiveRegion="polite" testID="update-status">
+      {/* Where the bar is short, the text is cut (whole on hover) and Refresh stays. */}
+      <View class="min-w-0 shrink flex-row items-center gap-2" accessibilityLiveRegion="polite" testID="update-status">
         <If when={engine.updating()}>
           <Spinner size="sm" />
         </If>
-        <Text class={`text-xs tabular-nums line-clamp-1 ${engine.failure() && !engine.updating() ? "text-warning" : "text-muted-foreground"}`}>{text()}</Text>
+        <Text
+          class={`min-w-0 shrink text-xs tabular-nums line-clamp-1 ${engine.failure() && !engine.updating() ? "text-warning" : "text-muted-foreground"}`}
+          tooltip={<TooltipBubble text={text()} />}
+        >
+          {text()}
+        </Text>
         <IconButton icon="refresh-cw" size="sm" label={t("update.refresh")} disabled={engine.updating()} onPress={refresh} testID="update-refresh" />
       </View>
     </If>

@@ -721,6 +721,7 @@ function TitleBar(props: {
   return (
     <View
       desktop={{ windowDrag: true }}
+      testID="title-bar"
       style={{
         height: TITLE_BAR,
         flexDirection: "row",
@@ -792,15 +793,22 @@ function TitleBar(props: {
         )}
       </If>
       <If when={props.tabs && mainTab() !== "home"}>
-        <View role="tablist" style={{ flexDirection: "row", alignItems: "center" }}>
-          <Each of={mainTabs(props.t)} key={(x: { id: MainTab; label: string }) => x.id}>
-            {(tab) => <MainTabItem label={tab().label} selected={mainTab() === tab().id} onPress={() => openTab(tab().id)} testID={`main-${tab().id.replace(":", "-")}`} />}
-          </Each>
-        </View>
+        {/* Too narrow for them all (the least window on Windows, its controls at the right), the tabs scroll sideways
+            rather than push the bar's end under the window controls. */}
+        <Scroll horizontal scrollbar={false} style={{ flexShrink: 1, minWidth: 0 }}>
+          <View role="tablist" style={{ flexDirection: "row", alignItems: "center" }}>
+            <Each of={mainTabs(props.t)} key={(x: { id: MainTab; label: string }) => x.id}>
+              {(tab) => <MainTabItem label={tab().label} selected={mainTab() === tab().id} onPress={() => openTab(tab().id)} testID={`main-${tab().id.replace(":", "-")}`} />}
+            </Each>
+          </View>
+        </Scroll>
         {props.extra}
       </If>
       <View style={{ flex: 1 }} />
-      {props.end}
+      {/* the first to give way when the bar is short: the market's state is cut, Refresh kept */}
+      <If when={props.end}>
+        <View style={{ flexDirection: "row", flexShrink: 100, minWidth: 0 }}>{props.end}</View>
+      </If>
       <If when={props.tabs}>
         <BarMenu
           label={props.t().games.Poe1}
@@ -833,7 +841,7 @@ function TitleBar(props: {
         <UiButton variant="ghost" size="sm" icon="plug" label="MCP" accessibilityLabel="MCP" onPress={openMcp} testID="bar-mcp" />
       </If>
       {/* POBT Pro, on the bar of every screen but its own: quiet, as its pages are where it is shown */}
-      <If when={props.onPro}>{(pro) => <UiButton variant="ghost" size="sm" icon="crown" label="Pro" accessibilityLabel={proLabel()} onPress={() => pro()()} />}</If>
+      <If when={props.onPro}>{(pro) => <UiButton variant="ghost" size="sm" icon="crown" label="Pro" accessibilityLabel={proLabel()} onPress={() => pro()()} testID="bar-pro" />}</If>
       {/* The update and the packaged version, on the home only; a development run has no version to show. */}
       <If when={props.tabs && mainTab() === "home"}>
         <UpdateBadge t={props.t} />
