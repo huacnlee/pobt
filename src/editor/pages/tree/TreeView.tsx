@@ -8,7 +8,7 @@ import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
 import { tr } from "../../i18n";
 import { ART_SCALE, type Art, drawConnector, drawSized, drawSprite, drawTinted, loadTinted, type NodeSprites, spriteExtent } from "./art";
-import { type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
+import { type AscShift, type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
 import { wheelAction } from "./wheel";
 import { type TreeKey, tt } from "./strings";
 import { benchSeconds, DRAG_LAP, DRAG_RADIUS, MAX_LEVEL, runTreeBench, WHEEL_MS } from "./bench";
@@ -36,6 +36,9 @@ export type TreeViewProps = {
   hoverPath: number[];
   /** The build's socketed jewels (tree.lua `read`): `[id, overlay, ring, outer, inner, x, y]`. */
   jewels: Jewel[];
+  /** PoE2: the build's ascendancy drawn in the class's portrait (the model has its nodes there already): its art
+   * (connectors, group art), laid out by POB beside the tree, is drawn shifted as much. */
+  ascShift?: AscShift;
   /** The nodes a click on the hovered node would deallocate. */
   hoverDepends: number[];
   matches: Set<number>;
@@ -280,6 +283,19 @@ export function TreeView(props: TreeViewProps) {
   // the class changes: the drawing reads no view, so panning and zooming only move the animated values its
   // `save → translate(pan) → scale(zoom) → … → restore` reads, and NSH moves its tiles (line widths follow the zoom
   // through `inv`, shown once the zoom rests).
+  /** Draws `draw` shifted where the build's ascendancy is shown, when `asc` is it. */
+  const atAsc = (cx: CanvasRenderingContext2D, asc: string | undefined, draw: () => void) => {
+    const sh = props.ascShift;
+    if (!sh || !asc || asc !== sh.id) {
+      draw();
+      return;
+    }
+    cx.save();
+    cx.translate(sh.dx, sh.dy);
+    draw();
+    cx.restore();
+  };
+
   const drawTree = (cx: CanvasRenderingContext2D) => {
     const m = props.model;
     if (!m) return;
@@ -338,7 +354,7 @@ export function TreeView(props: TreeViewProps) {
       if (!spriteExtent(art, g[2])) continue;
       const asc = art.groupAsc(g);
       setAlpha(asc && !own.has(asc) ? 0.5 : 1);
-      drawSprite(cx, art, g[2], g[0], g[1], g[3] === 1);
+      atAsc(cx, asc, () => drawSprite(cx, art, g[2], g[0], g[1], g[3] === 1));
     }
     setAlpha(1);
 
@@ -358,7 +374,7 @@ export function TreeView(props: TreeViewProps) {
       if (!a || !b) continue;
       const foreign = !!a.ascendancy && !own.has(a.ascendancy);
       setAlpha(foreign ? 0.75 : 1);
-      drawConnector(cx, art, k, alloc.has(k[0]!) && alloc.has(k[1]!) ? 2 : 0);
+      atAsc(cx, a.ascendancy, () => drawConnector(cx, art, k, alloc.has(k[0]!) && alloc.has(k[1]!) ? 2 : 0));
     }
     setAlpha(1);
 
@@ -414,7 +430,8 @@ export function TreeView(props: TreeViewProps) {
   const jewelsById = () => new Map(props.jewels.map((j) => [j[0], j] as const));
 
   // PoE2's weapon set passives over the tree, in their set's colour (PassiveTreeView's WEAPONSET<n>): the connectors
-  // between allocated nodes one of which is a set's, then a ring round each of the set's nodes
+  // between allocated nodes one of which is a set's, then a faint halo and a ring round each of the set's nodes, all
+  // translucent
   const drawWeaponSets = (cx: CanvasRenderingContext2D, m: TreeModel) => {
     const w = props.weaponSets;
     if (!w?.of.size) return;
@@ -425,16 +442,24 @@ export function TreeView(props: TreeViewProps) {
       const nodes = [...w.of].filter(([, s]) => s === set).map(([id]) => m.byId.get(id)).filter((n): n is PlacedNode => !!n);
       if (!edges.length && !nodes.length) return;
       cx.strokeStyle = colour;
-      cx.globalAlpha = 0.85;
+      // the set's path, thick enough to follow zoomed out, translucent so the connectors' art shows through
       if (edges.length) {
+        cx.globalAlpha = 0.55;
         cx.beginPath();
         for (const e of edges) edgePath(cx, e);
-        cx.lineWidth = width(2, 10);
+        cx.lineWidth = width(1.5, 9);
         cx.stroke();
       }
       if (nodes.length) {
-        circles(cx, nodes, 4);
-        cx.lineWidth = width(2, 8);
+        // a faint halo round each of the set's nodes (a band outside the frame: the node's art stays clear), then a
+        // translucent ring on its frame
+        cx.globalAlpha = 0.18;
+        circles(cx, nodes, 16);
+        cx.lineWidth = width(0, 14);
+        cx.stroke();
+        cx.globalAlpha = 0.7;
+        circles(cx, nodes, 6);
+        cx.lineWidth = width(1.25, 6);
         cx.stroke();
       }
       cx.globalAlpha = 1;
@@ -508,7 +533,7 @@ export function TreeView(props: TreeViewProps) {
           if (e.a !== id && e.b !== id) continue;
           if (!lit(e.a) || !lit(e.b) || (alloc.has(e.a) && alloc.has(e.b))) continue;
           const list = art?.byPair.get(edgeKey(e.a, e.b));
-          if (art && list?.length) for (const k of list) drawConnector(cx, art, k, 1);
+          if (art && list?.length) for (const k of list) atAsc(cx, n.ascendancy, () => drawConnector(cx, art, k, 1));
           else plainEdges.push(e);
         }
       }

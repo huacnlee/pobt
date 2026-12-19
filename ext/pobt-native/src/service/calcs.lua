@@ -144,18 +144,10 @@ return function(s)
 		return str
 	end
 
-	-- `{ section, sub, row, col }` (1-based, as `read` numbers them): the breakdown POB shows for that cell, as its
-	-- CalcBreakdownControl lists it — TEXT lines, a RADIUS, TABLEs (label, footer, columns, rows of cell text in POB's
-	-- colour codes, `tip`: the tooltip lines behind a row's source, `{ text, size }` or `{ sep }`) — or none.
-	function ops.breakdown(a)
-		local t = tab()
-		local section = assert(t.sectionList[tonumber(a.section)], "no such section")
-		local sub = assert(section.subSection[tonumber(a.sub)], "no such subsection")
-		local rowData = assert(sub.data[tonumber(a.row)], "no such row")
-		local colData = assert(rowData[tonumber(a.col)], "no such cell")
-		local bd = t.controls.breakdown
-		bd:SetBreakdownData()
-		bd:SetBreakdownData(colData, true)
+	-- The sections a breakdown control (CalcBreakdownControl) lists once its data is set: TEXT lines, a RADIUS, TABLEs
+	-- (label, footer, columns, rows of cell text in POB's colour codes, `tip`: the tooltip lines behind a row's source,
+	-- `{ text, size }` or `{ sep }`).
+	local function sections(bd)
 		local parts = { }
 		if bd.shown then
 			for _, sec in ipairs(bd.sectionList or { }) do
@@ -210,10 +202,47 @@ return function(s)
 				end
 			end
 		end
+		return parts
+	end
+
+	-- `{ section, sub, row, col }` (1-based, as `read` numbers them): the breakdown POB shows for that cell, as its
+	-- CalcBreakdownControl lists it — TEXT lines, a RADIUS, TABLEs (label, footer, columns, rows of cell text in POB's
+	-- colour codes, `tip`: the tooltip lines behind a row's source, `{ text, size }` or `{ sep }`) — or none.
+	function ops.breakdown(a)
+		local t = tab()
+		local section = assert(t.sectionList[tonumber(a.section)], "no such section")
+		local sub = assert(section.subSection[tonumber(a.sub)], "no such subsection")
+		local rowData = assert(sub.data[tonumber(a.row)], "no such row")
+		local colData = assert(rowData[tonumber(a.col)], "no such cell")
+		local bd = t.controls.breakdown
+		bd:SetBreakdownData()
+		bd:SetBreakdownData(colData, true)
+		local parts = sections(bd)
 		-- leave POB's tab as it was: nothing pinned
 		bd:SetBreakdownData()
 		t.displayData = nil
 		t.displayPinned = nil
+		return { parts = parts }
+	end
+
+	-- `{ index }` (1-based): the breakdown of the sidebar's stat line `index`, as POB shows it when the line is hovered
+	-- or pressed (Build:SetDisplayStat: GetSidebarBreakdown, its calculation and the modifiers summed into it), in
+	-- `breakdown`'s parts; none for a line without one, or a POB without it (PoE1's).
+	function ops.stat(a)
+		local b = s.build()
+		local line = assert(b.controls.statBox.list[tonumber(a.index)], "no such line")
+		if not b.GetSidebarBreakdown or not (line.breakdown or line.modNames) then
+			return { parts = { } }
+		end
+		local data = b:GetSidebarBreakdown(line.breakdown, line.modNames, line.ignoredSections, line.actorName)
+		local bd = b.controls.breakdown
+		bd:SetBreakdownData()
+		bd:SetBreakdownData(data, true, line.actorName)
+		local parts = sections(bd)
+		-- leave POB's sidebar as it was: nothing pinned
+		bd:SetBreakdownData()
+		b.breakdownInputs = nil
+		b.sidebarBreakdownData = nil
 		return { parts = parts }
 	end
 

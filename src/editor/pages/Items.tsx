@@ -2,15 +2,15 @@
 // slots POB shows (equipment, flasks, the tree's jewel sockets) and every item of the build; the chosen one drawn as
 // POB's tooltip (stat comparisons included). Equipping, flasks and sets go through POB's own controls.
 import { resource, Scroll, signal, View } from "nsh";
-import { Badge, Button, Empty, FADE, IconButton, Row, Card, ProgressBar, Segmented, Select, Checkbox, Text } from "../../ui";
+import { Badge, Button, Empty, FADE, type GameTipHeader, IconButton, Row, Card, ProgressBar, Segmented, Select, Checkbox, Text } from "../../ui";
 import { GameArt } from "../art";
 import { CopyName, copyName, marketKind, marketName } from "../copy";
 import { plain } from "../ColoredText";
 import { t, tr } from "../i18n";
 import { build } from "../session";
-import { equip, equipItem, type ItemInfo, type ItemsData, itemTitle, rarityOf, readItems, setActiveSet, setFlask, setWeaponSet, type SlotInfo, type WeaponSet, type TipLine, tooltipOf } from "./items/data";
+import { equip, equipItem, type ItemInfo, type ItemsData, itemTitle, rarityOf, readItems, setActiveSet, setFlask, setWeaponSet, type SlotInfo, type WeaponSet, type TipLine, tooltipOf, type Compare } from "./items/data";
 import { ItemHover } from "./items/ItemHover";
-import { ItemTip, RARITY_TEXT } from "./items/ItemTip";
+import { ItemCard, RARITY_TEXT, StatCompare } from "./items/ItemTip";
 import { ItemWindow, type WindowKind } from "./items/ItemWindow";
 import { PasteItem } from "./items/PasteItem";
 import { s } from "./items/strings";
@@ -214,11 +214,12 @@ export function ItemsPage() {
               <If when={!wide()}>{allItems()}</If>
             </Scroll>
             <If when={wide()}>
-              <Scroll class="min-w-[280px] flex-1 border-l border-border" contentClass="gap-3 p-4">
+              {/* the list as wide as its names need; the room left goes to the chosen item's card and what it changes */}
+              <Scroll class="min-w-[280px] max-w-[560px] flex-1 border-l border-border" contentClass="gap-3 p-4">
                 {allItems()}
               </Scroll>
             </If>
-            <Scroll class="w-[380px] shrink-0 border-l border-border" contentClass="gap-3 p-4">
+            <Scroll class="min-w-[380px] flex-[1.4] border-l border-border" contentClass="max-w-[680px] gap-3 p-4">
               {/* a new choice builds its view again, so it fades in */}
               <Each of={[selectionKey()]} key={(k) => k}>
                 {() => (
@@ -230,6 +231,8 @@ export function ItemsPage() {
                     onPreview={(id) => preview.set(id === null ? null : { key: selectionKey(), id })}
                     itemOf={itemOf}
                     lines={tip()?.lines}
+                    compares={tip()?.compares}
+                    header={tip()?.header}
                     equippedIn={selected().item ? equippedIn(selected().item!.id) : []}
                     onSearch={(slot) => searching.set(slot)}
                   />
@@ -367,6 +370,8 @@ function Detail(props: {
   onPreview: (id: number | null) => void;
   itemOf: (id: number) => ItemInfo | undefined;
   lines?: TipLine[];
+  compares?: Compare[];
+  header?: GameTipHeader;
   equippedIn: SlotInfo[];
   onSearch: (slot: SlotInfo) => void;
 }) {
@@ -487,7 +492,12 @@ function Detail(props: {
                 class="self-center"
               />
               <If when={props.lines} else={<Text tone="muted">{s("reading")}</Text>}>
-                <ItemTip lines={props.lines ?? []} rarity={rarityOf(it().rarity)} />
+                <View class="gap-2">
+                  <ItemCard lines={props.lines ?? []} header={props.header} />
+                  <If when={props.compares?.length}>
+                    <StatCompare compares={props.compares ?? []} />
+                  </If>
+                </View>
               </If>
             </View>
           )}

@@ -43,10 +43,32 @@ return function(s)
 		return out
 	end
 
-	-- A connector as PassiveTree:BuildConnector lays it: an arc of the group's orbit when both nodes are on the same
-	-- orbit of the same group (the shorter way round), else a straight line. `[a, b]`, or `[a, b, cx, cy, r, a0, sweep]`
-	-- with the canvas angles (0 to the right, clockwise).
-	local function edge(n1, n2, radii)
+	-- A connector as PassiveTree:BuildConnector lays it: PoE2's connection with an `orbit` (its sign the side) an arc of
+	-- that orbit's radius through both nodes, its centre off the line between them; an arc of the group's orbit when
+	-- both nodes are on the same orbit of the same group (the shorter way round); else a straight line. `[a, b]`, or
+	-- `[a, b, cx, cy, r, a0, sweep]` with the canvas angles (0 to the right, clockwise).
+	local function edge(n1, n2, radii, orbit, scale)
+		scale = scale or 1
+		if orbit and orbit ~= 0 and radii[math.abs(orbit) + 1] and n1.x and n2.x then
+			local r = radii[math.abs(orbit) + 1] * scale
+			local dx, dy = n2.x - n1.x, n2.y - n1.y
+			local dist = math.sqrt(dx * dx + dy * dy)
+			if dist > 0 and dist < r * 2 then
+				local perp = math.sqrt(r * r - dist * dist / 4) * (orbit > 0 and 1 or -1)
+				local cx, cy = n1.x + dx / 2 + perp * (dy / dist), n1.y + dy / 2 - perp * (dx / dist)
+				local a1, a2 = math.atan2(n1.y - cy, n1.x - cx), math.atan2(n2.y - cy, n2.x - cx)
+				if a1 > a2 then
+					a1, a2 = a2, a1
+				end
+				local arc = a2 - a1
+				if arc >= pi then
+					a1 = a2
+					arc = pi * 2 - arc
+				end
+				return { n1.id, n2.id, round(cx), round(cy), r, round(a1, 10000), round(arc, 10000) }
+			end
+			return { n1.id, n2.id }
+		end
 		if n1.g == n2.g and n1.o == n2.o and n1.angle and n2.angle and n1.group and (radii[n1.o + 1] or 0) > 0 then
 			if n1.angle > n2.angle then
 				n1, n2 = n2, n1
@@ -56,19 +78,39 @@ return function(s)
 				n1, n2 = n2, n1
 				arc = pi * 2 - arc
 			end
-			return { n1.id, n2.id, round(n1.group.x), round(n1.group.y), radii[n1.o + 1], round(n1.angle - pi / 2, 10000), round(arc, 10000) }
+			return { n1.id, n2.id, round(n1.group.x * scale), round(n1.group.y * scale), radii[n1.o + 1] * scale, round(n1.angle - pi / 2, 10000), round(arc, 10000) }
 		end
 		return { n1.id, n2.id }
 	end
 
-	local function edges(connectors, nodes, radii, out, seen)
+	-- The orbit of PoE2's connection between `a` and `b` (the node's own `connections`, as PassiveTree builds its
+	-- connectors from), with the node it starts from; nil where the tree has none (PoE1's).
+	local function connection(n1, n2)
+		for _, c in ipairs(n1.connections or { }) do
+			if c.id == n2.id then
+				return c.orbit, n1, n2
+			end
+		end
+		for _, c in ipairs(n2.connections or { }) do
+			if c.id == n1.id then
+				return c.orbit, n2, n1
+			end
+		end
+	end
+
+	local function edges(connectors, nodes, radii, out, seen, scale)
 		for _, c in pairs(connectors) do
 			local a, b = c.nodeId1, c.nodeId2
 			local key = math.min(a, b) .. ":" .. math.max(a, b)
 			local n1, n2 = nodes[a], nodes[b]
 			if not seen[key] and n1 and n2 and shown(n1) and shown(n2) then
 				seen[key] = true
-				out[#out + 1] = edge(n1, n2, radii)
+				local orbit, from, to = connection(n1, n2)
+				if orbit then
+					out[#out + 1] = edge(from, to, radii, orbit, scale)
+				else
+					out[#out + 1] = edge(n1, n2, radii, nil, scale)
+				end
 			end
 		end
 		return out
@@ -122,7 +164,7 @@ return function(s)
 		return {
 			key = tostring(sp.treeVersion),
 			nodes = nodeColumns(list, ascIndex),
-			edges = edges(tree.connectors, sp.nodes, tree.orbitRadii, { }, { }),
+			edges = edges(tree.connectors, sp.nodes, tree.orbitRadii, { }, { }, tree.scaleImage),
 			asc = asc,
 			classes = classes,
 			ring = tree.constants and tree.constants.PSSCentreInnerRadius or 130,
@@ -201,6 +243,65 @@ return function(s)
 			end
 		end
 		return files
+	end
+
+	-- PoE2's socketed jewels' art (PassiveTreeView:Draw's overlay: a unique's title, else its base's name): the tree's
+	-- `jewel-sockets` texture array. The trees from 1_0 come without one (POB finds no asset and draws no jewel), so
+	-- theirs is that of the latest earlier tree of POB's that has it, read from its tree.lua. `{ file, names }`: the
+	-- array's file (from TreeData/) and each picture's `ddsCoords` entry; nil without one. Once per tree version.
+	local jewelSheets = { }
+	local function jewelSheet(tree)
+		local version = tree.treeVersion
+		if jewelSheets[version] ~= nil then
+			return jewelSheets[version] or nil
+		end
+		local found = false
+		for file, names in pairs(tree.ddsCoords or { }) do
+			if file:match("^jewel%-sockets") then
+				found = { file = version .. "/" .. file, names = names }
+			end
+		end
+		local num = treeVersions[version] and treeVersions[version].num or 0
+		for i = #(treeVersionList or { }), 1, -1 do
+			local v = treeVersionList[i]
+			if found then
+				break
+			end
+			if v ~= version and treeVersions[v] and treeVersions[v].num < num then
+				local f = io.open("TreeData/" .. v .. "/tree.lua", "rb")
+				local text = f and f:read("*a")
+				if f then
+					f:close()
+				end
+				-- only the `["jewel-sockets…"]={…}` entry of its ddsCoords: the whole tree is megabytes of Lua
+				local at = text and text:find('%["jewel%-sockets[^"]*"%]%s*=%s*{')
+				if at then
+					local open = text:find("{", at, true)
+					local depth, i2 = 0, open
+					while i2 <= #text do
+						local c = text:sub(i2, i2)
+						if c == "{" then
+							depth = depth + 1
+						elseif c == "}" then
+							depth = depth - 1
+							if depth == 0 then
+								break
+							end
+						end
+						i2 = i2 + 1
+					end
+					local chunk = (loadstring or load)("return { " .. text:sub(at, i2) .. " }")
+					local ok, t = pcall(chunk or error)
+					if ok and type(t) == "table" then
+						for file, names in pairs(t) do
+							found = { file = v .. "/" .. file, names = names }
+						end
+					end
+				end
+			end
+		end
+		jewelSheets[version] = found
+		return found or nil
 	end
 
 	-- The art of the active spec's tree, as PassiveTreeView:Draw picks it: the background, the class art, group
@@ -285,15 +386,21 @@ return function(s)
 				for name, layer in pairs(names) do
 					local e = byName[name] or { }
 					byName[name] = e
-					if not e[off] or file < e[off][1] then
-						e[off] = { file, layer }
+					local path = tree.treeVersion .. "/" .. file
+					if not e[off] or path < e[off][1] then
+						e[off] = { path, layer }
 					end
 				end
+			end
+			-- the jewels' art, an earlier tree's where this one has none
+			local sheet = jewelSheet(tree)
+			for name, c in pairs(sheet and sheet.names or { }) do
+				byName[name] = byName[name] or { on = { sheet.file, c } }
 			end
 			local function handle(file)
 				if handles[file] == nil then
 					local h = NewImageHandle()
-					h:Load("TreeData/" .. tree.treeVersion .. "/" .. file, "CLAMP")
+					h:Load("TreeData/" .. file, "CLAMP")
 					handles[file] = h
 				end
 				return handles[file]
@@ -348,7 +455,15 @@ return function(s)
 				local asset = not e and (tree.assets[name] or tree.spriteMap and tree.spriteMap[name])
 				if e then
 					local at = off and e.off or e.on or e.off
-					local img, u0, v0, u1, v1, lw, lh = layer(handle(at[1]), at[2] - 1)
+					-- an entry is a layer's number (1-based), or `{ x, y, w, h, layer }`: a part of the layer, in pixels
+					-- (applyDDSCoords)
+					local c = type(at[2]) == "table" and at[2]
+					local img, u0, v0, u1, v1, lw, lh = layer(handle(at[1]), (c and c[5] or at[2]) - 1)
+					if img and c and (lw or 0) > 0 and (lh or 0) > 0 then
+						local du, dv = (u1 - u0) / lw, (v1 - v0) / lh
+						u0, v0, u1, v1 = u0 + c[1] * du, v0 + c[2] * dv, u0 + (c[1] + c[3]) * du, v0 + (c[2] + c[4]) * dv
+						lw, lh = c[3], c[4]
+					end
 					if img then
 						sprites[#sprites + 1] = { img, u0, v0, u1, v1, w or lw, h or lh }
 						out = #sprites
@@ -678,12 +793,9 @@ return function(s)
 		-- PoE2: a socketed jewel's art (its unique's title or its base), at the size a socket draws it
 		if poe2 then
 			local ov = tree.GetNodeTargetSize and (tree:GetNodeTargetSize({ type = "Socket" }) or { }).overlay or { }
-			for file, names in pairs(tree.ddsCoords) do
-				if file:match("^jewel%-sockets") then
-					for name in pairs(names) do
-						named[name] = art2(name, ov.width, ov.height)
-					end
-				end
+			local sheet = jewelSheet(tree)
+			for name in pairs(sheet and sheet.names or { }) do
+				named[name] = art2(name, ov.width, ov.height)
 			end
 		end
 		local viewer = s.build().treeTab.viewer
@@ -702,10 +814,14 @@ return function(s)
 				named[key] = sprite({ handle = handle })
 			end
 		end
-		-- the radii a socket shows when hovered (build.data.jewelRadius): `[outer, inner, colour]`, POB's colour code
+		-- the radii a socket shows when hovered (build.data.jewelRadius): `[outer, inner, colour]`, POB's colour code;
+		-- PoE2's 1.2 × as far (PassiveTreeJewelDistanceMultiplier), and not its Time-Lost jewels' grown radii
 		local radii = { }
+		local mult = poe2 and data.gameConstants and data.gameConstants.PassiveTreeJewelDistanceMultiplier or 1
 		for _, r in ipairs(s.build().data.jewelRadius or { }) do
-			radii[#radii + 1] = { r.outer, r.inner, r.col }
+			if not r.increased then
+				radii[#radii + 1] = { r.outer * mult, r.inner * mult, r.col }
+			end
 		end
 
 		local extra = { }
@@ -833,33 +949,46 @@ return function(s)
 					local tree = sp.tree
 					if tree.ddsMap ~= nil then
 						-- PoE2's POB draws the jewel itself: a unique's own art where the tree has it, else its base's
+						local sheet = jewelSheet(tree)
 						local own = jewel.rarity == "UNIQUE" and jewel.title
-							and (tree.ddsMap and tree.ddsMap[jewel.title] or tree.assets[jewel.title] or tree.spriteMap and tree.spriteMap[jewel.title])
+							and (tree.ddsMap[jewel.title] or tree.assets[jewel.title] or tree.spriteMap and tree.spriteMap[jewel.title]
+								or sheet and sheet.names[jewel.title])
 						overlay = own and jewel.title or jewel.baseName or ""
 					else
 						overlay = viewer:GetJewelSocketOverlay(jewel, useAltArt) or ""
 					end
 					local conquered = jewel.jewelData and jewel.jewelData.conqueredBy and jewel.jewelData.conqueredBy.conqueror
 						and jewel.jewelData.conqueredBy.conqueror.type and jewel.jewelData.conqueredBy.conqueror.type:match("^abyss_")
+					-- PoE2's POB: the radius the spec gives the jewel (a Time-Lost jewel's grown), its rings 1.2 × as far
+					-- (PassiveTreeJewelDistanceMultiplier), none round a socket of no radius
+					local poe2 = tree.ddsMap ~= nil
+					local index = poe2 and sp.GetJewelRadiusIndex and sp:GetJewelRadiusIndex(jewel) or jewel.jewelRadiusIndex
+					local mult = poe2 and data.gameConstants and data.gameConstants.PassiveTreeJewelDistanceMultiplier or 1
 					local radData = node.alloc and node.name ~= "Charm Socket" and (not node.expansionJewel or node.expansionJewel.size == 2)
-						and not conquered and jewel.jewelRadiusIndex and b.data.jewelRadius[jewel.jewelRadiusIndex]
+						and not node.containJewelSocket and not node.noRadius
+						and not conquered and index and b.data.jewelRadius[index]
+					local outer = radData and radData.outer * mult or 0
 					local title = jewel.title or ""
-					if radData and title:match("Impossible Escape") then
-						for name in pairs(jewel.jewelData and jewel.jewelData.impossibleEscapeKeystones or { }) do
+					-- the keystones' rings: Impossible Escape's (PoE1), From Nothing's (PoE2)
+					local keystones = radData and jewel.jewelData and (title:match("Impossible Escape") and jewel.jewelData.impossibleEscapeKeystones
+						or title == "From Nothing" and jewel.jewelData.fromNothingKeystones)
+					if keystones then
+						for name in pairs(keystones) do
 							local k = sp.tree.keystoneMap[name]
-							if k and k.x and k.y then
-								out[#out + 1] = { id, overlay, "impossible", radData.outer, 150, round(k.x), round(k.y) }
+							if k and k.x and k.y and (not poe2 or k.name == name) then
+								out[#out + 1] = { id, overlay, poe2 and "shaded" or "impossible", outer, 150, round(k.x), round(k.y) }
 							end
 						end
 						radData = nil
 					end
 					local ring = ""
 					if radData then
-						ring = (title:match("^Brutal Restraint") and "maraketh") or (title:match("^Elegant Hubris") and "eternal")
+						-- PoE2's trees from 1_0 have no conquerors' ring art: shaded there
+						ring = not poe2 and ((title:match("^Brutal Restraint") and "maraketh") or (title:match("^Elegant Hubris") and "eternal")
 							or (title:match("^Glorious Vanity") and "vaal") or (title:match("^Lethal Pride") and "karui")
-							or (title:match("^Militant Faith") and "templar") or (title:match("^Heroic Tragedy") and "kalguur") or "shaded"
+							or (title:match("^Militant Faith") and "templar") or (title:match("^Heroic Tragedy") and "kalguur")) or "shaded"
 					end
-					out[#out + 1] = { id, overlay, ring, radData and radData.outer or 0, radData and radData.inner * 1.06 or 0, round(node.x), round(node.y) }
+					out[#out + 1] = { id, overlay, ring, outer, radData and radData.inner * mult * 1.06 or 0, round(node.x), round(node.y) }
 				end
 			end
 		end
@@ -867,6 +996,23 @@ return function(s)
 			return a[1] < c[1]
 		end)
 		return out
+	end
+
+	-- PoE2: where the game shows the build's ascendancy: in the class's portrait at the tree's centre, where POB draws
+	-- only its background (its passives it lays out beside the tree, with the others'). An ascendancy's background is
+	-- the class's size, so it is a shift: `{ id, dx, dy }` (POB's `ascendancyName`, tree units), nil without one.
+	local function ascShift(sp)
+		local tree = sp.tree
+		if tree.ddsMap == nil or not sp.curAscendClassId or sp.curAscendClassId == 0 then
+			return nil
+		end
+		local cb = sp.curClass and sp.curClass.background
+		local ab = sp.curAscendClass and sp.curAscendClass.background
+		if not (cb and ab and cb.x and ab.x and cb.y and ab.y) then
+			return nil
+		end
+		local k = tree.scaleImage or 1
+		return { id = sp.curAscendClassBaseName, dx = round((cb.x - ab.x) * k, 10), dy = round((cb.y - ab.y) * k, 10) }
 	end
 
 	-- PoE2's weapon set passives (POB's `allocMode`): the set the tree allocates for now (0: the main tree), how many
@@ -910,7 +1056,7 @@ return function(s)
 					extraNodes[#extraNodes + 1] = node
 				end
 			end
-			edges(sub.connectors or { }, sp.nodes, tree.orbitRadii, extraEdges, seen)
+			edges(sub.connectors or { }, sp.nodes, tree.orbitRadii, extraEdges, seen, sp.tree.scaleImage)
 		end
 		local env = b.calcsTab and b.calcsTab.mainEnv
 		local display = b.controls.pointDisplay or { }
@@ -931,6 +1077,7 @@ return function(s)
 			extra = { nodes = nodeColumns(extraNodes, ascIndex), edges = extraEdges, asc = asc },
 			jewels = jewels(b, sp, env and env.grantedPassives),
 			weaponSets = weaponSets(b, sp),
+			ascShift = ascShift(sp),
 			convert = convertLine(b, sp),
 			-- PassiveTreeView's view as the build saved it (zoomLevel, and the offset of the tree's centre in pixels)
 			view = { level = b.treeTab.viewer.zoomLevel or 3, x = b.treeTab.viewer.zoomX or 0, y = b.treeTab.viewer.zoomY or 0 },

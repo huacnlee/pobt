@@ -3,7 +3,8 @@
 // reservations, damage types, armour slots) and the modifiers summed into it.
 import { Scroll, View } from "nsh";
 import { Badge, Button, FADE, Hint, Text } from "../../../ui";
-import { TipLines } from "../../PobTip";
+import { type TipLine, TipLines } from "../../PobTip";
+import { ItemCard } from "../items/ItemTip";
 import { tr } from "../../i18n";
 import type { Part, TableRow } from "./data";
 import { PobText } from "./PobText";
@@ -13,6 +14,19 @@ import { s } from "./strings";
 const NUMERIC = new Set(["displayValue", "base", "inc", "more", "total", "mult", "efficiency", "efficiencyMore", "convSrc", "convDst", "gainDst"]);
 const WIDE = new Set(["name", "sourceName", "sourceLabel", "skillName", "tags", "label"]);
 const width = (key: string) => (NUMERIC.has(key) ? "w-20" : WIDE.has(key) ? "w-44" : "w-24");
+
+/** POB's tooltip of a row's source: an item or a passive (a title first, at POB's title size) as the game draws it,
+ * anything else as POB's lines. */
+function SourceTip(props: { lines: TipLine[] }) {
+  const titled = () => (props.lines[0]?.size ?? 0) >= 20;
+  return (
+    <If when={titled()} else={<Hint><TipLines lines={props.lines} /></Hint>}>
+      <Hint variant="game" placement="right" delay={250}>
+        <ItemCard lines={props.lines} class="w-[380px]" />
+      </Hint>
+    </If>
+  );
+}
 
 function Table(props: { part: Extract<Part, { type: "TABLE" }> }) {
   const cell = (r: TableRow, key: string) => (typeof r[key] === "string" ? (r[key] as string) : "");
@@ -44,7 +58,7 @@ function Table(props: { part: Extract<Part, { type: "TABLE" }> }) {
                     <View
                       role="cell"
                       class={`${width(c().key)} shrink-0`}
-                      tooltip={c().key === "source" && r().tip?.length ? <Hint><TipLines lines={r().tip ?? []} /></Hint> : undefined}
+                      tooltip={c().key === "source" && r().tip?.length ? <SourceTip lines={r().tip ?? []} /> : undefined}
                     >
                       <PobText
                         text={cell(r(), c().key)}
@@ -103,6 +117,8 @@ export function BreakdownCard(props: {
   onUnpin: () => void;
   /** Its own side padding (off in a hover card, which pads its content). */
   inset?: boolean;
+  /** What a press does, under a preview (the Calcs page's cell's, by default). */
+  hint?: string;
 }) {
   const pad = () => (props.inset === false ? "" : "px-3");
   return (
@@ -138,7 +154,7 @@ export function BreakdownCard(props: {
         </Each>
         <If when={!props.pinned}>
           <Text variant="caption" tone="muted">
-            {s("hint")}
+            {props.hint ?? s("hint")}
           </Text>
         </If>
       </Scroll>

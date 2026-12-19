@@ -28,9 +28,23 @@ export function colorRuns(s: string): Run[] {
 /** POB text without its colour codes. */
 export const plain = (s: string) => colorRuns(s).map((r) => r.text).join("");
 
-/** A line of POB text in its colours (white, POB's default, as the theme's foreground), translated unless `raw`. */
-export function ColoredText(props: { text: string; raw?: boolean; class?: string }) {
-  const runs = () => colorRuns(props.raw ? props.text : tr(props.text));
+/** `runs` without the spaces at either end of the line (POB indents some lines to leave room for an icon). */
+function trimmed(runs: Run[]): Run[] {
+  const out = runs.map((r) => ({ ...r }));
+  const first = out.find((r) => r.text.trim());
+  const last = [...out].reverse().find((r) => r.text.trim());
+  if (first) first.text = first.text.trimStart();
+  if (last) last.text = last.text.trimEnd();
+  return out.filter((r) => r.text);
+}
+
+/** A line of POB text in its colours (white, POB's default, as the theme's foreground), translated unless `raw`;
+ * `trim`: without the spaces at its ends (a centred line). */
+export function ColoredText(props: { text: string; raw?: boolean; trim?: boolean; class?: string }) {
+  const runs = () => {
+    const r = colorRuns(props.raw ? props.text : tr(props.text));
+    return props.trim ? trimmed(r) : r;
+  };
   return (
     // The caller's size wins: two sizes in one class list would not say which applies.
     <Text class={`${/\btext-(xs|sm|base|lg|xl|\d?xl)\b/.test(props.class ?? "") ? "" : "text-sm "}text-foreground ${props.class ?? ""}`}>

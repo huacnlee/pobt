@@ -220,7 +220,8 @@ export async function closeOpen(id: number): Promise<void> {
 
 export type { OpenBuild };
 
-export type SidebarLine = { left?: string; right?: string; center?: boolean };
+/** A line of the sidebar's stat list; `detail`: POB breaks it down (calcs.stat). */
+export type SidebarLine = { left?: string; right?: string; center?: boolean; detail?: boolean };
 
 export type SidebarData = {
   summary: Summary;
@@ -459,3 +460,23 @@ async function followMcp(): Promise<void> {
   }
 }
 void followMcp();
+
+/** After the screens are loaded again in a running POBT (a development reload: the native module, and Path of Building
+ * in it, live on), the build Path of Building still holds shows again: true when there is one. */
+export async function resumeOpenBuild(game: Game): Promise<boolean> {
+  try {
+    const s = JSON.parse(Pob.serviceStatus()) as { state: string };
+    if (s.state !== "ready") return false;
+    await startService(game);
+    if (service.state() !== "ready") return false;
+    const summary = await pob<Summary>("summary");
+    if (!summary.className) return false;
+    build.open.set(true);
+    if (summary.path) noteOpen(summary.path);
+    await keepOpen();
+    await reload();
+    return true;
+  } catch {
+    return false;
+  }
+}

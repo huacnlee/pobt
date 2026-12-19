@@ -1,12 +1,78 @@
 // The build's sidebar as Path of Building fills it: the main skill controls and POB's own stat list (its labels,
-// values and colours), translated.
-import { Scroll, View } from "nsh";
-import { Separator, Text } from "../ui";
+// values and colours), translated. A stat POB breaks down shows how it is made in a card beside it while pointed at
+// (its calculation and every item, passive and other source summed into it, as POB's sidebar shows it), pinned there
+// by a press.
+import { type JSX, Scroll, signal, View } from "nsh";
+import { HoverCard, Separator, Text } from "../ui";
 import { ColoredText, plain } from "./ColoredText";
 import { t, tr } from "./i18n";
+import { BreakdownCard } from "./pages/calcs/Breakdown";
+import type { Part } from "./pages/calcs/data";
+import { s as cs } from "./pages/calcs/strings";
 import { PobControl } from "./PobControl";
-import { build, type SidebarData } from "./session";
+import { build, pob, type SidebarData } from "./session";
 import { buildOverlay } from "../pro/registry";
+
+/** The breakdowns read, by stat line and build revision (a recalculation makes them stale). */
+const breakdowns = new Map<string, Part[]>();
+let breakdownsRevision = -1;
+
+/** A stat line POB breaks down (`index`, 0-based): its breakdown beside it while pointed at, pinned by a press. */
+function StatBreakdown(props: { index: number; label: string; children: JSX.Element }) {
+  const parts = signal<Part[] | null>(null);
+  const pinned = signal(false);
+  const key = () => `${props.index}`;
+  const prepare = () => {
+    if (breakdownsRevision !== build.revision()) {
+      breakdowns.clear();
+      breakdownsRevision = build.revision();
+    }
+    const k = key();
+    const hit = breakdowns.get(k);
+    parts.set(hit ?? null);
+    if (hit) return;
+    const revision = build.revision();
+    pob<{ parts: Part[] }>("calcs.stat", { index: props.index + 1 })
+      .then((r) => {
+        if (revision !== build.revision()) return;
+        breakdowns.set(k, r.parts);
+        if (key() === k) parts.set(r.parts);
+      })
+      .catch(() => parts.set([]));
+  };
+  return (
+    <HoverCard
+      onPrepare={prepare}
+      ready={() => parts() !== null}
+      cardClass="w-[440px]"
+      pinned={pinned()}
+      onUnpin={() => pinned.set(false)}
+      content={() => (
+        <BreakdownCard
+          title={{ row: props.label }}
+          parts={parts() ?? []}
+          loading={parts() === null}
+          pinned={pinned()}
+          onUnpin={() => pinned.set(false)}
+          inset={false}
+          hint={cs("hintStat")}
+        />
+      )}
+    >
+      <View
+        role="button"
+        accessibilityLabel={props.label}
+        class="rounded-sm hover:bg-accent/60"
+        onPress={() => {
+          prepare();
+          pinned.set(!pinned());
+        }}
+      >
+        {props.children}
+      </View>
+    </HoverCard>
+  );
+}
 
 const CONTROLS: { key: keyof SidebarData; label: string }[] = [
   { key: "mainSocketGroup", label: "Main Skill" },
@@ -55,12 +121,24 @@ export function Sidebar() {
               ) : line().center || !line().right ? (
                 <ColoredText text={line().left ?? ""} class="px-3 text-center text-xs" />
               ) : (
-                <View class="min-h-5 flex-row items-baseline gap-2 px-3">
-                  <ColoredText text={tr(line().left ?? "").replace(/[:：]\s*$/, "")} raw class="flex-1 text-xs truncate" />
-                  <ColoredText text={line().right ?? ""} raw class="font-mono text-xs" />
-                  {/* the other build shown beside this one (src/pro/registry.ts): its value, or how far it is */}
-                  <If when={buildOverlay()?.sidebarLine}>{(part) => part()(line(), row().index)}</If>
-                </View>
+                (() => {
+                  const label = () => tr(line().left ?? "").replace(/[:：]\s*$/, "");
+                  const content = (
+                    <View class="min-h-5 flex-row items-baseline gap-2 px-3">
+                      <ColoredText text={label()} raw class="flex-1 text-xs truncate" />
+                      <ColoredText text={line().right ?? ""} raw class="font-mono text-xs" />
+                      {/* the other build shown beside this one (src/pro/registry.ts): its value, or how far it is */}
+                      <If when={buildOverlay()?.sidebarLine}>{(part) => part()(line(), row().index)}</If>
+                    </View>
+                  );
+                  return line().detail ? (
+                    <StatBreakdown index={row().index} label={plain(label())}>
+                      {content}
+                    </StatBreakdown>
+                  ) : (
+                    content
+                  );
+                })()
               );
             }}
           </Each>

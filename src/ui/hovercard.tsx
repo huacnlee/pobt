@@ -22,6 +22,8 @@ export function HoverCard(props: {
   class?: string;
   /** The card's own classes (its width). */
   cardClass?: string;
+  /** `game`: no box of its own: its content draws the game's (GameTip, GameTipPanel), one or more side by side. */
+  variant?: "default" | "game";
   /** The card stays open, pinned (see above); the app owns it. */
   pinned?: boolean;
   /** Escape or a press outside the pinned card. */
@@ -52,7 +54,8 @@ export function HoverCard(props: {
     if (wasPinned && !p) untracked(() => open.set(false));
     wasPinned = p;
   });
-  const box = () => `rounded-(--radius) border border-border bg-popover px-3 py-2 shadow-lg ${props.cardClass ?? "max-w-96"}`;
+  const box = () =>
+    `${props.variant === "game" ? "border-0 bg-transparent" : "rounded-(--radius) border border-border bg-popover px-3 py-2 shadow-lg"} ${props.cardClass ?? "max-w-96"}`;
   return (
     <View
       class={`relative ${props.class ?? ""}`}

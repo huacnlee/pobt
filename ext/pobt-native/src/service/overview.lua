@@ -261,5 +261,33 @@ return function(s)
 		return share
 	end
 
+	-- PoE2's in-game build planner (POB's Modules/BuildExportPoE2, its Import/Export tab's "Export to in-game build
+	-- planner"): the build as the planner loads it, written straight to the folder the game reads
+	-- (Documents/My Games/Path of Exile 2/BuildPlanner), with no dialog, so the game shows its passives, jewels, skills
+	-- and items as the build is tuned. `{ write }`: writes the build's tree, skill set and item set in use, named after
+	-- the build (POB's file name: "<name> [<tree version>].build"), its notes' author the build's; without it, only
+	-- says where it would go. `{ available = false }` on a POB without it (PoE1's).
+	function ops.planner(a)
+		local ok, export = pcall(require, "Modules.BuildExportPoE2")
+		if not ok or type(export) ~= "table" or not export.WriteFile then
+			return { available = false }
+		end
+		local b = s.build()
+		local spec = b.spec
+		local name = (b.buildName and b.buildName ~= "") and b.buildName or "Unnamed"
+		local path = export.BuildPath(name, spec and spec.treeVersion)
+		local out = { available = true, path = path, folder = export.DefaultDir(), name = name }
+		if a and a.write then
+			local written, err = export.WriteFile(b, path, { name = name, useGeneratedItemText = true }, {
+				specIndex = b.treeTab and b.treeTab.activeSpec,
+				skillSetId = b.skillsTab and b.skillsTab.activeSkillSetId,
+				itemSetId = b.itemsTab and b.itemsTab.activeItemSetId,
+			})
+			assert(written, err or "could not write the build planner's file")
+			out.written = true
+		end
+		return out
+	end
+
 	return ops
 end

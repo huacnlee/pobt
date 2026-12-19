@@ -4,6 +4,7 @@ import { language } from "../../i18n";
 const EN = {
   breakdown: "Breakdown",
   hint: "Press the cell to pin this breakdown beside it.",
+  hintStat: "Press the stat to pin this breakdown beside it.",
   noBreakdown: "No breakdown for this row.",
   pinned: "Pinned",
   preview: "Preview",
@@ -26,6 +27,7 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
   "zh-rCN": {
     breakdown: "明细",
     hint: "点按该格可把明细固定在旁边。",
+    hintStat: "点按该属性可把明细固定在旁边。",
     noBreakdown: "这一行没有明细。",
     pinned: "已固定",
     preview: "预览",
@@ -44,6 +46,7 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
   "zh-rTW": {
     breakdown: "明細",
     hint: "點按該格可把明細固定在旁邊。",
+    hintStat: "點按該屬性可把明細固定在旁邊。",
     noBreakdown: "這一列沒有明細。",
     pinned: "已固定",
     preview: "預覽",
@@ -62,6 +65,7 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
   "ko-KR": {
     breakdown: "세부 내역",
     hint: "칸을 누르면 이 세부 내역이 옆에 고정됩니다.",
+    hintStat: "능력치를 누르면 이 세부 내역이 옆에 고정됩니다.",
     noBreakdown: "이 행에는 세부 내역이 없습니다.",
     pinned: "고정됨",
     preview: "미리 보기",

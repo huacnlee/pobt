@@ -1,6 +1,7 @@
 // POBT's own build editor on the official Path of Building, running with no window: POB's builds (shared with POB),
 // then a build with its sidebar and pages. Every number is POB's; the screens are POBT's.
-import { Clipboard, effect, type JSX, signal, View } from "nsh";
+import { Clipboard, effect, type JSX, signal, Storage, View } from "nsh";
+import { usePlannerSync } from "./planner";
 import { Button, Empty, Modal, ProgressBar, Tabs, Text, TextArea, Input, type TabItem } from "../ui";
 import { BuildList } from "./BuildList";
 import { FADE } from "../ui/motion";
@@ -31,6 +32,10 @@ import { trCheckStrings } from "../trcheck";
 export type PageKey = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "analysis" | "trade" | "compare";
 /** The page shown: kept across builds, as POB keeps its tab. Pages read it to load only while shown. */
 export const page = signal<PageKey>((Pob.devEnv("POBT_PAGE") as PageKey) || "tree");
+// the page shown, kept for the screens loaded again in a running POBT (session.ts resumeOpenBuild)
+const PAGE_KEY = "editor.page";
+/** The page shown before the screens were loaded again. */
+export const lastPage = () => Storage.getItem(PAGE_KEY).then((p) => (p as PageKey | null) ?? null, () => null);
 /** The page chosen in each group of tools (the build taken apart, against the trade sites, against other builds), kept
  * as the page is; the pages are those registered (src/pro/registry.ts). */
 export const insightPage = signal("multipliers");
@@ -279,6 +284,9 @@ const OWN_SELECTION = new Set<PageKey>(["tree", "analysis", "compare"]);
 const GROUP_TABS = new Set<PageKey>(["analysis", "trade", "compare"]);
 
 function BuildView() {
+  // PoE2: the game's build planner follows the build while it is open here (planner.ts)
+  usePlannerSync();
+  effect(() => void Storage.setItem(PAGE_KEY, page()).catch(() => {}));
   const all = (): TabItem<PageKey>[] => [
     { value: "overview", label: t("overviewTab") },
     { value: "tree", label: tr("Tree") },

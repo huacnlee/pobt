@@ -108,12 +108,19 @@ export function IconButton(props: {
 
 /** A hint bubble, given as a view's `tooltip` (`<View tooltip={<Hint>…</Hint>}>`): it grows from its trigger after a
  * rest. `onOpen`: it is about to show (load what it says then). */
-export function Hint(props: { placement?: Placement; delay?: number; onOpen?: () => void; children?: JSX.Element }) {
+export function Hint(props: {
+  placement?: Placement;
+  delay?: number;
+  onOpen?: () => void;
+  /** `game`: no box of its own, for content that draws the game's tooltip (GameTip). */
+  variant?: "default" | "game";
+  children?: JSX.Element;
+}) {
   return (
     <Tooltip
       delay={props.delay ?? 500}
       placement={props.placement ?? "top"}
-      class={`max-w-96 gap-1 rounded-(--radius) border border-border bg-popover px-2.5 py-2 shadow-lg ${POPUP}`}
+      class={`${props.variant === "game" ? "max-w-[440px]" : "max-w-96 gap-1 rounded-(--radius) border border-border bg-popover px-2.5 py-2 shadow-lg"} ${POPUP}`}
       startingClass={POPUP_START}
       endingClass={POPUP_END}
       onOpenChange={(e) => e.open && props.onOpen?.()}

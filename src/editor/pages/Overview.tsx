@@ -3,13 +3,16 @@
 // (a weapon set unused, an empty jewel socket, a resistance under its cap, points to spend, POB's own warnings), the
 // gear, skills and keystones linking to their pages, and sharing: the build code, or POB's own Share to a site.
 import { Clipboard, type JSX, resource, Scroll, signal, View } from "nsh";
-import { Badge, Button, Card, confirm, Empty, ErrorState, Icon, Select, Skeleton, Text, toast } from "../../ui";
+import { Badge, Button, Card, confirm, Empty, ErrorState, Icon, Select, Skeleton, Switch, Text, toast } from "../../ui";
 import { page, type PageKey } from "../BuildEditor";
 import { ColoredText, plain } from "../ColoredText";
 import { t, tr } from "../i18n";
 import { build, exportCode, service } from "../session";
 import { nsmetry } from "../../analytics";
+import { ItemHover } from "./items/ItemHover";
 import { RARITY_TEXT } from "./items/ItemTip";
+import { PassiveHover } from "../PassiveHover";
+import { plannerLast, plannerSync, ps, writePlanner } from "../planner";
 import { itemTitle, rarityOf, setWeaponSet } from "./items/data";
 import { type Hint, type Overview, readOverview, share, shareSites, type Stat } from "./overview/data";
 
@@ -230,12 +233,12 @@ function Gear(props: { o: Overview }) {
         <View>
           <Each of={props.o.gear} key={(g) => g.slot}>
             {(g) => (
-              <View class="min-h-7 flex-row items-center gap-2 px-2">
+              <ItemHover id={g().id} rarity={rarityOf(g().rarity)} slot={g().slot} class="min-h-7 flex-row items-center gap-2 px-2">
                 <Text variant="caption" tone="muted" class="w-20 truncate">
                   {tr(g().label)}
                 </Text>
                 <Text class={`flex-1 text-sm truncate ${RARITY_TEXT[rarityOf(g().rarity)]}`}>{itemTitle(g())}</Text>
-              </View>
+              </ItemHover>
             )}
           </Each>
         </View>
@@ -274,14 +277,58 @@ function Keystones(props: { o: Overview }) {
         <View>
           <Each of={props.o.keystones} key={(k) => k.id}>
             {(k) => (
-              <View class="min-h-7 flex-row items-center px-2">
+              <PassiveHover id={k().id} name={k().name} class="min-h-7 flex-row items-center px-2">
                 <Text class="text-sm truncate">{tr(k().name)}</Text>
-              </View>
+              </PassiveHover>
             )}
           </Each>
         </View>
       </If>
     </Glance>
+  );
+}
+
+/** PoE2's in-game build planner: the sync of the build open to it (planner.ts), and a write now. */
+function Planner() {
+  const writing = signal(false);
+  const last = () => plannerLast();
+  const status = () => {
+    const l = last();
+    if (!l) return "";
+    if ("error" in l) return ps("failed", l.error);
+    const at = new Date(l.at);
+    const time = `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}:${String(at.getSeconds()).padStart(2, "0")}`;
+    return ps("written", `${l.path.split(/[\\/]/).pop() ?? l.path} · ${time}`);
+  };
+  return (
+    <View class="gap-1.5 border-b border-border pb-3">
+      <View class="flex-row items-center gap-2">
+        <Icon name="map" size="sm" tone="primary" />
+        <Text variant="label" class="flex-1">
+          {ps("title")}
+        </Text>
+        <Button
+          size="sm"
+          label={ps("writeNow")}
+          icon="download"
+          busy={writing()}
+          onPress={async () => {
+            writing.set(true);
+            await writePlanner();
+            writing.set(false);
+          }}
+        />
+      </View>
+      <Switch checked={plannerSync()} onChange={(on) => plannerSync.set(on)} label={ps("sync")} />
+      <Text variant="caption" tone="muted">
+        {ps("syncHint")}
+      </Text>
+      <If when={status()}>
+        <Text variant="caption" tone={last() && "error" in last()! ? "negative" : "positive"}>
+          {status()}
+        </Text>
+      </If>
+    </View>
   );
 }
 
@@ -329,6 +376,9 @@ function Share() {
   return (
     <Card title={t("ovShare")}>
       <View class="gap-3">
+        <If when={service.game() === "poe2"}>
+          <Planner />
+        </If>
         <View class="flex-row items-center gap-2">
           <Button label={copied() ? t("copied") : t("copyCode")} icon="copy" onPress={() => void copy()} />
           <View class="w-px h-5 bg-border" />

@@ -179,14 +179,105 @@ return function(s)
 		return { }
 	end
 
+	-- The stat comparisons POB adds while `fill` fills a tooltip (Build:AddStatComparesToTooltip), apart from its lines:
+	-- each `{ header, rows }`, `header` POB's lines above them ("Equipping this item in … will give you:", "(replacing
+	-- …)"), a row `{ value, label, pc, good }` (CompareStatList's: the signed difference as POB formats it, the stat's
+	-- label, the change in percent where POB gives one, whether it is better) or `{ group }` (a minion's and the
+	-- player's headings). The tooltip's lines come back without them.
+	local function splitCompares(fill)
+		local b = s.build()
+		local compares = { }
+		local own = rawget(b, "AddStatComparesToTooltip")
+		local add = b.AddStatComparesToTooltip
+		local pos, neg = colorCodes.POSITIVE, colorCodes.NEGATIVE
+		b.AddStatComparesToTooltip = function(self, tooltip, baseOutput, compareOutput, header, nodeCount)
+			local texts = { }
+			local probe = {
+				AddLine = function(_, _, text)
+					texts[#texts + 1] = text or ""
+				end,
+				AddSeparator = function() end,
+			}
+			local count = add(self, probe, baseOutput, compareOutput, header, nodeCount)
+			local block = { header = { }, rows = { } }
+			for _, text in ipairs(texts) do
+				local good
+				if text:sub(1, #pos) == pos then
+					good = true
+				elseif text:sub(1, #neg) == neg then
+					good = false
+				end
+				if good == nil then
+					for part in (text .. "\n"):gmatch("([^\n]*)\n") do
+						-- the headings within a block (a minion's stats, then the player's) after its first rows
+						if #block.rows > 0 then
+							block.rows[#block.rows + 1] = { group = part }
+						elseif part ~= "" then
+							block.header[#block.header + 1] = part
+						end
+					end
+				else
+					local body = text:sub(#(good and pos or neg) + 1):gsub(" %^8%[.*$", "")
+					local value, rest = body:match("^(%S+)%s+(.*)$")
+					local label, pc = (rest or body):match("^(.-) %(([%+%-][%d%.,]+%%)%)$")
+					block.rows[#block.rows + 1] = { value = value or body, label = label or rest or "", pc = pc, good = good }
+				end
+			end
+			if #block.rows > 0 then
+				compares[#compares + 1] = block
+			end
+			return count
+		end
+		local ok, lines = pcall(tooltipLines, fill)
+		b.AddStatComparesToTooltip = own
+		if not ok then
+			error(lines, 0)
+		end
+		return lines, compares
+	end
+
+	-- The art of an item tooltip's header (POB's Assets/itemsheader<kind>left|middle|right.png) for `rarity` (or "GEM",
+	-- a gem's), as files
+	-- the screens load (the host's ImgUri): `{ left, middle, right }`, nil where POB has none.
+	local headerArt = { }
+	local function header(rarity)
+		local kind = ({ NORMAL = "white", MAGIC = "magic", RARE = "rare", UNIQUE = "unique", RELIC = "foil", GEM = "gem" })[rarity] or "white"
+		if headerArt[kind] == nil then
+			local uriOf = __sg and __sg.ImgUri
+			local art = { }
+			for _, part in ipairs({ "left", "middle", "right" }) do
+				local h = NewImageHandle()
+				h:Load("Assets/itemsheader" .. kind .. part .. ".png")
+				local uri, w, hgt
+				if uriOf and h.id then
+					uri, w, hgt = uriOf(h.id, 0)
+				end
+				if not uri then
+					art = false
+					break
+				end
+				art[part] = { uri = uri, w = w, h = hgt }
+			end
+			headerArt[kind] = art
+		end
+		return headerArt[kind] or nil
+	end
+
+	-- The header art of `{ kind }`: an item's rarity, or "GEM" (header's).
+	function ops.header(a)
+		return { header = header(tostring(a.kind or ""):upper()) }
+	end
+
 	-- POB's tooltip of item `{ id }`; with `slot`, its comparison is against that slot as POB's slot drop-down shows it.
+	-- The comparisons come apart (`compares`, splitCompares), with the header art of the item's rarity.
 	function ops.tooltip(a)
 		local t = tab()
 		local item = assert(t.items[tonumber(a.id)], "no such item")
 		local slot = a.slot and t.slots[a.slot] or nil
-		return { lines = tooltipLines(function(tip)
+		local lines, compares = splitCompares(function(tip)
 			t:AddItemTooltip(tip, item, slot)
-		end) }
+		end)
+		return { lines = lines, compares = compares, header = header(item.rarity) }
 	end
 
 	-- What POB makes of pasted item text (ItemsTab's paste: CreateDisplayItemFromRaw, normalised): its tooltip, with

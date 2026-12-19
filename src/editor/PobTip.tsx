@@ -26,7 +26,7 @@ export function TipLines(props: { lines: TipLine[]; center?: boolean; class?: st
       <Each of={trimmed(props.lines)}>
         {(line) => (
           <If when={!line().sep} else={<Separator class="my-0.5 self-stretch" />}>
-            <ColoredText text={line().text ?? ""} class={`${props.center ? "text-center" : ""} ${lineClass(line().size)}`} />
+            <ColoredText text={line().text ?? ""} trim={props.center} class={`${props.center ? "text-center" : ""} ${lineClass(line().size)}`} />
           </If>
         )}
       </Each>

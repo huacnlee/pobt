@@ -1,5 +1,6 @@
 // What the Items page reads from Path of Building's Items tab (ext/pobt-native/src/service/items.lua), and the changes
 // it makes there: through POB's own slot drop-downs, flask check boxes and item set drop-down, so POB's handlers run.
+import type { GameTipHeader } from "../../../ui";
 import { tr } from "../../i18n";
 import type { TipLine } from "../../PobTip";
 import { act, build, type Control, change, pob, reload } from "../../session";
@@ -46,8 +47,20 @@ export const itemTitle = (it: { name: string; title?: string | null }) => tr(it.
 
 export const readItems = () => pob<ItemsData>("items.read");
 
+/** A row of POB's stat comparison (CompareStatList): the signed difference as POB formats it, the stat's label, the
+ * change in percent where POB gives one, whether it is better; or a heading within the block (a minion's, the
+ * player's). */
+export type CompareRow = { value?: string; label?: string; pc?: string; good?: boolean; group?: string };
+
+/** One of POB's stat comparisons of an item: what it compares ("Equipping this item in … will give you:", "(replacing
+ * …)") and its rows. */
+export type Compare = { header: string[]; rows: CompareRow[] };
+
+/** An item's tooltip: POB's lines of the item, its stat comparisons apart, and the header art of its rarity. */
+export type ItemTooltip = { lines: TipLine[]; compares?: Compare[]; header?: GameTipHeader };
+
 /** POB's tooltip of an item; with `slot`, compared against that slot. */
-export const tooltipOf = (id: number, slot?: string) => pob<{ lines: TipLine[] }>("items.tooltip", { id, slot });
+export const tooltipOf = (id: number, slot?: string) => pob<ItemTooltip>("items.tooltip", { id, slot });
 
 /** Equips item `id` (0 for none) in `slot` by choosing it in POB's drop-down of that slot. */
 export function equip(slot: SlotInfo, id: number) {

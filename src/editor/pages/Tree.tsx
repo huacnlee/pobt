@@ -9,7 +9,7 @@ import { t, tr } from "../i18n";
 import { PobControl } from "../PobControl";
 import { build, type Control, pob, reload } from "../session";
 import { loadArt } from "./tree/art";
-import { buildModel, type Extra, loadGeometry, type TreeModel } from "./tree/model";
+import { type AscShift, buildModel, type Extra, loadGeometry, type TreeModel } from "./tree/model";
 import { tt } from "./tree/strings";
 import { Timeless } from "./tree/Timeless";
 import { createPower, PowerBar, PowerPanel, PowerTools } from "./tree/Power";
@@ -25,6 +25,8 @@ type TreeState = {
   jewels?: Jewel[];
   view?: { level: number; x: number; y: number };
   ascendancy: string;
+  /** PoE2: the build's ascendancy's shift into the class's portrait (tree.lua `ascShift`). */
+  ascShift?: AscShift | null;
   ascendancyName: string;
   secondary: string;
   points: string;
@@ -68,8 +70,11 @@ type ClickAnswer = {
 const RESULTS = 60;
 
 export function TreePage() {
+  // read again after each recalculation, and after a change POB does not recalculate for (the weapon set the tree
+  // allocates for: `reads`)
+  const reads = signal(0);
   const state = resource(
-    () => build.open() && build.revision() + 1,
+    () => build.open() && `${build.revision()}:${reads()}`,
     () => pob<TreeState>("tree.read"),
   );
   const geometry = resource(
@@ -79,7 +84,7 @@ export function TreePage() {
   const model = computed<TreeModel | undefined>(() => {
     const g = geometry();
     const s = state();
-    return g && s && g.key === s.key ? buildModel(g, s.extra) : undefined;
+    return g && s && g.key === s.key ? buildModel(g, s.extra, s.ascShift) : undefined;
   });
   // POB's tree art, read once per tree and cluster jewel layout; the tree is drawn plain until it arrives
   const art = resource(
@@ -105,6 +110,7 @@ export function TreePage() {
     try {
       await pob("tree.allocMode", { set });
       await reload();
+      reads.set(reads() + 1);
     } catch (e) {
       build.error.set(String((e as Error).message ?? e));
     } finally {
@@ -328,6 +334,7 @@ export function TreePage() {
               classId={state()?.classId ?? 0}
               art={art()}
               jewels={state()?.jewels ?? []}
+              ascShift={state()?.ascShift ?? undefined}
               view={state()?.view}
               ascendancies={ascendancies()}
               hoverPath={current()?.path ?? []}

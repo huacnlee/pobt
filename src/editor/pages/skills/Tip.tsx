@@ -1,10 +1,20 @@
 // Path of Building's tooltips on the Skills page, in a card beside the pointer (ui's HoverCard): POB's own lines
-// (PobTip's compact TipLines), asked for as the pointer arrives, so the card shows once at its final size.
-import { type JSX, Scroll, signal } from "nsh";
-import { HoverCard, Text } from "../../../ui";
+// (PobTip's compact TipLines), asked for as the pointer arrives, so the card shows once at its final size. A gem's
+// (`center`) as the game draws a gem: POB's gem header art with its name on it (ItemCard).
+import { type JSX, resource, Scroll, signal } from "nsh";
+import { type GameTipHeader, HoverCard, Text } from "../../../ui";
 import { TipLines } from "../../PobTip";
-import { build } from "../../session";
+import { build, pob } from "../../session";
+import { ItemCard } from "../items/ItemTip";
 import type { TipLine } from "./data";
+
+/** POB's gem header art (items.header), read once. */
+let gemHeader: Promise<GameTipHeader | undefined> | undefined;
+const loadGemHeader = () =>
+  (gemHeader ??= pob<{ header?: GameTipHeader }>("items.header", { kind: "GEM" }).then(
+    (r) => r.header ?? undefined,
+    () => undefined,
+  ));
 
 export { TipLines } from "../../PobTip";
 
@@ -26,6 +36,16 @@ function Card(props: { lines: TipLine[] | null; center?: boolean }) {
         <TipLines lines={props.lines ?? []} center={props.center} />
       </Scroll>
     </If>
+  );
+}
+
+/** A gem's lines as the game draws a gem. */
+function GemCard(props: { lines: TipLine[] | null }) {
+  const header = resource(() => true, loadGemHeader);
+  return (
+    <Scroll class="max-h-[520px]">
+      <ItemCard lines={props.lines ?? []} header={header() ?? undefined} />
+    </Scroll>
   );
 }
 
@@ -61,10 +81,14 @@ export function PobHover(props: {
   return (
     <HoverCard
       class={props.class}
-      cardClass="w-[360px]"
-      onPrepare={prepare}
+      cardClass={props.center ? "w-[400px]" : "w-[360px]"}
+      variant={props.center ? "game" : "default"}
+      onPrepare={() => {
+        if (props.center) void loadGemHeader();
+        prepare();
+      }}
       ready={() => lines() !== null}
-      content={() => <Card lines={lines()} center={props.center} />}
+      content={() => (props.center && lines()?.length ? <GemCard lines={lines()} /> : <Card lines={lines()} center={props.center} />)}
     >
       {props.children}
     </HoverCard>

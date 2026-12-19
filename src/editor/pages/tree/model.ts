@@ -91,15 +91,30 @@ function connect(raw: RawEdge, byId: Map<number, PlacedNode>): Edge | undefined 
   return { a: a.id, b: b.id, ascendancy: a.ascendancy, arc: false, x1: a.x, y1: a.y, x2: b.x, y2: b.y };
 }
 
-/** The model of `geo`, with the cluster jewel nodes of `extra`. */
-export function buildModel(geo: Geometry, extra: Extra | undefined): TreeModel {
+/** PoE2's build's ascendancy moved into the class's portrait at the tree's centre, as the game shows it (tree.lua
+ * `ascShift`): its id and the shift in tree units. */
+export type AscShift = { id: string; dx: number; dy: number };
+
+/** The model of `geo`, with the cluster jewel nodes of `extra`, and the build's ascendancy where `shift` puts it. */
+export function buildModel(geo: Geometry, extra: Extra | undefined, shift?: AscShift | null): TreeModel {
   const nodes = [...place(geo.nodes, geo.asc), ...(extra ? place(extra.nodes, extra.asc) : [])];
+  if (shift) {
+    for (const n of nodes) {
+      if (n.ascendancy !== shift.id) continue;
+      n.x += shift.dx;
+      n.y += shift.dy;
+    }
+  }
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const edges: Edge[] = [];
   const edgeOf = new Map<string, Edge>();
   for (const raw of [...geo.edges, ...(extra?.edges ?? [])]) {
     const e = connect(raw, byId);
     if (!e) continue;
+    if (shift && e.arc && e.ascendancy === shift.id) {
+      e.cx += shift.dx;
+      e.cy += shift.dy;
+    }
     edges.push(e);
     edgeOf.set(edgeKey(e.a, e.b), e);
   }
@@ -118,7 +133,7 @@ export function buildModel(geo: Geometry, extra: Extra | undefined): TreeModel {
   });
   const [x0, y0, x1, y1] = geo.bounds;
   return {
-    key: `${geo.key}:${extra?.nodes.id.join(",") ?? ""}`,
+    key: `${geo.key}:${extra?.nodes.id.join(",") ?? ""}:${shift ? `${shift.id}` : ""}`,
     nodes,
     byId,
     edges,

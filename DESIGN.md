@@ -34,6 +34,7 @@ Colours live in `theme.json` (shadcn `cssVars`), never in screens:
   `banner`, `banner-hi`, `banner-foreground`: the primary button's red banner; `chrome`: the solid title bar.
 - The market: `up` / `down` (rises in red, falls in green, as Chinese markets show them; never colour alone: a sign
   and a trend icon go with them), `heat-up` / `heat-flat` / `heat-down` (the heat map), `chart-1…5` (series).
+- The game's tooltip: `game-tip` (its near-black), `game-tip-edge` (its dark gold edge), for `GameTip`.
 - Radius: `radius-sm` 4pt for small parts (options, check boxes), `radius` and `radius-lg` 6pt.
 
 **Data colours.** Path of Building colours its own text (`^xRRGGBB`, stat label colours, damage types). Those are game
@@ -64,8 +65,15 @@ a dialog has a line under its title, fields share one frame.
 | `ProgressBar`, `Spinner` | 6pt round track, gold fill; a ring turning once in 800 ms |
 | `Text` | display, title, heading, body, label, caption, mono × default, muted, primary, warning, positive, negative, up, down, destructive |
 | `Icon` | Lucide's (nsh-icon), by name, in a tone, 12 / 14 / 16 / 20 / 32pt |
-| `HoverCard`, `Popover`, `Peek` | Path of Building's tooltips beside the pointer; a panel opened by a press; a card lined up with a canvas's spot |
+| `HoverCard`, `Popover`, `Peek` | Path of Building's tooltips beside the pointer; a panel opened by a press; a card lined up with a canvas's spot. HoverCard's and `Hint`'s `game` variant draw no box: their content is the game's (below) |
+| `GameTip`, `GameTipPanel` | The game's own tooltip: `game-tip` near-black with a `game-tip-edge` gold edge, under POB's header art of the item's rarity (Assets/itemsheader*: ends kept, middle stretched) with the name in Cinzel; a panel of the same box beside it (an item's stat comparison) |
 | `Backdrop`, `Rule`, `Framed`, `Jewel` | The launcher's art: the gate dimmed, the gold rule with its jewel, the double trim, the jewel alone |
+
+**Items and passives.** Wherever an item or a passive is named (a list, a slot, a breakdown's source, the overview),
+pointing at it shows it as the game draws it: an item's `ItemHover` (its card, and beside it what it changes for the
+build: POB's stat comparison, each stat's change in percent and in value, better green, worse red), a passive's
+`PassiveHover` (POB's node tooltip). A stat of the sidebar shows how POB makes it (its calculation, every source summed
+into it, each source's own card when pointed at), pinned by a press.
 
 **Selection.** Every text that is not a control is selected and copied as a web page's (a drag, a double click for a
 word, a triple click for a paragraph, Ctrl+C, the right-click menu): each page, the sidebar, the market's pages, the

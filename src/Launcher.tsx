@@ -7,7 +7,8 @@ import { Pob, PobCanvas } from "pobt/native";
 import title from "../assets/ui/title.png";
 import { GATE } from "./gate";
 import { BODY, BrassButton as Button, C, DISPLAY, ENGRAVED, Field, Gate, GoldCheckbox, GoldRule as Rule, Plaque, PressButton, PrimaryButton, say, Segmented, TextLink, TreeRow, textIn, treeRows } from "./ui/launcher";
-import { BuildEditor, editorBack, editorBackLabel, editorScreen } from "./editor/BuildEditor";
+import { BuildEditor, editorBack, editorBackLabel, editorScreen, lastPage, page } from "./editor/BuildEditor";
+import { resumeOpenBuild } from "./editor/session";
 import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
@@ -1745,6 +1746,16 @@ export function App() {
   // POBT_ATLAS=1 the Atlas tree, a tool's own switch that tool.
   const devTool = tools().find((x) => x.devEnv && Pob.devEnv(x.devEnv));
   openTab(Pob.devEnv("POBT_EDITOR") ? "pob" : Pob.devEnv("POBT_ATLAS") ? "atlas" : devTool ? `tool:${devTool.id}` : "home");
+  // The screens loaded again in a running POBT (a development reload): Path of Building still holds the build that
+  // was open, so it shows again where it was, rather than the home.
+  if (!Pob.devEnv("POBT_EDITOR") && (JSON.parse(Pob.serviceStatus()) as { state: string }).state === "ready") {
+    void resumeOpenBuild(appGame()).then(async (resumed) => {
+      if (!resumed) return;
+      const p = await lastPage();
+      if (p) page.set(p);
+      openTab("pob");
+    });
+  }
   // The tabs shown once stay made, hidden while another shows: each keeps where it was.
   const made = signal<MainTab[]>([mainTab()]);
   effect(() => {

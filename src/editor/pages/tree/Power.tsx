@@ -5,6 +5,7 @@ import { batch, computed, effect, resource, Scroll, signal, untracked, View } fr
 import { Button, Checkbox, Icon, NumberField, ProgressBar, Row, Select, Text } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { t, tr } from "../../i18n";
+import { PassiveHover } from "../../PassiveHover";
 import { TipLines, type TipLine } from "../../PobTip";
 import { build, pob } from "../../session";
 import { colours, depthOf, relist, type ReportColumn, type ReportEntry, type ReportFilter, resort, tints } from "./nodePower";
@@ -354,7 +355,6 @@ function PowerReport(props: { power: Power; onFocus: (id: number) => void; has: 
                   {(r) => (
                     <Row
                       label={`${tr(r().name)} ${plain(r().powerStr)}`}
-                      hint={r().sd.map((l) => tr(l)).join("\n") || undefined}
                       onPress={() => props.has(r().id) && props.onFocus(r().id)}
                     >
                       <View class="flex-1 flex-row items-center gap-1 py-0.5">
@@ -362,9 +362,11 @@ function PowerReport(props: { power: Power; onFocus: (id: number) => void; has: 
                           {tr(r().type)}
                         </Text>
                         <View class="flex-1 px-1">
-                          <Text class="truncate" tone={r().type === "Keystone" || r().type === "Notable" ? "primary" : "default"}>
-                            {tr(r().name)}
-                          </Text>
+                          <PassiveHover id={r().id} name={r().name}>
+                            <Text class="truncate" tone={r().type === "Keystone" || r().type === "Notable" ? "primary" : "default"}>
+                              {tr(r().name)}
+                            </Text>
+                          </PassiveHover>
                           <If when={r().effect}>
                             {(e) => (
                               <Text variant="caption" tone="muted">

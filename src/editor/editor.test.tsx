@@ -110,12 +110,12 @@ test("tree_drawing_is_shaped_for_tiles", async () => {
 });
 
 // PoE2's weapon set passives are drawn in their set's colour, as POB draws them: the connector between the set's two
-// allocated nodes (and the one to the main tree's node next to them), then a ring round each.
+// allocated nodes (and the one to the main tree's node next to them), then a soft halo and a solid ring round each.
 test("tree_weapon_set_passives_in_their_colour", async () => {
   const app = await open("./tree.fixture.tsx", { width: 1000, height: 700 });
   await app.waitUntil(() => app.texts().some((t) => /^draws [1-9]/.test(t)), { timeout: 10000 });
   await app.press("text:Sets");
-  await app.waitFor("text:sets strokes 2", { timeout: 5000 });
+  await app.waitFor("text:sets strokes 3", { timeout: 5000 });
   // still in the shape NSH's tiles need
   const shape = app.texts().find((t) => t.startsWith("shape "))!;
   expect(shape).toMatch(/^shape save\|translate\(slot,slot\)\|scale\(zoom\)\|…\|restore /);

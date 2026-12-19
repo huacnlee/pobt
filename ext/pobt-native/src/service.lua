@@ -80,11 +80,18 @@ local function at(path)
 	return v
 end
 
--- A new Tooltip for POB to fill: PoE1's POB constructs it with :Tooltip(), PoE2's in new() itself.
+-- A new Tooltip for POB to fill: PoE1's POB constructs it with :Tooltip(), PoE2's in new() itself. Its lines come
+-- whole: the screens wrap them for themselves (and translate whole lines), so the width POB gives a tooltip as it fills
+-- it (a gem's 600, GemTooltip) does not wrap them first, which would break a line twice.
 local function tooltip()
 	local tip = new("Tooltip")
 	if rawget(common.classes.Tooltip, "Tooltip") then
 		tip:Tooltip()
+	end
+	local addLine = tip.AddLine
+	tip.AddLine = function(self, ...)
+		self.maxWidth = nil
+		return addLine(self, ...)
 	end
 	return tip
 end
@@ -501,13 +508,15 @@ function ops.summary()
 end
 
 -- The sidebar, exactly as POB fills it: the main skill controls, the stat list (`{ left, right }` lines in POB's
--- colour codes; a line with neither is a gap) and the warnings.
+-- colour codes; a line with neither is a gap; `detail` where it has a breakdown) and the warnings.
 function ops.sidebar()
 	local b = build()
 	local c = b.controls
 	local lines = { }
 	for _, line in ipairs(c.statBox.list or { }) do
-		lines[#lines + 1] = { left = line[1], right = line[2], center = line.align == "CENTER_X" or nil }
+		-- `detail`: POB breaks the stat down when the line is hovered (calcs.stat)
+		lines[#lines + 1] = { left = line[1], right = line[2], center = line.align == "CENTER_X" or nil,
+			detail = (b.GetSidebarBreakdown and (line.breakdown or line.modNames)) and true or nil }
 	end
 	local warnings = { }
 	for _, w in ipairs(c.warnings.lines or { }) do
