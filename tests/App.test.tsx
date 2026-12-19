@@ -36,6 +36,17 @@ test("starts the build editor from the launcher, in the POB tab, and back to the
   await home(app);
 });
 
+test("the home's Start, back from the POB tab, is the home's: the tab under it takes none of the press", async () => {
+  const app = await open("../App.tsx", { width: 1280, height: 820 });
+  if (!(await editor(app))) return;
+  await app.press("id:main-home");
+  await home(app);
+  // the POB tab, hidden, takes no part of it
+  expect(app.shows("text:新建 Build")).toBe(false);
+  await app.press("id:home-pob");
+  await app.waitFor("text:新建 Build");
+});
+
 test("the build list's Configure PoB shows each game's Path of Building, to install or choose, and back", async () => {
   const app = await open("../App.tsx", { width: 1280, height: 820 });
   if (!(await editor(app))) return;

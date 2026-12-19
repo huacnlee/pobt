@@ -7,7 +7,7 @@ import { Input, Menu, MenuItem, MenuSeparator } from "nsh/base";
 import { Pob, PobCanvas } from "pobt/native";
 import title from "../assets/ui/title.png";
 import { GATE } from "./gate";
-import { BODY, BrassButton as Button, C, DISPLAY, ENGRAVED, Field, Gate, GoldCheckbox, GoldRule as Rule, Plaque, PressButton, PrimaryButton, say, Segmented, TextLink, TreeRow, textIn, treeRows } from "./ui/launcher";
+import { BODY, BrassButton as Button, C, DISPLAY, ENGRAVED, Field, Gate, GoldCheckbox, GoldRule as Rule, KeptScreen, Plaque, PressButton, PrimaryButton, say, Segmented, TextLink, TreeRow, textIn, treeRows } from "./ui/launcher";
 import { BuildEditor, editorBack, editorBackLabel, editorScreen, lastPage, page } from "./editor/BuildEditor";
 import { resumeOpenBuild } from "./editor/session";
 import { useNsMetry, useScreenTracking } from "nsmetry";
@@ -1825,22 +1825,10 @@ export function App() {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Each of={made()}>
         {(tab) => (
-          <View
-            // its text is selected and copied as a web page's, but the classic Path of Building's canvas
-            selectable={tab() === "characters"}
-            style={{
-              position: "absolute",
-              top: underBar(tab()) ? 0 : TITLE_BAR,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              opacity: mainTab() === tab() ? 1 : 0,
-              pointerEvents: mainTab() === tab() ? "auto" : "none",
-            }}
-            accessibilityElementsHidden={mainTab() !== tab()}
-          >
+          // its text is selected and copied as a web page's, but the classic Path of Building's canvas
+          <KeptScreen shown={mainTab() === tab()} top={underBar(tab()) ? 0 : TITLE_BAR} selectable={tab() === "characters"}>
             {screen(tab())}
-          </View>
+          </KeptScreen>
         )}
       </Each>
       <If when={translating() && mainTab() === "pob"}>

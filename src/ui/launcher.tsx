@@ -63,6 +63,23 @@ export function PressButton(props: { onPress: () => void; style: ViewStyle; chil
   );
 }
 
+/** A main tab's screen, kept made once shown: from `top` down, hidden while another shows. Hidden, it is
+ * `visibility: hidden`: laid out still (the tree's canvas keeps its size), but not drawn and no target for the pointer,
+ * nor anything in it. `pointerEvents: "none"` is not enough: as CSS's, a view in it saying `"auto"` (the build
+ * editor's page shown) takes presses again, through the screen shown over it. */
+export function KeptScreen(props: { shown: boolean; top: number; selectable?: boolean; testID?: string; children: any }) {
+  return (
+    <View
+      selectable={props.selectable}
+      testID={props.testID}
+      style={{ position: "absolute", top: props.top, left: 0, right: 0, bottom: 0, visibility: props.shown ? "visible" : "hidden" }}
+      accessibilityElementsHidden={!props.shown}
+    >
+      {props.children}
+    </View>
+  );
+}
+
 // The plaques' atlas (scripts/ui-art.mjs): a row per kind, each a left cap, a middle that stretches and a right cap.
 export const ATLAS = { width: 640, rowHeight: 96, cap: 64, middle: 512 };
 export const ROWS = { red: 0, dark: 1, brass: 2 };

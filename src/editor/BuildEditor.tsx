@@ -366,7 +366,8 @@ function BuildView() {
                   selectable={!OWN_SELECTION.has(key())}
                   class={`absolute inset-0 flex ${FADE}`}
                   classList={{ "opacity-0": shown() !== key(), "opacity-100": shown() === key() }}
-                  style={{ pointerEvents: shown() === key() ? "auto" : "none" }}
+                  // hidden, not only no target: a view in it saying `pointerEvents: "auto"` would take presses again
+                  style={{ visibility: shown() === key() ? "visible" : "hidden" }}
                   accessibilityElementsHidden={shown() !== key()}
                 >
                   {PAGES[key()]()}
