@@ -1,7 +1,9 @@
 // An item's mods read as the trade site's stats, Awakened PoE Trade's way (MIT): each line of a copied item is put in
 // the shape the site words its stats in (its numbers as "#", a "+" before one dropped) and looked up among the site's
 // stats (`/api/trade/data/stats`, as Path of Building keeps them) in the client's words: the official site's English,
-// Tencent's Chinese. A line the site words the other way ("reduced" where it says "increased", 降低 for 提高) is its
+// Tencent's Chinese, the official client's Traditional Chinese (the dictionary's, by the stat's English: an item of
+// that client is searched on the official site). A line the site words the other way ("reduced" where it says
+// "increased", 降低 for 提高) is its
 // stat with the value negated. A line's mark (" (implicit)", " (crafted)") says which kind of stat it is; a line with
 // none is an explicit one, else what the site has. The game's advanced copy (Ctrl+Alt+C) heads each mod with what it
 // is (`{ Prefix Modifier "Hale" (Tier: 2) — Life }`, Tencent's `{ 基底属性 — 生命 }`) and writes each roll's range
@@ -10,12 +12,14 @@
 // be searched as another. No NSH in it.
 
 /** A stat of the trade site, as `Pob.tradeSiteStats` gives it: its id, English text, type, and Tencent's wordings of it
- * (its site's, then the others its items say it with). */
+ * (its site's, then the others its items say it with), and the official client's Traditional Chinese ones (`tw`, "#"
+ * for the values). */
 export interface SiteStat {
   id: string;
   text: string;
   type: string;
   zh?: string[];
+  tw?: string[];
 }
 
 /** A kind of stat the site has a mod's stat as, and its id there. */
@@ -57,6 +61,9 @@ const OPPOSITES: [string, string][] = [
   ["more", "less"],
   ["提高", "降低"],
   ["增加", "减少"],
+  // the official client's Traditional Chinese
+  ["增加", "減少"],
+  ["更多", "更少"],
 ];
 
 /** A line's mark, the kinds of stat it may be (the likeliest first). */
@@ -109,12 +116,13 @@ export class StatIndex {
   private byShape = new Map<string, SiteStat[]>();
   private all: SiteStat[];
 
-  /** The stats of `stats` in `language`'s words: "en" the English, "zh-CN" Tencent's; any other has none. */
+  /** The stats of `stats` in `language`'s words: "en" the English, "zh-CN" Tencent's, "zh-TW" the official client's;
+   * any other has none. */
   constructor(stats: SiteStat[], language: string) {
     this.all = stats;
     for (const s of stats) {
       if (s.type === "pseudo") continue;
-      const texts = language === "en" ? [s.text] : language === "zh-CN" ? (s.zh ?? []) : [];
+      const texts = language === "en" ? [s.text] : language === "zh-CN" ? (s.zh ?? []) : language === "zh-TW" ? (s.tw ?? []) : [];
       for (const text of texts) {
         const key = shapeOf(text);
         const list = this.byShape.get(key);

@@ -858,6 +858,7 @@ price:
   unknownName: "%{site} 不认识这个物品的名称"
   noLeague: 交易网站没有列出赛季
   language: 物品的语言与标题栏所选服务器不同：请选择你所玩的服务器。
+  untranslated: "交易网站以英文命名物品，词典里没有这些名称的英文：%{names}"
   online: 仅在线
   gemLevel: 宝石等级
   quality: 品质

@@ -858,6 +858,7 @@ price:
   unknownName: "%{site} does not know this item's name"
   noLeague: The trade site lists no league
   language: "The item is in another language than the realm chosen in the title bar: choose the realm you play on."
+  untranslated: "The trade site names items in English, and the dictionary has no English for: %{names}"
   online: Online only
   gemLevel: Gem level
   quality: Quality

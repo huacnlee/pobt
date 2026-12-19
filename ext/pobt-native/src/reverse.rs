@@ -401,9 +401,43 @@ impl Reverse {
     }
 }
 
+static LOADED: std::sync::Mutex<Vec<(String, std::sync::Arc<Reverse>)>> = std::sync::Mutex::new(Vec::new());
+
+/// The English of an item's names (a unique's, a base's, a currency's, a gem's) in the words of `language` (a `trs`
+/// folder: `zh-rTW`, the official client's Traditional Chinese), for a search on the official site, which names items
+/// in English; None where the dictionary has none. Its reverse read once a run.
+pub fn english_names(language: &str, names: &[String]) -> Vec<Option<String>> {
+    let rev = {
+        let mut loaded = LOADED.lock().unwrap_or_else(|e| e.into_inner());
+        match loaded.iter().find(|(l, _)| l == language) {
+            Some((_, rev)) => rev.clone(),
+            None => {
+                let rev = std::sync::Arc::new(Reverse::load(language));
+                loaded.push((language.to_string(), rev.clone()));
+                rev
+            }
+        }
+    };
+    names.iter().map(|n| rev.gem(n)).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::Reverse;
+
+    /// The official client's Traditional Chinese names back to the official site's English.
+    #[test]
+    fn traditional_names() {
+        if crate::trs::dir("zh-rTW").is_none() {
+            eprintln!("no trs folder: skipped");
+            return;
+        }
+        let names: Vec<String> = ["裂心", "反曲弓", "紅玉戒指", "崇高石", "不是物品"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(
+            super::english_names("zh-rTW", &names),
+            [Some("Splinterheart".into()), Some("Recurve Bow".into()), Some("Ruby Ring".into()), Some("Exalted Orb".into()), None]
+        );
+    }
 
     fn rev() -> Reverse {
         let mut r = Reverse::default();

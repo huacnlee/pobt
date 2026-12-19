@@ -4,7 +4,8 @@
 // official client's English, Tencent's Simplified Chinese, Traditional Chinese and Korean are read; in English and
 // Tencent's Chinese also its class as the trade site's category, its influences, whether it is fractured, split or
 // synthesised, its defences, and a weapon's damage per second as the trade site counts it (at 20% quality, Awakened
-// PoE Trade's way). No NSH in it (`bun test src/pricecheck/core`).
+// PoE Trade's way). An item of the official client's Traditional Chinese is searched on the official site in English:
+// its names as the dictionary has them (`siteNamed`). No NSH in it (`bun test src/pricecheck/core`).
 import { stripModPatch } from "../../patch/core";
 
 export type Rarity = "normal" | "magic" | "rare" | "unique" | "currency" | "gem" | "card" | "other";
@@ -45,6 +46,36 @@ export interface CopiedItem {
   weapon?: { dps: number; pdps: number; edps: number; aps: number; crit?: number };
   /** The language the text is in, by its words. */
   language: "en" | "zh-CN" | "zh-TW" | "ko";
+  /** Its names as the trade site it is searched on names them when the site's words are not its client's (the
+   * official site's English, for the official client's Traditional Chinese: `siteNamed`), and the names it is
+   * searched by that the dictionary has none for. */
+  site?: { language: CopiedItem["language"]; name: string; base: string; missing: string[] };
+}
+
+/** The clients whose items are searched on a site in other words, and that site's language and the dictionary (a
+ * `trs` folder) their names and mods are put in its words by: the official client's Traditional Chinese on the
+ * official site, which takes English (Garena's realm has its own site, in Traditional Chinese; Tencent's and Kakao's
+ * clients play on their own realms' sites). */
+export const SITE_WORDS: Partial<Record<CopiedItem["language"], { site: CopiedItem["language"]; trs: string }>> = {
+  "zh-TW": { site: "en", trs: "zh-rTW" },
+};
+
+/** The names a search of `item` names it by (`searchOf`'s): a unique's name and base, a rare's base, another's name (a
+ * currency's, a gem's, a normal item's); none of a magic item, whose name is its base among its affixes'. */
+export function searchedNames(item: CopiedItem): string[] {
+  if (item.rarity === "magic") return [];
+  if (item.rarity === "rare") return [item.base];
+  if (item.rarity === "unique") return item.name === item.base ? [item.name] : [item.name, item.base];
+  return [item.name];
+}
+
+/** `item` named as a site in `language` names it: `words` are its `searchedNames` in those words (null where the
+ * dictionary has none, kept as `missing`). */
+export function siteNamed(item: CopiedItem, language: CopiedItem["language"], words: (string | null)[]): CopiedItem {
+  const names = searchedNames(item);
+  const of = (name: string) => words[names.indexOf(name)] ?? name;
+  const missing = names.filter((_, i) => !words[i]);
+  return { ...item, site: { language, name: of(item.name), base: of(item.base), missing } };
 }
 
 const LANGUAGES = [

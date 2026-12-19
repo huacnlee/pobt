@@ -2,7 +2,9 @@
 //! Simplified Chinese as Tencent's trade site words them: `trs/zh-rCN/tencent/stats.csv` for Path of Exile,
 //! `trs/zh-rCN/tencent-poe2/stats.csv` for Path of Exile 2 (`scripts/tencent-stats.mjs`). Their English is Awakened PoE
 //! Trade's, which writes "+#" as "#" and leaves out "(Local)"; the official site's text, as Path of Building keeps it,
-//! is matched as it is, then without those.
+//! is matched as it is, then without those. And in Traditional Chinese as the official client words them, for its items
+//! searched on the official site: the dictionary's mods (`trs/zh-rTW/statDescriptions.csv`) by the shape of their
+//! English.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
@@ -92,8 +94,69 @@ pub fn tencent_texts(game: &str, english: &str) -> Vec<String> {
     [english, plain, unlocal].into_iter().find_map(|en| texts.get(en).cloned()).unwrap_or_default()
 }
 
+static TRADITIONAL: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
+
+/// The shape of a mod's English: its holes (`{0}`, `#`) as "#", no "+" before one, its spaces one; the trade site's
+/// text and the dictionary's alike ("+# to maximum Life", "{0} to maximum Life": "# to maximum Life").
+fn shape(english: &str) -> String {
+    let mut out = String::with_capacity(english.len());
+    let mut rest = english;
+    while let Some(c) = rest.chars().next() {
+        if c == '{' {
+            let digits = rest[1..].chars().take_while(char::is_ascii_digit).count();
+            if digits > 0 && rest[1 + digits..].starts_with('}') {
+                if out.ends_with('+') {
+                    out.pop();
+                }
+                out.push('#');
+                rest = &rest[digits + 2..];
+                continue;
+            }
+        }
+        if c == '#' && out.ends_with('+') {
+            out.pop();
+        }
+        out.push(c);
+        rest = &rest[c.len_utf8()..];
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// The dictionary's mods in `language` (`trs/<language>/statDescriptions.csv`) by the shape of their English: each
+/// wording, its holes as "#" ("{0} 最大生命": "# 最大生命").
+fn dictionary_mods(language: &str) -> HashMap<String, Vec<String>> {
+    let mut texts: HashMap<String, Vec<String>> = HashMap::new();
+    for (_, data) in crate::trs::files(language).into_iter().filter(|(name, _)| name == "statDescriptions.csv") {
+        let mut reader = csv::ReaderBuilder::new().has_headers(false).flexible(true).from_reader(data.as_slice());
+        for record in reader.records().flatten() {
+            if record.len() < 2 {
+                continue;
+            }
+            let en = record[0].trim_start_matches('\u{feff}').trim();
+            let zh = record[1].trim();
+            if en.is_empty() || zh.is_empty() || en == zh {
+                continue;
+            }
+            let zh = shape(zh);
+            let list = texts.entry(shape(en)).or_default();
+            if !list.contains(&zh) {
+                list.push(zh);
+            }
+        }
+    }
+    texts
+}
+
+/// The official client's Traditional Chinese wordings of the trade site's mod text `english` ("+# to maximum Life":
+/// "# 最大生命"), the dictionary's, their holes as "#"; a local stat's are its global one's, as the items say them.
+pub fn traditional_texts(english: &str) -> Vec<String> {
+    let texts = TRADITIONAL.get_or_init(|| dictionary_mods("zh-rTW"));
+    let unlocal = english.strip_suffix(" (Local)").unwrap_or(english);
+    [english, unlocal].into_iter().find_map(|en| texts.get(&shape(en)).cloned()).unwrap_or_default()
+}
+
 /// A stat of the trade site (`/api/trade/data/stats`): its id, its English text, its type ("explicit", "implicit",
-/// "pseudo", ...), and Tencent's wording of it when there is one.
+/// "pseudo", ...), Tencent's wordings of it and the official client's Traditional Chinese ones, when there are any.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct SiteStat {
     pub id: String,
@@ -102,6 +165,8 @@ pub struct SiteStat {
     pub kind: String,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub zh: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub tw: Vec<String>,
 }
 
 /// A Lua string literal at the start of `s` (after its opening quote): its value and the rest after its closing quote.
@@ -139,7 +204,7 @@ pub fn site_stats(source: &str) -> Vec<SiteStat> {
             '}' => {
                 if let Some(mut t) = stack.pop() {
                     if let (Some(id), Some(text), Some(kind)) = (t.remove("id"), t.remove("text"), t.remove("type")) {
-                        out.push(SiteStat { id, text, kind, zh: Vec::new() });
+                        out.push(SiteStat { id, text, kind, zh: Vec::new(), tw: Vec::new() });
                     }
                 }
                 rest = after;
@@ -169,9 +234,9 @@ pub fn site_stats(source: &str) -> Vec<SiteStat> {
 
 static SITE_STATS: std::sync::Mutex<Option<(std::path::PathBuf, std::sync::Arc<String>)>> = std::sync::Mutex::new(None);
 
-/// The trade site's stats of `game` (`"poe1"`, `"poe2"`) as JSON `[{ id, text, type, zh? }]`: those of the Path of
-/// Building install POBT runs (`Data/TradeSiteStats.lua`), with each of Tencent's wordings of each it has; `[]` without the
-/// install. Read once for an install.
+/// The trade site's stats of `game` (`"poe1"`, `"poe2"`) as JSON `[{ id, text, type, zh?, tw? }]`: those of the Path
+/// of Building install POBT runs (`Data/TradeSiteStats.lua`), with each of Tencent's wordings of each it has and the
+/// official client's Traditional Chinese ones; `[]` without the install. Read once for an install.
 pub fn site_stats_json(game: &str) -> std::sync::Arc<String> {
     let settings = crate::settings::Settings::load();
     let dir = if game == "poe2" { settings.poe2_dir } else { settings.poe1_dir };
@@ -184,6 +249,7 @@ pub fn site_stats_json(game: &str) -> std::sync::Arc<String> {
     let mut stats = site_stats(&source);
     for s in &mut stats {
         s.zh = tencent_texts(game, &s.text);
+        s.tw = traditional_texts(&s.text);
     }
     let json = std::sync::Arc::new(serde_json::to_string(&stats).unwrap_or_else(|_| "[]".into()));
     *kept = Some((path, json.clone()));
@@ -266,5 +332,26 @@ return {
         assert_eq!(tencent_text("poe1", "not a mod"), None);
         // a mod Tencent's items word two ways: both
         assert_eq!(tencent_texts("poe1", "#% increased Movement Speed"), ["#% 移动速度提高", "移动速度加快 #%"]);
+    }
+
+    #[test]
+    fn words_trade_mods_as_the_traditional_client_does() {
+        assert_eq!(shape("+# to maximum Life"), "# to maximum Life");
+        assert_eq!(shape("{0} to  maximum Life"), "# to maximum Life");
+        assert_eq!(shape("Adds {0} to {1} Fire Damage"), "Adds # to # Fire Damage");
+        if crate::trs::dir("zh-rTW").is_none() {
+            eprintln!("no trs folder: skipped");
+            return;
+        }
+        for (en, tw) in [
+            ("+# to maximum Life", "# 最大生命"),
+            ("+#% to Fire Resistance", "#% 火焰抗性"),
+            // a local stat as its global one
+            ("#% increased Attack Speed (Local)", "增加 #% 攻擊速度"),
+            ("+# to Level of all Attack Skills", "全部攻擊技能等級 #"),
+        ] {
+            assert!(traditional_texts(en).iter().any(|t| t == tw), "{en}: {:?}", traditional_texts(en));
+        }
+        assert!(traditional_texts("not a mod").is_empty());
     }
 }

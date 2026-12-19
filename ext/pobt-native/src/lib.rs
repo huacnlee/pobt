@@ -363,6 +363,18 @@ impl Pob {
         rx.await.unwrap_or_else(|_| "[]".into())
     }
 
+    /// The English of a JSON array of an item's names in the words of `language` (a `trs` folder: `zh-rTW`), for a
+    /// search on the official site (`reverse::english_names`), off the UI thread: a JSON array in the same order, null
+    /// where the dictionary has none.
+    pub async fn trade_english_names(language: String, json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let names: Vec<String> = serde_json::from_str(&json).unwrap_or_default();
+            let _ = tx.send(serde_json::to_string(&reverse::english_names(&language, &names)).unwrap_or_default());
+        });
+        rx.await.unwrap_or_else(|_| "[]".into())
+    }
+
     /// Keeps a realm's currency rates (src/prices), as JSON `{ league, divine, chaos: { <trade id>: chaos per unit },
     /// source, at }` ("" drops them), for the bridge to value a listing at its own realm's rates; whether they are kept.
     pub fn set_price_rates(realm: String, json: String) -> bool {

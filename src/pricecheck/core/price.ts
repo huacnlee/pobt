@@ -222,11 +222,13 @@ const RANGES: Record<Game, [keyof PriceFilters, string, string][]> = {
 };
 
 /** The trade site's search (`{ query, sort }`) of `item` by `f` on `game`'s site, in the item's own words (the site
- * of the client's realm names items so); cheapest first. A rare is never searched by its name. */
+ * of the client's realm names items so), or in its site's (`item.site`); cheapest first. A rare is never searched by
+ * its name. */
 export function searchOf(item: CopiedItem, f: PriceFilters, game: Game = "poe1"): { query: Record<string, unknown>; sort: { price: "asc" } } {
   const query: Record<string, unknown> = { status: { option: f.status } };
-  if (f.byName && item.rarity === "unique") query.name = item.name;
-  if (f.byBase && !f.byCategory) query.type = item.rarity === "gem" || item.rarity === "normal" ? item.name : item.base;
+  const named = item.site ?? item;
+  if (f.byName && item.rarity === "unique") query.name = named.name;
+  if (f.byBase && !f.byCategory) query.type = item.rarity === "gem" || item.rarity === "normal" ? named.name : named.base;
   const filters: Record<string, { filters: Record<string, unknown> }> = {};
   const put = (group: string, key: string, v: unknown) => {
     filters[group] ??= { filters: {} };

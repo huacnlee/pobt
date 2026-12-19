@@ -5,7 +5,9 @@
 // the clipboard watched, every item the player copies is. An item is searched with filters made from it (its name,
 // base or category, its rarity and states, its numbers, its mods as the site's stats and their pseudo totals, ticked
 // as the player chose), which the player sets before Search (an item with mods) or changes and searches again (one
-// priced by its name, searched as it opens); a currency or a card is priced by the site's bulk exchange. What the site
+// priced by its name, searched as it opens); a currency or a card is priced by the site's bulk exchange. An item of the
+// official client's Traditional Chinese is searched on the official site by its names in English (the dictionary's)
+// and its mods' stats, and shown as it was copied. What the site
 // answers is kept as it came (its listings, its offers), shown as Awakened PoE Trade shows them. Tencent's site has no
 // bulk exchange: a currency is searched there as an item. Kept for the next runs: the choices (the currency prices
 // are asked in, the listings' status, the mods ticked, the rolls' spread among them); for this run: the item checked
@@ -18,7 +20,7 @@ import { t } from "../market/data/i18n";
 import { currentLeague } from "../editor/leagues";
 import { isTencent, leaguesOf, loadMarketRealm, type Realm, realmsOf } from "../editor/market-realm";
 import type { Game } from "../editor/session";
-import { type CopiedItem, parseItem } from "./core/item";
+import { type CopiedItem, parseItem, SITE_WORDS, searchedNames, siteNamed } from "./core/item";
 import type { Listing, Offer } from "./core/listing";
 import { bulkCurrencies, defaultFilters, hasBulkExchange, isBulk, type PriceFilters, priceOptions, type PseudoMod, type StartOptions, type Status, searchOf, startMods, staticIdOf } from "./core/price";
 import { totalsOf } from "./core/pseudo";
@@ -152,15 +154,17 @@ async function price(c: Checked): Promise<Checked> {
   const game = appGame();
   const realm = await loadMarketRealm(game);
   const base: Checked = { ...c, realm: realm.id, busy: false, listings: [], offers: [], total: 0, tradeUrl: null, error: undefined };
-  // the site names items in its realm's language: an item copied in another is not found by its name
-  if (c.item.language !== siteLanguage(realm)) return { ...base, error: t("price.language") };
+  // the site names items in its realm's language: an item copied in another is not found by its name, unless it is
+  // named in the site's words (`site`, as it was checked), and all its names were
+  if ((c.item.site?.language ?? c.item.language) !== siteLanguage(realm)) return { ...base, error: t("price.language") };
+  if (c.item.site?.missing.length) return { ...base, error: t("price.untranslated", { names: c.item.site.missing.join(", ") }) };
   try {
     const league = c.league ?? (await inTime(leagueOf(realm, game)));
     if (!league) throw new Error(t("price.noLeague"));
     base.league = league;
     if (!c.filters && hasBulkExchange(realm.host)) {
       const statics = answer<{ id: string; text: string }[]>(await inTime(Pob.tradeStatics(realm.id)));
-      const want = staticIdOf(c.item.name, statics);
+      const want = staticIdOf(c.item.site?.name ?? c.item.name, statics);
       if (want) {
         const status = c.bulkOnline ? "online" : "any";
         const r = answer<{ total: number; offers: Offer[]; url: string }>(
@@ -210,12 +214,23 @@ export function modsOf(item: CopiedItem, index: StatIndex, game: Game = appGame(
   return startMods(item, mods, totals, startOptions(game));
 }
 
+/** `item` with its names in the words of a site in `language` when its client's are not those and the dictionary
+ * puts them in them (`SITE_WORDS`: the official client's Traditional Chinese on the official site); else as it is. */
+async function namedFor(item: CopiedItem, language: CopiedItem["language"]): Promise<CopiedItem> {
+  const words = SITE_WORDS[item.language];
+  if (item.language === language || words?.site !== language) return item;
+  const names = searchedNames(item);
+  const found = names.length ? await Pob.tradeEnglishNames(words.trs, JSON.stringify(names)).catch(() => "[]") : "[]";
+  return siteNamed(item, language, JSON.parse(found || "[]") as (string | null)[]);
+}
+
 /** Prices `text` when it is an item copied; null when it is not one. */
 export async function check(text: string): Promise<Checked | null> {
-  const item = parseItem(text);
-  if (!item) return null;
+  const copied = parseItem(text);
+  if (!copied) return null;
   const game = appGame();
   const realm = await loadMarketRealm(game);
+  const item = await namedFor(copied, siteLanguage(realm));
   const c: Checked = { at: Date.now(), item, filters: null, busy: true, asked: true, listings: [], offers: [], bulkOnline: true, total: 0, tradeUrl: null, realm: realm.id, league: null };
   notice.set(null);
   if (!isBulk(item)) {
