@@ -330,6 +330,23 @@ jobs:
           jq -r '.platforms[] | "\(.sha256)  dist/\(.url | split("/") | last)"' dist/latest.json | sha256sum -c
           cat dist/latest.json
 
+      # The release's notes: this version's section of release-notes.md (English) and of release-notes.zh-CN.md (中文),
+      # as each keeps it (`## <version> …` to the next `## `); a version with none in either stops the release.
+      - name: The release notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          section() { awk -v v="$version" '/^## / { on = ($2 == v) ; next } on' "$1"; }
+          en="$(section release-notes.md)"
+          zh="$(section release-notes.zh-CN.md)"
+          if [ -z "${en//[[:space:]]/}" ] || [ -z "${zh//[[:space:]]/}" ]; then
+            echo "::error::release-notes.md and release-notes.zh-CN.md need a section '## $version' (CONTRIBUTING.md, Releasing)"
+            exit 1
+          fi
+          {
+            printf '%s\n\n---\n\n%s\n' "$en" "$zh"
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -340,6 +357,7 @@ jobs:
           cat sha256sums
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" * --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
           else
-            gh release create "$GITHUB_REF_NAME" * --verify-tag --generate-notes --title "POBT $GITHUB_REF_NAME"
+            gh release create "$GITHUB_REF_NAME" * --verify-tag --notes-file "$RUNNER_TEMP/notes.md" --title "POBT $GITHUB_REF_NAME"
           fi

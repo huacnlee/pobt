@@ -1,9 +1,12 @@
 # Release notes
 
-What changes for users since the last release, written as we go; the Chinese notes are release-notes.zh-CN.md, with the
-same items. A release's GitHub notes carry both; then this list starts again.
+What changes for users in each version, newest first, written as we go: what is not released yet under "Unreleased";
+a release renames that section to its version and date and starts a new one above it. The Chinese notes are
+release-notes.zh-CN.md, with the same items; a GitHub release's notes are its version's section of both.
 
 ## Unreleased
+
+## 0.15.6 — 2026-12-19
 
 ### Passive tree (PoE2)
 - Socketed jewels show on the tree again on the 1.0 tree: regular and unique jewels in their own art.

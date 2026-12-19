@@ -114,7 +114,9 @@ The art in `assets/ui` and `icon.png` is drawn by scripts (`bun add @resvg/resvg
 
 ## Releasing
 
-1. Bump `version` in `nsh.json` and `Cargo.toml`, and push it to `main`.
+1. Bump `version` in `nsh.json` and `Cargo.toml`; in release-notes.md and release-notes.zh-CN.md, rename the
+   "Unreleased" section to `## X.Y.Z — <date>` and start an empty one above it; push it to `main`. The release's
+   notes on GitHub are that section of both files (the workflow stops without them).
 2. Push a tag `vX.Y.Z` on that commit. The Release workflow's first job (`pro`) makes sure POBT Pro is published for
    that version: unless the release `pro-vX.Y.Z` is there already, it starts POBT Pro's own Release workflow (its
    private repository builds, checks, signs and uploads it, on this tag and with the NSH commit these packages build
