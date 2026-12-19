@@ -51,6 +51,21 @@ same items. A release's GitHub notes carry both; then this list starts again.
 - The passive tree's tooltip is drawn as the game's card.
 - In a breakdown, an item, passive or gem among the sources shows its full card when pointed at.
 
+### Price check
+- An item copied from the official client in Traditional Chinese is priced on the official trade site (the realm in
+  the title bar): it stays in Traditional Chinese in the price check, and is searched by its English name, base and
+  mods (#61).
+- The league beside the realm in the title bar: the current league, or lock Standard, hardcore or another league and
+  the price check and trade searches use it, kept across restarts. The price window shows the realm, the league and
+  whether it is locked; a locked league that has ended is said rather than swapped for the current one (#65).
+
+### Fixes
+- Back on the home, pressing Start (or anything else there) no longer reaches the POB tab hidden under it: no more
+  passives allocated, item slots opened or class changes asked for by mistake (#62).
+- Windows: the title bar's MCP and Pro no longer run under the minimize, maximize and close buttons in a narrow
+  window: the market's state is cut short first (whole on hover), and the tabs scroll sideways when they don't fit
+  (#64).
+
 ### POBT Pro
 - Compare: the two builds read as a diff, yours in blue and theirs in amber: stats with the difference in value and
   percent, the passives only one tree has, and each gear slot's mods marked the same, changed or only theirs.
