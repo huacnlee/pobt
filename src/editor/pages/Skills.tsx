@@ -51,6 +51,8 @@ export function SkillsPage() {
   const detail = () => view()?.detail ?? null;
   const shown = () => detail()?.index ?? 0;
   const group = () => groups()[shown() - 1];
+  // a group an item or a passive grants (`source`): its first gem is the granted skill, fixed, as POB's
+  // isGeneratedSourceGem has it; the supports socketed with it change as any group's, and the group stays
   const locked = () => !!group()?.source;
   const isMain = () => !!view() && view()!.main === shown();
 
@@ -64,7 +66,7 @@ export function SkillsPage() {
   const listed = signal("");
   const list = () => listed.set(listKey());
   const choices = resource(
-    () => (page() === "skills" && view() && shown() && !locked() && listed() === listKey() ? { revision: build.revision(), changes: changes(), group: shown() } : null),
+    () => (page() === "skills" && view() && shown() && listed() === listKey() ? { revision: build.revision(), changes: changes(), group: shown() } : null),
     ({ group }) => gemChoices(group),
   );
   // a group's list only, never the one shown before
@@ -177,7 +179,7 @@ export function SkillsPage() {
                 title={groupTitle(group() ?? NO_GROUP)}
                 actions={
                   <View class="flex-row items-center gap-1.5">
-                    <Button size="sm" variant="ghost" icon="sparkles" label={t("gemOptButton")} disabled={locked()} onPress={() => optimising.set(shown())} />
+                    <Button size="sm" variant="ghost" icon="sparkles" label={t("gemOptButton")} onPress={() => optimising.set(shown())} />
                     <Button size="sm" variant="ghost" label={t("spectreButton")} onPress={() => minions.set(true)} />
                     <Button
                       size="sm"
@@ -218,7 +220,7 @@ export function SkillsPage() {
                       index={j()}
                       group={shown()}
                       countColumn={showCount()}
-                      locked={locked()}
+                      locked={locked() && j() === 1}
                       choices={gemItems()}
                       onList={list}
                       attrOf={(id) => attrOf().get(id)}
@@ -227,29 +229,28 @@ export function SkillsPage() {
                     />
                   )}
                 </Each>
-                <If when={!locked()}>
-                  <View class="flex-row items-center gap-1.5 px-3 py-1.5">
-                    <View class="w-5" />
-                    <Select
-                      class="h-7 w-72"
-                      options={gemItems()}
-                      value={null}
-                      searchable
-                      placeholder={`+ ${s("addGem")}`}
-                      onOpen={list}
-                      label={s("addGem")}
-                      renderItem={(item) => <GemChoiceRow value={item.value} title={item.title} name={nameOf().get(item.value)} attr={attrOf().get(item.value)} group={shown} />}
-                      onChange={(id) => void edit("setGem", { id })}
-                    />
-                  </View>
-                </If>
+                {/* a gem to add: to any group, a granted one too (its supports) */}
+                <View class="flex-row items-center gap-1.5 px-3 py-1.5">
+                  <View class="w-5" />
+                  <Select
+                    class="h-7 w-72"
+                    options={gemItems()}
+                    value={null}
+                    searchable
+                    placeholder={`+ ${s("addGem")}`}
+                    onOpen={list}
+                    label={s("addGem")}
+                    renderItem={(item) => <GemChoiceRow value={item.value} title={item.title} name={nameOf().get(item.value)} attr={attrOf().get(item.value)} group={shown} />}
+                    onChange={(id) => void edit("setGem", { id })}
+                  />
+                </View>
               </Card>
 
               {/* the other build shown beside this one (src/pro/registry.ts): its group of the same skill */}
               <If when={buildOverlay()?.skillsGroup}>{(part) => part()(shown())}</If>
 
               {/* the group's settings, after its gems and compact (POB's detail above the gems) */}
-              <Card> bodyClass=""
+              <Card bodyClass="">
                 <View class="gap-1.5 px-3 py-2">
                   <Text variant="caption" tone="muted">
                     {s("settings")}

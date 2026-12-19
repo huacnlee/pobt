@@ -190,3 +190,12 @@ test("calcs_breakdown_opens_at_the_side", async () => {
   await app.press("text:Close");
   await app.waitUntil(() => !app.texts().includes("Close"), { timeout: 5000 });
 });
+
+// A socketed jewel is drawn on its socket in its own art (tree.lua `named`: on PoE2 1_0 trees, an earlier tree's
+// jewel-sockets art), over the socket's frame.
+test("tree_socketed_jewel_drawn", async () => {
+  const app = await open("./tree.fixture.tsx", { width: 1000, height: 700 });
+  await app.waitUntil(() => app.texts().some((t) => /^draws [1-9]/.test(t)), { timeout: 10000 });
+  await app.press("text:Jewel");
+  await app.waitFor("text:jewels drawn 1", { timeout: 10000 });
+});

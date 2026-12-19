@@ -3,7 +3,8 @@
 // calls and its last, and the calls after the pan) and "Pan" moves the view 50 times as a drag does ("pans N"). "Heat"
 // draws it in art (a piece of the launcher's Path of Building's art a node, "no art" without one) with every node
 // tinted a colour of its own, as the node power heat map tints it, and counts the composite operations of the
-// recording and the tinted art it draws ("heat …").
+// recording and the tinted art it draws ("heat …"). "Jewel" socket's an Emerald in node 2, in art, and counts the
+// draws of its art at that node ("jewels drawn N").
 import { type CanvasRenderingContext2D, mount, signal, View } from "nsh";
 import { Button, Text } from "../ui";
 import { type Art, makeArt } from "./pages/tree/art";
@@ -48,6 +49,8 @@ const fakeArt = makeArt({
   sprites: [
     [1, 0, 0, 0.5, 0.5, 15, 15],
     [1, 0.5, 0.5, 1, 1, 15, 15],
+    // the Emerald's art (tree.lua `named`): the top right quarter
+    [1, 0.5, 0, 1, 0.5, 15, 15],
   ],
   background: 0,
   classArt: [],
@@ -67,7 +70,7 @@ const fakeArt = makeArt({
   },
   connectors: [],
   connArt: [],
-  named: {},
+  named: { Emerald: 3 },
   radii: [],
 });
 const heatTint = new Map(ids.map((id) => [id, `#${((id * 2654435761) >>> 8).toString(16).padStart(6, "0").slice(-6)}`] as const));
@@ -76,6 +79,9 @@ const art = signal<Art | undefined>(undefined);
 const sets = signal<{ colours: string[]; of: Map<number, number> } | undefined>(undefined);
 const setStrokes = signal("");
 const heat = signal("");
+// "Jewel": an Emerald in node 2's socket (tree.lua `read`'s `[id, overlay, ring, outer, inner, x, y]`)
+const jewels = signal<[number, string, string, number, number, number, number][]>([]);
+const jewelDraws = signal("");
 
 const draws = signal(0);
 const shape = signal("");
@@ -122,6 +128,7 @@ let view = { x: 0, y: 0, s: 0.5 };
 mount(() => (
   <View class="flex-1">
     <View class="flex-row gap-2 p-2">
+      <Text>{jewelDraws()}</Text>
       <Text>{`draws ${draws()}`}</Text>
       <Text>{`pans ${pans()}`}</Text>
       <Text>{shape()}</Text>
@@ -141,6 +148,13 @@ mount(() => (
       <Button label="Heat" onPress={() => art.set(fakeArt)} />
       <Text>{setStrokes()}</Text>
       <Button label="Sets" onPress={() => sets.set({ colours: ["#dd0022", "#33ff77"], of: new Map([[2, 2], [3, 2]]) })} />
+      <Button
+        label="Jewel"
+        onPress={() => {
+          art.set(fakeArt);
+          jewels.set([[2, "Emerald", "", 0, 0, STEP, 0]]);
+        }}
+      />
     </View>
     <TreeView
       model={model}
@@ -150,7 +164,7 @@ mount(() => (
       art={art()}
       ascendancies={[]}
       hoverPath={[]}
-      jewels={[]}
+      jewels={jewels()}
       hoverDepends={[]}
       matches={new Set()}
       hovered={null}
@@ -171,6 +185,11 @@ mount(() => (
               const at = calls.findIndex((c) => c.name === "strokeStyle=" && c.args[0] === "#33ff77");
               const strokes = at < 0 ? 0 : calls.slice(at).filter((c) => c.name === "stroke").length;
               setStrokes.set(`sets strokes ${strokes}`);
+            }
+            if (jewels().length) {
+              // the Emerald's part of the image (its sprite's u0 v0), centred on node 2
+              const drawn = calls.filter((c) => c.name === "drawImage" && c.args[1] === 0.5 * 79 && c.args[2] === 0 && Number(c.args[5]) + Number(c.args[7]) / 2 === STEP).length;
+              jewelDraws.set(`jewels drawn ${drawn}`);
             }
             if (art()) {
               const composites = calls.filter((c) => c.name === "globalCompositeOperation=" && c.args[0] !== "source-over").length;
