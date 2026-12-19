@@ -173,3 +173,20 @@ test("tree_heat_map_draws_without_composites", async () => {
   }
   await app.waitFor("text:heat composites 0 tinted 1600", { timeout: 15000 });
 });
+
+// Needs an installed Path of Building. The Calcs page: its navigator lists POB's sections by group; a cell pressed opens
+// its breakdown in the panel at the side, its modifiers by source, and Close shuts it.
+test("calcs_breakdown_opens_at_the_side", async () => {
+  const app = await open("./editor.fixture.tsx", WIDE);
+  await app.waitFor("text:Total Life", { timeout: 25000 });
+  await app.press("text:Calcs");
+  await app.waitFor("text:Damage", { timeout: 15000 });
+  await app.waitFor("text:Defence", { timeout: 15000 });
+  await app.press("label:Total Base >> nth=0");
+  await app.waitFor("text:Close", { timeout: 15000 });
+  // its modifiers by source: POB's kinds of source as headings, an item under "Item"
+  await app.waitFor("text:Item", { timeout: 10000 });
+  await app.waitFor("text:Tree", { timeout: 10000 });
+  await app.press("text:Close");
+  await app.waitUntil(() => !app.texts().includes("Close"), { timeout: 5000 });
+});

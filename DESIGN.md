@@ -73,7 +73,10 @@ a dialog has a line under its title, fields share one frame.
 pointing at it shows it as the game draws it: an item's `ItemHover` (its card, and beside it what it changes for the
 build: POB's stat comparison, each stat's change in percent and in value, better green, worse red), a passive's
 `PassiveHover` (POB's node tooltip). A stat of the sidebar shows how POB makes it (its calculation, every source summed
-into it, each source's own card when pointed at), pinned by a press.
+into it, each source's own card when pointed at), pinned by a press. A breakdown reads in layers: the calculation as
+steps (the operation in a column, the result under a rule), then the modifiers grouped by where they come from. The
+Calcs page keeps its sections to a width read at a glance (at most four columns), a navigator of POB's groups on the
+left, and a pressed cell's breakdown in a panel on the right.
 
 **Selection.** Every text that is not a control is selected and copied as a web page's (a drag, a double click for a
 word, a triple click for a paragraph, Ctrl+C, the right-click menu): each page, the sidebar, the market's pages, the

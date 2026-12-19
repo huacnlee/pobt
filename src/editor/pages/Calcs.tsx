@@ -1,24 +1,26 @@
 // The Calcs page of POBT's build editor: POB's own Calcs tab (Classes/CalcsTab.lua), read through
-// ext/pobt-native/src/service/calcs.lua. Its skill controls on top, its sections in columns (offence on the left,
-// defence on the right, as POB arranges them) over the page's whole width. As on go-pob's calcs page, a cell's breakdown
-// shows in one card beside the pointer: a preview while the pointer rests on the cell, pinned in place once pressed.
+// ext/pobt-native/src/service/calcs.lua. Its skill controls on top; on the left a navigator of its sections by POB's
+// groups (offence, resources, defence) that brings one into view; its sections in columns (offence first, defence
+// last, as POB arranges them), the whole kept to a width that reads at a glance however wide the window. A cell's
+// breakdown previews in a card beside the pointer while the pointer rests on it; pressed, it opens in a panel at the
+// page's right (its calculation, then every source summed into it), until closed or another cell is pressed.
 //
 // Motion inventory:
 // - Cell / row hover and focus: background wash (WASH, 120 ms), instant under reduced motion.
 // - Section and subsection fold: the chevron turns 90° (180 ms ease-out); the rows appear without motion (dense data).
-// - Breakdown card (one at a time): the pointer rests 300 ms on a cell (POB is asked as it arrives, the card waits for
-//   the answer up to 600 ms), then the card shows beside the pointer at its final size and only fades in (HoverCard,
-//   opacity 120 ms ease-out), fading out as the pointer leaves. Pressing the cell pins that card in place with no
-//   motion (it is the same card); unpinned (Escape, a press outside, Unpin, the cell again) it goes at once. While
-//   pinned, no other cell previews.
+// - Breakdown card: the pointer rests 300 ms on a cell (POB is asked as it arrives, the card waits for the answer up
+//   to 600 ms), then the card shows beside the pointer at its final size and only fades in (HoverCard, opacity 120 ms
+//   ease-out), fading out as the pointer leaves. Pressing the cell opens its breakdown in the side panel (no motion: the
+//   page makes room for it); its Close, Escape or the cell again closes it.
+// - Navigator: a section chosen scrolls into view (animated, instant under reduced motion).
 // - Breakdown content arriving: fades in (FADE, 240 ms).
 // - A wide table too narrow for its columns: the fade on its right edge goes as the table reaches its end (FADE).
 // - Values after a recalculation: replaced in place without motion (dense data, read side by side).
 // - While POB recalculates: the page dims (FADE, 240 ms).
 // - Drop-downs: their popups grow from the trigger (the ui layer's POPUP).
 // All transitions carry `motion-reduce:` and stop under reduced motion.
-import { computed, resource, Scroll, signal, View } from "nsh";
-import { FADE, Text } from "../../ui";
+import { computed, resource, Scroll, signal, View, type ViewRef } from "nsh";
+import { FADE, Row, Text } from "../../ui";
 import { page } from "../BuildEditor";
 import { tr } from "../i18n";
 import { build, pob } from "../session";
@@ -29,7 +31,11 @@ import { s } from "./calcs/strings";
 import { Toolbar } from "./calcs/Toolbar";
 
 /** About the width of one of POB's columns, with its gaps. */
-const COLUMN = 320;
+const COLUMN = 340;
+/** The most columns: past them the page keeps its width rather than spreading the sections out. */
+const MOST_COLUMNS = 4;
+/** The widest the sections go: four columns, and a damage table whose columns read across. */
+const MAX_WIDTH = 1440;
 const SELECT = 1; // POB's first section: the skill selection
 
 type Placed = { section: SectionData; si: number };
@@ -47,9 +53,8 @@ export function CalcsPage() {
   const hover = signal<string | undefined>(undefined);
   const pinned = signal<string | undefined>(undefined);
   const active = () => pinned() ?? hover();
-  // a press outside the pinned card unpins it before the press reaches the cell under it: the same cell's press then
-  // must not pin it again
-  let unpinned = { key: "", at: 0 };
+  // the sections' views, for the navigator
+  const views = new Map<number, ViewRef>();
 
   const data = resource(
     () => build.open() && visible() && `${build.revision()}:${bump()}`,
@@ -77,25 +82,25 @@ export function CalcsPage() {
     pinned: () => pinned(),
     press: (k) => {
       if (pinned() === k) pinned.set(undefined);
-      else if (!(unpinned.key === k && Date.now() - unpinned.at < 400)) {
+      else {
         hover.set(k);
         pinned.set(k);
       }
     },
     unpin: (k) => {
-      if (pinned() !== k) return;
-      unpinned = { key: k, at: Date.now() };
-      pinned.set(undefined);
+      if (pinned() === k) pinned.set(undefined);
     },
     peek: (k) => hover.set(k),
     ready: (k) => breakdown()?.key === k && !breakdown.loading(),
     detail: (k, isPinned) => (
       <BreakdownCard
+        fill={isPinned}
         title={titleOf(k)}
         parts={breakdown()?.key === k ? breakdown()!.parts : []}
         loading={breakdown.loading() || breakdown()?.key !== k}
         pinned={isPinned}
         inset={false}
+        closeLabel={s("close")}
         onUnpin={() => pinned.set(undefined)}
       />
     ),
@@ -116,7 +121,7 @@ export function CalcsPage() {
       .map((section, i) => ({ section, si: i + 1 }))
       .filter(({ section, si }) => si !== SELECT && (section.enabled || showAll()))
       .filter(({ section }) => !query().trim() || section.subsections.some((sub) => statRows(sub).some((r) => r.label && matches(r.label))));
-    const n = Math.max(1, Math.floor(area() / COLUMN)); // area() is 0 until laid out: one column
+    const n = Math.min(MOST_COLUMNS, Math.max(1, Math.floor(Math.min(area(), MAX_WIDTH) / COLUMN))); // area() is 0 until laid out: one column
     // CalcsTab:Draw: offence (group 1) in the first columns, defence (groups 2 and 3) in the last
     const defence = n >= 2 ? Math.max(1, Math.round((n * 2) / 5)) : 0;
     const offence = n - defence;
@@ -129,7 +134,7 @@ export function CalcsPage() {
       cols[col]!.push(p);
       heights[col]! += height(p.section);
     }
-    return { wide: placed.filter((p) => p.section.cols >= 3), cols };
+    return { wide: placed.filter((p) => p.section.cols >= 3), cols, all: placed };
   });
 
   /** What the breakdown is of: the section and the row (with its damage type in a wide section). */
@@ -161,43 +166,85 @@ export function CalcsPage() {
         showAll={showAll()}
         onShowAll={(on) => showAll.set(on)}
       />
-      <View class={`flex-1 ${FADE}`} classList={{ "opacity-60": build.busy() }} onLayout={(e) => area.set(e.bounds.size.width)}>
-        <Scroll class="flex-1" contentClass="gap-2 p-3">
-          <If when={data.error()}>
-            <Text tone="destructive" variant="caption">
-              {`${s("failed")}: ${String((data.error() as Error)?.message ?? data.error())}`}
+      <View class="flex-1 flex-row">
+        <Navigator sections={layout().all} onPick={(si) => views.get(si)?.reveal({ vertical: "start" })} />
+        <View class={`flex-1 ${FADE}`} classList={{ "opacity-60": build.busy() }} onLayout={(e) => area.set(e.bounds.size.width)}>
+          <Scroll class="flex-1" contentClass="gap-3 p-4" style={{ maxWidth: MAX_WIDTH + 32 }}>
+            <If when={data.error()}>
+              <Text tone="destructive" variant="caption">
+                {`${s("failed")}: ${String((data.error() as Error)?.message ?? data.error())}`}
+              </Text>
+            </If>
+            <If when={!data() && !data.error()}>
+              <Text variant="caption" tone="muted">
+                {s("calculating")}
+              </Text>
+            </If>
+            <If when={selectHasRows()}>
+              <Section section={select()!} si={SELECT} events={events} narrow title={s("buffs")} />
+            </If>
+            <Each of={layout().wide} key="index">
+              {(p) => <Section section={p().section} si={p().si} events={events} ref={(r) => views.set(p().si, r)} />}
+            </Each>
+            <View class="flex-row items-start gap-3">
+              <Each of={layout().cols} key="index">
+                {(col) => (
+                  <View class="flex-1 gap-3">
+                    <Each of={col()} key="index">
+                      {(p) => <Section section={p().section} si={p().si} events={events} ref={(r) => views.set(p().si, r)} />}
+                    </Each>
+                  </View>
+                )}
+              </Each>
+            </View>
+            <If when={data() && query().trim() && !layout().wide.length && layout().cols.every((c) => !c.length)}>
+              <Text variant="caption" tone="muted">
+                {s("noMatch")}
+              </Text>
+            </If>
+          </Scroll>
+        </View>
+        {/* the breakdown of the cell pressed, beside the sections */}
+        <If when={pinned()}>
+          {(k) => (
+            <View class="w-[460px] shrink-0 border-l border-border bg-card px-4 pb-3" onKeyDown={(e) => e.key === "Escape" && pinned.set(undefined)}>
+              {events.detail(k(), true)}
+            </View>
+          )}
+        </If>
+      </View>
+    </View>
+  );
+}
+
+/** The sections by POB's groups (offence, resources, defence), each name bringing its section into view. */
+function Navigator(props: { sections: Placed[]; onPick: (si: number) => void }) {
+  const groups = () =>
+    ([1, 2, 3] as const)
+      .map((g) => ({ g, list: props.sections.filter((p) => p.section.group === g) }))
+      .filter((x) => x.list.length);
+  const heading = (g: 1 | 2 | 3) => (g === 1 ? s("navOffence") : g === 2 ? s("navResources") : s("navDefence"));
+  return (
+    <Scroll class="w-48 shrink-0 border-r border-border" contentClass="gap-3 px-2 py-3">
+      <Each of={groups()} key={(x) => String(x.g)}>
+        {(x) => (
+          <View class="gap-0.5">
+            <Text variant="label" class="px-2 pb-1" tone={x().g === 1 ? "warning" : x().g === 3 ? "primary" : "muted"}>
+              {heading(x().g)}
             </Text>
-          </If>
-          <If when={!data() && !data.error()}>
-            <Text variant="caption" tone="muted">
-              {s("calculating")}
-            </Text>
-          </If>
-          <If when={selectHasRows()}>
-            <Section section={select()!} si={SELECT} events={events} narrow title={s("buffs")} />
-          </If>
-          <Each of={layout().wide} key="index">
-            {(p) => <Section section={p().section} si={p().si} events={events} />}
-          </Each>
-          <View class="flex-row items-start gap-2">
-            <Each of={layout().cols} key="index">
-              {(col) => (
-                <View class="flex-1 gap-2">
-                  <Each of={col()} key="index">
-                    {(p) => <Section section={p().section} si={p().si} events={events} />}
-                  </Each>
-                </View>
+            <Each of={x().list} key={(p) => String(p.si)}>
+              {(p) => (
+                <Row label={tr(label(p().section.subsections[0]?.label))} onPress={() => props.onPick(p().si)}>
+                  <Text class="flex-1 truncate px-2 text-[13px]" tone={p().section.enabled ? "default" : "muted"}>
+                    {tr(label(p().section.subsections[0]?.label))}
+                  </Text>
+                </Row>
               )}
             </Each>
           </View>
-          <If when={data() && query().trim() && !layout().wide.length && layout().cols.every((c) => !c.length)}>
-            <Text variant="caption" tone="muted">
-              {s("noMatch")}
-            </Text>
-          </If>
-        </Scroll>
-      </View>
-    </View>
+        )}
+      </Each>
+    </Scroll>
   );
 }
 
