@@ -189,6 +189,9 @@ market:
     kakao: Korea
   game: Game
   realm: Realm
+  leagueCurrent: Current league
+  leagueAuto: "Current league (%{league})"
+  leagueEnded: "%{league} (ended)"
   ranking: By price
   title: Market
   view: Market view
@@ -857,6 +860,10 @@ price:
   rateLimited: "The trade site asks to wait %{seconds} s before searching again"
   unknownName: "%{site} does not know this item's name"
   noLeague: The trade site lists no league
+  leagueGone: "The league locked to in the title bar, %{league}, is no longer on the trade site: choose another there."
+  leagueMode:
+    auto: current league
+    locked: locked
   language: "The item is in another language than the realm chosen in the title bar: choose the realm you play on."
   untranslated: "The trade site names items in English, and the dictionary has no English for: %{names}"
   online: Online only

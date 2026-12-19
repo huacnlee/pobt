@@ -11,7 +11,7 @@ with the same controls as the build editor, under the same title bar.
 
 **The title bar** is every screen's: POBT, then the main tabs in the display face (Home, POB, Import characters, Market,
 Price patch, Leveling, Atlas tree, POBT Pro's tools), the one shown lit with a gold rule under it; then the choices of the whole
-app as dropdowns (the game, the market's realm, the language) and Pro. A tab shown once stays made, hidden while
+app as dropdowns (the game, the market's realm and league, the language) and Pro. A tab shown once stays made, hidden while
 another shows, so switching keeps where each was; nothing has a way back but the build editor's to its builds. The home
 and the Characters page draw the gate under the bar; the others start below it, on the solid bar.
 

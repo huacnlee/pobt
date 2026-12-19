@@ -16,7 +16,8 @@ import { Icon } from "nsh-icon";
 import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, Funnel, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
 import { Filters, filterLabel, startFilters } from "./Filters";
 import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, pobConfiguring, saveSettings, translationCheck } from "./app-settings";
-import { chooseMarketRealm, isTencent, marketRealm, realmsOf } from "./editor/market-realm";
+import { chooseMarketRealm, isTencent, lockMarketLeague, marketLeagueLock, marketLeagues, marketRealm, realmsOf } from "./editor/market-realm";
+import { currentLeague } from "./editor/leagues";
 import { PatchPage } from "./patch/PatchView";
 import { createNavStack, NavStack } from "nsh/base";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
@@ -692,8 +693,8 @@ function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
 /**
  * The bar over every screen, the window dragged by it: POBT, then the main tabs (the one shown lit) and what the tab
  * shown adds (`extra`: the build editor's way back to its builds, its translation check), then the game, the market's
- * realm and the language chosen for the whole app, POBT Pro, and `end` (the market's state); the update and the
- * version on the home. Over a screen of its own (POBT Pro's), the way back in place of the tabs and the choices.
+ * realm and league, and the language chosen for the whole app, POBT Pro, and `end` (the market's state); the update
+ * and the version on the home. Over a screen of its own (POBT Pro's), the way back in place of the tabs and the choices.
  */
 function TitleBar(props: {
   t: () => Strings;
@@ -714,6 +715,20 @@ function TitleBar(props: {
     realmsOf(appGame())
       .filter((r) => r.id === marketRealm(appGame()).id || r.host === realmsOf(appGame())[0].host || isTencent(r))
       .map((r) => ({ value: r.id, label: (marketT as unknown as (key: string) => string)(`market.realms.${r.id.replace(/-poe2$/, "")}`) }));
+  // The market's league: its site's current one (followed as leagues change), or one locked to (Standard, hardcore…);
+  // a league locked to that the site no longer lists stays shown, said ended, until another is chosen.
+  const leagueItems = () => {
+    const words = marketT as unknown as (key: string, options?: Record<string, unknown>) => string;
+    const list = marketLeagues(appGame()) ?? [];
+    const now = currentLeague(list);
+    const lock = marketLeagueLock(appGame());
+    return [
+      { value: "", label: now ? words("market.leagueAuto", { league: now }) : words("market.leagueCurrent") },
+      ...(lock && list.length && !list.some((l) => l.id === lock) ? [{ value: lock, label: words("market.leagueEnded", { league: lock }) }] : []),
+      ...(lock && !list.length ? [{ value: lock, label: lock }] : []),
+      ...list.map((l) => ({ value: l.id, label: l.text })),
+    ];
+  };
   const languageItems = () => {
     const available = new Set<string>(JSON.parse(Pob.languages()).map((l: { value: string }) => l.value));
     return LANGUAGES.filter((l) => l.value === null || available.has(l.value)).map((l) => ({ value: l.value ?? "en", label: l.name }));
@@ -827,6 +842,13 @@ function TitleBar(props: {
           onChoose={(id) => chooseMarketRealm(appGame(), id)}
           actions={[{ label: props.t().tencentSession, onSelect: () => openSessionDialog(), testID: "bar-tencent-session" }]}
           testID="bar-realm"
+        />
+        <BarMenu
+          label="league"
+          value={marketLeagueLock(appGame()) ?? ""}
+          items={leagueItems()}
+          onChoose={(id) => lockMarketLeague(appGame(), id || null)}
+          testID="bar-league"
         />
         <BarMenu
           label="language"

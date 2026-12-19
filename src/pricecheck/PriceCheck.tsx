@@ -20,7 +20,8 @@ import { Badge, Button, Card, Checkbox, Empty, IconButton, Input, NumberField, S
 import { t, tx } from "../market/data/i18n";
 import { Page } from "../market/ui/Page";
 import { trim } from "../market/ui/format";
-import { realmNameOf, realmsOf, siteQuery } from "../editor/market-realm";
+import { leagueLockOf, realmNameOf, realmsOf, siteQuery } from "../editor/market-realm";
+import { currentLeague } from "../editor/leagues";
 import { ageOf, listingRows, offerRows, offerSides, stackValue } from "./core/listing";
 import { type Either, type PriceFilters, priceOptions, type Range, rollFloor, searchOf, type Status } from "./core/price";
 import type { ModFilter } from "./core/stats";
@@ -196,6 +197,15 @@ function ModRow(props: { m: ModFilter; onChange: (m: ModFilter) => void; onSubmi
 
 const RARITIES = ["", "nonunique", "normal", "magic", "rare", "unique"];
 const INFLUENCES = ["shaper", "elder", "crusader", "redeemer", "hunter", "warlord"];
+
+/** The market an item is searched in, for the window's bar: the realm, the league, and whether that league is the one
+ * locked to in the title bar or its site's current one (neither: one chosen for this item alone). */
+function marketOf(c: Checked): string {
+  const lock = leagueLockOf(c.realm);
+  const current = currentLeague((siteLeagues()[c.realm] ?? []).map((id) => ({ id, text: id })));
+  const mode = !c.league ? null : lock ? (lock === c.league ? "locked" : null) : current === c.league ? "auto" : null;
+  return [realmNameOf(c.realm || "pc"), c.league, mode && tx(`price.leagueMode.${mode}`)].filter(Boolean).join(" · ");
+}
 
 /** The game of the site an item was checked on, by its realm's id ("poe2", "tencent-poe2"). */
 const gameOf = (c: Checked): "poe1" | "poe2" => (c.realm === "poe2" || c.realm.endsWith("-poe2") ? "poe2" : "poe1");
@@ -620,7 +630,7 @@ export function PriceWindow(): JSX.Element {
           <View class="flex-1 rounded-(--radius) border border-trim-hi/50 bg-background" desktop={{ windowDrag: true }}>
             <View class="h-6 flex-row items-center gap-1.5 border-b border-border bg-card pl-2 pr-0.5">
               <Text class="text-xs text-primary">{t("price.title")}</Text>
-              <Text class="flex-1 truncate text-xs text-muted-foreground">{lastShown() ? [realmNameOf(lastShown()!.realm || "pc"), lastShown()!.league].filter(Boolean).join(" · ") : ""}</Text>
+              <Text class="flex-1 truncate text-xs text-muted-foreground">{lastShown() ? marketOf(lastShown()!) : ""}</Text>
               <IconButton icon="x" size="sm" label={t("price.close")} onPress={close} />
             </View>
             <If when={lastShown()} else={<Text class="p-2 text-xs text-warning">{notice() ?? ""}</Text>}>

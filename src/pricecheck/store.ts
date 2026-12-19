@@ -1,6 +1,6 @@
 // The price check (poenavi's ぽえとれ, Awakened PoE Trade's way): an item copied in the game priced by the live listings
 // of the trade site of the realm chosen in the title bar (the official site, Kakao's, Garena's, Tencent's, as the
-// Market tab's realm). A hotkey (Ctrl+D by default, wherever the keyboard is) copies the item under the pointer for
+// Market tab's realm), in the league chosen beside it (the current one, or one locked to). A hotkey (Ctrl+D by default, wherever the keyboard is) copies the item under the pointer for
 // the player (`Pob.priceCopy`: the game's own advanced copy, Ctrl+Alt+C) and prices what the clipboard then holds; or,
 // the clipboard watched, every item the player copies is. An item is searched with filters made from it (its name,
 // base or category, its rarity and states, its numbers, its mods as the site's stats and their pseudo totals, ticked
@@ -17,8 +17,7 @@ import { GlobalShortcut } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { appGame } from "../app-settings";
 import { t } from "../market/data/i18n";
-import { currentLeague } from "../editor/leagues";
-import { isTencent, leaguesOf, loadMarketRealm, type Realm, realmsOf } from "../editor/market-realm";
+import { isTencent, leagueList, loadLeague, loadMarketRealm, type Realm } from "../editor/market-realm";
 import type { Game } from "../editor/session";
 import { type CopiedItem, parseItem, SITE_WORDS, searchedNames, siteNamed } from "./core/item";
 import type { Listing, Offer } from "./core/listing";
@@ -99,18 +98,15 @@ function siteLanguage(realm: Realm): CopiedItem["language"] {
 
 /** The leagues of each realm's site (their ids), once asked: the search's league is one of them. */
 export const siteLeagues = signal<Record<string, string[]>>({});
-const leagues = new Map<string, string>();
 
-/** The current league of a realm's site, asked once a run (and its leagues with it). */
-async function leagueOf(realm: Realm, game: "poe1" | "poe2"): Promise<string | null> {
-  let league = leagues.get(realm.id);
-  if (!league) {
-    const list = await leaguesOf(realm, realmsOf(game)).catch(() => []);
-    if (list.length) siteLeagues.update((all) => ({ ...all, [realm.id]: list.map((l) => l.id) }));
-    league = currentLeague(list) ?? undefined;
-    if (league) leagues.set(realm.id, league);
-  }
-  return league ?? null;
+/** The league the title bar chose on a realm's site (the current one, or the one locked to; its leagues asked once a
+ * run). A league locked to that has ended is said, not swapped for another. */
+async function leagueOf(realm: Realm): Promise<string | null> {
+  const list = await leagueList(realm).catch(() => []);
+  if (list.length) siteLeagues.update((all) => ({ ...all, [realm.id]: list.map((l) => l.id) }));
+  const chosen = await loadLeague(realm);
+  if (chosen.missing) throw new Error(t("price.leagueGone", { league: chosen.missing }));
+  return chosen.league;
 }
 
 const indexes = new Map<string, Promise<StatIndex>>();
@@ -159,7 +155,7 @@ async function price(c: Checked): Promise<Checked> {
   if ((c.item.site?.language ?? c.item.language) !== siteLanguage(realm)) return { ...base, error: t("price.language") };
   if (c.item.site?.missing.length) return { ...base, error: t("price.untranslated", { names: c.item.site.missing.join(", ") }) };
   try {
-    const league = c.league ?? (await inTime(leagueOf(realm, game)));
+    const league = c.league ?? (await inTime(leagueOf(realm)));
     if (!league) throw new Error(t("price.noLeague"));
     base.league = league;
     if (!c.filters && hasBulkExchange(realm.host)) {
@@ -240,7 +236,7 @@ export async function check(text: string): Promise<Checked | null> {
   // the first search: at once for what is priced by its name; an item with mods to choose waits for Search
   if (!searchedAtOnce(item, c.filters?.mods.length ?? 0)) {
     // its league, to choose another before Search
-    c.league = await inTime(leagueOf(realm, game)).catch(() => null);
+    c.league = await inTime(leagueOf(realm)).catch(() => null);
     const waiting = { ...c, busy: false, asked: false };
     show(waiting, true);
     return waiting;

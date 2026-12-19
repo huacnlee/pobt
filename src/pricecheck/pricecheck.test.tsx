@@ -202,6 +202,22 @@ test("the currency prices are asked in is each game's: Path of Exile 2's site kn
   expect(one.asked[0]!.search.query.filters.trade_filters.filters.price).toEqual({ option: "chaos_divine" });
 });
 
+test("a league locked to in the title bar is searched in, and one that has ended is said, not swapped for the current", async () => {
+  const unique = "Item Class: Belts|Rarity: Unique|Headhunter|Leather Belt|--------|Item Level: 84";
+  const locked = await start(undefined, { "market.league": JSON.stringify({ pc: "Standard" }) });
+  await locked.waitFor("Nothing checked yet", { timeout: 15000 });
+  await locked.type("label:Copied", unique);
+  await locked.press("text:Run check");
+  await locked.waitUntil(() => locked.asked.length === 1, { timeout: 20000 });
+  expect(locked.asked[0]!.league).toBe("Standard");
+  const ended = await start(undefined, { "market.league": JSON.stringify({ pc: "Mercenaries" }) });
+  await ended.waitFor("Nothing checked yet", { timeout: 15000 });
+  await ended.type("label:Copied", unique);
+  await ended.press("text:Run check");
+  await ended.waitFor("text:No price: The league locked to in the title bar, Mercenaries, is no longer on the trade site: choose another there.", { timeout: 20000 });
+  expect(ended.asked).toHaveLength(0);
+});
+
 test("the site's failure is said, not waited on", async () => {
   const app = await start(() => ({ error: "rate-limited:42" }));
   await app.waitFor("Nothing checked yet", { timeout: 15000 });

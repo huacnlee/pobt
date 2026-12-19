@@ -1,6 +1,7 @@
-// The league a trade search goes to (src/editor/leagues.ts), on each realm's own list: run with `bun test src/market/core`.
+// The league a trade search goes to (src/editor/leagues.ts), on each realm's own list, and the one locked to in the title
+// bar: run with `bun test src/market/core`.
 import { describe, expect, test } from "bun:test";
-import { currentLeague } from "../../../editor/leagues";
+import { chosenLeague, currentLeague } from "../../../editor/leagues";
 
 describe("currentLeague", () => {
   test("Tencent's site: its own league ids, not the official site's", () => {
@@ -16,5 +17,27 @@ describe("currentLeague", () => {
   test("the official site: the challenge league, not hardcore, ruthless or Standard", () => {
     const official = ["Standard", "Hardcore", "Keepers", "Hardcore Keepers", "Ruthless Keepers"].map((id) => ({ id, text: id }));
     expect(currentLeague(official)).toBe("Keepers");
+  });
+});
+
+describe("chosenLeague", () => {
+  const official = ["Standard", "Hardcore", "Keepers", "Hardcore Keepers"].map((id) => ({ id, text: id }));
+
+  test("none locked: the current league", () => {
+    expect(chosenLeague(official, null)).toEqual({ league: "Keepers", locked: false, missing: null });
+  });
+
+  test("locked: that league, Standard or hardcore as well, while the site lists it", () => {
+    expect(chosenLeague(official, "Standard")).toEqual({ league: "Standard", locked: true, missing: null });
+    expect(chosenLeague(official, "Hardcore Keepers")).toEqual({ league: "Hardcore Keepers", locked: true, missing: null });
+  });
+
+  test("a league locked to that has ended is said, never swapped for the current one", () => {
+    expect(chosenLeague(official, "Mercenaries")).toEqual({ league: null, locked: true, missing: "Mercenaries" });
+  });
+
+  test("a site not reached keeps the lock", () => {
+    expect(chosenLeague([], "Standard")).toEqual({ league: "Standard", locked: true, missing: null });
+    expect(chosenLeague([], null)).toEqual({ league: null, locked: false, missing: null });
   });
 });
