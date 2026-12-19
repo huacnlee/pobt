@@ -15,7 +15,8 @@
 // of Exile 1's on poe.ninja. Path of Exile 2's on poe.ninja is its league and its pages (`fetchOther`); Tencent's,
 // poecurrency.top's prices (its season and its summary), with what they lack taken from the official realm's
 // poe.ninja (`borrow`). Neither has days of trades: no opportunities.
-import { effect, lifecycle, signal, Storage, untracked } from "nsh";
+import { effect, lifecycle, signal, Storage } from "nsh";
+import { later } from "../../ui/later";
 import {
   type History,
   type MarketView,
@@ -154,12 +155,12 @@ export function startEngine(): Promise<void> {
     // Coming back to the front is using the app: an update is due if the hour has passed. Made once, outside any
     // component, so it lives as long as the app; it follows only `lifecycle`.
     effect(() => {
-      if (lifecycle() === "active") untracked(() => ensureFresh());
+      if (lifecycle() === "active") later(() => ensureFresh());
     });
     // The market shown follows the game and the realm chosen.
     effect(() => {
       const next = currentSource();
-      untracked(() => void switchMarket(next));
+      later(() => switchMarket(next));
     });
   });
   return started;

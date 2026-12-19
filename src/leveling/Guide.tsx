@@ -1,6 +1,7 @@
 // The guide to the area the player is in (poenavi's, translated), the player's own note on it, and the overlay: a small
 // window over the game with the area, the experience, the run's time and the guide's short form (poenavi's みになび).
 import { computed, effect, Image, type JSX, resource, signal, Text, untracked, View } from "nsh";
+import { later } from "../ui/later";
 import { GlobalShortcut, Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
@@ -397,7 +398,7 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
   const area = () => areaLayouts(props.game, props.id);
   effect(() => {
     const a = area();
-    if (a) untracked(() => prefetchArea(props.game, a));
+    if (a) later(() => prefetchArea(props.game, a));
   });
   const key = () => `${props.game}:${props.id}:${props.seed ?? 0}`;
   const step = () => (area() ? stepOf(area()!, picks()[key()] ?? []) : null);

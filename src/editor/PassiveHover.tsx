@@ -3,7 +3,7 @@
 // game draws a passive (GameTip: its name on the header, its stats under it). The passive counterpart of the Items
 // page's ItemHover: every list of passives or items shows one of the two. Read from POB as the pointer arrives and kept
 // per node and build revision.
-import { type JSX, Scroll, signal } from "nsh";
+import { type JSX, signal } from "nsh";
 import { GameTip, HoverCard } from "../ui";
 import { ColoredText, plain } from "./ColoredText";
 import { tr } from "./i18n";
@@ -48,11 +48,9 @@ export function PassiveHover(props: { id: number; name: string; class?: string; 
       variant="game"
       cardClass="w-[380px]"
       content={() => (
-        <Scroll class="max-h-[520px]">
-          <GameTip title={<ColoredText text={tr(props.name)} raw class="text-center font-display text-sm font-semibold" />}>
-            <TipLines lines={body(lines() ?? [])} center />
-          </GameTip>
-        </Scroll>
+        <GameTip maxBody={460} title={<ColoredText text={tr(props.name)} raw class="text-center font-display text-sm font-semibold" />}>
+          <TipLines lines={body(lines() ?? [])} center />
+        </GameTip>
       )}
     >
       {props.children}

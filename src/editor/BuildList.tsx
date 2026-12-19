@@ -2,6 +2,7 @@
 // them (Modules/BuildListHelpers.lua: folders first, POB's sort and search). Opening one and saving writes the same
 // file, so Path of Building and POBT share every build.
 import { type ContextMenuEvent, effect, type PanEvent, resource, Scroll, signal, untracked, View } from "nsh";
+import { later } from "../ui/later";
 import { Tree, type TreeEntry, type TreeItem } from "nsh/base";
 import { Menu } from "nsh/desktop";
 import { Button, ButtonGroup, Empty, Icon, Modal, Segmented, Select, Text, Input } from "../ui";
@@ -153,7 +154,7 @@ function PobUpdateBar() {
     if (!asked || !s || s.checking || s.checked < asked) return;
     asked = 0;
     if (!s.available && !s.error) {
-      untracked(() => upToDate.set(true));
+      later(() => upToDate.set(true));
       setTimeout(() => upToDate.set(false), 4000);
     }
   });
@@ -196,7 +197,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
   const { mode, set: setMode } = rememberedMode("builds.listMode", ["recent", "folders", "popular"] as const);
   void loadOpened();
   effect(() => {
-    if (mode() === "recent") untracked(() => void loadEveryBuild());
+    if (mode() === "recent") later(() => loadEveryBuild());
   });
   const recent = () => shown("recent", typed());
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -210,10 +211,16 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
     () => ({ filter: filter(), sort: sort() }),
     (k) => listBuilds("", k.filter, k.sort),
   );
-  const inside = signal<Record<string, BuildEntry[]>>({});
+  // the folders' contents read, for the sort they were read in: another sort shows none until read again
+  const read = signal<{ sort: SortMode | undefined | null; by: Record<string, BuildEntry[]> }>({ sort: null, by: {} });
+  const inside = (): Record<string, BuildEntry[]> => (read().sort === sort() ? read().by : {});
   const load = (sub: string) => {
-    void listBuilds(sub, "", sort()).then(
-      (f) => inside.set({ ...inside(), [sub]: f.list }),
+    const s = sort();
+    void listBuilds(sub, "", s).then(
+      (f) => {
+        const r = read();
+        read.set({ sort: s, by: { ...(r.sort === s ? r.by : {}), [sub]: f.list } });
+      },
       (err) => error.set(String((err as Error).message ?? err)),
     );
   };
@@ -221,7 +228,6 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
   effect(() => {
     sort();
     untracked(() => {
-      inside.set({});
       for (const sub of expanded()) load(sub);
     });
   });
@@ -575,7 +581,7 @@ function NameDialog(props: { open: boolean; title: string; initial: string; wher
   effect(() => {
     if (!props.open) return;
     const first = props.initial;
-    untracked(() => {
+    later(() => {
       name.set(first);
       error.set("");
     });

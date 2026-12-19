@@ -1,4 +1,5 @@
 import { effect, Scroll, signal, Text, View } from "nsh";
+import { later } from "./ui/later";
 import { Pob } from "pobt/native";
 import { appGame, appSettings } from "./app-settings";
 import { BODY, BrassButton, C, GoldCheckbox, TextLink } from "./ui/launcher";
@@ -121,7 +122,11 @@ export function Filters() {
       if (sequence === id) operation.set("");
     }
   }
-  effect(() => { void load(appGame(), "status"); });
+  // the game's filters read again for the game chosen, after the run that noticed it
+  effect(() => {
+    const game = appGame();
+    later(() => load(game, "status"));
+  });
   const installed = () => !!status()?.count;
   async function openFolder() {
     const game = appGame();

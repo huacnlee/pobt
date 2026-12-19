@@ -3,6 +3,7 @@
 import { colorRuns, plain } from "../../ColoredText";
 import type { TipLine } from "../../PobTip";
 import type { Control } from "../../session";
+import type { Ref } from "../../RefHover";
 
 export type Cell = { col: number; text: string; detail?: boolean };
 /** A control of the Calcs tab's skill selection, with its path from the build for `act`. */
@@ -15,7 +16,7 @@ export type CalcsData = { sections: SectionData[]; showMinion: boolean; revision
 /** A cell, by `read`'s 1-based numbers. */
 export type Target = { section: number; sub: number; row: number; col: number };
 
-export type TableRow = { [key: string]: string | TipLine[] | undefined; tip?: TipLine[] };
+export type TableRow = { [key: string]: string | TipLine[] | Ref | undefined; tip?: TipLine[]; ref?: Ref };
 export type Part =
   | { type: "TEXT"; lines: string[] }
   | { type: "RADIUS"; radius: number }

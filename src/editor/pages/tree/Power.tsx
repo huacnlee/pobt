@@ -2,6 +2,7 @@
 // its "Compare:" of two trees of the build. POB calculates every number (calcsTab:PowerBuilder, a step at a time, so the
 // page shows its progress and the tree stays usable), formats them and picks the colours; this draws them.
 import { batch, computed, effect, resource, Scroll, signal, untracked, View } from "nsh";
+import { later } from "../../../ui/later";
 import { Button, Checkbox, Icon, NumberField, ProgressBar, Row, Select, Text } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { t, tr } from "../../i18n";
@@ -106,7 +107,7 @@ export function createPower() {
     build.revision();
     const s = chosenStat();
     const d = depth();
-    untracked(() => void run(s, d));
+    later(() => run(s, d));
   });
   const setOn = (value: boolean) => {
     on.set(value);

@@ -2,8 +2,8 @@
 // by kind, the allocated ones lit; drag to pan, wheel / two-finger swipe / pinch / buttons to zoom (as the classic tree), hover for POB's node tooltip, click to
 // allocate or deallocate. Panning and zooming move animated values the drawing reads, so the tree is recorded again
 // only when what it shows changes; hover, path and search marks are a second, light canvas on top.
-import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, resource, signal, token, View } from "nsh";
-import { Button, Separator, Peek, Text } from "../../../ui";
+import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, resource, Scroll, signal, token, View } from "nsh";
+import { Button, GameTip, later, Separator, Peek, Text } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
 import { tr } from "../../i18n";
@@ -680,14 +680,18 @@ export function TreeView(props: TreeViewProps) {
         class="absolute inset-0 focus-visible:border-2 focus-visible:border-ring"
         draw={(cx, area) => {
           size = { width: area.width, height: area.height };
-          // a newly loaded tree (not a change of the same tree) fits the view; a chosen search result comes into view
+          // a newly loaded tree (not a change of the same tree) fits the view; a chosen search result comes into view:
+          // after this drawing's run (the view's ticks are signals, not written from inside it)
           const m = props.model;
-          if (m && fitted !== m.key.split(":")[0]) openView();
+          if (m && fitted !== m.key.split(":")[0]) {
+            fitted = m.key.split(":")[0]!;
+            later(openView);
+          }
           if (m && benchOn && !benching) bench();
           const f = props.focus;
           if (f && f.seq !== focused) {
             focused = f.seq;
-            centre(f.id);
+            later(() => centre(f.id));
           }
           drawTree(props.probe?.onDraw?.(cx) ?? cx);
         }}
@@ -709,7 +713,7 @@ export function TreeView(props: TreeViewProps) {
             class="absolute"
             style={{ pointerEvents: "none", ...anchorBox(n()) }}
             tooltip={
-              <Peek open placement="right" align="start" class="max-w-[520px] overflow-hidden">
+              <Peek open variant="game" placement="right" align="start">
                 <NodeTip
                   node={n()}
                   lines={props.tip}
@@ -773,38 +777,41 @@ function NodeTip(props: {
   action: string;
   allocated: boolean;
 }) {
-  // POB's lines take about 18 points each: past the room, the small size
-  const dense = () => (shownLines(props.lines ?? []).length + 4) * 18 > props.maxHeight;
+  // as the game draws a passive: its name on the header, its kind under it, POB's lines centred, what a click does
+  // at the foot; a longer tooltip than the room scrolls
   return (
-    <View role="none" class="overflow-hidden" style={{ maxHeight: props.maxHeight }}>
-      <View class="gap-0.5 border-b border-border px-3 py-2">
-        <Text variant="heading" tone={props.allocated ? "primary" : "default"}>
-          {tr(props.node.name) || "N/A"}
-        </Text>
-        <Text variant="caption" tone="muted">
-          {tr(KIND_LABEL[props.node.kind])}
-          {props.allocated ? ` · ${tt("allocated")}` : ""}
-        </Text>
-      </View>
-      <View class="px-3 py-2">
+    <GameTip
+      class="w-[420px]"
+      title={
+        <View class="items-center">
+          <Text class={`font-display text-sm font-semibold ${props.allocated ? "text-primary" : "text-foreground"}`}>{tr(props.node.name) || "N/A"}</Text>
+          <Text variant="caption" tone="muted">
+            {tr(KIND_LABEL[props.node.kind])}
+            {props.allocated ? ` · ${tt("allocated")}` : ""}
+          </Text>
+        </View>
+      }
+      tall
+    >
+      <Scroll style={{ maxHeight: Math.max(160, props.maxHeight - 120) }}>
         <If
           when={props.lines}
           else={
-            <Text variant="caption" tone="muted">
+            <Text variant="caption" tone="muted" class="text-center">
               {tt("calculating")}
             </Text>
           }
         >
-          {(lines) => <TipLines lines={shownLines(lines())} />}
+          {(lines) => <TipLines lines={shownLines(lines())} center />}
         </If>
-      </View>
+      </Scroll>
       <If when={props.action}>
-        <View class="border-t border-border px-3 py-1.5">
-          <Text variant="caption" tone="muted">
+        <View class="mt-2 border-t border-game-tip-edge pt-1.5">
+          <Text variant="caption" tone="muted" class="text-center">
             {props.action}
           </Text>
         </View>
       </If>
-    </View>
+    </GameTip>
   );
 }

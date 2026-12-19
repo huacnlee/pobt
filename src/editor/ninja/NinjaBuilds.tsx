@@ -1,7 +1,8 @@
 // The build list's Popular: what a league plays most, from poe.ninja (core.ts), each a press away from its
 // characters on poe.ninja's own pages, shown in a window of POBT's as poelab's lab layout is (Lab.tsx); the character
 // the page shows is opened in the build editor from there.
-import { Clipboard, effect, openUrl, Scroll, signal, Text, untracked, View, WebView, type WebViewRef } from "nsh";
+import { Clipboard, effect, openUrl, Scroll, signal, Text, View, WebView, type WebViewRef } from "nsh";
+import { later } from "../../ui/later";
 import { isAvailable as desktop, Window, type WindowRef } from "nsh/desktop";
 import { Button, Empty, ErrorState, Icon, IconButton, Select, SkeletonList, toast } from "../../ui";
 import { BODY, C } from "../../ui/launcher";
@@ -72,7 +73,7 @@ function StatRow(props: { game: NinjaGame; rank: number; stat: NinjaStat; top: n
 export function PopularBuilds(props: { game: NinjaGame }) {
   effect(() => {
     const game = props.game;
-    untracked(() => void loadNinjaLeagues(game));
+    later(() => loadNinjaLeagues(game));
   });
   const league = () => {
     const list = ninjaLeagues();

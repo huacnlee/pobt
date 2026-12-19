@@ -22,7 +22,7 @@ function cached(key: string): ItemTooltip | undefined {
 }
 
 /** Wraps a row (`children`) in its item's hover card. */
-export function ItemHover(props: { id?: number; rarity: Rarity; slot?: string; class?: string; children?: JSX.Element }) {
+export function ItemHover(props: { id?: number; rarity?: Rarity; slot?: string; class?: string; children?: JSX.Element }) {
   const tip = signal<ItemTooltip | null>(null);
   const key = () => `${props.id}|${props.slot ?? ""}`;
   const prepare = () => {
@@ -51,9 +51,7 @@ export function ItemHover(props: { id?: number; rarity: Rarity; slot?: string; c
       cardClass="max-w-[720px]"
       content={() => (
         <View class="flex-row items-start gap-1.5">
-          <Scroll class="max-h-[520px] w-[360px]">
-            <ItemCard lines={tip()?.lines ?? []} header={tip()?.header} />
-          </Scroll>
+          <ItemCard lines={tip()?.lines ?? []} header={tip()?.header} class="w-[360px]" maxBody={460} />
           <If when={tip()?.compares?.length}>
             <Scroll class="max-h-[520px] w-[300px]">
               <StatCompare compares={tip()?.compares ?? []} />

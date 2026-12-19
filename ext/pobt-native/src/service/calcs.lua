@@ -146,7 +146,7 @@ return function(s)
 
 	-- The sections a breakdown control (CalcBreakdownControl) lists once its data is set: TEXT lines, a RADIUS, TABLEs
 	-- (label, footer, columns, rows of cell text in POB's colour codes, `tip`: the tooltip lines behind a row's source,
-	-- `{ text, size }` or `{ sep }`).
+	-- `{ text, size }` or `{ sep }`; `ref`: the item, passive or skill the row's modifier comes from, `{ kind, id }`).
 	local function sections(bd)
 		local parts = { }
 		if bd.shown then
@@ -182,6 +182,20 @@ return function(s)
 							if v and type(v) ~= "table" and type(v) ~= "function" then -- POB draws a cell only when it has a value
 								row[c.key] = cellText(v, c)
 							end
+						end
+						-- what the row's source is, for the screens' own card of it: an item, a passive or a skill
+						local src = r.mod and r.mod.source
+						if type(src) == "string" then
+							local id = src:match("^Item:(%d+)")
+							if id then
+								row.ref = { kind = "item", id = tonumber(id) }
+							elseif src:match("^Tree:(%d+)") then
+								row.ref = { kind = "node", id = tonumber(src:match("^Tree:(%d+)")) }
+							elseif src:match("^Skill:(.+)") then
+								row.ref = { kind = "skill", id = src:match("^Skill:(.+)") }
+							end
+						elseif r.item and r.item.id then
+							row.ref = { kind = "item", id = r.item.id }
 						end
 						if type(r.sourceTooltip) == "function" then
 							local tip = collector()

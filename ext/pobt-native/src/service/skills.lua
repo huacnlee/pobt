@@ -531,5 +531,41 @@ return function(s)
 		return { }
 	end
 
+	-- `{ skill }`: POB's tooltip of the gem granting skill `skill` (a breakdown's source): the build's own gem of it as
+	-- socketed (its level and quality), else the gem at the level the Skills tab gives a new one.
+	function ops.gemTip(a)
+		local b = s.build()
+		local st = tab()
+		local gemTooltip = require("Classes.GemTooltip")
+		local function grants(gemData)
+			return gemData and gemData.grantedEffect and gemData.grantedEffect.id == a.skill
+		end
+		for _, group in ipairs(st.socketGroupList or { }) do
+			for _, gem in ipairs(group.gemList or { }) do
+				if grants(gem.gemData) then
+					return { lines = tooltipLines(function(tip)
+						gemTooltip.AddGemTooltip(tip, b, gem)
+					end) }
+				end
+			end
+		end
+		local skill = b.data.skills[a.skill]
+		local gemData = skill and b.data.gems[b.data.gemForSkill[skill] or ""]
+		assert(gemData, "no gem grants that skill")
+		return { lines = tooltipLines(function(tip)
+			gemTooltip.AddGemTooltip(tip, b, {
+				level = st:ProcessGemLevel(gemData),
+				quality = st.defaultGemQuality or 0,
+				qualityId = "Default",
+				count = 1,
+				enabled = true,
+				gemId = gemData.id,
+				nameSpec = gemData.name,
+				skillId = gemData.grantedEffectId,
+				gemData = gemData,
+			})
+		end) }
+	end
+
 	return ops
 end

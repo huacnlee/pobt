@@ -1,4 +1,5 @@
-import { Clipboard, effect, untracked, Image, type JSX, perfStats, Scroll, setFpsEnabled, Shader, signal, Text, View, type ViewStyle } from "nsh";
+import { Clipboard, computed, effect, Image, type JSX, perfStats, Scroll, setFpsEnabled, Shader, signal, Text, View, type ViewStyle } from "nsh";
+import { later } from "./ui/later";
 import { t as marketT } from "nsh/i18n";
 import { currentWindow } from "nsh/desktop";
 import { checkForUpdate, downloadUpdate, installAndRestart, installOnQuit, shellInfo, type AppUpdate } from "nsh/updater";
@@ -1352,7 +1353,7 @@ function Characters(props: { t: () => Strings }) {
   // Another game chosen on the bar: its last account's characters.
   effect(() => {
     const g = game();
-    untracked(() => showGame(g));
+    later(() => showGame(g));
   });
 
   // The characters of the account typed in; Path of Exile 2's, of the account given, or the WeGame share link pasted, or
@@ -1757,16 +1758,9 @@ export function App() {
     });
   }
   // The tabs shown once stay made, hidden while another shows: each keeps where it was.
-  const made = signal<MainTab[]>([mainTab()]);
-  effect(() => {
+  const made = computed<MainTab[]>((before) => {
     const now = mainTab();
-    untracked(() => {
-      if (!made().includes(now)) made.set([...made(), now]);
-    });
-  });
-  // The Atlas tree is Path of Exile 1's: on Path of Exile 2, the home shows in its place.
-  effect(() => {
-    if (appGame() === "poe2" && mainTab() === "atlas") untracked(() => openTab("home"));
+    return before?.includes(now) ? before : [...(before ?? []), now];
   });
   // POBT Pro, over everything.
   const proOpen = signal(false);

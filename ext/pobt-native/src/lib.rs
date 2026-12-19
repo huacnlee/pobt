@@ -443,6 +443,8 @@ impl Pob {
         answer
     }
 
+    /// The build screens' Path of Building service, as JSON: `{ state, error, version }`, `state` "idle", "loading",
+    /// "ready" or "failed" (`host::service::status`).
     pub fn service_status() -> String {
         host::service::status()
     }

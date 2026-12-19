@@ -9,7 +9,8 @@
 // - Mode and value: Segmented slides (built in); the list is calculated again.
 // - Rows: POB's tooltip beside the pointer (HoverCard, opacity 120).
 // All transitions carry `motion-reduce:` through the ui layer.
-import { computed, effect, Scroll, signal, untracked, View } from "nsh";
+import { computed, effect, Scroll, signal, View } from "nsh";
+import { later } from "../../../ui/later";
 import { Badge, Button, Empty, Input, Modal, ProgressBar, Segmented, Select, Text, toast } from "../../../ui";
 import { GameArt } from "../../art";
 import { language, t, tr } from "../../i18n";
@@ -108,7 +109,7 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
       runs++;
       return;
     }
-    untracked(() => void run(group, m, f));
+    later(() => run(group, m, f));
   });
 
   const byId = computed(() => new Map((data()?.candidates ?? []).map((c) => [c.id, c] as const)));

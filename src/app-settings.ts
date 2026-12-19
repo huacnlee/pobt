@@ -46,8 +46,8 @@ export type MainTab = "home" | "pob" | "characters" | "market" | "filters" | "pa
 
 const tab = signal<MainTab>("home");
 
-/** The main tab shown. Reactive. */
-export const mainTab = (): MainTab => tab();
+/** The main tab shown. Reactive. The Atlas tree is Path of Exile 1's: on Path of Exile 2 the home shows in its place. */
+export const mainTab = (): MainTab => (tab() === "atlas" && appGame() === "poe2" ? "home" : tab());
 
 export const openTab = (t: MainTab) => tab.set(t);
 

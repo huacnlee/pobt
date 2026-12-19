@@ -4,11 +4,11 @@
 // skills and items. The choice is kept on this device.
 import { effect, signal } from "nsh";
 import { persisted } from "../market/data/persisted";
-import { language } from "./i18n";
+import { language, tr } from "./i18n";
 import { build, pob, service } from "./session";
 
 /** What POB says of the planner's file for the build open (overview.planner). */
-export type PlannerInfo = { available: boolean; path?: string; folder?: string; name?: string; written?: boolean };
+export type PlannerInfo = { available: boolean; path?: string; folder?: string; name?: string; written?: boolean; unknown?: string[] };
 
 /** Whether the build open is written to the planner as it changes. */
 export const plannerSync = persisted<boolean>("planner.sync", false);
@@ -20,7 +20,8 @@ export const plannerLast = signal<{ path: string; at: number } | { error: string
 export async function writePlanner(): Promise<void> {
   try {
     const r = await pob<PlannerInfo>("overview.planner", { write: true });
-    if (r.written && r.path) plannerLast.set({ path: r.path, at: Date.now() });
+    if (r.unknown?.length) plannerLast.set({ error: ps("unknownGems", r.unknown.map((n) => tr(n)).join(", ")) });
+    else if (r.written && r.path) plannerLast.set({ path: r.path, at: Date.now() });
   } catch (e) {
     plannerLast.set({ error: String((e as Error).message ?? e) });
   }
@@ -48,6 +49,13 @@ const EN = {
   writeNow: "Write now",
   written: "Written {0}",
   failed: "Could not write the build planner's file: {0}",
+  unknownGems: "Not written: Path of Building no longer knows these gems of the build ({0}). Replace them on the Skills page.",
+  button: "Build planner",
+  syncOn: "The game's build planner follows this build",
+  file: "Written to",
+  close: "Close",
+  openFolder: "Open folder",
+  tools: "Build tools",
 };
 type Key = keyof typeof EN;
 
@@ -59,6 +67,13 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
     writeNow: "立即写入",
     written: "已写入 {0}",
     failed: "无法写入 BuildPlanner 文件：{0}",
+    unknownGems: "未写入：Path of Building 已不认识这个构筑的这些宝石（{0}），请在技能页替换。",
+    button: "BuildPlanner",
+    syncOn: "游戏的 BuildPlanner 正在跟随这个构筑",
+    file: "写入位置",
+    close: "关闭",
+    openFolder: "打开文件夹",
+    tools: "构筑工具",
   },
   "zh-rTW": {
     title: "遊戲內 BuildPlanner",
@@ -67,6 +82,13 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
     writeNow: "立即寫入",
     written: "已寫入 {0}",
     failed: "無法寫入 BuildPlanner 檔案：{0}",
+    unknownGems: "未寫入：Path of Building 已不認識這個構築的這些寶石（{0}），請在技能頁替換。",
+    button: "BuildPlanner",
+    syncOn: "遊戲的 BuildPlanner 正在跟隨這個構築",
+    file: "寫入位置",
+    close: "關閉",
+    openFolder: "打開資料夾",
+    tools: "構築工具",
   },
   "ko-KR": {
     title: "게임 내 빌드 플래너",
@@ -75,6 +97,13 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
     writeNow: "지금 기록",
     written: "{0}에 기록함",
     failed: "빌드 플래너 파일을 기록할 수 없습니다: {0}",
+    unknownGems: "기록하지 않음: Path of Building이 이 빌드의 다음 젬을 더 이상 알지 못합니다({0}). 스킬 페이지에서 교체하세요.",
+    button: "빌드 플래너",
+    syncOn: "게임의 빌드 플래너가 이 빌드를 따라갑니다",
+    file: "기록 위치",
+    close: "닫기",
+    openFolder: "폴더 열기",
+    tools: "빌드 도구",
   },
 };
 

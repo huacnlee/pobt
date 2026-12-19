@@ -2,19 +2,17 @@
 // header (class, level, main skill, POB's headline numbers as its sidebar formats them), what POB's data points out
 // (a weapon set unused, an empty jewel socket, a resistance under its cap, points to spend, POB's own warnings), the
 // gear, skills and keystones linking to their pages, and sharing: the build code, or POB's own Share to a site.
-import { Clipboard, type JSX, resource, Scroll, signal, View } from "nsh";
-import { Badge, Button, Card, confirm, Empty, ErrorState, Icon, Select, Skeleton, Switch, Text, toast } from "../../ui";
+import { type JSX, resource, Scroll, signal, View } from "nsh";
+import { Badge, Button, Card, Empty, ErrorState, Icon, Skeleton, Text } from "../../ui";
 import { page, type PageKey } from "../BuildEditor";
 import { ColoredText, plain } from "../ColoredText";
 import { t, tr } from "../i18n";
-import { build, exportCode, service } from "../session";
-import { nsmetry } from "../../analytics";
+import { build } from "../session";
 import { ItemHover } from "./items/ItemHover";
 import { RARITY_TEXT } from "./items/ItemTip";
 import { PassiveHover } from "../PassiveHover";
-import { plannerLast, plannerSync, ps, writePlanner } from "../planner";
 import { itemTitle, rarityOf, setWeaponSet } from "./items/data";
-import { type Hint, type Overview, readOverview, share, shareSites, type Stat } from "./overview/data";
+import { type Hint, type Overview, readOverview, type Stat } from "./overview/data";
 
 const fill = (text: string, ...args: (string | number)[]) => args.reduce<string>((s, a, i) => s.replace(`{${i}}`, String(a)), text);
 
@@ -39,7 +37,6 @@ export function OverviewPage() {
                   <Skills o={o()} />
                   <Keystones o={o()} />
                 </View>
-                <Share />
               </View>
             </Scroll>
           )}
@@ -288,137 +285,3 @@ function Keystones(props: { o: Overview }) {
   );
 }
 
-/** PoE2's in-game build planner: the sync of the build open to it (planner.ts), and a write now. */
-function Planner() {
-  const writing = signal(false);
-  const last = () => plannerLast();
-  const status = () => {
-    const l = last();
-    if (!l) return "";
-    if ("error" in l) return ps("failed", l.error);
-    const at = new Date(l.at);
-    const time = `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}:${String(at.getSeconds()).padStart(2, "0")}`;
-    return ps("written", `${l.path.split(/[\\/]/).pop() ?? l.path} · ${time}`);
-  };
-  return (
-    <View class="gap-1.5 border-b border-border pb-3">
-      <View class="flex-row items-center gap-2">
-        <Icon name="map" size="sm" tone="primary" />
-        <Text variant="label" class="flex-1">
-          {ps("title")}
-        </Text>
-        <Button
-          size="sm"
-          label={ps("writeNow")}
-          icon="download"
-          busy={writing()}
-          onPress={async () => {
-            writing.set(true);
-            await writePlanner();
-            writing.set(false);
-          }}
-        />
-      </View>
-      <Switch checked={plannerSync()} onChange={(on) => plannerSync.set(on)} label={ps("sync")} />
-      <Text variant="caption" tone="muted">
-        {ps("syncHint")}
-      </Text>
-      <If when={status()}>
-        <Text variant="caption" tone={last() && "error" in last()! ? "negative" : "positive"}>
-          {status()}
-        </Text>
-      </If>
-    </View>
-  );
-}
-
-/** The build code to copy, and POB's Share: an upload to a site of POB's list, which publishes the build there. */
-function Share() {
-  const sites = resource(
-    () => page() === "overview" && build.open(),
-    () => shareSites(),
-  );
-  const chosen = signal<string | null>(null);
-  const site = () => chosen() ?? sites()?.last ?? sites()?.sites.find((s) => s.id === "POBBin")?.id ?? sites()?.sites[0]?.id ?? null;
-  const label = () => sites()?.sites.find((s) => s.id === site())?.label ?? "";
-  const copied = signal(false);
-  const uploading = signal(false);
-  const link = signal("");
-
-  const copy = async () => {
-    await Clipboard.writeText(await exportCode());
-    nsmetry.track("build_code_copy", { game: service.game() ?? "" });
-    copied.set(true);
-    setTimeout(() => copied.set(false), 1500);
-  };
-  const upload = async () => {
-    const id = site();
-    if (!id || uploading()) return;
-    const ok = await confirm({ title: t("ovShareConfirmTitle"), description: fill(t("ovShareConfirm"), label()), action: t("ovShareAction") });
-    if (!ok) return;
-    uploading.set(true);
-    try {
-      const r = await share(id);
-      if (r.state === "done" && r.link) {
-        link.set(r.link);
-        await Clipboard.writeText(r.link);
-        toast(t("ovShared"));
-      } else {
-        toast(`${t("ovShareFailed")}: ${r.error ?? ""}`, "error");
-      }
-    } catch (e) {
-      toast(`${t("ovShareFailed")}: ${String((e as Error).message ?? e)}`, "error");
-    } finally {
-      uploading.set(false);
-    }
-  };
-
-  return (
-    <Card title={t("ovShare")}>
-      <View class="gap-3">
-        <If when={service.game() === "poe2"}>
-          <Planner />
-        </If>
-        <View class="flex-row items-center gap-2">
-          <Button label={copied() ? t("copied") : t("copyCode")} icon="copy" onPress={() => void copy()} />
-          <View class="w-px h-5 bg-border" />
-          <Select
-              label={t("ovShareSite")}
-              options={(sites()?.sites ?? []).map((s) => ({ value: s.id, title: s.label }))}
-              value={site()}
-              onChange={(v) => chosen.set(v)}
-              class="w-36"
-            />
-          <Button
-            label={uploading() ? t("ovSharing") : t("ovShareButton")}
-            icon="upload"
-            busy={uploading()}
-            disabled={!site()}
-            tooltip={t("ovShareHint")}
-            onPress={() => void upload()}
-          />
-        </View>
-        <Text variant="caption" tone="muted">
-          {t("ovShareHint")}
-        </Text>
-        <If when={link()}>
-          <View class="flex-row items-center gap-2">
-            <Icon name="link" size="sm" tone="primary" />
-            <Text variant="mono" class="flex-1 truncate">
-              {link()}
-            </Text>
-            <Button
-              label={t("ovCopyLink")}
-              icon="copy"
-              size="sm"
-              onPress={async () => {
-                await Clipboard.writeText(link());
-                toast(t("ovShared"));
-              }}
-            />
-          </View>
-        </If>
-      </View>
-    </Card>
-  );
-}

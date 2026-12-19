@@ -199,3 +199,21 @@ test("tree_socketed_jewel_drawn", async () => {
   await app.press("text:Jewel");
   await app.waitFor("text:jewels drawn 1", { timeout: 10000 });
 });
+
+// Needs an installed Path of Building. The header: the build's versions (POB's loadouts) in its middle, a new one made
+// as a copy of the one in use; Share opens its dialog with the build code to copy.
+test("header_versions_and_share", async () => {
+  const app = await open("./editor.fixture.tsx", WIDE);
+  await app.waitFor("text:Total Life", { timeout: 25000 });
+  await app.waitFor("label:New version", { timeout: 10000 });
+  await app.press("label:New version");
+  await app.waitFor("text:Start as a copy of the version in use", { timeout: 5000 });
+  await app.type("label:Name", "Endgame");
+  await app.press("text:New version");
+  await app.waitUntil(() => !app.texts().includes("Start as a copy of the version in use"), { timeout: 15000 });
+  // (this build's tree is an older version's, whose copies POB does not pair into loadouts: the versions stay there
+  // to choose and add from, whatever POB lists; loadouts_poe2.rs checks the list itself)
+  await app.waitFor("label:New version", { timeout: 15000 });
+  await app.press("label:Share");
+  await app.waitFor("text:Copy build code", { timeout: 5000 });
+});

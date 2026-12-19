@@ -5,7 +5,7 @@
 // the stat, the change in percent, the difference, better green and worse red.
 import { Text, View } from "nsh";
 import { GameTip, type GameTipHeader, GameTipPanel } from "../../../ui";
-import { ColoredText, plain } from "../../ColoredText";
+import { ColoredText, colorRuns, plain } from "../../ColoredText";
 import { tr } from "../../i18n";
 import { TipLines } from "../../PobTip";
 import type { Compare, Rarity, TipLine } from "./data";
@@ -46,10 +46,17 @@ export function splitItemLines(lines: TipLine[]): { title: TipLine[]; body: TipL
 }
 
 /** The item as the game draws it: its rarity's header art with its name on it, POB's lines under it. */
-export function ItemCard(props: { lines: TipLine[]; header?: GameTipHeader; class?: string }) {
+export function ItemCard(props: { lines: TipLine[]; header?: GameTipHeader; class?: string; maxBody?: number }) {
   const parts = () => splitItemLines(props.lines);
+  // the frame in the title's colour (POB's: a rarity's, a gem's), dimmed as the game's edge is
+  const edge = () => {
+    const c = colorRuns(parts().title[0]?.text ?? "").find((r) => r.color && r.text.trim())?.color;
+    return c ? `${c}b3` : undefined;
+  };
   return (
     <GameTip
+      edge={edge()}
+      maxBody={props.maxBody}
       header={props.header}
       tall={parts().title.length > 1}
       class={props.class}

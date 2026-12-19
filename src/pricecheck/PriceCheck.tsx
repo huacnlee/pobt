@@ -12,6 +12,7 @@
 // last results there, dimmed, until Search. It stays while the pointer goes about, and closes on a click out of it (in
 // the game), another window taking the keyboard, Escape, its close button, the trade site opened.
 import { effect, type JSX, openUrl, Scroll, signal, Storage, Text, untracked, View } from "nsh";
+import { later } from "../ui/later";
 import { displays, Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { appGame } from "../app-settings";
@@ -417,7 +418,7 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
     const kept = props.c.filters;
     const online = props.c.bulkOnline;
     const asked = props.c.league;
-    untracked(() => {
+    later(() => {
       draft.set(kept);
       bulkOnline.set(online);
       if (asked) league.set(asked);

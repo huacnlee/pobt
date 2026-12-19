@@ -1,8 +1,12 @@
 // POBT's own build editor on the official Path of Building, running with no window: POB's builds (shared with POB),
 // then a build with its sidebar and pages. Every number is POB's; the screens are POBT's.
-import { Clipboard, effect, type JSX, signal, Storage, View } from "nsh";
+import { Clipboard, computed, effect, type JSX, signal, Storage, untracked, View } from "nsh";
 import { usePlannerSync } from "./planner";
-import { Button, Empty, Modal, ProgressBar, Tabs, Text, TextArea, Input, type TabItem } from "../ui";
+import { PlannerDialog } from "./PlannerDialog";
+import { ShareDialog } from "./ShareDialog";
+import { plannerSync, ps } from "./planner";
+import { LoadoutSwitcher } from "./Loadouts";
+import { Button, ButtonGroup, Empty, Modal, ProgressBar, Tabs, Text, TextArea, Input, type TabItem } from "../ui";
 import { BuildList } from "./BuildList";
 import { FADE } from "../ui/motion";
 import { t, tr } from "./i18n";
@@ -55,10 +59,25 @@ export const tradeShown = (key: string): boolean => page() === "trade" && groupP
 
 // The free app's page of a group: the AI analysis, under Analysis.
 registerGroupPage("analysis", { key: "ai", label: () => t("aiTab"), order: 50, render: () => <AnalysisPage /> });
-/** What the editor shows: POB's builds (first), a pasted build code to open, or the open build. */
-const view = signal<"list" | "import" | "build">("list");
-/** The build last shown, by its file (its name, for one never saved). */
-let shownBuild: string | null = null;
+type EditorView = "list" | "import" | "build";
+/** The build open in POB, by its file (its name, for one never saved); null without one. */
+const openKey = computed(() => {
+  const summary = build.open() ? build.sidebar()?.summary : undefined;
+  return summary ? (summary.path ?? summary.name) : null;
+});
+/** The view chosen, and the build open when it was chosen. */
+const chosenView = signal<{ view: EditorView; key: string | null }>({ view: "list", key: null });
+/** What the editor shows: POB's builds (first), a pasted build code to open, or the open build. Another build open in
+ * POB shows at once, whoever opened it (the builds list, the trade link page, an AI agent): a build other than the one
+ * open when a view was chosen; going back to the list leaves the same build open, and the list stays. */
+const view = Object.assign(
+  (): EditorView => {
+    const key = openKey();
+    const c = chosenView();
+    return key && key !== c.key ? "build" : c.view;
+  },
+  { set: (v: EditorView) => chosenView.set({ view: v, key: untracked(openKey) }) },
+);
 
 /** The title bar's back, a level up: from a build or the import to the builds; false on the builds (the launcher is
  * next). */
@@ -201,16 +220,21 @@ function SaveAs(props: { open: boolean; onClose: () => void }) {
 }
 
 function Header() {
-  const copied = signal(false);
+  const planning = signal(false);
+  const sharing = signal(false);
+  const tools = () => [
+    ...(editorLanguage()
+      ? [{ icon: "globe" as const, label: trCheckStrings(editorLanguage()).open, onPress: () => translationCheck.set(true), testID: "translation-check" }]
+      : []),
+    ...(service.game() === "poe2"
+      ? [{ icon: "map" as const, label: plannerSync() ? `${ps("title")} · ${ps("syncOn")}` : ps("title"), onPress: () => planning.set(true) }]
+      : []),
+    { icon: "share-2" as const, label: t("ovShare"), onPress: () => sharing.set(true) },
+    { icon: "file-plus" as const, label: t("saveAs"), onPress: () => naming.set(true) },
+  ];
   const saveState = signal<"" | "saving" | "saved">("");
   const naming = signal(false);
   const sum = () => build.sidebar()?.summary;
-  const copy = async () => {
-    await Clipboard.writeText(await exportCode());
-    nsmetry.track("build_code_copy", { game: service.game() ?? "" });
-    copied.set(true);
-    setTimeout(() => copied.set(false), 1500);
-  };
   const save = async () => {
     if (!sum()?.path) return naming.set(true);
     saveState.set("saving");
@@ -237,7 +261,10 @@ function Header() {
         {/* POB's own points line ("118 / 123   8 / 8"), as it draws it */}
         <ColoredText text={sum()!.points} raw class="shrink-0 font-mono text-xs" />
       </If>
-      <View class="flex-1" />
+      {/* the middle: the build's versions (POB's loadouts) */}
+      <View class="flex-1 flex-row items-center justify-center">
+        <LoadoutSwitcher />
+      </View>
       <If when={build.busy()}>
         <Text variant="caption" tone="muted" class="truncate">
           {build.loading() ? `${t("switchingTo")} ${build.loading()}…` : t("calculating")}
@@ -245,17 +272,21 @@ function Header() {
       </If>
       {/* what Pro adds (the market everything trade-related follows) */}
       <Each of={editorHeader()}>{(part) => part()(service.game() ?? "poe1")}</Each>
-      <If when={editorLanguage()}>
-        <Button label={trCheckStrings(editorLanguage()).open} size="sm" variant="ghost" onPress={() => translationCheck.set(true)} testID="translation-check" />
-      </If>
-      <Button label={copied() ? t("copied") : t("copyCode")} size="sm" onPress={() => void copy()} />
-      <Button label={t("saveAs")} size="sm" onPress={() => naming.set(true)} />
+      {/* the build's tools, one group of icons named by their hints: the translation check, the game's build planner,
+          a share, a copy under another name; then the save */}
+      <ButtonGroup label={ps("tools")} items={tools()} />
       <Button
         label={saveState() === "saving" ? t("saving") : saveState() === "saved" ? t("saved") : t("save")}
         variant="primary"
         size="sm"
         onPress={() => void save()}
       />
+      <If when={planning()}>
+        <PlannerDialog onClose={() => planning.set(false)} />
+      </If>
+      <If when={sharing()}>
+        <ShareDialog onClose={() => sharing.set(false)} />
+      </If>
       <If when={naming()}>
         <SaveAs open={naming()} onClose={() => naming.set(false)} />
       </If>
@@ -308,10 +339,9 @@ function BuildView() {
   // a group with no page (POBT_PAGE) shows the tree
   const shown = () => (tabs().some((tab) => tab.value === page()) ? page() : "tree");
   // The pages shown at least once: one is made the first time it is shown, then kept (not every page at once).
-  const made = signal<string[]>([]);
-  effect(() => {
+  const made = computed<string[]>((before) => {
     const key = shown();
-    if (!made().includes(key)) made.set([...made(), key]);
+    return before?.includes(key) ? before : [...(before ?? []), key];
   });
   return (
     <View class="flex-1">
@@ -367,15 +397,6 @@ export function BuildEditor(props: { game: Game; file?: string; onBack: () => vo
       }
     });
   }
-  // Another build open in POB shows at once, whoever opened it: the builds list, or the trade link page (which opens
-  // one in the same POB); going back to the list leaves the same build open, and the list stays.
-  effect(() => {
-    const summary = build.open() ? build.sidebar()?.summary : undefined;
-    const key = summary ? (summary.path ?? summary.name) : null;
-    if (key === shownBuild) return;
-    shownBuild = key;
-    if (key) view.set("build");
-  });
   return (
     <View class="flex-1 bg-background">
       <If when={service.state() === "ready"} else={<Starting />}>

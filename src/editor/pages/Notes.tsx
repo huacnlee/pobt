@@ -1,6 +1,6 @@
 // The Notes page of POBT's build editor: the notes of Path of Building's notes tab (service/notes.lua), in POB's
 // colours (`^7`, `^xRRGGBB`), and the same text to edit, written back to POB's notes as typing stops.
-import { cleanup, effect, resource, Scroll, signal, untracked, View } from "nsh";
+import { cleanup, resource, Scroll, signal, View } from "nsh";
 import { Empty, Segmented, TextArea } from "../../ui";
 import { ColoredText } from "../ColoredText";
 import { page } from "../BuildEditor";
@@ -11,7 +11,10 @@ type Mode = "view" | "edit";
 
 export function NotesPage() {
   const mode = signal<Mode>("view");
-  const draft = signal("");
+  // what is typed here and not yet read back from POB; the notes shown are it, else POB's (another build opened, a
+  // write read back)
+  const typed = signal<string | null>(null);
+  const draft = () => typed() ?? notes() ?? "";
   const failure = signal("");
   let timer: ReturnType<typeof setTimeout> | undefined;
   let saving = 0;
@@ -26,12 +29,17 @@ export function NotesPage() {
     if (timer) clearTimeout(timer);
     timer = undefined;
     const text = draft();
-    if (text === (notes() ?? "")) return;
+    if (text === (notes() ?? "")) {
+      typed.set(null);
+      return;
+    }
     saving++;
     try {
       failure.set("");
       await pob("notes.write", { text });
       notes.mutate(text);
+      // written, and nothing typed since: POB's notes are the ones shown again
+      if (!timer && typed() === text) typed.set(null);
       // the sidebar's summary says the build is now unsaved
       await reload();
     } catch (e) {
@@ -45,11 +53,6 @@ export function NotesPage() {
     timer = setTimeout(() => void save(), 600);
   };
 
-  // POB's notes, while nothing typed here is waiting to be written (another build opened, a write read back)
-  effect(() => {
-    const text = notes() ?? "";
-    if (!timer && saving === 0) untracked(() => draft.set(text));
-  });
   // another build shown: what was typed goes to this one first
   const unregister = beforeSwitch(() => (timer ? save() : undefined));
   cleanup(() => {
@@ -96,7 +99,7 @@ export function NotesPage() {
             <TextArea
               value={draft()}
               onChange={(v) => {
-                draft.set(v);
+                typed.set(v);
                 schedule();
               }}
               placeholder={s("placeholder")}

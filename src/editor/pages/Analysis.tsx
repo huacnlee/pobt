@@ -1,7 +1,7 @@
 // The AI analysis tab of POBT's build editor: the open build, as it is now, analysed by the AI on the user's machine
 // (Claude Code or Codex, ai.rs), as the launcher's Tools → AI build analysis does it. The report is kept beside the
 // build's file (`<name>.ai.json`), shown again whenever the build is opened, until it is analysed again.
-import { Clipboard, effect, signal, untracked, View } from "nsh";
+import { Clipboard, computed, signal, untracked, View } from "nsh";
 import { Pob } from "pobt/native";
 import { type Agent, AGENT_SITES, type AiProgress, analysisStrings, reportText, whenText } from "../../analysis";
 import { AnalysisFailed, AnalysisReport, AnalysisRunning, PANEL, watchAnalysis } from "../../AnalysisView";
@@ -18,23 +18,35 @@ export function AnalysisPage() {
   const seconds = signal(0);
   // The analysis running (one at a time, this tab's or the launcher's), and how this tab's last one ended
   const live = signal<AiProgress | null>(null);
-  const ended = signal<AiProgress | null>(null);
+  const endedFor = signal<{ path: string | null; job: AiProgress | null }>({ path: null, job: null });
+  const ended = Object.assign(
+    (): AiProgress | null => {
+      const e = endedFor();
+      return e.path === path() ? e.job : null;
+    },
+    { set: (job: AiProgress | null) => endedFor.set({ path: untracked(path), job }) },
+  );
   const copied = signal(false);
   let mine = false;
   const running = () => live()?.state === "running";
   const path = () => build.sidebar()?.summary.path ?? null;
 
-  // This build's report: kept beside its file, or (a build with no file yet) the one made since it was opened
-  const kept = signal<AiProgress | null>(null);
-  effect(() => {
+  // This build's report: kept beside its file, or (a build with no file yet) the one made since it was opened; one
+  // just made for it until the build changes. How this tab's last one ended counts for the build it was asked for.
+  const saved = computed<AiProgress | null>(() => {
     const p = path();
     const pending = build.aiReport();
-    untracked(() => {
-      const json = p ? Pob.aiSaved(p) : "";
-      kept.set(json ? JSON.parse(json) : pending);
-      ended.set(null);
-    });
+    const json = p ? Pob.aiSaved(p) : "";
+    return json ? (JSON.parse(json) as AiProgress) : pending;
   });
+  const made = signal<{ path: string | null; report: AiProgress } | null>(null);
+  const kept = Object.assign(
+    (): AiProgress | null => {
+      const m = made();
+      return m && m.path === path() ? m.report : saved();
+    },
+    { set: (report: AiProgress) => made.set({ path: untracked(path), report }) },
+  );
 
   const watch = () =>
     watchAnalysis((p, secs) => {

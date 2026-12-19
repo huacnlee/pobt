@@ -12,8 +12,9 @@
 #
 # Each build's number is its version's, times 1000 (0.8.1: 801000): POBT Pro's packages for that version take the
 # numbers after it (801001, ...), so they run on it, and a newer POBT, whose number is above them, replaces them.
-# The Pro package of the version, published before the tag on the release `pro-v<version>`, ships in each archive
-# (`pro/`), for the app to put in place at its first start; POBT Pro's code is never built here.
+# The Pro package of the version, published on the release `pro-v<version>` by POBT Pro's own workflow (the `pro` job
+# starts it and waits), ships in each archive (`pro/`), for the app to put in place at its first start; POBT Pro's
+# code is never built here, and a tagged release never ships without it.
 name: Release
 on:
   push:
@@ -35,7 +36,56 @@ defaults:
     shell: bash
 
 jobs:
+  # POBT Pro for this version, published as the release `pro-v<version>` before any platform is packaged: a tag starts
+  # POBT Pro's own Release workflow (its private repository builds, signs and uploads it) with the NSH commit these
+  # packages build with, and waits for the package; one published already is kept. Needs the secret
+  # PRO_DISPATCH_TOKEN (a token that may run huacnlee/pobt-pro's workflows). Run by hand, it only says what is there.
+  pro:
+    runs-on: ubuntu-24.04
+    outputs:
+      nsh: ${{ steps.nsh.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The NSH nightly these packages build with
+        id: nsh
+        run: |
+          commit=$(curl -fsSL https://github.com/longbridge/nsh/releases/download/nightly/nsh-release.json |
+            sed -n 's/.*"commit": *"\([0-9a-f]\{40\}\)".*/\1/p')
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::No commit in the nightly's nsh-release.json"; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - name: Publish POBT Pro for this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DISPATCH_TOKEN: ${{ secrets.PRO_DISPATCH_TOKEN }}
+          NSH: ${{ steps.nsh.outputs.commit }}
+        run: |
+          version="$(node -p "require('./nsh.json').version")"
+          [ "$GITHUB_REF_TYPE" != tag ] || version="${GITHUB_REF_NAME#v}"
+          published() { gh release view "pro-v$version" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx latest.json.sig; }
+          if published; then
+            echo "POBT Pro $version is published already (pro-v$version)"
+            exit 0
+          fi
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "::warning title=No POBT Pro package::pro-v$version is not published: this build (by hand) ships without POBT Pro"
+            exit 0
+          fi
+          [ -n "$DISPATCH_TOKEN" ] || { echo "::error::The secret PRO_DISPATCH_TOKEN is not set: POBT Pro cannot be built for $version (CONTRIBUTING.md, Releasing)"; exit 1; }
+          GH_TOKEN="$DISPATCH_TOKEN" gh workflow run release.yml -R huacnlee/pobt-pro -f ref="$GITHUB_REF_NAME" -f iteration=1 -f nsh="$NSH"
+          # its build, check, signature and upload: an hour at most
+          for i in $(seq 1 120); do
+            sleep 30
+            if published; then
+              echo "POBT Pro $version is published (pro-v$version)"
+              exit 0
+            fi
+          done
+          echo "::error::POBT Pro $version was not published within an hour: see huacnlee/pobt-pro's Release workflow, then run this release again"
+          exit 1
+
   package:
+    needs: pro
     strategy:
       fail-fast: false
       matrix:
@@ -80,12 +130,17 @@ jobs:
       # nsh stops on an app whose nsh-core is another commit than its own: nsh-core (ext/pobt-native/Cargo.toml
       # [patch.crates-io], NSH's nightly tag) locked to the commit the nightly installed was built from.
       - name: Lock nsh-core to the NSH nightly installed
+        env:
+          PRO_NSH: ${{ needs.pro.outputs.nsh }}
         run: |
           commit=$(curl -fsSL https://github.com/longbridge/nsh/releases/download/nightly/nsh-release.json |
             sed -n 's/.*"commit": *"\([0-9a-f]\{40\}\)".*/\1/p')
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::No commit in the nightly's nsh-release.json"; exit 1; }
           nsh --version | grep -q " (${commit:0:7} " ||
             { echo "::error::NSH's nightly moved while it was installed ($(nsh --version), now $commit): run again"; exit 1; }
+          # the NSH POBT Pro was built with (the `pro` job's): the app and its Pro package on one NSH
+          [ "$commit" = "$PRO_NSH" ] ||
+            { echo "::error::NSH's nightly moved since POBT Pro was built ($PRO_NSH, now $commit): run the release again"; exit 1; }
           cargo update --quiet --manifest-path ext/pobt-native/Cargo.toml -p nsh-core --precise "$commit"
 
       # The app trusts the keys `nsh.json` names (CONTRIBUTING.md "Releasing"): placeholders would ship an app that
@@ -100,11 +155,10 @@ jobs:
       - name: Test
         run: cargo test --lib --manifest-path ext/pobt-native/Cargo.toml
 
-      # POBT Pro is built from a private repository and never here. Its package for this version, already signed and
-      # published on this repository's release `pro-v<version>` (CONTRIBUTING.md "Releasing"), ships beside the
+      # POBT Pro is built from a private repository and never here. Its package for this version, signed and published
+      # on this repository's release `pro-v<version>` (the `pro` job; CONTRIBUTING.md "Releasing"), ships beside the
       # program in `pro/`, with its manifest and the manifest's signature: the app puts it in place at its first start,
-      # through the updater's own checks (src/pro/Pro.tsx, ext/pobt-native/src/preset.rs). With none published for this
-      # version, POBT ships without it, and the app finds Pro's package once it is published.
+      # through the updater's own checks (src/pro/Pro.tsx, ext/pobt-native/src/preset.rs). A tag stops without it.
       - name: Fetch the POBT Pro package of this version
         env:
           GH_TOKEN: ${{ github.token }}
@@ -115,7 +169,12 @@ jobs:
           pro="$RUNNER_TEMP/pro"
           mkdir -p "$pro"
           if ! gh release download "pro-v$version" --dir "$pro" --pattern latest.json --pattern latest.json.sig; then
-            echo "::warning title=No POBT Pro package::Nothing is published on the release pro-v$version: POBT $version ships without POBT Pro. Publish it first (pobt-pro: bun scripts/build.mjs --ref v$version --check --test --publish --upload), then build the release again."
+            # a release never ships without POBT Pro (the `pro` job publishes it first); a build by hand may
+            if [ "$GITHUB_REF_TYPE" = tag ]; then
+              echo "::error title=No POBT Pro package::Nothing is published on the release pro-v$version: POBT $version does not ship without POBT Pro"
+              exit 1
+            fi
+            echo "::warning title=No POBT Pro package::Nothing is published on the release pro-v$version: this build ships without POBT Pro"
             rm -rf "$pro"
             exit 0
           fi

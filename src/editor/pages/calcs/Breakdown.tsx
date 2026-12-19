@@ -7,6 +7,8 @@ import { Scroll, View } from "nsh";
 import { Badge, Button, FADE, Hint, Text } from "../../../ui";
 import { type TipLine, TipLines } from "../../PobTip";
 import { ItemCard } from "../items/ItemTip";
+import { plain } from "../../ColoredText";
+import { RefHover } from "../../RefHover";
 import { tr } from "../../i18n";
 import type { Part, TableRow } from "./data";
 import { PobText } from "./PobText";
@@ -165,18 +167,21 @@ function Sources(props: { part: Extract<Part, { type: "TABLE" }> }) {
             </View>
             <Each of={g().rows} key="index">
               {(r) => (
-                <View
-                  class="flex-row items-baseline gap-2 rounded-sm py-1 pl-3 pr-1 hover:bg-accent/50"
-                  tooltip={r().tip?.length ? <SourceTip lines={r().tip ?? []} /> : undefined}
-                >
-                  <View class="flex-1 gap-0.5">
-                    <PobText text={text(r(), "sourceName") || text(r(), "sourceLabel") || text(r(), "source")} class="text-[13px] text-foreground" />
-                    <If when={notes(r()).length}>
-                      <PobText text={notes(r()).join(" · ")} class="text-xs text-muted-foreground" />
-                    </If>
+                // an item, a passive or a gem shows its own card (RefHover); anything else POB's lines of the source
+                <RefHover of={r().ref} name={plain(text(r(), "sourceName"))}>
+                  <View
+                    class="flex-row items-baseline gap-2 rounded-sm py-1 pl-3 pr-1 hover:bg-accent/50"
+                    tooltip={!r().ref && r().tip?.length ? <SourceTip lines={r().tip ?? []} /> : undefined}
+                  >
+                    <View class="flex-1 gap-0.5">
+                      <PobText text={text(r(), "sourceName") || text(r(), "sourceLabel") || text(r(), "source")} class="text-[13px] text-foreground" />
+                      <If when={notes(r()).length}>
+                        <PobText text={notes(r()).join(" · ")} class="text-xs text-muted-foreground" />
+                      </If>
+                    </View>
+                    <PobText text={text(r(), "displayValue")} raw class="text-right font-mono text-sm text-foreground" />
                   </View>
-                  <PobText text={text(r(), "displayValue")} raw class="text-right font-mono text-sm text-foreground" />
-                </View>
+                </RefHover>
               )}
             </Each>
           </View>

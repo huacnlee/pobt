@@ -10,6 +10,7 @@
 // - Rows: POB's tooltip beside the pointer (HoverCard, opacity 120).
 // All transitions carry `motion-reduce:` through the ui layer.
 import { computed, effect, Scroll, signal, untracked, View } from "nsh";
+import { later } from "../../../ui/later";
 import { Badge, Button, Empty, IconButton, Input, Modal, ProgressBar, Segmented, Select, Text, toast } from "../../../ui";
 import { language, t, tr } from "../../i18n";
 import { change, pob } from "../../session";
@@ -53,9 +54,18 @@ export function MinionLibrary(props: { open: boolean; group: number; onClose: ()
   const show = signal<Show>("recommended");
   const field = signal("");
   const filter = signal("");
-  const results = signal<Map<string, Result>>(new Map());
-  const base = signal("");
-  const progress = signal<{ done: number; total: number } | null>(null);
+  // what was calculated belongs to one skill, value and build: kept with the run it came from, it reads empty once
+  // another is chosen
+  const runKey = () => `${chosen()}|${field()}|${changes()}`;
+  const keyed = <T,>(empty: T) => {
+    const held = signal<{ key: string; value: T }>({ key: "", value: empty });
+    return Object.assign((): T => (held().key === runKey() ? held().value : empty), {
+      set: (value: T) => held.set({ key: untracked(runKey), value }),
+    });
+  };
+  const results = keyed<Map<string, Result>>(new Map());
+  const base = keyed("");
+  const progress = keyed<{ done: number; total: number } | null>(null);
   const failed = signal("");
   const busy = signal("");
   const changes = signal(0);
@@ -72,7 +82,7 @@ export function MinionLibrary(props: { open: boolean; group: number; onClose: ()
     const want = chosen();
     changes();
     const id = ++reads;
-    untracked(async () => {
+    later(async () => {
       failed.set("");
       try {
         const all = await pob<Library>("minions.list", {});
@@ -146,15 +156,10 @@ export function MinionLibrary(props: { open: boolean; group: number; onClose: ()
     }
   };
 
-  // what was calculated belongs to one skill, value and build
+  // a run of another skill, value or build is left behind (its answers dropped)
   effect(() => {
-    chosen();
-    field();
-    changes();
+    runKey();
     runs++;
-    results.set(new Map());
-    base.set("");
-    progress.set(null);
   });
 
   const apply = async (m: Minion) => {

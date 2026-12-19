@@ -43,9 +43,7 @@ function Card(props: { lines: TipLine[] | null; center?: boolean }) {
 function GemCard(props: { lines: TipLine[] | null }) {
   const header = resource(() => true, loadGemHeader);
   return (
-    <Scroll class="max-h-[520px]">
-      <ItemCard lines={props.lines ?? []} header={header() ?? undefined} />
-    </Scroll>
+    <ItemCard lines={props.lines ?? []} header={header() ?? undefined} maxBody={460} />
   );
 }
 

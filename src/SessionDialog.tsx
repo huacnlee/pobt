@@ -2,7 +2,8 @@
 // for one), never by leading to the Characters page. It is checked against the site before it is kept, in the accounts
 // the Characters page keeps too (`Pob.keepTencentSession`, account.rs), and what waits for it is told
 // (`accountsWereChanged`: Pro's prices ask Tencent again). The Characters page keeps its own field, for its imports.
-import { effect, signal, Text, untracked, View } from "nsh";
+import { effect, signal, Text, View } from "nsh";
+import { later } from "./ui/later";
 import { Pob } from "pobt/native";
 import { accountStrings, errorText, TENCENT_SITE } from "./accounts";
 import { language } from "./editor/i18n";
@@ -117,7 +118,7 @@ function keptSession(): string {
 export function SessionDialogHost() {
   const value = signal("");
   effect(() => {
-    if (shown()) untracked(() => value.set(keptSession()));
+    if (shown()) later(() => value.set(keptSession()));
   });
   const error = signal("");
   const busy = signal(false);

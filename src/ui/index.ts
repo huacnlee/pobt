@@ -7,6 +7,7 @@ export { Checkbox, FIELD, Field, FieldRow, Input, NumberField, type Option, Sele
 export { GAME_TIP_BOX, GameTip, type GameTipArt, type GameTipHeader, GameTipPanel } from "./gametip";
 export { HoverCard } from "./hovercard";
 export { Icon, type IconName, type Tone } from "./icon";
+export { later } from "./later";
 export { Menu, MenuItem } from "./menu";
 export { confirm, Modal } from "./modal";
 export { DURATION, FADE, GROW, POPUP, POPUP_END, POPUP_START, PRESS, PRESS_SCALE, popup, popupEnding, popupStarting, WASH } from "./motion";

@@ -265,8 +265,8 @@ return function(s)
 	-- planner"): the build as the planner loads it, written straight to the folder the game reads
 	-- (Documents/My Games/Path of Exile 2/BuildPlanner), with no dialog, so the game shows its passives, jewels, skills
 	-- and items as the build is tuned. `{ write }`: writes the build's tree, skill set and item set in use, named after
-	-- the build (POB's file name: "<name> [<tree version>].build"), its notes' author the build's; without it, only
-	-- says where it would go. `{ available = false }` on a POB without it (PoE1's).
+	-- the build (POB's file name: "<name> [<tree version>].build"); `{ preview }`: the file's text, written nowhere;
+	-- with neither, only says where it would go. `{ available = false }` on a POB without it (PoE1's).
 	function ops.planner(a)
 		local ok, export = pcall(require, "Modules.BuildExportPoE2")
 		if not ok or type(export) ~= "table" or not export.WriteFile then
@@ -277,13 +277,43 @@ return function(s)
 		local name = (b.buildName and b.buildName ~= "") and b.buildName or "Unnamed"
 		local path = export.BuildPath(name, spec and spec.treeVersion)
 		local out = { available = true, path = path, folder = export.DefaultDir(), name = name }
-		if a and a.write then
-			local written, err = export.WriteFile(b, path, { name = name, useGeneratedItemText = true }, {
-				specIndex = b.treeTab and b.treeTab.activeSpec,
-				skillSetId = b.skillsTab and b.skillsTab.activeSkillSetId,
-				itemSetId = b.itemsTab and b.itemsTab.activeItemSetId,
-			})
-			assert(written, err or "could not write the build planner's file")
+		local meta = { name = name, useGeneratedItemText = true }
+		local selection = {
+			specIndex = b.treeTab and b.treeTab.activeSpec,
+			skillSetId = b.skillsTab and b.skillsTab.activeSkillSetId,
+			itemSetId = b.itemsTab and b.itemsTab.activeItemSetId,
+		}
+		-- POB's exporter, in memory first: it stops on a gem this POB no longer knows (a build's from before the tree it
+		-- is on), and then those gems are named (`unknown`, for the user to replace on the Skills page) and nothing is
+		-- written
+		local ok, text = pcall(export.Export, b, meta, selection)
+		if not ok or not text then
+			local set = b.skillsTab and b.skillsTab.skillSets and b.skillsTab.skillSets[selection.skillSetId]
+			local unknown, seen = { }, { }
+			for _, group in ipairs(set and set.socketGroupList or { }) do
+				for _, gem in ipairs(group.enabled ~= false and group.gemList or { }) do
+					if gem.enabled ~= false and (not gem.gemData or not gem.gemData.grantedEffect) and (gem.nameSpec or "") ~= "" and not seen[gem.nameSpec] then
+						seen[gem.nameSpec] = true
+						unknown[#unknown + 1] = gem.nameSpec
+					end
+				end
+			end
+			assert(#unknown > 0, tostring(text))
+			out.unknown = unknown
+			return out
+		end
+		if a and a.preview then
+			-- the file's text, written nowhere (tests)
+			out.text = text
+		elseif a and a.write then
+			-- as BuildExportPoE2.WriteFile writes it
+			local dir = path:match("^(.*[/\\])")
+			if dir then
+				MakeDir(dir)
+			end
+			local file = assert(io.open(path, "w"), "could not open the build planner's file for writing")
+			file:write(text)
+			file:close()
 			out.written = true
 		end
 		return out

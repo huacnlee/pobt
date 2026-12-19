@@ -4,6 +4,7 @@
 // panning and zooming move animated values the drawing reads, so the tree is recorded again only when the
 // allocation changes; the hover path, what a click would free and search marks are a second, light canvas on top.
 import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, signal, Text, token, View } from "nsh";
+import { later } from "../ui/later";
 import { Button, Peek } from "../ui";
 import { wheelAction } from "../editor/pages/tree/wheel";
 import { trAtlas } from "../editor/i18n";
@@ -342,11 +343,16 @@ export function AtlasCanvas(props: AtlasCanvasProps) {
         class="absolute inset-0 focus-visible:border-2 focus-visible:border-ring"
         draw={(cx, area) => {
           size = { width: area.width, height: area.height };
-          if (!moved && fitted !== `${size.width}x${size.height}`) fit();
+          // the view fitted to a new size, a node chosen brought into view: after this drawing's run (the view's
+          // ticks are signals, not written from inside it)
+          if (!moved && fitted !== `${size.width}x${size.height}`) {
+            fitted = `${size.width}x${size.height}`;
+            later(fit);
+          }
           const f = props.focus;
           if (f && f.seq !== focused) {
             focused = f.seq;
-            centre(f.id);
+            later(() => centre(f.id));
           }
           drawTree(cx);
         }}

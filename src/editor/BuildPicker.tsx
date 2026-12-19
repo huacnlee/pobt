@@ -16,10 +16,11 @@ export const listingBuilds = signal(false);
 
 let listing: Promise<void> | undefined;
 
-/** Lists every build of every folder of POB's builds folder (its Path of Building must be running). */
+/** Lists every build of every folder of POB's builds folder (its Path of Building must be running). It starts after
+ * the run that asks for it (a page's effect), so what it shows changes outside that run. */
 export function loadEveryBuild(): Promise<void> {
   if (service.state() !== "ready") return Promise.resolve();
-  listing ??= (async () => {
+  listing ??= Promise.resolve().then(async () => {
     listingBuilds.set(true);
     try {
       const folders = ["", ...(await listFolders())];
@@ -35,7 +36,7 @@ export function loadEveryBuild(): Promise<void> {
       listingBuilds.set(false);
       listing = undefined;
     }
-  })();
+  });
   return listing;
 }
 

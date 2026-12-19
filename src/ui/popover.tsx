@@ -43,6 +43,8 @@ export function Peek(props: {
   delay?: number;
   open?: boolean;
   onOpen?: () => void;
+  /** `game`: no box of its own, for content that draws the game's tooltip (GameTip). */
+  variant?: "default" | "game";
   class?: string;
   children?: JSX.Element;
 }) {
@@ -53,7 +55,7 @@ export function Peek(props: {
       align={props.align}
       margin={8}
       delay={props.open === undefined ? (props.delay ?? 300) : Number.POSITIVE_INFINITY}
-      class={`${BOX} transition-opacity duration-120 ease-out motion-reduce:transition-none ${props.class ?? ""}`}
+      class={`${props.variant === "game" ? "" : BOX} transition-opacity duration-120 ease-out motion-reduce:transition-none ${props.class ?? ""}`}
       startingClass="opacity-0"
       endingClass="opacity-0"
       onOpenChange={(e) => e.open && props.onOpen?.()}

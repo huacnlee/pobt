@@ -3,7 +3,7 @@
 // a right end) with the name in the display face, centred. The art is the caller's (POB's files, as the host serves
 // them); without it the header is a plain band. `GameTipPanel` is the same box without a header, for what goes beside
 // it (a stat comparison).
-import { Image, type JSX, View } from "nsh";
+import { Image, type JSX, Scroll, View } from "nsh";
 
 /** One piece of a header's art: the file the host serves and its size in pixels. */
 export type GameTipArt = { uri: string; w: number; h: number };
@@ -11,7 +11,7 @@ export type GameTipArt = { uri: string; w: number; h: number };
 /** A header's three pieces. */
 export type GameTipHeader = { left: GameTipArt; middle: GameTipArt; right: GameTipArt };
 
-export const GAME_TIP_BOX = "border border-game-tip-edge bg-game-tip shadow-lg";
+export const GAME_TIP_BOX = "border-2 border-game-tip-edge bg-game-tip shadow-lg";
 
 /** `tall`: a rare's or unique's header (two lines, POB's 58 pixels), else a normal's or magic's (one line, 38). */
 export function GameTip(props: {
@@ -21,13 +21,17 @@ export function GameTip(props: {
   class?: string;
   /** No box of its own: inside a card that draws one (a hover card of the `game` variant). */
   flat?: boolean;
+  /** The frame's colour, as the game edges a tooltip in its title's (a rarity's, a gem's); the dark gold without one. */
+  edge?: string;
+  /** The body's most height: past it the body scrolls, the header and the frame staying. */
+  maxBody?: number;
   children?: JSX.Element;
 }) {
   const height = () => (props.tall ? 52 : 34);
   // each end keeps its art's proportions at the header's height
   const side = (a: GameTipArt) => (a.h > 0 ? Math.round((a.w * height()) / a.h) : height());
   return (
-    <View class={`${props.flat ? "" : GAME_TIP_BOX} ${props.class ?? ""}`}>
+    <View class={`${props.flat ? "" : GAME_TIP_BOX} ${props.class ?? ""}`} style={props.edge ? { borderColor: props.edge } : undefined}>
       <View class="relative flex-row" style={{ height: height() }}>
         <If when={props.header} else={<View class="absolute inset-0 border-b border-game-tip-edge bg-card" />}>
           {(h) => (
@@ -40,7 +44,11 @@ export function GameTip(props: {
         </If>
         <View class="absolute inset-0 items-center justify-center px-12">{props.title}</View>
       </View>
-      <View class="px-4 pt-2 pb-3">{props.children}</View>
+      <If when={props.maxBody} else={<View class="px-4 pt-2 pb-3">{props.children}</View>}>
+        <Scroll style={{ maxHeight: props.maxBody }} contentClass="px-4 pt-2 pb-3">
+          {props.children}
+        </Scroll>
+      </If>
     </View>
   );
 }
