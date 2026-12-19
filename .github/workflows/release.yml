@@ -238,9 +238,8 @@ jobs:
               # Adding files breaks the bundle's ad hoc signature: sign it again.
               codesign --force --sign - --timestamp=none "$out/POBT.app"
               test "$(lipo -archs "$out/POBT.app/Contents/MacOS/POBT")" = arm64
-              for f in "$out"/POBT-*.tar.gz; do
-                COPYFILE_DISABLE=1 tar -czf "$f" -C "$out" POBT.app
-              done
+              # The updater's archive, named as `nsh package` names one (it makes none of an unsigned app).
+              COPYFILE_DISABLE=1 tar -czf "$out/POBT-$version-macos-aarch64.tar.gz" -C "$out" POBT.app
               ;;
             linux)
               nsh package --target linux -o "$out" "${args[@]}"
