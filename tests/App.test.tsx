@@ -103,7 +103,13 @@ test("opens the market in its tab", async () => {
 test("on Windows, the bar's end keeps clear of the window controls at the least width, with the market's state on it", async () => {
   // Headless, a window has no controls (its title bar's area is 0 wide): it is opened as wide as the least window
   // leaves beside Windows' three caption buttons (46pt each), the bar's end then where they start.
-  const app = await open("../App.tsx", { width: 960 - 3 * 46, height: 640, platform: "windows", network: { "https://poe.ninja/*": () => ({ error: "offline" }) } });
+  const leagues = JSON.stringify({ result: ["Standard", "Conquerors of Wraeclast"].map((id) => ({ id, text: id })) });
+  const app = await open("../App.tsx", {
+    width: 960 - 3 * 46,
+    height: 640,
+    platform: "windows",
+    network: { "*": (r) => (r.url.includes("data/leagues") ? { status: 200, body: leagues } : { error: "offline" }) },
+  });
   await home(app);
   // the issue's: Path of Exile 2's international market, a long state
   await chooseGame(app, "POE2");
@@ -111,9 +117,13 @@ test("on Windows, the bar's end keeps clear of the window controls at the least 
   await app.press("id:bar-realm-poe2");
   await app.press("id:home-market");
   await app.waitFor("text:离线：连不上 poe.ninja（可能需要代理）", { timeout: 15000 });
+  // a long league's name, alone and cut short
+  await app.waitFor("text:Conquerors of Wraeclast");
   const bar = app.layout("id:title-bar")!;
+  // the market's state keeps room for some of its words
+  expect(app.layout("id:update-status")!.width).toBeGreaterThanOrEqual(90);
   let end = 0;
-  for (const id of ["update-refresh", "bar-game", "bar-realm", "bar-language", "bar-mcp", "bar-pro"]) {
+  for (const id of ["update-refresh", "bar-game", "bar-realm", "bar-league", "bar-language", "bar-mcp", "bar-pro"]) {
     // on screen, whole
     const item = app.layout(`id:${id}`);
     expect(item?.clipped).toBe(false);

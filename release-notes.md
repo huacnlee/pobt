@@ -11,6 +11,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   official and Tencent's, Path of Exile 2's official). A league the trade site has no market for is said, never
   replaced by another.
 
+### Title bar
+- In a narrow window the market's state keeps its place and nothing overlaps: the league shows by its name alone, and
+  the tabs scroll.
+
 ## 0.15.6 — 2026-12-19
 
 ### Passive tree (PoE2)

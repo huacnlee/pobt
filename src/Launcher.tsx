@@ -628,6 +628,10 @@ function MainTabItem(props: { label: string; selected: boolean; onPress: () => v
 function BarMenu(props: {
   label: string;
   value: string;
+  /** What the bar shows in place of the chosen item's label. */
+  shown?: string;
+  /** The most its words take on the bar, cut past it. */
+  maxWidth?: number;
   items: { value: string; label: string }[];
   onChoose: (value: string) => void;
   /** Actions under the choices, apart from them. */
@@ -636,7 +640,7 @@ function BarMenu(props: {
 }) {
   const open = signal(false);
   const hover = signal(false);
-  const shown = () => props.items.find((i) => i.value === props.value)?.label ?? props.value;
+  const shown = () => props.shown ?? props.items.find((i) => i.value === props.value)?.label ?? props.value;
   return (
     <Menu
       offset={6}
@@ -660,7 +664,7 @@ function BarMenu(props: {
             paddingHorizontal: 8,
           }}
         >
-          <Text style={{ fontFamily: BODY, fontSize: 12, color: hover() || open() ? "#fff3d0" : C.gold }}>{shown()}</Text>
+          <Text style={{ fontFamily: BODY, fontSize: 12, color: hover() || open() ? "#fff3d0" : C.gold, maxWidth: props.maxWidth, numberOfLines: 1 }}>{shown()}</Text>
           <Icon icon={ChevronDown} size={10} class={textIn(hover() || open() ? "#fff3d0" : C.trimHi)} />
         </View>
       }
@@ -677,6 +681,9 @@ function BarMenu(props: {
 /** Counts the changes of the accounts kept: what lists them lists them again. */
 const accountsSeen = signal(0);
 onAccountsChanged(() => accountsSeen.update((n) => n + 1));
+
+/** Narrower than this (its window controls left out), the title bar shows the league by its name alone, cut short. */
+const NARROW_BAR = 1100;
 
 /** The league menu's value for an account whose character is followed: no league's id starts so. */
 const FOLLOW = "follow:";
@@ -718,6 +725,8 @@ function TitleBar(props: {
   const brandHover = signal(false);
   const backHover = signal(false);
   const win = currentWindow();
+  const barWidth = signal(Infinity);
+  const narrow = () => barWidth() - win.titleBar().left - win.titleBar().right < NARROW_BAR;
   const realmItems = () =>
     realmsOf(appGame())
       .filter((r) => r.id === marketRealm(appGame()).id || r.host === realmsOf(appGame())[0].host || isTencent(r))
@@ -747,12 +756,20 @@ function TitleBar(props: {
       ...list.map((l) => ({ value: l.id, label: l.text })),
     ];
   };
+  // The league alone, for a narrow bar: where it comes from is in the menu.
+  const leagueName = () => {
+    const list = marketLeagues(appGame()) ?? [];
+    const follow = followState(marketRealm(appGame()).id, list);
+    const id = follow ? (follow.league ?? follow.missing) : (marketLeagueLock(appGame()) ?? currentLeague(list));
+    return list.find((l) => l.id === id)?.text ?? id ?? marketT("market.leagueCurrent");
+  };
   const languageItems = () => {
     const available = new Set<string>(JSON.parse(Pob.languages()).map((l: { value: string }) => l.value));
     return LANGUAGES.filter((l) => l.value === null || available.has(l.value)).map((l) => ({ value: l.value ?? "en", label: l.name }));
   };
   return (
     <View
+      onLayout={(e) => barWidth.set(e.bounds.size.width)}
       desktop={{ windowDrag: true }}
       testID="title-bar"
       style={{
@@ -838,9 +855,10 @@ function TitleBar(props: {
         {props.extra}
       </If>
       <View style={{ flex: 1 }} />
-      {/* the first to give way when the bar is short: the market's state is cut, Refresh kept */}
+      {/* the first to give way when the bar is short: the market's state is cut, to a few words and Refresh; then
+          the tabs scroll */}
       <If when={props.end}>
-        <View style={{ flexDirection: "row", flexShrink: 100, minWidth: 0 }}>{props.end}</View>
+        <View style={{ flexDirection: "row", flexShrink: 100, minWidth: 96, justifyContent: "flex-end" }}>{props.end}</View>
       </If>
       <If when={props.tabs}>
         <BarMenu
@@ -864,6 +882,8 @@ function TitleBar(props: {
         <BarMenu
           label="league"
           value={((account) => (account !== null ? FOLLOW + account : (marketLeagueLock(appGame()) ?? "")))(followOf(marketRealm(appGame()).id))}
+          shown={narrow() ? leagueName() : undefined}
+          maxWidth={narrow() ? 90 : 240}
           items={leagueItems()}
           onChoose={(id) => (id.startsWith(FOLLOW) ? followMarketLeague(appGame(), id.slice(FOLLOW.length)) : lockMarketLeague(appGame(), id || null))}
           testID="bar-league"
