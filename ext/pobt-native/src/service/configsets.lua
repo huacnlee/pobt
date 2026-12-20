@@ -186,6 +186,48 @@ return function(s)
 		return out
 	end
 
+	-- POB saves numeric inputs in each ConfigSet. Leave legacy builds alone until
+	-- the player creates a levelled copy, then remember the original level too.
+	local function levelOf(input)
+		local n = input.pobtCharacterLevel
+		if type(n) == "number" and n >= 1 and n <= 100 and n == math.floor(n) then return n end
+	end
+
+	-- Gives every set without a level the build's current one. Once one set has a level, a set without would keep
+	-- whichever level the set before it left.
+	local function recordLevels(t, b)
+		for _, set in pairs(t.configSets) do
+			if not levelOf(set.input) then
+				set.input.pobtCharacterLevel = b.characterLevel
+				set.input.pobtAutoLevel = b.characterLevelAutoMode or nil
+			end
+		end
+	end
+
+	-- A new set, at the build's current level when the build's sets have levels.
+	local function newSet(name)
+		local t, b = tab()
+		local levelled = false
+		for _, set in pairs(t.configSets) do
+			levelled = levelled or levelOf(set.input) ~= nil
+		end
+		service(t):NewConfigSet(name)
+		if levelled then
+			recordLevels(t, b)
+		end
+	end
+
+	function s.restoreConfigLevel()
+		local t, b = tab()
+		local level = levelOf(t.input)
+		if not level then return end
+		s.act(b.controls.characterLevel, tostring(level))
+		if t.input.pobtAutoLevel == true then
+			b.characterLevelAutoMode = true
+			b.controls.levelScalingButton.label = "Auto"
+		end
+	end
+
 	-- The sets in POB's order: title, whether active, how many options it changes from a new set.
 	function ops.read()
 		local t = tab()
@@ -193,22 +235,38 @@ return function(s)
 		for i, id in ipairs(t.configSetOrderList) do
 			local set = t.configSets[id]
 			local _, order = changed(set)
-			sets[i] = { index = i, title = set.title or "Default", active = id == t.activeConfigSetId, changed = #order }
+			sets[i] = { index = i, title = set.title or "Default", active = id == t.activeConfigSetId, changed = #order, level = levelOf(set.input) }
 		end
 		return { sets = sets, presets = presets() }
 	end
 
 	-- A new set named `title`, made active (POB's "New" in Manage...).
 	function ops.new(a)
-		service(tab()):NewConfigSet(title(a.title) or "New Config Set")
+		newSet(title(a.title) or "New Config Set")
 		return { }
 	end
 
 	-- A copy of set `index` named `title`, made active (POB's "Copy").
 	function ops.copy(a)
-		local t = tab()
+		local t, b = tab()
 		local id = setId(t, a.index)
-		service(t):CopyConfigSet(id, title(a.title) or ((t.configSets[id].title or "Default") .. " (Copy)"))
+		local name = title(a.title) or ((t.configSets[id].title or "Default") .. " (Copy)")
+		if a.level ~= nil then
+			assert(id == t.activeConfigSetId, "copy the active configuration first")
+			local level = assert(levelOf({ pobtCharacterLevel = a.level }), "level must be 1-100")
+			local original = t.input
+			local copy = t:CopyConfigSet(id, name)
+			original.pobtCharacterLevel = b.characterLevel
+			original.pobtAutoLevel = b.characterLevelAutoMode or nil
+			recordLevels(t, b)
+			copy.input.pobtCharacterLevel, copy.input.pobtAutoLevel = level, nil
+			t:SetActiveConfigSet(copy.id, false, true)
+			t:AddUndoState()
+			b:SyncLoadouts()
+		else
+			service(t):CopyConfigSet(id, name)
+		end
+		s.restoreConfigLevel()
 		return { }
 	end
 
@@ -225,6 +283,7 @@ return function(s)
 		assert(#t.configSetOrderList > 1, "the last config set cannot be deleted")
 		local index = tonumber(a.index)
 		service(t):DeleteConfigSet(setId(t, index), index)
+		s.restoreConfigLevel()
 		return { }
 	end
 
@@ -286,7 +345,7 @@ return function(s)
 				dropped[#dropped + 1] = tostring(k)
 			end
 		end
-		service(t):NewConfigSet(title(a.title) or "Imported")
+		newSet(title(a.title) or "Imported")
 		local r = apply(t, values, { into = "active" })
 		for _, k in ipairs(dropped) do
 			r.dropped[#r.dropped + 1] = k
@@ -332,7 +391,7 @@ return function(s)
 		local keep = {
 			id = t.activeConfigSetId, input = t.input, placeholder = t.placeholder,
 			modList = t.modList, enemyModList = t.enemyModList, enemyLevel = t.enemyLevel,
-			buildFlag = b.buildFlag, modFlag = t.modFlag, revision = b.outputRevision,
+			buildFlag = b.buildFlag, modFlag = t.modFlag, revision = b.outputRevision, level = b.characterLevel,
 		}
 		local placeholders = { }
 		for id, set in pairs(t.configSets) do
@@ -343,6 +402,7 @@ return function(s)
 			controls[var] = c.placeholder
 		end
 		local function restore()
+			b.characterLevel = keep.level
 			t.activeConfigSetId, t.input, t.placeholder = keep.id, keep.input, keep.placeholder
 			t.modList, t.enemyModList, t.enemyLevel = keep.modList, keep.enemyModList, keep.enemyLevel
 			for id, set in pairs(t.configSets) do
@@ -362,11 +422,13 @@ return function(s)
 		local ok, err = pcall(function()
 			for i, id in ipairs(t.configSetOrderList) do
 				local set = t.configSets[id]
+				b.characterLevel = levelOf(set.input) or keep.level
 				t.activeConfigSetId, t.input, t.placeholder = id, set.input, set.placeholder
 				t:BuildModList()
 				wipeTable(GlobalCache.cachedData.CALCULATOR)
 				local _, base = b.calcsTab.calcs.getMiscCalculator(b)
 				local row = stats(base)
+				row.level = levelOf(set.input)
 				row.index, row.title, row.active = i, set.title or "Default", id == keep.id
 				out[i] = row
 			end

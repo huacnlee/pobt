@@ -4,6 +4,9 @@ use pobt_native::host::service::{request, start, status};
 use serde_json::{Value, json};
 use std::path::PathBuf;
 
+// Both games use the same process-wide POB service.
+static SERVICE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 fn block<F: std::future::Future>(f: F) -> F::Output {
     tokio::runtime::Builder::new_current_thread().build().unwrap().block_on(f)
 }
@@ -33,7 +36,49 @@ fn active(read: &Value) -> usize {
 }
 
 #[test]
+fn levelled_configurations() {
+    let Some(dir) = std::env::var_os("POB2_DIR") else { return };
+    let _guard = SERVICE.lock().unwrap();
+    assert_eq!(start(PathBuf::from(dir)), "");
+    while status().contains("\"loading\"") {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    call("new", json!({}));
+    let original = call("summary", json!({}))["level"].clone();
+    // a set from before any had a level, which the levelled copy must not change
+    call("configsets.new", json!({"title": "Older"}));
+    call("config.selectSet", json!({"index": 1}));
+    for level in [0.0, 1.5, 101.0] {
+        assert!(answer("configsets.copy", json!({"index": 1, "level": level}))["err"].is_string());
+    }
+    call("configsets.copy", json!({"index": 1, "level": 42, "title": "Campaign"}));
+    call("settle", json!({}));
+    assert_eq!(call("summary", json!({}))["level"], 42);
+    let xml = call("export", json!({}))["xml"].clone();
+    call("open", json!({"xml": xml}));
+    let sets = call("configsets.read", json!({}));
+    assert_eq!(sets["sets"][0]["level"], original);
+    assert_eq!(sets["sets"][1]["level"], original);
+    assert_eq!(sets["sets"][2]["level"], 42);
+    let before = state();
+    assert_eq!(call("configsets.compare", json!({}))["sets"][2]["level"], 42);
+    assert_eq!(state(), before);
+    for (index, level) in [(1, &original), (3, &json!(42)), (2, &original), (3, &json!(42))] {
+        call("config.selectSet", json!({"index": index}));
+        call("settle", json!({}));
+        assert_eq!(call("summary", json!({}))["level"], *level);
+    }
+    // a set made while a levelled one is active keeps that level
+    call("configsets.new", json!({"title": "Later"}));
+    call("config.selectSet", json!({"index": 1}));
+    call("config.selectSet", json!({"index": 4}));
+    call("settle", json!({}));
+    assert_eq!(call("summary", json!({}))["level"], 42);
+}
+
+#[test]
 fn configsets() {
+    let _guard = SERVICE.lock().unwrap();
     let Some(dir) = std::env::var_os("POB_DIR") else {
         eprintln!("skipped: no POB_DIR");
         return;

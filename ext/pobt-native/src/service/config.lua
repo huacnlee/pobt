@@ -180,6 +180,7 @@ return function(s)
 		end
 		sel:SetList(list)
 		s.act(sel, tonumber(a.index))
+		s.restoreConfigLevel()
 		return { }
 	end
 

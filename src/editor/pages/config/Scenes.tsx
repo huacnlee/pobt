@@ -9,12 +9,13 @@ import { page } from "../../BuildEditor";
 import { t, tr } from "../../i18n";
 import { build, change, pob } from "../../session";
 
-type SceneSet = { index: number; title: string; active: boolean; changed: number };
+type SceneSet = { index: number; title: string; active: boolean; changed: number; level?: number };
+const sceneLabel = (set: { title: string; level?: number }) => set.level ? `${t("level")} ${set.level} · ${set.title}` : set.title;
 type PresetValue = { var: string; value: unknown; label: string; text?: string };
 type Preset = { id: string; values: PresetValue[]; dropped: string[] };
 type ScenesData = { sets: SceneSet[]; presets: Preset[] };
 type Stats = { dps: number; ehp: number; maxHit: number; text: { dps: string; ehp: string; maxHit: string } };
-type CompareRow = Stats & { index: number; title: string; active: boolean };
+type CompareRow = Stats & { index: number; title: string; active: boolean; level?: number };
 type Applied = { applied: string[]; dropped: string[] };
 /** A scene as POBT exports it: POB's option ids and values only. */
 type SceneJson = { pobtConfigScene: 1; title: string; options: Record<string, unknown> };
@@ -110,7 +111,7 @@ export function Scenes() {
               size="sm"
               variant="outline"
               selected={x().active}
-              label={x().title}
+              label={sceneLabel(x())}
               tooltip={fill(t("sceneChanged"), { n: x().changed })}
               disabled={build.busy()}
               onPress={() => {
@@ -135,8 +136,8 @@ export function Scenes() {
         presets={data()?.presets ?? []}
         current={active()?.title ?? ""}
         onClose={() => making.set(false)}
-        onMake={async (start, title) => {
-          if (start === "copy") await act("configsets.copy", { index: active()?.index, title });
+        onMake={async (start, title, level) => {
+          if (start === "copy") await act("configsets.copy", { index: active()?.index, title, level });
           else if (start === "new") await act("configsets.new", { title });
           else {
             const r = await pob<Applied>("configsets.preset", { preset: start.slice("preset:".length), title });
@@ -192,7 +193,7 @@ function CompareTable(props: { rows: CompareRow[]; onClose: () => void }) {
       <Each of={props.rows} key={(r) => r.index}>
         {(r) => (
           <View class="min-h-8 flex-row items-center px-3">
-            <Text class={`flex-1 truncate ${r().active ? "text-primary" : ""}`}>{r().active ? `${r().title} · ${t("sceneActive")}` : r().title}</Text>
+            <Text class={`flex-1 truncate ${r().active ? "text-primary" : ""}`}>{r().active ? `${sceneLabel(r())} · ${t("sceneActive")}` : sceneLabel(r())}</Text>
             <Each of={KEYS}>
               {(k) => (
                 <View class="w-40 flex-row items-center justify-end gap-1">
@@ -222,9 +223,12 @@ function NewScene(props: {
   presets: Preset[];
   current: string;
   onClose: () => void;
-  onMake: (start: Start, title: string) => Promise<void>;
+  onMake: (start: Start, title: string, level?: number) => Promise<void>;
 }) {
   const start = signal<Start>("copy");
+  const level = signal("");
+  const target = () => start() === "copy" ? level().trim() : "";
+  const valid = () => !target() || /^(?:[1-9]\d?|100)$/.test(target());
   const name = signal("");
   const busy = signal(false);
   const preset = () => {
@@ -237,13 +241,16 @@ function NewScene(props: {
     ...props.presets.map((p) => ({ value: `preset:${p.id}`, title: presetName(p.id) })),
   ];
   const fallback = () => {
+    if (target()) return props.current;
     const p = preset();
     return p ? presetName(p.id) : start() === "copy" ? `${props.current} (Copy)` : t("sceneNew");
   };
   const done = async () => {
+    if (busy() || !valid()) return;
     busy.set(true);
     try {
-      await props.onMake(start(), name().trim() || fallback());
+      await props.onMake(start(), name().trim() || fallback(), target() ? Number(target()) : undefined);
+      level.set("");
       name.set("");
       props.onClose();
     } finally {
@@ -258,7 +265,7 @@ function NewScene(props: {
       footer={
         <View class="flex-row justify-end gap-2">
           <Button label={tr("Cancel")} variant="ghost" onPress={props.onClose} />
-          <Button label={t("ok")} variant="primary" busy={busy()} onPress={() => void done()} />
+          <Button label={t("ok")} variant="primary" disabled={!valid()} busy={busy()} onPress={() => void done()} />
         </View>
       }
     >
@@ -266,6 +273,11 @@ function NewScene(props: {
         <Field label={t("sceneFrom")}>
           <Select options={options()} value={start()} onChange={(v) => start.set(v as Start)} label={t("sceneFrom")} />
         </Field>
+        <If when={start() === "copy"}>
+          <Field label={t("sceneLevel")}>
+            <Input value={level()} onChange={(v) => level.set(v)} onSubmit={() => void done()} placeholder="1–100" accessibilityLabel={t("sceneLevel")} />
+          </Field>
+        </If>
         <If when={preset()}>
           {(p) => (
             <View class="gap-1">
