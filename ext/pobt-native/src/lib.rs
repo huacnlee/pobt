@@ -666,6 +666,17 @@ impl Pob {
         leveling::copy_item()
     }
 
+    /// A new copy can have identical text. Zero means no sequence is available.
+    pub fn price_clipboard_sequence() -> u32 {
+        #[cfg(windows)]
+        // SAFETY: reads a system counter without opening the clipboard.
+        unsafe {
+            windows_sys::Win32::System::DataExchange::GetClipboardSequenceNumber()
+        }
+        #[cfg(not(windows))]
+        { 0 }
+    }
+
     /// The price check's window, placed as Awakened PoE Trade's: the game's client area on the screen, JSON `{ x, y,
     /// width, height }` in pixels, or `null` when no game runs.
     pub fn price_game_area() -> String {

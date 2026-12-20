@@ -21,11 +21,13 @@ const STATS = JSON.stringify([
 type Search = { realm: string; league: string; search: { query: Record<string, any> } };
 
 /** The page, its searches of the trade site answered by `listings` and kept in `asked`. */
-function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], url: "https://www.pathofexile.com/trade/search/Keepers/x" }), storage?: Record<string, string>, settings = POE1) {
+function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], url: "https://www.pathofexile.com/trade/search/Keepers/x" }), storage?: Record<string, string>, settings = POE1, sequence?: () => number) {
   const asked: Search[] = [];
   const bulk: object[] = [];
   return open("./pricecheck.fixture.tsx", {
     locale: "en",
+    platform: sequence ? "windows" : "ios",
+    clipboard: sequence ? "Item Class: Belts\nRarity: Unique\nHeadhunter\nLeather Belt\n--------\nItem Level: 84" : null,
     storage,
     width: 1100,
     height: 900,
@@ -35,6 +37,9 @@ function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], 
     modules: {
       "pobt/native": {
         "Pob.settings": settings,
+        "Pob.priceClipboardSequence": sequence ?? 0,
+        "Pob.pricePointer": "null",
+        "Pob.priceGameArea": "null",
         "Pob.tradeSiteStats": () => STATS,
         "Pob.tradeSearch": (json: string) => {
           const s = JSON.parse(json) as Search;
@@ -226,6 +231,26 @@ test("the site's failure is said, not waited on", async () => {
   await app.waitFor("text:No price: The trade site asks to wait 42 s before searching again", { timeout: 20000 });
   await app.press("text:Retry");
   await app.waitUntil(() => app.asked.length === 2, { timeout: 20000 });
+});
+
+test("POE2 reopens the panel for each new copy of the same item", async () => {
+  let sequence = 1;
+  let reads = 0;
+  const app = await start(undefined, { "pricecheck.settings": JSON.stringify({ watch: true }) }, POE2, () => {
+    reads++;
+    return sequence;
+  });
+  await app.waitUntil(() => reads >= 2, { timeout: 15000 });
+  for (let i = 1; i <= 3; i++) {
+    sequence++;
+    const id = `price-check-${i}`;
+    await app.waitUntil(() => app.asked.length === i, { timeout: 3000 });
+    await app.waitUntil(() => app.windowIds().includes(id), { timeout: 3000 });
+    await app.window(id).pressClose();
+    await app.waitUntil(() => !app.windowIds().includes(id));
+  }
+  await app.wait(600);
+  expect(app.asked).toHaveLength(3);
 });
 
 test("the hotkey and the clipboard are off until turned on, and kept", async () => {

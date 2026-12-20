@@ -19,6 +19,7 @@ import { appGame } from "../app-settings";
 import { t } from "../market/data/i18n";
 import { isTencent, leagueList, loadLeague, loadMarketRealm, type Realm } from "../editor/market-realm";
 import type { Game } from "../editor/session";
+import { type Clip, copiedSince } from "./core/clipboard";
 import { type CopiedItem, parseItem, SITE_WORDS, searchedNames, siteNamed } from "./core/item";
 import type { Listing, Offer } from "./core/listing";
 import { bulkCurrencies, defaultFilters, hasBulkExchange, isBulk, type PriceFilters, priceOptions, type PseudoMod, type StartOptions, type Status, searchOf, startMods, staticIdOf } from "./core/price";
@@ -86,7 +87,17 @@ export const copyBlocked = signal(false);
 
 let registered: string | null = null;
 let watching: ReturnType<typeof setInterval> | null = null;
-let lastClip = "";
+let lastClip: Clip = { sequence: 0, text: "" };
+let copying = false;
+let newest = 0;
+
+async function readClip(previous?: Clip): Promise<Clip> {
+  const sequence = await Pob.priceClipboardSequence();
+  if (sequence && sequence === previous?.sequence) return previous;
+  const text = await Clipboard.readText().catch(() => "");
+  // Ignore a read straddling two writes. The next poll will see the new copy.
+  return { sequence, text: sequence === (await Pob.priceClipboardSequence()) ? text : "" };
+}
 
 /** The language a realm's site names items and stats in, as a copied item's `language` says it. */
 function siteLanguage(realm: Realm): CopiedItem["language"] {
@@ -224,21 +235,26 @@ async function namedFor(item: CopiedItem, language: CopiedItem["language"]): Pro
 export async function check(text: string): Promise<Checked | null> {
   const copied = parseItem(text);
   if (!copied) return null;
+  const at = Math.max(Date.now(), newest + 1);
+  newest = at;
   const game = appGame();
   const realm = await loadMarketRealm(game);
   const item = await namedFor(copied, siteLanguage(realm));
-  const c: Checked = { at: Date.now(), item, filters: null, busy: true, asked: true, listings: [], offers: [], bulkOnline: true, total: 0, tradeUrl: null, realm: realm.id, league: null };
-  notice.set(null);
+  const c: Checked = { at, item, filters: null, busy: true, asked: true, listings: [], offers: [], bulkOnline: true, total: 0, tradeUrl: null, realm: realm.id, league: null };
   if (!isBulk(item)) {
     const index = await statsOf(game, item.language).catch(() => new StatIndex([], item.language));
     c.filters = defaultFilters(item, modsOf(item, index, game), startOptions(game));
   }
+  if (at !== newest) return c;
+  notice.set(null);
   // the first search: at once for what is priced by its name; an item with mods to choose waits for Search
   if (!searchedAtOnce(item, c.filters?.mods.length ?? 0)) {
+    // Let the player see the item while the league list loads.
+    show({ ...c, asked: false }, true);
     // its league, to choose another before Search
-    c.league = await inTime(leagueOf(realm)).catch(() => null);
-    const waiting = { ...c, busy: false, asked: false };
-    show(waiting, true);
+    const league = await inTime(leagueOf(realm)).catch(() => null);
+    const waiting = { ...c, league, busy: false, asked: false };
+    show(waiting);
     return waiting;
   }
   show(c, true);
@@ -280,31 +296,38 @@ export const notice = signal<string | null>(null);
 
 /** The hotkey's press: the game's copy of the item under the pointer, then its price. */
 async function onHotkey() {
-  const before = await Clipboard.readText().catch(() => "");
-  const why = Pob.priceCopy();
-  copyBlocked.set(why === "elevated");
-  if (why) {
-    if (why === "elevated") {
-      lastShown.set(null);
-      notice.set(t("price.elevated"));
-    }
+  if (copying) return;
+  copying = true;
+  let result: Clip | string | null;
+  try {
+    result = await copyUnderPointer();
+  } finally {
+    copying = false;
+  }
+  if (!result) return;
+  if (typeof result === "string") {
+    newest++;
+    lastShown.set(null);
+    notice.set(result);
     return;
   }
+  lastClip = result;
+  await check(result.text);
+}
+
+/** The item copied; else why not, to say; null when the keys could not be sent, which the player can do nothing about. */
+async function copyUnderPointer(): Promise<Clip | string | null> {
+  const before = await readClip();
+  const why = Pob.priceCopy();
+  copyBlocked.set(why === "elevated");
+  if (why) return why === "elevated" ? t("price.elevated") : null;
   // the game answers in a frame or two
   for (let i = 0; i < 10; i++) {
     await new Promise((r) => setTimeout(r, 40));
-    const now = await Clipboard.readText().catch(() => "");
-    if (now && now !== before) {
-      lastClip = now;
-      await check(now);
-      return;
-    }
+    const now = await readClip(before);
+    if (copiedSince(before, now) && parseItem(now.text)) return now;
   }
-  // copied the same item again: the clipboard did not change; nothing copied (no item under the pointer): said
-  if (!before || !(await check(before))) {
-    lastShown.set(null);
-    notice.set(t("price.noItem"));
-  }
+  return t("price.noItem");
 }
 
 /** Applies the choices: the hotkey registered or not, the clipboard watched or not. */
@@ -320,13 +343,17 @@ async function apply() {
     if (ok) registered = s.shortcut;
   } else if (!s.hotkey) hotkeyTaken.set(null);
   if (s.watch && !watching) {
-    lastClip = await Clipboard.readText().catch(() => "");
-    watching = setInterval(async () => {
-      const text = await Clipboard.readText().catch(() => "");
-      if (!text || text === lastClip) return;
-      lastClip = text;
-      await check(text);
-    }, 500);
+    const initial = await readClip();
+    if (!priceSettings().watch || watching) return;
+    lastClip = initial;
+    const timer = setInterval(async () => {
+      if (copying) return;
+      const clip = await readClip(lastClip);
+      if (copying || watching !== timer || !copiedSince(lastClip, clip)) return;
+      lastClip = clip;
+      await check(clip.text);
+    }, 250);
+    watching = timer;
   } else if (!s.watch && watching) {
     clearInterval(watching);
     watching = null;

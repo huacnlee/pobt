@@ -11,7 +11,7 @@
 // a currency or a card is searched once as it opens; an item with mods waits for Search; a filter changed leaves the
 // last results there, dimmed, until Search. It stays while the pointer goes about, and closes on a click out of it (in
 // the game), another window taking the keyboard, Escape, its close button, the trade site opened.
-import { effect, type JSX, openUrl, Scroll, signal, Storage, Text, untracked, View } from "nsh";
+import { computed, effect, type JSX, openUrl, Scroll, signal, Storage, Text, untracked, View } from "nsh";
 import { later } from "../ui/later";
 import { displays, Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
@@ -429,8 +429,10 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
     const online = props.c.bulkOnline;
     const asked = props.c.league;
     later(() => {
-      draft.set(kept);
-      bulkOnline.set(online);
+      if (props.c.asked) {
+        draft.set(kept);
+        bulkOnline.set(online);
+      }
       if (asked) league.set(asked);
     });
   });
@@ -582,11 +584,9 @@ function opening(from: Point | null): Rect {
 
 /** The window of the item checked last, over the game: its filters and what the site answered (or a notice). */
 export function PriceWindow(): JSX.Element {
+  let serial = 0;
   let win: WindowRef | null = null;
   let tick: ReturnType<typeof setInterval> | null = null;
-  /** Where the item shown was checked (points), and its key. */
-  let from: Point | null = null;
-  let shown: number | null = null;
   let placed: Rect | null = null;
   void Storage.getItem(PLACE_KEY)
     .then((json) => (kept = json ? parse<Rect>(json) : null))
@@ -606,24 +606,21 @@ export function PriceWindow(): JSX.Element {
     if (!win || !state || !p) return;
     if (follow(p.at, p.pressed, { ...state.bounds.origin, ...state.bounds.size }) === "close") close();
   };
+  // NSH releases listeners owned by an effect when it runs again. A result
+  // arriving must not detach the close listener from an open panel.
+  const visible = computed(() => !!lastShown() || !!notice());
   effect(() => {
-    const c = lastShown();
-    const said = notice();
+    const open = visible();
     untracked(() => {
-      if (!c && !said) {
+      if (!open) {
         stop();
-        win?.close();
+        const previous = win;
         win = null;
-        shown = null;
+        previous?.close();
         return;
       }
-      const key = c ? c.at : -1;
-      if (key !== shown) {
-        shown = key;
-        from = pointerNow()?.at ?? null;
-      }
       if (win) return;
-      placed = opening(from);
+      placed = opening(pointerNow()?.at ?? null);
       let focused = false;
       win = Window.open(
         () => (
@@ -645,7 +642,7 @@ export function PriceWindow(): JSX.Element {
           </View>
         ),
         {
-          id: "price-check",
+          id: `price-check-${++serial}`,
           kind: "panel",
           title: "POBT",
           defaultPosition: { x: placed.x, y: placed.y },
@@ -662,18 +659,23 @@ export function PriceWindow(): JSX.Element {
           closeOnEscape: true,
         },
       );
+      // Native close/focus events can arrive after the next check has opened.
+      const opened = win;
       win.on("close", () => {
+        if (win !== opened) return;
         stop();
         win = null;
         if (lastShown() || notice()) close();
       });
       // another window took the keyboard (a click in the game, the browser): it closes
       win.on("focusChange", ({ focused: now }) => {
+        if (win !== opened) return;
         if (focused && !now) close();
         focused = now;
       });
       // moved or sized by the player: it opens there since
       win.on("boundsChange", ({ bounds }) => {
+        if (win !== opened) return;
         const r = { ...bounds.origin, ...bounds.size };
         if (placed && Math.max(Math.abs(r.x - placed.x), Math.abs(r.y - placed.y), Math.abs(r.width - placed.width), Math.abs(r.height - placed.height)) > 2) {
           kept = r;
