@@ -9,8 +9,8 @@ publish = false
 [workspace]
 
 [dependencies]
-nsh-icon-lucide = "0.2.4"
-nsh-icon = "0.2.4"
+nsh-icon-lucide = "0.2.5"
+nsh-icon = "0.2.5"
 nsmetry = "0.1.1"
 # nsh-core from NSH's `nightly` tag itself, not crates.io's patched: nsh reads where the app takes nsh from in its
 # declared dependencies, and builds the release runner's other crates (nsh-js, ...) from there. A crates.io

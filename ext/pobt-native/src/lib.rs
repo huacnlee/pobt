@@ -588,8 +588,8 @@ impl Pob {
 
     /// Asks for a folder; its path, or "" when cancelled.
     pub async fn pick_dir() -> String {
-        match nsh_core::file_dialog::FileDialog::new().open_folder().await {
-            Ok(Some(path)) => path.display().to_string(),
+        match nsh_core::element::pick_paths(nsh_core::file_dialog::OpenDialog::folders()).await {
+            Ok(Some(paths)) => paths.first().map(|p| p.display().to_string()).unwrap_or_default(),
             _ => String::new(),
         }
     }
@@ -646,9 +646,9 @@ impl Pob {
     /// The Leveling tab: asks for a game's log (`Client.txt`, in the `logs` folder beside the game); its path, or ""
     /// when cancelled.
     pub async fn leveling_pick() -> String {
-        let dialog = nsh_core::file_dialog::FileDialog::new().filter(nsh_core::file_dialog::FileFilter::new("Client.txt", ["txt"]));
-        match dialog.open_file().await {
-            Ok(Some(path)) => path.display().to_string(),
+        let dialog = nsh_core::file_dialog::OpenDialog::files().filter(nsh_core::file_dialog::FileFilter::new("Client.txt", ["txt"]));
+        match nsh_core::element::pick_paths(dialog).await {
+            Ok(Some(paths)) => paths.first().map(|p| p.display().to_string()).unwrap_or_default(),
             _ => String::new(),
         }
     }
@@ -932,9 +932,9 @@ impl Pob {
 
     /// Asks for a build's file; its path, or "" when cancelled.
     pub async fn pick_build() -> String {
-        let dialog = nsh_core::file_dialog::FileDialog::new().filter(nsh_core::file_dialog::FileFilter::new("Path of Building", ["xml"]));
-        match dialog.open_file().await {
-            Ok(Some(path)) => path.display().to_string(),
+        let dialog = nsh_core::file_dialog::OpenDialog::files().filter(nsh_core::file_dialog::FileFilter::new("Path of Building", ["xml"]));
+        match nsh_core::element::pick_paths(dialog).await {
+            Ok(Some(paths)) => paths.first().map(|p| p.display().to_string()).unwrap_or_default(),
             _ => String::new(),
         }
     }
