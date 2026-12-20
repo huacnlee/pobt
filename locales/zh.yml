@@ -8,7 +8,7 @@ common:
   cancel: 取消
   save: 保存
   delete: 删除
-  updated: "%{league} · 更新于 %{ago} · 1 div = %{divine} c"
+  updated: "%{league} · 更新于 %{ago} · 1 div = %{divine}"
   navigation: 导航
   trend: 走势
   loadFailed: 加载失败
@@ -198,10 +198,10 @@ market:
   heatmap: 热力图
   movers: 涨跌榜
   anomalies: 异动
-  heatHint: 面积是每天的成交额（chaos），颜色是 24 小时涨跌：红涨绿跌。把指针放到色块上看详情。
-  heatDaily: "日成交约 %{value} c"
+  heatHint: 面积是每天的成交额（%{unit}），颜色是 24 小时涨跌：红涨绿跌。把指针放到色块上看详情。
+  heatDaily: "日成交约 %{value}"
   heatLabel: "热力图，成交额最大的 %{n} 个物品"
-  heatFoot: 只画了成交额最大的物品；不含 Chaos Orb 本身。
+  heatFoot: 只显示成交额最高的物品，不含计价通货本身。
   viewChart: 查看走势
   period: 时间段
   hour: 1 小时
@@ -235,9 +235,9 @@ item:
   alert: 设提醒
   alertOn: 提醒已开
   alertTitle: 价格提醒
-  alertHint: "现价 %{price} c。POBT 打开时会检查，到价后发系统通知。"
-  above: 涨到（c）以上
-  below: 跌到（c）以下
+  alertHint: "现价 %{price}。POBT 打开时会检查，到价后发系统通知。"
+  above: 涨到（%{unit}）以上
+  below: 跌到（%{unit}）以下
   aboveLabel: 涨到
   belowLabel: 跌到
   alertOff: 关闭提醒
@@ -293,10 +293,10 @@ watch:
   off: 提醒关
   noNotifications: 系统通知未开启，到价只会显示在这里
   remove: 移出自选
-  alertTitleUp: "%{item} 涨到 %{price} c"
-  alertTitleDown: "%{item} 跌到 %{price} c"
-  alertBodyUp: "已达到你设的 %{price} c 以上"
-  alertBodyDown: "已达到你设的 %{price} c 以下"
+  alertTitleUp: "%{item} 涨到 %{price}"
+  alertTitleDown: "%{item} 跌到 %{price}"
+  alertBodyUp: "已达到你设的 %{price} 以上"
+  alertBodyDown: "已达到你设的 %{price} 以下"
   oppAlerts: 机会提醒
   oppDipHint: 有新的物品跌到明显低于平常的价格时通知你
   oppCycleHint: 出现新的通货兑换环、转一圈能多换回来时通知你

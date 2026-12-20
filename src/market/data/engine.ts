@@ -425,7 +425,10 @@ async function fetchOther(offlineOnly: boolean): Promise<void> {
   const { league, prices, at: read } = await collect(src, get);
   const at = read ?? new Date(offlineOnly ? Math.min(...pages.map((p) => p.head.fetchedAt)) : Date.now()).toISOString();
   const before = meta();
-  if (!offlineOnly && before?.league === league && !pages.some((p) => p.changed)) {
+  // A failed refresh may already have cached new prices. Those pages come
+  // back with changed=false on retry, but are newer than the saved market.
+  const lastCheck = before ? Date.parse(checkedAt(before)) : 0;
+  if (!offlineOnly && before?.league === league && !pages.some((p) => p.changed || p.head.changedAt > lastCheck)) {
     const next: Meta = { ...before, checkedAt: new Date().toISOString() };
     await writeJson(file("meta.json"), next);
     meta.set(next);

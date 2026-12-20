@@ -8,7 +8,7 @@ import { ninja, OVERVIEWS, stubNinja } from "./testdata/ninja";
 function start(locale: string, options: Pick<OpenOptions, "storage" | "platform" | "modules" | "clock"> = {}) {
   const stub = stubNinja();
   const storage = { ...options.storage };
-  const app = open("./market.fixture.tsx", { locale, width: 1200, height: 800, network: stub.network, ...options, storage });
+  const app = openMarket({ locale, width: 1200, height: 800, network: stub.network, ...options, storage });
   return app.then((a) => Object.assign(a, { asked: stub.asked }));
 }
 
@@ -19,13 +19,26 @@ let headlessRun: Promise<boolean> | undefined;
  * over in Storage only headless, where the app has no data folder (on a platform each start has a folder of its own).
  * Those tests say so and end at once on a platform.
  */
-async function needsHeadless(why: string): Promise<boolean> {
+function isHeadless(): Promise<boolean> {
   // `modules` opens headless and is refused on a platform.
   headlessRun ??= open("./market.fixture.tsx", { modules: { nsh: { "Notifications.permission": () => "default" } }, network: {} }).then(
     () => true,
     () => false,
   );
-  if (await headlessRun) return false;
+  return headlessRun;
+}
+
+// Fixture pages are for PoE 1 unless the test supplies its own game. Never
+// let switching games in the running desktop app change the test data.
+async function openMarket(options: OpenOptions) {
+  if (await isHeadless()) {
+    options.modules = { "pobt/native": { "Pob.settings": JSON.stringify({ game: "Poe1" }) }, ...options.modules };
+  }
+  return open("./market.fixture.tsx", options);
+}
+
+async function needsHeadless(why: string): Promise<boolean> {
+  if (await isHeadless()) return false;
   console.log(`skipped on --target: ${why}`);
   return true;
 }
@@ -63,7 +76,7 @@ test("in English, the same opportunity in English", async () => {
 
 test("while it updates, the title bar says how far it is", async () => {
   // Every page takes a moment, as poe.ninja's do.
-  const app = await open("./market.fixture.tsx", {
+  const app = await openMarket({
     locale: "zh-CN",
     width: 1200,
     height: 800,
@@ -79,7 +92,7 @@ test("poe.ninja asking to slow down is waited out, then asked again", async () =
     if (request.url.includes("type=Fragment") && refused++ === 0) return { status: 429, headers: { "retry-after": "1" }, body: "" };
     return undefined;
   });
-  const app = await open("./market.fixture.tsx", { locale: "en-US", width: 1200, height: 800, network: stub.network });
+  const app = await openMarket({ locale: "en-US", width: 1200, height: 800, network: stub.network });
   await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 15000 });
   expect(stub.asked.filter((r) => r.url.includes("type=Fragment")).length).toBe(2);
@@ -106,7 +119,7 @@ test("poe.ninja is asked again only once the hour has passed, when the app is in
   if (await needsHeadless("setLifecycle is headless only")) return;
   const stub = stubNinja();
   const now = Date.parse("2026-11-27T08:00:00Z");
-  const app = await open("./market.fixture.tsx", { locale: "en-US", width: 1200, height: 800, network: stub.network, clock: { time: now } });
+  const app = await openMarket({ locale: "en-US", width: 1200, height: 800, network: stub.network, clock: { time: now } });
   await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   const once = stub.asked.length;
@@ -196,7 +209,7 @@ test("after the hour, poe.ninja is asked conditionally, and when nothing changed
   if (await needsHeadless("setLifecycle is headless only")) return;
   const stub = withVersions();
   const now = Date.parse("2026-11-27T08:00:00Z");
-  const app = await open("./market.fixture.tsx", { locale: "en-US", width: 1200, height: 800, network: stub.network, clock: { time: now } });
+  const app = await openMarket({ locale: "en-US", width: 1200, height: 800, network: stub.network, clock: { time: now } });
   await app.press("nav-opportunities");
   await app.waitFor("Buy the dip: The Doctor", { timeout: 10000 });
   const first = stub.asked.length;
@@ -228,7 +241,7 @@ async function offlineLater(hours: number, keep: (key: string) => boolean = () =
   await first.waitFor("低吸 疯医", { timeout: 10000 });
   await first.waitUntil(() => Object.keys(first.storage()).some((k) => k.startsWith("market.file:history/")));
   const storage = Object.fromEntries(Object.entries(first.storage()).filter(([k]) => keep(k)));
-  return open("./market.fixture.tsx", {
+  return openMarket({
     locale: "zh-CN",
     width: 1200,
     height: 800,
@@ -262,7 +275,7 @@ test("offline with the market cleared, it is made again from poe.ninja's pages k
 test("a first start with no network and nothing kept says so, and Retry asks again", async () => {
   let online = false;
   const stub = stubNinja(() => (online ? undefined : { error: "offline" }));
-  const app = await open("./market.fixture.tsx", { locale: "en-US", width: 1200, height: 800, network: stub.network });
+  const app = await openMarket({ locale: "en-US", width: 1200, height: 800, network: stub.network });
   await app.waitFor("POBT can't reach poe.ninja. If your browser opens it, POBT may need your proxy: set it under Network proxy on the launcher, then restart POBT.", { timeout: 15000 });
   await app.waitFor("Offline: poe.ninja can't be reached (a proxy may be needed)");
   online = true;
@@ -452,9 +465,31 @@ test("a toast shows whole, inside the window's bottom right corner", async () =>
   expect(box!.y).toBeGreaterThan(400);
 });
 
+test("POE2 market opens with a divine rate even when the currency page omits its primary pair", async () => {
+  if (await needsHeadless("the POE2 market uses a stand-in for the game setting")) return;
+  const app = await openMarket({
+    locale: "en",
+    width: 1200,
+    height: 800,
+    modules: { "pobt/native": { "Pob.settings": JSON.stringify({ game: "Poe2" }) } },
+    network: {
+      "https://poe.ninja/poe2/*": ({ url }: StubRequest) => {
+        if (url.includes("index-state")) return { body: { economyLeagues: [{ name: "Test League" }] } };
+        if (url.includes("type=Currency")) return { body: {
+          core: { primary: "divine", rates: { exalted: 320 } },
+          items: [{ id: "chaos", name: "Chaos Orb" }],
+          lines: [{ id: "chaos", primaryValue: 0.05, volumePrimaryValue: 1000 }],
+        } };
+        return { body: { lines: [] } };
+      },
+    },
+  });
+  await app.waitUntil(() => app.texts().some((s) => s.includes("Test League") && s.includes("1 div = 320 ex")), { timeout: 15000 });
+});
+
 test("Tencent's market: poecurrency.top's prices, and what it lacks from the official realm's with ~", async () => {
   const stub = stubNinja();
-  const app = await open("./market.fixture.tsx", {
+  const app = await openMarket({
     locale: "zh-CN",
     width: 1200,
     height: 800,

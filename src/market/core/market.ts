@@ -6,7 +6,7 @@
 // its risk, and the app says that prices move.
 
 import type { CrossDay, Kind, Price, Snapshot, Trades } from "./types";
-import { DEFAULT_MODEL, type ValueModel, liquidity, onExchange, worth } from "./value";
+import { DEFAULT_MODEL, type ValueModel, isBase, liquidity, onExchange, worth } from "./value";
 
 /** Something about a price worth a second look. */
 export type Tag =
@@ -18,6 +18,7 @@ export type Tag =
   | "thin"; // too few sellers to be sure of the price
 
 export interface Row {
+  baseCurrency?: boolean;
   id: string;
   name: string;
   baseType: string;
@@ -205,6 +206,7 @@ export function toRow(
     id: priceId(price),
     name: price.name,
     baseType: price.baseType,
+    baseCurrency: isBase(price) || undefined,
     local: price.local,
     borrowed: price.borrowed,
     kind: price.kind,

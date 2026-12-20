@@ -15,7 +15,7 @@ export const POE2_EXCHANGE = [
 ];
 export const POE2_UNIQUES = ["UniqueWeapons", "UniqueArmours", "UniqueAccessories", "UniqueFlasks", "UniqueCharms", "UniqueJewels", "UniqueSanctumRelics", "UniqueTablets"];
 
-type Rates = { exalted?: number; chaos?: number };
+type Rates = { exalted?: number; chaos?: number; divine?: number };
 export interface Poe2Exchange {
   core?: { primary?: string; rates?: Rates };
   lines?: { id: string; primaryValue: number; volumePrimaryValue?: number; sparkline?: { totalChange?: number; data?: (number | null)[] } }[];
@@ -44,14 +44,29 @@ function sparkOf(data?: (number | null)[]): number[] | undefined {
 
 /** The exalted orbs a divine is worth, from the first exchange page that says. */
 export function poe2Divine(exchange: Poe2Exchange[]): number {
-  return exchange.find((p) => (p.core?.rates?.exalted ?? 0) > 0)?.core?.rates?.exalted ?? 0;
+  for (const { core, lines } of exchange) {
+    const rates = core?.rates;
+    let divine = rates?.exalted ?? 0;
+    if (core?.primary === "exalted") {
+      const line = lines?.find((line) => line.id === "divine" && line.primaryValue > 0);
+      divine = line?.primaryValue ?? (rates?.divine ? 1 / rates.divine : 0);
+    } else if (core?.primary === "chaos") {
+      divine = rates?.divine ? divine / rates.divine : 0;
+    }
+    if (divine > 0 && Number.isFinite(divine)) return divine;
+  }
+  return 0;
 }
 
 /** Path of Exile 2's prices, in exalted orbs: each page's are in its primary currency (divines, or exalted orbs). A
  * unique's corrupted versions are left out. */
 export function poe2Prices(exchange: { type: string; page: Poe2Exchange }[], stash: { type: string; page: Poe2Stash }[]): Price[] {
   const divine = poe2Divine(exchange.map((e) => e.page));
-  const toExalted = (p: { core?: { primary?: string; rates?: Rates } }) => (p.core?.primary === "exalted" ? 1 : (p.core?.rates?.exalted ?? divine));
+  const toExalted = ({ core }: Poe2Exchange | Poe2Stash) => {
+    if (core?.primary === "exalted") return 1;
+    const rate = core?.rates?.exalted ?? 0;
+    return rate > 0 ? rate : core?.primary === "chaos" ? 0 : divine;
+  };
   const out: Price[] = [];
   for (const { type, page } of exchange) {
     const items = new Map((page.items ?? []).map((i) => [i.id, i]));
@@ -60,12 +75,14 @@ export function poe2Prices(exchange: { type: string; page: Poe2Exchange }[], sta
       if (!item || !(line.primaryValue > 0)) continue;
       const value = line.primaryValue * toExalted(page);
       // The volume is in the primary currency traded a day: in items, it is that over the price.
-      const volume = ((line.volumePrimaryValue ?? 0) * toExalted(page)) / value;
+      if (!(value > 0 && Number.isFinite(value))) continue;
+      const volume = (line.volumePrimaryValue ?? 0) / line.primaryValue;
       out.push({
         id: `${type}:${line.id}`,
         category: type,
         name: item.name,
         baseType: item.name,
+        baseCurrency: item.name === "Exalted Orb",
         kind: "currency",
         chaos: value,
         listings: Math.round(volume),
@@ -76,16 +93,23 @@ export function poe2Prices(exchange: { type: string; page: Poe2Exchange }[], sta
       });
     }
   }
+  // A primary currency can be absent from the list of traded pairs. Its
+  // conversion is still needed by toSnapshot and by the price patch.
+  if (divine && !out.some((p) => p.name === "Divine Orb")) {
+    out.push({ id: "Currency:divine", category: "Currency", name: "Divine Orb", baseType: "Divine Orb", kind: "currency", chaos: divine, listings: 0 });
+  }
   for (const { type, page } of stash) {
     for (const line of page.lines ?? []) {
       if (line.corrupted || !(line.primaryValue > 0)) continue;
+      const value = line.primaryValue * toExalted(page);
+      if (!(value > 0 && Number.isFinite(value))) continue;
       out.push({
         id: line.id !== undefined ? `${type}:${line.id}` : undefined,
         category: type,
         name: line.name,
         baseType: line.baseType ?? line.name,
         kind: "unique",
-        chaos: line.primaryValue * toExalted(page),
+        chaos: value,
         listings: line.listingCount ?? 0,
         change7d: line.sparkLine?.totalChange,
         spark: sparkOf(line.sparkLine?.data),
@@ -138,18 +162,19 @@ export function tencentPrices(game: "poe1" | "poe2", body: CurrencySummary): { p
   const base = game === "poe2" ? "e" : "c";
   const row = (en: string, zh: string) => all.find((i) => i.engname === en || i.item_name === zh);
   const divineRow = row("Divine Orb", "神圣石");
-  const divine = divineRow?.currency_unit === base ? priceOf(divineRow) : 0;
+  const exaltedRow = row("Exalted Orb", "崇高石");
   const chaosRow = row("Chaos Orb", "混沌石");
-  const chaos = game === "poe2" && chaosRow?.currency_unit === base ? priceOf(chaosRow) : 0;
-  const rates: Record<string, number> = { [base]: 1, d: divine, ...(chaos ? { c: chaos } : {}) };
+  const baseRow = game === "poe1" ? chaosRow : exaltedRow;
+  const rates: Record<string, number> = { [base]: 1 };
+  if (game === "poe2" && chaosRow && (chaosRow.currency_unit ?? base) === base) rates.c = priceOf(chaosRow);
+  if (divineRow) rates.d = priceOf(divineRow) * (rates[divineRow.currency_unit ?? base] ?? 0);
   let latest = "";
   const prices: Price[] = [];
   for (const i of all) {
     if (i.latest_datetime && i.latest_datetime > latest) latest = i.latest_datetime;
-    // The base unit has no price of its own (Path of Exile 1's chaos orb reads 0)
-    const value = game === "poe1" && i === chaosRow ? 1 : priceOf(i) * (rates[i.currency_unit ?? base] ?? 0);
-    if (!(value > 0)) continue;
-    const name = i.engname || i.item_name;
+    const value = i === baseRow ? 1 : priceOf(i) * (rates[i.currency_unit ?? base] ?? 0);
+    if (!(value > 0 && Number.isFinite(value))) continue;
+    const name = i === divineRow ? "Divine Orb" : i === chaosRow ? "Chaos Orb" : i === exaltedRow ? "Exalted Orb" : i.engname || i.item_name;
     const ratio = i.buy_avg_ratio ?? i.sell_avg_ratio;
     prices.push({
       id: `${i.category}:${i.item_name}`,
@@ -157,6 +182,7 @@ export function tencentPrices(game: "poe1" | "poe2", body: CurrencySummary): { p
       name,
       baseType: name,
       local: i.item_name,
+      baseCurrency: i === baseRow,
       kind: /命运卡/.test(i.category) ? "card" : "currency",
       chaos: value,
       listings: TENCENT_DEPTH,

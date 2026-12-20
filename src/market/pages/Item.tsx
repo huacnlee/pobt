@@ -12,7 +12,7 @@ import type { ItemDetail, Row as MarketRow, Tag } from "../data/types";
 import { stack } from "../nav";
 import { askNotifications } from "../data/alerts";
 import { PriceChart, type PricePoint } from "../ui/Chart";
-import { hours, price, trim } from "../ui/format";
+import { baseUnit, hours, price, trim } from "../ui/format";
 import { TagBadge } from "../ui/ItemRow";
 import { Disclaimer, Page } from "../ui/Page";
 import { Change, Stat } from "../ui/Stat";
@@ -66,12 +66,12 @@ function AlertPopover(props: { row: MarketRow }) {
       trigger={<Button label={watch()?.alertsOn ? t("item.alertOn") : t("item.alert")} icon="bell" size="sm" variant="outline" testID="alert" />}
     >
       <Text class="text-sm font-semibold text-popover-foreground">{t("item.alertTitle")}</Text>
-      <Text class="text-xs text-muted-foreground">{t("item.alertHint", { price: trim(props.row.chaos) })}</Text>
-      <Field label={t("item.above")}>
-        <NumberField value={above()} onChange={(v) => above.set(v)} label={t("item.aboveLabel")} min={0} step={0.5} suffix="c" />
+      <Text class="text-xs text-muted-foreground">{t("item.alertHint", { price: price(props.row.chaos) })}</Text>
+      <Field label={t("item.above", { unit: baseUnit() })}>
+        <NumberField value={above()} onChange={(v) => above.set(v)} label={t("item.aboveLabel")} min={0} step={0.5} suffix={baseUnit()} />
       </Field>
-      <Field label={t("item.below")}>
-        <NumberField value={below()} onChange={(v) => below.set(v)} label={t("item.belowLabel")} min={0} step={0.5} suffix="c" />
+      <Field label={t("item.below", { unit: baseUnit() })}>
+        <NumberField value={below()} onChange={(v) => below.set(v)} label={t("item.belowLabel")} min={0} step={0.5} suffix={baseUnit()} />
       </Field>
       <View class="flex-row justify-end gap-2">
         <If when={watch()?.alertsOn}>
@@ -144,7 +144,7 @@ function Detail(props: { detail: ItemDetail; compare: string; onCompare: (league
     <>
       <View class="flex-row flex-wrap items-start gap-8">
         <ItemArt icon={row().icon} name={row().name} size={64} class="rounded-(--radius) border border-border bg-card" />
-        <Stat label={t("item.now")} value={price(row().chaos, props.detail.divine)} hint={row().chaos >= props.detail.divine ? `${trim(row().chaos)} c` : undefined} />
+        <Stat label={t("item.now")} value={price(row().chaos, props.detail.divine)} hint={row().chaos >= props.detail.divine ? price(row().chaos) : undefined} />
         <View class="gap-1">
           <Text class="text-xs text-muted-foreground">{t("item.changes")}</Text>
           <View class="h-8 flex-row items-center gap-4">

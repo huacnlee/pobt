@@ -8,7 +8,7 @@ import { engine, marketSource } from "../data/engine";
 import { fetchRows, fetchSummary, kindLabel, KINDS, retry, search } from "../data/market";
 import type { Brief, HeatCell, Kind, Period, Row as MarketRow, Summary } from "../data/types";
 import { openItem } from "../nav";
-import { ago, hours, percent, price, trim } from "../ui/format";
+import { baseUnit, ago, hours, percent, price } from "../ui/format";
 import { ItemArt } from "../ui/ItemArt";
 import { Sparkline } from "../ui/Chart";
 import { ItemRow } from "../ui/ItemRow";
@@ -134,11 +134,11 @@ function Heatmap(props: { summary: Summary }) {
   return (
     <View class="gap-3">
       <View class="h-9 flex-row items-center gap-3">
-        <If when={shown()} else={<Text class="text-sm text-muted-foreground">{t("market.heatHint")}</Text>}>
+        <If when={shown()} else={<Text class="text-sm text-muted-foreground">{t("market.heatHint", { unit: baseUnit() })}</Text>}>
           {(n) => (
             <>
               <Text class="text-sm font-semibold text-foreground">{n().name}</Text>
-              <Text class="text-sm tabular-nums text-muted-foreground">{t("market.heatDaily", { value: trim(n().value ?? 0) })}</Text>
+              <Text class="text-sm tabular-nums text-muted-foreground">{t("market.heatDaily", { value: price(n().value ?? 0) })}</Text>
               <Change value={n().change} />
               <View class="flex-1" />
               <Button label={t("market.viewChart")} size="sm" variant="ghost" trailingIcon="chevron-right" onPress={() => openItem(n().id, n().name)} />
@@ -273,7 +273,7 @@ export function Market() {
   return (
     <Page
       title={t("market.title")}
-      subtitle={summary() ? t("common.updated", { league: summary()!.league, ago: ago(summary()!.at), divine: Math.round(summary()!.divine) }) : t("common.loading")}
+      subtitle={summary() ? t("common.updated", { league: summary()!.league, ago: ago(summary()!.at), divine: price(summary()!.divine) }) : t("common.loading")}
       actions={
         <>
           <Segmented

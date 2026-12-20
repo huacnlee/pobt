@@ -8,7 +8,7 @@ import { engine } from "../data/engine";
 import { fetchSummary, findRow, itemIcons } from "../data/market";
 import { ItemArt } from "../ui/ItemArt";
 import { openItem } from "../nav";
-import { day, price, signedChaos, trim } from "../ui/format";
+import { baseUnit, day, price, signedChaos, trim } from "../ui/format";
 import { Page } from "../ui/Page";
 import { Stat } from "../ui/Stat";
 import { Button, IconButton, Field, Input, NumberField, confirm, Modal, popup, popupEnding, popupStarting, Badge, Card, Section, Empty, toast } from "../../ui";
@@ -29,7 +29,7 @@ function SellPopover(props: { trade: Trade }) {
       trigger={<Button label={t("ledger.sell")} size="sm" variant="outline" />}
     >
       <Field label={t("ledger.sellPrice")} hint={t("opp.paidHint")}>
-        <NumberField value={sell()} onChange={(v) => sell.set(v)} label={t("ledger.sellLabel")} min={0} step={0.5} suffix="c" />
+        <NumberField value={sell()} onChange={(v) => sell.set(v)} label={t("ledger.sellLabel")} min={0} step={0.5} suffix={baseUnit()} />
       </Field>
       <Button
         label={t("ledger.confirm")}
@@ -127,7 +127,7 @@ function AddTrade(props: { open: boolean; onOpenChange: (open: boolean) => void 
         </View>
         <View class="flex-1">
           <Field label={t("ledger.buy")}>
-            <NumberField value={buy()} onChange={(v) => buy.set(v)} label={t("ledger.buy")} min={0} step={0.5} suffix="c" />
+            <NumberField value={buy()} onChange={(v) => buy.set(v)} label={t("ledger.buy")} min={0} step={0.5} suffix={baseUnit()} />
           </Field>
         </View>
       </View>

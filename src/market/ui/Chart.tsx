@@ -2,7 +2,7 @@
 import { reduceMotion, signal, Text, token, View } from "nsh";
 import { t } from "../data/i18n";
 import { Area, Bar, Grid, Line, Plot, PlotAxis } from "nsh/base/plot";
-import { day, price as fmtPrice, trim } from "./format";
+import { baseUnit, day, price as fmtPrice, trim } from "./format";
 
 /** A row's last days, static: no axes, no motion, colored by its direction. */
 export function Sparkline(props: { values: number[] | undefined; class?: string }) {
@@ -40,7 +40,7 @@ export function PriceChart(props: {
   const top = () => Math.max(1, ...props.points.map((p) => Math.max(p.chaos, p.compare ?? 0)));
   // Dear items are drawn in divines, so the axis takes round steps of the unit the price is read in.
   const unit = () => (props.divine > 0 && top() >= props.divine ? props.divine : 1);
-  const unitName = () => (unit() === 1 ? "c" : "div");
+  const unitName = () => (unit() === 1 ? baseUnit() : "div");
   const max = () => (top() / unit()) * 1.1;
   // About five ticks along the days, evenly spaced rows.
   const dayTicks = () => {

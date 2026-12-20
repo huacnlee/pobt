@@ -61,7 +61,7 @@ export function search(rows: Row[], query: string, limit = 200): Row[] {
 
 /** The kind an id belongs to, from the poe.ninja page in front of its colon. */
 export function kindOfId(id: string): Kind {
-  const page = id.split(":")[0].toLowerCase();
+  const page = id.replace(/^borrowed:/, "").split(":")[0].toLowerCase();
   if (page === "currency" || page === "fragment") return "currency";
   if (page.includes("card")) return "card";
   if (page.startsWith("unique")) return "unique";

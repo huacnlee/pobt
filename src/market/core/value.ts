@@ -13,7 +13,7 @@
 import type { Price } from "./types";
 
 /** What the model reads of a price. */
-export type Priced = Pick<Price, "kind" | "baseType" | "chaos" | "listings" | "volume" | "change7d">;
+export type Priced = Pick<Price, "kind" | "baseType" | "baseCurrency" | "chaos" | "listings" | "volume" | "change7d">;
 
 export interface ValueModel {
   /** Chaos it costs to sell one stack on the exchange, and one item on the trade site. */
@@ -41,12 +41,12 @@ export function onExchange(price: Priced): boolean {
   return price.kind === "currency" || price.kind === "card";
 }
 
-/** The Chaos Orb is what everything is counted in: it needs no selling. */
-const isChaos = (price: Priced) => price.kind === "currency" && price.baseType === "Chaos Orb";
+/** The market's base currency needs no selling. */
+export const isBase = (price: Priced) => price.baseCurrency ?? (price.kind === "currency" && price.baseType === "Chaos Orb");
 
 /** 0–1: how surely and how soon the item turns into its price. */
 export function liquidity(price: Priced, model: ValueModel = DEFAULT_MODEL): number {
-  if (isChaos(price)) return 1;
+  if (isBase(price)) return 1;
   const market = onExchange(price) ? "exchange" : "trade";
   if (market === "trade" && price.listings < model.minListings) return 0;
   const depth = Math.max(price.volume ?? price.listings, 0);
@@ -59,7 +59,7 @@ export function liquidity(price: Priced, model: ValueModel = DEFAULT_MODEL): num
 /** Chaos a stack of `stack` is worth, after liquidity and the cost to sell; can be below 0. */
 export function worth(price: Priced, stack = 1, model: ValueModel = DEFAULT_MODEL): number {
   const market = onExchange(price) ? "exchange" : "trade";
-  return price.chaos * stack * liquidity(price, model) - (isChaos(price) ? 0 : model.cost[market]);
+  return price.chaos * stack * liquidity(price, model) - (isBase(price) ? 0 : model.cost[market]);
 }
 
 /**
@@ -69,5 +69,5 @@ export function stackFor(price: Priced, chaos: number, model: ValueModel = DEFAU
   const market = onExchange(price) ? "exchange" : "trade";
   const perOne = price.chaos * liquidity(price, model);
   if (!(perOne > 0)) return undefined;
-  return Math.max(1, Math.ceil((chaos + (isChaos(price) ? 0 : model.cost[market])) / perOne - 1e-9));
+  return Math.max(1, Math.ceil((chaos + (isBase(price) ? 0 : model.cost[market])) / perOne - 1e-9));
 }

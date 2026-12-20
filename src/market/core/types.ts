@@ -7,6 +7,8 @@ export type Kind =
 
 /** One price, from any source, as the value model reads it. */
 export interface Price {
+  /** The market's unit of account, when it differs from the PoE 1 default. */
+  baseCurrency?: boolean;
   /** Stable across days: the poe.ninja page and its id there (`Currency:divine`, `UniqueAccessory:135098`). Absent on
    * prices made by hand (tests, fixtures); `priceId` then makes one from the name. */
   id?: string;

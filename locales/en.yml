@@ -8,7 +8,7 @@ common:
   cancel: Cancel
   save: Save
   delete: Delete
-  updated: "%{league} · updated %{ago} · 1 div = %{divine} c"
+  updated: "%{league} · updated %{ago} · 1 div = %{divine}"
   navigation: Navigation
   trend: Trend
   loadFailed: Could not load
@@ -198,10 +198,10 @@ market:
   heatmap: Heat map
   movers: Movers
   anomalies: Anomalies
-  heatHint: Size is what trades a day (in chaos), color the 24-hour change. Point at a tile for its details.
-  heatDaily: "About %{value} c a day"
+  heatHint: Size is what trades a day (in %{unit}), color the 24-hour change. Point at a tile for its details.
+  heatDaily: "About %{value} a day"
   heatLabel: "Heat map of the %{n} items that trade most"
-  heatFoot: Only the items that trade most are drawn; Chaos Orb itself is not.
+  heatFoot: The map shows the most traded items and excludes the base currency.
   viewChart: Price chart
   period: Period
   hour: 1 hour
@@ -235,9 +235,9 @@ item:
   alert: Set alert
   alertOn: Alert on
   alertTitle: Price alert
-  alertHint: "Now %{price} c. Checked while POBT is open; a notification comes when it gets there."
-  above: Up to (c) or more
-  below: Down to (c) or less
+  alertHint: "Now %{price}. Checked while POBT is open; a notification comes when it gets there."
+  above: Up to (%{unit}) or more
+  below: Down to (%{unit}) or less
   aboveLabel: Up to
   belowLabel: Down to
   alertOff: Turn off alert
@@ -293,10 +293,10 @@ watch:
   off: Alert off
   noNotifications: Notifications are off; hits show only here
   remove: Remove from watchlist
-  alertTitleUp: "%{item} up to %{price} c"
-  alertTitleDown: "%{item} down to %{price} c"
-  alertBodyUp: "It reached your %{price} c or more"
-  alertBodyDown: "It reached your %{price} c or less"
+  alertTitleUp: "%{item} up to %{price}"
+  alertTitleDown: "%{item} down to %{price}"
+  alertBodyUp: "It reached your %{price} or more"
+  alertBodyDown: "It reached your %{price} or less"
   oppAlerts: Opportunity alerts
   oppDipHint: Notify when a new item falls well below its usual price
   oppCycleHint: Notify when a new loop of currency trades ends with more than it started

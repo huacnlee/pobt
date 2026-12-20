@@ -3,7 +3,7 @@
 // update when it is due). Nothing runs while the app is closed.
 import { Notifications } from "nsh";
 import { itemName, t } from "./i18n";
-import { trim } from "../ui/format";
+import { price, trim } from "../ui/format";
 import { crossings, newOpportunities, seenOpportunities, settings, updateWatch, watchlist } from "./local";
 import { ensureFresh, onComputed } from "./engine";
 import { fetchOpportunities, fetchRows } from "./market";
@@ -38,9 +38,9 @@ export async function checkAlerts(): Promise<number> {
     for (const f of fired) {
       await Notifications.show({
         id: `alert:${f.watch.id}`,
-        title: t(f.direction === "above" ? "watch.alertTitleUp" : "watch.alertTitleDown", { item: itemName(f.watch.name), price: trim(f.chaos) }),
+        title: t(f.direction === "above" ? "watch.alertTitleUp" : "watch.alertTitleDown", { item: itemName(f.watch.name), price: price(f.chaos) }),
         body: t(f.direction === "above" ? "watch.alertBodyUp" : "watch.alertBodyDown", {
-          price: trim((f.direction === "above" ? f.watch.above : f.watch.below)!),
+          price: price((f.direction === "above" ? f.watch.above : f.watch.below)!),
         }),
       }).catch(() => false);
     }

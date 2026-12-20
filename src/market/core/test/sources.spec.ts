@@ -1,6 +1,27 @@
 import { expect, test } from "bun:test";
 import { borrow, poe2Divine, poe2Prices, tencentPrices } from "../sources";
 import type { Price } from "../types";
+import { worth } from "../value";
+
+test("an exalted market supplies the divine rate for stash pages without rates", () => {
+  const page = { core: { primary: "exalted", rates: { exalted: 1 } }, lines: [{ id: "divine", primaryValue: 320 }] };
+  const stash = [{ type: "UniqueJewels", page: { lines: [{ name: "Jewel", primaryValue: 0.5 }] } }];
+  expect(poe2Divine([page])).toBe(320);
+  expect(poe2Prices([{ type: "Currency", page }], stash).map((p) => p.chaos)).toEqual([320, 160]);
+  expect(poe2Prices([], stash)).toEqual([]);
+});
+
+test("POE2 Tencent prices with Chinese names and a divine quoted in chaos", () => {
+  const { prices } = tencentPrices("poe2", [{ items: [
+    { item_name: "崇高石", currency_unit: "e", latest_buy1: 0 },
+    { item_name: "混沌石", currency_unit: "e", latest_buy1: 20 },
+    { item_name: "神圣石", currency_unit: "c", latest_buy1: 15 },
+    { item_name: "测试", currency_unit: "d", latest_buy1: 2 },
+  ] }]);
+  expect(prices.map((p) => [p.name, p.chaos])).toEqual([["Exalted Orb", 1], ["Chaos Orb", 20], ["Divine Orb", 300], ["测试", 600]]);
+  expect(worth(prices[0], 10)).toBe(10);
+  expect(worth(prices[1])).toBeLessThan(20);
+});
 
 test("Path of Exile 2 on poe.ninja: prices in exalted orbs, from each page's primary currency", () => {
   const exchange = [

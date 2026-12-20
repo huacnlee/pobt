@@ -116,7 +116,7 @@ export function Opportunities() {
   const subtitle = () => {
     const file = data();
     if (!file) return t("common.loading");
-    return t("common.updated", { league: file.league, ago: ago(file.at), divine: Math.round(file.divine) });
+    return t("common.updated", { league: file.league, ago: ago(file.at), divine: price(file.divine) });
   };
   return (
     <Page

@@ -77,7 +77,7 @@ export function tradedValue(r: Row): number {
 export function summarize(view: MarketView, cells = 80): Summary {
   const counts = { currency: 0, card: 0, unique: 0, base: 0 } as Record<Kind, number>;
   for (const r of view.rows) counts[r.kind]++;
-  const ranked = view.rows.filter((r) => !(r.kind === "currency" && r.name === "Chaos Orb")).sort((a, b) => tradedValue(b) - tradedValue(a));
+  const ranked = view.rows.filter((r) => !r.baseCurrency).sort((a, b) => tradedValue(b) - tradedValue(a));
   const heatmap = ranked.slice(0, cells).map((r) => ({
     id: r.id,
     name: r.name,

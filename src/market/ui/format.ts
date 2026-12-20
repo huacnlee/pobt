@@ -6,6 +6,7 @@ import { t } from "../data/i18n";
 
 /** The base unit of the market shown (source.ts): `c` for chaos orbs, `ex` for Path of Exile 2's exalted orbs. */
 let unit = "c";
+export const baseUnit = () => unit;
 export function setUnit(u: string) {
   unit = u;
 }
