@@ -12,8 +12,8 @@
 #
 # Each build's number is its version's, times 1000 (0.8.1: 801000): POBT Pro's packages for that version take the
 # numbers after it (801001, ...), so they run on it, and a newer POBT, whose number is above them, replaces them.
-# The Pro package of the version, published on the release `pro-v<version>` by POBT Pro's own workflow (the `pro` job
-# starts it and waits), ships in each archive (`pro/`), for the app to put in place at its first start; POBT Pro's
+# The Pro package of the version, published on the release `pro-v<version>` from POBT Pro's own repository before the
+# tag (the `pro` job checks it is there), ships in each archive (`pro/`), for the app to put in place at its first start; POBT Pro's
 # code is never built here, and a tagged release never ships without it.
 name: Release
 on:
@@ -36,10 +36,9 @@ defaults:
     shell: bash
 
 jobs:
-  # POBT Pro for this version, published as the release `pro-v<version>` before any platform is packaged: a tag starts
-  # POBT Pro's own Release workflow (its private repository builds, signs and uploads it) with the NSH commit these
-  # packages build with, and waits for the package; one published already is kept. Needs the secret
-  # PRO_DISPATCH_TOKEN (a token that may run huacnlee/pobt-pro's workflows). Run by hand, it only says what is there.
+  # POBT Pro for this version, published already as the release `pro-v<version>` (from its private repository, by hand:
+  # CONTRIBUTING.md, Releasing): a tag without it stops here, before any platform is packaged. Run by hand, it only
+  # says what is there.
   pro:
     runs-on: ubuntu-24.04
     outputs:
@@ -53,36 +52,21 @@ jobs:
             sed -n 's/.*"commit": *"\([0-9a-f]\{40\}\)".*/\1/p')
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::No commit in the nightly's nsh-release.json"; exit 1; }
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
-      - name: Publish POBT Pro for this version
+      - name: POBT Pro for this version
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          DISPATCH_TOKEN: ${{ secrets.PRO_DISPATCH_TOKEN }}
-          NSH: ${{ steps.nsh.outputs.commit }}
         run: |
           version="$(node -p "require('./nsh.json').version")"
           [ "$GITHUB_REF_TYPE" != tag ] || version="${GITHUB_REF_NAME#v}"
-          published() { gh release view "pro-v$version" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx latest.json.sig; }
-          if published; then
-            echo "POBT Pro $version is published already (pro-v$version)"
-            exit 0
-          fi
-          if [ "$GITHUB_REF_TYPE" != tag ]; then
+          if gh release view "pro-v$version" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx latest.json.sig; then
+            echo "POBT Pro $version is published (pro-v$version)"
+          elif [ "$GITHUB_REF_TYPE" != tag ]; then
             echo "::warning title=No POBT Pro package::pro-v$version is not published: this build (by hand) ships without POBT Pro"
-            exit 0
+          else
+            echo "::error::POBT Pro $version is not published (pro-v$version): publish it from huacnlee/pobt-pro, then run this release again (CONTRIBUTING.md, Releasing)"
+            exit 1
           fi
-          [ -n "$DISPATCH_TOKEN" ] || { echo "::error::The secret PRO_DISPATCH_TOKEN is not set: POBT Pro cannot be built for $version (CONTRIBUTING.md, Releasing)"; exit 1; }
-          GH_TOKEN="$DISPATCH_TOKEN" gh workflow run release.yml -R huacnlee/pobt-pro -f ref="$GITHUB_REF_NAME" -f iteration=1 -f nsh="$NSH"
-          # its build, check, signature and upload: an hour at most
-          for i in $(seq 1 120); do
-            sleep 30
-            if published; then
-              echo "POBT Pro $version is published (pro-v$version)"
-              exit 0
-            fi
-          done
-          echo "::error::POBT Pro $version was not published within an hour: see huacnlee/pobt-pro's Release workflow, then run this release again"
-          exit 1
 
   package:
     needs: pro

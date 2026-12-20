@@ -117,22 +117,17 @@ The art in `assets/ui` and `icon.png` is drawn by scripts (`bun add @resvg/resvg
 1. Bump `version` in `nsh.json` and `Cargo.toml`; in release-notes.md and release-notes.zh-CN.md, rename the
    "Unreleased" section to `## X.Y.Z — <date>` and start an empty one above it; push it to `main`. The release's
    notes on GitHub are that section of both files (the workflow stops without them).
-2. Push a tag `vX.Y.Z` on that commit. The Release workflow's first job (`pro`) makes sure POBT Pro is published for
-   that version: unless the release `pro-vX.Y.Z` is there already, it starts POBT Pro's own Release workflow (its
-   private repository builds, checks, signs and uploads it, on this tag and with the NSH commit these packages build
-   with) and waits for the package, an hour at most. Then it packages Windows, macOS and Linux, each with that Pro
-   package, writes the updater's `latest.json` and its signature, and publishes the GitHub release; installed apps
-   update from it. Each build's number is its version's times 1000 (0.8.1: 801000).
+2. Publish POBT Pro for that commit, from its private repository (its README's "Releasing"), with the NSH nightly the
+   release will build with: the release `pro-vX.Y.Z`.
+3. Push a tag `vX.Y.Z` on that commit. The Release workflow's first job (`pro`) checks that `pro-vX.Y.Z` is there;
+   then it packages Windows, macOS and Linux, each with that Pro package, writes the updater's `latest.json` and its
+   signature, and publishes the GitHub release; installed apps update from it. Each build's number is its version's
+   times 1000 (0.8.1: 801000).
 
-A tagged release never ships without POBT Pro: if Pro is not published (its workflow failed, the secret below is
-missing), the release stops; run it again once Pro is there. Run by hand, the workflow builds without Pro and says so.
-A later Pro iteration of a released version is POBT Pro's workflow run by hand (`iteration` 2, 3, …).
+A tagged release never ships without POBT Pro: if Pro is not published, the release stops; run it again once Pro is
+there. Run by hand, the workflow builds without Pro and says so.
 
-The secret `PRO_DISPATCH_TOKEN` (a token that may run huacnlee/pobt-pro's workflows) lets the release start POBT
-Pro's; POBT Pro's repository holds the keys that sign it and a token that may write this repository's releases (its
-README's "Releasing").
-
-The Release workflow never builds POBT Pro (its code is private): it downloads what POBT Pro's workflow published on
+The Release workflow never builds POBT Pro (its code is private): it downloads what POBT Pro's repository published on
 `pro-vX.Y.Z` (the package, its manifest and the manifest's signature), checks that the manifest names that package
 and its hash and a build of that version (801001 to 801999 for 0.8.1), and puts the three files in `pro/` beside the
 program (`Contents/Resources/pro` in the macOS bundle). At its first start the app serves that folder on 127.0.0.1
