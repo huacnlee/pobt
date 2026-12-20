@@ -20,7 +20,7 @@ import { Badge, Button, Card, Checkbox, Empty, IconButton, Input, NumberField, S
 import { t, tx } from "../market/data/i18n";
 import { Page } from "../market/ui/Page";
 import { trim } from "../market/ui/format";
-import { leagueLockOf, realmNameOf, realmsOf, siteQuery } from "../editor/market-realm";
+import { followState, leagueLockOf, realmNameOf, realmsOf, siteQuery } from "../editor/market-realm";
 import { currentLeague } from "../editor/leagues";
 import { ageOf, listingRows, offerRows, offerSides, stackValue } from "./core/listing";
 import { type Either, type PriceFilters, priceOptions, type Range, rollFloor, searchOf, type Status } from "./core/price";
@@ -202,7 +202,10 @@ const INFLUENCES = ["shaper", "elder", "crusader", "redeemer", "hunter", "warlor
  * locked to in the title bar or its site's current one (neither: one chosen for this item alone). */
 function marketOf(c: Checked): string {
   const lock = leagueLockOf(c.realm);
-  const current = currentLeague((siteLeagues()[c.realm] ?? []).map((id) => ({ id, text: id })));
+  const list = (siteLeagues()[c.realm] ?? []).map((id) => ({ id, text: id }));
+  const current = currentLeague(list);
+  const follow = followState(c.realm, list);
+  if (follow?.character && follow.league === c.league) return [realmNameOf(c.realm || "pc"), c.league ?? follow.missing, t("price.following", { name: follow.character })].join(" · ");
   const mode = !c.league ? null : lock ? (lock === c.league ? "locked" : null) : current === c.league ? "auto" : null;
   return [realmNameOf(c.realm || "pc"), c.league, mode && tx(`price.leagueMode.${mode}`)].filter(Boolean).join(" · ");
 }
@@ -465,6 +468,9 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
         >
           {(f) => <Filters c={c()} f={f()} set={(change) => draft.set({ ...f(), ...change })} onSubmit={search} />}
         </If>
+      </If>
+      <If when={followState(c().realm, [])?.unknown}>
+        <Text class="text-xs text-warning">{t("price.unknownCharacter")}</Text>
       </If>
       <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-2">
         <If when={leagues().length}>

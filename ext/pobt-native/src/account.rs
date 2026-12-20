@@ -559,6 +559,42 @@ fn characters(req: &Request) -> Result<Value, String> {
     Ok(serde_json::to_value(&account).unwrap_or_default())
 }
 
+/// The character the account plays, of its site's list: the one it marks as such (`current`, `lastActive`), else the
+/// last played where it says when. None when it says neither: the list's order tells nothing.
+fn active(characters: &[Value]) -> Option<&Value> {
+    let marked = |c: &&Value| ["current", "lastActive"].iter().any(|k| c.get(*k).and_then(Value::as_bool) == Some(true));
+    let played = |c: &Value| c.get("lastLoginTime").and_then(|t| t.as_u64().or_else(|| t.as_str()?.parse().ok())).unwrap_or(0);
+    characters.iter().find(marked).or_else(|| characters.iter().filter(|c| played(c) > 0).max_by_key(|c| played(c)))
+}
+
+/// The character played now on an account kept (the first of `realm` named `name`), asked of its site in the background:
+/// the browser is never opened to sign in. `{ name, league }`.
+pub fn active_character(realm: &str, name: &str) -> Result<Value, String> {
+    let mut account = accounts().into_iter().find(|a| a.realm == realm && a.name == name).ok_or("needAccount")?;
+    let list = if account.poe2() {
+        let before = account.token.clone();
+        let answer = crate::oauth::api_quiet(&mut account, "/character/poe2");
+        if account.token != before {
+            // renewed: the old refresh token is no longer taken
+            account.name = name.to_string();
+            keep_token(&account);
+        }
+        answer?.get_mut("characters").map(Value::take).unwrap_or_default()
+    } else {
+        json(&get(&account, &format!("character-window/get-characters?{}", account.query(None)))?)?
+    };
+    let characters: Vec<Value> = list
+        .as_array()
+        .ok_or("network: not a list")?
+        .iter()
+        .filter(|c| account.poe2() || account.tencent() || c.get("realm").and_then(Value::as_str).is_none_or(|r| r == realm))
+        .cloned()
+        .collect();
+    let c = active(&characters).ok_or("unknownCharacter")?;
+    let league = c.get("league").and_then(Value::as_str).filter(|l| !l.is_empty()).ok_or("unknownCharacter")?;
+    Ok(serde_json::json!({ "name": c.get("name"), "league": league }))
+}
+
 /// Path of Exile 2's characters, from its API, signed in to first when need be.
 fn poe2_characters(mut account: Account) -> Result<Value, String> {
     set_step("characters");
@@ -793,6 +829,16 @@ fn export_wegame(req: &Request, name: &str) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_active_character() {
+        let name = |v: Value| active(v.as_array().unwrap()).map(|c| c["name"].as_str().unwrap().to_string());
+        let j = |s: &str| serde_json::from_str::<Value>(s).unwrap();
+        assert_eq!(name(j(r#"[{"name":"A","lastLoginTime":9},{"name":"B","current":true}]"#)).as_deref(), Some("B"));
+        assert_eq!(name(j(r#"[{"name":"A"},{"name":"B","lastActive":true}]"#)).as_deref(), Some("B"));
+        assert_eq!(name(j(r#"[{"name":"A","lastLoginTime":5},{"name":"B","lastLoginTime":"7"}]"#)).as_deref(), Some("B"));
+        assert_eq!(name(j(r#"[{"name":"A"},{"name":"B","current":false}]"#)), None);
+    }
 
     #[test]
     fn encodes_names() {

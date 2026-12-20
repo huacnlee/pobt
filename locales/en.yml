@@ -189,6 +189,8 @@ market:
     kakao: Korea
   game: Game
   realm: Realm
+  leagueFollow: "Follow: %{who}"
+  leagueFollowPlayed: Follow the character played
   leagueCurrent: Current league
   leagueAuto: "Current league (%{league})"
   leagueEnded: "%{league} (ended)"
@@ -860,6 +862,9 @@ price:
   rateLimited: "The trade site asks to wait %{seconds} s before searching again"
   unknownName: "%{site} does not know this item's name"
   noLeague: The trade site lists no league
+  following: "following %{name}"
+  untradable: "The trade site has no market for %{name}'s league, %{league}: choose another in the title bar."
+  unknownCharacter: "The character played could not be told, so this is the current league. Check the account on the Characters page, or lock a league in the title bar."
   leagueGone: "The league locked to in the title bar, %{league}, is no longer on the trade site: choose another there."
   leagueMode:
     auto: current league

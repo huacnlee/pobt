@@ -1,7 +1,7 @@
 // The league a trade search goes to (src/editor/leagues.ts), on each realm's own list, and the one locked to in the title
 // bar: run with `bun test src/market/core`.
 import { describe, expect, test } from "bun:test";
-import { chosenLeague, currentLeague } from "../../../editor/leagues";
+import { chosenLeague, currentLeague, followedLeague } from "../../../editor/leagues";
 
 describe("currentLeague", () => {
   test("Tencent's site: its own league ids, not the official site's", () => {
@@ -39,5 +39,16 @@ describe("chosenLeague", () => {
   test("a site not reached keeps the lock", () => {
     expect(chosenLeague([], "Standard")).toEqual({ league: "Standard", locked: true, missing: null });
     expect(chosenLeague([], null)).toEqual({ league: null, locked: false, missing: null });
+  });
+});
+
+describe("followedLeague", () => {
+  const official = ["Standard", "Keepers", "Hardcore Keepers"].map((id) => ({ id, text: id }));
+
+  test("the character's league; one not traded is said; a character not known leaves the current one, said so", () => {
+    expect(followedLeague(official, { name: "A", league: "Hardcore Keepers" })).toMatchObject({ league: "Hardcore Keepers", character: "A", unknown: false });
+    expect(followedLeague(official, { name: "A", league: "SSF Keepers" })).toMatchObject({ league: null, missing: "SSF Keepers" });
+    expect(followedLeague([], { name: "A", league: "Standard" })).toMatchObject({ league: "Standard", missing: null });
+    expect(followedLeague(official, { error: "login" })).toMatchObject({ league: "Keepers", unknown: true, character: null });
   });
 });

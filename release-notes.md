@@ -6,6 +6,11 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+### Price check
+- The league in the title bar can follow the character you play on an account of the Characters page (Path of Exile's
+  official and Tencent's, Path of Exile 2's official). A league the trade site has no market for is said, never
+  replaced by another.
+
 ## 0.15.6 — 2026-12-19
 
 ### Passive tree (PoE2)

@@ -116,7 +116,7 @@ async function leagueOf(realm: Realm): Promise<string | null> {
   const list = await leagueList(realm).catch(() => []);
   if (list.length) siteLeagues.update((all) => ({ ...all, [realm.id]: list.map((l) => l.id) }));
   const chosen = await loadLeague(realm);
-  if (chosen.missing) throw new Error(t("price.leagueGone", { league: chosen.missing }));
+  if (chosen.missing) throw new Error(chosen.character ? t("price.untradable", { name: chosen.character, league: chosen.missing }) : t("price.leagueGone", { league: chosen.missing }));
   return chosen.league;
 }
 
@@ -166,7 +166,8 @@ async function price(c: Checked): Promise<Checked> {
   if ((c.item.site?.language ?? c.item.language) !== siteLanguage(realm)) return { ...base, error: t("price.language") };
   if (c.item.site?.missing.length) return { ...base, error: t("price.untranslated", { names: c.item.site.missing.join(", ") }) };
   try {
-    const league = c.league ?? (await inTime(leagueOf(realm)));
+    // the realm changed since: the league was another site's
+    const league = (realm.id === c.realm ? c.league : null) ?? (await inTime(leagueOf(realm)));
     if (!league) throw new Error(t("price.noLeague"));
     base.league = league;
     if (!c.filters && hasBulkExchange(realm.host)) {

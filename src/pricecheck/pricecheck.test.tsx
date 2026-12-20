@@ -21,7 +21,7 @@ const STATS = JSON.stringify([
 type Search = { realm: string; league: string; search: { query: Record<string, any> } };
 
 /** The page, its searches of the trade site answered by `listings` and kept in `asked`. */
-function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], url: "https://www.pathofexile.com/trade/search/Keepers/x" }), storage?: Record<string, string>, settings = POE1, sequence?: () => number) {
+function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], url: "https://www.pathofexile.com/trade/search/Keepers/x" }), storage?: Record<string, string>, settings = POE1, sequence?: () => number, active: () => object = () => ({ error: "login" })) {
   const asked: Search[] = [];
   const bulk: object[] = [];
   return open("./pricecheck.fixture.tsx", {
@@ -37,6 +37,7 @@ function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], 
     modules: {
       "pobt/native": {
         "Pob.settings": settings,
+        "Pob.accountActive": () => JSON.stringify(active()),
         "Pob.priceClipboardSequence": sequence ?? 0,
         "Pob.pricePointer": "null",
         "Pob.priceGameArea": "null",
@@ -251,6 +252,26 @@ test("POE2 reopens the panel for each new copy of the same item", async () => {
   }
   await app.wait(600);
   expect(app.asked).toHaveLength(3);
+});
+
+test("the character followed: its league; one the site does not trade is said; one not known leaves the current league, said so", async () => {
+  const following = async (active?: () => object) => {
+    const app = await start(undefined, { "market.follow": JSON.stringify({ pc: "A#1" }) }, POE1, undefined, active);
+    await app.waitFor("Nothing checked yet", { timeout: 15000 });
+    await app.type("label:Copied", "Item Class: Belts|Rarity: Unique|Headhunter|Leather Belt|--------|Item Level: 84");
+    await app.press("text:Run check");
+    return app;
+  };
+  const known = await following(() => ({ name: "Exile", league: "Standard" }));
+  await known.waitUntil(() => known.asked.length === 1, { timeout: 20000 });
+  expect(known.asked[0]!.league).toBe("Standard");
+  const solo = await following(() => ({ name: "Solo", league: "SSF Keepers" }));
+  await solo.waitUntil(() => solo.texts().some((s) => s.includes("no market for Solo's league, SSF Keepers")), { timeout: 20000 });
+  expect(solo.asked).toHaveLength(0);
+  const unknown = await following();
+  await unknown.waitUntil(() => unknown.asked.length === 1, { timeout: 20000 });
+  expect(unknown.asked[0]!.league).toBe("Keepers");
+  await unknown.waitUntil(() => unknown.texts().some((s) => s.includes("could not be told")));
 });
 
 test("the hotkey and the clipboard are off until turned on, and kept", async () => {

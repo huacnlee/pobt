@@ -232,6 +232,14 @@ fn call(account: &Account, path: &str) -> Result<Value, String> {
     }
 }
 
+/// A call to the API that never opens the browser: the token renewed when it can be, else `Err("login")`.
+pub fn api_quiet(account: &mut Account, path: &str) -> Result<Value, String> {
+    if (account.token.is_empty() || account.expires <= now() + 60) && !refresh(account) {
+        return Err("login".into());
+    }
+    call(account, path).map_err(|e| if e == "expired" { "login".into() } else { e })
+}
+
 /// A call to the API as the account: its token renewed when it has expired,
 /// or signed in again (`signing_in` said first) when it cannot be.
 pub fn api(account: &mut Account, path: &str, signing_in: &dyn Fn()) -> Result<Value, String> {

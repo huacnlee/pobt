@@ -18,3 +18,17 @@ export function chosenLeague(
   if (leagues.length && !leagues.some((l) => l.id === locked)) return { league: null, locked: true, missing: locked };
   return { league: locked, locked: true, missing: null };
 }
+
+/** The character an account plays, or why it is not known. */
+export type Followed = { name: string; league: string } | { error: string };
+
+/** The league of the character followed, as `chosenLeague` answers: one the site does not trade (a solo one) is
+ * `missing`, never swapped for another; a character not known is `unknown`, and the current league stands in. */
+export function followedLeague(
+  leagues: { id: string; text: string }[],
+  followed: Followed | undefined,
+): ReturnType<typeof chosenLeague> & { character: string | null; unknown: boolean } {
+  if (!followed || "error" in followed) return { ...chosenLeague(leagues, null), character: null, unknown: true };
+  const id = leagues.find((l) => l.id === followed.league || l.text === followed.league)?.id ?? followed.league;
+  return { ...chosenLeague(leagues, id), locked: false, character: followed.name, unknown: false };
+}

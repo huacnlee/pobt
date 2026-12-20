@@ -875,6 +875,17 @@ impl Pob {
         serde_json::to_string(&account::accounts()).unwrap_or_default()
     }
 
+    /// The character played now on an account kept (`realm` and `name` as `accounts` gives them), off the UI thread
+    /// and never signing in: JSON `{ name, league }`, or `{ error }` (`unknownCharacter`: the site does not say which).
+    pub async fn account_active(realm: String, name: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let answer = account::active_character(&realm, &name).unwrap_or_else(|e| serde_json::json!({ "error": e }));
+            let _ = tx.send(answer.to_string());
+        });
+        rx.await.unwrap_or_default()
+    }
+
     /// Keeps the accounts given as the JSON `accounts()` returns.
     pub fn save_accounts(json: String) {
         if let Ok(list) = serde_json::from_str::<Vec<account::Account>>(&json) {

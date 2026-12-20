@@ -16,7 +16,7 @@ import { Icon } from "nsh-icon";
 import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, Funnel, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
 import { Filters, filterLabel, startFilters } from "./Filters";
 import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, pobConfiguring, saveSettings, translationCheck } from "./app-settings";
-import { chooseMarketRealm, isTencent, lockMarketLeague, marketLeagueLock, marketLeagues, marketRealm, realmsOf } from "./editor/market-realm";
+import { chooseMarketRealm, followAccounts, followMarketLeague, followOf, followState, isTencent, lockMarketLeague, marketLeagueLock, marketLeagues, marketRealm, realmsOf } from "./editor/market-realm";
 import { currentLeague } from "./editor/leagues";
 import { PatchPage } from "./patch/PatchView";
 import { createNavStack, NavStack } from "nsh/base";
@@ -53,7 +53,7 @@ import { TranslationCheck } from "./TranslationCheck";
 import { registerPro } from "./pro";
 import { useTray } from "./tray";
 import { checkProInBackground, ProScreen, proLabel } from "./pro/Pro";
-import { accountsWereChanged, launcherItems, provideApp, tools } from "./pro/registry";
+import { accountsWereChanged, launcherItems, onAccountsChanged, provideApp, tools } from "./pro/registry";
 // The icon at the size the launcher shows it (icon.png is the app's, 1024 square).
 import icon from "../assets/ui/icon-64.png";
 type Game = "Poe1" | "Poe2";
@@ -674,6 +674,13 @@ function BarMenu(props: {
   );
 }
 
+/** Counts the changes of the accounts kept: what lists them lists them again. */
+const accountsSeen = signal(0);
+onAccountsChanged(() => accountsSeen.update((n) => n + 1));
+
+/** The league menu's value for an account whose character is followed: no league's id starts so. */
+const FOLLOW = "follow:";
+
 /** The main tabs: the home, Path of Building, the market, the price patch, the leveling, the characters, the Atlas tree (Path of
  * Exile 1's only), then the tools POBT Pro registers. Reactive. */
 function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
@@ -722,10 +729,21 @@ function TitleBar(props: {
     const list = marketLeagues(appGame()) ?? [];
     const now = currentLeague(list);
     const lock = marketLeagueLock(appGame());
+    const realm = marketRealm(appGame()).id;
+    const account = followOf(realm);
+    const follow = followState(realm, list);
+    accountsSeen();
+    // an account followed stays to see once it is forgotten
+    const accounts = [...new Set([...followAccounts(realm), ...(account !== null ? [account] : [])])];
+    const followLabel = (name: string) => {
+      const played = name === account && follow?.character ? `${follow.character} · ${follow.league ?? follow.missing}` : name;
+      return played ? words("market.leagueFollow", { who: played }) : words("market.leagueFollowPlayed");
+    };
     return [
       { value: "", label: now ? words("market.leagueAuto", { league: now }) : words("market.leagueCurrent") },
       ...(lock && list.length && !list.some((l) => l.id === lock) ? [{ value: lock, label: words("market.leagueEnded", { league: lock }) }] : []),
       ...(lock && !list.length ? [{ value: lock, label: lock }] : []),
+      ...accounts.map((name) => ({ value: FOLLOW + name, label: followLabel(name) })),
       ...list.map((l) => ({ value: l.id, label: l.text })),
     ];
   };
@@ -845,9 +863,9 @@ function TitleBar(props: {
         />
         <BarMenu
           label="league"
-          value={marketLeagueLock(appGame()) ?? ""}
+          value={((account) => (account !== null ? FOLLOW + account : (marketLeagueLock(appGame()) ?? "")))(followOf(marketRealm(appGame()).id))}
           items={leagueItems()}
-          onChoose={(id) => lockMarketLeague(appGame(), id || null)}
+          onChoose={(id) => (id.startsWith(FOLLOW) ? followMarketLeague(appGame(), id.slice(FOLLOW.length)) : lockMarketLeague(appGame(), id || null))}
           testID="bar-league"
         />
         <BarMenu
