@@ -6,7 +6,22 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+## 0.15.7 — 2026-12-20
+
+### Market
+- Path of Exile 2's market counts in Exalted Orbs throughout: the heat map, alerts, ledger and charts show that unit
+  in place of chaos, and the Exalted Orb itself no longer has a cost to sell taken off.
+- The price of a Divine Orb is found when a page counts in exalted or chaos, or leaves the divine out.
+- Trying again after an update that failed halfway takes in the prices it had fetched.
+
+### Build editor
+- A copy of a configuration can have a character level of its own (1–100): switching configurations switches the level,
+  and the comparison counts each at its own.
+
 ### Price check
+- Copying the same item again checks it again.
+- The item shows at once, while the leagues load; an older check no longer takes the place of a newer one, and the
+  window of an earlier check no longer closes the next.
 - The league in the title bar can follow the character you play on an account of the Characters page (Path of Exile's
   official and Tencent's, Path of Exile 2's official). A league the trade site has no market for is said, never
   replaced by another.
