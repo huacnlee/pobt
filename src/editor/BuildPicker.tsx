@@ -98,7 +98,6 @@ export function BuildPicker(props: {
 }) {
   const open = signal(false);
   const query = signal("");
-  const { mode, set } = rememberedMode("builds.pickMode");
   const chosen = () => everyBuild().find((e) => e.path === props.value);
   const show = async () => {
     open.set(true);
@@ -110,13 +109,6 @@ export function BuildPicker(props: {
     open.set(false);
     query.set("");
     props.onPick(e);
-  };
-  const list = () => shown(mode(), query());
-  /** In Folders, where a folder starts: its heading goes above its first build. */
-  const heading = (i: number) => {
-    if (mode() !== "folders") return null;
-    const l = list();
-    return i === 0 || l[i - 1]!.subPath !== l[i]!.subPath ? l[i]!.subPath.replace(/\/$/, "") || t("topFolder") : null;
   };
   return (
     <Popover
@@ -137,6 +129,34 @@ export function BuildPicker(props: {
         </Row>
       }
     >
+      <BuildPickerPanel query={query()} onQuery={query.set} value={props.value} exclude={props.exclude} excludeLabel={props.excludeLabel} top={props.top && (() => props.top!(() => open.set(false)))} onPick={pick} />
+    </Popover>
+  );
+}
+
+/** The picker's list, in its popover and wherever builds are picked from (the build's name in the editor's header):
+ * Recent or Folders, searched by `query` (a build's name or class), each build a row; `top` above the list. */
+export function BuildPickerPanel(props: {
+  query: string;
+  onQuery: (query: string) => void;
+  onPick: (entry: BuildEntry) => void;
+  value?: string | null;
+  exclude?: string[];
+  excludeLabel?: string;
+  top?: () => JSX.Element;
+}) {
+  const { mode, set } = rememberedMode("builds.pickMode");
+  void loadOpened();
+  void loadEveryBuild();
+  const list = () => shown(mode(), props.query);
+  /** In Folders, where a folder starts: its heading goes above its first build. */
+  const heading = (i: number) => {
+    if (mode() !== "folders") return null;
+    const l = list();
+    return i === 0 || l[i - 1]!.subPath !== l[i]!.subPath ? l[i]!.subPath.replace(/\/$/, "") || t("topFolder") : null;
+  };
+  return (
+    <>
       <View class="flex-row items-center gap-2">
         <Segmented
           label={t("pickerChoose")}
@@ -147,9 +167,9 @@ export function BuildPicker(props: {
           value={mode()}
           onChange={set}
         />
-        <Input value={query()} onChange={(v) => query.set(v)} icon="search" placeholder={t("searchBuilds")} accessibilityLabel={t("searchBuilds")} autoFocus class="flex-1" />
+        <Input value={props.query} onChange={props.onQuery} onSubmit={() => list()[0] && !props.exclude?.includes(list()[0]!.path) && props.onPick(list()[0]!)} icon="search" placeholder={t("searchBuilds")} accessibilityLabel={t("searchBuilds")} autoFocus class="flex-1" />
       </View>
-      <If when={props.top}>{(top) => top()(() => open.set(false))}</If>
+      <If when={props.top}>{(top) => top()()}</If>
       <If
         when={list().length}
         else={
@@ -165,13 +185,13 @@ export function BuildPicker(props: {
             {(e, i) => (
               <>
                 <If when={heading(i())}>{(h) => <Text class="px-2 pt-2 pb-0.5 text-xs font-semibold text-muted-foreground">{h()}</Text>}</If>
-                <PickRow entry={e()} usedAt={e().usedAt} opened={mode() === "recent" ? e().opened : undefined} folder={mode() === "recent"} chosen={e().path === props.value} excluded={props.exclude?.includes(e().path) ? (props.excludeLabel ?? t("pickerCurrent")) : null} onPick={() => pick(e())} />
+                <PickRow entry={e()} usedAt={e().usedAt} opened={mode() === "recent" ? e().opened : undefined} folder={mode() === "recent"} chosen={e().path === props.value} excluded={props.exclude?.includes(e().path) ? (props.excludeLabel ?? t("pickerCurrent")) : null} onPick={() => props.onPick(e())} />
               </>
             )}
           </Each>
         </Scroll>
       </If>
-    </Popover>
+    </>
   );
 }
 

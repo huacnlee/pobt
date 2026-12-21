@@ -1,10 +1,19 @@
 // Containers and marks: Card (a section of a page), Badge, Separator and a group's heading.
-import { type JSX, Text, View } from "nsh";
+import { type JSX, signal, Text, View } from "nsh";
 import { Icon, type IconName, type Tone } from "./icon";
 
+/** Cards folded by their `collapse` key, for as long as POBT runs. */
+const folded = signal<Record<string, boolean>>({});
+
 /** A section of a page: a card; with a `title`, a 36pt title row (and `actions` at its end) over its
- * content; the content is padded by `bodyClass` (default `p-3`; a list's rows take `p-1`, a page's own layout `p-0`). */
-export function Card(props: { children: JSX.Element; title?: string; actions?: JSX.Element; class?: string; bodyClass?: string; testID?: string }) {
+ * content; the content is padded by `bodyClass` (default `p-3`; a list's rows take `p-1`, a page's own layout `p-0`).
+ * `collapse`: a key of its own; its title row then folds it away, to leave room for what is below it. */
+export function Card(props: { children: JSX.Element; title?: string; actions?: JSX.Element; class?: string; bodyClass?: string; testID?: string; collapse?: string }) {
+  const isFolded = () => !!props.collapse && !!folded()[props.collapse];
+  const toggle = () => {
+    const k = props.collapse;
+    if (k) folded.set({ ...folded(), [k]: !folded()[k] });
+  };
   return (
     <If
       when={props.title || props.actions}
@@ -15,13 +24,27 @@ export function Card(props: { children: JSX.Element; title?: string; actions?: J
       }
     >
       <View testID={props.testID} class={`rounded-(--radius) border border-border bg-card ${props.class ?? ""}`}>
-        <View class="h-9 flex-row items-center gap-2 border-b border-border px-3">
-          <Text role="header" class="flex-1 truncate text-sm font-semibold text-card-foreground">
-            {props.title ?? ""}
-          </Text>
+        <View class={`h-9 flex-row items-center gap-2 px-3 ${isFolded() ? "" : "border-b border-border"}`}>
+          <If
+            when={props.collapse}
+            else={
+              <Text role="header" class="flex-1 truncate text-sm font-semibold text-card-foreground">
+                {props.title ?? ""}
+              </Text>
+            }
+          >
+            <View role="button" aria-expanded={!isFolded()} onPress={toggle} class="flex-1 flex-row items-center gap-1.5 self-stretch cursor-pointer">
+              <Icon name={isFolded() ? "chevron-right" : "chevron-down"} size="sm" tone="muted" />
+              <Text role="header" class="flex-1 truncate text-sm font-semibold text-card-foreground">
+                {props.title ?? ""}
+              </Text>
+            </View>
+          </If>
           {props.actions}
         </View>
-        <View class={props.bodyClass ?? "p-3"}>{props.children}</View>
+        <If when={!isFolded()}>
+          <View class={props.bodyClass ?? "p-3"}>{props.children}</View>
+        </If>
       </View>
     </If>
   );

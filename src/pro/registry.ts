@@ -4,6 +4,7 @@
 // (POBT Pro's screen offers it), and what runs as the build service starts or the accounts change. The free app
 // registers its own pages here too; a group with no page is not shown. Pro registers its parts in `registerPro` (src/pro/index.tsx, a no-op in the free app).
 import { type JSX, signal } from "nsh";
+import type { IconName } from "../ui/icon";
 
 /** The build editor's groups of pages, each a tab. */
 export type GroupKey = "analysis" | "trade" | "compare";
@@ -64,7 +65,17 @@ export type ProDemo = { available: () => boolean; open: () => void };
 /** What the app lends to Pro's parts: its screens that they lead to (POBT Pro's own, to sign in). */
 export type AppActions = { openCharacters: () => void; openEditor: () => void; openPro: () => void };
 
+/** A panel beside every page of a group, kept as its pages change (Pro's try-it panel beside Analysis): `shown`
+ * whether it shows beside the page `page` now (not while the account does not open it, say); `label` its name, on the
+ * button that opens it again once closed. */
+export type GroupSide = { label: () => string; icon: IconName; render: (close: () => void) => JSX.Element; shown?: (page: string) => boolean };
+
 const groups = signal<Record<GroupKey, GroupPage[]>>({ analysis: [], trade: [], compare: [] });
+const sides = signal<Partial<Record<GroupKey, GroupSide>>>({});
+/** What shows at the end of a group's strip, for every page of it (Pro's skill and its DPS beside Analysis's pages):
+ * `shown` whether it shows beside the page `page` now. */
+export type GroupBar = { render: () => JSX.Element; shown?: (page: string) => boolean };
+const bars = signal<Partial<Record<GroupKey, GroupBar>>>({});
 const toolList = signal<Tool[]>([]);
 const launcher = signal<LauncherItem[]>([]);
 const header = signal<((game: "poe1" | "poe2") => JSX.Element)[]>([]);
@@ -76,6 +87,22 @@ const accountsChanged: (() => void)[] = [];
 let app: AppActions | null = null;
 
 const byOrder = <T extends { order: number }>(list: T[]) => [...list].sort((a, b) => a.order - b.order);
+
+/** Puts a panel beside a group's pages (null takes it away). */
+export function registerGroupSide(group: GroupKey, side: GroupSide | null) {
+  sides.set({ ...sides(), [group]: side ?? undefined });
+}
+
+/** Puts a part at the end of a group's strip (null takes it away). */
+export function registerGroupBar(group: GroupKey, bar: GroupBar | null) {
+  bars.set({ ...bars(), [group]: bar ?? undefined });
+}
+
+/** The part at the end of a group's strip, if one was put there. */
+export const groupBar = (group: GroupKey): GroupBar | null => bars()[group] ?? null;
+
+/** The panel beside a group's pages, if one was put there. */
+export const groupSide = (group: GroupKey): GroupSide | null => sides()[group] ?? null;
 
 /** Adds a page to a group, or replaces the one of the same key. */
 export function registerGroupPage(group: GroupKey, page: GroupPage) {

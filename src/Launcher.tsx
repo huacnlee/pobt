@@ -13,7 +13,7 @@ import { resumeOpenBuild } from "./editor/session";
 import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
-import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Crown, ExternalLink, Funnel, Gauge, Globe, Menu as MenuIcon, Plug, Share2, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
+import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Crown, ExternalLink, Funnel, Gauge, Globe, Menu as MenuIcon, Plug, ScrollText, Share2, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
 import { Filters, filterLabel, startFilters } from "./Filters";
 import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, pobConfiguring, saveSettings, translationCheck } from "./app-settings";
 import { chooseMarketRealm, followAccounts, followMarketLeague, followOf, followState, isTencent, lockMarketLeague, marketLeagueLock, marketLeagues, marketRealm, realmsOf } from "./editor/market-realm";
@@ -50,6 +50,7 @@ import { PANEL, SmallButton } from "./AnalysisView";
 import { trCheckStrings } from "./trcheck";
 import { openSessionDialog, SessionDialogHost } from "./SessionDialog";
 import { McpDialogHost, openMcp, startMcp } from "./McpDialog";
+import { openReleaseNotes, ReleaseNotesHost } from "./ReleaseNotes";
 import { TranslationCheck } from "./TranslationCheck";
 import { registerPro } from "./pro";
 import { useTray } from "./tray";
@@ -150,8 +151,9 @@ interface Strings {
   manual: string;
   download: string;
   tools: string;
-  /** The title bar's app menu: its name, sharing POBT on Twitter (and the post's words), POBT's site. */
+  /** The title bar's app menu: its name, the release notes, sharing POBT on Twitter (and the post's words), POBT's site. */
   appMenu: string;
+  releaseNotes: string;
   shareTwitter: string;
   shareText: string;
   website: string;
@@ -198,6 +200,7 @@ const UI: Record<string, Strings> = {
     shareTwitter: "Share on Twitter",
     shareText: "I recommend POBT, a build planner for PoE1 and PoE2 with a price patch, a price checker, a leveling guide and more. Really handy.",
     website: "POBT website",
+    releaseNotes: "Release notes",
   },
   "zh-rCN": {
     games: { Poe1: "流放之路", Poe2: "流放之路 2" },
@@ -238,6 +241,7 @@ const UI: Record<string, Strings> = {
     shareTwitter: "分享到 Twitter",
     shareText: "向大家推荐 POBT，这是一个 PoE1、PoE2 的 Build 模拟器，并包含物价补丁、查价器、剧情引导等功能，非常好用。",
     website: "POBT 官网",
+    releaseNotes: "更新说明",
   },
   "zh-rTW": {
     games: { Poe1: "流亡黯道", Poe2: "流亡黯道 2" },
@@ -278,6 +282,7 @@ const UI: Record<string, Strings> = {
     shareTwitter: "分享到 Twitter",
     shareText: "向大家推薦 POBT，這是一個 PoE1、PoE2 的 Build 模擬器，並包含物價補丁、查價器、劇情引導等功能，非常好用。",
     website: "POBT 官網",
+    releaseNotes: "更新說明",
   },
   "ko-KR": {
     games: { Poe1: "패스 오브 엑자일", Poe2: "패스 오브 엑자일 2" },
@@ -318,6 +323,7 @@ const UI: Record<string, Strings> = {
     shareTwitter: "Twitter에 공유",
     shareText: "POBT를 추천합니다. PoE1, PoE2 빌드 시뮬레이터로 시세 패치, 시세 확인, 캠페인 가이드 등도 갖추고 있어 아주 편리합니다.",
     website: "POBT 웹사이트",
+    releaseNotes: "업데이트 내역",
   },
 };
 
@@ -773,7 +779,7 @@ function ProButton(props: { iconOnly: boolean; onPress: () => void }) {
   );
 }
 
-/** The app's menu, at the bar's end: sharing POBT on Twitter, connecting an AI agent over MCP, POBT's site. */
+/** The app's menu, at the bar's end: the release notes, sharing POBT on Twitter, connecting an AI agent over MCP, POBT's site. */
 function AppMenu(props: { t: () => Strings }) {
   const open = signal(false);
   const hover = signal(false);
@@ -810,6 +816,7 @@ function AppMenu(props: { t: () => Strings }) {
         </View>
       }
     >
+      <CardMenuItem icon={ScrollText} label={props.t().releaseNotes} onSelect={openReleaseNotes} testID="app-menu-release-notes" />
       <CardMenuItem icon={Share2} label={props.t().shareTwitter} onSelect={share} testID="app-menu-share" />
       <CardMenuItem icon={Plug} label="MCP" onSelect={openMcp} testID="bar-mcp" />
       <CardMenuItem icon={Gauge} label="FPS" checked={fpsOn()} onSelect={toggleFps} testID="app-menu-fps" />
@@ -2074,6 +2081,7 @@ export function App() {
       <FpsOverlay />
       <SessionDialogHost />
       <McpDialogHost />
+      <ReleaseNotesHost />
       <PriceWindow />
       <Toaster />
     </View>

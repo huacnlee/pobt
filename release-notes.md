@@ -45,6 +45,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - A status bar at the window's foot: the market's league, how old its prices are and Refresh (moved from the title
   bar), and the update and version on every screen.
 
+- The app menu has the release notes: each version's changes, in the app.
+
 ### Filters
 - The Chinese drop sounds are offered in a Chinese interface only; in another language the filters keep NeverSink's
   own sounds, updates included. The list of filters no longer marks filter 2.
@@ -61,6 +63,9 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - A stat's breakdown reads more cleanly: a result's words ("casts per second", "Energy Shield (0 remaining)") sit
   beside its number rather than wrapped in the numbers' column, the parts are ruled apart rather than boxed, and each
   source's value lines up with its group's count.
+- The build name's menu searches: type to filter the recent builds or the folders and open one, or switch to a build
+  already open. It is the same picker as Compare's.
+- A passive's card shows where it is on the tree, on a small map.
 
 ### POBT Pro
 - Damage multipliers is made again around what to do next: what the DPS is made of (the hit, culling, each
@@ -74,6 +79,18 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   term is your curses, exposure, penetration and damage taken.
 - Affixes: item rarity, beside DPS, EHP, life and energy shield.
 - Path of Exile 2 has a demo build, and a stronger one the Gap page compares it with in one press.
+- Damage multipliers' formula is Path of Building's own steps (its Calcs tab's): base damage, increased, more,
+  conversion and extra, hit multipliers (double and triple damage, lucky hits), crits, the enemy and the rate, each the
+  next step over the one before, so they multiply exactly to the skill's DPS; "Other" is left with only what it names
+  (the skill's DPS multiplier, chance to hit). Crits count what applies to crits alone.
+- Skill depth is made again as Path of Building's steps: each damage type from its base through conversion, increased,
+  more and the enemy to its hit, then crits, rate and DPS, each step opened for its sources and POB's own lines. The
+  try panel's lines show beside each step, before and after.
+- A try panel on the right of the whole analysis, for damage and defence, kept across its pages; the DPS sits above
+  every page, and every page follows the sidebar's main skill (none picks its own, Affixes included).
+- Path of Exile 2: base damage lists the weapon, rings and gloves again (their added damage was missing).
+- Minion builds: tried lines reach the minion; the defence try is always your own.
+- The analysis' panels fold away from their title, to leave room for what is below them.
 
 ## 0.15.7 — 2026-12-20
 

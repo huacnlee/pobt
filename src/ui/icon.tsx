@@ -4,6 +4,7 @@ import { Icon as NshIcon } from "nsh-icon";
 import {
   ArrowRight,
   Bell,
+  Calculator,
   ChartCandlestick,
   Check,
   ChevronDown,
@@ -67,6 +68,7 @@ import {
 const ICONS = {
   "arrow-right": ArrowRight,
   bell: Bell,
+  calculator: Calculator,
   "chart-candlestick": ChartCandlestick,
   check: Check,
   "chevron-down": ChevronDown,

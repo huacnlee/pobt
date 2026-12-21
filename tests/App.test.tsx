@@ -303,3 +303,15 @@ test("opens POBT Pro from the launcher, and back", async () => {
   await home(app);
 });
 
+
+test("shows the release notes from the app menu", async () => {
+  const app = await open("../App.tsx", { width: 1280, height: 820 });
+  await home(app);
+  await app.press("id:bar-app-menu");
+  await app.press("id:app-menu-release-notes");
+  // the Chinese notes (the app's language here), their sections newest first, each with its items
+  await app.waitFor("id:release");
+  expect(app.texts()).toContain("更新说明");
+  expect(app.texts().some((t) => /^0\.15\.7/.test(t))).toBe(true);
+  await app.press("text:关闭");
+});

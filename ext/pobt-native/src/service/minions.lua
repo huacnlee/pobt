@@ -75,7 +75,7 @@ return function(s)
 		for i, group in ipairs(b.skillsTab.socketGroupList) do
 			for j, skill in ipairs(group.displaySkillList or { }) do
 				local effect = skill.activeEffect and skill.activeEffect.grantedEffect
-				if effect and not effect.minionHasItemSet and not (skill.skillFlags and skill.skillFlags.disable)
+				if effect and not effect.minionHasItemSet and not s.skillFlags(skill).disable
 					and (effect.minionList or (skill.minionList and skill.minionList[1])) then
 					local src = skill.activeEffect.srcInstance
 					out[#out + 1] = {

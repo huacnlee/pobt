@@ -96,8 +96,22 @@ local function tooltip()
 	return tip
 end
 
+-- A skill's flags (attack, hit, its weapons, a minion's, disabled, …): PoE1's POB keeps them on the skill
+-- (`skillFlags`), PoE2's on its active effect's stat set (`statSet.skillFlags`; the Calcs tab's own, `statSetCalcs`).
+local function skillFlags(skill)
+	if not skill then
+		return { }
+	end
+	if skill.skillFlags then
+		return skill.skillFlags
+	end
+	local effect = skill.activeEffect
+	local set = effect and (effect.statSet or effect.statSetCalcs)
+	return set and set.skillFlags or { }
+end
+
 -- What `ops` modules share.
-local service = { build = build, control = control, act = act, at = at, json = dkjson, tooltip = tooltip }
+local service = { build = build, control = control, act = act, at = at, json = dkjson, tooltip = tooltip, skillFlags = skillFlags }
 
 function ops.init()
 	return { version = launch.versionNumber or "" }

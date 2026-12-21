@@ -154,7 +154,7 @@ return function(s)
 		end
 
 		-- a main skill supported by nothing (its effect list: the skill, then each support that applies, from gems or items)
-		if mainSkill and mainSkill.effectList and #mainSkill.effectList <= 1 and skillName ~= "" and not (mainSkill.skillFlags and mainSkill.skillFlags.disable) then
+		if mainSkill and mainSkill.effectList and #mainSkill.effectList <= 1 and skillName ~= "" and not s.skillFlags(mainSkill).disable then
 			hints[#hints + 1] = { kind = "noSupports", skill = skillName }
 		end
 
