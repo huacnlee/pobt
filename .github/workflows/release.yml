@@ -187,6 +187,18 @@ jobs:
             exit 1
           fi
           ls -l "$pro"
+          # POBT Pro's browser extension, unpacked into `browser/` beside the program, where the trade link's bridge
+          # finds it for its "Open the extension folder" (ext/pobt-native/src/bridge.rs `extension_dir`). A Pro
+          # release from before it shipped one (0.15 and earlier) has none: the trade link then offers its download.
+          ext="$RUNNER_TEMP/ext"
+          if gh release download "pro-v$version" --dir "$ext" --pattern pobt-extension.zip; then
+            py="$(command -v python3 || command -v python)"
+            "$py" -m zipfile -e "$ext/pobt-extension.zip" "$RUNNER_TEMP/browser"
+            test -f "$RUNNER_TEMP/browser/manifest.json"
+            ls -l "$RUNNER_TEMP/browser"
+          else
+            echo "::warning title=No browser extension::pro-v$version has no pobt-extension.zip: POBT $version ships without the browser folder"
+          fi
 
       # `nsh package` writes the app and `POBT-<version>-<os>-<arch>.<ext>`, the archive the updater takes. The
       # translations go into both, not into the program, so anyone can edit them: beside POBT.exe and the Linux
@@ -202,8 +214,9 @@ jobs:
           IFS=. read -r major minor patch <<< "${version%%[-+]*}"
           args=(--build "$(( (major * 10000 + minor * 100 + patch) * 1000 ))" --app-version "$version")
           out="$RUNNER_TEMP/out"
-          # POBT Pro's package, when one was fetched, goes in `pro/` beside `trs/`
+          # POBT Pro's package, when one was fetched, goes in `pro/` beside `trs/`; its browser extension in `browser/`
           pro="$RUNNER_TEMP/pro"
+          browser="$RUNNER_TEMP/browser"
           case "${{ matrix.platform }}" in
             windows)
               nsh package --target windows -o "$out" "${args[@]}"
@@ -213,12 +226,17 @@ jobs:
                 cp -r "$pro" "$out/POBT/pro"
                 extra+=(POBT/pro)
               fi
+              if [ -d "$browser" ]; then
+                cp -r "$browser" "$out/POBT/browser"
+                extra+=(POBT/browser)
+              fi
               (cd "$out" && 7z a -tzip POBT-*.zip "${extra[@]}" > /dev/null)
               ;;
             macos)
               nsh package --target macos --arch aarch64 -o "$out" "${args[@]}"
               cp -r trs "$out/POBT.app/Contents/Resources/trs"
               [ ! -d "$pro" ] || cp -r "$pro" "$out/POBT.app/Contents/Resources/pro"
+              [ ! -d "$browser" ] || cp -r "$browser" "$out/POBT.app/Contents/Resources/browser"
               # Adding files breaks the bundle's ad hoc signature: sign it again.
               codesign --force --sign - --timestamp=none "$out/POBT.app"
               test "$(lipo -archs "$out/POBT.app/Contents/MacOS/POBT")" = arm64
@@ -229,6 +247,7 @@ jobs:
               nsh package --target linux -o "$out" "${args[@]}"
               cp -r trs "$out/POBT/trs"
               [ ! -d "$pro" ] || cp -r "$pro" "$out/POBT/pro"
+              [ ! -d "$browser" ] || cp -r "$browser" "$out/POBT/browser"
               for f in "$out"/POBT-*.tar.gz; do
                 tar -czf "$f" -C "$out" POBT
               done
