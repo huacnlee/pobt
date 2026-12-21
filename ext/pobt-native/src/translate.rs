@@ -899,7 +899,8 @@ mod tests {
         assert_eq!(t("^75,566 to 23,059").as_deref(), Some("^75,566 至 23,059"));
         assert_eq!(t("532 to 1,654").as_deref(), Some("532 至 1,654"));
         assert_eq!(t("1,2 to 3"), None);
-        assert_eq!(t("has no base cooldown"), None);
+        // a whole line of the dictionary (trs/*/POBT.csv)
+        assert_eq!(t("has no base cooldown").as_deref(), Some("没有基础冷却时间"));
     }
 
     #[test]
