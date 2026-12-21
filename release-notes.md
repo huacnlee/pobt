@@ -6,6 +6,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+## 0.15.8 — 2026-12-22
+
 ### Market
 - An item pressed in the market (prices, heat map, movers, anomalies) shows its detail at the right, beside the list:
   drag its edge to resize it, close it from its header, press another item to open it again.
