@@ -63,8 +63,8 @@ export function artSource(icon: string): Promise<string> {
   return hit;
 }
 
-/** The picture's URL on the CDN. */
-export const artUrl = (icon: string) => CDN + icon.replace(/^\//, "");
+/** The picture's URL: on the CDN, or the full URL it was given (poe.ninja's own copies). */
+export const artUrl = (icon: string) => (/^https?:\/\//.test(icon) ? icon : CDN + icon.replace(/^\//, ""));
 
 /** A kept file that does not show (cut short, not a picture): removed, and the picture shown from its URL. */
 export function dropArt(icon: string): string {

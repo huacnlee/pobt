@@ -1,8 +1,8 @@
-// An item's picture, as the game draws it (poe.ninja gives its path on the game's CDN), from the copy kept on disk
+// An item's picture, as the game draws it (poe.ninja gives its path on the game's CDN, or its own copy's URL), from the copy kept on disk
 // (data/art.ts). Like POBT's: a box of fixed size, so rows never move when it loads; the picture appears once loaded,
 // and nothing shows when it fails.
 import { Image, resource, signal, View } from "nsh";
-import { artSource, CDN, dropArt } from "../data/art";
+import { artSource, dropArt } from "../data/art";
 
 export function ItemArt(props: { icon?: string; name: string; size?: number; class?: string }) {
   const failed = signal(false);
@@ -27,7 +27,7 @@ export function ItemArt(props: { icon?: string; name: string; size?: number; cla
           accessibilityLabel={props.name}
           onError={() => {
             const shown = fallback() ?? src()!;
-            if (shown.startsWith(CDN) || !props.icon) failed.set(true);
+            if (/^https?:\/\//.test(shown) || !props.icon) failed.set(true);
             else fallback.set(dropArt(props.icon));
           }}
         />

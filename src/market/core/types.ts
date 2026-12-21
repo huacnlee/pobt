@@ -39,7 +39,8 @@ export interface Price {
   /** The exchange: poe.ninja's slug for its details page (`the-doctor`), which has each pair's daily rate and
    * volume: what `fetchTrades` reads to see which prices really trade. */
   details?: string;
-  /** The game's picture of it, as a path on web.poecdn.com (`gen/image/…/Headhunter.png`). */
+  /** The game's picture of it, as a path on web.poecdn.com (`gen/image/…/Headhunter.png`), or the full URL of poe.ninja's copy
+   * (Path of Exile 2's exchange). */
   icon?: string;
   /** Uniques: the item class the base belongs to ("Body Armour", "Ring"…), when known. */
   itemClass?: string;

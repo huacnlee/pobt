@@ -84,3 +84,21 @@ test("what Tencent's market lacks is borrowed from the official realm's, by the 
     ["Headhunter", 446 * 200, true],
   ]);
 });
+
+test("Path of Exile 2's pictures: poe.ninja's own copies on the exchange, the game's CDN on the uniques' pages", () => {
+  const exchange = [
+    {
+      type: "Runes",
+      page: {
+        core: { primary: "exalted", rates: { exalted: 1 } },
+        items: [{ id: "adept-rune", name: "Adept Rune", image: "https://assets.poe.ninja/poe2/items/soulcore/dexrune.webp" }],
+        lines: [{ id: "adept-rune", primaryValue: 2 }],
+      },
+    },
+  ];
+  const stash = [
+    { type: "UniqueArmours", page: { core: { primary: "exalted" }, lines: [{ name: "Northpaw", icon: "https://web.poecdn.com/gen/image/x/Northpaw.png", primaryValue: 3 }] } },
+  ];
+  const icons = poe2Prices(exchange, stash).map((p) => p.icon);
+  expect(icons).toEqual(["https://assets.poe.ninja/poe2/items/soulcore/dexrune.webp", "gen/image/x/Northpaw.png"]);
+});

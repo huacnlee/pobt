@@ -98,9 +98,14 @@ export const CARD_ICON = "image/Art/2DItems/Divination/InventoryIcon.png";
 
 const INFLUENCES = new Set(["Shaper", "Elder", "Crusader", "Redeemer", "Hunter", "Warlord"]);
 
-/** A picture's path on the game's CDN, from the full URL (stash pages) or the path (exchange pages). */
+/** poe.ninja's own copies of the pictures, which Path of Exile 2's exchange pages give (`poe2/items/….webp`). */
+const NINJA_ART = /^https:\/\/assets\.poe\.ninja\//;
+
+/** A picture's path on the game's CDN, from the full URL (stash pages) or the path (exchange pages); or, for one on
+ * poe.ninja's own host (Path of Exile 2's exchange), its full URL. */
 export function iconPath(url?: string): string | undefined {
   if (!url) return undefined;
+  if (NINJA_ART.test(url)) return url;
   const path = url.replace(/^https?:\/\/web\.poecdn\.com\//, "").replace(/^\//, "");
   return path.startsWith("gen/image/") || path.startsWith("image/Art/") ? path : undefined;
 }
