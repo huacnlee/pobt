@@ -14,12 +14,24 @@ pub struct Index {
     /// A unique's name (and a base's, a gem's, which are base items too) to its art.
     uniques: HashMap<String, String>,
     bases: HashMap<String, String>,
+    /// A base item's id in the game's data (`Metadata/Items/Gems/SkillGemFrostblink`, POB's gem's `gameId`) to its art:
+    /// a transfigured gem has no base item of its own name, its base gem's is its picture.
+    ids: HashMap<String, String>,
 }
 
 static INDEX: RwLock<[Option<Arc<Index>>; 2]> = RwLock::new([None, None]);
 
 const MAX_AGE: Duration = Duration::from_secs(7 * 24 * 3600);
 const CDN: &str = "https://web.poecdn.com/image/";
+/// Tencent's copy of the official site's CDN, at the same paths: what a simplified Chinese interface downloads from
+/// ([`set_tencent`]). A picture is kept by its official URL whichever it came from.
+const TENCENT_CDN: &str = "https://poecdn.game.qq.com/image/";
+static TENCENT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Downloads the official site's pictures from Tencent's CDN (`true`: a simplified Chinese interface) or its own.
+pub fn set_tencent(on: bool) {
+    TENCENT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
 /// PoE2's art is not on the official site's CDN under its path: RePoE's export has it, beside its lists.
 const CDN2: &str = "https://repoe-fork.github.io/poe2/";
 
@@ -65,7 +77,10 @@ fn art_of(v: &serde_json::Value) -> Option<String> {
 fn build(poe2: bool) -> Index {
     let mut index = Index::default();
     if let Some(serde_json::Value::Object(bases)) = list(poe2, "base_items.json") {
-        for (_, b) in bases {
+        for (id, b) in bases {
+            if let Some(art) = art_of(&b) {
+                index.ids.insert(id, art);
+            }
             if let (Some(name), Some(art)) = (b.get("name").and_then(|n| n.as_str()), art_of(&b)) {
                 // The first of a name: a gem and a weapon can share one, and the weapon is listed in its own class
                 index.bases.entry(name.to_owned()).or_insert(art);
@@ -97,9 +112,10 @@ pub fn load(poe2: bool) -> bool {
 
 /// The picture of an item or a gem: `name` (a unique's or a gem's), `base` (the item's base type, "" for a gem),
 /// `unique` (a unique or relic, which has art of its own); "" when there is none.
-pub fn url(poe2: bool, name: &str, base: &str, unique: bool) -> String {
+pub fn url(poe2: bool, name: &str, base: &str, unique: bool, id: &str) -> String {
     let Some(index) = INDEX.read().unwrap()[poe2 as usize].clone() else { return String::new() };
-    let art = (unique.then(|| index.uniques.get(name)).flatten())
+    let art = (!id.is_empty()).then(|| index.ids.get(id)).flatten()
+        .or_else(|| unique.then(|| index.uniques.get(name)).flatten())
         .or_else(|| (!base.is_empty()).then(|| index.bases.get(base)).flatten())
         .or_else(|| {
             // a gem: by its name, a support's with "Support" after it as POB may leave out
@@ -134,7 +150,10 @@ fn fetch(url: &str) -> Option<PathBuf> {
     if file.exists() {
         return Some(file);
     }
-    let resp = crate::proxy::get(url).timeout(Duration::from_secs(30)).call().ok()?;
+    // From Tencent's CDN in a simplified Chinese interface, the official one's when it fails
+    let tencent = TENCENT.load(std::sync::atomic::Ordering::Relaxed) && url.starts_with(CDN);
+    let get = |from: &str| crate::proxy::get(from).timeout(Duration::from_secs(30)).call().ok();
+    let resp = (if tencent { get(&url.replacen(CDN, TENCENT_CDN, 1)) } else { None }).or_else(|| get(url))?;
     let mut bytes = Vec::new();
     std::io::Read::read_to_end(&mut resp.into_reader(), &mut bytes).ok()?;
     let img = image::load_from_memory(&bytes).ok()?;
@@ -183,14 +202,20 @@ mod tests {
             return;
         }
         assert!(load(false));
-        assert_eq!(url(false, "Headhunter", "Leather Belt", true), format!("{CDN}Art/2DItems/Belts/Headhunter.png"));
-        assert_eq!(url(false, "Doom Grip", "Leather Belt", false), format!("{CDN}Art/2DItems/Belts/Belt3.png"));
-        assert_eq!(url(false, "Headhunter", "Leather Belt", false), format!("{CDN}Art/2DItems/Belts/Belt3.png"));
-        assert_eq!(url(false, "Fireball", "", false), format!("{CDN}Art/2DItems/Gems/Fireball.png"));
-        assert_eq!(url(false, "Added Fire Damage", "", false), format!("{CDN}Art/2DItems/Gems/Support/AddedFireDamage.png"));
-        assert_eq!(url(false, "No Such Thing", "", false), "");
+        assert_eq!(url(false, "Headhunter", "Leather Belt", true, ""), format!("{CDN}Art/2DItems/Belts/Headhunter.png"));
+        assert_eq!(url(false, "Doom Grip", "Leather Belt", false, ""), format!("{CDN}Art/2DItems/Belts/Belt3.png"));
+        assert_eq!(url(false, "Headhunter", "Leather Belt", false, ""), format!("{CDN}Art/2DItems/Belts/Belt3.png"));
+        assert_eq!(url(false, "Fireball", "", false, ""), format!("{CDN}Art/2DItems/Gems/Fireball.png"));
+        assert_eq!(url(false, "Added Fire Damage", "", false, ""), format!("{CDN}Art/2DItems/Gems/Support/AddedFireDamage.png"));
+        assert_eq!(url(false, "No Such Thing", "", false, ""), "");
+        // A transfigured gem has no base item of its name: its base gem's id (POB's gameId) finds its picture.
+        assert_eq!(url(false, "Frostblink of Wintry Blast", "", false, ""), "");
+        assert_eq!(
+            url(false, "Frostblink of Wintry Blast", "", false, "Metadata/Items/Gems/SkillGemFrostblink"),
+            format!("{CDN}Art/2DItems/Gems/FrostblinkSkillGem.png")
+        );
         assert!(load(true));
-        let diamond = url(true, "Heart of the Well", "Diamond", false);
+        let diamond = url(true, "Heart of the Well", "Diamond", false, "");
         assert_eq!(diamond, format!("{CDN2}Art/2DItems/Jewels/DiamondJewel.png"));
         assert!(picture(&diamond).is_some(), "{diamond}");
         // An active gem's frames side by side: the gem is kept, square.
@@ -198,18 +223,18 @@ mod tests {
         let img = image::open(file).unwrap();
         assert_eq!(img.width(), img.height());
         // A support gem's single picture stays whole (its width divides by 3 too).
-        let support = url(false, "Enlighten Support", "", false);
+        let support = url(false, "Enlighten Support", "", false, "");
         let mut bytes = Vec::new();
         std::io::Read::read_to_end(&mut crate::proxy::get(&support).call().unwrap().into_reader(), &mut bytes).unwrap();
         let raw = image::load_from_memory(&bytes).unwrap();
         let img = image::open(picture(&support).expect("a support's picture")).unwrap();
         assert_eq!((img.width(), img.height()), (raw.width(), raw.height()), "{support}");
         // A flask's: one flask, its liquid behind its glass.
-        let flask = url(false, "Ruby Flask", "Ruby Flask", false);
+        let flask = url(false, "Ruby Flask", "Ruby Flask", false, "");
         let img = image::open(picture(&flask).expect("a flask's picture")).unwrap();
         assert!(img.height() > img.width(), "{}x{}", img.width(), img.height());
         // Asked for from several places at once, the first time: every one gets it.
-        let ring = url(false, "Paua Ring", "Paua Ring", false);
+        let ring = url(false, "Paua Ring", "Paua Ring", false, "");
         let threads: Vec<_> = (0..6).map(|_| { let r = ring.clone(); std::thread::spawn(move || picture(&r).is_some()) }).collect();
         assert!(threads.into_iter().all(|t| t.join().unwrap()));
     }

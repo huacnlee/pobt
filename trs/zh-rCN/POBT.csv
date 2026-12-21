@@ -149,3 +149,680 @@ True,是
 "Max Level",最高等级
 "# of Empty Sockets",空插槽数
 "# of Links",连接数
+"Maximum hit is calculated in reverse -",最大承受值为反向推算 -
+"from health pools, via damage reductions, to the max hit:",从可承伤的资源出发，经过伤害减免，算出最大承受值：
+"(used pool)",（消耗的承伤资源）
+"(modifiers to damage taken)",（承受伤害修正）
+"(modifiers to enemy damage)",（敌人伤害修正）
+"maximum survivable enemy damage",可承受的最大敌人伤害
+"maximum survivable enemy damage (approximate)",可承受的最大敌人伤害（近似值）
+"Such a hit would drain the following resources:",这样一次击中会消耗以下资源：
+"({0} remaining)",（剩余 {0}）
+"Maximum hit damage breakdown",最大承受值明细
+"Pool",承伤资源
+"Incoming",来袭伤害
+"Multi",倍率
+"Taken",承受
+"Shared Guard charge",共享防卫充能
+"Physical Guard charge",物理防卫充能
+"Fire Guard charge",火焰防卫充能
+"Cold Guard charge",冰霜防卫充能
+"Lightning Guard charge",闪电防卫充能
+"Chaos Guard charge",混沌防卫充能
+"Shared Aegis charge",共享庇护充能
+"Elemental Aegis charge",元素庇护充能
+"Physical Aegis charge",物理庇护充能
+"Fire Aegis charge",火焰庇护充能
+"Cold Aegis charge",冰霜庇护充能
+"Lightning Aegis charge",闪电庇护充能
+"Chaos Aegis charge",混沌庇护充能
+Hit Dmg,击中伤害
+Crit Dmg,暴击伤害
+Damage Type,伤害类型
+Hit Share,击中占比
+Leechable Dmg,可偷取伤害
+Leech %,偷取 %
+Base Leech,基础偷取
+Non-Crit Hits,非暴击击中
+Critical Hits,暴击击中
+Over-Time Leech:,持续偷取：
+Instant Leech Rate:,即时偷取速率：
+Gain on Hit Rate:,击中回复速率：
+(converted from),（转换自）
+Evasion to Armour,闪避转为护甲
+Mana to Armour,魔力转为护甲
+(converted to),（转换为）
+Mana to Energy Shield,魔力转为能量护盾
+Life to Armour,生命转为护甲
+(Base Damage),（基础伤害）
+(Damage taken as {2}),（承受伤害视为{2}）
+Regeneration:,再生：
+per second,每秒
+({1} Damage),（{1}伤害）
+(Damage taken multi),（承受伤害倍率）
+Effective Recharge rate:,有效充能速率：
+({1} Damage taken),（承受{1}伤害）
+(recovery rate modifier),（恢复速度修正）
+= {0}% over {1} seconds,= {1} 秒内 {0}%
+{0}% over {1} seconds,{1} 秒内 {0}%
+(regeneration rate modifier),（再生速度修正）
+(overflow recovery),（溢出恢复）
+Total damage from the enemy,来自敌人的总伤害
+Excess recovery applied to Energy Shield,溢出的恢复作用于能量护盾
+Mult,加成
+Crit,暴击
+{0} {1} (enemy damage conversion),{0} {1}（敌人伤害转换）
+Total damage taken from the enemy after taken as,经承受转换后受到敌人的总伤害
+DoT Multiplier:,持续伤害加成：
+Total damage taken after mitigation,减伤后承受的总伤害
+Companion:,伙伴：
+Enemy Hit Damage After Resistance: {0},抗性结算后敌人击中伤害：{0}
+(total incoming damage),（受到的总伤害）
+Enemy Hit Damage: {0},敌人击中伤害：{0}
+{0}% percent of armour applies,{0}% 的护甲生效
+Base {0} Damage Reduction: {1}%,基础{0}伤害减免：{1}%
+Enemy Overwhelm {0} Damage: {1}%,敌人{0}伤害压制：{1}%
+Total {0} Damage Reduction: {1}%,总{0}伤害减免：{1}%
+Resistance: {0},抗性：{0}
++ Enemy Pen: {0},+ 敌人穿透：{0}
+Base {0} Damage Taken: {1},基础{0}承受伤害：{1}
+Reduction from Armour: {0},护甲减伤：{0}
++ Enemy Overwhelm {0} Damage: {1},+ 敌人{0}伤害压制：{1}
++ Flat: {0},+ 固定值：{0}
+x Taken: {0},x 承受：{0}
+x Spell Suppression: {0},x 法术压制：{0}
++ Impale: {0},+ 穿刺：{0}
+Enemy Pen: {0},敌人穿透：{0}
+Taken: {0},承受：{0}
+(base from {1}),（基础值来自{1}）
+(increased threshold),（门槛提高）
+(increased duration),（持续时间延长）
+(increased/reduced recovery),（恢复提高/降低）
+(increased/reduced block recovery),（格挡恢复提高/降低）
+rounded up to nearest server tick,向上取整到最近的服务器 tick
+Stun Chance has to be more than {0}% to stun.,眩晕几率须高于 {0}% 才能造成眩晕。
+(1 - chance to avoid stun),（1 - 避免眩晕几率）
+(portion taken over 4 seconds instead),（改为在 4 秒内承受的部分）
+(initial portion taken by petrified blood),（赤血凝结承受的初始部分）
+(portion not already taken over time),（尚未持续承受的部分）
+(portion of life on low life),（低血时的生命部分）
+(final portion taken by petrified blood),（赤血凝结承受的最终部分）
+({2} taken by petrified blood),（赤血凝结承受的{2}）
+initial portion,初始部分
+(portion taken from life),（由生命承受的部分）
+{0} mana{1},{0} 魔力{1}
+({0} mana shadowed by energy shield),（{0} 魔力被能量护盾遮蔽）
+{0} energy shield,{0} 能量护盾
+{0}% percent of Armour applies,{0}% 的护甲生效
+Armour contributing to reduction: {0},参与减伤的护甲：{0}
+(from config),（来自配置）
+{0}% percent of {1} applies,{0}% 的{1}生效
+{0} contributing to reduction: {1},参与减伤的{0}：{1}
+Combined Defence used for reduction: {0},用于减伤的合计防御：{0}
+Reduction from combined Defence: {0}%,合计防御减伤：{0}%
+{0} through MoM: {1},经心灵升华的{0}：{1}
+Non-bypassed Energy Shield: {0},未被绕过的能量护盾：{0}
+TotalPool: {0},总生命池：{0}
+Reduction from combined Defence: {0},合计防御减伤：{0}
+(Negative resistance unaffected by penetration),（负抗性不受穿透影响）
+(Penetration cannot bring resistances below 0),（穿透无法使抗性低于 0）
+x Deflection: {0},x 偏转：{0}
+(more threshold),（门槛总增）
+(block effect),（格挡效果）
+(suppression effect),（压制效果）
+(chance for avoidance to fail),（规避失败几率）
+(chance for evasion to fail),（闪避失败几率）
+(chance for dodge to fail),（躲避失败几率）
+"(chance for evasion to fail, only applies to the attack portion)",（闪避失败几率，仅作用于攻击部分）
+(chance for damage avoidance to fail),（伤害规避失败几率）
+unlucky worst of {0},厄运，取 {0} 次中最差
+(total damage taken during ehp calcs),（有效生命计算期间承受的总伤害）
+(percent of damage recouped),（伤害补偿比例）
+(total elemental damage taken during ehp calcs),（有效生命计算期间承受的元素总伤害）
+(total {2} damage taken during ehp calcs),（有效生命计算期间承受的{2}总伤害）
+(total damage recoup amount),（伤害补偿总量）
+(over {1} seconds),（{1} 秒内）
+(total damage mitigated pseudo recoup amount),（减免伤害的伪补偿总量）
+(total time of the recoup (survival time + {1} seconds)),（补偿总时长（存活时间 + {1} 秒））
+(total time of the recoup (survival time + {1} seconds),（补偿总时长（存活时间 + {1} 秒）
+(total damage prevented by Progenesis),（茁育助长防止的总伤害）
+(total damage prevented by petrified blood),（赤血凝结防止的总伤害）
+(percent of damage taken from petrified blood),（赤血凝结承受的伤害比例）
+(over 4 seconds),（4 秒内）
+(total time of the degen (survival time + 4 seconds)),（扣血总时长（存活时间 + 4 秒））
+"Pvp Formula is (D/(T*M))^E*T*{0}, where D is the damage, T is the time taken,",PvP 公式为 (D/(T*M))^E*T*{0}，其中 D 为伤害，T 为耗时，
+M is the multiplier{0},M 为倍率{0}
+", E is the exponent and P is the percentage of that type (ele or non ele)",，E 为指数，P 为该类型（元素或非元素）的占比
+and E is the exponent,，E 为指数
+(M= {0} for ele and {1} for non-ele)(E= {2} for ele and {3} for non-ele),（元素 M= {0}，非元素 M= {1}）（元素 E= {2}，非元素 E= {3}）
+(portionNonElemental + portionElemental){0},（非元素部分 + 元素部分）{0}
+* PvP multiplier,* PvP 倍率
+(M= {0} for non-ele)(E= {1} for non-ele),（非元素 M= {0}）（非元素 E= {1}）
+(portionNonElemental * PvP multiplier),（非元素部分 * PvP 倍率）
+(M= {0} for ele)(E= {1} for ele),（元素 M= {0}）（元素 E= {1}）
+(portionElemental * PvP multiplier),（元素部分 * PvP 倍率）
+Mana through MoM: {0},经心灵升华的魔力：{0}
+Energy Shield: {0}{1},能量护盾：{0}{1}
+(ES takes double damage from chaos),（能量护盾承受双倍混沌伤害）
+Life change prevented by Eternal Life: {0},永恒的生命防止的生命变化：{0}
+Runic Ward: {0},符文保护：{0}
+Total Pool: {0},总生命池：{0}
+(deflect effect),（偏转效果）
+maximum survivable enemy damage{1},可承受的最大敌人伤害{1}
+Base Type,基础类型
+Final Type,最终类型
+Taken As Percent,承受转换比例
+Multiplier,倍率
+Total Life Degen,生命总扣除
+Degen,扣除
+Total Mana Degen,魔力总扣除
+Total Energy Shield Degen,能量护盾总扣除
+(total damage prevented by Grasping Wounds / Sacrifice of Flesh),（弥久伤痕 / 血肉献祭防止的总伤害）
+(percent of damage taken from Sacrifice of Flesh),（血肉献祭承受的伤害比例）
+(total life regen),（生命总再生）
+(total life degen),（生命总扣除）
+(total mana regen),（魔力总再生）
+(total mana degen),（魔力总扣除）
+(total energy shield regen),（能量护盾总再生）
+(total energy shield degen),（能量护盾总扣除）
+Total Sentinel of Radiance Life,光辉哨兵总生命
+(average life recoup),（平均生命补偿）
+(average life lost over time),（平均持续生命损失）
+(average mana recoup),（平均魔力补偿）
+(average energy shield recoup),（平均能量护盾补偿）
+Final {0} Damage taken:,最终承受{0}伤害：
+{0} incoming damage,{0} 受到的伤害
+x {0} damage mult,x {0} 伤害倍率
+This part of the hit drains the following resources:,这部分击中消耗以下资源：
+({0} total),（共 {0}）
+Nearest Totem Life,最近图腾生命
+(total runic ward regen),（符文保护总再生）
+Total Void Spawn Life,虚空造物总生命
+Total Stone Golem Life,巨石魔像总生命
+Total Allied Energy shield,友军总能量护盾
+Energy Shield{0},能量护盾{0}
+Frost Shield Life,冰霜护盾生命
+{0} Aegis charge,{0}庇护充能
+({1} remaining),（剩余 {1}）
+{0} Guard charge,{0}防卫充能
+Loss Prevented,防止的损失
+Total Companion Life,伙伴总生命
+Life change prevented by Eternal Life,永恒的生命防止的生命变化
+* 100% uptime (WarcryMaxHit Override),* 100% 覆盖率（WarcryMaxHit 覆盖）
+Throwing rate:,投掷速度：
+Throwing time:,投掷用时：
+Placement speed:,放置速度：
+Source damage:,来源伤害：
+(total damage),（总伤害）
+({1}% converted to other damage types),（{1}% 转换为其他伤害类型）
+Primary duration:,主要持续时间：
+= {0} to {1},= {0} 至 {1}
+(duration modifier),（持续时间修正）
+(debuff expires slower/faster),（减益效果消退变慢/变快）
+Secondary duration:,次要持续时间：
+Tertiary duration:,第三持续时间：
+Magnitude,效果强度
+(delay modifier),（延迟修正）
+(activation modifier),（启动修正）
+(doubled effect of Flames of Chayula on you),（夏乌拉之焰对你的效果翻倍）
+(damage gained as chaos per flame),（每个火焰获得的额外混沌伤害）
+(mana cost conversion),（魔力消耗转换）
+(more/less cost),（消耗总增/总降）
+cost efficiency),消耗效率）
+({1}% paid for with life),（{1}% 以生命支付）
+(effect of {1}% chance to not consume cooldown),（{1}% 几率不消耗冷却的效果）
+Contribution from Main Hand:,主手贡献：
+(chance of main hand),（主手几率）
+Contribution from Off Hand:,副手贡献：
+(chance of off hand),（副手几率）
+(portion of instances created by main hand),（由主手造成的实例占比）
+(portion of instances created by off hand),（由副手造成的实例占比）
+{0}% of ailment stacks use maximum damage,{0}% 的异常状态层数使用最大伤害
+Max Damage comes from {0},最大伤害来自{0}
+{0}% of ailment stacks use non-maximum damage,{0}% 的异常状态层数使用非最大伤害
+All ailment stacks comes from {0},所有异常状态层数来自{0}
+Effective Accuracy vs Enemy,对敌人的有效命中
+Attack Speed before increased Attack Speed,攻击速度提高前的攻击速度
+Trauma per second before increased Attack Speed,攻击速度提高前的每秒内伤
+trauma per second,每秒内伤
+(1 / duration - trauma per second * increased attack speed per trauma / 100),（1 / 持续时间 - 每秒内伤 * 每层内伤的攻击速度提高 / 100）
+Attack Speed exceeds cap; Recalculating,攻击速度超过上限，重新计算
+(skill cooldown),（技能冷却）
+(repeat count),（重复次数）
+(casts per second),（每秒施放次数）
+(lower of cast rates),（取较低的施放速率）
+(hit time override),（击中时间覆盖）
+NOTE: First stage has a {0}x channel time multiplier,注意：第一阶段有 {0}x 引导时间倍率
+(attack time),（攻击时间）
+(cast time),（施法时间）
+(channel time multiplier),（引导时间倍率）
+"min(hit time, cooldown)","min(击中时间, 冷却时间)"
+(hit time + cooldown),（击中时间 + 冷却时间）
+(hit time),（击中时间）
+(number of exerts),（增助次数）
+(attacks per second),（每秒攻击次数）
+(warcry cooldown),（战吼冷却时间）
+(warcry casttime),（战吼施法用时）
+(average warcry cooldown),（平均战吼冷却时间）
+(stored uses),（储存次数）
+Next AoE breakpoint: {0}% increased or {1}% more,下一个范围断点：{0}% 提高或 {1}% 总增
+Next Proj. Speed breakpoint: {0}% increased or {1}% more,下一个投射物速度断点：{0}% 提高或 {1}% 总增
+Previous AoE breakpoint: {0}% increased or {1}% more,上一个范围断点：{0}% 提高或 {1}% 总增
+Previous Proj. Speed breakpoint: {0}% increased or {1}% more,上一个投射物速度断点：{0}% 提高或 {1}% 总增
+Inputs,输入值
+Description,说明
+fixed deadzone radius,固定盲区半径
+Maximum of:,取最大值：
+({1} Cry Uptime),（{1}战吼覆盖时间）
+base outer radius,基础外半径
+net AoE multiplier (scales area),净范围倍率（缩放面积）
+net projectile speed multiplier (scales range),净投射物速度倍率（缩放射程）
+Note: Your hit chance can exceed 100%. Excess values are shown as (+x%),注意：你的命中率可以超过 100%，超出部分显示为 (+x%)
+(crit chance),（暴击率）
+Crit is overcapped by {0}% ({1}% increased Critical Strike Chance),暴击率溢出 {0}%（暴击率提高 {1}%）
+Crit Chance is Unexciting:,暴击率为平庸：
+Crit Chance is Lucky:,暴击率为幸运：
+Critical Strike Bifurcates:,暴击双重分叉：
+(crit every 3rd use),（每第 3 次使用暴击）
+(crit every 5th use),（每第 5 次使用暴击）
+(crit every 6th use),（每第 6 次使用暴击）
+(firing rate),（发射速率）
+(time per bolt),（每发弩箭用时）
+(eff. bolt count),（有效弩箭数）
+(total firing time),（总发射用时）
+(base reload time),（基础装填时间）
+(base reload rate),（基础装填速率）
+Note: modifiers to attack speed also affect reload speed,注意：攻击速度修正也会影响装填速度
+(reload rate),（装填速率）
+(reload time),（装填时间）
+(eff. reload time),（有效装填时间）
+(total attack time),（总攻击用时）
+(eff. attack time),（有效攻击用时）
+(eff. attack rate),（有效攻击速率）
+(uses that can bifurcate),（可分叉的使用次数）
+(chance both crit rolls succeed),（两次暴击判定均成功的几率）
+(effective crit chance),（有效暴击率）
+(crit Bifurcates effect),（暴击分叉效果）
+(base damage from {2}),（来自{2}的基础伤害）
+(base damage multiplier),（基础伤害倍率）
+{0}{1} to {2},{0}{1} 至 {2}
+(added damage),（附加伤害）
+(damage effectiveness),（伤害效用）
+(added damage multiplier),（附加伤害倍率）
+(minimum channel time),（最短引导时间）
+(attack time per stage),（每阶段攻击用时）
+(cast time per stage),（每阶段施法用时）
+(1 + {1} + {2} multiplier from {3}% chance to deal double damage and {4}% chance to deal triple damage),（1 + {1} + {2}，来自 {3}% 几率造成双倍伤害和 {4}% 几率造成三倍伤害的倍率）
+(multiplier from {1}% chance to deal double damage),（来自 {1}% 几率造成双倍伤害的倍率）
+(multiplier from {1}% chance to deal triple damage),（来自 {1}% 几率造成三倍伤害的倍率）
+(ruthless blow effect modifier),（无情一击效果修正）
+(aggregated warcry exerted effect modifier),（战吼增助效果总修正）
+(aggregated max warcry exerted effect modifier),（战吼增助最大效果总修正）
+(number of empowered),（强化次数）
+(warcry cast time),（战吼施法用时）
+(effective DPS modifier),（有效 DPS 修正）
+(average from non-crits),（非暴击平均值）
+(average from crits),（暴击平均值）
+(damage from non-crits),（非暴击伤害）
+(damage from crits),（暴击伤害）
+(average hit),（平均击中）
+({1} Uptime),（{1}覆盖时间）
+(number of repeats),（重复次数）
+(repeat penalty),（重复惩罚）
+(repeat damage total),（重复伤害总计）
+(first hit),（首次击中）
+(number of hits),（击中次数）
+(total burst damage),（总爆发伤害）
+(average pvp hit),（PvP 平均击中）
+(skill hits with both weapons at once),（技能同时以双手武器击中）
+(skill alternates weapons),（技能交替使用武器）
+(Critical Weakness),（暴击弱点）
+Crit is overcapped by {0}% ({1}% increased Critical Hit Chance),暴击率溢出 {0}%（暴击率提高 {1}%）
+(cull override),（终结覆盖值）
+(cull against {1} enemy),（对{1}敌人的终结）
+(critical cull override),（暴击终结覆盖值）
+(critical cull against {1} enemy),（对{1}敌人的暴击终结）
+(increased cull threshold),（终结阈值提高）
+(damage from {2}),（来自{2}的伤害）
++ {0} to {1},+ {0} 至 {1}
+(damage converted from other damage types),（由其他伤害类型转换而来的伤害）
+(damage gained from other damage types),（由其他伤害类型获得的伤害）
+(ancestral call effect modifier),（先祖召唤效果修正）
+(ancestral empowerment effect modifier),（先祖神威效果修正）
+(ancestral empowerment combined effect modifier),（先祖神威合计效果修正）
+(chance from non-crits),（非暴击几率）
+(chance from crits),（暴击几率）
+(source damage),（来源伤害）
+(inflicting as though dealing more damage),（视为造成更多伤害施加）
+(source damage from non-crits),（非暴击来源伤害）
+(portion of instances created by non-crits),（由非暴击产生的实例占比）
+(portion of instances created by crits),（由暴击产生的实例占比）
+Ratio of bleed stacks to maximum active bleeds:,流血层数与最大生效流血数之比：
+(stack potential override),（层数潜力覆盖值）
+(chance to bleed),（流血几率）
+(Bleed duration / Attack Time),（流血持续时间 / 攻击用时）
+(active number of Totems),（生效图腾数量）
+50% (averaging <= {0} bleeds),50%（平均 <= {0} 层流血）
+NOTE: Calculation uses new Weighted Avg formula for critical hits,注意：暴击计算使用新的加权平均公式
+(bleed deals {1}% per second),（流血每秒造成 {1}%）
+Total Bleed DPS:,流血总 DPS：
+(avg bleed stacks),（平均流血层数）
+Assuming 'non-Poisoned' Enemy,假设敌人“未中毒”
+(time between hits is longer than poison duration),（击中间隔长于中毒持续时间）
+(affected by poison stack limit of:,（受中毒层数上限影响：
+(uncapped poison stacks:,（未受上限限制的中毒层数：
+Chance to not consume a bolt,不消耗弩箭的几率
+(bolt count),（弩箭数）
+(chance to not consume),（不消耗的几率）
+(effective bolt count),（有效弩箭数）
+(chance to reload instantly),（立即装填的几率）
+(effective reload time),（有效装填时间）
+damage per poison stack,每层中毒伤害
+(skill hits once with each weapon),（技能每把武器各击中一次）
+(stack potential override / max ignite stacks),（层数潜力覆盖值 / 最大点燃层数）
+(stack potential),（层数潜力）
+(chance to ignite),（点燃几率）
+Cast on Death override,被击败时施放覆盖
+"(Ignite Duration / max(Cooldown, Cast Time))","（点燃持续时间 / max(冷却时间, 施法用时)）"
+(Ignite Duration / Attack Time),（点燃持续时间 / 攻击用时）
+50% (averaging <= {0} ignites),50%（平均 <= {0} 层点燃）
+damage per ignite stack,每层点燃伤害
+(capped at {0}%),（上限 {0}%）
+"For freeze to apply for the minimum of 0.3 seconds, target must have no more than {0} Ailment Threshold.",若要使冰冻持续至少 0.3 秒，目标的异常状态阈值不得超过 {0}。
+(more/less duration),（持续时间总增/总降）
+(more/less stun duration),（晕眩持续时间总增/总降）
+(chance to double stun duration),（晕眩持续时间加倍的几率）
+(ailment stacks config override),（异常状态层数配置覆盖）
+"(minimum: {0}s, maximum: {1}s)",（最小：{0} 秒，最大：{1} 秒）
+(chance to apply),（施加几率）
+(enemy action speed),（敌人行动速度）
+= {0}s (note that for effects that care about duration this is ignored),= {0} 秒（注意：对于依赖持续时间的效果，此项会被忽略）
+"(Duration / max(Cooldown, Cast Time))","（持续时间 / max(冷却时间, 施法用时)）"
+(Duration / Attack Time),（持续时间 / 攻击用时）
+50% (averaging <= {0} applications),50%（平均 <= {0} 次施加）
+(impale enemy damage taken),（穿刺敌人承受伤害）
+min combined sources + (max combined sources - min combined sources) * average roll,最小合计来源 + (最大合计来源 - 最小合计来源) * 平均数值
+(ailment deals {1}% per second),（异常状态每秒造成 {1}%）
+(ailment magnitude effect),（异常状态强度效果）
+(avg ailment stacks),（平均异常状态层数）
+(Uncapped raw ailment DPS),（未受上限限制的原始异常状态 DPS）
+(Capped ailment DPS),（受上限限制的异常状态 DPS）
+{0}% of Maximum ailment DPS,最大异常状态 DPS 的 {0}%
+(ailment DPS Range),（异常状态 DPS 范围）
+(Uncapped ailment DPS Range),（未受上限限制的异常状态 DPS 范围）
+(Capped ailment DPS Range),（受上限限制的异常状态 DPS 范围）
+(DPS of all stacks),（所有层的 DPS）
+(ailment duration),（异常状态持续时间）
+total damage of all stacks,所有层的总伤害
+Min: {0}%,最小：{0}%
+Avg: {0}%,平均：{0}%
+Crit Min: {0}%,暴击最小：{0}%
+Crit Max: {0}%,暴击最大：{0}%
+Crit Avg: {0}%,暴击平均：{0}%
+(refunded every second use),（每第 2 次使用返还）
+Heartbound Loop base damage: {0},结魂之环基础伤害：{0}
+Total Heartbound Loop damage taken per cast/attack: {0} * {1},每次施法/攻击承受的结魂之环总伤害：{0} * {1}
+(minions per cast),（每次施法的召唤生物数）
+Storm Secret base damage: {0},风暴之秘基础伤害：{0}
+Total Storm Secret damage taken per Herald of Thunder Hit: {0},每次闪电之捷击中承受的风暴之秘总伤害：{0}
+Eye of Innocence base damage: {0},无罪之眼基础伤害：{0}
+Total Eye of Innocence damage taken per cast/attack: {0},每次施法/攻击承受的无罪之眼总伤害：{0}
+Echoes of Creation base damage: {0},创造回声基础伤害：{0}
+(Avg. Warcry Count),（平均战吼次数）
+Total Echoes of Creation damage taken per Attack: {0},每次攻击承受的创造回声总伤害：{0}
+Scold's Bridle base damage: {0},禁语基础伤害：{0}
+(Mana Cost),（魔力消耗）
+Total Scold's Bridle damage taken per cast/attack: {0},每次施法/攻击承受的禁语总伤害：{0}
+(base {1} damage),（基础{1}伤害）
+({3} trauma),（{3} 层内伤）
+= {4} {5} damage,= {4} {5}伤害
+Total Trauma damage taken per cast/attack: {0},每次施法/攻击承受的内伤总伤害：{0}
+Enmity's Embrace base damage: {0},敌意的怀抱基础伤害：{0}
+Total Enmity's Embrace damage taken per cast/attack: {0},每次施法/攻击承受的敌意的怀抱总伤害：{0}
+(MH average physical hit before mitigation),（主手减伤前平均物理击中）
+(MH chance to hit),（主手击中几率）
+(MH impale damage multiplier),（主手穿刺伤害倍率）
+(OH average physical hit before mitigation),（副手减伤前平均物理击中）
+(OH chance to hit),（副手击中几率）
+(OH impale damage multiplier),（副手穿刺伤害倍率）
+Combined total:,合计：
+(average physical hit before mitigation),（减伤前平均物理击中）
+(hit rate),（击中速率）
+({1} rate),（{1}速率）
+(no Impale Duration),（无穿刺持续时间）
+(buff expiration multiplier),（增益效果到期乘数）
+Gain frequency:,获取频率：
+(life override),（生命覆盖值）
+(converted to Armour),（转换为护甲）
+Efficiency,效能
+(base radius),（基础范围）
+(level from support),（辅助提供的等级）
+(level from items),（物品提供的等级）
+(level from corruption),（腐化提供的等级）
+(quality from supports),（辅助提供的品质）
+(quality from global modifiers),（全局词缀提供的品质）
+(level from gem),（宝石自身等级）
+(level from {2}),（{2} 提供的等级）
+Limited to Level {0},等级上限为 {0}
+(quality from gem),（宝石自身品质）
+(quality from {2}),（{2} 提供的品质）
+Omni,全知
+% chance to inflict 1 additional poison,% 几率额外施加 1 层中毒
+% chance to inflict 1 additional poison (Main Hand),% 几率额外施加 1 层中毒（主手）
+% chance to inflict 1 additional poison (Off Hand),% 几率额外施加 1 层中毒（副手）
+inflict # additional poisons,额外施加 # 层中毒
+inflict # additional poisons (Main Hand),额外施加 # 层中毒（主手）
+inflict # additional poisons (Off Hand),额外施加 # 层中毒（副手）
+Poison Stack Limits,中毒层数上限
+Ailment modifiers,异常状态词缀
+Magnitude Effect,幅度效果
+Dmg. of all Bleeds,所有流血伤害
+Max Poison Stacks,最大中毒层数
+Average Poison Roll,中毒平均数值
+Dmg. of all Poisons,所有中毒伤害
+Enemy Ail. Thresh.,敌人异常阈值
+Dmg. of all Ignites,所有点燃伤害
+Life Leech Base,生命偷取基础
+Leech Conversion,偷取转换
+MH Life Leech Base,主手生命偷取基础
+OH Life Leech Base,副手生命偷取基础
+Life Leech Duration,生命偷取持续时间
+Leech Speed,偷取速度
+Life Leech Amount,生命偷取量
+Recovery Rate,恢复速度
+Instant Leech,立即偷取
+ES Leech Base,能量护盾偷取基础
+MH ES Leech Base,主手能量护盾偷取基础
+OH ES Leech Base,副手能量护盾偷取基础
+ES Leech Duration,能量护盾偷取持续时间
+ES Leech Amount,能量护盾偷取量
+Mana Leech Base,魔力偷取基础
+MH Mana Leech Base,主手魔力偷取基础
+OH Mana Leech Base,副手魔力偷取基础
+Mana Leech Duration,魔力偷取持续时间
+Mana Leech Amount,魔力偷取量
+Reservation Eff.,保留效能
+Presence Mod,在场修正
+Surrounded Mod,被包围修正
+Surrounded Radius,被包围范围
+Chance to Daze,恍惚几率
+Chance to Rearm,重新武装几率
+Inc. Quiver Effect,箭袋效果提高
+MS While Casting,施法时移动速度
+Gem Req Mod,宝石需求修正
+Item Req Mod,物品需求修正
+Weapon Req Mod,武器需求修正
+Increased Life Recovery,生命恢复提高
+More Life Recovery,生命恢复总增
+Chaos Dmg. Reduct,混沌伤害减免
+Increased Mana Recovery,魔力恢复提高
+More Mana Recovery,魔力恢复总增
+Increased Energy Shield Recovery,能量护盾恢复提高
+More Energy Shield Recovery,能量护盾恢复总增
+More Recovery Rate,恢复速度总增
+Increased Runic Ward Recovery,符文保护恢复提高
+More Runic Ward Recovery,符文保护恢复总增
+Fortification,护体
+Minimum Stacks,最低层数
+Less Dmg. Taken,承受伤害总降
+Spell Evade Ch.,法术闪避几率
+Spell Proj. Evade Ch.,法术投射物闪避几率
+Runic Ward on Block,格挡时符文保护
+Eva. as Deflection,闪避转为偏转
+Arm. as Deflection,护甲转为偏转
+Deflect Effect,偏转效果
+Charm Limit,咒符上限
+Minion Ally,召唤生物友军
+Sentinel of Radiance,光辉哨兵
+Void Spawn Ally,虚空造物友军
+Stone Golem Ally,巨石魔像友军
+"Effective ""Health"" Pool","有效""生命""池"
+Companion Ally,伙伴友军
+Warcries,战吼
+Empowered Stats,强化数据
+Empowered Attacks,强化攻击
+Pacts,誓约
+Empowered Spells,强化法术
+Boosted Attacks,加持攻击
+Pact of Beidat,贝达特誓约
+Pact of Ghorr,戈沃誓约
+Anc. Empowerment,先祖强化
+Pact of K'Tash,卡塔什誓约
+Pact of Lycia,莉西娅誓约
+Cast Time,施法时间
+Firing Rate,射击速率
+Total Firing Time,总射击时间
+Inc. Reload Speed,装填速度提高
+More Reload Speed,装填速度总增
+Reload Time,装填时间
+Eff. Reload Time,有效装填时间
+Maximum Energy,能量上限
+Energy per second,每秒能量
+Avg. Overlapping,平均重叠
+Crit Bifurcates,暴击分叉
+MH Crit Bifurcates,主手暴击分叉
+OH Crit Bifurcates,副手暴击分叉
+Impale Dur. Mod,穿刺持续时间修正
+Impale Duration,穿刺持续时间
+Spirit Cost,精魂消耗
+Spirit % Cost,精魂百分比消耗
+Runic Ward Cost,符文保护消耗
+Runic Ward % Cost,符文保护百分比消耗
+Runic Ward / s,符文保护 / 秒
+Cooldown,冷却时间
+Armour Break / hit,护甲破损 / 击中
+Minion Revival Time,召唤生物复活时间
+Soul Gain Prevent.,阻灵术
+Soul Refund Chance,灵魂返还几率
+Perfect Timing,完美时机
+Detonation Time,引爆时间
+2 Add. Proj. Chance,额外 2 个投射物几率
+Terrain Chain,地形连锁
+Bolt Count,弩箭数量
+No Ammo Consume,不消耗弹药几率
+Eff. Bolt Count,有效弩箭数量
+Spirit Reserve Mod,精魂保留修正
+Ice Crystal Life,冰晶生命
+Mark Effect Mod,印记效果修正
+Mark Limit,印记上限
+Remnant Effect Mod,残片效果修正
+Average Seq More,平均连段总增
+Max Effective APS,最大有效每秒攻击次数
+Remnant Recipient,残片接收者
+Allies in Presence,在场范围内的友军
+Life per Remnant,每个残片的生命
+Mana per Remnant,每个残片的魔力
+Chaos Gain/Flame,每道火焰获得混沌
+Life Leech/Flame,每道火焰生命偷取
+Mana Leech/Flame,每道火焰魔力偷取
+Totem Dur. Mod,图腾持续时间修正
+Parry Effect Mod,招架效果修正
+Parry Magnitude,招架幅度
+Debuff Effect,减益效果
+Parry Duration,招架持续时间
+Parry Range,招架范围
+Range modifiers,范围词缀
+Parry Range Proj,招架投射物范围
+On Kill Monster Explosion,击败时怪物爆炸
+"{0} Shocks per second, {1} base Energy each (Monster Power)",每秒 {0} 次感电，每次基础能量 {1}（怪物威力值）
+"{0} Ignites per second, {1} base Energy each (Monster Power x unmitigated Ignite damage / enemy Ailment Threshold, up to Monster Power)",每秒 {0} 次点燃，每次基础能量 {1}（怪物威力值 x 未减免的点燃伤害 / 敌人异常状态阈值，最多为怪物威力值）
+"{0} Freezes per second, {1} base Energy each (Monster Power x {2})",每秒 {0} 次冰冻，每次基础能量 {1}（怪物威力值 x {2}）
+"(frozen for {0}s, each Freeze adds {1}% to the Freeze threshold for {2}s, stacking)",（冰冻 {0} 秒，每次冰冻使冰冻阈值提高 {1}%，持续 {2} 秒，可叠加）
+"(each capped at {0} base Energy, as no more can be stored)",（每次最多 {0} 基础能量，因为无法储存更多）
+(hard override of cooldown of {1}),（强制覆盖 {1} 的冷却时间）
+({1} adds cast time as cooldown to trigger),（{1} 将施法时间附加为触发冷却时间）
+(increased/reduced cooldown recovery),（冷却回复速度提高/降低）
+(trigger rate adjusted for triggering interval),（根据触发间隔调整的触发速率）
+{1} casts per second,每秒施放 {1} 次
+(Trigger bots effectively cause the skill to trigger twice),（触发机器人实际上使技能触发两次）
+Rate,速率
+Skill Name,技能名称
+Slot Name,栏位名称
+Gem Index,宝石序号
+Assuming every attack kills,假设每次攻击都击败敌人
+cast rate,施法速率
+attack rate,攻击速率
+(due to dual wielding),（因双持）
+(multiplier from Unleash),（释出提供的乘数）
+{0} gains no Energy from {1}s with {2},{0} 不会从 {2} 的{1}中获得能量
+({1} projectiles hit),（{1} 个投射物击中）
+(repeated attacks/casts do not count),（重复的攻击/施法不计入）
+"(min({0} * {1}, {2}) = {3} average number of exerted attacks capped by exerted count)","（min({0} * {1}, {2}) = {3} 平均增助攻击次数，受增助次数限制）"
+(the calculated number of exerted attacks happens every cooldown + duration),（计算出的增助攻击次数每隔冷却时间 + 持续时间发生一次）
+Source skill has no mana cost,来源技能没有魔力消耗
+"Energy cost of each socketed skill (100 per second of base cast time, 200 per second of added total cast time):",每个插槽技能的能量消耗（基础施法时间每秒 100，附加总施法时间每秒 200）：
+({0} can store up to {1} Energy),（{0} 最多可储存 {1} 能量）
+(base Energy per {1} from {2}),（{2} 每次{1}的基础能量）
+(average over {0}s inflicted),（按施加的{0}平均）
+"(Monster Power x unmitigated {0} damage / enemy Ailment Threshold, up to Monster Power)",（怪物威力值 x 未减免的{0}伤害 / 敌人异常状态阈值，最多为怪物威力值）
+(Energy generated by {1}),（{1} 产生的能量）
+(base Energy per {1}),（每次{1}的基础能量）
+(increased Energy gained),（获得的能量提高）
+"(Energy per {1}, rounded down to 0.01)",（每次{1}的能量，向下取整到 0.01）
+({1}s per second),（每秒{1}次数）
+(Energy per second),（每秒能量）
+(source curse duration),（来源诅咒持续时间）
+(If a curse expires instantly curse expiration is equivalent to curse replacement),（若诅咒立即到期，则诅咒到期等同于诅咒替换）
+({1} cast rate),（{1} 施法速率）
+"(average {1}s to reach {2} {3}, {4})",（平均 {1} 次达到 {2} {3}，{4}）
+"({1}s to reach {2} {3}, keeping unspent Energy)",（{1} 次达到 {2} {3}，保留未花费的能量）
+({1}s to reach {2} {3}),（{1} 次达到 {2} {3}）
+(sum of triggered curse and hexblast cast time),（被触发的诅咒与魔蛊爆炸施法时间之和）
+capped at {0},上限为 {0}
+(trigger rate cap),（触发速率上限）
+has no base cooldown or cooldown override,没有基础冷却时间或冷却时间覆盖
+(flat added cooldown),（固定附加冷却时间）
+Trigger rate based on {0} cooldown,基于 {0} 冷却时间的触发速率
+(base cooldown of {1}),（{1} 的基础冷却时间）
+has no base cooldown,没有基础冷却时间
+(this skill adds cast time to cooldown when triggered),（此技能被触发时会将施法时间附加到冷却时间）
+(biggest of trigger cooldown and triggered skill cooldown),（触发冷却时间与被触发技能冷却时间中的较大者）
+(extra ICS of {0}% would reach next breakpoint),（额外 {0}% 冷却回复速度可达到下一个断点）
+Assuming cast on every kill/attack/hit,假设每次击败/攻击/击中都施放
+(Vixen's trigger cooldown),（刁妇的圈套触发冷却时间）
+(Simulated trigger rate of a curse socketed in Vixen's given,（插在刁妇的圈套中的诅咒的模拟触发速率，基于
+CD and,冷却时间和
+source rate),来源速率）
+(Effective source rate),（有效来源速率）
+({1} effective hit chance for skills that hit with both weapons),（双武器击中技能的有效命中几率 {1}）
+({1} hit chance),（{1} 命中几率）
+({1} effective crit chance for skills that hit with both weapons),（双武器击中技能的有效暴击几率 {1}）
+"(seconds to cooldown, minimum 0.1s)",（冷却秒数，最少 0.1 秒）
+({1} crit chance),（{1} 暴击几率）
+(chance to trigger),（触发几率）
+({2}% chance to not consume cooldown),（{2}% 几率不消耗冷却）
+Assuming every use kills,假设每次使用都击败敌人
+(hits per triggered skill cast),（每次被触发技能施放的击中数）
+(Effective chance to trigger),（有效触发几率）
+crit chance,暴击几率
+hit chance,命中几率
+(Base chance),（基础几率）
+for skills that hit with both weapons,用于双武器击中的技能
+Simulation duration: {0},模拟时长：{0}
+(In game source skill usage duration in seconds),（游戏内来源技能使用时长，单位为秒）
+"{0} chance, {1} / total attributes",{0} 几率，{1} / 总属性
+base,基础
+increased,提高
+reduced,降低
+more,总增
+less,总降

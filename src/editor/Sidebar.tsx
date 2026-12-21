@@ -21,6 +21,7 @@ let breakdownsRevision = -1;
 function StatBreakdown(props: { index: number; label: string; children: JSX.Element }) {
   const parts = signal<Part[] | null>(null);
   const pinned = signal(false);
+  const hovered = signal(false);
   const key = () => `${props.index}`;
   const prepare = () => {
     if (breakdownsRevision !== build.revision()) {
@@ -45,8 +46,10 @@ function StatBreakdown(props: { index: number; label: string; children: JSX.Elem
       onPrepare={prepare}
       ready={() => parts() !== null}
       cardClass="w-[440px]"
+      variant="game"
       pinned={pinned()}
       onUnpin={() => pinned.set(false)}
+      onHover={(on) => hovered.set(on)}
       content={() => (
         <BreakdownCard
           title={{ row: props.label }}
@@ -55,6 +58,7 @@ function StatBreakdown(props: { index: number; label: string; children: JSX.Elem
           pinned={pinned()}
           onUnpin={() => pinned.set(false)}
           inset={false}
+          game
           hint={cs("hintStat")}
         />
       )}
@@ -62,7 +66,11 @@ function StatBreakdown(props: { index: number; label: string; children: JSX.Elem
       <View
         role="button"
         accessibilityLabel={props.label}
-        class="rounded-sm hover:bg-accent/60"
+        accessibilityState={{ selected: pinned() }}
+        class="rounded-sm"
+        classList={{ "bg-accent/60": hovered() && !pinned() }}
+        // pinned, the line stays lit while its card is open (the title bar's open menus' gold)
+        style={pinned() ? { backgroundColor: "rgba(216,189,133,0.18)" } : undefined}
         onPress={() => {
           prepare();
           pinned.set(!pinned());

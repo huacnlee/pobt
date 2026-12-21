@@ -1,12 +1,15 @@
-// Item pictures from the game's CDN (web.poecdn.com), kept on disk. NSH's Image caches what it downloads in memory
+// Item pictures from the game's CDN (web.poecdn.com, or Tencent's copy of it in simplified Chinese), kept on disk. NSH's Image caches what it downloads in memory
 // only, so each start would download every picture again: here each is downloaded once into the cache folder
 // (`cache/art/<hash>.<ext>`) and shown from there afterwards. A few at a time, so a long list does not open dozens of
 // connections at once. With no data folder (the headless tests), the picture is shown from its URL.
 import { AGENT } from "./ninja";
 import { CACHE } from "./cache";
+import { isChinese } from "./i18n";
 import { dataFolder, exists, pathOf, remove, writeBytes } from "./store";
 
-export const CDN = "https://web.poecdn.com/";
+const CDN = "https://web.poecdn.com/";
+/** Tencent's copy of the official CDN, at the same paths: where a simplified Chinese interface downloads from. */
+const TENCENT_CDN = "https://poecdn.game.qq.com/";
 const PARALLEL = 4;
 
 /** What each picture is shown from, once known: its file, or its URL when it could not be kept. */
@@ -44,8 +47,11 @@ async function keep(icon: string): Promise<string> {
   const name = `${CACHE}/art/${hash(icon)}${ext}`;
   if (await exists(name)) return pathOf(name);
   try {
-    const response = await slot(() => fetch(url, { headers: { "user-agent": AGENT } }));
-    if (!response.ok) return url;
+    const get = (from: string) => slot(() => fetch(from, { headers: { "user-agent": AGENT } })).catch(() => null);
+    // Tencent's CDN, the official one's when it fails
+    let response = await get(url);
+    if (!response?.ok && url.startsWith(TENCENT_CDN)) response = await get(CDN + url.slice(TENCENT_CDN.length));
+    if (!response?.ok) return url;
     await writeBytes(name, new Uint8Array(await response.arrayBuffer()));
     return pathOf(name);
   } catch {
@@ -53,18 +59,23 @@ async function keep(icon: string): Promise<string> {
   }
 }
 
-/** Where to show a picture from (its path on the CDN, as poe.ninja gives it): its file once kept. */
+/** Where to show a picture from (its path on the CDN, or poe.ninja's own URL): its file once kept. One that could
+ * not be kept (no network, the host not reached) shows from its URL this time and is tried again the next. */
 export function artSource(icon: string): Promise<string> {
   let hit = known.get(icon);
   if (!hit) {
     hit = keep(icon);
     known.set(icon, hit);
+    void hit.then((source) => {
+      if (/^https?:\/\//.test(source) && dataFolder()) known.delete(icon);
+    });
   }
   return hit;
 }
 
-/** The picture's URL: on the CDN, or the full URL it was given (poe.ninja's own copies). */
-export const artUrl = (icon: string) => (/^https?:\/\//.test(icon) ? icon : CDN + icon.replace(/^\//, ""));
+/** The picture's URL: on the CDN (Tencent's in simplified Chinese, the official one's otherwise), or the full URL it was
+ * given (poe.ninja's own copies). Kept by its path, whichever CDN it came from. */
+export const artUrl = (icon: string) => (/^https?:\/\//.test(icon) ? icon : (isChinese() ? TENCENT_CDN : CDN) + icon.replace(/^\//, ""));
 
 /** A kept file that does not show (cut short, not a picture): removed, and the picture shown from its URL. */
 export function dropArt(icon: string): string {

@@ -6,6 +6,7 @@ export { Button, ButtonGroup, ButtonRow, type ButtonSize, type ButtonVariant, Hi
 export { Checkbox, FIELD, Field, FieldRow, Input, NumberField, type Option, Select, Switch, TextArea } from "./fields";
 export { GAME_TIP_BOX, GameTip, type GameTipArt, type GameTipHeader, GameTipPanel } from "./gametip";
 export { HoverCard } from "./hovercard";
+export { ZoomControls } from "./zoom";
 export { Icon, type IconName, type Tone } from "./icon";
 export { later } from "./later";
 export { Menu, MenuItem } from "./menu";

@@ -10,7 +10,7 @@ import type { Cycle, Opportunity } from "../data/types";
 import { go, openItem, stack } from "../nav";
 import { CycleRing } from "../ui/CycleRing";
 import { hours, price, signedChaos, trim } from "../ui/format";
-import { Disclaimer, Page } from "../ui/Page";
+import { Page } from "../ui/Page";
 import { RiskBadge, where } from "../ui/Risk";
 import { Stat } from "../ui/Stat";
 import { Button, Field, NumberField, Card, Section, Empty, ErrorState, SkeletonList, toast, Checkbox } from "../../ui";
@@ -105,7 +105,7 @@ export function OpportunityDetail(props: { id: string }) {
   const data = resource(engine.version, () => fetchOpportunities());
   const item = () => data()?.opportunities.find((o) => o.id === props.id);
   return (
-    <Page title={item() ? opportunityTitle(item()!) : t("opp.title")} onBack={() => stack.pop()} footer={<Disclaimer />} testID="page-opportunity">
+    <Page title={item() ? opportunityTitle(item()!) : t("opp.title")} onBack={() => stack.pop()} testID="page-opportunity">
       <If when={!data.error()} else={<ErrorState message={errorText(data.error())} detail={errorDetail(data.error())} />}>
         <If when={data()} else={<SkeletonList rows={3} />}>
           <If when={item()} else={<Empty icon="sparkles" title={t("opp.expired")} description={t("opp.expiredHint")} />}>

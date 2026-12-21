@@ -2,7 +2,7 @@
 // season kept on this device to compare, and the watch and alert.
 import { categoryLabel, influenceLabel, itemName, t } from "../data/i18n";
 import { ItemArt } from "../ui/ItemArt";
-import { createMotion, openUrl, resource, signal, Text, View } from "nsh";
+import { createMotion, openUrl, resource, Scroll, signal, Text, View } from "nsh";
 import { Popover } from "nsh/base";
 import { errorDetail, errorText } from "../data/ninja";
 import { isWatched, toggleWatch, updateWatch, watchlist } from "../data/local";
@@ -14,7 +14,7 @@ import { askNotifications } from "../data/alerts";
 import { PriceChart, type PricePoint } from "../ui/Chart";
 import { baseUnit, hours, price, trim } from "../ui/format";
 import { TagBadge } from "../ui/ItemRow";
-import { Disclaimer, Page } from "../ui/Page";
+import { Page } from "../ui/Page";
 import { Change, Stat } from "../ui/Stat";
 import { Button, IconButton, Field, NumberField, popup, popupEnding, popupStarting, Select, Badge, Card, Section, ErrorState, Skeleton, toast } from "../../ui";
 
@@ -209,6 +209,50 @@ function Detail(props: { detail: ItemDetail; compare: string; onCompare: (league
   );
 }
 
+/** An item's detail beside the market's list it was chosen in (`Page`'s aside): its name and kind, its actions and
+ * Close, then the detail the item's page shows, scrolling on its own. */
+export function ItemPanel(props: { id: string; name: string; onClose: () => void }) {
+  const compare = signal("");
+  const detail = resource(
+    () => [props.id, compare(), engine.version()] as const,
+    ([id, c]) => fetchItem(id, c || undefined),
+  );
+  const shown = () => detail();
+  return (
+    <View class="flex-1 bg-background" testID="item-panel">
+      <View class="min-h-12 flex-row items-center gap-2 border-b border-border bg-card py-1.5 pr-2 pl-4">
+        <View class="min-w-0 flex-1">
+          <Text role="header" class="truncate font-display text-base tracking-wide text-primary">
+            {itemName(props.name)}
+          </Text>
+          <If when={shown()}>{(d) => <Text class="truncate text-xs text-muted-foreground">{subtitleOf(d())}</Text>}</If>
+        </View>
+        <If when={shown()}>
+          {(d) => (
+            <>
+              <IconButton icon="external-link" label={t("item.trade")} onPress={() => openUrl(tradeUrl(d().league, d().row))} />
+              <AlertPopover row={d().row} />
+              <WatchButton row={d().row} />
+            </>
+          )}
+        </If>
+        <IconButton icon="x" label={t("common.close")} onPress={props.onClose} testID="item-panel-close" />
+      </View>
+      <Scroll class="flex-1" contentClass="gap-4 p-4" scrollbar>
+        <If when={!detail.error()} else={<ErrorState message={errorText(detail.error())} detail={errorDetail(detail.error())} onRetry={() => retry(detail)} />}>
+          <If when={shown()} else={<Skeleton class="h-96 rounded-(--radius-lg)" />}>
+            {(d) => <Detail detail={d()} compare={compare()} onCompare={(league) => compare.set(league)} />}
+          </If>
+        </If>
+      </Scroll>
+    </View>
+  );
+}
+
+/** An item's kind, level and influence, as its page's line beside its name. */
+const subtitleOf = (d: ItemDetail) =>
+  `${categoryLabel(d.row.category)}${d.row.itemLevel ? ` · ${t("common.level", { level: d.row.itemLevel ?? 0 })}` : ""}${d.row.influence ? ` · ${influenceLabel(d.row.influence!)}` : ""}`;
+
 export function Item(props: { id: string; name: string }) {
   const compare = signal("");
   const detail = resource(
@@ -220,7 +264,7 @@ export function Item(props: { id: string; name: string }) {
   return (
     <Page
       title={itemName(props.name)}
-      subtitle={shown() ? `${categoryLabel(shown()!.row.category)}${shown()!.row.itemLevel ? ` · ${t("common.level", { level: shown()!.row.itemLevel ?? 0 })}` : ""}${shown()!.row.influence ? ` · ${influenceLabel(shown()!.row.influence!)}` : ""}` : undefined}
+      subtitle={shown() ? subtitleOf(shown()!) : undefined}
       onBack={() => stack.pop()}
       actions={
         <If when={shown()}>
@@ -233,7 +277,6 @@ export function Item(props: { id: string; name: string }) {
           )}
         </If>
       }
-      footer={<Disclaimer />}
       testID="page-item"
     >
       <If when={!detail.error()} else={<ErrorState message={errorText(detail.error())} detail={errorDetail(detail.error())} onRetry={() => retry(detail)} />}>

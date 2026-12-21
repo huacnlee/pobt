@@ -67,12 +67,12 @@ export function PressButton(props: { onPress: () => void; style: ViewStyle; chil
  * `visibility: hidden`: laid out still (the tree's canvas keeps its size), but not drawn and no target for the pointer,
  * nor anything in it. `pointerEvents: "none"` is not enough: as CSS's, a view in it saying `"auto"` (the build
  * editor's page shown) takes presses again, through the screen shown over it. */
-export function KeptScreen(props: { shown: boolean; top: number; selectable?: boolean; testID?: string; children: any }) {
+export function KeptScreen(props: { shown: boolean; top: number; bottom?: number; selectable?: boolean; testID?: string; children: any }) {
   return (
     <View
       selectable={props.selectable}
       testID={props.testID}
-      style={{ position: "absolute", top: props.top, left: 0, right: 0, bottom: 0, visibility: props.shown ? "visible" : "hidden" }}
+      style={{ position: "absolute", top: props.top, left: 0, right: 0, bottom: props.bottom ?? 0, visibility: props.shown ? "visible" : "hidden" }}
       accessibilityElementsHidden={!props.shown}
     >
       {props.children}
@@ -212,18 +212,19 @@ export function Subtitle(props: { children: string }) {
 }
 
 /** A checkbox in the launcher's look: a small trimmed square, a gold check while checked, its label in the gold body face. */
-/** `hint`: what it does, shown on hover. */
-export function GoldCheckbox(props: { checked: boolean; onChange: (on: boolean) => void; label: string; hint?: string }) {
+/** `hint`: what it does, shown on hover. `compact`: the status bar's size (a smaller square, the bar's text). */
+export function GoldCheckbox(props: { checked: boolean; onChange: (on: boolean) => void; label: string; hint?: string; compact?: boolean; testID?: string }) {
   return (
     <View tooltip={props.hint ? <TooltipBubble text={props.hint} /> : undefined}>
     <Checkbox
       checked={props.checked}
       onChange={({ checked }) => props.onChange(checked)}
       accessibilityLabel={props.label}
-      style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4, userSelect: "none" }}
+      testID={props.testID}
+      style={{ flexDirection: "row", alignItems: "center", gap: props.compact ? 6 : 10, paddingVertical: props.compact ? 2 : 4, userSelect: "none" }}
       indicatorStyle={{
-        width: 18,
-        height: 18,
+        width: props.compact ? 13 : 18,
+        height: props.compact ? 13 : 18,
         alignItems: "center",
         justifyContent: "center",
         borderWidth: 1,
@@ -231,9 +232,18 @@ export function GoldCheckbox(props: { checked: boolean; onChange: (on: boolean) 
         backgroundColor: C.panel,
         boxShadow: "inset 0 0 0 2px rgba(0,0,0,0.7)",
       }}
-      indicator={props.checked ? <Icon icon={Check} size={13} strokeWidth={3} class={textIn(C.goldHi)} /> : undefined}
+      indicator={props.checked ? <Icon icon={Check} size={props.compact ? 10 : 13} strokeWidth={3} class={textIn(C.goldHi)} /> : undefined}
     >
-      <Text style={{ fontFamily: BODY, fontSize: 14, color: props.checked ? C.goldHi : C.text, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>{props.label}</Text>
+      <Text
+        style={{
+          fontFamily: BODY,
+          fontSize: props.compact ? 12 : 14,
+          color: props.checked ? C.goldHi : props.compact ? C.dim : C.text,
+          textShadow: props.compact ? undefined : "0 0 3px #000, 0 1px 2px #000",
+        }}
+      >
+        {props.label}
+      </Text>
     </Checkbox>
     </View>
   );

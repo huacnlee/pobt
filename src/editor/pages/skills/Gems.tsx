@@ -18,7 +18,7 @@ import { change, pob } from "../../session";
 import { type Attr, GEM_TEXT, type TipLine } from "./data";
 import { PobHover } from "./Tip";
 
-type Candidate = { id: string; name: string; attr: Attr; variant?: "awakened" | "transfigured" | "exceptional"; level: number; tags: string };
+type Candidate = { id: string; art?: string; name: string; attr: Attr; variant?: "awakened" | "transfigured" | "exceptional"; level: number; tags: string };
 type Slot = { slot: number; id?: string; name: string; attr: Attr; level?: number; quality?: number; enabled: boolean };
 type Candidates = {
   group: number;
@@ -279,7 +279,7 @@ function ResultRow(props: {
           {String(props.rank)}
         </Text>
         <View class="shrink-0 items-center justify-center" style={{ width: 24, height: 24 }}>
-          <GameArt name={c().name} size={24} />
+          <GameArt name={c().name} id={c().art} size={24} />
         </View>
         <View class="flex-1 gap-0.5">
           <View class="flex-row items-center gap-1.5">

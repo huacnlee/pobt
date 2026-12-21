@@ -35,9 +35,9 @@ export interface ItemRowData {
   borrowed?: boolean;
 }
 
-export function ItemRow(props: { item: ItemRowData; divine: number; change: number | undefined; onPress: () => void; showTags?: boolean; testID?: string }) {
+export function ItemRow(props: { item: ItemRowData; divine: number; change: number | undefined; onPress: () => void; showTags?: boolean; selected?: boolean; testID?: string }) {
   return (
-    <Row onPress={props.onPress} label={itemName(props.item.name)} testID={props.testID}>
+    <Row onPress={props.onPress} selected={props.selected} label={itemName(props.item.name)} testID={props.testID}>
       <ItemArt icon={props.item.icon} name={props.item.name} size={32} />
       <View class="flex-1 gap-0.5">
         <Text class="text-sm text-foreground line-clamp-1">{itemName(props.item.name)}</Text>

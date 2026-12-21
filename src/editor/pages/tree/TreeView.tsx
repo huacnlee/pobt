@@ -3,14 +3,14 @@
 // allocate or deallocate. Panning and zooming move animated values the drawing reads, so the tree is recorded again
 // only when what it shows changes; hover, path and search marks are a second, light canvas on top.
 import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, resource, Scroll, signal, token, View } from "nsh";
-import { Button, GameTip, later, Separator, Peek, Text } from "../../../ui";
+import { GameTip, later, Separator, Peek, Text, ZoomControls } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
 import { tr } from "../../i18n";
 import { ART_SCALE, type Art, drawConnector, drawSized, drawSprite, drawTinted, loadTinted, type NodeSprites, spriteExtent } from "./art";
 import { type AscShift, type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
 import { wheelAction } from "./wheel";
-import { type TreeKey, tt } from "./strings";
+import { tt } from "./strings";
 import { benchSeconds, DRAG_LAP, DRAG_RADIUS, MAX_LEVEL, runTreeBench, WHEEL_MS } from "./bench";
 import { Pob } from "pobt/native";
 
@@ -99,6 +99,8 @@ export function TreeView(props: TreeViewProps) {
   let fitted: string | null = null;
   let focused = 0;
   let dragging = false;
+  /** While the view is dragged: the closed hand shows (the open one over the map, the pointing one over a node). */
+  const grabbing = signal(false);
   const pointer = signal<{ x: number; y: number }>({ x: 0, y: 0 });
   const canvasSize = signal({ width: 0, height: 0 });
   /** Changes with the view, for what follows it outside the canvases (the tooltip's anchor). */
@@ -648,10 +650,12 @@ export function TreeView(props: TreeViewProps) {
         pan={{ x: panX, y: panY }}
         onPanStart={() => {
           dragging = true;
+          grabbing.set(true);
           props.onHover(null);
         }}
         onPanEnd={(e) => {
           dragging = false;
+          grabbing.set(false);
           setView(e.value?.x ?? view.x, e.value?.y ?? view.y, view.s);
         }}
         onWheel={(e) => {
@@ -676,7 +680,7 @@ export function TreeView(props: TreeViewProps) {
           size = { width: bounds.size.width, height: bounds.size.height };
           canvasSize.set(size);
         }}
-        style={{ cursor: props.hovered !== null ? "pointer" : "grab" }}
+        style={{ cursor: grabbing() ? "grabbing" : props.hovered !== null ? "pointer" : "grab" }}
         class="absolute inset-0 focus-visible:border-2 focus-visible:border-ring"
         draw={(cx, area) => {
           size = { width: area.width, height: area.height };
@@ -698,11 +702,7 @@ export function TreeView(props: TreeViewProps) {
       />
       <Canvas class="absolute inset-0" style={{ pointerEvents: "none" }} accessibilityElementsHidden draw={(cx) => drawMarks(cx)} />
 
-      <View class="absolute top-2.5 right-2.5 gap-1">
-        <ZoomButton label="+" a11y="zoomIn" onPress={() => zoomButtons("in")} />
-        <ZoomButton label="−" a11y="zoomOut" onPress={() => zoomButtons("out")} />
-        <ZoomButton label={tt("fit")} a11y="fitTree" onPress={fit} />
-      </View>
+      <ZoomControls labels={{ zoomIn: tt("zoomIn"), zoomOut: tt("zoomOut"), fit: tt("fitTree") }} onZoom={zoomButtons} onFit={fit} />
 
       {/* POB's node tooltip, on the window's layer (never clipped by the tree view): an anchor over the hovered node,
           the tooltip to its right and below as POB has it, on the other side or against the window's edge without room */}
@@ -727,20 +727,6 @@ export function TreeView(props: TreeViewProps) {
         )}
       </If>
     </View>
-  );
-}
-
-function ZoomButton(props: { label: string; a11y: TreeKey; onPress: () => void }) {
-  return (
-    <Button
-      variant="default"
-      size="sm"
-      class="min-w-8 bg-card"
-      label={props.label}
-      accessibilityLabel={tt(props.a11y)}
-      tooltip={tt(props.a11y)}
-      onPress={props.onPress}
-    />
   );
 }
 

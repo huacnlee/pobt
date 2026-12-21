@@ -137,8 +137,10 @@ export function Filters() {
       failures[game].set(String(e));
     }
   }
+  // The Chinese drop sounds, offered in a Chinese interface only (filters.rs leaves them out in another).
+  const chinese = () => (appSettings().language ?? "").startsWith("zh");
   const apply = () => {
-    if (!busy()) void load(appGame(), JSON.stringify({ custom: custom(), auto: auto() }));
+    if (!busy()) void load(appGame(), JSON.stringify({ custom: chinese() && custom(), auto: auto() }));
   };
   const muted = { fontFamily: BODY, fontSize: 13, color: C.muted };
   return (
@@ -161,8 +163,10 @@ export function Filters() {
           <Text style={muted}>{status()?.path ?? ""}</Text>
           <Text style={{ ...muted, color: C.gold }}>{t()[1]}</Text>
           <GoldCheckbox checked={auto()} onChange={(v) => { if (!busy()) auto.set(v); }} label={t()[3]} />
-          <GoldCheckbox checked={custom()} onChange={(v) => { if (!busy()) custom.set(v); }} label={t()[2]} />
-          <If when={custom()}>
+          <If when={chinese()}>
+            <GoldCheckbox checked={custom()} onChange={(v) => { if (!busy()) custom.set(v); }} label={t()[2]} />
+          </If>
+          <If when={chinese() && custom()}>
             <Text style={muted}>{status()?.shared ?? ""}</Text>
           </If>
           <If when={!!failures[appGame()]()}>
@@ -180,9 +184,9 @@ export function Filters() {
           <View style={{ gap: 3 }}>
             <Each of={status()?.names ?? []}>
               {(name, index) => (
-                <View style={{ flexDirection: "row", gap: 8, padding: 9, alignItems: "center", backgroundColor: index() === 2 ? "rgba(193,149,70,0.22)" : "rgba(255,255,255,0.03)" }}>
-                  <Text style={{ ...muted, width: 158, color: index() === 2 ? C.goldHi : C.text }}>{name()}</Text>
-                  <Text style={{ ...muted, flex: 1, color: index() === 2 ? C.goldHi : C.muted }}>{guide()[appGame()].stages[index()]}</Text>
+                <View style={{ flexDirection: "row", gap: 8, padding: 9, alignItems: "center", backgroundColor: "rgba(255,255,255,0.03)" }}>
+                  <Text style={{ ...muted, width: 158, color: C.text }}>{name()}</Text>
+                  <Text style={{ ...muted, flex: 1 }}>{guide()[appGame()].stages[index()]}</Text>
                 </View>
               )}
             </Each>

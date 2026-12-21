@@ -3,6 +3,8 @@ language:
 
 common:
   loading: Loading…
+  close: Close
+  resize: Resize the detail
   retry: Retry
   back: Back
   cancel: Cancel
@@ -13,6 +15,7 @@ common:
   trend: Trend
   loadFailed: Could not load
   disclaimer: Prices come from poe.ninja, fetched at most once an hour while POBT is open, and change all the time; the game's live price is what counts. The opportunities here are estimates, not promises of profit.
+  disclaimerShort: Prices for reference only
   notAffiliated: This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
   level: "level %{level}"
 
@@ -51,6 +54,28 @@ category:
   UniqueJewel: Unique jewel
   UniqueFlask: Unique flask
   BaseType: Base type
+  # Path of Exile 2's pages on poe.ninja
+  Fragments: Fragment
+  Abyss: Abyss
+  UncutGems: Uncut gem
+  LineageSupportGems: Lineage support gem
+  Essences: Essence
+  SoulCores: Soul core
+  Idols: Idol
+  Runes: Rune
+  Ritual: Ritual
+  Expedition: Expedition
+  Delirium: Delirium
+  Breach: Breach
+  Verisium: Verisium
+  UniqueWeapons: Unique weapon
+  UniqueArmours: Unique armour
+  UniqueAccessories: Unique accessory
+  UniqueFlasks: Unique flask
+  UniqueCharms: Unique charm
+  UniqueJewels: Unique jewel
+  UniqueSanctumRelics: Unique relic
+  UniqueTablets: Unique tablet
 influence:
   Shaper: Shaper
   Elder: Elder
@@ -194,6 +219,10 @@ market:
   leagueCurrent: Current league
   leagueAuto: "Current league (%{league})"
   leagueEnded: "%{league} (ended)"
+  tencentSeason: "S%{n} League"
+  tencentStandard: Standard
+  tencentRuthless: Ruthless
+  tencentHardcore: Hardcore
   ranking: By price
   title: Market
   view: Market view
@@ -268,6 +297,10 @@ item:
   depth: "Traded/listed %{n}"
   chartLabel: "Price, %{n} days"
   firstDay: Recording starts today; the curve shows from tomorrow.
+  zoneHigh: "dear ≥ %{v}"
+  zoneLow: "cheap ≤ %{v}"
+  volume: Trades / listings
+  sinceFirst: "Change since the first of %{n} days"
   zonesShort: Too few days to see the zones yet.
   zoneCheap: It is in the cheap zone now
   zoneDear: It is in the dear zone now
@@ -476,6 +509,7 @@ patch:
   notes: "Only the game's index and a bundle of POBT's own are written; the index as it was is kept, and Restore writes it back. Changing the game's files is not something Grinding Gear Games or Tencent endorse: use it at your own risk."
   add: Add a game folder
   noGames: No game found
+  noGameFor: "No folder of %{client} added yet"
   noGamesHint: "Add the folder Path of Exile is installed in (the one with Content.ggpk or Bundles2)."
   notAGame: "Not a game folder: %{error}"
   openFolder: Open the folder

@@ -201,6 +201,7 @@ return function(s)
 	local function readCandidate(st, gemData)
 		return {
 			id = gemData.id,
+			art = gemData.gameId,
 			name = gemData.name,
 			attr = attrOf(gemData.grantedEffect),
 			variant = variantOf(gemData),

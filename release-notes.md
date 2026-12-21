@@ -7,15 +7,60 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 ## Unreleased
 
 ### Market
+- An item pressed in the market (prices, heat map, movers, anomalies) shows its detail at the right, beside the list:
+  drag its edge to resize it, close it from its header, press another item to open it again.
+- The market's tabs switch at once, without sliding, each kept as it was left.
+- The status bar says "Prices for reference only" at its right; the whole note shows on hover.
+- The heat map fills the window's height, and its View chart can be pressed: the item last pointed at stays above it.
 - Path of Exile 2's runes, soul cores, essences, omens, gems and the rest of its exchange show their pictures again
   (poe.ninja now serves them from its own host).
+- Tencent's market shows the pictures of its own currency (the Mirror of Kalandra, Hinekora's Lock…), taken from the
+  official realm's poe.ninja.
+- Fixed: right after the start, the market page could show another market's old prices (Tencent's showing the
+  official realm's of weeks before).
+- An item picture that could not be downloaded (offline) is downloaded and kept the next time it shows, rather than
+  read from the network every time.
+- Path of Exile 2's categories are named in the interface's language (Unique armour, Soul core…) rather than as
+  poe.ninja's ids (UniqueArmours).
+- In simplified Chinese, the game's item and gem pictures download from Tencent's CDN (the official one's when it
+  fails); in other languages from the official CDN.
+- A market kept from before is made again at its next update, so its pictures fill in even when poe.ninja's prices
+  have not changed.
 
 ### Title bar
-- The game, realm and league sit together in one framed group, the league shown by its name alone; the language is a
+- The game, realm and league sit together in one group, the league shown by its name alone; the language is a
   globe, and a menu open is lit.
 - A new app menu at the bar's end: share POBT on Twitter, MCP, and POBT's website. The POBT logo no longer opens the
   website, so dragging the window by it cannot open it by mistake.
-- On a narrow window, Pro shows as its icon alone, so the bar's choices fit.
+- On a narrow window, Pro shows as its icon alone, so the bar's choices fit. Pro is in red.
+- The tabs are Home, POB, Market and Import character, in the bar's own face; the price patch, filters, leveling, the
+  Atlas tree and Pro's tools are in a Tools menu, which shows the one open.
+- Tencent's leagues are named in the interface's language (S31 League, Standard (Hardcore)…), and Tencent's POESESSID
+  is in the realm menu only with Tencent chosen.
+- The price patch follows the title bar's game and realm: it shows that client's folder (its tabs only when several
+  folders are of it), not every folder added.
+- The note on where prices come from moved from the foot of each market page and the price patch into the status bar.
+- The home's choices (classic Path of Building, the GitHub mirror, the proxy and what it amounts to) are in the status
+  bar under it; the FPS switch is in the app menu; the title has more room under the title bar.
+- A status bar at the window's foot: the market's league, how old its prices are and Refresh (moved from the title
+  bar), and the update and version on every screen.
+
+### Filters
+- The Chinese drop sounds are offered in a Chinese interface only; in another language the filters keep NeverSink's
+  own sounds, updates included. The list of filters no longer marks filter 2.
+
+### Build editor
+- Pointing at a stat in the sidebar or the Calcs page shows its breakdown in the game's tooltip look, as the passive
+  tree's: the stat's name on the header band. A pinned stat stays lit in the sidebar, and the line pointed at is always lit.
+- Tables in a breakdown line up: numbers right-aligned under their headers, names sharing the rest of the width.
+- The breakdowns' words are translated in Chinese (Maximum hit taken, effective health, ailments, leech and the rest of
+  Path of Building's newer text).
+- Transfigured gems (Frostblink of Wintry Blast and the like) show their picture on the Skills page.
+- The overview's gear and skills show their pictures; a skill shows its gem's card when pointed at.
+- The passive tree's and the atlas's zoom buttons are one slim bar of icons; dragging the map shows a closed hand.
+- A stat's breakdown reads more cleanly: a result's words ("casts per second", "Energy Shield (0 remaining)") sit
+  beside its number rather than wrapped in the numbers' column, the parts are ruled apart rather than boxed, and each
+  source's value lines up with its group's count.
 
 ## 0.15.7 — 2026-12-20
 

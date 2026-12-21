@@ -35,6 +35,8 @@ const FOCUS = "focus-visible:ring-1 focus-visible:ring-ring";
  *  content. */
 function Target(props: { k: string; name: string; events: RowEvents; class?: string; layout?: string; children?: JSX.Element }) {
   const pinned = () => props.events.pinned() === props.k;
+  // lit while the pointer is on it (the hover card's own tracking: it never misses as the card shows)
+  const hovered = signal(false);
   return (
     <View
       role="button"
@@ -42,17 +44,19 @@ function Target(props: { k: string; name: string; events: RowEvents; class?: str
       accessibilityLabel={props.name}
       accessibilityState={{ selected: pinned(), expanded: pinned() }}
       onPress={() => props.events.press(props.k)}
-      class={`${WASH} hover:bg-accent/60 active:bg-accent ${FOCUS} ${props.class ?? ""}`}
-      classList={{ "bg-accent": pinned() }}
+      class={`${WASH} active:bg-accent ${FOCUS} ${props.class ?? ""}`}
+      classList={{ "bg-accent": pinned(), "bg-accent/60": hovered() && !pinned() }}
     >
       <HoverCard
         class={props.layout}
         delay={300}
         disabled={pinned()}
+        onHover={(on) => hovered.set(on)}
         onPrepare={() => props.events.peek(props.k)}
         ready={() => props.events.ready(props.k)}
         content={() => props.events.detail(props.k, false)}
         cardClass="w-[480px]"
+        variant="game"
       >
         {props.children}
       </HoverCard>

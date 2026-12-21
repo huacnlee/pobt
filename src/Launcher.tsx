@@ -13,15 +13,16 @@ import { resumeOpenBuild } from "./editor/session";
 import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
-import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, Funnel, Globe, Menu as MenuIcon, Plug, Share2, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
+import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Crown, ExternalLink, Funnel, Gauge, Globe, Menu as MenuIcon, Plug, Share2, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
 import { Filters, filterLabel, startFilters } from "./Filters";
 import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, pobConfiguring, saveSettings, translationCheck } from "./app-settings";
 import { chooseMarketRealm, followAccounts, followMarketLeague, followOf, followState, isTencent, lockMarketLeague, marketLeagueLock, marketLeagues, marketRealm, realmsOf } from "./editor/market-realm";
-import { currentLeague } from "./editor/leagues";
+import { currentLeague, tencentLeagueIn } from "./editor/leagues";
 import { PatchPage } from "./patch/PatchView";
 import { createNavStack, NavStack } from "nsh/base";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
 import { MarketStatus, MarketView } from "./market/Shell";
+import { Disclaimer } from "./market/ui/Page";
 import { AtlasView } from "./atlas/AtlasView";
 import { LevelingView } from "./leveling/LevelingView";
 import { PriceWindow } from "./pricecheck/PriceCheck";
@@ -610,10 +611,8 @@ function FpsOverlay() {
 
 const TITLE_BAR = 44;
 
-/** The window's title bar, drawn by the app: POBT at the left; the system draws the window's
- * buttons in the reserved title bar area. Dragging it moves the window. Over the launcher's backdrop it is clear, with the version
- * and the update check; over Path of Building, `solid`, with only a way back to the launcher (`onBack`). */
-/** A main tab of the bar: its name in the display face, gold; the one shown lit, with a gold rule under it. */
+/** A main tab of the bar: its name in the body face, as the bar's choices, gold; the one shown lit, with a gold rule
+ * under it. */
 function MainTabItem(props: { label: string; selected: boolean; onPress: () => void; testID?: string }) {
   const hover = signal(false);
   const lit = () => props.selected || hover();
@@ -626,28 +625,55 @@ function MainTabItem(props: { label: string; selected: boolean; onPress: () => v
       onPress={props.onPress}
       onMouseEnter={() => hover.set(true)}
       onMouseLeave={() => hover.set(false)}
-      style={{ height: TITLE_BAR, justifyContent: "center", paddingHorizontal: 10, marginTop: 4 }}
+      style={{ height: TITLE_BAR, justifyContent: "center", paddingHorizontal: 10 }}
     >
-      <Text
-        style={{
-          fontFamily: DISPLAY,
-          fontSize: 12,
-          fontWeight: "600",
-          letterSpacing: 1.5,
-          color: lit() ? "#fff3d0" : C.gold,
-          textShadow: lit() ? "0 0 10px rgba(240,220,170,0.6)" : "0 1px 2px #000",
-        }}
-      >
-        {props.label}
-      </Text>
+      <Text style={{ fontFamily: BODY, fontSize: 13, color: lit() ? "#fff3d0" : C.gold }}>{props.label}</Text>
       <View style={{ position: "absolute", left: 10, right: 10, bottom: 6, height: 2, borderRadius: 1, backgroundColor: props.selected ? C.gold : "transparent" }} />
     </View>
   );
 }
 
+/** The main tabs the bar keeps in its Tools menu: shown by the one open among them (lit, ruled), else by the menu's
+ * name; the menu checks the one open. */
+function ToolsTab(props: { label: string; tabs: { id: MainTab; label: string }[] }) {
+  const open = signal(false);
+  const hover = signal(false);
+  const shown = () => props.tabs.find((x) => x.id === mainTab());
+  const lit = () => !!shown() || hover() || open();
+  return (
+    <Menu
+      offset={0}
+      align="start"
+      open={open()}
+      onOpenChange={(e) => open.set(e.open)}
+      popupStyle={{ minWidth: 160, padding: 4, backgroundColor: C.panel, borderWidth: 1, borderColor: C.trim, boxShadow: "0 8px 24px rgba(0,0,0,0.7)" }}
+      trigger={
+        <View
+          role="tab"
+          accessibilityLabel={props.label}
+          accessibilityState={{ selected: !!shown(), expanded: open() }}
+          testID="main-tools"
+          onPress={() => open.set(true)}
+          onMouseEnter={() => hover.set(true)}
+          onMouseLeave={() => hover.set(false)}
+          style={{ height: TITLE_BAR, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10 }}
+        >
+          <Text style={{ fontFamily: BODY, fontSize: 13, color: lit() ? "#fff3d0" : C.gold }}>{shown()?.label ?? props.label}</Text>
+          <Icon icon={open() ? ChevronUp : ChevronDown} size={10} class={textIn(lit() ? "#fff3d0" : C.trimHi)} />
+          <View style={{ position: "absolute", left: 10, right: 10, bottom: 6, height: 2, borderRadius: 1, backgroundColor: shown() ? C.gold : "transparent" }} />
+        </View>
+      }
+    >
+      <Each of={props.tabs} key={(x: { id: MainTab; label: string }) => x.id}>
+        {(tab) => <CardMenuItem label={tab().label} checked={mainTab() === tab().id} onSelect={() => openTab(tab().id)} testID={`main-${tab().id.replace(":", "-")}`} />}
+      </Each>
+    </Menu>
+  );
+}
+
 /** A choice of the bar as a dropdown: what is chosen (or only `icon`) and a chevron, and the choices in a menu, the
- * chosen one checked. Lit on hover, and washed while its menu is open. `segment`: a part of the bar's framed group,
- * square, the group's frame around it. */
+ * chosen one checked. Lit on hover, and washed while its menu is open. `segment`: a part of the bar's group, a little
+ * lower. */
 function BarMenu(props: {
   label: string;
   value: string;
@@ -691,9 +717,9 @@ function BarMenu(props: {
             gap: 6,
             height: props.segment ? 26 : 28,
             paddingHorizontal: props.icon ? 7 : 9,
-            borderRadius: props.segment ? 0 : 3,
+            borderRadius: 3,
             backgroundColor: open() ? "rgba(216,189,133,0.18)" : hover() ? "rgba(216,189,133,0.08)" : "transparent",
-            boxShadow: open() && !props.segment ? "inset 0 0 0 1px rgba(216,189,133,0.45)" : "none",
+            boxShadow: open() ? "inset 0 0 0 1px rgba(216,189,133,0.45)" : "none",
           }}
         >
           <If
@@ -712,6 +738,38 @@ function BarMenu(props: {
         <Each of={props.actions!}>{(a) => <CardMenuItem label={a().label} onSelect={a().onSelect} testID={a().testID} />}</Each>
       </If>
     </Menu>
+  );
+}
+
+/** POBT Pro's way in on the bar: a crown and its name in red, to stand apart from the bar's gold choices; the crown
+ * alone (`iconOnly`) on a narrow bar. */
+function ProButton(props: { iconOnly: boolean; onPress: () => void }) {
+  const hover = signal(false);
+  const color = () => (hover() ? "#f08a74" : C.red);
+  return (
+    <View
+      role="button"
+      accessibilityLabel={proLabel()}
+      testID="bar-pro"
+      tooltip={props.iconOnly ? <TooltipBubble text={proLabel()} /> : undefined}
+      onPress={props.onPress}
+      onMouseEnter={() => hover.set(true)}
+      onMouseLeave={() => hover.set(false)}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+        height: 28,
+        paddingHorizontal: props.iconOnly ? 7 : 9,
+        borderRadius: 3,
+        backgroundColor: hover() ? "rgba(224,96,74,0.12)" : "transparent",
+      }}
+    >
+      <Icon icon={Crown} size={15} class={textIn(color())} />
+      <If when={!props.iconOnly}>
+        <Text style={{ fontFamily: BODY, fontSize: 12, fontWeight: "600", color: color() }}>Pro</Text>
+      </If>
+    </View>
   );
 }
 
@@ -754,15 +812,11 @@ function AppMenu(props: { t: () => Strings }) {
     >
       <CardMenuItem icon={Share2} label={props.t().shareTwitter} onSelect={share} testID="app-menu-share" />
       <CardMenuItem icon={Plug} label="MCP" onSelect={openMcp} testID="bar-mcp" />
+      <CardMenuItem icon={Gauge} label="FPS" checked={fpsOn()} onSelect={toggleFps} testID="app-menu-fps" />
       <View style={{ height: 1, marginVertical: 4, backgroundColor: C.trim }} />
       <CardMenuItem icon={ExternalLink} label={props.t().website} onSelect={() => Pob.openUrl(SITE)} testID="app-menu-website" />
     </Menu>
   );
-}
-
-/** A thin upright rule between the parts of the bar. */
-function BarDivider(props: { height?: number }) {
-  return <View style={{ width: 1, height: props.height ?? 16, backgroundColor: "rgba(177,141,78,0.35)" }} />;
 }
 
 /** Counts the changes of the accounts kept: what lists them lists them again. */
@@ -775,6 +829,10 @@ const NARROW_BAR = 1280;
 
 /** The league menu's value for an account whose character is followed: no league's id starts so. */
 const FOLLOW = "follow:";
+
+/** The main tabs the bar shows as tabs: the home, Path of Building, the market and the characters; the others are in
+ * its Tools menu (ToolsTab). */
+const BAR_TABS = new Set<MainTab>(["home", "pob", "market", "characters"]);
 
 /** The main tabs: the home, Path of Building, the market, the price patch, the leveling, the characters, the Atlas tree (Path of
  * Exile 1's only), then the tools POBT Pro registers. Reactive. */
@@ -795,8 +853,8 @@ function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
 /**
  * The bar over every screen, the window dragged by it: POBT, then the main tabs (the one shown lit) and what the tab
  * shown adds (`extra`: the build editor's way back to its builds, its translation check), then the game, the market's
- * realm and league (one framed group), and the language chosen for the whole app, POBT Pro, and `end` (the market's state); the update
- * and the version on the home. Over a screen of its own (POBT Pro's), the way back in place of the tabs and the choices.
+ * realm and league (one group), and the language chosen for the whole app, POBT Pro and the app's menu; the screens'
+ * state, the update and the version are on the status bar at the foot (StatusBar). Over a screen of its own (POBT Pro's), the way back in place of the tabs and the choices.
  */
 function TitleBar(props: {
   t: () => Strings;
@@ -808,7 +866,6 @@ function TitleBar(props: {
   tabs?: boolean;
   extra?: JSX.Element;
   onPro?: () => void;
-  end?: JSX.Element;
 }) {
   const backHover = signal(false);
   const win = currentWindow();
@@ -820,6 +877,17 @@ function TitleBar(props: {
       .map((r) => ({ value: r.id, label: (marketT as unknown as (key: string) => string)(`market.realms.${r.id.replace(/-poe2$/, "")}`) }));
   // The market's league: its site's current one (followed as leagues change), or one locked to (Standard, hardcore…);
   // a league locked to that the site no longer lists stays shown, said ended, until another is chosen.
+  // A Tencent league's name (its site's, in Chinese) in the words of the interface's language, when that is not Chinese
+  const leagueText = (name: string) => {
+    if (!isTencent(marketRealm(appGame())) || (appSettings().language ?? "").startsWith("zh")) return name;
+    const words = marketT as unknown as (key: string, options?: Record<string, unknown>) => string;
+    return tencentLeagueIn(name, {
+      season: (n) => words("market.tencentSeason", { n }),
+      standard: words("market.tencentStandard"),
+      ruthless: words("market.tencentRuthless"),
+      hardcore: words("market.tencentHardcore"),
+    });
+  };
   const leagueItems = () => {
     const words = marketT as unknown as (key: string, options?: Record<string, unknown>) => string;
     const list = marketLeagues(appGame()) ?? [];
@@ -832,15 +900,15 @@ function TitleBar(props: {
     // an account followed stays to see once it is forgotten
     const accounts = [...new Set([...followAccounts(realm), ...(account !== null ? [account] : [])])];
     const followLabel = (name: string) => {
-      const played = name === account && follow?.character ? `${follow.character} · ${follow.league ?? follow.missing}` : name;
+      const played = name === account && follow?.character ? `${follow.character} · ${leagueText(follow.league ?? follow.missing ?? "")}` : name;
       return played ? words("market.leagueFollow", { who: played }) : words("market.leagueFollowPlayed");
     };
     return [
-      { value: "", label: now ? words("market.leagueAuto", { league: now }) : words("market.leagueCurrent") },
-      ...(lock && list.length && !list.some((l) => l.id === lock) ? [{ value: lock, label: words("market.leagueEnded", { league: lock }) }] : []),
-      ...(lock && !list.length ? [{ value: lock, label: lock }] : []),
+      { value: "", label: now ? words("market.leagueAuto", { league: leagueText(now) }) : words("market.leagueCurrent") },
+      ...(lock && list.length && !list.some((l) => l.id === lock) ? [{ value: lock, label: words("market.leagueEnded", { league: leagueText(lock) }) }] : []),
+      ...(lock && !list.length ? [{ value: lock, label: leagueText(lock) }] : []),
       ...accounts.map((name) => ({ value: FOLLOW + name, label: followLabel(name) })),
-      ...list.map((l) => ({ value: l.id, label: l.text })),
+      ...list.map((l) => ({ value: l.id, label: leagueText(l.text) })),
     ];
   };
   // The league alone, for a narrow bar: where it comes from is in the menu.
@@ -848,7 +916,8 @@ function TitleBar(props: {
     const list = marketLeagues(appGame()) ?? [];
     const follow = followState(marketRealm(appGame()).id, list);
     const id = follow ? (follow.league ?? follow.missing) : (marketLeagueLock(appGame()) ?? currentLeague(list));
-    return list.find((l) => l.id === id)?.text ?? id ?? marketT("market.leagueCurrent");
+    const name = list.find((l) => l.id === id)?.text ?? id;
+    return name ? leagueText(name) : marketT("market.leagueCurrent");
   };
   const languageItems = () => {
     const available = new Set<string>(JSON.parse(Pob.languages()).map((l: { value: string }) => l.value));
@@ -920,22 +989,18 @@ function TitleBar(props: {
             rather than push the bar's end under the window controls. */}
         <Scroll horizontal scrollbar={false} style={{ flexShrink: 1, minWidth: 0 }}>
           <View role="tablist" style={{ flexDirection: "row", alignItems: "center" }}>
-            <Each of={mainTabs(props.t)} key={(x: { id: MainTab; label: string }) => x.id}>
+            <Each of={mainTabs(props.t).filter((x) => BAR_TABS.has(x.id))} key={(x: { id: MainTab; label: string }) => x.id}>
               {(tab) => <MainTabItem label={tab().label} selected={mainTab() === tab().id} onPress={() => openTab(tab().id)} testID={`main-${tab().id.replace(":", "-")}`} />}
             </Each>
+            <ToolsTab label={props.t().tools} tabs={mainTabs(props.t).filter((x) => !BAR_TABS.has(x.id))} />
           </View>
         </Scroll>
         {props.extra}
       </If>
       <View style={{ flex: 1 }} />
-      {/* the first to give way when the bar is short: the market's state is cut, to a few words and Refresh; then
-          the tabs scroll */}
-      <If when={props.end}>
-        <View style={{ flexDirection: "row", flexShrink: 100, minWidth: 96, justifyContent: "flex-end" }}>{props.end}</View>
-      </If>
       <If when={props.tabs}>
-        {/* What the app works on, one framed group: the game, the market's realm, its league */}
-        <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 0, borderWidth: 1, borderRadius: 3, borderColor: C.trim, backgroundColor: "rgba(0,0,0,0.4)", overflow: "hidden" }}>
+        {/* What the app works on, side by side: the game, the market's realm, its league */}
+        <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 0 }}>
           <BarMenu
             segment
             label={props.t().games.Poe1}
@@ -947,17 +1012,16 @@ function TitleBar(props: {
             onChoose={(g) => chooseAppGame(g as "poe1" | "poe2")}
             testID="bar-game"
           />
-          <BarDivider />
           <BarMenu
             segment
             label="realm"
             value={marketRealm(appGame()).id}
             items={realmItems()}
             onChoose={(id) => chooseMarketRealm(appGame(), id)}
-            actions={[{ label: props.t().tencentSession, onSelect: () => openSessionDialog(), testID: "bar-tencent-session" }]}
+            // Tencent's POESESSID, with Tencent's realm chosen only: the other realms need none
+            actions={isTencent(marketRealm(appGame())) ? [{ label: props.t().tencentSession, onSelect: () => openSessionDialog(), testID: "bar-tencent-session" }] : []}
             testID="bar-realm"
           />
-          <BarDivider />
           {/* the league by its name alone; where it comes from (the current one, locked, followed) is in the menu */}
           <BarMenu
             segment
@@ -970,7 +1034,6 @@ function TitleBar(props: {
             testID="bar-league"
           />
         </View>
-        <BarDivider height={18} />
         <BarMenu
           label="language"
           icon={Globe}
@@ -982,14 +1045,7 @@ function TitleBar(props: {
       </If>
       {/* POBT Pro, on the bar of every screen but its own: quiet, as its pages are where it is shown */}
       <If when={props.onPro}>
-        {(pro) => <UiButton variant="ghost" size="sm" icon="crown" label={props.tabs && narrow() ? undefined : "Pro"} tooltip={props.tabs && narrow() ? proLabel() : undefined} accessibilityLabel={proLabel()} onPress={() => pro()()} testID="bar-pro" />}
-      </If>
-      {/* The update and the packaged version, on the home only; a development run has no version to show. */}
-      <If when={props.tabs && mainTab() === "home"}>
-        <UpdateBadge t={props.t} />
-        <If when={shellInfo().version}>
-          {(v) => <Text style={{ fontFamily: BODY, fontSize: 11, color: C.dim }}>v{v()}</Text>}
-        </If>
+        {(pro) => <ProButton iconOnly={!!props.tabs && narrow()} onPress={() => pro()()} />}
       </If>
       {/* the app's menu last, nearest the window's controls */}
       <If when={props.tabs}>
@@ -1044,9 +1100,9 @@ function HomeEntry(props: { label: string; hint?: string; icon?: string; onPress
   );
 }
 
-/** The home: POBT's title, its main features as large entries (the bar's tabs once one is open), and the choices of
- * the whole app that are not the bar's (the classic Path of Building, the GitHub mirror, the network proxy, the FPS),
- * then the links. */
+/** The home: POBT's title, its main features as large entries (the bar's tabs once one is open), then the links. The
+ * choices of the whole app that are not the bar's are in the status bar under it (`AppOptions`), the FPS in the app
+ * menu. */
 function Launcher() {
   const settings = appSettings as () => Settings;
   const t = () => strings(settings().language);
@@ -1055,7 +1111,7 @@ function Launcher() {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Gate />
 
-      <View style={{ flex: 1, paddingHorizontal: 72, paddingTop: TITLE_BAR, paddingBottom: 16, gap: 32, justifyContent: "center" }}>
+      <View style={{ flex: 1, paddingHorizontal: 72, paddingTop: TITLE_BAR + 40, paddingBottom: 16, gap: 32, justifyContent: "center" }}>
         {/* Title */}
         <View style={{ alignItems: "center", gap: 4 }}>
           <Image src={title} style={{ width: 760, height: 104.5 }} accessibilityLabel="Path of Building" />
@@ -1083,16 +1139,6 @@ function Launcher() {
           </View>
         </View>
 
-        {/* The app's other choices */}
-        <View style={{ alignItems: "center", gap: 10 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 28 }}>
-            <GoldCheckbox checked={!!settings().legacy} onChange={(on) => update({ legacy: on })} label={legacyLabel()} hint={legacyHint()} />
-            <GoldCheckbox checked={!!settings().github_proxy} onChange={(on) => update({ github_proxy: on })} label={githubProxyLabel()} hint={githubProxyHint()} />
-            <ProxyChoice settings={settings} update={update} />
-            <ProxyStatusLine settings={settings} update={update} part="input" />
-            <GoldCheckbox checked={fpsOn()} onChange={toggleFps} label="FPS" />
-          </View>
-        </View>
       </View>
 
       {/* Footer */}
@@ -1102,9 +1148,7 @@ function Launcher() {
         <Link label={LINKS[1].label} url={LINKS[1].url} />
         <Dot />
         <Link label={LINKS[2].label} url={LINKS[2].url} />
-        <View style={{ flex: 1, alignItems: "center" }}>
-          <ProxyStatusLine settings={settings} update={update} part="words" />
-        </View>
+        <View style={{ flex: 1 }} />
         <Each of={launcherItems()}>
           {(item) => (
             <>
@@ -1227,7 +1271,7 @@ const proxyStatus: ProxyStatus = JSON.parse(Pob.proxyStatus());
 startMcp();
 
 /** The launcher's proxy choice, beside the GitHub mirror's: a menu of automatic (the system's), none and manual. */
-function ProxyChoice(props: { settings: () => Settings; update: (change: Partial<Settings>) => void }) {
+function ProxyChoice(props: { settings: () => Settings; update: (change: Partial<Settings>) => void; compact?: boolean }) {
   const open = signal(false);
   const mode = () => props.settings().proxy ?? "Auto";
   const names: Record<ProxyMode, () => string> = {
@@ -1252,12 +1296,20 @@ function ProxyChoice(props: { settings: () => Settings; update: (change: Partial
           tooltip={<TooltipBubble text={launcherT("proxyHint")} />}
           accessibilityLabel={launcherT("proxy")}
           onPress={() => open.set(true)}
-          style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4 }}
+          testID="proxy-choice"
+          style={{ flexDirection: "row", alignItems: "center", gap: props.compact ? 4 : 6, paddingVertical: props.compact ? 2 : 4 }}
         >
-          <Text style={{ fontFamily: BODY, fontSize: 14, color: C.text, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>
+          <Text
+            style={{
+              fontFamily: BODY,
+              fontSize: props.compact ? 12 : 14,
+              color: props.compact ? C.dim : C.text,
+              textShadow: props.compact ? undefined : "0 0 3px #000, 0 1px 2px #000",
+            }}
+          >
             {`${launcherT("proxyShort")}${/^zh/.test(currentLanguage() ?? "") ? "：" : ": "}${mode() === "Auto" ? launcherT("proxyAutoShort") : names[mode()]()}`}
           </Text>
-          <Icon icon={ChevronDown} size={14} class={textIn(C.gold)} />
+          <Icon icon={ChevronDown} size={props.compact ? 12 : 14} class={textIn(C.gold)} />
         </View>
       }
     >
@@ -1289,9 +1341,9 @@ function ProxyStatusLine(props: { settings: () => Settings; update: (change: Par
     mode() !== (proxyStatus.mode ?? "Auto") || (mode() === "Manual" && address().trim() !== (proxyStatus.address ?? "").trim());
   return (
     <If when={props.part === "words" || mode() === "Manual"}>
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 24 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, minWidth: 0, flexShrink: 1 }}>
       <If when={props.part === "input" && mode() === "Manual"}>
-        <View style={{ width: 300, backgroundColor: "rgba(0,0,0,0.6)", borderWidth: 1, borderColor: C.trim }}>
+        <View style={{ width: 220, backgroundColor: "rgba(0,0,0,0.6)", borderWidth: 1, borderColor: C.trim }}>
           <Input
             value={address()}
             onChange={(e) => {
@@ -1302,16 +1354,16 @@ function ProxyStatusLine(props: { settings: () => Settings; update: (change: Par
             accessibilityLabel={launcherT("proxy")}
             autoCapitalize="none"
             autoCorrect={false}
-            style={{ height: 26, paddingHorizontal: 8, fontFamily: BODY, fontSize: 12, color: C.text, placeholderColor: C.dim, caretColor: C.goldHi }}
+            style={{ height: 20, paddingHorizontal: 6, fontFamily: BODY, fontSize: 11, color: C.text, placeholderColor: C.dim, caretColor: C.goldHi }}
           />
         </View>
       </If>
       <If when={props.part === "words" && (words() || changed())}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 3, backgroundColor: "rgba(0,0,0,0.35)" }}>
-          <If when={words()}>{(w) => <Text style={{ fontFamily: BODY, fontSize: 12, color: w().warn ? C.unique : C.text }}>{w().text}</Text>}</If>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0, flexShrink: 1 }}>
+          <If when={words()}>{(w) => <Text style={{ fontFamily: BODY, fontSize: 11, color: w().warn ? C.unique : C.dim, flexShrink: 1 }}>{w().text}</Text>}</If>
           <If when={changed()}>
-            <Text style={{ fontFamily: BODY, fontSize: 12, color: C.gold }}>{launcherT("proxyRestart")}</Text>
-            <TextLink label={launcherT("proxyRestartNow")} onPress={() => Pob.relaunch()} />
+            <Text style={{ fontFamily: BODY, fontSize: 11, color: C.gold }}>{launcherT("proxyRestart")}</Text>
+            <TextLink label={launcherT("proxyRestartNow")} size={11} onPress={() => Pob.relaunch()} />
           </If>
         </View>
       </If>
@@ -1937,6 +1989,8 @@ export function App() {
   // the price check's hotkey and clipboard, as chosen: from the start, whichever tab shows
   void startPriceCheck();
   startFilters();
+  // The official site's pictures (the build editor's items and gems) from Tencent's CDN in simplified Chinese
+  effect(() => Pob.artCdn(appSettings().language === "zh-rCN"));
   /** A tab's screen. */
   const screen = (tab: MainTab): JSX.Element => {
     if (tab === "home") return <Launcher />;
@@ -1980,19 +2034,38 @@ export function App() {
       <Each of={made()}>
         {(tab) => (
           // its text is selected and copied as a web page's, but the classic Path of Building's canvas
-          <KeptScreen shown={mainTab() === tab()} top={underBar(tab()) ? 0 : TITLE_BAR} selectable={tab() === "characters"}>
+          <KeptScreen shown={mainTab() === tab()} top={underBar(tab()) ? 0 : TITLE_BAR} bottom={STATUS_BAR} selectable={tab() === "characters"}>
             {screen(tab())}
           </KeptScreen>
         )}
       </Each>
       <If when={translating() && mainTab() === "pob"}>
-        <View style={{ position: "absolute", top: TITLE_BAR, left: 0, right: 0, bottom: 0 }}>
+        <View style={{ position: "absolute", top: TITLE_BAR, left: 0, right: 0, bottom: STATUS_BAR }}>
           <TranslationCheck onBack={() => translating.set(false)} />
         </View>
       </If>
       <View style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
-        <TitleBar t={t} tabs solid={!underBar(mainTab())} extra={pobExtra()} onPro={openPro} end={mainTab() === "market" ? <MarketStatus /> : undefined} />
+        <TitleBar t={t} tabs solid={!underBar(mainTab())} extra={pobExtra()} onPro={openPro} />
       </View>
+      <StatusBar
+        t={t}
+        start={
+          mainTab() === "market" ? (
+            <>
+              <MarketStatus />
+              <View style={{ flex: 1 }} />
+              <Disclaimer />
+            </>
+          ) : mainTab() === "patch" ? (
+            <>
+              <View style={{ flex: 1 }} />
+              <Disclaimer />
+            </>
+          ) : mainTab() === "home" ? (
+            <AppOptions />
+          ) : undefined
+        }
+      />
       <If when={proOpen()}>
         <View selectable style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
           <ProScreen titleBar={(label) => <TitleBar t={t} onBack={() => proOpen.set(false)} backLabel={label} />} onClose={() => proOpen.set(false)} />
@@ -2003,6 +2076,52 @@ export function App() {
       <McpDialogHost />
       <PriceWindow />
       <Toaster />
+    </View>
+  );
+}
+
+const STATUS_BAR = 28;
+
+/** The choices of the whole app the title bar does not hold, in the status bar under the home: the classic Path of
+ * Building, the GitHub mirror, the network proxy (a manual one's address beside it) and what it amounts to. */
+function AppOptions() {
+  const settings = appSettings as () => Settings;
+  const update = (change: Partial<Settings>) => saveSettings(change);
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 16, minWidth: 0, flexShrink: 1 }}>
+      <GoldCheckbox compact checked={!!settings().legacy} onChange={(on) => update({ legacy: on })} label={legacyLabel()} hint={legacyHint()} />
+      <GoldCheckbox compact checked={!!settings().github_proxy} onChange={(on) => update({ github_proxy: on })} label={githubProxyLabel()} hint={githubProxyHint()} />
+      <ProxyChoice compact settings={settings} update={update} />
+      <ProxyStatusLine settings={settings} update={update} part="input" />
+      <ProxyStatusLine settings={settings} update={update} part="words" />
+    </View>
+  );
+}
+
+/** The bar at the window's foot, under every screen: what the screen shown says of its state (`start`: the market's
+ * league, how old its prices are and Refresh), then the update and the packaged version (a development run has none). */
+function StatusBar(props: { t: () => Strings; start?: JSX.Element }) {
+  return (
+    <View
+      testID="status-bar"
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: STATUS_BAR,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        paddingHorizontal: 12,
+        backgroundColor: "#07080a",
+        borderTopWidth: 1,
+        borderColor: "rgba(177,141,78,0.18)",
+      }}
+    >
+      <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 12 }}>{props.start}</View>
+      <UpdateBadge t={props.t} />
+      <If when={shellInfo().version}>{(v) => <Text style={{ fontFamily: BODY, fontSize: 11, color: C.dim }}>v{v()}</Text>}</If>
     </View>
   );
 }

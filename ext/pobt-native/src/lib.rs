@@ -176,12 +176,19 @@ impl Pob {
         rx.await.unwrap_or(false)
     }
 
-    /// The pictures of items and gems, for a JSON array of `[name, base, unique]` (base "" for a gem): a JSON array
+    /// Downloads the official site's item and gem pictures from Tencent's CDN (`true`, a simplified Chinese interface)
+    /// or the official one's.
+    pub fn art_cdn(tencent: bool) {
+        art::set_tencent(tencent);
+    }
+
+    /// The pictures of items and gems, for a JSON array of `[name, base, unique, id]` (base "" for a gem; id a gem's
+    /// base item's id in the game's data, "" for none): a JSON array
     /// of their URLs on the official site, "" for one with none (or before `art_load`).
     pub fn art_urls(game: String, json: String) -> String {
         let poe2 = game == "poe2";
-        let list: Vec<(String, String, bool)> = serde_json::from_str(&json).unwrap_or_default();
-        let out: Vec<String> = list.iter().map(|(n, b, u)| art::url(poe2, n, b, *u)).collect();
+        let list: Vec<(String, String, bool, String)> = serde_json::from_str(&json).unwrap_or_default();
+        let out: Vec<String> = list.iter().map(|(n, b, u, id)| art::url(poe2, n, b, *u, id)).collect();
         serde_json::to_string(&out).unwrap_or_else(|_| "[]".into())
     }
 

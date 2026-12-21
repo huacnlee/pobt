@@ -10,7 +10,7 @@ import type { Cycle, Opportunity, OpportunitiesFile, Risk } from "../data/types"
 import { openOpportunity } from "../nav";
 import { CycleRing } from "../ui/CycleRing";
 import { ago, hours, price, signedChaos } from "../ui/format";
-import { Disclaimer, Page } from "../ui/Page";
+import { Page } from "../ui/Page";
 import { RiskBadge, where } from "../ui/Risk";
 import { Accordion, AccordionItem, Icon, Row, Empty, ErrorState, SkeletonList, Segmented } from "../../ui";
 
@@ -148,7 +148,6 @@ export function Opportunities() {
           />
         </>
       }
-      footer={<Disclaimer />}
     >
       <If when={!data.error()} else={<ErrorState message={errorText(data.error())} detail={errorDetail(data.error())} onRetry={() => retry(data)} />}>
         <If when={data()} else={<View class="p-4"><SkeletonList rows={5} rowClass="h-24 rounded-(--radius-lg)" /></View>}>

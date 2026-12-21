@@ -23,6 +23,8 @@ export type GemControls = {
 export type Gem = {
   /** POB's gem id (data.gems), absent for a gem POB does not know. */
   id?: string;
+  /** Its base item's id in the game's data (a transfigured gem's is its base gem's), which leads to its picture. */
+  art?: string;
   name: string;
   attr: Attr;
   known: boolean;
@@ -44,6 +46,8 @@ export type Group = {
   source?: string;
   /** The name of the group's first active skill gem, for its picture. */
   activeGem?: string;
+  /** That gem's base item's id, for its picture (see `Gem.art`). */
+  activeArt?: string;
   count: number;
   /** PoE2: the weapon sets (1 to 3) the group is used in, of those the build has; missing on POB without them. */
   weaponSets?: number[];
@@ -97,7 +101,7 @@ export type SkillsView = {
 };
 
 /** A gem POB's gem selector offers for the group. */
-export type GemChoice = { id: string; name: string; attr: Attr; support: boolean; canSupport: boolean };
+export type GemChoice = { id: string; art?: string; name: string; attr: Attr; support: boolean; canSupport: boolean };
 
 export const readSkills = (group: number) => pob<SkillsView>("skills.read", { group });
 export const gemChoices = (group: number, imbued = false) => pob<GemChoice[]>("skills.gems", { group, imbued });

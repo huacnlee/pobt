@@ -10,9 +10,10 @@ import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
 import { Accordion, AccordionItem, Badge, Button, Card, Checkbox, confirm, Empty, ErrorState, Field, Icon, IconButton, Popover, ProgressBar, Row, Select, Separator, Spinner, Tabs, toast } from "../ui";
 import { tx } from "../market/data/i18n";
-import { openTab } from "../app-settings";
+import { appGame, openTab } from "../app-settings";
+import { isTencent, marketRealm } from "../editor/market-realm";
 import { ago } from "../market/ui/format";
-import { Disclaimer, Page } from "../market/ui/Page";
+import { Page } from "../market/ui/Page";
 import { ModsPage } from "./ModsView";
 import {
   addGame,
@@ -339,7 +340,19 @@ export function PatchPage() {
     }
     return all;
   };
-  const shown = (): Kept | undefined => list().find((g) => g.root === chosen()) ?? list()[0];
+  // The game and realm of the title bar, as every market screen follows them: its client's folders; with none, those
+  // not read yet or that cannot be read (each says why); never another game's or realm's
+  const wanted = () => ({ game: appGame(), tencent: isTencent(marketRealm(appGame())) });
+  const matching = (): Kept[] => {
+    const w = wanted();
+    const all = list();
+    const own = all.filter((g) => {
+      const i = installOf(g.root);
+      return i && i.game === w.game && i.tencent === w.tencent;
+    });
+    return own.length ? own : all.filter((g) => !installOf(g.root));
+  };
+  const shown = (): Kept | undefined => matching().find((g) => g.root === chosen()) ?? matching()[0];
   const add = async () => {
     const root = await Pob.pickDir();
     if (!root) return;
@@ -365,12 +378,11 @@ export function PatchPage() {
           <Button label={t("patch.add")} icon="folder-plus" size="sm" onPress={add} testID="patch-add" />
         </>
       }
-      footer={<Disclaimer />}
     >
-      <If when={list().length}>
+      <If when={matching().length > 1}>
         <Tabs
           label={t("patch.games")}
-          items={list().map((g) => ({ value: g.root, label: tabLabel(g.root, list()) }))}
+          items={matching().map((g) => ({ value: g.root, label: tabLabel(g.root, list()) }))}
           value={shown()?.root ?? ""}
           onChange={(root: string) => chosen.set(root)}
           class="h-9 border-b border-border"
@@ -380,7 +392,14 @@ export function PatchPage() {
         <If when={!loaded()} else={<ErrorState message={loaded()!} />}>
           <If
             when={shown()}
-            else={<Empty icon="folder-open" title={t("patch.noGames")} description={t("patch.noGamesHint")} action={<Button label={t("patch.add")} icon="folder-plus" onPress={add} />} />}
+            else={
+              <Empty
+                icon="folder-open"
+                title={list().length ? t("patch.noGameFor", { client: clientName(wanted().game, wanted().tencent) }) : t("patch.noGames")}
+                description={t("patch.noGamesHint")}
+                action={<Button label={t("patch.add")} icon="folder-plus" onPress={add} />}
+              />
+            }
           >
             {(g) => (
               <Each of={[g()]} key={(x) => x.root}>

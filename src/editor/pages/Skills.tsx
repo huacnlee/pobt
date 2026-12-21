@@ -6,7 +6,7 @@ import { computed, resource, Scroll, signal, View } from "nsh";
 import { Badge, Button, Empty, FieldRow, Card, Select, Text, Icon } from "../../ui";
 import { buildOverlay } from "../../pro/registry";
 import { Row } from "../../ui";
-import { GameArt } from "../art";
+import { GemIcon } from "../art";
 import { CopyName } from "../copy";
 import { ColoredText, plain } from "../ColoredText";
 import { language, t, tr } from "../i18n";
@@ -86,6 +86,7 @@ export function SkillsPage() {
   const attrOf = computed(() => new Map(choiceList().map((g) => [g.id, g.attr] as const)));
   // POB's English name of each gem offered: its picture is found by it (the titles are translated)
   const nameOf = computed(() => new Map(choiceList().map((g) => [g.id, g.name] as const)));
+  const artOf = computed(() => new Map(choiceList().map((g) => [g.id, g.art] as const)));
   const imbuedItems = computed(() => {
     language();
     return (imbuedChoices() ?? []).map((g) => ({ value: g.id, title: tr(g.name) }));
@@ -240,7 +241,7 @@ export function SkillsPage() {
                     placeholder={`+ ${s("addGem")}`}
                     onOpen={list}
                     label={s("addGem")}
-                    renderItem={(item) => <GemChoiceRow value={item.value} title={item.title} name={nameOf().get(item.value)} attr={attrOf().get(item.value)} group={shown} />}
+                    renderItem={(item) => <GemChoiceRow value={item.value} title={item.title} name={nameOf().get(item.value)} art={artOf().get(item.value)} attr={attrOf().get(item.value)} group={shown} />}
                     onChange={(id) => void edit("setGem", { id })}
                   />
                 </View>
@@ -397,21 +398,9 @@ function controlText(c: Control | undefined): string {
   return c.text ?? "";
 }
 
-/** A gem's picture in a box of fixed size, so a row keeps its height and nothing moves when the picture arrives (or
- * when there is none). */
-function GemIcon(props: { name: string | undefined; size: number }) {
-  return (
-    <View class="shrink-0 items-center justify-center" style={{ width: props.size, height: props.size }}>
-      <If when={props.name}>
-        <GameArt name={props.name ?? ""} size={props.size} />
-      </If>
-    </View>
-  );
-}
-
 /** A gem in a gem selector's list, in its attribute's colour, with what POB's selector shows on hover: the gem's
  * tooltip and what choosing it would change (GemSelectControl:Draw). `gem` is the slot replaced, none for a new gem. */
-function GemChoiceRow(props: { value: string; title: string; name: string | undefined; attr: Attr | undefined; group: () => number; gem?: () => number }) {
+function GemChoiceRow(props: { value: string; title: string; name: string | undefined; art?: string; attr: Attr | undefined; group: () => number; gem?: () => number }) {
   return (
     <PobHover
       class="flex-1 flex-row items-center gap-2"
@@ -419,7 +408,7 @@ function GemChoiceRow(props: { value: string; title: string; name: string | unde
       id={() => `choice|${props.group()}|${props.gem?.() ?? "new"}|${props.value}`}
       load={() => tipOf({ what: "choice", group: props.group(), gem: props.gem?.(), id: props.value })}
     >
-      <GemIcon name={props.name} size={20} />
+      <GemIcon name={props.name} art={props.art} size={20} />
       <Text class={`truncate text-sm ${GEM_TEXT[props.attr ?? "white"]}`}>{props.title}</Text>
     </PobHover>
   );
@@ -501,7 +490,7 @@ function GroupRow(props: { group: Group; index: number; main: boolean; weaponSet
         hint={[props.main ? s("isMain") : "", off() ? s("disabled") : "", where(), sets()].filter(Boolean).join(", ")}
         class="py-1"
       >
-        <GemIcon name={props.group.activeGem} size={24} />
+        <GemIcon name={props.group.activeGem} art={props.group.activeArt} size={24} />
         <View class="w-3 items-center">
           <If when={props.main}>
             <Icon name="star" size="xs" tone="primary" />
@@ -579,7 +568,7 @@ function GemRow(props: {
           center
           lines={() => (props.gem.tip?.length ? props.gem.tip : [{ text: props.gem.known ? props.gem.name : s("unknownGem") }])}
         >
-          <GemIcon name={props.gem.name || undefined} size={20} />
+          <GemIcon name={props.gem.name || undefined} art={props.gem.art} size={20} />
           {/* POB's gem selector (GemSelectControl): choosing another gem replaces this one */}
           <If
             when={!props.locked}

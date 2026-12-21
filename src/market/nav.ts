@@ -1,5 +1,8 @@
-// Where the app is: a section of the sidebar, and the pages opened from it (an opportunity, an item).
-import { createNavStack } from "nsh/base";
+// Where the app is: a section of the market's tabs, and the pages opened from it (an opportunity, an item). Each
+// section has a stack of its own: a tab shows its section at once, as it was left (no slide between sections; a page
+// opened in a section slides in and back as pages do).
+import { signal } from "nsh";
+import { createNavStack, type NavStackState } from "nsh/base";
 import { type IconName } from "../ui";
 
 export type Section = "opportunities" | "market" | "pricecheck" | "watchlist" | "ledger" | "settings";
@@ -18,14 +21,29 @@ export const SECTIONS: { value: Section; label: string; icon: IconName }[] = [
   { value: "settings", label: "nav.settings", icon: "settings" },
 ];
 
-export const stack = createNavStack<Route>([{ page: "market" }]);
+/** Each section's stack, its own page at the bottom. */
+export const stacks = Object.fromEntries(SECTIONS.map((s) => [s.value, createNavStack<Route>([{ page: s.value }])])) as Record<Section, NavStackState<Route>>;
+
+const current = signal<Section>("market");
+/** The sections shown once, whose pages stay (with their state) while another shows. */
+export const visited = signal<ReadonlySet<Section>>(new Set(["market"]));
 
 export function section(): Section {
-  return stack.routes()[0].page as Section;
+  return current();
 }
 
+/** The stack of the section shown: where a page opens and goes back from. */
+export const stack = {
+  routes: () => stacks[current()].routes(),
+  push: (route: Route) => stacks[current()].push(route),
+  pop: (count?: number) => stacks[current()].pop(count),
+};
+
+/** Shows section `to` at its own page (a page opened in it closes). */
 export function go(to: Section) {
-  stack.setRoutes([{ page: to }]);
+  if (stacks[to].routes().length > 1) stacks[to].popToRoot();
+  if (!visited().has(to)) visited.set(new Set([...visited(), to]));
+  current.set(to);
 }
 
 export function openItem(id: string, name: string) {
@@ -35,4 +53,3 @@ export function openItem(id: string, name: string) {
 export function openOpportunity(id: string) {
   stack.push({ page: "opportunity", id });
 }
-

@@ -100,6 +100,7 @@ export function CalcsPage() {
         loading={breakdown.loading() || breakdown()?.key !== k}
         pinned={isPinned}
         inset={false}
+        game={!isPinned}
         closeLabel={s("close")}
         onUnpin={() => pinned.set(undefined)}
       />

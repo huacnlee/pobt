@@ -19,8 +19,8 @@ const wordsOr = (key: string, fallback: string) => {
 };
 
 /** A market page's name (poe.ninja's category, such as `DivinationCard`) in the app's language; a category already in
- * words (Tencent's `通货仓库`) as it is. */
-export const categoryLabel = (category: string): string => wordsOr(`category.${category}`, category);
+ * words (Tencent's `通货仓库`) as it is, never looked up (locales/ has no words for them). */
+export const categoryLabel = (category: string): string => (/^[A-Za-z]+$/.test(category) ? wordsOr(`category.${category}`, category) : category);
 
 /** An influence (`Shaper`…) in the app's language. */
 export const influenceLabel = (influence: string): string => wordsOr(`influence.${influence}`, influence);

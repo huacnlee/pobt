@@ -458,6 +458,13 @@ fn run(
         "startup" => previous.filter(|o| o.auto),
         _ => Some(serde_json::from_str::<Options>(action).map_err(|e| e.to_string())?),
     };
+    // The Chinese drop sounds are offered in a Chinese interface only: in another language, the filters (updates at
+    // the start too) keep NeverSink's own sounds.
+    let chinese = language.starts_with("zh");
+    let options = options.map(|o| Options {
+        custom: o.custom && chinese,
+        ..o
+    });
     let shared = dir.join(&PACK.folder);
     if let Some(options) = options {
         // No partial install on network failure, even if the last level fails.

@@ -11,7 +11,7 @@ import { engine } from "../data/engine";
 import type { Risk } from "../data/types";
 import { go, openItem } from "../nav";
 import { price, trim } from "../ui/format";
-import { Disclaimer, Page } from "../ui/Page";
+import { Page } from "../ui/Page";
 import { Change } from "../ui/Stat";
 import { Button, IconButton, NumberField, Row, Select, Badge, Card, Section, Separator, Empty, ErrorState, toast, Switch } from "../../ui";
 
@@ -152,7 +152,6 @@ export function Watchlist() {
       title={t("watch.title")}
       subtitle={t("watch.subtitle", { n: watchlist().length })}
       actions={<Button label={t("watch.check")} icon="refresh-cw" size="sm" variant="outline" onPress={refresh} />}
-      footer={<Disclaimer />}
       testID="page-watchlist"
     >
       <If when={!prices.error()} else={<ErrorState message={errorText(prices.error())} detail={errorDetail(prices.error())} onRetry={() => force.update((n) => n + 1)} />}>

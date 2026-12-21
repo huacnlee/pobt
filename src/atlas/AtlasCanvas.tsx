@@ -5,7 +5,7 @@
 // allocation changes; the hover path, what a click would free and search marks are a second, light canvas on top.
 import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, signal, Text, token, View } from "nsh";
 import { later } from "../ui/later";
-import { Button, Peek } from "../ui";
+import { Peek, ZoomControls } from "../ui";
 import { wheelAction } from "../editor/pages/tree/wheel";
 import { trAtlas } from "../editor/i18n";
 import { t } from "./i18n";
@@ -51,6 +51,8 @@ export function AtlasCanvas(props: AtlasCanvasProps) {
   let moved = false;
   let focused = 0;
   let dragging = false;
+  /** While the view is dragged: the closed hand shows (the open one over the map, the pointing one over a node). */
+  const grabbing = signal(false);
   const viewTick = signal(0);
   const canvasHeight = signal(0);
   let ticks = 0;
@@ -312,11 +314,13 @@ export function AtlasCanvas(props: AtlasCanvasProps) {
         pan={{ x: panX, y: panY }}
         onPanStart={() => {
           dragging = true;
+          grabbing.set(true);
           moved = true;
           props.onHover(null);
         }}
         onPanEnd={(e) => {
           dragging = false;
+          grabbing.set(false);
           setView(e.value?.x ?? view.x, e.value?.y ?? view.y, view.s);
         }}
         onWheel={(e) => {
@@ -339,7 +343,7 @@ export function AtlasCanvas(props: AtlasCanvasProps) {
           size = { width: bounds.size.width, height: bounds.size.height };
           canvasHeight.set(size.height);
         }}
-        style={{ cursor: props.hovered !== null ? "pointer" : "grab" }}
+        style={{ cursor: grabbing() ? "grabbing" : props.hovered !== null ? "pointer" : "grab" }}
         class="absolute inset-0 focus-visible:border-2 focus-visible:border-ring"
         draw={(cx, area) => {
           size = { width: area.width, height: area.height };
@@ -359,11 +363,7 @@ export function AtlasCanvas(props: AtlasCanvasProps) {
       />
       <Canvas class="absolute inset-0" style={{ pointerEvents: "none" }} accessibilityElementsHidden draw={(cx) => drawMarks(cx)} />
 
-      <View class="absolute top-2.5 right-2.5 gap-1">
-        <Button variant="default" size="sm" class="min-w-8 bg-card" label="+" accessibilityLabel={t("atlas.zoomIn")} tooltip={t("atlas.zoomIn")} onPress={() => zoomButtons("in")} />
-        <Button variant="default" size="sm" class="min-w-8 bg-card" label="−" accessibilityLabel={t("atlas.zoomOut")} tooltip={t("atlas.zoomOut")} onPress={() => zoomButtons("out")} />
-        <Button variant="default" size="sm" class="min-w-8 bg-card" label={t("atlas.fit")} accessibilityLabel={t("atlas.fit")} tooltip={t("atlas.fit")} onPress={fit} />
-      </View>
+      <ZoomControls labels={{ zoomIn: t("atlas.zoomIn"), zoomOut: t("atlas.zoomOut"), fit: t("atlas.fit") }} onZoom={zoomButtons} onFit={fit} />
 
       <If when={hoveredNode()}>
         {(n) => (

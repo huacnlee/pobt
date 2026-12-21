@@ -102,3 +102,10 @@ test("Path of Exile 2's pictures: poe.ninja's own copies on the exchange, the ga
   const icons = poe2Prices(exchange, stash).map((p) => p.icon);
   expect(icons).toEqual(["https://assets.poe.ninja/poe2/items/soulcore/dexrune.webp", "gen/image/x/Northpaw.png"]);
 });
+
+test("Tencent's own prices take the official realm's pictures of the same items", () => {
+  const p = (name: string, icon?: string): Price => ({ id: `x:${name}`, name, baseType: name, kind: "currency", chaos: 1, listings: 10, icon });
+  const own = [p("Divine Orb"), p("Hinekoras Lock"), p("Mirror of Kalandra", "own.png"), p("测试")];
+  const other = [p("Divine Orb", "divine.png"), p("Hinekora's Lock", "lock.png"), p("Mirror of Kalandra", "mirror.png")];
+  expect(borrow(own, 1, other, 1).slice(0, 4).map((x) => x.icon)).toEqual(["divine.png", "lock.png", "own.png", undefined]);
+});

@@ -98,6 +98,21 @@ test("poe.ninja asking to slow down is waited out, then asked again", async () =
   expect(stub.asked.filter((r) => r.url.includes("type=Fragment")).length).toBe(2);
 });
 
+test("an item pressed in the market shows its detail at the page's right, the list staying; Close takes it away", async () => {
+  const app = await start("en-US");
+  await app.waitFor("page-market");
+  await app.waitFor("row-0", { timeout: 10000 });
+  await app.press("row-0");
+  await app.waitFor("item-panel");
+  expect(app.shows("page-market")).toBe(true);
+  expect(app.shows("row-1")).toBe(true);
+  // Close takes it all away; another item pressed brings it back
+  await app.press("item-panel-close");
+  await app.waitUntil(() => !app.shows("item-panel"));
+  await app.press("row-1");
+  await app.waitFor("item-panel");
+});
+
 test("what it computed is kept: the next start shows it at once and asks poe.ninja nothing within the hour", async () => {
   if (await needsHeadless("a second start reads the first's files from Storage")) return;
   const first = await start("en-US");

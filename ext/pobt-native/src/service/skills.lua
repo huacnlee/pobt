@@ -83,6 +83,8 @@ return function(s)
 		return {
 			controls = slotControls(st, j),
 			id = gem.gemData and gem.gemData.id or nil,
+			-- the gem's base item (a transfigured gem's is its base gem's), which leads to its picture
+			art = gem.gemData and gem.gemData.gameId or nil,
 			name = (gem.gemData and gem.gemData.name) or (gem.grantedEffect and gem.grantedEffect.name) or gem.nameSpec or "",
 			color = gem.color or "^8",
 			attr = attrOf(effect),
@@ -151,11 +153,12 @@ return function(s)
 		local groups = { }
 		for i, group in ipairs(st.socketGroupList) do
 			-- the group's first active skill gem, whose picture the list shows
-			local active
+			local active, activeArt
 			for _, gem in ipairs(group.gemList) do
 				local effect = grantedEffect(gem)
 				if effect and not effect.support and not active then
 					active = (gem.gemData and gem.gemData.name) or effect.name
+					activeArt = gem.gemData and gem.gemData.gameId or nil
 				end
 			end
 			groups[i] = {
@@ -167,6 +170,7 @@ return function(s)
 				slot = group.slot,
 				source = group.source and sourceName(group) or nil,
 				activeGem = active,
+				activeArt = activeArt,
 				count = #group.gemList,
 				weaponSets = weaponSetsOf(group),
 			}
@@ -262,6 +266,7 @@ return function(s)
 				local effect = gem.grantedEffect
 				out[#out + 1] = {
 					id = gem.id,
+					art = gem.gameId,
 					name = gem.name,
 					attr = attrOf(effect),
 					support = effect.support and true or false,

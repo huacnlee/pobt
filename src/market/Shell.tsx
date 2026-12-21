@@ -7,7 +7,7 @@ import { startAlerts } from "./data/alerts";
 import { checkedAt, engine, startEngine, updateNow } from "./data/engine";
 import { followLanguage, t, tx } from "./data/i18n";
 import { ledger, settings, watchlist } from "./data/local";
-import { go, type Route, SECTIONS, type Section, section, stack } from "./nav";
+import { go, type Route, SECTIONS, type Section, section, stacks, visited } from "./nav";
 import { Item } from "./pages/Item";
 import { Ledger } from "./pages/Ledger";
 import { Market } from "./pages/Market";
@@ -119,9 +119,18 @@ export function MarketView() {
           onChange={(s: Section) => go(s)}
           class="h-9 border-b border-border bg-background px-1"
         />
-        <NavStack state={stack} class="flex-1">
-          {(route) => <Screen route={route} />}
-        </NavStack>
+        {/* each section's pages, kept while another section shows: a tab switches at once */}
+        <View class="flex-1">
+          <Each of={SECTIONS.filter((x) => visited().has(x.value))} key={(x) => x.value}>
+            {(x) => (
+              <View class="absolute inset-0" style={{ display: section() === x().value ? "flex" : "none" }}>
+                <NavStack state={stacks[x().value]} class="flex-1">
+                  {(route) => <Screen route={route} />}
+                </NavStack>
+              </View>
+            )}
+          </Each>
+        </View>
       </View>
     </If>
   );

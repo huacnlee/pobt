@@ -7,6 +7,16 @@ export function currentLeague(leagues: { id: string; text: string }[]): string |
   return (plainLeague ?? leagues[0])?.id ?? null;
 }
 
+/** A Tencent league's name in the words of another language: "S31赛季（无情专家）" as "S31 League (Ruthless Hardcore)",
+ * "永久（专家）" as "Standard (Hardcore)". A name of another form is kept as it is. */
+export function tencentLeagueIn(name: string, w: { season: (n: string) => string; standard: string; ruthless: string; hardcore: string }): string {
+  const m = name.match(/^(?:S(\d+)赛季|(永久))(?:（(无情)?(专家)?）)?$/);
+  if (!m) return name;
+  const base = m[1] ? w.season(m[1]) : w.standard;
+  const kind = [m[3] && w.ruthless, m[4] && w.hardcore].filter(Boolean).join(" ");
+  return kind ? `${base} (${kind})` : base;
+}
+
 /** The league a market searches in: the one the player locked to when its site still lists it, else (none locked)
  * the current one. A locked league the site no longer lists (its league has ended) is `missing` and searched in
  * nowhere, never silently swapped for the current one; a site that listed nothing (not reached) keeps the lock. */

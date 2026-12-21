@@ -14,13 +14,15 @@ export function loadArt(g: Game): void {
   void Pob.artLoad(g).then(() => loaded.set(loaded() + 1));
 }
 
-export type ArtQuery = { name: string; base?: string; unique?: boolean };
+/** An item (`base`, `unique`) or a gem by its name, or by `id`, its base item's id in the game's data (POB's gem's
+ * `gameId`: a transfigured gem's is its base gem's), which finds a gem its name does not. */
+export type ArtQuery = { name: string; base?: string; unique?: boolean; id?: string };
 
 /** The pictures of several items or gems at once: their URLs, "" for one with none. Tracked: it reads again once the
  * names are loaded. */
 export function artUrls(list: ArtQuery[]): string[] {
   loaded();
-  return JSON.parse(Pob.artUrls(game, JSON.stringify(list.map((q) => [q.name, q.base ?? "", !!q.unique])))) as string[];
+  return JSON.parse(Pob.artUrls(game, JSON.stringify(list.map((q) => [q.name, q.base ?? "", !!q.unique, q.id ?? ""])))) as string[];
 }
 
 /** The picture of one item (`base`, `unique`) or gem (no `base`), `size` points tall, or nothing when it has none.
@@ -51,5 +53,17 @@ export function GameArt(props: ArtQuery & { size?: number; cell?: number; class?
         />
       </View>
     </If>
+  );
+}
+
+/** A gem's picture in a box of fixed size, so a row keeps its height and nothing moves when the picture arrives (or
+ * when there is none). */
+export function GemIcon(props: { name: string | undefined; art?: string; size: number }) {
+  return (
+    <View class="shrink-0 items-center justify-center" style={{ width: props.size, height: props.size }}>
+      <If when={props.name}>
+        <GameArt name={props.name ?? ""} id={props.art} size={props.size} />
+      </If>
+    </View>
   );
 }

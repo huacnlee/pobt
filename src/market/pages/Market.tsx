@@ -1,22 +1,28 @@
 // The market at a glance: its prices first (the dearest, of a kind or of all, and a search of them), then the heat map
 // (size is what trades, color the day's change), the movers by period and kind, and the anomalies worth a look.
 import { categoryLabel, influenceLabel, itemName, t } from "../data/i18n";
-import { createMotion, type JSX, reduceMotion, resource, signal, Text, token, View } from "nsh";
+import { createMotion, type JSX, reduceMotion, resource, signal, Text, token, View, windowSize } from "nsh";
 import { Plot, Treemap } from "nsh/base/plot";
 import { errorDetail, errorText } from "../data/ninja";
 import { engine, marketSource } from "../data/engine";
 import { fetchRows, fetchSummary, kindLabel, KINDS, retry, search } from "../data/market";
 import type { Brief, HeatCell, Kind, Period, Row as MarketRow, Summary } from "../data/types";
-import { openItem } from "../nav";
 import { baseUnit, ago, hours, percent, price } from "../ui/format";
 import { ItemArt } from "../ui/ItemArt";
 import { Sparkline } from "../ui/Chart";
 import { ItemRow } from "../ui/ItemRow";
-import { Disclaimer, Page } from "../ui/Page";
+import { Page } from "../ui/Page";
+import { ItemPanel } from "./Item";
 import { Change } from "../ui/Stat";
 import { Button, Card, Empty, ErrorState, Icon, Input, Row, Skeleton, SkeletonList, Segmented, TooltipBubble } from "../../ui";
 
 type View_ = "ranking" | "heatmap" | "movers" | "anomalies";
+
+/** The item chosen in any of the market's views, its detail at the page's right (`ItemPanel`); none at first. */
+const chosen = signal<{ id: string; name: string } | null>(null);
+/** Shows `id`'s detail beside the views (its Close takes it away; another item pressed brings it back). */
+const choose = (id: string, name: string) => chosen.set({ id, name });
+const isChosen = (id: string) => chosen()?.id === id;
 
 /** How many items the list shows: the dearest, or the dearest that a search finds. */
 const RANKED = 100;
@@ -45,7 +51,7 @@ function PriceRow(props: { row: MarketRow; divine: number; rank: number }) {
       .filter(Boolean)
       .join(" · ");
   return (
-    <Row onPress={() => openItem(props.row.id, props.row.name)} label={itemName(props.row.name)} testID={`row-${props.rank}`}>
+    <Row onPress={() => choose(props.row.id, props.row.name)} selected={isChosen(props.row.id)} label={itemName(props.row.name)} testID={`row-${props.rank}`}>
       <Text class="w-8 text-right text-sm tabular-nums text-muted-foreground">{String(props.rank + 1)}</Text>
       <ItemArt icon={props.row.icon} name={props.row.name} size={32} />
       <View class="flex-1 gap-0.5">
@@ -116,6 +122,10 @@ function Prices(props: { summary: Summary }) {
 
 type Node = { id: string; parent?: string; name: string; value?: number; change?: number };
 
+/** What the heat map's page has above and under the map (the title bar, the market's tabs and header, the line of the
+ * item pointed at, the map's foot, the status bar), in points. */
+const CHROME = 330;
+
 function Heatmap(props: { summary: Summary }) {
   const hovered = signal<number | null>(null);
   const nodes = (): Node[] => {
@@ -130,6 +140,8 @@ function Heatmap(props: { summary: Summary }) {
     const n = i == null ? undefined : nodes()[i];
     return n?.parent ? n : undefined;
   };
+  // as tall as the window leaves it under the page's bars and above its foot and the status bar, 360 at least
+  const height = () => Math.max(360, windowSize().height - CHROME);
   const motion = reduceMotion() ? null : { appear: { duration: 500 }, update: { duration: 240 }, enter: { duration: 120 }, exit: { duration: 160 } };
   return (
     <View class="gap-3">
@@ -141,20 +153,23 @@ function Heatmap(props: { summary: Summary }) {
               <Text class="text-sm tabular-nums text-muted-foreground">{t("market.heatDaily", { value: price(n().value ?? 0) })}</Text>
               <Change value={n().change} />
               <View class="flex-1" />
-              <Button label={t("market.viewChart")} size="sm" variant="ghost" trailingIcon="chevron-right" onPress={() => openItem(n().id, n().name)} />
+              <Button label={t("market.viewChart")} size="sm" variant="ghost" trailingIcon="chevron-right" onPress={() => choose(n().id, n().name)} />
             </>
           )}
         </If>
       </View>
+      {/* a press on a cell shows its detail beside the map (the cell pointed at: the plot has no press of its own) */}
+      <View role="none" onPress={() => shown() && choose(shown()!.id, shown()!.name)}>
       <Plot
         data={nodes()}
         colorScale={{ type: "diverging", domain: [-10, 10], pivot: 0, range: [token("heat-down"), token("heat-flat"), token("heat-up")] }}
         accessibilityLabel={t("market.heatLabel", { n: props.summary.heatmap.length })}
         accessibilityValue={{ text: shown() ? `${shown()!.name} ${percent(shown()!.change)}` : undefined }}
-        onHoverChange={({ index }) => hovered.set(index)}
+        // the last item pointed at stays (with its View chart) as the pointer goes to the button
+        onHoverChange={({ index }) => index != null && hovered.set(index)}
         appearGeneration={1}
         motion={motion}
-        class="h-[480px]"
+        style={{ height: height() }}
       >
         <Treemap
           id="id"
@@ -176,6 +191,7 @@ function Heatmap(props: { summary: Summary }) {
           hoverClass="rounded-xs outline-2 outline-foreground"
         />
       </Plot>
+      </View>
       <Text class="text-xs text-muted-foreground">{t("market.heatFoot")}</Text>
     </View>
   );
@@ -208,7 +224,7 @@ function Movers(props: { summary: Summary }) {
         <View class="gap-0.5">
           <Each of={list()} key={(b: Brief) => b.id}>
             {(b) => (
-              <ItemRow item={b()} divine={props.summary.divine} change={b()[PERIOD_KEY[period()]]} onPress={() => openItem(b().id, b().name)} />
+              <ItemRow item={b()} divine={props.summary.divine} change={b()[PERIOD_KEY[period()]]} selected={isChosen(b().id)} onPress={() => choose(b().id, b().name)} />
             )}
           </Each>
         </View>
@@ -258,7 +274,7 @@ function Anomalies(props: { summary: Summary }) {
         <Text class="text-xs text-muted-foreground">{t("market.anomaliesHint")}</Text>
         <Card bodyClass="p-1 gap-0.5">
           <Each of={props.summary.anomalies} key={(b: Brief) => b.id}>
-            {(b) => <ItemRow item={b()} divine={props.summary.divine} change={b().change1d} showTags onPress={() => openItem(b().id, b().name)} />}
+            {(b) => <ItemRow item={b()} divine={props.summary.divine} change={b().change1d} showTags selected={isChosen(b().id)} onPress={() => choose(b().id, b().name)} />}
           </Each>
         </Card>
       </View>
@@ -289,8 +305,8 @@ export function Market() {
           />
         </>
       }
-      footer={<Disclaimer />}
       testID="page-market"
+      aside={chosen() ? <ItemPanel id={chosen()!.id} name={chosen()!.name} onClose={() => chosen.set(null)} /> : undefined}
     >
       <If when={!summary.error()} else={<ErrorState message={errorText(summary.error())} detail={errorDetail(summary.error())} onRetry={() => retry(summary)} />}>
         <If when={summary()} else={<Skeleton class="h-[480px] rounded-(--radius-lg)" />}>

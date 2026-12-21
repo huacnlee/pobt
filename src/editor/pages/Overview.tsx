@@ -8,6 +8,8 @@ import { page, type PageKey } from "../BuildEditor";
 import { ColoredText, plain } from "../ColoredText";
 import { t, tr } from "../i18n";
 import { build } from "../session";
+import { GameArt, GemIcon } from "../art";
+import { RefHover } from "../RefHover";
 import { ItemHover } from "./items/ItemHover";
 import { RARITY_TEXT } from "./items/ItemTip";
 import { PassiveHover } from "../PassiveHover";
@@ -234,6 +236,7 @@ function Gear(props: { o: Overview }) {
                 <Text variant="caption" tone="muted" class="w-20 truncate">
                   {tr(g().label)}
                 </Text>
+                <GameArt name={g().title ?? g().name} base={g().base} unique={rarityOf(g().rarity) === "unique"} size={22} />
                 <Text class={`flex-1 text-sm truncate ${RARITY_TEXT[rarityOf(g().rarity)]}`}>{itemTitle(g())}</Text>
               </ItemHover>
             )}
@@ -251,14 +254,18 @@ function Skills(props: { o: Overview }) {
         <View>
           <Each of={props.o.skills} key={(s) => s.index}>
             {(s) => (
-              <View class="min-h-7 flex-row items-center gap-2 px-2">
+              // the gem's card, as the Skills page's and the breakdowns' gems have it
+              <RefHover of={s().skill ? { kind: "skill", id: s().skill! } : undefined} class="min-h-7 flex-row items-center gap-2 px-2 hover:bg-accent/60">
+                <View style={{ opacity: s().enabled ? 1 : 0.5 }}>
+                  <GemIcon name={s().gem} art={s().gemArt} size={22} />
+                </View>
                 <Text class="flex-1 text-sm truncate" tone={s().enabled ? "default" : "muted"}>
                   {tr(s().name)}
                 </Text>
                 <If when={s().main}>
                   <Badge label={t("ovMainMark")} tone="primary" />
                 </If>
-              </View>
+              </RefHover>
             )}
           </Each>
         </View>

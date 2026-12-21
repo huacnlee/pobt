@@ -1,7 +1,7 @@
 // The league a trade search goes to (src/editor/leagues.ts), on each realm's own list, and the one locked to in the title
 // bar: run with `bun test src/market/core`.
 import { describe, expect, test } from "bun:test";
-import { chosenLeague, currentLeague, followedLeague } from "../../../editor/leagues";
+import { chosenLeague, currentLeague, followedLeague, tencentLeagueIn } from "../../../editor/leagues";
 
 describe("currentLeague", () => {
   test("Tencent's site: its own league ids, not the official site's", () => {
@@ -51,4 +51,13 @@ describe("followedLeague", () => {
     expect(followedLeague([], { name: "A", league: "Standard" })).toMatchObject({ league: "Standard", missing: null });
     expect(followedLeague(official, { error: "login" })).toMatchObject({ league: "Keepers", unknown: true, character: null });
   });
+});
+
+test("Tencent's league names in another language's words", () => {
+  const w = { season: (n: string) => `S${n} League`, standard: "Standard", ruthless: "Ruthless", hardcore: "Hardcore" };
+  expect(tencentLeagueIn("S31赛季", w)).toBe("S31 League");
+  expect(tencentLeagueIn("S31赛季（专家）", w)).toBe("S31 League (Hardcore)");
+  expect(tencentLeagueIn("S31赛季（无情专家）", w)).toBe("S31 League (Ruthless Hardcore)");
+  expect(tencentLeagueIn("永久（无情）", w)).toBe("Standard (Ruthless)");
+  expect(tencentLeagueIn("Keepers", w)).toBe("Keepers");
 });

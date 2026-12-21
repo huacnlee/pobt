@@ -202,9 +202,11 @@ const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
 /**
  * `own` with what it lacks taken from `other` (Tencent's, with the official realm's poe.ninja): each price of `other`
  * whose name `own` has not, converted by the divine (worth as many divines here as there), `borrowed`. Its depth is
- * the other market's.
+ * the other market's. A price of `own` with no picture (Tencent's site gives none) takes the same item's of `other`.
  */
 export function borrow(own: Price[], ownDivine: number, other: Price[], otherDivine: number): Price[] {
+  const icons = new Map(other.filter((p) => p.icon).map((p) => [nameKey(p.name), p.icon]));
+  own = own.map((p) => (p.icon || !icons.has(nameKey(p.name)) ? p : { ...p, icon: icons.get(nameKey(p.name)) }));
   if (!(ownDivine > 0) || !(otherDivine > 0)) return own;
   const have = new Set(own.map((p) => nameKey(p.name)));
   const taken = other

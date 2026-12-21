@@ -71,7 +71,14 @@ export interface Meta {
   checkedAt?: string;
   /** The details pages the market was made from, asked again to tell whether anything changed. */
   details?: string[];
+  /** How the market was made (`MADE`): one made otherwise is made again, though its pages did not change. */
+  made?: number;
 }
+
+/** How the market is made: raised when what it is made of changes (its pictures, its names, its numbers), so a market
+ * kept is made again at the next update though its pages did not change. 1: pictures from poe.ninja's own host and,
+ * for Tencent's, the official realm's. */
+const MADE = 1;
 
 /** When the market shown was last known to be current: the last check, else when its prices were taken. */
 export const checkedAt = (m: Meta) => m.checkedAt ?? m.at;
@@ -125,14 +132,18 @@ const CHUNK = 2000;
 
 /**
  * When the next update may fetch, in ms since the epoch. An hour after the last fetch; sooner after a failure (that
- * hour's market never came), and at once when there is no market at all (the first start, or after clearing it).
+ * hour's market never came), and at once when there is no market at all (the first start, or after clearing it) or the
+ * market kept was made otherwise (`MADE`: it is made again, mostly from the pages kept). After a failure, those wait
+ * as a missing market does.
  */
 export function nextUpdateAt(): number {
   const last = lastFetch();
-  const byLimit = last === null || !meta() ? 0 : last + REFRESH_MINUTES * 60_000;
+  // a market made by an older POBT is due at once; none at all (cleared) waits for the hour as usual
+  const current = !meta() || meta()!.made === MADE;
+  const byLimit = last === null || !current ? 0 : last + REFRESH_MINUTES * 60_000;
   if (!failures) return byLimit;
   const backoff = lastFailure + Math.min(REFRESH_MINUTES, RETRY_MINUTES * 2 ** (failures - 1)) * 60_000;
-  return meta() ? Math.min(byLimit, backoff) : backoff;
+  return current ? Math.min(byLimit, backoff) : backoff;
 }
 
 export const mayUpdate = () => Date.now() >= nextUpdateAt();
@@ -302,7 +313,7 @@ async function fetchAndCompute(offlineOnly: boolean): Promise<void> {
   const pages: [Source, Page][] = [];
   for (const source of sources(league)) pages.push([source, await get(source.url)]);
   const before = meta();
-  if (!offlineOnly && before?.league === league && before.details && !index.changed && !pages.some(([, p]) => p.changed)) {
+  if (!offlineOnly && before?.league === league && before.made === MADE && before.details && !index.changed && !pages.some(([, p]) => p.changed)) {
     progress.update((p) => p && { ...p, total: p.done + before.details!.length });
     let changed = false;
     for (const url of before.details) if ((await get(url)).changed) changed = true;
@@ -337,7 +348,7 @@ async function compute(snapshot: Snapshot, trades: Map<string, Trades>, details:
   const history = await historyBefore(snapshot.league, snapshot.at.slice(0, 10));
   const previous = await swapHour(snapshot);
   const view = await buildView(snapshot, history, previous, trades);
-  const next: Meta = { league: snapshot.league, at: snapshot.at, divine: snapshot.divine, checkedAt: snapshot.at, details };
+  const next: Meta = { league: snapshot.league, at: snapshot.at, divine: snapshot.divine, checkedAt: snapshot.at, details, made: MADE };
   await save(view, snapshot, trades, next);
   await recordDay(snapshot).catch((e) => console.error("history", (e as Error).message));
   meta.set(next);
@@ -428,7 +439,7 @@ async function fetchOther(offlineOnly: boolean): Promise<void> {
   // A failed refresh may already have cached new prices. Those pages come
   // back with changed=false on retry, but are newer than the saved market.
   const lastCheck = before ? Date.parse(checkedAt(before)) : 0;
-  if (!offlineOnly && before?.league === league && !pages.some((p) => p.changed || p.head.changedAt > lastCheck)) {
+  if (!offlineOnly && before?.league === league && before.made === MADE && !pages.some((p) => p.changed || p.head.changedAt > lastCheck)) {
     const next: Meta = { ...before, checkedAt: new Date().toISOString() };
     await writeJson(file("meta.json"), next);
     meta.set(next);
@@ -502,24 +513,31 @@ async function save(view: MarketView, snapshot: Snapshot, trades: Map<string, Tr
   memory = next;
 }
 
+/** What the market shown keeps of `name`: in memory, else read from its file. The file is the market's once it is
+ * known (after `ready`, never the one shown at the start), and a read the market changed during is done again for the
+ * new one: one market's numbers are never kept as another's. */
 async function kept<T>(read: () => T | undefined, name: string, keep: (value: T) => void): Promise<T> {
   await ready();
-  const hit = read();
-  if (hit !== undefined) return hit;
-  const value = await readJson<T>(name);
-  if (value === null) throw new Error(`${name} is missing: update again`);
-  keep(value);
-  return value;
+  for (;;) {
+    const shown = memory;
+    const hit = read();
+    if (hit !== undefined) return hit;
+    const value = await readJson<T>(file(name));
+    if (memory !== shown) continue;
+    if (value === null) throw new Error(`${file(name)} is missing: update again`);
+    keep(value);
+    return value;
+  }
 }
 
-export const summary = () => kept(() => memory.summary, file("summary.json"), (v: Summary) => (memory.summary = v));
+export const summary = () => kept(() => memory.summary, "summary.json", (v: Summary) => (memory.summary = v));
 
 export const opportunities = () =>
-  kept(() => memory.opportunities, file("opportunities.json"), (v: OpportunitiesFile) => (memory.opportunities = v));
+  kept(() => memory.opportunities, "opportunities.json", (v: OpportunitiesFile) => (memory.opportunities = v));
 
-export const rows = (kind: Kind) => kept(() => memory.rows.get(kind), file(`rows-${kind}.json`), (v: RowsFile) => memory.rows.set(kind, v));
+export const rows = (kind: Kind) => kept(() => memory.rows.get(kind), `rows-${kind}.json`, (v: RowsFile) => memory.rows.set(kind, v));
 
-const trades = () => kept(() => memory.trades, file("trades.json"), (v: Record<string, TradeDay[]>) => (memory.trades = v));
+const trades = () => kept(() => memory.trades, "trades.json", (v: Record<string, TradeDay[]>) => (memory.trades = v));
 
 /** The kind a row id is of, from its poe.ninja page. */
 const KIND_OF = new Map(sources("").map((s) => [s.page, s.kind]));

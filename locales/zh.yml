@@ -2,6 +2,8 @@ language:
   name: 中文
 
 common:
+  close: 关闭
+  resize: 调整详情宽度
   loading: 正在加载…
   retry: 重试
   back: 返回
@@ -13,6 +15,7 @@ common:
   trend: 走势
   loadFailed: 加载失败
   disclaimer: 价格来自 poe.ninja，POBT 打开时每小时最多获取一次，随时变化；以游戏内实时价格为准。这里的机会是估算，不保证盈利。
+  disclaimerShort: 价格仅供参考
   notAffiliated: POBT 是第三方工具，与 Grinding Gear Games 没有任何关联，也未获其认可。
   level: "%{level} 级"
 
@@ -51,6 +54,28 @@ category:
   UniqueJewel: 传奇珠宝
   UniqueFlask: 传奇药剂
   BaseType: 底材
+  # Path of Exile 2's pages on poe.ninja
+  Fragments: 碎片
+  Abyss: 深渊
+  UncutGems: 未切割宝石
+  LineageSupportGems: 血脉辅助宝石
+  Essences: 精华
+  SoulCores: 灵核
+  Idols: 雕像
+  Runes: 符文
+  Ritual: 仪式
+  Expedition: 探险
+  Delirium: 惊悸迷雾
+  Breach: 裂隙
+  Verisium: 星辉矿石
+  UniqueWeapons: 传奇武器
+  UniqueArmours: 传奇护甲
+  UniqueAccessories: 传奇饰品
+  UniqueFlasks: 传奇药剂
+  UniqueCharms: 传奇护符
+  UniqueJewels: 传奇珠宝
+  UniqueSanctumRelics: 传奇圣物
+  UniqueTablets: 传奇石板
 influence:
   Shaper: 塑界者
   Elder: 裂界者
@@ -194,6 +219,10 @@ market:
   leagueCurrent: 当前赛季
   leagueAuto: "当前赛季（%{league}）"
   leagueEnded: "%{league}（已结束）"
+  tencentSeason: "S%{n}赛季"
+  tencentStandard: 永久
+  tencentRuthless: 无情
+  tencentHardcore: 专家
   ranking: 价格排行
   title: 行情
   view: 行情视图
@@ -268,6 +297,10 @@ item:
   depth: "成交/挂单 %{n}"
   chartLabel: "价格走势，%{n} 天"
   firstDay: 从今天开始记录，明天起能看到曲线。
+  zoneHigh: "贵 ≥ %{v}"
+  zoneLow: "便宜 ≤ %{v}"
+  volume: 成交/挂单
+  sinceFirst: "较 %{n} 天前的第一天"
   zonesShort: 天数太少，还看不出区间。
   zoneCheap: 现在在便宜区间
   zoneDear: 现在在贵的区间
@@ -476,6 +509,7 @@ patch:
   notes: 只改写游戏的索引，再加一个 POBT 自己的资源包；原来的索引会保存下来，点「还原」就写回去。修改游戏文件不受 Grinding Gear Games 或腾讯认可，风险自负。
   add: 添加游戏文件夹
   noGames: 没有找到游戏
+  noGameFor: 还没有添加 %{client} 的游戏文件夹
   noGamesHint: 添加流放之路的安装文件夹（里面有 Content.ggpk 或 Bundles2）。
   notAGame: "不是游戏文件夹：%{error}"
   openFolder: 打开文件夹

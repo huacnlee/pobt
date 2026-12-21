@@ -28,6 +28,8 @@ export function HoverCard(props: {
   pinned?: boolean;
   /** Escape or a press outside the pinned card. */
   onUnpin?: () => void;
+  /** The pointer came onto what it is on (`true`) or left it: for a hover look that never misses, as the card shows. */
+  onHover?: (on: boolean) => void;
   children?: JSX.Element;
 }) {
   const at = signal({ x: 0, y: 0 });
@@ -60,6 +62,7 @@ export function HoverCard(props: {
     <View
       class={`relative ${props.class ?? ""}`}
       onMouseEnter={(e) => {
+        props.onHover?.(true);
         if (props.disabled) return;
         at.set({ x: e.position.x, y: e.position.y });
         since = Date.now();
@@ -72,6 +75,7 @@ export function HoverCard(props: {
         if (!open()) at.set({ x: e.position.x, y: e.position.y });
       }}
       onMouseLeave={() => {
+        props.onHover?.(false);
         clear();
         open.set(false);
       }}

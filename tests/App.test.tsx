@@ -70,8 +70,14 @@ test("the home's entries open the main features, whose tabs are then always on t
   // On the home, its entries in place of the tabs
   expect(app.texts()).not.toContain("首页");
   await app.press("id:home-market");
-  for (const tab of ["main-home", "main-pob", "main-characters", "main-market", "main-patch", "main-leveling", "main-atlas"]) await app.waitFor(`id:${tab}`);
+  for (const tab of ["main-home", "main-pob", "main-characters", "main-market", "main-tools"]) await app.waitFor(`id:${tab}`);
   await app.waitFor("id:nav-opportunities");
+  // the other features in the bar's Tools menu
+  await app.press("id:main-tools");
+  for (const tab of ["main-patch", "main-filters", "main-leveling", "main-atlas"]) await app.waitFor(`id:${tab}`);
+  await app.press("id:main-patch");
+  // the menu's place shows the feature open
+  await app.waitFor("text:物价补丁");
   await app.press("id:main-characters");
   await app.waitFor("text:获取角色");
   // The market kept where it was
@@ -120,10 +126,13 @@ test("on Windows, the bar's end keeps clear of the window controls at the least 
   // a long league's name, alone and cut short
   await app.waitFor("text:Conquerors of Wraeclast");
   const bar = app.layout("id:title-bar")!;
-  // the market's state keeps room for some of its words
+  // the market's state on the status bar at the foot, with room for its words and Refresh whole
+  const status = app.layout("id:status-bar")!;
   expect(app.layout("id:update-status")!.width).toBeGreaterThanOrEqual(90);
+  expect(app.layout("id:update-refresh")!.clipped).toBe(false);
+  expect(app.layout("id:update-refresh")!.y).toBeGreaterThanOrEqual(status.y);
   let end = 0;
-  for (const id of ["update-refresh", "bar-game", "bar-realm", "bar-league", "bar-language", "bar-pro", "bar-app-menu"]) {
+  for (const id of ["bar-game", "bar-realm", "bar-league", "bar-language", "bar-pro", "bar-app-menu"]) {
     // on screen, whole
     const item = app.layout(`id:${id}`);
     expect(item?.clipped).toBe(false);
@@ -158,7 +167,7 @@ test("opens NeverSink filters from the launcher", async () => {
   });
   await home(app);
   await app.press("id:home-filters");
-  await app.waitFor("id:main-filters");
+  await app.waitFor("id:main-tools");
   await app.waitFor("id:filter-install");
   await app.waitFor("text:全部安装");
   await app.press("打开过滤器目录");
@@ -266,6 +275,7 @@ test("signs in to Path of Exile 2's site for its characters, and hides the Atlas
   expect(app.texts()).not.toContain("POESESSID");
   await chooseGame(app, "POE1");
   await app.waitFor("text:获取角色");
+  await app.press("id:main-tools");
   await app.waitFor("id:main-atlas");
 });
 

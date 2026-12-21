@@ -110,6 +110,7 @@ return function(s)
 							id = item.id,
 							name = item.name or item.title or "",
 							title = item.title,
+							base = item.baseName,
 							rarity = item.rarity,
 							jewel = slot.nodeId ~= nil,
 							flask = slot.controls and slot.controls.activate ~= nil,
@@ -161,10 +162,18 @@ return function(s)
 		local skills = { }
 		for i, group in ipairs(b.skillsTab and b.skillsTab.socketGroupList or { }) do
 			local supports = 0
+			-- the group's first active skill gem, whose picture the list shows (its base item's id finds a
+			-- transfigured gem's)
+			local gemName, gemArt, gemSkill
 			for _, gem in ipairs(group.gemList or { }) do
 				local effect = gem.gemData and gem.gemData.grantedEffect or gem.grantedEffect
 				if effect and effect.support and gem.enabled ~= false then
 					supports = supports + 1
+				end
+				if effect and not effect.support and not gemName then
+					gemName = (gem.gemData and gem.gemData.name) or effect.name
+					gemArt = gem.gemData and gem.gemData.gameId or nil
+					gemSkill = effect.id
 				end
 			end
 			skills[#skills + 1] = {
@@ -174,6 +183,10 @@ return function(s)
 				main = i == b.mainSocketGroup,
 				fullDPS = group.includeInFullDPS and true or false,
 				supports = supports,
+				gem = gemName,
+				gemArt = gemArt,
+				-- the skill it grants (POB's id), for the gem's card
+				skill = gemSkill,
 			}
 		end
 

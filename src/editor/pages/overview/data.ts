@@ -13,8 +13,21 @@ export type Hint =
   | { kind: "points"; points: string }
   | { kind: "noSupports"; skill: string };
 
-export type GearRow = { slot: string; label: string; id: number; name: string; title?: string; rarity: string; jewel: boolean; flask: boolean };
-export type SkillRow = { index: number; name: string; enabled: boolean; main: boolean; fullDPS: boolean; supports: number };
+export type GearRow = { slot: string; label: string; id: number; name: string; title?: string; base?: string; rarity: string; jewel: boolean; flask: boolean };
+export type SkillRow = {
+  index: number;
+  name: string;
+  enabled: boolean;
+  main: boolean;
+  fullDPS: boolean;
+  supports: number;
+  /** The group's first active skill gem's name and base item's id (POB's gameId), for its picture; none for a group
+   * of supports only. */
+  gem?: string;
+  gemArt?: string;
+  /** The skill that gem grants (POB's id), for its card. */
+  skill?: string;
+};
 
 export type Overview = {
   mainSkill: { group: string; skill: string };
