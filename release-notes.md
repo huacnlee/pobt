@@ -62,6 +62,19 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   beside its number rather than wrapped in the numbers' column, the parts are ruled apart rather than boxed, and each
   source's value lines up with its group's count.
 
+### POBT Pro
+- Damage multipliers is made again around what to do next: what the DPS is made of (the hit, culling, each
+  ailment) in a ring; where another 10% goes furthest (more, increased, speed, crit, penetration, the enemy's damage
+  taken), Path of Building calculating each, with what it says ("increased damage is already diluted"); the formula
+  of each part, each term pointed at for its biggest sources and pressed for all of them in a side panel, each in its
+  item's, passive's or gem's card; and the items, passives, gems and buffs the damage rests on, with their share.
+  The 0–200% strength sliders are gone.
+- The multipliers' numbers are right where they read wrong: a range's minimum and maximum are one source, the game's
+  own base values are no longer listed as sources, every source is weighed (not only the first 60), and the enemy's
+  term is your curses, exposure, penetration and damage taken.
+- Affixes: item rarity, beside DPS, EHP, life and energy shield.
+- Path of Exile 2 has a demo build, and a stronger one the Gap page compares it with in one press.
+
 ## 0.15.7 — 2026-12-20
 
 ### Market
