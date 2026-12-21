@@ -6,6 +6,17 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+### Market
+- Path of Exile 2's runes, soul cores, essences, omens, gems and the rest of its exchange show their pictures again
+  (poe.ninja now serves them from its own host).
+
+### Title bar
+- The game, realm and league sit together in one framed group, the league shown by its name alone; the language is a
+  globe, and a menu open is lit.
+- A new app menu at the bar's end: share POBT on Twitter, MCP, and POBT's website. The POBT logo no longer opens the
+  website, so dragging the window by it cannot open it by mistake.
+- On a narrow window, Pro shows as its icon alone, so the bar's choices fit.
+
 ## 0.15.7 — 2026-12-20
 
 ### Market

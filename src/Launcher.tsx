@@ -13,7 +13,7 @@ import { resumeOpenBuild } from "./editor/session";
 import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
-import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, Funnel, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
+import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, Funnel, Globe, Menu as MenuIcon, Plug, Share2, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
 import { Filters, filterLabel, startFilters } from "./Filters";
 import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, pobConfiguring, saveSettings, translationCheck } from "./app-settings";
 import { chooseMarketRealm, followAccounts, followMarketLeague, followOf, followState, isTencent, lockMarketLeague, marketLeagueLock, marketLeagues, marketRealm, realmsOf } from "./editor/market-realm";
@@ -149,6 +149,11 @@ interface Strings {
   manual: string;
   download: string;
   tools: string;
+  /** The title bar's app menu: its name, sharing POBT on Twitter (and the post's words), POBT's site. */
+  appMenu: string;
+  shareTwitter: string;
+  shareText: string;
+  website: string;
 }
 
 // The launcher in each language it translates POB to.
@@ -188,6 +193,10 @@ const UI: Record<string, Strings> = {
     manual: "Download it",
     download: "Download",
     tools: "Tools",
+    appMenu: "Menu",
+    shareTwitter: "Share on Twitter",
+    shareText: "I recommend POBT, a build planner for PoE1 and PoE2 with a price patch, a price checker, a leveling guide and more. Really handy.",
+    website: "POBT website",
   },
   "zh-rCN": {
     games: { Poe1: "流放之路", Poe2: "流放之路 2" },
@@ -224,6 +233,10 @@ const UI: Record<string, Strings> = {
     manual: "手动下载",
     download: "下载",
     tools: "工具",
+    appMenu: "菜单",
+    shareTwitter: "分享到 Twitter",
+    shareText: "向大家推荐 POBT，这是一个 PoE1、PoE2 的 Build 模拟器，并包含物价补丁、查价器、剧情引导等功能，非常好用。",
+    website: "POBT 官网",
   },
   "zh-rTW": {
     games: { Poe1: "流亡黯道", Poe2: "流亡黯道 2" },
@@ -260,6 +273,10 @@ const UI: Record<string, Strings> = {
     manual: "手動下載",
     download: "下載",
     tools: "工具",
+    appMenu: "選單",
+    shareTwitter: "分享到 Twitter",
+    shareText: "向大家推薦 POBT，這是一個 PoE1、PoE2 的 Build 模擬器，並包含物價補丁、查價器、劇情引導等功能，非常好用。",
+    website: "POBT 官網",
   },
   "ko-KR": {
     games: { Poe1: "패스 오브 엑자일", Poe2: "패스 오브 엑자일 2" },
@@ -296,6 +313,10 @@ const UI: Record<string, Strings> = {
     manual: "직접 다운로드",
     download: "다운로드",
     tools: "도구",
+    appMenu: "메뉴",
+    shareTwitter: "Twitter에 공유",
+    shareText: "POBT를 추천합니다. PoE1, PoE2 빌드 시뮬레이터로 시세 패치, 시세 확인, 캠페인 가이드 등도 갖추고 있어 아주 편리합니다.",
+    website: "POBT 웹사이트",
   },
 };
 
@@ -502,10 +523,11 @@ function MenuGroupLabel(props: { label: string; first?: boolean }) {
   );
 }
 
-function CardMenuItem(props: { label: string; color?: string; checked?: boolean; onSelect: () => void; testID?: string }) {
+function CardMenuItem(props: { label: string; icon?: string; color?: string; checked?: boolean; onSelect: () => void; testID?: string }) {
   const active = { backgroundColor: "rgba(177,141,78,0.18)" };
   return (
-    <MenuItem testID={props.testID} onSelect={props.onSelect} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 6 }} hoverStyle={active} focusStyle={active}>
+    <MenuItem testID={props.testID} onSelect={props.onSelect} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 6 }} hoverStyle={active} focusStyle={active}>
+      <If when={props.icon}>{(i) => <Icon icon={i()} size={14} class={textIn(C.gold)} />}</If>
       <Text style={{ flex: 1, fontFamily: BODY, fontSize: 13, color: props.color ?? C.text }}>{props.label}</Text>
       <If when={props.checked}>
         <Icon icon={Check} size={12} strokeWidth={3} class={textIn(C.gold)} />
@@ -588,7 +610,7 @@ function FpsOverlay() {
 
 const TITLE_BAR = 44;
 
-/** The window's title bar, drawn by the app: POBT at the left (a link to the site); the system draws the window's
+/** The window's title bar, drawn by the app: POBT at the left; the system draws the window's
  * buttons in the reserved title bar area. Dragging it moves the window. Over the launcher's backdrop it is clear, with the version
  * and the update check; over Path of Building, `solid`, with only a way back to the launcher (`onBack`). */
 /** A main tab of the bar: its name in the display face, gold; the one shown lit, with a gold rule under it. */
@@ -623,15 +645,19 @@ function MainTabItem(props: { label: string; selected: boolean; onPress: () => v
   );
 }
 
-/** A choice of the bar as a dropdown: what is chosen and a chevron, no frame (lit on hover), and the choices in a
- * menu, the chosen one checked. */
+/** A choice of the bar as a dropdown: what is chosen (or only `icon`) and a chevron, and the choices in a menu, the
+ * chosen one checked. Lit on hover, and washed while its menu is open. `segment`: a part of the bar's framed group,
+ * square, the group's frame around it. */
 function BarMenu(props: {
   label: string;
   value: string;
   /** What the bar shows in place of the chosen item's label. */
   shown?: string;
+  /** Shown in place of the words. */
+  icon?: string;
   /** The most its words take on the bar, cut past it. */
   maxWidth?: number;
+  segment?: boolean;
   items: { value: string; label: string }[];
   onChoose: (value: string) => void;
   /** Actions under the choices, apart from them. */
@@ -641,6 +667,7 @@ function BarMenu(props: {
   const open = signal(false);
   const hover = signal(false);
   const shown = () => props.shown ?? props.items.find((i) => i.value === props.value)?.label ?? props.value;
+  const lit = () => hover() || open();
   return (
     <Menu
       offset={6}
@@ -652,7 +679,9 @@ function BarMenu(props: {
         <View
           role="button"
           accessibilityLabel={props.label}
+          accessibilityState={{ expanded: open() }}
           testID={props.testID}
+          tooltip={props.icon && !open() ? <TooltipBubble text={shown()} /> : undefined}
           onPress={() => open.set(true)}
           onMouseEnter={() => hover.set(true)}
           onMouseLeave={() => hover.set(false)}
@@ -660,12 +689,20 @@ function BarMenu(props: {
             flexDirection: "row",
             alignItems: "center",
             gap: 6,
-            paddingVertical: 4,
-            paddingHorizontal: 8,
+            height: props.segment ? 26 : 28,
+            paddingHorizontal: props.icon ? 7 : 9,
+            borderRadius: props.segment ? 0 : 3,
+            backgroundColor: open() ? "rgba(216,189,133,0.18)" : hover() ? "rgba(216,189,133,0.08)" : "transparent",
+            boxShadow: open() && !props.segment ? "inset 0 0 0 1px rgba(216,189,133,0.45)" : "none",
           }}
         >
-          <Text style={{ fontFamily: BODY, fontSize: 12, color: hover() || open() ? "#fff3d0" : C.gold, maxWidth: props.maxWidth, numberOfLines: 1 }}>{shown()}</Text>
-          <Icon icon={ChevronDown} size={10} class={textIn(hover() || open() ? "#fff3d0" : C.trimHi)} />
+          <If
+            when={props.icon}
+            else={<Text style={{ fontFamily: BODY, fontSize: 12, color: lit() ? "#fff3d0" : C.gold, maxWidth: props.maxWidth, numberOfLines: 1 }}>{shown()}</Text>}
+          >
+            {(i) => <Icon icon={i()} size={14} class={textIn(lit() ? "#fff3d0" : C.gold)} />}
+          </If>
+          <Icon icon={open() ? ChevronUp : ChevronDown} size={10} class={textIn(lit() ? "#fff3d0" : C.trimHi)} />
         </View>
       }
     >
@@ -678,12 +715,63 @@ function BarMenu(props: {
   );
 }
 
+/** The app's menu, at the bar's end: sharing POBT on Twitter, connecting an AI agent over MCP, POBT's site. */
+function AppMenu(props: { t: () => Strings }) {
+  const open = signal(false);
+  const hover = signal(false);
+  const lit = () => hover() || open();
+  const share = () => Pob.openUrl(`https://twitter.com/intent/tweet?text=${encodeURIComponent(props.t().shareText)}&url=${encodeURIComponent(SITE)}`);
+  return (
+    <Menu
+      offset={6}
+      align="end"
+      open={open()}
+      onOpenChange={(e) => open.set(e.open)}
+      popupStyle={{ minWidth: 180, padding: 4, backgroundColor: C.panel, borderWidth: 1, borderColor: C.trim, boxShadow: "0 8px 24px rgba(0,0,0,0.7)" }}
+      trigger={
+        <View
+          role="button"
+          accessibilityLabel={props.t().appMenu}
+          accessibilityState={{ expanded: open() }}
+          testID="bar-app-menu"
+          tooltip={open() ? undefined : <TooltipBubble text={props.t().appMenu} />}
+          onPress={() => open.set(true)}
+          onMouseEnter={() => hover.set(true)}
+          onMouseLeave={() => hover.set(false)}
+          style={{
+            width: 28,
+            height: 28,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 3,
+            backgroundColor: open() ? "rgba(216,189,133,0.18)" : hover() ? "rgba(216,189,133,0.08)" : "transparent",
+            boxShadow: open() ? "inset 0 0 0 1px rgba(216,189,133,0.45)" : "none",
+          }}
+        >
+          <Icon icon={MenuIcon} size={16} class={textIn(lit() ? "#fff3d0" : C.gold)} />
+        </View>
+      }
+    >
+      <CardMenuItem icon={Share2} label={props.t().shareTwitter} onSelect={share} testID="app-menu-share" />
+      <CardMenuItem icon={Plug} label="MCP" onSelect={openMcp} testID="bar-mcp" />
+      <View style={{ height: 1, marginVertical: 4, backgroundColor: C.trim }} />
+      <CardMenuItem icon={ExternalLink} label={props.t().website} onSelect={() => Pob.openUrl(SITE)} testID="app-menu-website" />
+    </Menu>
+  );
+}
+
+/** A thin upright rule between the parts of the bar. */
+function BarDivider(props: { height?: number }) {
+  return <View style={{ width: 1, height: props.height ?? 16, backgroundColor: "rgba(177,141,78,0.35)" }} />;
+}
+
 /** Counts the changes of the accounts kept: what lists them lists them again. */
 const accountsSeen = signal(0);
 onAccountsChanged(() => accountsSeen.update((n) => n + 1));
 
-/** Narrower than this (its window controls left out), the title bar shows the league by its name alone, cut short. */
-const NARROW_BAR = 1100;
+/** Narrower than this (its window controls left out), the title bar cuts the league's name shorter and shows Pro by
+ * its icon alone. */
+const NARROW_BAR = 1280;
 
 /** The league menu's value for an account whose character is followed: no league's id starts so. */
 const FOLLOW = "follow:";
@@ -707,7 +795,7 @@ function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
 /**
  * The bar over every screen, the window dragged by it: POBT, then the main tabs (the one shown lit) and what the tab
  * shown adds (`extra`: the build editor's way back to its builds, its translation check), then the game, the market's
- * realm and league, and the language chosen for the whole app, POBT Pro, and `end` (the market's state); the update
+ * realm and league (one framed group), and the language chosen for the whole app, POBT Pro, and `end` (the market's state); the update
  * and the version on the home. Over a screen of its own (POBT Pro's), the way back in place of the tabs and the choices.
  */
 function TitleBar(props: {
@@ -722,7 +810,6 @@ function TitleBar(props: {
   onPro?: () => void;
   end?: JSX.Element;
 }) {
-  const brandHover = signal(false);
   const backHover = signal(false);
   const win = currentWindow();
   const barWidth = signal(Infinity);
@@ -784,24 +871,10 @@ function TitleBar(props: {
         borderColor: "rgba(177,141,78,0.18)",
       }}
     >
-      <View
-        role="link"
-        onPress={() => Pob.openUrl(SITE)}
-        onMouseEnter={() => brandHover.set(true)}
-        onMouseLeave={() => brandHover.set(false)}
-        style={{ flexDirection: "row", alignItems: "center", gap: 10, marginRight: 8 }}
-      >
-        <Image src={icon} style={{ width: 24, height: 24, filter: brandHover() ? "brightness(1.25)" : "none" }} />
-        <Text
-          style={{
-            fontFamily: DISPLAY,
-            fontSize: 14,
-            fontWeight: "600",
-            letterSpacing: 4,
-            color: brandHover() ? "#fff3d0" : C.gold,
-            textShadow: brandHover() ? "0 0 10px rgba(240,220,170,0.8)" : "0 1px 2px #000",
-          }}
-        >
+      {/* POBT's mark, not a link: pressed by mistake as the window is dragged by it */}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginRight: 8, pointerEvents: "none" }}>
+        <Image src={icon} style={{ width: 24, height: 24 }} />
+        <Text style={{ fontFamily: DISPLAY, fontSize: 14, fontWeight: "600", letterSpacing: 4, color: C.gold, textShadow: "0 1px 2px #000" }}>
           POBT
         </Text>
       </View>
@@ -861,53 +934,66 @@ function TitleBar(props: {
         <View style={{ flexDirection: "row", flexShrink: 100, minWidth: 96, justifyContent: "flex-end" }}>{props.end}</View>
       </If>
       <If when={props.tabs}>
-        <BarMenu
-          label={props.t().games.Poe1}
-          value={appGame()}
-          items={[
-            { value: "poe1", label: "POE1" },
-            { value: "poe2", label: "POE2" },
-          ]}
-          onChoose={(g) => chooseAppGame(g as "poe1" | "poe2")}
-          testID="bar-game"
-        />
-        <BarMenu
-          label="realm"
-          value={marketRealm(appGame()).id}
-          items={realmItems()}
-          onChoose={(id) => chooseMarketRealm(appGame(), id)}
-          actions={[{ label: props.t().tencentSession, onSelect: () => openSessionDialog(), testID: "bar-tencent-session" }]}
-          testID="bar-realm"
-        />
-        <BarMenu
-          label="league"
-          value={((account) => (account !== null ? FOLLOW + account : (marketLeagueLock(appGame()) ?? "")))(followOf(marketRealm(appGame()).id))}
-          shown={narrow() ? leagueName() : undefined}
-          maxWidth={narrow() ? 90 : 240}
-          items={leagueItems()}
-          onChoose={(id) => (id.startsWith(FOLLOW) ? followMarketLeague(appGame(), id.slice(FOLLOW.length)) : lockMarketLeague(appGame(), id || null))}
-          testID="bar-league"
-        />
+        {/* What the app works on, one framed group: the game, the market's realm, its league */}
+        <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 0, borderWidth: 1, borderRadius: 3, borderColor: C.trim, backgroundColor: "rgba(0,0,0,0.4)", overflow: "hidden" }}>
+          <BarMenu
+            segment
+            label={props.t().games.Poe1}
+            value={appGame()}
+            items={[
+              { value: "poe1", label: "POE1" },
+              { value: "poe2", label: "POE2" },
+            ]}
+            onChoose={(g) => chooseAppGame(g as "poe1" | "poe2")}
+            testID="bar-game"
+          />
+          <BarDivider />
+          <BarMenu
+            segment
+            label="realm"
+            value={marketRealm(appGame()).id}
+            items={realmItems()}
+            onChoose={(id) => chooseMarketRealm(appGame(), id)}
+            actions={[{ label: props.t().tencentSession, onSelect: () => openSessionDialog(), testID: "bar-tencent-session" }]}
+            testID="bar-realm"
+          />
+          <BarDivider />
+          {/* the league by its name alone; where it comes from (the current one, locked, followed) is in the menu */}
+          <BarMenu
+            segment
+            label="league"
+            value={((account) => (account !== null ? FOLLOW + account : (marketLeagueLock(appGame()) ?? "")))(followOf(marketRealm(appGame()).id))}
+            shown={leagueName()}
+            maxWidth={narrow() ? 90 : 160}
+            items={leagueItems()}
+            onChoose={(id) => (id.startsWith(FOLLOW) ? followMarketLeague(appGame(), id.slice(FOLLOW.length)) : lockMarketLeague(appGame(), id || null))}
+            testID="bar-league"
+          />
+        </View>
+        <BarDivider height={18} />
         <BarMenu
           label="language"
+          icon={Globe}
           value={appSettings().language ?? "en"}
           items={languageItems()}
           onChoose={(v) => (saveSettings({ language: v === "en" ? null : v }), useLanguageOnce())}
           testID="bar-language"
         />
       </If>
-      {/* POBT's MCP server for AI agents: its guide to connecting one */}
-      <If when={props.tabs}>
-        <UiButton variant="ghost" size="sm" icon="plug" label="MCP" accessibilityLabel="MCP" onPress={openMcp} testID="bar-mcp" />
-      </If>
       {/* POBT Pro, on the bar of every screen but its own: quiet, as its pages are where it is shown */}
-      <If when={props.onPro}>{(pro) => <UiButton variant="ghost" size="sm" icon="crown" label="Pro" accessibilityLabel={proLabel()} onPress={() => pro()()} testID="bar-pro" />}</If>
+      <If when={props.onPro}>
+        {(pro) => <UiButton variant="ghost" size="sm" icon="crown" label={props.tabs && narrow() ? undefined : "Pro"} tooltip={props.tabs && narrow() ? proLabel() : undefined} accessibilityLabel={proLabel()} onPress={() => pro()()} testID="bar-pro" />}
+      </If>
       {/* The update and the packaged version, on the home only; a development run has no version to show. */}
       <If when={props.tabs && mainTab() === "home"}>
         <UpdateBadge t={props.t} />
         <If when={shellInfo().version}>
           {(v) => <Text style={{ fontFamily: BODY, fontSize: 11, color: C.dim }}>v{v()}</Text>}
         </If>
+      </If>
+      {/* the app's menu last, nearest the window's controls */}
+      <If when={props.tabs}>
+        <AppMenu t={props.t} />
       </If>
     </View>
   );

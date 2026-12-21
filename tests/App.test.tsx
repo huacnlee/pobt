@@ -123,7 +123,7 @@ test("on Windows, the bar's end keeps clear of the window controls at the least 
   // the market's state keeps room for some of its words
   expect(app.layout("id:update-status")!.width).toBeGreaterThanOrEqual(90);
   let end = 0;
-  for (const id of ["update-refresh", "bar-game", "bar-realm", "bar-league", "bar-language", "bar-mcp", "bar-pro"]) {
+  for (const id of ["update-refresh", "bar-game", "bar-realm", "bar-league", "bar-language", "bar-pro", "bar-app-menu"]) {
     // on screen, whole
     const item = app.layout(`id:${id}`);
     expect(item?.clipped).toBe(false);
