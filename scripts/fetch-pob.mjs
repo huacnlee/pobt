@@ -1,18 +1,26 @@
 // Fetches a Path of Building for the tests (`POB_DIR`): its portable release without the passive trees' art and the
-// timeless jewels' data, 17 MB of its 650 MB, read out of the release's zip with ranged requests.
+// timeless jewels' data, 17 MB of its 650 MB, read out of the release's zip with ranged requests. `--builds` keeps what
+// opening a build needs besides (the golden builds, ext/pobt-native/tests/golden.rs): the trees' data and the timeless
+// jewels' tables (their `.lua` and `.json`), not the trees' art nor the timeless jewels' seeds, so a timeless jewel's
+// passives are not what they are with all of POB; `--poe2` fetches Path of Building for Path of Exile 2 (`POB2_DIR`).
 //
-//   node scripts/fetch-pob.mjs <tag> <dir>
+//   node scripts/fetch-pob.mjs <tag> <dir> [--builds] [--poe2]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { inflateRawSync } from "node:zlib";
 
-const [tag, out] = process.argv.slice(2);
-if (!tag || !out) {
-  console.error("usage: node scripts/fetch-pob.mjs <tag> <dir>");
+const flags = process.argv.slice(2).filter((a) => a.startsWith("--"));
+const [tag, out] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+if (!tag || !out || flags.some((f) => f !== "--builds" && f !== "--poe2")) {
+  console.error("usage: node scripts/fetch-pob.mjs <tag> <dir> [--builds] [--poe2]");
   process.exit(2);
 }
+const builds = flags.includes("--builds");
 const SKIP = ["TreeData/", "Data/TimelessJewelData/"];
-const release = `https://github.com/PathOfBuildingCommunity/PathOfBuilding/releases/download/${tag}/PathOfBuildingCommunity-Portable.zip`;
+const skipped = (name) => SKIP.some((s) => name.startsWith(s)) && !(builds && /\.(lua|json)$/.test(name));
+const release = flags.includes("--poe2")
+  ? `https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/download/${tag}/PathOfBuildingCommunity-PoE2-Portable.zip`
+  : `https://github.com/PathOfBuildingCommunity/PathOfBuilding/releases/download/${tag}/PathOfBuildingCommunity-Portable.zip`;
 
 // The release's redirect, once: the storage behind it serves ranges.
 const head = await fetch(release, { method: "HEAD" });
@@ -60,7 +68,7 @@ for (let p = 0, i = 0; i < count; i++) {
 // Each entry ends where the next begins: the entries kept, merged into runs that are fetched whole.
 entries.sort((a, b) => a.offset - b.offset);
 entries.forEach((e, i) => (e.end = entries[i + 1]?.offset ?? cdOffset));
-const kept = entries.filter((e) => !e.name.endsWith("/") && !SKIP.some((s) => e.name.startsWith(s)));
+const kept = entries.filter((e) => !e.name.endsWith("/") && !skipped(e.name));
 const runs = [];
 for (const e of kept) {
   const last = runs.at(-1);

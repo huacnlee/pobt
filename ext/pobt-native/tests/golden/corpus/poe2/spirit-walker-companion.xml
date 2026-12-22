@@ -1,0 +1,1000 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding2>
+	<Build viewMode="IMPORT" characterLevelAutoMode="false" className="Huntress" mainSocketGroup="6" targetVersion="0_1" level="80" ascendClassName="Spirit Walker">
+		<BeastCompanion id="Metadata/Monsters/WereCat/TigerChimeral"/>
+		<BeastCompanion id="Metadata/Monsters/GoreCharger/GoreCharger"/>
+		<BeastCompanion id="Metadata/Monsters/Quadrilla/QuadrillaBossMinion1"/>
+		<BeastCompanion id="Metadata/Monsters/LeagueExpeditionNew/Expedition2/Fodder/PlagueBringerExpedition"/>
+		<PlayerStat stat="ActiveMinionLimit" value="0"/>
+		<PlayerStat stat="AverageHit" value="0"/>
+		<PlayerStat stat="AverageBurstDamage" value="0"/>
+		<PlayerStat stat="Speed" value="1.11"/>
+		<PlayerStat stat="CritMultiplier" value="3.15"/>
+		<PlayerStat stat="HitChance" value="100"/>
+		<PlayerStat stat="TotalDPS" value="0"/>
+		<PlayerStat stat="TotalDot" value="0"/>
+		<PlayerStat stat="WithBleedDPS" value="0"/>
+		<PlayerStat stat="WithIgniteDPS" value="0"/>
+		<PlayerStat stat="WithPoisonDPS" value="0"/>
+		<PlayerStat stat="TotalDotDPS" value="0"/>
+		<PlayerStat stat="CullingDPS" value="0"/>
+		<PlayerStat stat="ReservationDPS" value="0"/>
+		<PlayerStat stat="CombinedDPS" value="0"/>
+		<PlayerStat stat="ManaCost" value="0"/>
+		<PlayerStat stat="ManaPercentCost" value="0"/>
+		<PlayerStat stat="ManaPerSecondCost" value="0"/>
+		<PlayerStat stat="ManaPercentPerSecondCost" value="0"/>
+		<PlayerStat stat="LifeCost" value="0"/>
+		<PlayerStat stat="LifePercentCost" value="0"/>
+		<PlayerStat stat="LifePerSecondCost" value="0"/>
+		<PlayerStat stat="LifePercentPerSecondCost" value="0"/>
+		<PlayerStat stat="ESCost" value="0"/>
+		<PlayerStat stat="ESPerSecondCost" value="0"/>
+		<PlayerStat stat="ESPercentPerSecondCost" value="0"/>
+		<PlayerStat stat="RageCost" value="0"/>
+		<PlayerStat stat="SoulCost" value="0"/>
+		<PlayerStat stat="Str" value="117"/>
+		<PlayerStat stat="ReqStr" value="75"/>
+		<PlayerStat stat="Dex" value="185"/>
+		<PlayerStat stat="ReqDex" value="137"/>
+		<PlayerStat stat="Int" value="172"/>
+		<PlayerStat stat="ReqInt" value="106"/>
+		<PlayerStat stat="Devotion" value="0"/>
+		<PlayerStat stat="Tribute" value="0"/>
+		<PlayerStat stat="TotalEHP" value="5015.2190667404"/>
+		<PlayerStat stat="PhysicalMaximumHitTaken" value="2557"/>
+		<PlayerStat stat="LightningMaximumHitTaken" value="1776"/>
+		<PlayerStat stat="FireMaximumHitTaken" value="1908"/>
+		<PlayerStat stat="ColdMaximumHitTaken" value="3237"/>
+		<PlayerStat stat="ChaosMaximumHitTaken" value="3064"/>
+		<PlayerStat stat="Darkness" value="0"/>
+		<PlayerStat stat="ReservedDarkness" value="0"/>
+		<PlayerStat stat="Life" value="1578"/>
+		<PlayerStat stat="Spec:LifeInc" value="5"/>
+		<PlayerStat stat="LifeUnreserved" value="1578"/>
+		<PlayerStat stat="LifeRecoverable" value="1578"/>
+		<PlayerStat stat="LifeUnreservedPercent" value="100"/>
+		<PlayerStat stat="LifeRegenRecovery" value="0"/>
+		<PlayerStat stat="LifeLeechGainRate" value="0"/>
+		<PlayerStat stat="Mana" value="966"/>
+		<PlayerStat stat="Spec:ManaInc" value="0"/>
+		<PlayerStat stat="ManaUnreserved" value="966"/>
+		<PlayerStat stat="ManaUnreservedPercent" value="100"/>
+		<PlayerStat stat="ManaRegenRecovery" value="38.6"/>
+		<PlayerStat stat="ManaLeechGainRate" value="0"/>
+		<PlayerStat stat="Spirit" value="265"/>
+		<PlayerStat stat="SpiritUnreserved" value="1"/>
+		<PlayerStat stat="SpiritUnreservedPercent" value="0.37735849056604"/>
+		<PlayerStat stat="EnergyShield" value="947"/>
+		<PlayerStat stat="EnergyShieldRecoveryCap" value="947"/>
+		<PlayerStat stat="Spec:EnergyShieldInc" value="0"/>
+		<PlayerStat stat="EnergyShieldRegenRecovery" value="0"/>
+		<PlayerStat stat="EnergyShieldLeechGainRate" value="0"/>
+		<PlayerStat stat="Rage" value="0"/>
+		<PlayerStat stat="RageRegenRecovery" value="0"/>
+		<PlayerStat stat="Evasion" value="10271"/>
+		<PlayerStat stat="Spec:EvasionInc" value="181"/>
+		<PlayerStat stat="EvadeChance" value="52"/>
+		<PlayerStat stat="MeleeEvadeChance" value="52"/>
+		<PlayerStat stat="ProjectileEvadeChance" value="52"/>
+		<PlayerStat stat="SpellEvadeChance" value="52"/>
+		<PlayerStat stat="SpellProjectileEvadeChance" value="52"/>
+		<PlayerStat stat="DeflectionRating" value="4724.66"/>
+		<PlayerStat stat="DeflectChance" value="32"/>
+		<PlayerStat stat="Armour" value="0"/>
+		<PlayerStat stat="Spec:ArmourInc" value="0"/>
+		<PlayerStat stat="PhysicalDamageReduction" value="0"/>
+		<PlayerStat stat="EffectiveBlockChance" value="0"/>
+		<PlayerStat stat="EffectiveSpellBlockChance" value="0"/>
+		<PlayerStat stat="AttackDodgeChance" value="0"/>
+		<PlayerStat stat="SpellDodgeChance" value="0"/>
+		<PlayerStat stat="EffectiveSpellSuppressionChance" value="0"/>
+		<PlayerStat stat="FireResist" value="-34"/>
+		<PlayerStat stat="FireResistOverCap" value="0"/>
+		<PlayerStat stat="ColdResist" value="24"/>
+		<PlayerStat stat="ColdResistOverCap" value="0"/>
+		<PlayerStat stat="LightningResist" value="-44"/>
+		<PlayerStat stat="LightningResistOverCap" value="0"/>
+		<PlayerStat stat="ChaosResist" value="32"/>
+		<PlayerStat stat="ChaosResistOverCap" value="0"/>
+		<PlayerStat stat="EffectiveMovementSpeedMod" value="1.348"/>
+		<PlayerStat stat="PresenceRadiusMetres" value="5.2"/>
+		<PlayerStat stat="FullDPS" value="0"/>
+		<PlayerStat stat="FullDotDPS" value="0"/>
+		<PlayerStat stat="PowerCharges" value="0"/>
+		<PlayerStat stat="PowerChargesMax" value="3"/>
+		<PlayerStat stat="FrenzyCharges" value="0"/>
+		<PlayerStat stat="FrenzyChargesMax" value="3"/>
+		<PlayerStat stat="EnduranceCharges" value="0"/>
+		<PlayerStat stat="EnduranceChargesMax" value="3"/>
+		<PlayerStat stat="ActiveMinionLimit" value="0"/>
+		<MinionStat stat="AverageDamage" value="186714.44340063"/>
+		<MinionStat stat="Speed" value="0.95238095238095"/>
+		<MinionStat stat="Speed" value="0.95238095238095"/>
+		<MinionStat stat="TotalDPS" value="177823.27942917"/>
+		<MinionStat stat="TotalDot" value="0"/>
+		<MinionStat stat="WithBleedDPS" value="177823.27942917"/>
+		<MinionStat stat="WithIgniteDPS" value="177823.27942917"/>
+		<MinionStat stat="PoisonDPS" value="25584.810130286"/>
+		<MinionStat stat="PoisonDamage" value="51169.620260571"/>
+		<MinionStat stat="WithPoisonDPS" value="203408.08955946"/>
+		<MinionStat stat="TotalDotDPS" value="25584.810130286"/>
+		<MinionStat stat="CullingDPS" value="0"/>
+		<MinionStat stat="ReservationDPS" value="0"/>
+		<MinionStat stat="CombinedDPS" value="203408.08955946"/>
+		<MinionStat stat="Life" value="33586"/>
+		<MinionStat stat="LifeRegenRecovery" value="66.1"/>
+		<MinionStat stat="LifeLeechGainRate" value="0"/>
+		<MinionStat stat="EnergyShield" value="305"/>
+		<MinionStat stat="EnergyShieldRegenRecovery" value="0"/>
+		<MinionStat stat="EnergyShieldLeechGainRate" value="0"/>
+		<Buffs curseList="Sniper&apos;s Mark" combatList="" buffList="ArmourBreak, Discipline, Rage"/>
+		<TimelessData searchListFallback="" searchList="" devotionVariant1="1" devotionVariant2="1"/>
+	</Build>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1">
+			<Input string="30% increased Charm Charges Gained
+	+1 Charm Slot" name="questAct 2Valley of the TitansMedallion"/>
+			<Input string="+5 to all Attributes" name="questInterlude 2QimahSeven Pillars"/>
+			<Input string="25% increased Stun Threshold" name="questAct 3Venom CryptsVenom Draught"/>
+			<Input string="30% increased Global Armour, Evasion and Energy Shield" name="questAct 4Eye of HinekoraTribal Medicine"/>
+			<Input string="+5% to Lightning Resistance" name="questAct 4Halls Of The DeadTawhoa&apos;s Test"/>
+			<Input string="+5 to Intelligence" name="questAct 4Halls Of The DeadTasalio&apos;s Test"/>
+			<Input string="+5 to Strength" name="questAct 4Halls Of The DeadNgamahu&apos;s Test"/>
+			<Input string="30% increased Life Recovery from Flasks" name="questAct 4Abandoned PrisonGoddess of Justice"/>
+			<Placeholder number="1" name="ChillStacks"/>
+			<Placeholder number="50" name="enemyFireResist"/>
+			<Placeholder number="50" name="enemyColdResist"/>
+			<Placeholder number="50" name="enemyLightningResist"/>
+			<Placeholder number="70" name="enemyDamageRollRange"/>
+			<Placeholder number="0" name="enemyChaosResist"/>
+			<Placeholder number="700" name="enemySpeed"/>
+			<Placeholder number="5" name="enemyCritChance"/>
+			<Placeholder number="30" name="enemyCritDamage"/>
+			<Placeholder number="15" name="multiplierWitheredStackCountSelf"/>
+			<Placeholder number="100" name="multiplierCurrentEnergyShield"/>
+			<Placeholder number="965" name="enemyPhysicalDamage"/>
+			<Placeholder number="965" name="enemyLightningDamage"/>
+			<Placeholder number="965" name="enemyColdDamage"/>
+			<Placeholder number="20" name="enemyDistance"/>
+			<Placeholder number="386" name="enemyChaosDamage"/>
+			<Placeholder number="3" name="enemyLightningPen"/>
+			<Placeholder number="3" name="enemyColdPen"/>
+			<Placeholder number="3" name="enemyFirePen"/>
+			<Placeholder number="8063" name="enemyArmour"/>
+			<Placeholder number="1175" name="enemyEvasion"/>
+			<Placeholder number="20" name="enemyCriticalWeaknessStacks"/>
+			<Placeholder number="1" name="ScorchStacks"/>
+			<Placeholder number="56" name="configBossFaceBroken"/>
+			<Placeholder number="1" name="multiplierDifferentGrenadeFired"/>
+			<Placeholder number="10" name="demonFormStacks"/>
+			<Placeholder number="1" name="multiplierStunnedRecently"/>
+			<Placeholder number="1" name="multiplierDifferentAmmoFired"/>
+			<Placeholder number="1" name="sigilOfPowerStages"/>
+			<Placeholder number="1" name="multiplierWarcryUsedRecently"/>
+			<Placeholder number="1" name="ShockStacks"/>
+			<Placeholder number="82" name="enemyLevel"/>
+			<Placeholder number="965" name="enemyFireDamage"/>
+			<Placeholder number="10" name="conditionCorruptingCryStages"/>
+		</ConfigSet>
+	</Config>
+	<TreeView zoomLevel="3" zoomX="0" zoomY="0" searchStr="" showStatDifferences="true"/>
+	<Items activeItemSet="1" useSecondWeaponSet="nil" showStatDifferences="true">
+		<Item id="3">
+			Rarity: RARE
+Brimstone Cowl
+Elite Greathelm
+Armour: 212
+Unique ID: 34ffad6c96e47cf0fec9d3c328da3e6c50d6d6bcd7a4650a4076234aa9c24b79
+Item Level: 47
+Quality: 20
+Sockets: S
+Rune: Greater Glacial Rune
+LevelReq: 33
+Implicits: 3
+{enchant}{rune}Bonded: +20 to maximum Life
+{enchant}{rune}Bonded: +20 to maximum Mana
+{enchant}{rune}+18% to Cold Resistance
++51 to Accuracy Rating
++44 to maximum Mana
++2 to Level of all Minion Skills
+17% increased Critical Hit Chance
++5 to Strength
+{desecrated}14% increased Rarity of Items found
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+			<ModRange id="9" range="0.5"/>
+		</Item>
+		<Item id="5">
+			Rarity: UNIQUE
+Enfolding Dawn
+Pilgrim Vestments
+Armour: 60
+Energy Shield: 38
+Unique ID: 003af87b5e93c3237ce417b4c66f87bf8283d9ab52b9427a2f51f28a244f0ef0
+Item Level: 79
+Quality: 20
+Sockets: S S
+Rune: Greater Desert Rune
+Rune: Greater Desert Rune
+LevelReq: 30
+Implicits: 3
+{enchant}{rune}Bonded: +40 to maximum Life
+{enchant}{rune}Bonded: +40 to maximum Mana
+{enchant}{rune}+36% to Fire Resistance
+100% increased Armour and Energy Shield
++100 to Spirit
++11% to all Elemental Resistances
+Gain no inherent bonus from Intelligence
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+		</Item>
+		<Item id="14">
+			Rarity: UNIQUE
+Wanderlust
+Wrapped Sandals
+Energy Shield: 39
+Unique ID: 4ee1a972639b99d54577fed4f821e98759fb17ce8faa48abef7255060cf24066
+Item Level: 81
+Quality: 0
+Sockets: S
+Rune: Greater Glacial Rune
+LevelReq: 30
+Implicits: 3
+{enchant}{rune}Bonded: +20 to maximum Life
+{enchant}{rune}Bonded: +20 to maximum Mana
+{enchant}{rune}+18% to Cold Resistance
+20% increased Movement Speed
++17 to maximum Energy Shield
++5 to Dexterity
+Your speed is unaffected by Slows
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+		</Item>
+		<Item id="15">
+			Rarity: MAGIC
+Solar Amulet of the Despot
+Unique ID: e50132c28a18111db757ec46086a501c4f2691fd872da9db378d720f1f3abf15
+Item Level: 80
+LevelReq: 30
+Implicits: 1
++13 to Spirit
++2 to Level of all Minion Skills
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+		</Item>
+		<Item id="16">
+			Rarity: UNIQUE
+Evergrasping Ring
+Pearl Ring
+Unique ID: f999171b77d0a83eeca4b265ceb3727e682c00556cba73ab4670025fde221cf1
+Item Level: 80
+LevelReq: 32
+Implicits: 1
+7% increased Cast Speed
++98 to maximum Mana
+Allies in your Presence Gain 24% of Damage as Extra Chaos Damage
+Enemies in your Presence Gain 7% of Damage as Extra Chaos Damage
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+		</Item>
+		<Item id="18">
+			Rarity: RARE
+Blight Grasp
+Goldcast Cuffs
+Armour: 138
+Energy Shield: 38
+Unique ID: b6d0e536b06213bf11256feb4214256c5ee1a4435900eddd5d133d7e0a96eb67
+Item Level: 34
+Quality: 20
+Sockets: S
+Rune: Greater Storm Rune
+LevelReq: 33
+Implicits: 3
+{enchant}{rune}Bonded: +20 to maximum Life
+{enchant}{rune}Bonded: +20 to maximum Mana
+{enchant}{rune}+18% to Lightning Resistance
++66 to Armour
++17 to maximum Energy Shield
++64 to maximum Life
++61 to maximum Mana
++17% to Lightning Resistance
++17% of Armour also applies to Elemental Damage
+Leech 5.15% of Physical Attack Damage as Mana
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+			<ModRange id="9" range="0.5"/>
+			<ModRange id="10" range="0.5"/>
+		</Item>
+		<Item id="4">
+			Rarity: RARE
+Hypnotic Slippers
+Shamanistic Leggings
+Armour: 280
+Energy Shield: 78
+Unique ID: 7f515d70d1fbc3aa6d0e0d698c10d8fad3eae098c4aa843d41b3a5b77153f9d2
+Item Level: 78
+Quality: 0
+Sockets: S
+Rune: Greater Glacial Rune
+LevelReq: 59
+Implicits: 3
+{enchant}{rune}Bonded: +20 to maximum Life
+{enchant}{rune}Bonded: +20 to maximum Mana
+{enchant}{rune}+18% to Cold Resistance
+20% increased Movement Speed
+128% increased Armour and Energy Shield
++33 to Strength
+21.1 Life Regeneration per second
++368 to Stun Threshold
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+		</Item>
+		<Item id="6">
+			Rarity: RARE
+Viper Loop
+Pearl Ring
+Unique ID: 522dee4af1f31308240e7a0836fac5edb6be0ee27ee4b7238bc34d3fb8fafe3d
+Item Level: 80
+LevelReq: 32
+Implicits: 1
+7% increased Cast Speed
+Adds 10 to 16 Cold damage to Attacks
+Minions have 28% increased maximum Life
+12.6 Life Regeneration per second
+Minions deal 21% increased Damage
+Minions have 8% increased Attack and Cast Speed
+Minions have 35% increased Critical Hit Chance
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+		</Item>
+		<Item id="25">
+			Rarity: RARE
+Oblivion Loop
+Lazuli Ring
+Item Level: 79
+LevelReq: 0
+Implicits: 1
++25 to maximum Mana
++228 to Evasion Rating
++28 to Strength
+Minions have 30% increased maximum Life
+Minions deal 24% increased Damage
+Minions have 43% increased Critical Hit Chance
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+		</Item>
+		<Item id="1">
+			Rarity: RARE
+Cataclysm Bloom
+Diamond
+Unique ID: 351d5a1d193100bda7c73bf3008757a584f03ae3239106a8109bbe7c80e56266
+Item Level: 80
+LevelReq: 0
+Implicits: 0
+16% increased Critical Damage Bonus for Attack Damage
+Minions have 16% additional Physical Damage Reduction
+Damage Penetrates 8% Cold Resistance
+Companions deal 19% increased Damage
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+		</Item>
+		<Item id="2">
+			Rarity: RARE
+Foe Bloom
+Diamond
+Unique ID: 80af7cab955d7ea030d6e1a12e4fea86a032e12aaa2a39b0c7421c42ef0613eb
+Item Level: 80
+LevelReq: 0
+Implicits: 0
+Minions have 16% additional Physical Damage Reduction
+8% increased Poison Duration
+Companions deal 19% increased Damage
+Companions have 14% increased maximum Life
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+		</Item>
+		<Item id="27">
+			Rarity: RARE
+Apocalypse Desire
+Diamond
+Unique ID: 23f9c4b01dadd6459c943cf14b24ace0f64720518452e01bd5c0d82967b46a8b
+Item Level: 80
+LevelReq: 0
+Implicits: 0
+11% increased Evasion Rating
+Minions have 16% additional Physical Damage Reduction
+2% of Damage is taken from Mana before Life
+Companions have 20% increased maximum Life
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+		</Item>
+		<Item id="28">
+			Rarity: RARE
+Entropy Curio
+Diamond
+Unique ID: bcc8de0d5973fb00ad7505edeb60ff6fb5b1982d9967d5a81cec0168f324bb5f
+Item Level: 79
+LevelReq: 0
+Implicits: 0
+Gain additional Ailment Threshold equal to 19% of maximum Energy Shield
+Companions deal 18% increased Damage
+{desecrated}Minions have 19% additional Physical Damage Reduction
+{crafted}42% increased Effect of Suffixes
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+		</Item>
+		<Item id="29">
+			Rarity: RARE
+Brood Curio
+Sapphire
+Unique ID: 2a18f85669a954c91f6e7d4c66381bfdd0ea4bbd2dbb583996e7c2382ccba450
+Item Level: 55
+LevelReq: 0
+Implicits: 0
+3% increased Cast Speed
+14% faster start of Energy Shield Recharge
+Minions deal 8% increased Damage
+Minions have 3% increased Attack and Cast Speed
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+		</Item>
+		<Item id="7">
+			Rarity: UNIQUE
+Forgotten Warden
+Primal Markings
+Evasion: 1161
+Energy Shield: 355
+Unique ID: 5f08e2be1015f82f93d1d91d8fd70c04e2a5f854e90ff20c2a4dfb5dd05156db
+Item Level: 84
+Quality: 20
+Sockets: S S
+Rune: Fox Idol
+Rune: Rabbit Idol
+LevelReq: 84
+Implicits: 5
+{enchant}{rune}12% increased Rarity of Items found
+{enchant}{rune}Bonded: +5% to Quality of all Skills
+{enchant}{rune}Bonded: 10% increased Quantity of Gold Dropped by Slain Enemies
+{enchant}{rune}Idols socketed in this item gain the benefits of their Bonded modifiers
+Grants Skill: Level 19 Spirit Vessel
++75 to Deflection Rating per 50 missing Energy Shield
+261% increased Evasion and Energy Shield
++23 to Dexterity
+Companions have 42% increased maximum Life
+15% of Damage from Deflected Hits is taken from Damageable Companion&apos;s Life before you
+Corrupted
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+			<ModRange id="9" range="0.5"/>
+			<ModRange id="10" range="0.5"/>
+		</Item>
+		<Item id="8">
+			Rarity: RARE
+Empyrean Beads
+Bloodstone Amulet
+Unique ID: 0ce87cf7ba854d32b8c6bdb77a1840cb1702f7dba962aac240dd2576f9cdfa7d
+Item Level: 82
+LevelReq: 18
+Implicits: 2
+{enchant}Allocates Warlord Leader
++41 to maximum Life
++185 to Accuracy Rating
++4 to Level of all Minion Skills
+29% increased Critical Damage Bonus
++32% to Fire Resistance
+{desecrated}Minions deal 36% increased Damage if you&apos;ve Hit Recently
+{crafted}+20% to Maximum Quality
+Sanctified
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+		</Item>
+		<Item id="9">
+			Rarity: UNIQUE
+Tyranny&apos;s Grip
+Runemastered Ironhead Spear
+Unique ID: 45fd5a86bf6f020218e706661ba0e2e1cb49f535d87c69c6a7f2eec00fc03fc5
+Item Level: 79
+Quality: 20
+Sockets: S
+Rune: Greater Rune of Leadership
+LevelReq: 55
+Implicits: 3
+{enchant}{rune}Bonded: Minions deal 20% increased Damage
+{enchant}{rune}Minions gain 10% of their Physical Damage as Extra Lightning Damage
+{enchant}Grants 1 Rage on Hit
+200% increased Physical Damage
+11% reduced Attack Speed
++30 to Strength
+Strikes deal Splash Damage
+Knocks Back Enemies on Hit
+Cannot use Projectile Attacks
+Corrupted
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="9" range="0.5"/>
+		</Item>
+		<Item id="10">
+			Rarity: RARE
+Dusk Ward
+Pariah Mask
+Evasion: 145
+Energy Shield: 46
+Unique ID: 4e78e5f88045b9452adf13e5ae2bddd69da69c0e3b060f86da8b1e7cfdc910b2
+Item Level: 81
+Quality: 6
+Sockets: S
+Rune: Greater Glacial Rune
+LevelReq: 54
+Implicits: 3
+{enchant}{rune}Bonded: +20 to maximum Life
+{enchant}{rune}Bonded: +20 to maximum Mana
+{enchant}{rune}+18% to Cold Resistance
++123 to maximum Mana
+18% increased Rarity of Items found
++2 to Level of all Minion Skills
++23 to Intelligence
+{desecrated}Enemies you Mark take 8% increased Damage
+{crafted}+111 to maximum Life
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+			<ModRange id="9" range="0.5"/>
+		</Item>
+		<Item id="11">
+			Rarity: RARE
+Rune Spur
+Cinched Boots
+Evasion: 564
+Unique ID: 21a0fc22e2468ea77b8cd6bbe8cd933be5d87759a4fc55c9286f8d277ceaeb47
+Item Level: 79
+Quality: 20
+Sockets: S
+Rune: Idol of Grold
+LevelReq: 65
+Implicits: 2
+{enchant}{rune}Bonded: 30% increased Glory generation
+{enchant}{rune}50% increased total Power counted by Warcries
+25% increased Movement Speed
++151 to Evasion Rating
+26% increased Evasion Rating
+16% increased Rarity of Items found
+Gain Deflection Rating equal to 17% of Evasion Rating
++35 to Stun Threshold
+{desecrated}+13 to Strength and Dexterity
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+			<ModRange id="9" range="0.5"/>
+		</Item>
+		<Item id="12">
+			Rarity: RARE
+Viper Gyre
+Sapphire Ring
+Unique ID: b8d21ea3e6aa5711065fd2807b0eec9ef232c76026f38b249979371a5d6cf1c4
+Item Level: 80
+LevelReq: 12
+Implicits: 1
++29% to Cold Resistance
++229 to Evasion Rating
++15% to Chaos Resistance
+Minions have 30% increased maximum Life
+Minions have +25% to all Elemental Resistances
+Minions have 9% increased Attack and Cast Speed
+{desecrated}19% increased Cold Damage
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+		</Item>
+		<Item id="13">
+			Rarity: UNIQUE
+Beira&apos;s Anguish
+Dousing Charm
+Unique ID: b9e48dbbc9326777f8cd659985b613ab8c3a3a745fea898d7f5a614da169a4ae
+Item Level: 48
+Quality: 0
+LevelReq: 32
+Implicits: 1
+Used when you become Ignited
+22% Chance to gain a Charge when you kill an enemy
+Creates Ignited Ground for 4 seconds when used, Igniting enemies as though dealing Fire damage equal to 500% of your maximum Life
+		</Item>
+		<Item id="17">
+			Rarity: NORMAL
+Sapphire Charm
+Unique ID: 53c0fb81842be32acba8cb0badff64aa22cd526520a3890175e4329a57094e34
+Item Level: 11
+Quality: 0
+LevelReq: 5
+Implicits: 1
+Used when you take Cold damage from a Hit
+		</Item>
+		<Item id="19">
+			Rarity: MAGIC
+Substantial Transcendent Mana Flask of the Continuous
+Unique ID: 95a5f919e01e640ea9b72a33d4d457857d7df396439d98012763463d20cdc4bb
+Item Level: 55
+Quality: 0
+LevelReq: 50
+Implicits: 0
+64% increased Amount Recovered
+32% increased Charges gained
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+		</Item>
+		<Item id="20">
+			Rarity: MAGIC
+Thawing Charm of the Mixologist
+Unique ID: eee8287d64259b37ecf39aa2397ca5d21b5700d826ca17123cde0d2edafdaf37
+Item Level: 38
+Quality: 0
+LevelReq: 12
+Implicits: 1
+Used when you become Frozen
+22% reduced Charges per use
+			<ModRange id="3" range="0.5"/>
+		</Item>
+		<Item id="21">
+			Rarity: MAGIC
+Acolyte&apos;s Transcendent Life Flask of the Bountiful
+Unique ID: 254a0031c9ac6c8333811705d910667d82dea80ee33371b80c2dff33b74883a3
+Item Level: 55
+Quality: 5
+LevelReq: 50
+Implicits: 0
+Grants 59% of Life Recovery to Minions
+54% increased Charges
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+		</Item>
+		<Item id="22">
+			Rarity: RARE
+Skull Spiral
+Gold Ring
+Unique ID: eaf029bea3d4ad513d91c7d1b7687bf760aaad0dff011d2b8a023859f7361d3b
+Item Level: 81
+LevelReq: 40
+Implicits: 1
+13% increased Rarity of Items found
++298 to Accuracy Rating
++58 to maximum Mana
+Minions have 30% increased maximum Life
+Minions have +22% to all Elemental Resistances
+Minions have 10% increased Attack and Cast Speed
+Minions have 36% increased Critical Hit Chance
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+		</Item>
+		<Item id="23">
+			Rarity: RARE
+Dread Leash
+Linen Belt
+Charm Slots: 2
+Unique ID: d02928919c44a2a58b2e33d7a24574bdda46fd6da13e360d44ea87c586870775
+Item Level: 80
+LevelReq: 0
+Implicits: 2
+23% increased Mana Recovery from Flasks
+Has 2 Charm Slots
++87 to maximum Life
++45 to maximum Mana
++33 to Strength
+Minions have 30% increased maximum Life
+Minions have 16% increased Movement Speed
+Minions have 41% increased Immobilisation buildup
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+		</Item>
+		<Item id="24">
+			Rarity: RARE
+Loath Knuckle
+Spiked Bracers
+Evasion: 780
+Unique ID: ce8a65b36ffa497b28b8efcec106b293cd1273c3d81a156693da70540717b81b
+Item Level: 66
+Quality: 20
+Sockets: S S
+Rune: Thane Grannell&apos;s Rune of Mastery
+Rune: Fenumus&apos; Rune of Spinning
+LevelReq: 59
+Implicits: 4
+{enchant}{rune}8% increased Cast Speed
+{enchant}{rune}Bonded: 15% increased Duration of Elemental Ailments on Enemies
+{enchant}{rune}Bonded: 20% increased Mana Cost Efficiency while on Low Mana
+{enchant}{rune}30% increased Magnitude of Non-Damaging Ailments you inflict
++166 to Evasion Rating
+116% increased Evasion Rating
++34 to maximum Life
++35% to Cold Resistance
+Gain 23 Mana per enemy killed
+{desecrated}+17% to Lightning and Chaos Resistances
+Corrupted
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+			<ModRange id="9" range="0.5"/>
+			<ModRange id="10" range="0.5"/>
+		</Item>
+		<Item id="26">
+			Rarity: UNIQUE
+Sylvan&apos;s Effigy
+Stoic Sceptre
+Spirit: 155
+Unique ID: 126eff08e976c8998be8f0ff6458bbc4b095d662850b702c0b4f6a76a41c5f8a
+Item Level: 81
+Quality: 20
+Sockets: S
+Rune: Hawk Idol
+LevelReq: 78
+Implicits: 4
+{enchant}{rune}Bonded: 8% increased Attack Speed while your Companion is in your Presence
+{enchant}{rune}Companions have 12% increased Attack Speed
+Grants Skill: Level 18 Discipline
+Grants Skill: Level 18 Azmerian Wolf
+55% increased Spirit
+Allies in your Presence Regenerate 66.1 Life per second
++6 to all Attributes
+Companions deal 80% increased damage to your Marked targets
+You can have any number of Companions of different types
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+		</Item>
+		<ItemSet title="Default" id="1" useSecondWeaponSet="nil">
+			<SocketIdURL itemPbURL="" name="Jewel 60735" nodeId="60735"/>
+			<SocketIdURL itemPbURL="" name="Jewel 54127" nodeId="54127"/>
+			<SocketIdURL itemPbURL="" name="Jewel 46882" nodeId="46882"/>
+			<SocketIdURL itemPbURL="" name="Jewel 32763" nodeId="32763"/>
+			<SocketIdURL itemPbURL="" name="Jewel 2491" nodeId="2491"/>
+			<Slot itemPbURL="" itemId="0" name="Leg 2"/>
+			<Slot itemPbURL="" itemId="9" name="Weapon 1"/>
+			<Slot itemPbURL="" itemId="8" name="Amulet"/>
+			<Slot itemPbURL="" itemId="10" name="Helmet"/>
+			<Slot itemPbURL="" itemId="26" name="Weapon 2"/>
+			<Slot itemPbURL="" itemId="24" name="Gloves"/>
+			<Slot itemPbURL="" itemId="11" name="Boots"/>
+			<Slot itemPbURL="" itemId="22" name="Ring 1"/>
+			<Slot itemPbURL="" itemId="0" name="Ring 3"/>
+			<Slot itemPbURL="" itemId="0" name="Leg 1"/>
+			<Slot itemPbURL="" itemId="0" name="Arm 2"/>
+			<Slot itemPbURL="" itemId="0" name="Weapon 1 Swap"/>
+			<Slot itemPbURL="" itemId="0" name="Weapon 2 Swap"/>
+			<Slot itemPbURL="" itemId="0" name="Arm 1"/>
+			<Slot itemPbURL="" itemId="19" name="Flask 2"/>
+			<Slot itemPbURL="" itemId="21" name="Flask 1"/>
+			<Slot itemPbURL="" itemId="13" name="Charm 3"/>
+			<Slot itemPbURL="" itemId="20" name="Charm 2"/>
+			<Slot itemPbURL="" itemId="17" name="Charm 1"/>
+			<Slot itemPbURL="" itemId="23" name="Belt"/>
+			<Slot itemPbURL="" itemId="12" name="Ring 2"/>
+			<Slot itemPbURL="" itemId="7" name="Body Armour"/>
+		</ItemSet>
+		<TradeSearchWeights>
+			<Stat label="Effective Hit Pool" weightMult="1.00" stat="TotalEHP"/>
+		</TradeSearchWeights>
+	</Items>
+	<Calcs>
+		<Input string="EFFECTIVE" name="misc_buffMode"/>
+		<Input number="1" name="skill_number"/>
+		<Section subsection="ViewSkillDetails" id="SkillSelect" collapsed="false"/>
+		<Section subsection="SkillHitDamage" id="HitDamage" collapsed="false"/>
+		<Section subsection="EmpoweredStats" id="Warcries" collapsed="false"/>
+		<Section subsection="SkillDamageoverTime" id="Dot" collapsed="false"/>
+		<Section subsection="AttackCastRate" id="Speed" collapsed="false"/>
+		<Section subsection="Crits" id="Crit" collapsed="false"/>
+		<Section subsection="Impale" id="Impale" collapsed="false"/>
+		<Section subsection="SkilltypespecificStats" id="SkillTypeStats" collapsed="false"/>
+		<Section subsection="Accuracy" id="HitChance" collapsed="false"/>
+		<Section subsection="Bleed" id="Bleed" collapsed="false"/>
+		<Section subsection="Poison" id="Poison" collapsed="false"/>
+		<Section subsection="Ignite" id="Ignite" collapsed="false"/>
+		<Section subsection="Decay" id="Decay" collapsed="false"/>
+		<Section subsection="LeechGainonHit" id="LeechGain" collapsed="false"/>
+		<Section subsection="NonDamagingAilments" id="EleAilments" collapsed="false"/>
+		<Section subsection="OtherEffects" id="MiscEffects" collapsed="false"/>
+		<Section subsection="Attributes" id="Attributes" collapsed="false"/>
+		<Section subsection="Life" id="Life" collapsed="false"/>
+		<Section subsection="Mana" id="Mana" collapsed="false"/>
+		<Section subsection="Spirit" id="Spirit" collapsed="false"/>
+		<Section subsection="EnergyShield" id="EnergyShield" collapsed="false"/>
+		<Section subsection="Resists" id="Resist" collapsed="false"/>
+		<Section subsection="Armour" id="Armour" collapsed="false"/>
+		<Section subsection="Evasion" id="Evasion" collapsed="false"/>
+		<Section subsection="DamageAvoidance" id="DamageAvoidance" collapsed="false"/>
+		<Section subsection="Block" id="DamageAvoidance" collapsed="false"/>
+		<Section subsection="Dodge" id="DamageAvoidance" collapsed="false"/>
+		<Section subsection="Deflection" id="DamageAvoidance" collapsed="false"/>
+		<Section subsection="Flasks" id="Flasks" collapsed="false"/>
+		<Section subsection="UtilityFlasks" id="Flasks" collapsed="true"/>
+		<Section subsection="LifeFlasks" id="Flasks" collapsed="true"/>
+		<Section subsection="ManaFlasks" id="Flasks" collapsed="true"/>
+		<Section subsection="Charms" id="Flasks" collapsed="true"/>
+		<Section subsection="Rage" id="Rage" collapsed="true"/>
+		<Section subsection="Charges" id="Charges" collapsed="true"/>
+		<Section subsection="Endurance" id="Charges" collapsed="true"/>
+		<Section subsection="Frenzy" id="Charges" collapsed="true"/>
+		<Section subsection="Power" id="Charges" collapsed="true"/>
+		<Section subsection="OtherDefences" id="MiscDefences" collapsed="false"/>
+		<Section subsection="StunDuration" id="MiscDefences" collapsed="false"/>
+		<Section subsection="OtherAvoidance" id="MiscDefences" collapsed="true"/>
+		<Section subsection="OtherAilmentDefences" id="MiscDefences" collapsed="true"/>
+		<Section subsection="DamageTaken" id="DamageTaken" collapsed="false"/>
+		<Section subsection="DamagingHits" id="DamageTaken" collapsed="false"/>
+		<Section subsection="EffectiveHealthPool" id="DamageTaken" collapsed="false"/>
+		<Section subsection="MaximumHitTaken" id="DamageTaken" collapsed="false"/>
+		<Section subsection="RecoupandHitTakenOverTime" id="DamageTaken" collapsed="true"/>
+		<Section subsection="DotsandBuildDegens" id="DamageTaken" collapsed="false"/>
+		<Section subsection="EnemyDegens" id="DamageTaken" collapsed="true"/>
+	</Calcs>
+	<Notes>
+		
+	</Notes>
+	<Import lastRealm="PoE2" exportParty="false" lastCharacterHash="953cc49aa170ca2fee41ab5588ed86f92f52bf32" lastLeague="Runes of Aldur"/>
+	<Tree activeSpec="1">
+		<Spec treeVersion="0_5" classId="8" ascendancyInternalId="Huntress2" masteryEffects="" classInternalId="8" ascendClassId="2" secondaryAscendClassId="nil" nodes="33585,14539,58814,2582,16938,2847,63493,47088,35901,45228,7847,48585,44699,54127,23961,32185,43064,62743,65167,51048,13828,20831,51707,34813,765,32763,38814,21280,28142,18923,38463,8789,14769,6530,28175,29930,64471,30910,24287,63888,35987,712,56489,1448,63192,62505,62464,62096,61106,52568,34478,50459,24922,12893,44684,59647,39887,63246,20779,56325,55802,34201,21519,34623,54099,2491,27705,17854,60735,48773,3665,50239,17118,49691,47853,17792,52125,28050,48116,16150,34015,47443,8493,39495,39986,46386,44776,5733,59653,43431,40471,28414,10315,41861,57933,46882,8791,17702,11825,42226,5191,48734,29843,30657,32943,24786,38728,14262,32799,54984,54282,34702,37769">
+			<URL>
+				https://www.pathofexile.com/passive-skill-tree/AAAABggCb4MxOMvlvgoWQioLH7fwjD2wrB6nvcmum9NvXZl9uag49Rf-j8doNgRRX8n7h_0C_X_7l55TIG3uSeuWPyJVObEZgm4PdOr713i-Xt_5kIyTAsjcqQWo9tj0KfQA8pDuss1Yhq5hWjJdrozo_5vP9w5RK9wF2fqFmVQPhz_TUwm7bDlFvu0_voUOUcQ_Qt7CG7rtRYDLnW2Su_Q_FoTfuVMhLZpHnDK1Mq7oFmXpBamnnhdu_ihLo4XiTbciIldFJi4xpPIUR75edJN3wYCvYNKXSDe2gB_WyNQKh46TiQAA
+			</URL>
+			<Sockets>
+				<Socket itemId="1" nodeId="54127"/>
+				<Socket itemId="29" nodeId="60735"/>
+				<Socket itemId="2" nodeId="2491"/>
+				<Socket itemId="28" nodeId="46882"/>
+				<Socket itemId="27" nodeId="32763"/>
+			</Sockets>
+			<Overrides>
+				<AttributeOverride dexNodes="48116,48773,18923,38463,24786,34015,17702,11825,24287,2582,51048,54984,27705" intNodes="58814,24922,38814,2847,34201,14262,35901,8493,21280,64471,28175,55802,17118,28050,54099,30657,52125,54282,63888" strNodes=""/>
+			</Overrides>
+		</Spec>
+	</Tree>
+	<Party append="false" destination="All" ShowAdvanceTools="false"/>
+	<Skills showLegacyGems="false" defaultGemLevel="normalMaximum" sortGemsByDPSField="CombinedDPS" defaultGemQuality="0" sortGemsByDPS="true" activeSkillSet="1" showSupportGemTypes="ALL">
+		<SkillSet id="1">
+			<Skill mainActiveSkillCalcs="1" enabled="true" mainActiveSkill="nil" label="" includeInFullDPS="nil">
+				<Gem nameSpec="Wild Protector" level="18" skillMinionSkillCalcs="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SkillGemWildProtector" corruptLevel="0" corrupted="nil" skillMinionSkill="1" variantId="WildProtector" skillMinionCalcs="BearCompanion" skillMinion="BearCompanion" skillId="WildProtectorPlayer" quality="0"/>
+				<Gem nameSpec="Catha&apos;s Brilliance" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemCathasBrilliance" corruptLevel="nil" corrupted="nil" variantId="CathasBrillianceSupport" skillId="SupportCathasBrilliance" quality="0"/>
+				<Gem nameSpec="Romira&apos;s Requital" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemRomirasRequital" corruptLevel="nil" corrupted="nil" variantId="RomirasRequitalSupport" skillId="SupportRomirasRequitalPlayer" quality="0"/>
+				<Gem nameSpec="Rapid Attacks II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemMartialTempoTwo" corruptLevel="nil" corrupted="nil" variantId="RapidAttacksSupportTwo" skillId="SupportRapidAttacksPlayerTwo" quality="0"/>
+				<Gem nameSpec="Muster" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemMuster" corruptLevel="nil" corrupted="nil" variantId="MusterSupport" skillId="SupportMusterPlayer" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" label="" includeInFullDPS="false">
+				<Gem nameSpec="Discipline" level="18" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SkillGemDiscipline" corruptLevel="0" corrupted="nil" variantId="Discipline" skillId="DisciplinePlayer" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" label="" includeInFullDPS="nil">
+				<Gem nameSpec="Azmerian Wolf" level="18" skillMinionSkillCalcs="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SkillGemAzmerianWolf" corruptLevel="0" corrupted="nil" skillMinionSkill="1" variantId="AzmerianWolf" skillMinion="AzmerianWolf" skillId="SummonAzmerianWolfPlayer" quality="0"/>
+				<Gem nameSpec="Feeding Frenzy II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemFeedingFrenzyTwo" corruptLevel="nil" corrupted="nil" variantId="FeedingFrenzySupportTwo" skillId="SupportFeedingFrenzyPlayerTwo" quality="0"/>
+				<Gem nameSpec="Rapid Attacks II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemMartialTempoTwo" corruptLevel="nil" corrupted="nil" variantId="RapidAttacksSupportTwo" skillId="SupportRapidAttacksPlayerTwo" quality="0"/>
+				<Gem nameSpec="Minion Splash II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemMinionMeleeSplashTwo" corruptLevel="nil" corrupted="nil" variantId="MinionMeleeSplashSupportTwo" skillId="SupportMinionMeleeSplashPlayerTwo" quality="0"/>
+				<Gem nameSpec="Loyalty" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemLoyalty" corruptLevel="nil" corrupted="nil" variantId="LoyaltySupport" skillId="SupportLoyaltyPlayer" quality="0"/>
+				<Gem nameSpec="Muster" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemMuster" corruptLevel="nil" corrupted="nil" variantId="MusterSupport" skillId="SupportMusterPlayer" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" label="" includeInFullDPS="false">
+				<Gem nameSpec="Spirit Vessel" level="19" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SkillGemSpiritVessel" corruptLevel="0" corrupted="nil" variantId="SpiritVessel" skillId="SpiritVesselPlayer" quality="0"/>
+				<Gem nameSpec="Oil Barrage" level="15" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SkillGemOilBarrage" corruptLevel="0" corrupted="nil" variantId="OilBarrage" skillId="OilBarragePlayer" quality="20"/>
+				<Gem nameSpec="Devour" level="14" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SkillGemWyvernDevour" corruptLevel="0" corrupted="nil" variantId="WyvernDevour" skillId="WyvernDevourPlayer" quality="20"/>
+				<Gem nameSpec="Ricochet II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemRicochetTwo" corruptLevel="nil" corrupted="nil" variantId="TerrainChainSupportTwo" skillId="SupportRicochetPlayerTwo" quality="0"/>
+				<Gem nameSpec="Fork" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemFork" corruptLevel="nil" corrupted="nil" variantId="ForkSupport" skillId="SupportForkPlayer" quality="0"/>
+				<Gem nameSpec="Muster" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemMuster" corruptLevel="nil" corrupted="nil" variantId="MusterSupport" skillId="SupportMusterPlayer" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" label="" includeInFullDPS="nil">
+				<Gem nameSpec="Companion: Diretusk Boar" level="18" skillMinionSkillCalcs="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SkillGemSummonBeast" corruptLevel="0" corrupted="nil" skillMinionSkill="1" variantId="SummonBeast" skillMinionCalcs="Metadata/Monsters/GoreCharger/GoreCharger" skillMinion="Metadata/Monsters/GoreCharger/GoreCharger" skillId="SummonBeastPlayer" quality="20"/>
+				<Gem nameSpec="Last Gasp" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemLastGasp" corruptLevel="nil" corrupted="nil" variantId="LastGaspSupport" skillId="SupportLastGaspPlayer" quality="0"/>
+				<Gem nameSpec="Meat Shield II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemMeatShieldTwo" corruptLevel="nil" corrupted="nil" variantId="MeatShieldSupportTwo" skillId="SupportMeatShieldPlayerTwo" quality="0"/>
+				<Gem nameSpec="Magnified Area II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemMagnifiedEffectTwo" corruptLevel="nil" corrupted="nil" variantId="MagnifiedAreaSupportTwo" skillId="SupportMagnifiedAreaPlayerTwo" quality="0"/>
+				<Gem nameSpec="Loyalty" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemLoyalty" corruptLevel="nil" corrupted="nil" variantId="LoyaltySupport" skillId="SupportLoyaltyPlayer" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="1" label="" includeInFullDPS="false">
+				<Gem nameSpec="Companion: Mighty Silverfist" level="18" skillMinionSkillCalcs="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SkillGemSummonBeast" corruptLevel="0" corrupted="nil" skillMinionSkill="1" variantId="SummonBeast" skillMinionCalcs="Metadata/Monsters/Quadrilla/QuadrillaBossMinion1" skillMinion="Metadata/Monsters/Quadrilla/QuadrillaBossMinion1" skillId="SummonBeastPlayer" quality="20"/>
+				<Gem nameSpec="Feeding Frenzy II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemFeedingFrenzyTwo" corruptLevel="nil" corrupted="nil" variantId="FeedingFrenzySupportTwo" skillId="SupportFeedingFrenzyPlayerTwo" quality="0"/>
+				<Gem nameSpec="Rage III" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemRageThree" corruptLevel="nil" corrupted="nil" variantId="RageSupportThree" skillId="SupportRagePlayerThree" quality="0"/>
+				<Gem nameSpec="Rapid Attacks II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemMartialTempoTwo" corruptLevel="nil" corrupted="nil" variantId="RapidAttacksSupportTwo" skillId="SupportRapidAttacksPlayerTwo" quality="0"/>
+				<Gem nameSpec="Muster" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemMuster" corruptLevel="nil" corrupted="nil" variantId="MusterSupport" skillId="SupportMusterPlayer" quality="0"/>
+				<Gem nameSpec="Tangmazu&apos;s Thurible" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemTangmazusThurible" corruptLevel="nil" corrupted="nil" variantId="TangmazusThuribleSupport" skillId="SupportTangMazusThuriblePlayer" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" label="" includeInFullDPS="false">
+				<Gem nameSpec="Wolf Pack" level="18" skillMinionSkillCalcs="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SkillGemWolfPack" corruptLevel="0" corrupted="nil" skillMinionSkill="1" variantId="WolfPack" skillMinion="WolfMinion" skillId="WolfPackPlayer" quality="20"/>
+				<Gem nameSpec="Rapid Attacks II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemMartialTempoTwo" corruptLevel="nil" corrupted="nil" variantId="RapidAttacksSupportTwo" skillId="SupportRapidAttacksPlayerTwo" quality="0"/>
+				<Gem nameSpec="Minion Splash II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemMinionMeleeSplashTwo" corruptLevel="nil" corrupted="nil" variantId="MinionMeleeSplashSupportTwo" skillId="SupportMinionMeleeSplashPlayerTwo" quality="0"/>
+				<Gem nameSpec="Muster" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemMuster" corruptLevel="nil" corrupted="nil" variantId="MusterSupport" skillId="SupportMusterPlayer" quality="0"/>
+				<Gem nameSpec="Feeding Frenzy II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemFeedingFrenzyTwo" corruptLevel="nil" corrupted="nil" variantId="FeedingFrenzySupportTwo" skillId="SupportFeedingFrenzyPlayerTwo" quality="0"/>
+				<Gem nameSpec="Loyalty" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemLoyalty" corruptLevel="nil" corrupted="nil" variantId="LoyaltySupport" skillId="SupportLoyaltyPlayer" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" label="" includeInFullDPS="false">
+				<Gem nameSpec="Sniper&apos;s Mark" level="18" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SkillGemSnipersMark" corruptLevel="0" corrupted="nil" variantId="SnipersMark" skillId="SnipersMarkPlayer" quality="20"/>
+				<Gem nameSpec="Mark for Death" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemSingleOut" corruptLevel="nil" corrupted="nil" variantId="MarkForDeathSupport" skillId="SupportMarkForDeathPlayer" quality="0"/>
+				<Gem nameSpec="Prolonged Duration II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemPersistenceTwo" corruptLevel="nil" corrupted="nil" variantId="ProlongedDurationSupportTwo" skillId="ProlongedDurationSupportPlayerTwo" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" label="" includeInFullDPS="nil">
+				<Gem nameSpec="Companion: Prowling Chimeral" level="18" skillMinionSkillCalcs="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SkillGemSummonBeast" corruptLevel="0" corrupted="nil" skillMinionSkill="1" variantId="SummonBeast" skillMinionCalcs="Metadata/Monsters/WereCat/TigerChimeral" skillMinion="Metadata/Monsters/WereCat/TigerChimeral" skillId="SummonBeastPlayer" quality="20"/>
+				<Gem nameSpec="Minion Splash II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemMinionMeleeSplashTwo" corruptLevel="nil" corrupted="nil" variantId="MinionMeleeSplashSupportTwo" skillId="SupportMinionMeleeSplashPlayerTwo" quality="0"/>
+				<Gem nameSpec="Loyalty" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemLoyalty" corruptLevel="nil" corrupted="nil" variantId="LoyaltySupport" skillId="SupportLoyaltyPlayer" quality="0"/>
+				<Gem nameSpec="Rapid Attacks II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemMartialTempoTwo" corruptLevel="nil" corrupted="nil" variantId="RapidAttacksSupportTwo" skillId="SupportRapidAttacksPlayerTwo" quality="0"/>
+				<Gem nameSpec="Muster" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gem/SupportGemMuster" corruptLevel="nil" corrupted="nil" variantId="MusterSupport" skillId="SupportMusterPlayer" quality="0"/>
+				<Gem nameSpec="Feeding Frenzy II" level="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SupportGemFeedingFrenzyTwo" corruptLevel="nil" corrupted="nil" variantId="FeedingFrenzySupportTwo" skillId="SupportFeedingFrenzyPlayerTwo" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" label="" includeInFullDPS="nil">
+				<Gem nameSpec="Companion: Starlit Harvester" level="13" skillMinionSkillCalcs="1" enableGlobal1="true" enableGlobal2="true" enabled="true" count="1" gemId="Metadata/Items/Gems/SkillGemSummonBeast" corruptLevel="0" corrupted="nil" skillMinionSkill="1" variantId="SummonBeast" skillMinionCalcs="Metadata/Monsters/LeagueExpeditionNew/Expedition2/Fodder/PlagueBringerExpedition" skillMinion="Metadata/Monsters/LeagueExpeditionNew/Expedition2/Fodder/PlagueBringerExpedition" skillId="SummonBeastPlayer" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" label="" source="Tree:62743" includeInFullDPS="nil">
+				<Gem nameSpec="Wild Protector" level="1" skillMinionSkillCalcs="1" enableGlobal1="true" enableGlobal2="nil" enabled="true" count="nil" gemId="Metadata/Items/Gem/SkillGemWildProtector" corruptLevel="nil" corrupted="nil" skillMinionSkill="1" variantId="WildProtector" skillMinion="BearCompanion" skillId="WildProtectorPlayer" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" slot="Weapon 2" label="" source="Item:26:Sylvan&apos;s Effigy, Stoic Sceptre" includeInFullDPS="nil">
+				<Gem nameSpec="Discipline" level="18" enableGlobal1="true" enableGlobal2="nil" enabled="true" count="nil" gemId="Metadata/Items/Gems/SkillGemDiscipline" corruptLevel="nil" corrupted="nil" variantId="Discipline" skillId="DisciplinePlayer" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" slot="Weapon 2" label="" source="Item:26:Sylvan&apos;s Effigy, Stoic Sceptre" includeInFullDPS="nil">
+				<Gem nameSpec="Azmerian Wolf" level="18" skillMinionSkillCalcs="1" enableGlobal1="true" enableGlobal2="nil" enabled="true" count="nil" gemId="Metadata/Items/Gems/SkillGemAzmerianWolf" corruptLevel="nil" corrupted="nil" skillMinionSkill="1" variantId="AzmerianWolf" skillMinion="AzmerianWolf" skillId="SummonAzmerianWolfPlayer" quality="0"/>
+			</Skill>
+			<Skill mainActiveSkillCalcs="nil" enabled="true" mainActiveSkill="nil" slot="Body Armour" label="" source="Item:7:Forgotten Warden, Primal Markings" includeInFullDPS="nil">
+				<Gem nameSpec="Spirit Vessel" level="19" enableGlobal1="true" enableGlobal2="nil" enabled="true" count="nil" gemId="Metadata/Items/Gems/SkillGemSpiritVessel" corruptLevel="nil" corrupted="nil" variantId="SpiritVessel" skillId="SpiritVesselPlayer" quality="0"/>
+			</Skill>
+		</SkillSet>
+	</Skills>
+</PathOfBuilding2>

@@ -1,6 +1,6 @@
-# Checks pull requests and main: the Rust crate and the TSX type check (`nsh check`), the Rust tests, and the
-# market's computations (Bun), side by side: each builds the crate its own way (`cargo check` and nsh's describe
-# program; the test profile).
+# Checks pull requests and main: the Rust crate and the TSX type check (`nsh check`), the Rust tests, the golden
+# builds, and the market's computations (Bun), side by side: each builds the crate its own way (`cargo check` and
+# nsh's describe program; the test profile).
 name: CI
 on:
   push:
@@ -99,6 +99,56 @@ jobs:
           # The dependencies unoptimized (Cargo.toml's -O2 is for running the app): they build in a fraction of the
           # time, and the tests take a second either way.
           cargo test --lib --manifest-path ext/pobt-native/Cargo.toml --config 'profile.dev.package."*".opt-level=0'
+
+  # The golden builds (ext/pobt-native/tests/golden.rs): each game's corpus opened through the service on the Path of
+  # Building version its baseline was made with, so only a change of POBT's moves a number here. A newer POB is the
+  # nightly Golden workflow's (golden.yml).
+  golden:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ext/pobt-native
+          key: ci-golden
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+
+      - name: Find the baselines' Path of Building versions
+        id: pob
+        run: |
+          echo "poe1=v$(bun scripts/golden.mjs version poe1)" >> "$GITHUB_OUTPUT"
+          echo "poe2=v$(bun scripts/golden.mjs version poe2)" >> "$GITHUB_OUTPUT"
+          echo "POB_DIR=$RUNNER_TEMP/pob-golden" >> "$GITHUB_ENV"
+          echo "POB2_DIR=$RUNNER_TEMP/pob2-golden" >> "$GITHUB_ENV"
+
+      # Each release as POBT installs it, with the trees' data a build needs (not their art)
+      - uses: actions/cache@v4
+        id: pob-cache
+        with:
+          path: |
+            ${{ runner.temp }}/pob-golden
+            ${{ runner.temp }}/pob2-golden
+          key: pob-golden-${{ steps.pob.outputs.poe1 }}-${{ steps.pob.outputs.poe2 }}-${{ hashFiles('scripts/fetch-pob.mjs') }}
+
+      - name: Fetch Path of Building
+        if: steps.pob-cache.outputs.cache-hit != 'true'
+        run: |
+          bun scripts/fetch-pob.mjs "${{ steps.pob.outputs.poe1 }}" "$POB_DIR" --builds
+          bun scripts/fetch-pob.mjs "${{ steps.pob.outputs.poe2 }}" "$POB2_DIR" --builds --poe2
+
+      - name: Compare with the baselines
+        run: bun scripts/golden.mjs check
+
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-report
+          path: ext/pobt-native/target/tmp/golden/
 
   # The market's computations (src/market/core): plain TypeScript with no NSH in it, on Bun.
   market:

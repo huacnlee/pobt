@@ -1,0 +1,84 @@
+# The golden builds (ext/pobt-native/tests/golden.rs) on Path of Building's latest releases, each night: users run
+# whichever POB they have and it updates itself, so a release that changes POBT's numbers, or that POBT no longer opens
+# a build with, shows here before users meet it. CI compares on the version the baselines were made with (ci.yml);
+# this compares the same baselines with the newest POB. On a difference the report is the run's artifact
+# (`golden-report`) and its summary, and the run fails: look at what moved, fix POBT if it is POBT's, then make the
+# baselines anew on that POB (`bun scripts/golden.mjs accept`, CONTRIBUTING.md), which CI then fetches.
+#
+# POB's text that trs/ has no translation for is not reported here: POBT has no checker of that to run (the
+# translation check, trfill.rs, translates the open build's text in the app).
+name: Golden
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: golden
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  latest:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ext/pobt-native
+          key: ci-golden
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+
+      - name: Find Path of Building's latest releases
+        id: pob
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "poe1=$(gh api repos/PathOfBuildingCommunity/PathOfBuilding/releases/latest --jq .tag_name)" >> "$GITHUB_OUTPUT"
+          echo "poe2=$(gh api repos/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/latest --jq .tag_name)" >> "$GITHUB_OUTPUT"
+          echo "POB_DIR=$RUNNER_TEMP/pob-golden" >> "$GITHUB_ENV"
+          echo "POB2_DIR=$RUNNER_TEMP/pob2-golden" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v4
+        id: pob-cache
+        with:
+          path: |
+            ${{ runner.temp }}/pob-golden
+            ${{ runner.temp }}/pob2-golden
+          key: pob-golden-${{ steps.pob.outputs.poe1 }}-${{ steps.pob.outputs.poe2 }}-${{ hashFiles('scripts/fetch-pob.mjs') }}
+
+      - name: Fetch Path of Building
+        if: steps.pob-cache.outputs.cache-hit != 'true'
+        run: |
+          bun scripts/fetch-pob.mjs "${{ steps.pob.outputs.poe1 }}" "$POB_DIR" --builds
+          bun scripts/fetch-pob.mjs "${{ steps.pob.outputs.poe2 }}" "$POB2_DIR" --builds --poe2
+
+      - name: Compare with the baselines
+        run: bun scripts/golden.mjs check
+
+      - name: Summarise
+        if: always()
+        run: |
+          for game in poe1 poe2; do
+            report="ext/pobt-native/target/tmp/golden/$game.txt"
+            [ -f "$report" ] || continue
+            { echo '```'; head -n 200 "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-report
+          path: ext/pobt-native/target/tmp/golden/

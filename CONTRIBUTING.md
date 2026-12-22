@@ -87,6 +87,30 @@ POB_DIR="C:/Path of Building Community" cargo test --lib --manifest-path ext/pob
 POBT_DEMO=1 nsh run
 ```
 
+The golden builds guard POBT's numbers: each game's corpus (`ext/pobt-native/tests/golden/corpus/<game>`, public
+builds, `sources.json` says whose) is opened through the service's own `open` on a real Path of Building, and each
+build's main skill, about fifty of POB's numbers (DPS, life, energy shield, effective HP, maximum hits, resistances,
+costs, a minion's), its sidebar warnings, the Overview's headline and hints are compared with
+`ext/pobt-native/tests/golden/<game>.json`, made on the POB version it names (one build per line). A number that
+moved by more than a millionth, anything else that changed, a build that no longer opens, fails the run, with a
+report of what moved and by how much in `target/tmp/golden/<game>.txt` (the run itself beside it). A game without its
+folder is skipped.
+
+```sh
+export POB_DIR="C:/Path of Building Community" POB2_DIR="C:/Path of Building Community-PoE2"
+bun scripts/golden.mjs                # compare both games (check poe1 / check poe2: one)
+bun scripts/golden.mjs accept         # take this run as the baselines, on the POB versions in those folders
+bun scripts/fetch-pob.mjs v2.69.1 <dir> --builds          # a POB release that opens builds, as CI fetches it
+bun scripts/fetch-pob.mjs v0.27.0 <dir> --builds --poe2   # Path of Building for Path of Exile 2's
+```
+
+CI compares on the POB version each baseline names (`bun scripts/golden.mjs version poe1`), so a change of POBT's is
+all that moves a number there: accept a change it makes on purpose. The nightly Golden workflow
+(`.github/workflows/golden.yml`) compares the same baselines with POB's latest releases; when one moves numbers it
+fails with the report: fix what is POBT's, then accept on that POB (fetched with `--builds`, or your own once it has
+updated), and CI fetches it from then on. The fetched POB has no timeless jewels' seeds, so a build with a timeless
+jewel is left out of the corpus.
+
 The website is in `website/` (Astro, Bun): `bun install && bun run dev`.
 
 The market's Chinese item names (`src/market/data/names.zh-CN.json`) are Tencent's, made by
