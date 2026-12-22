@@ -1,6 +1,6 @@
 // POBT's own build editor on the official Path of Building, running with no window: POB's builds (shared with POB),
 // then a build with its sidebar and pages. Every number is POB's; the screens are POBT's.
-import { Clipboard, computed, effect, type JSX, signal, Storage, untracked, View } from "nsh";
+import { Clipboard, computed, effect, type JSX, keymap, signal, Storage, untracked, View } from "nsh";
 import { usePlannerSync } from "./planner";
 import { PlannerDialog } from "./PlannerDialog";
 import { ShareDialog } from "./ShareDialog";
@@ -22,7 +22,7 @@ import { TradePage } from "./pages/Trade";
 import { SkillsPage } from "./pages/Skills";
 import { TreePage } from "./pages/Tree";
 import { Pob } from "pobt/native";
-import { build, exportCode, openBuild, saveBuild, service, startService, type Game } from "./session";
+import { build, exportCode, openBuild, saveBuild, service, startService, step, type Game } from "./session";
 import { Sidebar } from "./Sidebar";
 import { OpenBuilds } from "./OpenBuilds";
 import { nsmetry } from "../analytics";
@@ -43,7 +43,7 @@ export const lastPage = () => Storage.getItem(PAGE_KEY).then((p) => (p as PageKe
 /** The page chosen in each group of tools (the build taken apart, against the trade sites, against other builds), kept
  * as the page is; the pages are those registered (src/pro/registry.ts). */
 export const insightPage = signal("multipliers");
-export const tradePage = signal("link");
+export const tradePage = signal("outfit");
 export const comparePage = signal("match");
 const CHOSEN: Record<GroupKey, typeof insightPage> = { analysis: insightPage, trade: tradePage, compare: comparePage };
 /** The page a group shows: the one chosen, when the group has it, else its first. */
@@ -242,6 +242,20 @@ function Header() {
     { icon: "share-2" as const, label: t("ovShare"), onPress: () => sharing.set(true) },
     { icon: "file-plus" as const, label: t("saveAs"), onPress: () => naming.set(true) },
   ];
+  // Undo and Redo of the whole build (service.lua's history: a try-on, an allocation, a config change, each one step),
+  // also by their keys while the editor shows (a text field keeps them for its own text)
+  const history = () => build.history();
+  const steps = () => [
+    { icon: "undo" as const, label: `${t("undo")} (${keymap.label("mod+z")})`, onPress: () => void step("undo"), disabled: !history().undo || build.busy(), testID: "undo" },
+    { icon: "redo" as const, label: `${t("redo")} (${keymap.label("mod+shift+z")})`, onPress: () => void step("redo"), disabled: !history().redo || build.busy(), testID: "redo" },
+  ];
+  effect(() =>
+    keymap.bind({
+      "mod+z": () => void step("undo"),
+      "mod+shift+z": () => void step("redo"),
+      "mod+y": () => void step("redo"),
+    }),
+  );
   const saveState = signal<"" | "saving" | "saved">("");
   const naming = savingAs;
   const sum = () => build.sidebar()?.summary;
@@ -285,6 +299,7 @@ function Header() {
       <Each of={editorHeader()}>{(part) => part()(service.game() ?? "poe1")}</Each>
       {/* the build's tools, one group of icons named by their hints: the translation check, the game's build planner,
           a share, a copy under another name; then the save (importing into the build is beside its loadouts) */}
+      <ButtonGroup label={t("history")} items={steps()} />
       <ButtonGroup label={ps("tools")} items={tools()} />
       <Button
         label={saveState() === "saving" ? t("saving") : saveState() === "saved" ? t("saved") : t("save")}

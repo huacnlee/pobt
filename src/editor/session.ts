@@ -246,6 +246,9 @@ export const service = {
   game: signal<Game | null>(null),
 };
 
+export type History = { undo: number; redo: number; undoOp: string | null; redoOp: string | null };
+const NO_HISTORY: History = { undo: 0, redo: 0, undoOp: null, redoOp: null };
+
 export const build = {
   /** Whether a build is open. */
   open: signal(false),
@@ -259,7 +262,10 @@ export const build = {
   loading: signal<string | null>(null),
   /** The AI's report of a build with no file yet, kept beside it once it is saved. */
   aiReport: signal<AiProgress | null>(null),
+  /** The build's history (service.lua): how many steps Undo and Redo have, and the operation each next one was. */
+  history: signal<History>(NO_HISTORY),
 };
+
 
 /** Starts the Path of Building of `game` with no window; resolves once it is ready or failed. */
 export async function startService(game: Game): Promise<void> {
@@ -411,8 +417,10 @@ export async function exportCode(): Promise<string> {
 /** Reads the sidebar again and tells every page POB recalculated. */
 export async function reload(): Promise<void> {
   try {
-    const sidebar = await pob<SidebarData>("sidebar");
+    // the history apart: a Path of Building service older than it (a development one not started again) has none
+    const [sidebar, history] = await Promise.all([pob<SidebarData>("sidebar"), pob<History>("history").catch(() => NO_HISTORY)]);
     batch(() => {
+      build.history.set(history);
       build.sidebar.set(sidebar);
       build.revision.set(sidebar.summary.revision);
       build.error.set("");
@@ -421,6 +429,13 @@ export async function reload(): Promise<void> {
   } catch (e) {
     build.error.set(String((e as Error).message ?? e));
   }
+}
+
+/** Undoes the last change to the build (`"undo"`) or redoes the last undone (`"redo"`), as one step whatever parts of
+ * it the change touched (service.lua's history), then reloads. */
+export async function step(op: "undo" | "redo"): Promise<void> {
+  if (build.busy() || (op === "undo" ? !build.history().undo : !build.history().redo)) return;
+  await change(op);
 }
 
 /** Acts on a POB control as the user would (a list's 1-based index, an edit box's text, a check box's state), then

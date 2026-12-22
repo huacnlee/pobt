@@ -79,7 +79,7 @@ export function ReleaseNotesHost() {
       footer={<Button variant="primary" label={strings().close} onPress={() => shown.set(false)} />}
     >
       <If when={!failed()} else={<Empty icon="triangle-alert" title={strings().failed} />}>
-        <Scroll class="max-h-[520px] shrink" contentClass="gap-5 pr-2" scrollbar>
+        <Scroll class="max-h-[520px] shrink" style={{ marginRight: -16 }} contentClass="gap-5 pr-4" scrollbar>
           <Each of={notes() ?? []} key={(r) => r.title}>
             {(r) => (
               <View class="gap-2.5" testID="release">

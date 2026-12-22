@@ -334,7 +334,8 @@ export function McpDialogHost() {
       description={strings().body}
       footer={<Button variant="primary" label={strings().close} onPress={() => open(false)} />}
     >
-      <Scroll class="max-h-[440px] shrink" contentClass="gap-4 pr-2" scrollbar>
+      {/* out to the dialog's edge (past its padding), so the scrollbar sits on the border; the content keeps the padding */}
+      <Scroll class="max-h-[440px] shrink" style={{ marginRight: -16 }} contentClass="gap-4 pr-4" scrollbar>
         <Section title={strings().server}>
           <View class="flex-row items-center gap-3">
             <View class="flex-1">

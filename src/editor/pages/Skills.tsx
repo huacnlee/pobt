@@ -58,6 +58,12 @@ export function SkillsPage() {
   // isGeneratedSourceGem has it; the supports socketed with it change as any group's, and the group stays
   const locked = () => !!group()?.source;
   const isMain = () => !!view() && view()!.main === shown();
+  // the list: the main group first, then the others in POB's order (their numbers stay POB's)
+  const groupOrder = () => {
+    const all = groups().map((_, i) => i + 1);
+    const main = view()?.main ?? 0;
+    return all.includes(main) ? [main, ...all.filter((i) => i !== main)] : all;
+  };
 
   /** A change to the build through POB's Skills tab (`{ group }` added unless given), then a recalculation. */
   const edit = (op: string, args: Record<string, unknown> = {}) => change(`skills.${op}`, { group: shown(), ...args }).then(bump);
@@ -154,7 +160,7 @@ export function SkillsPage() {
                   {s("noGroups")}
                 </Text>
               </If>
-              <Each of={groups().map((_, i) => i + 1)}>
+              <Each of={groupOrder()}>
                 {(i) => (
                   <GroupRow
                     group={groups()[i() - 1] ?? NO_GROUP}

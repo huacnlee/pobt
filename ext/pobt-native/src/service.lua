@@ -146,9 +146,137 @@ local function quietTree()
 end
 quietTree()
 
+-- The build's history, for Undo and Redo across the whole build: POB keeps one per part that has its own (each tab's
+-- UndoHandler: the items, skills, configuration and calcs tabs, each passive tree spec), undone only one part at a time
+-- in its window. Here each request is one step: the parts whose undo state it added (UndoHandler:AddUndoState), in
+-- order, and what a module did that no part undoes (history.record: a tree spec added). Undo undoes a step's changes in
+-- the reverse order by the parts' own Undo, Redo redoes them in order. A new change clears what Redo had. POB opens a
+-- build by making its tabs again, their histories empty, so this one starts again with each build opened (Init).
+local history = { undo = { }, redo = { } }
+-- the request running, while it runs: its changes
+local step
+-- an Undo or Redo running: the undo states the parts add of themselves then are not changes
+local replaying = false
+local KEPT = 100
+
+local function noteChange(change)
+	history.redo = { }
+	if step then
+		step.changes[#step.changes + 1] = change
+	else
+		history.undo[#history.undo + 1] = { op = "", changes = { change } }
+	end
+end
+
+-- Hooks POB's UndoHandler (once, and in the classes that already took its functions: POB copies an inherited function
+-- into a class the first time it is looked up there, Modules/Common.lua).
+local function hookUndo()
+	local classes = common and common.classes
+	local base = classes and classes.UndoHandler
+	if not base or rawget(base, "__pobtHistory") then
+		return
+	end
+	local add, reset = base.AddUndoState, base.ResetUndo
+	local function onAdd(self, noClearRedo)
+		add(self, noClearRedo)
+		-- POB's own Undo and Redo add the state they restored again (noClearRedo): not a change
+		if not replaying and not noClearRedo then
+			noteChange({ part = self })
+		end
+	end
+	-- a part's history started again (a tree spec made anew): the steps that undo it would undo something else
+	local function onReset(self)
+		reset(self)
+		for _, list in ipairs({ history.undo, history.redo }) do
+			for i = #list, 1, -1 do
+				for _, c in ipairs(list[i].changes) do
+					if c.part == self then
+						table.remove(list, i)
+						break
+					end
+				end
+			end
+		end
+	end
+	for _, class in pairs(classes) do
+		if rawget(class, "AddUndoState") == add then
+			rawset(class, "AddUndoState", onAdd)
+		end
+		if rawget(class, "ResetUndo") == reset then
+			rawset(class, "ResetUndo", onReset)
+		end
+	end
+	base.AddUndoState, base.ResetUndo = onAdd, onReset
+	rawset(base, "__pobtHistory", true)
+end
+
+-- Runs `changes` back (`back`: Undo, in reverse) or again (Redo, in order), the build to calculate again.
+local function replay(changes, back)
+	replaying = true
+	local ok, err = pcall(function()
+		local from, to, by = 1, #changes, 1
+		if back then
+			from, to, by = #changes, 1, -1
+		end
+		for i = from, to, by do
+			local c = changes[i]
+			if c.part then
+				if back then c.part:Undo() else c.part:Redo() end
+			elseif back then
+				c.undo()
+			else
+				c.redo()
+			end
+		end
+	end)
+	replaying = false
+	local b = build()
+	b.buildFlag = true
+	b.modFlag = true
+	assert(ok, err)
+end
+
+-- What Undo and Redo would do: how many steps each has, and the operation each next one was.
+local function historyState()
+	local u, r = history.undo[#history.undo], history.redo[#history.redo]
+	return { undo = #history.undo, redo = #history.redo, undoOp = u and u.op or dkjson.null, redoOp = r and r.op or dkjson.null }
+end
+
 -- What `ops` modules share.
 local service = { build = build, control = control, act = act, at = at, json = dkjson, tooltip = tooltip, skillFlags = skillFlags,
-	awayFromTree = awayFromTree }
+	awayFromTree = awayFromTree,
+	-- `record(undo, redo)`: a change no part of POB undoes, as functions putting it back and doing it again, one more
+	-- change of the request running.
+	history = { record = function(undo, redo)
+		if not replaying then
+			noteChange({ undo = undo, redo = redo })
+		end
+	end } }
+
+-- Undoes the last step of the build's history (POB's parts' own Undo); answers what the history holds then.
+function ops.undo()
+	local s = table.remove(history.undo)
+	if s then
+		replay(s.changes, true)
+		history.redo[#history.redo + 1] = s
+	end
+	return historyState()
+end
+
+-- Redoes the last step undone.
+function ops.redo()
+	local s = table.remove(history.redo)
+	if s then
+		replay(s.changes, false)
+		history.undo[#history.undo + 1] = s
+	end
+	return historyState()
+end
+
+-- What Undo and Redo would do.
+function ops.history()
+	return historyState()
+end
 
 function ops.init()
 	return { version = launch.versionNumber or "" }
@@ -639,6 +767,8 @@ local function continueRevisions()
 	local init = mode.Init
 	mode.__pobtInit = init
 	mode.Init = function(self, ...)
+		-- another build (or the same opened again): its tabs, and their histories, are new
+		history = { undo = { }, redo = { } }
 		local last = self.outputRevision or 0
 		init(self, ...)
 		-- a build POB refused (unreadable, or of another game version) leaves Init before it counts
@@ -649,6 +779,7 @@ end
 return function(op, args)
 	continueRevisions()
 	quietTree()
+	hookUndo()
 	local f
 	if op == "__after" then
 		f, after = after, nil
@@ -658,9 +789,19 @@ return function(op, args)
 		assert(f, "Path of Building has no operation " .. op)
 	end
 	local a = args ~= "" and dkjson.decode(args) or { }
+	-- each request one step of the history: the changes it makes (none for most)
+	local mine = { op = op, changes = { } }
+	step = mine
 	local ok, res, frames = xpcall(function()
 		return f(a)
 	end, debug.traceback)
+	step = nil
+	if #mine.changes > 0 then
+		history.undo[#history.undo + 1] = mine
+		if #history.undo > KEPT then
+			table.remove(history.undo, 1)
+		end
+	end
 	if not ok then
 		return dkjson.encode({ err = tostring(res) })
 	end

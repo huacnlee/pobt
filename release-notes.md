@@ -30,6 +30,12 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   the base's other mods, in the words of the game client you play (English, Tencent's Simplified Chinese, Traditional
   Chinese, Korean), with its length against the game's 250 characters and a Copy button. All of the mods, or any of
   them; a mod that cannot be told from another says which.
+- The editor's Trade tab is named Gear.
+- Undo and redo in the build editor (the arrows in its header, Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y): every change to the
+  build (passives, items, gems, configuration, trying on) is a step, up to the last 100; opening a build starts afresh.
+- The Skills page lists the main skill first.
+- The app menu has Check for updates and Quit.
+- The scrollbar of the MCP and release notes dialogs is at the dialog's edge.
 - The builds chosen in Compare with are kept in Recent, first, marked “Compared”, so the one compared yesterday is at
   hand again.
 - Choosing a build (Compare with, and every other build picker) shows Folders as a tree: a folder opens and closes in
@@ -51,7 +57,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Gear up ranks the reference's gear by what each piece gives your damage, with its survival and its price; their
   jewels are weighed the same way (in your socket, or on their tree when you have not taken that socket). A row's
   Details opens a dialog: the item, its gains, its search and cheaper alternatives. Items show their pictures; their
-  mods are in the card on hover. On a wide window the cards sit two to a row. Their tree is no longer listed.
+  mods are in the card on hover. The gear, the jewels and the gems are tabs, one at a time, centred on a wide window.
+  Their tree is no longer listed.
 - Gear up keeps the last list of each reference: it shows at once as the page opens, and is made again in the
   background when your build has changed.
 - The market search of an item (its weighted search, the uniques for its slot) no longer flickers while the page
@@ -62,6 +69,26 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Unique picks: the slots take two lines each, with the best gain beside each slot; the table has bigger pictures, no
   value per divine, and fits the page; every slot's best says how many slots are tried so far.
 - The editor's header no longer repeats the market's realm: the title bar's realm is the one used.
+- The trade link is no longer on the home page; it is in the Tools menu and the editor's Gear group.
+- Gear (the Trade group) is now four tabs: Gear up, Gear, Skills and, last, the trade link. Gear joins Unique picks and
+  Alternatives in one page: every slot, the jewel sockets with them, shows its item's picture in the slot list; a
+  slot's uniques show what each does to your DPS and your EHP apart, the share of your item's gain it keeps and what it
+  saves on its price, and the slot's rares' weighted market search under them. Skills weighs every skill group, each
+  on its own as it is chosen from the list (the main one marked), and finds the supports that can take each support's
+  place at once, without a press. The main skill is listed first.
+- A price no longer has an icon beside it: its tooltip (where it came from, how many listings, how old) is on the price.
+- Gear up, Gear and the cheaper alternatives name the metric their gain is in (DPS, EHP); a gem's alternatives have
+  column heads (how, to, the skill's DPS, change, price, difference) and say “saves” or “costs more” in words.
+- The gap diagnosis's own build choice starts on the build chosen in Compare with at the top right, and follows it.
+- Your build is blue and the one compared with red, everywhere a comparison is shown: the gap diagnosis, the overlay on
+  the tree, calcs and configuration pages, the one-click upgrade and several builds compared. Their column heads say
+  “Yours” and “Theirs” rather than build names that did not fit; bars beside a block no longer have round corners.
+- The one-click upgrade's steps are a table, a row each (the item's picture and name, DPS, EHP, max hit, cost, Details
+  and Try it on); the rest of a step is in its Details dialog. Its overview shows each value in its marker's colour.
+- Several builds compared: the best of each row is green; a part of another build has two small buttons (weigh it on
+  your build, try it on) rather than two labelled ones under it.
+- The gap diagnosis, the one-click upgrade, Gear up and Gear are at most 1600 wide, centred on a wide window; a gear
+  slot's “Take it” button sits under the slot's name. Tables keep their column heads at the top as they scroll.
 
 ## 0.15.8 — 2026-12-22
 
