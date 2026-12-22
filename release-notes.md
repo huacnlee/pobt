@@ -44,6 +44,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - The market search of an item (its weighted search, the uniques for its slot) no longer flickers while the page
   behind it updates, and its list shows every name and column; its dialog is as tall as what it shows. In Gear up's
   details it opens in place, under the cheaper alternatives, rather than in a second dialog.
+- Gear up's details are compact (the item, its gains, price and search in one row), the cheaper uniques and the cheaper
+  rare's market search in two tabs.
+- Unique picks: the slots take two lines each, with the best gain beside each slot; the table has bigger pictures, no
+  value per divine, and fits the page; every slot's best says how many slots are tried so far.
 - The editor's header no longer repeats the market's realm: the title bar's realm is the one used.
 
 ## 0.15.8 — 2026-12-22
