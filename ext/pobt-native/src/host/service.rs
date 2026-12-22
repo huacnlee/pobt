@@ -272,6 +272,18 @@ fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
     l.close();
 }
 
+/// Whether POB started: its main object made and its Init done; else why, without its colour codes. An error it shows
+/// and works on after (a Settings.xml it could not read) is only logged.
+const STARTED: &str = r#"
+local why = __pobt_lastError
+__pobt_lastError = nil
+if not launch.main or (why and (why:find("^Error loading main script") or why:find("^In 'Init'"))) then
+	why = tostring(why or "its main script made nothing"):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")
+	error("Path of Building did not start: " .. why, 0)
+end
+launch.promptMsg = nil
+"#;
+
 /// Boots Path of Building in the Lua state `l` this thread hosts (`enter`) as the service runs it: the prelude, POB's
 /// `Launch.lua` and `OnInit`, `service.lua` and every module of operations; `init`'s answer. A `worker` of the pool
 /// (pool.rs) never checks for POB's update: the service does.
@@ -286,6 +298,10 @@ pub(super) fn boot(l: Lua, pob_dir: &std::path::Path, shared: &Arc<Shared>, work
         l.pcall(0, 0)?;
     }
     callback(l, CALLBACK_INIT, &[])?;
+    // A POB that could not load its main script (or whose Init failed) still runs, its window showing why in a prompt
+    // (Launch.lua ShowErrMsg, which prelude.lua's hook keeps): here no one sees it, and nothing after would work.
+    l.load(STARTED.as_bytes(), "pobt/started")?;
+    l.pcall(0, 0)?;
     // POB's classes, hooked as the window's are (prelude.lua: a rare named by a placeholder is named by its base)
     l.get_global("__pobt_hookClasses");
     let _ = l.pcall(0, 0);

@@ -319,8 +319,14 @@ function ops.pobUpdateCheck()
 end
 
 -- After opening a build. POB refusing one (a PoE1 build in PoE2's) shows its error and goes back to its build list:
--- its message is the answer, and its prompt is dismissed so the next error shows too. A popup it left open (its
--- conversion's, for a build of another game version) is closed: no one can press it here.
+-- its message is the answer (the first since the build was asked for: what failed then fails more), and its prompt is
+-- dismissed so the next error shows too. A popup it left open (its conversion's, for a build of another game version)
+-- is closed: no one can press it here.
+--
+-- POB makes every build in its one build object, and a build it could not finish making is left half made there (a
+-- tree tab with no tree), which the next build's Init reads before it makes its own (ConfigTab's SyncLoadouts reads
+-- `treeTab`): every build after it would fail to open. So the next one is made in a new build object, as POB's Main
+-- makes it, from its build list.
 local function opened()
 	local b = build()
 	if main.mode == "BUILD" and b and b.calcsTab and b.calcsTab.mainOutput then
@@ -332,6 +338,13 @@ local function opened()
 	local converting = main.popups and main.popups[1] and b and main.mode == "BUILD" and not b.targetVersion
 	while main.popups and main.popups[1] do
 		main:ClosePopup()
+	end
+	local fresh = LoadModule("Modules/Build")
+	-- its revisions go on from the last build's (continueRevisions)
+	fresh.outputRevision = b and b.outputRevision
+	main.modes["BUILD"] = fresh
+	if main.mode == "BUILD" then
+		main:SetMode("LIST")
 	end
 	if converting then
 		why = why or "the build is of another game version than this Path of Building's; open it in Path of Building to convert it"
@@ -442,6 +455,7 @@ function ops.open(a)
 	local version = not path and xml:match("<Build%s[^>]-targetVersion=\"([^\"]*)\"") or nil
 	local convert = not path and (version or legacyTargetVersion) ~= liveTargetVersion
 	keep()
+	__pobt_lastError = nil
 	main:SetMode("BUILD", path, a.name or "POBT", xml, convert)
 	after = function()
 		opened()
@@ -599,6 +613,7 @@ end
 -- Opens the build file `path` (from `builds`) as POB's build list does, so saving writes it back.
 function ops.openFile(a)
 	keep()
+	__pobt_lastError = nil
 	main:SetMode("BUILD", a.path, a.name)
 	after = function()
 		opened()

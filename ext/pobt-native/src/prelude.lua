@@ -675,9 +675,11 @@ function __pobt_hookLaunch()
 	end
 	local show = launch.ShowErrMsg
 	if type(show) == "function" then
+		-- the first error since the service cleared it (service.lua): what goes wrong after it is mostly its doing
 		launch.ShowErrMsg = function(self, fmt, ...)
-			__pobt_lastError = string.format(fmt, ...)
-			log("POB error: " .. __pobt_lastError)
+			local msg = string.format(fmt, ...)
+			__pobt_lastError = __pobt_lastError or msg
+			log("POB error: " .. msg)
 			return show(self, fmt, ...)
 		end
 	end

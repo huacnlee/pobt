@@ -63,6 +63,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Path of Exile: node power no longer gives a passive another one's score when the two have the same stats but count
   differently: one inside a radius jewel's radius and one outside, a tattoo and an ordinary passive, a notable and a
   small passive.
+- A build Path of Building cannot open (one of a tree version it does not have) no longer stops every build opened
+  after it from opening until POBT is restarted.
+- A Path of Building that fails to start (its main script cannot load) now shows as failed, with its reason, rather
+  than as ready with nothing working.
 
 ### POBT Pro
 - Rare designer (Gear): for a gear slot, Path of Building designs the best rare you can craft on its base (or another
