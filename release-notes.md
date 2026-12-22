@@ -63,6 +63,9 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   small passive.
 
 ### POBT Pro
+- Rare designer (Gear): for a gear slot, Path of Building designs the best rare you can craft on its base (or another
+  base, at an item level) from the mods that base can roll, shows what it adds against your current item, and turns it
+  into a weighted market search on your realm. Path of Exile and Path of Exile 2; your build is not changed.
 - Gear up follows the build chosen in Compare with at the top right, like every other page, and no longer has its own
   choice of a reference or its recent ones.
 - Gear up ranks the reference's gear by what each piece gives your damage, with its survival and its price; their
