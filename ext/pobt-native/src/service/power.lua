@@ -48,6 +48,9 @@ return function(s)
 		end
 	end
 
+	-- the pool's workers split them the same (service/pool.lua)
+	s.powerSplitKeys = splitKeys
+
 	-- The stats a node's power can be of, as TreeTab's drop-down lists them (data.powerStatList without ignoreForNodes).
 	local function statList()
 		local tt = treeTab()
@@ -223,7 +226,8 @@ return function(s)
 		calcs.powerBuildFlag = false
 		calcs.powerMax = nil
 		job = {
-			co = coroutine.create(calcs.PowerBuilder),
+			-- on the pool's workers when there are any (service/pool.lua), the same calculation
+			co = s.pool and s.pool.builder(b) or coroutine.create(calcs.PowerBuilder),
 			revision = b.outputRevision,
 			spec = b.spec,
 			stat = stat,
@@ -290,6 +294,9 @@ return function(s)
 	-- Drops the calculation running, as turning "Show Node Power" off leaves it.
 	function ops.stop()
 		job = nil
+		if s.pool then
+			s.pool.cancel()
+		end
 		return { }
 	end
 

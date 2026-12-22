@@ -248,6 +248,7 @@ fn normalize_key(name: &str) -> String {
 const PRELUDE: &str = include_str!("prelude.lua");
 const CALLBACK_INIT: &str = "OnInit";
 
+pub mod pool;
 pub mod service;
 
 struct Sub {

@@ -42,6 +42,7 @@ const MODULES: &[(&str, &str)] = &[
     ("power", include_str!("../service/power.lua")),
     ("gems", include_str!("../service/gems.lua")),
     ("minions", include_str!("../service/minions.lua")),
+    ("pool", include_str!("../service/pool.lua")),
     ("timeless", include_str!("../service/timeless.lua")),
     ("configsets", include_str!("../service/configsets.lua")),
     ("overview", include_str!("../service/overview.lua")),
@@ -99,6 +100,7 @@ pub fn start(pob_dir: PathBuf) -> String {
         return String::new();
     }
     if let Some(r) = running.take() {
+        super::pool::shutdown();
         // No more jobs: `serve` ends after the one it runs, closing its Lua state.
         drop(r.jobs);
         let _ = r.thread.join();
@@ -134,6 +136,7 @@ pub fn start(pob_dir: PathBuf) -> String {
 /// runtime (its DLLs on Windows) and must start again for the rest of it; or why it failed.
 pub fn apply_update() -> String {
     let Some(r) = RUNNING.lock().unwrap().take() else { return "Path of Building is not running".into() };
+    super::pool::shutdown();
     drop(r.jobs);
     let _ = r.thread.join();
     set_status("idle", "", "");
@@ -214,36 +217,10 @@ fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
         return;
     };
     enter(l, &pob_dir, &shared);
-    let failed = |what: &str| shared.error.lock().unwrap().take().map(|e| format!("{what}: {e}"));
-    let boot = (|| -> Result<String, String> {
-        l.load(PRELUDE.as_bytes(), "pobt/prelude.lua").and_then(|_| l.pcall(0, 0))?;
-        launch(l, &pob_dir)?;
-        l.get_global("__pobt_hookLaunch");
-        let _ = l.pcall(0, 0);
-        callback(l, CALLBACK_INIT, &[])?;
-        // POB's classes, hooked as the window's are (prelude.lua: a rare named by a placeholder is named by its base)
-        l.get_global("__pobt_hookClasses");
-        let _ = l.pcall(0, 0);
-        // The dispatcher, kept as a global for every request.
-        l.load(source("service.lua", SERVICE).as_bytes(), "pobt/service.lua")?;
-        l.pcall(0, 1)?;
-        l.set_global("__pobt_service");
-        for (name, code) in MODULES {
-            let file = format!("service/{name}.lua");
-            register_module(l, name, &source(&file, code), &format!("pobt/{file}"))?;
-        }
-        let given = REGISTERED.lock().unwrap().clone();
-        for (name, code) in &given {
-            register_module(l, name, code, &format!("pobt/service/{name}.lua"))?;
-        }
-        let version = run(l, &shared, "init", "{}")?;
-        if let Some(e) = failed("starting") {
-            return Err(e);
-        }
-        Ok(version)
-    })();
+    let boot = boot(l, &pob_dir, &shared, false);
     match boot {
         Ok(answer) => {
+            super::pool::install(l);
             let version = serde_json::from_str::<serde_json::Value>(&answer)
                 .ok()
                 .and_then(|v| v["ok"]["version"].as_str().map(str::to_owned))
@@ -295,9 +272,45 @@ fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
     l.close();
 }
 
+/// Boots Path of Building in the Lua state `l` this thread hosts (`enter`) as the service runs it: the prelude, POB's
+/// `Launch.lua` and `OnInit`, `service.lua` and every module of operations; `init`'s answer. A `worker` of the pool
+/// (pool.rs) never checks for POB's update: the service does.
+pub(super) fn boot(l: Lua, pob_dir: &std::path::Path, shared: &Arc<Shared>, worker: bool) -> Result<String, String> {
+    let failed = |what: &str| shared.error.lock().unwrap().take().map(|e| format!("{what}: {e}"));
+    l.load(PRELUDE.as_bytes(), "pobt/prelude.lua").and_then(|_| l.pcall(0, 0))?;
+    launch(l, pob_dir)?;
+    l.get_global("__pobt_hookLaunch");
+    let _ = l.pcall(0, 0);
+    if worker {
+        l.load(b"if launch then launch.CheckForUpdate = function() end end", "pobt/worker")?;
+        l.pcall(0, 0)?;
+    }
+    callback(l, CALLBACK_INIT, &[])?;
+    // POB's classes, hooked as the window's are (prelude.lua: a rare named by a placeholder is named by its base)
+    l.get_global("__pobt_hookClasses");
+    let _ = l.pcall(0, 0);
+    // The dispatcher, kept as a global for every request.
+    l.load(source("service.lua", SERVICE).as_bytes(), "pobt/service.lua")?;
+    l.pcall(0, 1)?;
+    l.set_global("__pobt_service");
+    for (name, code) in MODULES {
+        let file = format!("service/{name}.lua");
+        register_module(l, name, &source(&file, code), &format!("pobt/{file}"))?;
+    }
+    let given = REGISTERED.lock().unwrap().clone();
+    for (name, code) in &given {
+        register_module(l, name, code, &format!("pobt/service/{name}.lua"))?;
+    }
+    let version = run(l, shared, "init", "{}")?;
+    if let Some(e) = failed("starting") {
+        return Err(e);
+    }
+    Ok(version)
+}
+
 /// One operation: `__pobt_service(op, args)` answers JSON, or asks for frames first (`nil, frames`) and is then called
 /// with `"__after"` until it answers, as POB changes mode and recalculates in its frames.
-fn run(l: Lua, shared: &Arc<Shared>, op: &str, args: &str) -> Result<String, String> {
+pub(super) fn run(l: Lua, shared: &Arc<Shared>, op: &str, args: &str) -> Result<String, String> {
     let (mut op, mut args) = (op.to_string(), args.to_string());
     for _ in 0..32 {
         let base = l.top();

@@ -54,6 +54,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Dialogs and menus are darker, closer to the page they open over.
 - Path of Exile: the tree's node power and the support gem ranking calculate faster (about 1.4 to 1.7 times on a build
   with skills counted in Full DPS), with the same numbers.
+- The tree's node power calculates on several cores: up to four more Paths of Building with no window (half the
+  cores, a few hundred MB each) start with the first node power shown and stop after two minutes unused; the heat map
+  and the report are the same, about 2 to 4 times sooner. `POBT_POOL=0` calculates on one core as before,
+  `POBT_POOL=<n>` on n more.
 - Path of Exile: node power no longer gives a passive another one's score when the two have the same stats but count
   differently: one inside a radius jewel's radius and one outside, a tattoo and an ordinary passive, a notable and a
   small passive.
