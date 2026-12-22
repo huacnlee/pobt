@@ -45,6 +45,7 @@ const MODULES: &[(&str, &str)] = &[
     ("timeless", include_str!("../service/timeless.lua")),
     ("configsets", include_str!("../service/configsets.lua")),
     ("overview", include_str!("../service/overview.lua")),
+    ("review", include_str!("../service/review.lua")),
     ("loadouts", include_str!("../service/loadouts.lua")),
     ("mcp", include_str!("../service/mcp.lua")),
     ("regex", include_str!("../service/regex.lua")),

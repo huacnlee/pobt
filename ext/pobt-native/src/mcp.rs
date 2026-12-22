@@ -557,7 +557,7 @@ fn tools() -> Vec<Tool> {
         tool("get_build_code", Read, "The open build's code, as POB's Import/Export tab gives it (to share or paste in POB); with `xml`, its XML too.",
             schema(json!({ "xml": { "type": "boolean" } }), &[]), get_build_code),
         tool("get_build_digest", Read, "Everything an analyst reads of the open build, as text: the character, every stat POB computed, the skills and gems, the items worn with their mods, the tree in brief, the configuration and the notes. Start an analysis here.", none(), get_build_digest),
-        tool("get_build_overview", Read, "The open build at a glance: POB's sidebar (its stat lines and warnings, the main skill), and the Overview's headline, defences, resistances, gear and hints.", none(), get_build_overview),
+        tool("get_build_overview", Read, "The open build at a glance: POB's sidebar (its stat lines and warnings, the main skill), and the Overview's headline, defences, resistances, gear and hints, and its review (what is wrong with the build, worst first, each with a fix).", none(), get_build_overview),
         tool("get_stats", Read, "POB's computed numbers for the open build by its own keys (TotalDPS, CombinedDPS, Life, EnergyShield, FireResist, TotalEHP, ...), the minion's too; `filter` keeps the keys containing it.",
             schema(json!({ "filter": { "type": "string" } }), &[]), |a| call("mcp.stats", json!({ "filter": opt_str(a, "filter").unwrap_or("") }))),
         tool("get_calcs", Read, "POB's Calcs tab: each section's rows (label and values as POB shows them); `filter` keeps rows or subsections whose label contains it. A value marked `detail` has a breakdown (get_calc_breakdown).",
@@ -807,12 +807,15 @@ fn get_build_overview(_: &Value) -> Result<Value, String> {
         if c["shown"] == false || sel == 0 { Value::Null } else { c["items"].get(sel - 1).cloned().unwrap_or(Value::Null) }
     };
     let overview = call("overview.read", json!({})).unwrap_or(Value::Null);
+    // what is wrong with the build, worst first, each with its fix (service/review.lua)
+    let review = call("review.read", json!({})).map(|r| r["findings"].clone()).unwrap_or(Value::Null);
     Ok(json!({
         "summary": side["summary"],
         "mainSkill": { "group": chosen(&side["mainSocketGroup"]), "skill": chosen(&side["mainSkill"]), "part": chosen(&side["mainSkillPart"]) },
         "sidebar": lines,
         "warnings": side["warnings"],
         "overview": overview,
+        "review": review,
     }))
 }
 

@@ -1,11 +1,12 @@
 // The build editor's first tab: the build at a glance, as Path of Building calculates it (service/overview.lua). Its
 // header (class, level, main skill, POB's headline numbers as its sidebar formats them), what POB's data points out
-// (a weapon set unused, an empty jewel socket, a resistance under its cap, points to spend, POB's own warnings), the
-// gear, skills and keystones linking to their pages, and sharing: the build code, or POB's own Share to a site.
+// that one press fixes (a weapon set unused, an empty jewel socket), the build's review (what is wrong with it,
+// worst first: overview/ReviewCard.tsx), the gear, skills and keystones linking to their pages, and sharing: the build
+// code, or POB's own Share to a site.
 import { type JSX, resource, Scroll, signal, View } from "nsh";
 import { Badge, Button, Card, Empty, ErrorState, Icon, Skeleton, Text } from "../../ui";
 import { page, type PageKey } from "../BuildEditor";
-import { ColoredText, plain } from "../ColoredText";
+import { ColoredText } from "../ColoredText";
 import { t, tr } from "../i18n";
 import { build } from "../session";
 import { GameArt, GemIcon } from "../art";
@@ -15,6 +16,7 @@ import { RARITY_TEXT } from "./items/ItemTip";
 import { PassiveHover } from "../PassiveHover";
 import { itemTitle, rarityOf, setWeaponSet } from "./items/data";
 import { type Hint, type Overview, readOverview, type Stat } from "./overview/data";
+import { ReviewCard } from "./overview/ReviewCard";
 
 const fill = (text: string, ...args: (string | number)[]) => args.reduce<string>((s, a, i) => s.replace(`{${i}}`, String(a)), text);
 
@@ -34,6 +36,7 @@ export function OverviewPage() {
               <View class="gap-4 p-4">
                 <Head o={o()} />
                 <Hints o={o()} />
+                <ReviewCard />
                 <View class="flex-row gap-4">
                   <Gear o={o()} />
                   <Skills o={o()} />
@@ -150,56 +153,23 @@ function HintRow(props: { h: Hint }) {
           </>
         )}
       </If>
-      <If when={h.kind === "resist" ? h : undefined}>
-        {(r) => (
-          <View class="flex-1 flex-row items-baseline gap-2">
-            <Text>{tr(r().label)}</Text>
-            <ColoredText text={r().value} raw class="font-mono" />
-            <Text tone="muted">{fill(t("ovResistUnder"), plain(r().max))}</Text>
-          </View>
-        )}
-      </If>
-      <If when={h.kind === "points" ? h : undefined}>
-        {(p) => (
-          <>
-            <Text class="flex-1">{t("ovPoints")}</Text>
-            <ColoredText text={p().points} raw class="font-mono text-xs" />
-            <Button label={tr("Tree")} size="sm" variant="ghost" trailingIcon="arrow-right" onPress={() => page.set("tree")} />
-          </>
-        )}
-      </If>
-      <If when={h.kind === "noSupports" ? h : undefined}>
-        {(n) => (
-          <>
-            <Text class="flex-1">{fill(t("ovNoSupports"), tr(n().skill))}</Text>
-            <Button label={tr("Skills")} size="sm" variant="ghost" trailingIcon="arrow-right" onPress={() => page.set("skills")} />
-          </>
-        )}
-      </If>
     </View>
   );
 }
 
+/** The hints POBT can act on at once; the rest of what is wrong is the review's. */
+const ACTIONABLE = new Set<Hint["kind"]>(["weaponSet", "jewelSockets"]);
+
 function Hints(props: { o: Overview }) {
-  const warnings = () => build.sidebar()?.warnings ?? [];
+  const hints = () => props.o.hints.filter((h) => ACTIONABLE.has(h.kind));
   return (
-    <Card title={t("ovHints")} bodyClass="p-1">
-      <If when={props.o.hints.length + warnings().length > 0} else={<Text tone="muted" variant="caption" class="p-2">{t("ovNoHints")}</Text>}>
+    <If when={hints().length}>
+      <Card title={t("ovHints")} bodyClass="p-1">
         <View>
-          <Each of={props.o.hints}>{(h) => <HintRow h={h()} />}</Each>
-          <Each of={warnings()}>
-            {(w) => (
-              <View class="min-h-8 flex-row items-center gap-2 px-2">
-                <Icon name="triangle-alert" size="sm" tone="warning" />
-                <Text tone="warning" class="flex-1">
-                  {tr(plain(w()))}
-                </Text>
-              </View>
-            )}
-          </Each>
+          <Each of={hints()}>{(h) => <HintRow h={h()} />}</Each>
         </View>
-      </If>
-    </Card>
+      </Card>
+    </If>
   );
 }
 

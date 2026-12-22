@@ -36,6 +36,13 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - The Skills page lists the main skill first.
 - The app menu has Check for updates and Quit.
 - The scrollbar of the MCP and release notes dialogs is at the dialog's edge.
+- The Overview has a build review: what is wrong with the build, worst first (high, medium, low), each with what to do
+  and a button to the page it is done on: resistances under their cap, passive and ascendancy points against the
+  level, a main skill with few supports or disabled, supports that do nothing, gems and items the level cannot use,
+  costs the build cannot pay and Path of Building's other warnings, empty gear, flask and charm slots, boots without
+  movement speed, no pantheon, a small life and energy shield pool, and keystones working against the build (Chaos
+  Inoculation with energy shield bypass or Righteous Fire, Hollow Palm Technique with a weapon, Ghost Dance). A finding
+  can be ignored for that build, and shown again. AI agents read it too, in the MCP overview.
 - The builds chosen in Compare with are kept in Recent, first, marked “Compared”, so the one compared yesterday is at
   hand again.
 - Choosing a build (Compare with, and every other build picker) shows Folders as a tree: a folder opens and closes in
