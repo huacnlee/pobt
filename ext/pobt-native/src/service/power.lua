@@ -17,6 +17,37 @@ return function(s)
 		return assert(s.build().treeTab, "Path of Building has no tree open")
 	end
 
+	-- PowerBuilder calculates a node once per `modKey`, its stats, and gives that to every node of the same stats. Nodes of
+	-- the same stats can count differently: inside a radius jewel's radius and outside it, a tattoo and the passive it
+	-- replaces (Warrior's Tale boosts tattoos only), a notable and a small passive. PoE1's POB keys its cache on `modKey`
+	-- alone, so they all showed the first one's score (PoE2's keys it as below). While it runs, each node's `modKey` is
+	-- these too, then its own again; nothing else reads it then. Answers the function putting them back.
+	local function splitKeys(b)
+		local env = b.calcsTab and b.calcsTab.mainEnv
+		local radii = env and env.radiusJewelList or { }
+		local saved = { }
+		for id, node in pairs(b.spec.nodes) do
+			local key = node.modKey
+			if type(key) == "string" and key ~= "" then
+				local split = key .. "|" .. tostring(node.type) .. (node.isAttribute and "|attribute" or "")
+					.. (node.ascendancyName and "|" .. node.ascendancyName or "") .. "|" .. tostring(node.allocMode or 0)
+					.. (node.isTattoo and "|" .. tostring(node.overrideType) or "")
+				for index, rad in ipairs(radii) do
+					if rad.nodes and rad.nodes[id] then
+						split = split .. "|" .. index
+					end
+				end
+				saved[node] = key
+				node.modKey = split
+			end
+		end
+		return function()
+			for node, key in pairs(saved) do
+				node.modKey = key
+			end
+		end
+	end
+
 	-- The stats a node's power can be of, as TreeTab's drop-down lists them (data.powerStatList without ignoreForNodes).
 	local function statList()
 		local tt = treeTab()
@@ -218,10 +249,24 @@ return function(s)
 		end
 		local budget = tonumber(a.budget) or 250
 		local started = GetTime()
-		local ok, err
-		repeat
-			ok, err = coroutine.resume(job.co, calcs)
-		until not ok or coroutine.status(job.co) == "dead" or GetTime() - started >= budget
+		local function resume()
+			local ok, err
+			repeat
+				ok, err = coroutine.resume(job.co, calcs)
+			until not ok or coroutine.status(job.co) == "dead" or GetTime() - started >= budget
+			return ok, err
+		end
+		local restore = splitKeys(b)
+		local done, ok, err
+		if job.stat.stat == "FullDPS" then
+			done, ok, err = pcall(resume)
+		else
+			done, ok, err = pcall(s.awayFromTree, "CALCS", resume)
+		end
+		restore()
+		if not done then
+			ok, err = false, ok
+		end
 		b.powerBuilderProgressCallback = callback
 		if not ok then
 			job = nil

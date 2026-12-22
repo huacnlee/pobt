@@ -110,8 +110,45 @@ local function skillFlags(skill)
 	return set and set.skillFlags or { }
 end
 
+-- Runs `f` with the build in view `view` ("CALCS", "SKILLS", …) in place of the tree: PoE1's misc calculator (Calcs.lua)
+-- adds a Full DPS pass to every calculation while the tree is shown, even one asking for none, which no stat but Full
+-- DPS reads (PoE2's has no such rule). The build's own view afterwards, as it is saved in the build's file.
+local function awayFromTree(view, f)
+	local b = build()
+	if not b or b.viewMode ~= "TREE" then
+		return f()
+	end
+	b.viewMode = view
+	local res = { pcall(f) }
+	if b.viewMode == view then
+		b.viewMode = "TREE"
+	end
+	if not res[1] then
+		error(res[2], 0)
+	end
+	return unpack(res, 2, table.maxn(res))
+end
+
+-- Nothing here is ever shown: the tree's view lays out and draws every node in each frame POB runs while the tree is
+-- its build's view, for no one. Its other work is input, which no one gives, and the heat map's power, which
+-- service/power.lua runs itself. (Marked `__pobt` so prelude.lua's tree canvas leaves it alone.)
+local function quietTree()
+	local classes = common and common.classes
+	if classes and not classes.PassiveTreeView and type(LoadModule) == "function" then
+		pcall(LoadModule, "Classes/PassiveTreeView")
+	end
+	local view = classes and classes.PassiveTreeView
+	if view and not rawget(view, "__pobtQuiet") then
+		view.Draw = function() end
+		rawset(view, "__pobt", true)
+		rawset(view, "__pobtQuiet", true)
+	end
+end
+quietTree()
+
 -- What `ops` modules share.
-local service = { build = build, control = control, act = act, at = at, json = dkjson, tooltip = tooltip, skillFlags = skillFlags }
+local service = { build = build, control = control, act = act, at = at, json = dkjson, tooltip = tooltip, skillFlags = skillFlags,
+	awayFromTree = awayFromTree }
 
 function ops.init()
 	return { version = launch.versionNumber or "" }
@@ -611,6 +648,7 @@ end
 
 return function(op, args)
 	continueRevisions()
+	quietTree()
 	local f
 	if op == "__after" then
 		f, after = after, nil

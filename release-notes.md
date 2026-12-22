@@ -14,6 +14,11 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - On a narrow window the header's parts narrow (the loadout and Compare with choices down to a minimum) rather than
   drawing over each other.
 - Dialogs and menus are darker, closer to the page they open over.
+- Path of Exile: the tree's node power and the support gem ranking calculate faster (about 1.4 to 1.7 times on a build
+  with skills counted in Full DPS), with the same numbers.
+- Path of Exile: node power no longer gives a passive another one's score when the two have the same stats but count
+  differently: one inside a radius jewel's radius and one outside, a tattoo and an ordinary passive, a notable and a
+  small passive.
 
 ### POBT Pro
 - Gear up follows the build chosen in Compare with at the top right, like every other page, and no longer has its own

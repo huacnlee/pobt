@@ -133,12 +133,13 @@ return function(s)
 		return calcFunc, base
 	end
 
-	-- Runs `f` with group `group` as the main skill (the calculator reads it), the build's own afterwards.
+	-- Runs `f` with group `group` as the main skill (the calculator reads it), the build's own afterwards; in the Skills
+	-- view, where POB's gem selector calculates (no Full DPS pass unless the sort asks for it: service.lua awayFromTree).
 	local function asMain(group, f)
 		local b = s.build()
 		local saved = b.mainSocketGroup
 		b.mainSocketGroup = group
-		local ok, res, more = pcall(f)
+		local ok, res, more = pcall(s.awayFromTree, "SKILLS", f)
 		b.mainSocketGroup = saved
 		if not ok then
 			wipeCalculator()
