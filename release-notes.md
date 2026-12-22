@@ -25,14 +25,16 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 ### POBT Pro
 - Gear up follows the build chosen in Compare with at the top right, like every other page, and no longer has its own
   choice of a reference or its recent ones.
-- Gear up ranks the reference's gear by what each piece gives your damage, with its survival, its price and the damage a
-  divine of it buys; their jewels are weighed the same way (in your socket, or on their tree when you have not taken
-  that socket). A row's › opens its details in a dialog: the item, its gains, its search and cheaper alternatives. Items show their pictures; their mods are in the card on hover. Their tree is no
-  longer listed.
+- Gear up ranks the reference's gear by what each piece gives your damage, with its survival and its price; their
+  jewels are weighed the same way (in your socket, or on their tree when you have not taken that socket). A row's
+  Details opens a dialog: the item, its gains, its search and cheaper alternatives. Items show their pictures; their
+  mods are in the card on hover. On a wide window the cards sit two to a row. Their tree is no longer listed.
 - Gear up keeps the last list of each reference: it shows at once as the page opens, and is made again in the
   background when your build has changed.
 - The market search of an item (its weighted search, the uniques for its slot) no longer flickers while the page
-  behind it updates, and its list shows every name and column.
+  behind it updates, and its list shows every name and column; its dialog is as tall as what it shows. In Gear up's
+  details it opens in place, under the cheaper alternatives, rather than in a second dialog.
+- The editor's header no longer repeats the market's realm: the title bar's realm is the one used.
 
 ## 0.15.8 — 2026-12-22
 
