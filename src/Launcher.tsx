@@ -13,7 +13,7 @@ import { resumeOpenBuild } from "./editor/session";
 import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
-import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Crown, ExternalLink, Funnel, Gauge, Globe, LogOut, Menu as MenuIcon, Plug, RefreshCw, ScrollText, Share2, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
+import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Crown, ExternalLink, Funnel, Gauge, Globe, Languages, LogOut, Menu as MenuIcon, Plug, RefreshCw, ScrollText, Share2, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
 import { Filters, filterLabel, startFilters } from "./Filters";
 import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, pobConfiguring, saveSettings, translationCheck } from "./app-settings";
 import { chooseMarketRealm, followAccounts, followMarketLeague, followOf, followState, isTencent, lockMarketLeague, marketLeagueLock, marketLeagues, marketRealm, realmsOf } from "./editor/market-realm";
@@ -824,19 +824,41 @@ function AppMenu(props: { t: () => Strings }) {
         </View>
       }
     >
+      {/* POBT itself: what is new, its updates, its site, a word of it */}
       <CardMenuItem icon={ScrollText} label={props.t().releaseNotes} onSelect={openReleaseNotes} testID="app-menu-release-notes" />
-      <CardMenuItem icon={Share2} label={props.t().shareTwitter} onSelect={share} testID="app-menu-share" />
-      <CardMenuItem icon={Plug} label="MCP" onSelect={openMcp} testID="bar-mcp" />
-      <CardMenuItem icon={Gauge} label="FPS" checked={fpsOn()} onSelect={toggleFps} testID="app-menu-fps" />
       {/* the title bar's update badge, kept here too: only a released version has one to check */}
       <If when={shellInfo().version}>
         <CardMenuItem icon={RefreshCw} label={props.t().check} onSelect={checkUpdates} testID="app-menu-check-update" />
       </If>
-      <View style={{ height: 1, marginVertical: 4, backgroundColor: C.trim }} />
       <CardMenuItem icon={ExternalLink} label={props.t().website} onSelect={() => Pob.openUrl(SITE)} testID="app-menu-website" />
+      <CardMenuItem icon={Share2} label={props.t().shareTwitter} onSelect={share} testID="app-menu-share" />
+      <MenuRule />
+      {/* tools: the AIs' way in, the translation check, the frame rate */}
+      <CardMenuItem icon={Plug} label="MCP" onSelect={openMcp} testID="bar-mcp" />
+      {/* the open build's words the dictionary lacks, translated by an AI on this machine: in the build editor */}
+      <If when={editorLanguage()}>
+        {(lang) => (
+          <CardMenuItem
+            icon={Languages}
+            label={trCheckStrings(lang()).open}
+            onSelect={() => {
+              openTab("pob");
+              translationCheck.set(true);
+            }}
+            testID="app-menu-translation-check"
+          />
+        )}
+      </If>
+      <CardMenuItem icon={Gauge} label="FPS" checked={fpsOn()} onSelect={toggleFps} testID="app-menu-fps" />
+      <MenuRule />
       <CardMenuItem icon={LogOut} label={props.t().quit} onSelect={() => Application.quit()} testID="app-menu-quit" />
     </Menu>
   );
+}
+
+/** A line between the app menu's groups. */
+function MenuRule() {
+  return <View style={{ height: 1, marginVertical: 4, backgroundColor: C.trim }} />;
 }
 
 /** Counts the changes of the accounts kept: what lists them lists them again. */

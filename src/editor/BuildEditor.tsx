@@ -29,9 +29,6 @@ import { nsmetry } from "../analytics";
 import { loadArt } from "./art";
 import { ColoredText } from "./ColoredText";
 import { editorHeader, type GroupKey, groupPages, registerGroupPage } from "../pro/registry";
-import { translationCheck } from "../app-settings";
-import { language as editorLanguage } from "./i18n";
-import { trCheckStrings } from "../trcheck";
 
 export type PageKey = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "analysis" | "trade" | "compare";
 /** The page shown: kept across builds, as POB keeps its tab. Pages read it to load only while shown. */
@@ -233,9 +230,6 @@ function Header() {
   const planning = signal(false);
   const sharing = signal(false);
   const tools = () => [
-    ...(editorLanguage()
-      ? [{ icon: "globe" as const, label: trCheckStrings(editorLanguage()).open, onPress: () => translationCheck.set(true), testID: "translation-check" }]
-      : []),
     ...(service.game() === "poe2"
       ? [{ icon: "map" as const, label: plannerSync() ? `${ps("title")} · ${ps("syncOn")}` : ps("title"), onPress: () => planning.set(true) }]
       : []),

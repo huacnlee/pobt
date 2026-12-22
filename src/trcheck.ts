@@ -1,4 +1,4 @@
-// The translation check (Tools → AI translation check, in the build editor): the text of the open build that the
+// The translation check (the app menu's AI translation check, shown in the build editor): the text of the open build that the
 // dictionary has no translation for, translated by an AI on the user's machine (Pob.trFillStart, trfill.rs), kept in
 // trs/<language>/POBT-ai.csv and, with GitHub's gh signed in, offered to POBT as a pull request (Pob.trSubmit).
 import type { CalcsData } from "./editor/pages/calcs/data";

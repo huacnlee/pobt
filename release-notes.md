@@ -40,7 +40,7 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - The Calcs page gives offence and defence as many columns as keep the tallest one shortest, rather than a fixed
   split that left columns half empty; its scrollbar is at the page's edge.
 - On the Items page an empty slot shows a faint drawing of what goes there (a helmet, a ring, a flask…).
-- The app menu has Check for updates and Quit.
+- The app menu has Check for updates and Quit, and the AI translation check (it was in the build editor's tools).
 - The scrollbar of the MCP dialog is at the dialog's edge.
 - The release notes dialog is larger: the versions are listed at the left, the one chosen beside them in larger text.
 - Primary buttons (Save, Close and the like) are gold trim rather than red, so they no longer outshine the page.
