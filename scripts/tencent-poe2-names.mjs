@@ -1,19 +1,22 @@
 // Writes trs/zh-rCN/tencent-poe2/game.csv: the English of every unique, base and gem Tencent's Path of Exile 2 trade
-// site lists, with its Chinese and its kind (`unique`, `base`, `gem`), which POBT names them by in a search there
-// (`Pob.gameNames`, names.rs).
-// Tencent's list (https://poe.game.qq.com/api/trade2/data/items) has only Chinese, and no ids to join the official
+// site lists, and of what its currency exchange lists (runes, soul cores, talismans, currency: bases of the game too),
+// with its Chinese and its kind (`unique`, `base`, `gem`), which POBT names them by in a search there (`Pob.gameNames`,
+// names.rs) and the dictionary words them by where its other files have not.
+// Tencent's lists (https://poe.game.qq.com/api/trade2/data/items, …/data/static) have only Chinese, and no ids to join the official
 // English list by; Tencent's client (流放之路：降临) has both languages, row for row: Data/Balance (English) and
 // Data/Balance/Simplified Chinese, the bases and gems in BaseItemTypes (joined by their Id), the uniques' names in
 // Words (by their row, the English name in both). The client is read with pathofexile-dat (its bundles, MIT), which
 // Bun installs on its own; a row is written when its Chinese is on the trade site. Run again when a league comes out,
 // with the client updated:
 //   bun scripts/tencent-poe2-names.mjs "C:/WeGameApps/WeGameApps/rail_apps/流放之路：降临(2002052)"
-import { mkdirSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { readFile } from "fs/promises";
 import { join } from "path";
 import { FileLoader } from "pathofexile-dat/bundles.js";
 
 const TENCENT = "https://poe.game.qq.com/api/trade2/data/items";
+// The currency exchange's items: each entry's `text` its Chinese name.
+const TENCENT_STATIC = "https://poe.game.qq.com/api/trade2/data/static";
 // The official English names, to check the client's English by.
 const ENGLISH = "https://raw.githubusercontent.com/Kvan7/Exiled-Exchange-2/master/renderer/public/data/en/items.ndjson";
 const SCHEMA = "https://github.com/poe-tool-dev/dat-schema/releases/download/latest/schema.min.json";
@@ -87,11 +90,12 @@ async function pairs(name, key, en, zh, keep = () => true, columns = []) {
   });
 }
 
-const [bases, uniques, tencent, official] = await Promise.all([
+const [bases, uniques, tencent, exchange, official] = await Promise.all([
   pairs("BaseItemTypes", "Id", "Name", "Name"),
   // a unique's name is its Words.Text2; its Text is English in both languages
   pairs("Words", "Text", "Text2", "Text2", (row) => row.Wordlist === UNIQUE_NAMES, ["Wordlist"]),
   get(TENCENT, { headers: { "user-agent": UA } }).then((t) => JSON.parse(t).result),
+  get(TENCENT_STATIC, { headers: { "user-agent": UA } }).then((t) => JSON.parse(t).result),
   get(ENGLISH).then((t) => t.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l))),
 ]);
 
@@ -133,6 +137,31 @@ for (const category of tencent) {
     count(category.id === "gem" ? "gem" : "base", entry.type, baseOf.get(entry.type));
   }
 }
+// the exchange's: bases (a rune, a soul core); what is no base of the client (a league's tokens) has no pair
+const exchangeUnpaired = [];
+for (const category of exchange) {
+  for (const entry of category.entries) {
+    const english = entry.text && baseOf.get(clean(entry.text));
+    if (english?.length) for (const en of english) add(en, clean(entry.text), "base");
+    else if (entry.text) exchangeUnpaired.push(entry.text);
+  }
+}
+
+// What the file had that the site lists no more (a base renamed, a league's unique gone) stays, after the rest: older
+// builds still have those items.
+let kept = 0;
+if (existsSync(OUT)) {
+  for (const line of readFileSync(OUT, "utf8").split(/\r?\n/)) {
+    const m = line.match(/^"((?:[^"]|"")*)","((?:[^"]|"")*)",(\w+)$/);
+    if (!m) continue;
+    const [en, zh, kind] = [m[1].replaceAll('""', '"'), m[2].replaceAll('""', '"'), m[3]];
+    if (!seen.has(`${kind}:${en}`)) {
+      add(en, zh, kind);
+      kept++;
+    }
+  }
+}
+if (kept) console.log(`${kept} names the site lists no more, kept from the file`);
 
 mkdirSync(new URL(".", OUT), { recursive: true });
 const q = (s) => `"${s.replaceAll('"', '""')}"`;
@@ -141,6 +170,7 @@ writeFileSync(OUT, rows.map(([en, zh, kind]) => `${q(en)},${q(zh)},${kind}`).joi
 for (const [kind, [paired, unpaired]] of Object.entries(kinds)) {
   console.log(`${kind}: ${paired} paired, ${unpaired.length} not in the client${unpaired.length ? `: ${[...new Set(unpaired)].join(", ")}` : ""}`);
 }
+if (exchangeUnpaired.length) console.log(`exchange: ${exchangeUnpaired.length} not bases of the client`);
 const strange = rows.filter(([en]) => !known.has(en)).map(([en]) => en);
 console.log(`${rows.length} names, ${rows.length - strange.length} of them in the official English list`);if (strange.length) console.log(`not in the official English list: ${strange.join(", ")}`);
 if (conflicts.length) console.log(`two Chinese for one English of one kind (the first kept): ${conflicts.join("; ")}`);

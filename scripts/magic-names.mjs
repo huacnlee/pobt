@@ -68,8 +68,9 @@ const SIZE = { bool: 1, u8: 1, u16: 2, i16: 2, u32: 4, i32: 4, f32: 4, enumrow: 
 
 /** The `columns` (strings, numbers and enums) of a table (`path`, without `.datc64`) of the game `poe` (1 or 2), by
  * row. Strings are read to their first NUL: Tencent's Chinese end in two bytes, not the four pathofexile-dat's reader
- * waits for. */
-async function table(loader, poe, path, columns) {
+ * waits for. `wider`: the file's rows may be longer than the schema's (Tencent's client a version past it, its new
+ * columns after the ones read: what reads them checks what it reads). */
+async function table(loader, poe, path, columns, wider = false) {
   const name = path.split("/").pop();
   const file = Buffer.from(await loader.getFileContents(`${path}.datc64`));
   const rows = file.readUInt32LE(0);
@@ -82,7 +83,7 @@ async function table(loader, poe, path, columns) {
     if (columns.includes(c.name)) where[c.name] = { offset, type: c.type };
     offset += c.array ? 16 : SIZE[c.type];
   }
-  if (offset !== width) throw new Error(`${path}: the schema's rows are ${offset} bytes, the file's ${width}`);
+  if (offset !== width && !(wider && offset < width)) throw new Error(`${path}: the schema's rows are ${offset} bytes, the file's ${width}`);
   const text = (o) => {
     let end = data + o;
     while (end + 1 < file.length && (file[end] || file[end + 1])) end += 2;
@@ -197,7 +198,8 @@ for (const [language, folder] of Object.entries(OFFICIAL)) {
   write(language, list);
 }
 
-// zh-rCN: the affixes the dictionary words, Tencent's formats.
+// zh-rCN: the affixes the dictionary words, then Path of Exile 2's the Tencent client words (its Mods in English and
+// Simplified Chinese, row for row: a flask's "of the Sylvan", a charm's "of the Plentiful"), Tencent's formats.
 {
   const language = "zh-rCN";
   const dict = known(language);
@@ -205,6 +207,21 @@ for (const [language, folder] of Object.entries(OFFICIAL)) {
   let found;
   if (tencentPoe2) {
     const tencent = await FileLoader.create({ fetchFile: (name) => readFileSync(join(tencentPoe2, "Bundles2", name)) });
+    // Tencent's Mods are wider than the schema's: its columns read are checked, each row's Id the same in both
+    // languages (pairs) and its kinds those of an affix
+    const poe2Mods = await table(tencent, 2, "Data/Balance/Mods", MOD_COLUMNS, true);
+    const poe2Zh = pairs(poe2Mods, await table(tencent, 2, "Data/Balance/Simplified Chinese/Mods", ["Id", "Name"], true), "Id", "Name");
+    const kinds = new Set(poe2Mods.map((m) => m.GenerationType));
+    if (![...kinds].every((k) => k >= 0 && k < 64) || !poe2Mods.some((m) => m.Name === "of the Sylvan" && m.GenerationType === SUFFIX))
+      throw new Error(`Tencent's Mods: the columns read are not the schema's (kinds ${[...kinds].slice(0, 10)})`);
+    const have = new Set(list.map(([en, , kind]) => `${kind}\u0000${en}`));
+    let added = 0;
+    for (const row of affixes(poe2Mods, (i) => poe2Zh[i][1])) {
+      if (have.has(`${row[2]}\u0000${row[0]}`) || row[0] === row[1]) continue;
+      list.push(row);
+      added++;
+    }
+    console.log(`${language}: ${added} affixes of Path of Exile 2 from Tencent's client`);
     found = await formats(tencent, 2, "Data/Balance/Simplified Chinese");
   } else {
     const file = join(TRS, language, OUT);

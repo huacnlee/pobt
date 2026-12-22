@@ -124,7 +124,9 @@ fn template_key(en: &str) -> Option<String> {
 impl Dictionary {
     /// The dictionary of `language`: the CSV files of `trs/<language>`, then, for what they have not, the game's own
     /// words of `trs/<language>/tencent/game.csv` (`scripts/tencent-game.mjs`: every mod, base, unique, gem and
-    /// passive), then Path of Exile 2's trade-site mods (`tencent-poe2/stats.csv`). Its rows whose one hole holds a
+    /// passive), then Path of Exile 2's trade-site mods (`tencent-poe2/stats.csv`), then Path of Exile 2's names
+    /// (`tencent-poe2/game.csv`, `scripts/tencent-poe2-names.mjs`: its uniques, bases, gems, runes and soul cores, a
+    /// third column their kind). `tencent/game.csv`'s rows whose one hole holds a
     /// name (a third column, "Allocates {0}") are `{name}` entries; those with numbers too are left to `supported`.
     /// `item_names.csv`'s affixes and formats are `magic`'s, not entries; its bases are.
     pub fn load(language: &str) -> Self {
@@ -132,11 +134,14 @@ impl Dictionary {
         let game = crate::trs::files(&format!("{language}/tencent")).into_iter().filter(|(name, _)| name == "game.csv");
         // PoE2 jewel/item mods the top-level CSVs and PoE1's game.csv lack (e.g. Time-Lost jewel notables).
         let poe2 = crate::trs::files(&format!("{language}/tencent-poe2")).into_iter().filter(|(name, _)| name == "stats.csv");
+        let poe2_names = crate::trs::files(&format!("{language}/tencent-poe2")).into_iter().filter(|(name, _)| name == "game.csv");
         let files = crate::trs::files(language).into_iter().map(|(name, d)| (name, d, false));
+        // only PoE1's game.csv has holes in its third column; PoE2's has a name's kind there, read as a plain row
         let extra = game.chain(poe2).map(|(name, d)| {
             let is_game = name == "game.csv";
             (name, d, is_game)
         });
+        let extra = extra.chain(poe2_names.map(|(_, d)| ("poe2-names.csv".to_string(), d, false)));
         for (name, data, game) in files.chain(extra) {
             let words = !game && name.starts_with("stats_words_");
             let mut reader = csv::ReaderBuilder::new()
@@ -1029,6 +1034,10 @@ mod tests {
         assert_eq!(cn.translate("^x8888FFAbecedarian's Quicksilver Flask of the Cheetah").as_deref(), Some("^x8888FF启蒙师的 猎豹之 水银药剂"));
         // a word that is no affix's, or a base that is none
         assert_eq!(cn.translate("Alchemist's Nothing Flask of Incision"), None);
+        // Path of Exile 2's: its affixes from Tencent's client, its bases and socketables from tencent-poe2/game.csv
+        assert_eq!(cn.translate("Concentrated Ultimate Life Flask of the Sylvan").as_deref(), Some("浓缩的 林荫之 终极生命药剂"));
+        assert_eq!(cn.translate("Perfect Iron Rune").as_deref(), Some("完美钢铁符文"));
+        assert_eq!(cn.translate("Soul Core of Tacati").as_deref(), Some("塔卡提的灵核"));
         let tw = Dictionary::load("zh-rTW");
         assert_eq!(tw.translate("Alchemist's Diamond Flask of Incision").as_deref(), Some("鍊金的手術之寶鑽藥劑"));
         // a league's new base, by the official client's name

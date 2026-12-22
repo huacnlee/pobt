@@ -21,6 +21,8 @@
 "Tenebrous Amulet","暗黑项链",base
 "Veridical Chain","真相之链",base
 "Runemastered Veridical Chain","符文师匠真相之链",base
+"Scarlet Pendant","猩红坠饰",base
+"Prospero's Coin","普洛斯彼罗的硬币",base
 "Rawhide Belt","生皮腰带",base
 "Utility Belt","万用腰带",base
 "Fine Belt","精致腰带",base
@@ -37,6 +39,7 @@
 "Invoking Belt","祈求腰带",base
 "Sinew Belt","肌力腰带",base
 "Forking Belt","分叉腰带",base
+"Loaded Belt","满载腰带",base
 "Iron Ring","锻铁戒指",base
 "Gold Ring","金光戒指",base
 "Unset Ring","潜能之戒",base
@@ -66,6 +69,7 @@
 "Andvarius","贪欲之记",unique
 "Astramentis","均衡之符",unique
 "Beacon of Azis","阿吉斯的道标",unique
+"Belmund's Bandolier","贝尔蒙德的弹药带",unique
 "Berek's Grip","贝雷克的冰与雷之曲",unique
 "Berek's Pass","贝雷克的冰与火之歌",unique
 "Berek's Respite","贝雷克的火与雷之乐",unique
@@ -74,6 +78,7 @@
 "Blackflame","黑焰",unique
 "Blackheart","幽暗之语",unique
 "Blistering Bond","沸腾桎梏",unique
+"Bonemeld","熔骨",unique
 "Byrnabas","伯纳巴斯",unique
 "Bursting Decay","腐朽迸发",unique
 "Call of the Brotherhood","意志呼唤",unique
@@ -87,10 +92,12 @@
 "Death Rush","亡者呼唤",unique
 "Defiance of Destiny","命运之抗争",unique
 "Doedre's Damning","德瑞的魔具",unique
+"Dreadroar","裂胆之吼",unique
 "Dream Fragments","梦语之痕",unique
 "Eventide Petals","黄昏花瓣",unique
 "Evergrasping Ring","永恒紧缩之戒",unique
 "Eye of Chayula","寻宝者的心眼",unique
+"Fellflight","凶影掠空",unique
 "Fireflower","烈火繁花",unique
 "Fixation of Yix","伊克斯的专注",unique
 "Gifts from Above","神赐",unique
@@ -100,10 +107,12 @@
 "Headhunter","猎首",unique
 "Heartbound Loop","结魂之环",unique
 "Hinekora's Sight","辛格拉的凝视",unique
+"Hinekora's Will","辛格拉的旨意",unique
 "Icefang Orbit","冰牙指环",unique
 "Idol of Uldurn","乌尔顿的雕像",unique
 "Igniferis","燃印",unique
 "Immaculate Adherence","完美信条",unique
+"Molten Tenet","熔火信条",unique
 "Ingenuity","奇思妙想",unique
 "Kalandra's Touch","卡兰德之触",unique
 "Keelhaul","罪罚拖绳",unique
@@ -113,10 +122,12 @@
 "Meginord's Girdle","梅吉诺德的力量泉源",unique
 "Midnight Braid","午夜穗带",unique
 "Ming's Heart","明恩的慧心",unique
+"Nighthowl","月夜长啸",unique
 "Original Sin","原初之罪",unique
 "Perandus Seal","普兰德斯的印章",unique
 "Polcirkeln","极圈",unique
 "Prized Pain","珍藏的痛苦",unique
+"Reins of the Lord","君王之缰",unique
 "Revered Resin","神圣树脂",unique
 "Rondel of Fragility","脆弱的诗文",unique
 "Ryslatha's Coil","瑞斯拉萨的线圈",unique
@@ -126,7 +137,9 @@
 "Zaida's Longevity","寨达的长寿",unique
 "Serpent's Egg","毒蛇之卵",unique
 "Shavronne's Satchel","薛朗的背包",unique
+"Siegebreaker","突围者",unique
 "Snakepit","蛇穴",unique
+"Solerai's Radiance","索瑞的辉光",unique
 "Soul Tether","灵魂羁绊",unique
 "Stone of Lazhwar","拉兹瓦的灵石",unique
 "Strugglescream","困苦尖啸",unique
@@ -144,6 +157,7 @@
 "Venopuncture","静脉穿刺",unique
 "Ventor's Gamble","赌神芬多",unique
 "Vigilant View","警戒凝视",unique
+"Vile Communion","邪血圣餐",unique
 "Waistgate","腰际之门",unique
 "Whisper of the Brotherhood","兄弟会的耳语",unique
 "Xoph's Blood","索伏之血",unique
@@ -156,11 +170,18 @@
 "Runeforged Smuggler Coat","符文走私者外套",base
 "Runemastered Smuggler Coat","符文师匠走私者外套",base
 "Strider Vest","疾行者背心",base
+"Runeforged Strider Vest","符文疾行者背心",base
 "Runemastered Strider Vest","符文师匠疾行者背心",base
+"Hardleather Coat","硬皮外套",base
+"Runeforged Hardleather Coat","符文硬皮外套",base
 "Exquisite Vest","浮华背心",base
+"Runeforged Exquisite Vest","符文浮华背心",base
 "Runemastered Exquisite Vest","符文师匠浮华背心",base
-"Armoured Vest","铠装背心",base
-"Runemastered Armoured Vest","符文师匠铠装背心",base
+"Belted Coat","束带外套",base
+"Runeforged Belted Coat","符文束带外套",base
+"Adorned Coat","华丽外套",base
+"Runeforged Adorned Coat","符文华丽外套",base
+"Runemastered Adorned Coat","符文师匠华丽外套",base
 "Runeforged Leather Vest","符文皮革背心",base
 "Runemastered Leather Vest","符文师匠皮革背心",base
 "Quilted Vest","菱纹背心",base
@@ -200,7 +221,15 @@
 "Runeforged Corsair Vest","符文海贼背心",base
 "Hermit Garb","隐士束衣",base
 "Anchorite Garb","隐士束衣",base
+"Monastic Garb","修行束衣",base
+"Runeforged Monastic Garb","符文修行束衣",base
+"Reckoner Jacket","清算外衣",base
+"Runeforged Reckoner Jacket","符文清算外衣",base
+"Runemastered Torment Jacket","符文师匠清算外衣",base
+"Umbral Garb","黑影束衣",base
+"Runeforged Umbral Garb","符文黑影束衣",base
 "Assassin Garb","刺客束衣",base
+"Runeforged Assassin Garb","符文刺客束衣",base
 "Runemastered Assassin Garb","符文师匠刺客束衣",base
 "Runeforged Hermit Garb","符文隐士束衣",base
 "Runeforged Anchorite Garb","符文隐士束衣",base
@@ -236,6 +265,8 @@
 "Austere Garb","简朴束衣",base
 "Runeforged Austere Garb","符文简朴束衣",base
 "Runeforged Ascetic Garb","符文苦修束衣",base
+"Clandestine Jacket","无影外衣",base
+"Runeforged Clandestine Jacket","符文无影外衣",base
 "Primal Markings","原始印记",base
 "Runemastered Primal Markings","符文师匠原始印记",base
 "Tattered Robe","破烂长袍",base
@@ -243,12 +274,19 @@
 "Feathered Raiment","羽饰之衣",base
 "Runeforged Feathered Raiment","符文羽饰之衣",base
 "Runeforged Mystic Raiment","符文密士之衣",base
-"Plated Raiment","嵌板之衣",base
-"Runemastered Plated Raiment","符文师匠嵌板之衣",base
+"Imperial Robe","帝国长袍",base
+"Runeforged Imperial Robe","符文帝国长袍",base
+"Scholar's Raiment","学者法衣",base
+"Runeforged Scholar's Raiment","符文学者法衣",base
+"Runemastered Scholar's Raiment","符文师匠学者法衣",base
 "Havoc Raiment","劫难之衣",base
+"Runeforged Havoc Raiment","符文劫难之衣",base
 "Runemastered Havoc Raiment","符文师匠劫难之衣",base
+"Arcane Raiment","秘法之衣",base
+"Runeforged Arcane Raiment","符文秘法之衣",base
+"Runemastered Arcane Raiment","符文师匠秘法之衣",base
 "Enlightened Robe","启迪长袍",base
-"Runemastered Enlightened Robe","符文师匠启迪长袍",base
+"Runeforged Enlightened Robe","符文启迪长袍",base
 "Runeforged Tattered Robe","符文破烂长袍",base
 "Runemastered Tattered Robe","符文师匠破烂长袍",base
 "Feathered Robe","羽饰长袍",base
@@ -292,10 +330,16 @@
 "Warlord Cuirass","督军胸甲",base
 "Runeforged Warlord Cuirass","符文督军胸甲",base
 "Runeforged Chieftain Cuirass","符文酋长胸甲",base
+"Colosseum Plate","决斗之铠",base
+"Runeforged Colosseum Plate","符文决斗之铠",base
 "Champion Cuirass","冠军胸甲",base
 "Runeforged Champion Cuirass","符文冠军胸甲",base
+"Glorious Plate","荣耀战铠",base
+"Runeforged Glorious Plate","符文荣耀战铠",base
 "Conqueror Plate","霸王战铠",base
 "Runeforged Conqueror Plate","符文霸王战铠",base
+"Abyssal Cuirass","深渊胸甲",base
+"Runeforged Abyssal Cuirass","符文深渊胸甲",base
 "Runeforged Rusted Cuirass","符文锈蚀胸甲",base
 "Runemastered Rusted Cuirass","符文师匠锈蚀胸甲",base
 "Fur Plate","覆皮之铠",base
@@ -332,8 +376,15 @@
 "Juggernaut Plate","巨灵之铠",base
 "Runeforged Juggernaut Plate","符文巨灵之铠",base
 "Chain Mail","环锁甲",base
+"Gladiator Armour","角斗士护甲",base
+"Runeforged Gladiator Armour","符文角斗士护甲",base
 "Heroic Armour","英武护甲",base
+"Runeforged Heroic Armour","符文英武护甲",base
 "Runemastered Heroic Armour","符文师匠英武护甲",base
+"Tournament Mail","演武锁甲",base
+"Runeforged Tournament Mail","符文演武锁甲",base
+"Overclad Armour","厚重护甲",base
+"Runeforged Overclad Armour","符文厚重护甲",base
 "Runeforged Chain Mail","符文环锁甲",base
 "Runemastered Chain Mail","符文师匠环锁甲",base
 "Rogue Armour","盗贼护甲",base
@@ -371,6 +422,8 @@
 "Runeforged Thane Mail","符文领主锁甲",base
 "Runeforged Ancestral Mail","符文先祖锁甲",base
 "Runemastered Ancestral Mail","符文师匠先祖锁甲",base
+"Lamellar Mail","层叠锁甲",base
+"Runeforged Lamellar Mail","符文层叠锁甲",base
 "Grand Regalia","恢弘盛装",base
 "Runemastered Grand Regalia","符文师匠恢弘盛装",base
 "Sacrificial Regalia","献祭盛装",base
@@ -382,11 +435,18 @@
 "Runefather's Grasping Mail","符文之父贪婪锁甲",base
 "Garment","华服装束",base
 "Runeforged Garment","符文华服装束",base
+"Maji Platemail","众神板甲",base
 "Pilgrim Vestments","朝圣者长衣",base
+"Venerated Mantle","崇圣斗篷",base
+"Runeforged Venerated Mantle","符文崇圣斗篷",base
 "Revered Vestments","崇礼长衣",base
+"Runeforged Revered Vestments","符文崇礼长衣",base
 "Runemastered Revered Vestments","符文师匠崇礼长衣",base
 "Corvus Mantle","灵鸦斗篷",base
+"Runeforged Corvus Mantle","符文灵鸦斗篷",base
 "Runemastered Corvus Mantle","符文师匠灵鸦斗篷",base
+"Zenith Vestments","天顶长衣",base
+"Runeforged Zenith Vestments","符文天顶长衣",base
 "Runeforged Pilgrim Vestments","符文朝圣者长衣",base
 "Runemastered Pilgrim Vestments","符文师匠朝圣者长衣",base
 "Pelt Mantle","毛皮斗篷",base
@@ -424,6 +484,7 @@
 "Runeforged Tideseer Mantle","符文潮贤斗篷",base
 "Runemastered Tideseer Mantle","符文师匠潮贤斗篷",base
 "Gilded Vestments","鎏金长衣",base
+"Runeforged Gilded Vestments","符文鎏金长衣",base
 "Runemastered Gilded Vestments","符文师匠鎏金长衣",base
 "Ornate Ringmail","华饰环甲",base
 "Runemastered Ornate Ringmail","符文师匠华饰环甲",base
@@ -440,12 +501,11 @@
 "Embossed Boots","浮雕靴",base
 "Runeforged Embossed Boots","符文浮雕靴",base
 "Runemastered Embossed Boots","符文师匠浮雕靴",base
-"Steeltoe Boots","钢趾靴",base
 "Studded Boots","镶钉长靴",base
 "Runeforged Studded Boots","符文镶钉长靴",base
 "Cavalry Boots","骑兵长靴",base
 "Runeforged Cavalry Boots","符文骑兵长靴",base
-"Runeforged Steeltoe Boots","符文钢趾靴",base
+"Runemastered Studded Boots","符文师匠镶钉长靴",base
 "Lizardscale Boots","蜥鳞靴",base
 "Serpentscale Boots","蛇鳞长靴",base
 "Runeforged Serpentscale Boots","符文蛇鳞长靴",base
@@ -457,6 +517,10 @@
 "Drakeskin Boots","龙皮长靴",base
 "Runeforged Drakeskin Boots","符文龙皮长靴",base
 "Runeforged Flared Boots","符文宽口靴",base
+"Leatherplate Boots","覆皮板靴",base
+"Runeforged Leatherplate Boots","符文覆皮板靴",base
+"Embroidered Boots","刺绣靴",base
+"Runeforged Embroidered Boots","符文刺绣靴",base
 "Frayed Shoes","磨损便鞋",base
 "Wanderer Shoes","游荡者便鞋",base
 "Runeforged Wanderer Shoes","符文游荡者便鞋",base
@@ -478,7 +542,11 @@
 "Runeforged Daggerfoot Shoes","符文捷足便鞋",base
 "Runeforged Steelpoint Shoes","符文钢缘便鞋",base
 "Velour Shoes","鹅绒便鞋",base
+"Runeforged Velour Shoes","符文鹅绒便鞋",base
 "Runemastered Velour Shoes","符文师匠鹅绒便鞋",base
+"Bladed Shoes","嵌刃便鞋",base
+"Runeforged Bladed Shoes","符文嵌刃便鞋",base
+"Featherweight Boots","轻羽长靴",base
 "Straw Sandals","稻草鞋履",base
 "Runeforged Straw Sandals","符文稻草鞋履",base
 "Runemastered Straw Sandals","符文师匠稻草鞋履",base
@@ -508,6 +576,10 @@
 "Sekhema Sandals","丝克玛便鞋",base
 "Runeforged Sekhema Sandals","符文丝克玛便鞋",base
 "Runeforged Flax Sandals","符文麻布鞋履",base
+"Studded Sandals","镶钉鞋履",base
+"Runeforged Studded Sandals","符文镶钉鞋履",base
+"Elaborate Sandals","精美鞋履",base
+"Runeforged Elaborate Sandals","符文精美鞋履",base
 "Rough Greaves","粗制胫甲",base
 "Runeforged Rough Greaves","符文粗制胫甲",base
 "Runemastered Rough Greaves","符文师匠粗制胫甲",base
@@ -537,6 +609,10 @@
 "Tasalian Greaves","塔萨里奥胫甲",base
 "Runeforged Tasalian Greaves","符文塔萨里奥胫甲",base
 "Runeforged Reefsteel Greaves","符文卷钢胫甲",base
+"Monument Greaves","典范胫甲",base
+"Runeforged Monument Greaves","符文典范胫甲",base
+"Totemic Greaves","图腾胫甲",base
+"Runeforged Totemic Greaves","符文图腾胫甲",base
 "Mail Sabatons","锁链战靴",base
 "Veteran Sabatons","老兵战靴",base
 "Runeforged Veteran Sabatons","符文老兵战靴",base
@@ -559,6 +635,10 @@
 "Runeforged Blacksteel Sabatons","符文黑钢战靴",base
 "Runeforged Covered Sabatons","符文掩护战靴",base
 "Runemastered Covered Sabatons","符文师匠掩护战靴",base
+"Flexile Sabatons","灵便战靴",base
+"Runeforged Flexile Sabatons","符文灵便战靴",base
+"Bold Sabatons","光鲜战靴",base
+"Runeforged Bold Sabatons","符文光鲜战靴",base
 "Grand Cuisses","恢弘腿甲",base
 "Runemastered Grand Cuisses","符文师匠恢弘腿甲",base
 "Padded Leggings","衬垫绑腿",base
@@ -580,6 +660,10 @@
 "Cryptic Leggings","隐秘绑腿",base
 "Runeforged Cryptic Leggings","符文隐秘绑腿",base
 "Runeforged Weaver Leggings","符文织履绑腿",base
+"Gilt Leggings","镀金护腿",base
+"Runeforged Gilt Leggings","符文镀金护腿",base
+"Pious Leggings","虔信护腿",base
+"Runeforged Pious Leggings","符文虔信护腿",base
 "Ancient Leggings","远古护腿",base
 "Runemastered Ancient Leggings","符文师匠远古护腿",base
 "Twig Focus","枝条法器",base
@@ -587,6 +671,12 @@
 "Tasalian Focus","塔萨里奥法器",base
 "Runeforged Tasalian Focus","符文塔萨里奥法器",base
 "Runeforged Whorl Focus","符文涡旋法器",base
+"Attuned Focus","协调法器",base
+"Runeforged Elegant Focus","符文优雅法器",base
+"Radiant Focus","辉光法器",base
+"Runeforged Attuned Focus","符文协调法器",base
+"Oracular Focus","神谕法器",base
+"Runeforged Magus Focus","符文术士法器",base
 "Runeforged Twig Focus","符文枝条法器",base
 "Runemastered Twig Focus","符文师匠枝条法器",base
 "Woven Focus","织造法器",base
@@ -654,7 +744,10 @@
 "Runeforged Polished Bracers","符文闪耀护腕",base
 "Runeforged Fine Bracers","符文精工护腕",base
 "Runemastered Fine Bracers","符文师匠精工护腕",base
+"Hardened Bracers","硬化护腕",base
+"Runeforged Hardened Bracers","符文硬化护腕",base
 "Engraved Bracers","雕饰护腕",base
+"Runeforged Engraved Bracers","符文雕饰护腕",base
 "Gauze Wraps","薄纱裹手",base
 "War Wraps","战争裹手",base
 "Runeforged War Wraps","符文战争裹手",base
@@ -676,9 +769,12 @@
 "Secured Wraps","坚固裹手",base
 "Runeforged Secured Wraps","符文坚固裹手",base
 "Runeforged Buckled Wraps","符文扣带裹手",base
+"Runemastered Buckled Wraps","符文师匠扣带裹手",base
 "Furtive Wraps","鬼祟裹手",base
+"Runeforged Furtive Wraps","符文鬼祟裹手",base
 "Runemastered Furtive Wraps","符文师匠鬼祟裹手",base
 "Utility Wraps","万用裹手",base
+"Runeforged Utility Wraps","符文万用裹手",base
 "Runemastered Utility Wraps","符文师匠万用裹手",base
 "Torn Gloves","破碎手套",base
 "Runeforged Torn Gloves","符文破碎手套",base
@@ -711,7 +807,11 @@
 "Runeforged Pauascale Gloves","符文海灵鳞缀手套",base
 "Runemastered Pauascale Gloves","符文师匠海灵鳞缀手套",base
 "Embroidered Gloves","刺绣手套",base
+"Runeforged Embroidered Gloves","符文刺绣手套",base
 "Runemastered Embroidered Gloves","符文师匠刺绣手套",base
+"Adorned Gloves","华饰手套",base
+"Embellished Gloves","华饰手套",base
+"Runeforged Adorned Gloves","符文华饰手套",base
 "Stocky Mitts","敦实护手",base
 "Runeforged Stocky Mitts","符文敦实护手",base
 "Runemastered Stocky Mitts","符文师匠敦实护手",base
@@ -743,7 +843,10 @@
 "Runeforged Massive Mitts","符文巨型护手",base
 "Runeforged Detailed Mitts","符文精工护手",base
 "Titan Mitts","泰坦护手",base
+"Runeforged Titan Mitts","符文泰坦护手",base
 "Runemastered Titan Mitts","符文师匠泰坦护手",base
+"Destroyer Mitts","毁灭护手",base
+"Runeforged Destroyer Mitts","符文毁灭护手",base
 "Ringmail Gauntlets","环锁手甲",base
 "Steelmail Gauntlets","钢甲手甲",base
 "Runeforged Steelmail Gauntlets","符文钢甲手甲",base
@@ -767,8 +870,10 @@
 "Runeforged Plate Gauntlets","符文铁板护手",base
 "Runemastered Plate Gauntlets","符文师匠铁板护手",base
 "Burnished Gauntlets","冷芒手甲",base
+"Runeforged Burnished Gauntlets","符文冷芒手甲",base
 "Runemastered Burnished Gauntlets","符文师匠冷芒手甲",base
 "Ornate Gauntlets","华贵护手",base
+"Runeforged Ornate Gauntlets","符文华贵护手",base
 "Grand Manchettes","恢弘袖口",base
 "Runemastered Grand Manchettes","符文师匠恢弘袖口",base
 "Rope Cuffs","绳索袖带",base
@@ -793,12 +898,18 @@
 "Runeforged Adherent Cuffs","符文信徒袖带",base
 "Runeforged Kalguuran Cuffs","符文卡古兰袖带",base
 "Runemastered Verisium Cuffs","符文师匠维金袖带",base
+"Righteous Cuffs","正义袖带",base
+"Runeforged Righteous Cuffs","符文正义袖带",base
+"Signet Cuffs","纹饰袖带",base
+"Runeforged Signet Cuffs","符文纹饰袖带",base
 "Tethering Bands","锁魂束带",base
 "Shabby Hood","破旧兜帽",base
 "Covert Hood","匿踪兜帽",base
+"Runeforged Covert Hood","符文匿踪兜帽",base
 "Runemastered Covert Hood","符文师匠匿踪兜帽",base
-"Armoured Cap","覆甲帽",base
-"Runemastered Armoured Cap","符文师匠覆甲帽",base
+"Plumed Cap","羽饰便帽",base
+"Runeforged Plumed Cap","符文羽饰便帽",base
+"Runemastered Plumed Cap","符文师匠羽饰便帽",base
 "Runeforged Shabby Hood","符文破旧兜帽",base
 "Runemastered Shabby Hood","符文师匠破旧兜帽",base
 "Felt Cap","毛毡帽",base
@@ -808,6 +919,7 @@
 "Runemastered Felt Cap","符文师匠毛毡帽",base
 "Lace Hood","花边兜帽",base
 "Runeforged Lace Hood","符文花边兜帽",base
+"Runemastered Lace Hood","符文师匠花边兜帽",base
 "Swathed Cap","缠丝帽",base
 "Wrapped Cap","包裹帽",base
 "Runeforged Wrapped Cap","符文包裹帽",base
@@ -833,6 +945,7 @@
 "Runeforged Leatherbound Hood","符文皮缚兜帽",base
 "Runemastered Leatherbound Hood","符文师匠皮缚兜帽",base
 "Velvet Cap","丝绒帽",base
+"Runeforged Velvet Cap","符文丝绒帽",base
 "Runemastered Velvet Cap","符文师匠丝绒帽",base
 "Hewn Mask","凿制之面",base
 "Runeforged Hewn Mask","符文凿制之面",base
@@ -864,10 +977,16 @@
 "Runeforged Grinning Mask","符文狞笑面罩",base
 "Runeforged Solid Mask","符文坚固之面",base
 "Runemastered Solid Mask","符文师匠坚固之面",base
+"Shaded Mask","影蔽之面",base
+"Runeforged Shaded Mask","符文影蔽之面",base
 "Death Mask","死神之面",base
+"Runeforged Death Mask","符文死神之面",base
 "Runemastered Death Mask","符文师匠死神之面",base
 "Twig Circlet","细枝头冠",base
+"Twilight Tiara","暮光冠冕",base
+"Runeforged Twilight Tiara","符文暮光冠冕",base
 "Magus Tiara","术士冠冕",base
+"Runeforged Magus Tiara","符文术士冠冕",base
 "Runemastered Magus Tiara","符文师匠术士冠冕",base
 "Runeforged Twig Circlet","符文细枝头冠",base
 "Runemastered Twig Circlet","符文师匠细枝头冠",base
@@ -904,7 +1023,13 @@
 "Runeforged Ancestral Tiara","符文先祖冠冕",base
 "Runeforged Jade Tiara","符文翠玉冠冕",base
 "Runemastered Jade Tiara","符文师匠翠玉冠冕",base
+"Noble Circlet","贵族头冠",base
+"Runeforged Noble Circlet","符文贵族头冠",base
 "Rusted Greathelm","锈蚀巨盔",base
+"Goliath Greathelm","歌利亚巨盔",base
+"Runeforged Goliath Greathelm","符文歌利亚巨盔",base
+"Guardian Greathelm","守护者巨盔",base
+"Runeforged Guardian Greathelm","符文守护者巨盔",base
 "Runeforged Rusted Greathelm","符文锈蚀巨盔",base
 "Runemastered Rusted Greathelm","符文师匠锈蚀巨盔",base
 "Soldier Greathelm","兵卒巨盔",base
@@ -939,6 +1064,8 @@
 "Fierce Greathelm","刚烈巨盔",base
 "Runeforged Fierce Greathelm","符文刚烈巨盔",base
 "Runemastered Fierce Greathelm","符文师匠刚烈巨盔",base
+"Sentinel Greathelm","哨卫巨盔",base
+"Runeforged Sentinel Greathelm","符文哨卫巨盔",base
 "Brimmed Helm","宽沿之盔",base
 "Runeforged Brimmed Helm","符文宽沿之盔",base
 "Runemastered Brimmed Helm","符文师匠宽沿之盔",base
@@ -968,7 +1095,10 @@
 "Gladiatorial Helm","角斗士头盔",base
 "Runeforged Closed Helm","符文封闭之盔",base
 "Decorated Helm","华饰之盔",base
+"Runeforged Decorated Helm","符文华饰之盔",base
 "Runemastered Decorated Helm","符文师匠华饰之盔",base
+"Gallant Helm","英武之盔",base
+"Runeforged Gallant Helm","符文英武之盔",base
 "Grand Visage","恢弘面罩",base
 "Runemastered Grand Visage","符文师匠恢弘面罩",base
 "Ancient Visor","远古面甲",base
@@ -1003,22 +1133,29 @@
 "Runeforged Cryptic Crown","符文隐秘之冠",base
 "Runeforged Spiritbone Crown","符文灵骨王冠",base
 "Runemastered Spiritbone Crown","符文师匠灵骨王冠",base
+"Lavish Crown","奢华王冠",base
+"Runeforged Lavish Crown","符文奢华王冠",base
+"Archon Crown","执政官王冠",base
+"Runeforged Archon Crown","符文执政官王冠",base
 "Tenebrous Crown","阴暗王冠",base
 "Runemastered Tenebrous Crown","符文师匠阴暗王冠",base
 "Leather Buckler","皮制轻盾",base
 "Pearl Buckler","珠光轻盾",base
 "Runeforged Pearl Buckler","符文珠光轻盾",base
 "Ornate Buckler","华丽轻盾",base
+"Runeforged Ornate Buckler","符文华丽轻盾",base
 "Runemastered Ornate Buckler","符文师匠华丽轻盾",base
 "Array Buckler","阵列轻盾",base
+"Runeforged Array Buckler","符文阵列轻盾",base
 "Runemastered Array Buckler","符文师匠阵列轻盾",base
+"Aegis Buckler","神佑轻盾",base
+"Runeforged Aegis Buckler","符文神佑轻盾",base
 "Runeforged Leather Buckler","符文皮制轻盾",base
 "Runemastered Leather Buckler","符文师匠皮制轻盾",base
 "Wooden Buckler","木制轻盾",base
 "Runeforged Wooden Buckler","符文木制轻盾",base
 "Runemastered Wooden Buckler","符文师匠木制轻盾",base
 "Plated Buckler","嵌板轻盾",base
-"Runeforged Ornate Buckler","符文华丽轻盾",base
 "Runeforged Plated Buckler","符文嵌板轻盾",base
 "Runemastered Plated Buckler","符文师匠嵌板轻盾",base
 "Iron Buckler","锻铁轻盾",base
@@ -1053,7 +1190,12 @@
 "Tawhoan Tower Shield","塔赫亚塔盾",base
 "Runeforged Tawhoan Tower Shield","符文塔赫亚塔盾",base
 "Runeforged Ancestor Tower Shield","符文先祖塔盾",base
+"Phalanx Tower Shield","方阵塔盾",base
+"Runeforged Phalanx Tower Shield","符文方阵塔盾",base
+"Defiant Tower Shield","无畏塔盾",base
+"Runeforged Defiant Tower Shield","符文无畏塔盾",base
 "Blacksteel Tower Shield","黑钢塔盾",base
+"Runeforged Blacksteel Tower Shield","符文黑钢塔盾",base
 "Runemastered Blacksteel Tower Shield","符文师匠黑钢塔盾",base
 "Runemastered Splintered Tower Shield","符文师匠朽木塔盾",base
 "Painted Tower Shield","彩绘塔盾",base
@@ -1092,8 +1234,13 @@
 "Runeforged Crucible Tower Shield","符文熔铸塔盾",base
 "Runemastered Crucible Tower Shield","符文师匠熔铸塔盾",base
 "Hardwood Targe","硬木圆盾",base
+"Aureate Targe","金辉圆盾",base
 "Golden Targe","耀金圆盾",base
 "Runeforged Golden Targe","符文耀金圆盾",base
+"Runeforged Aureate Targe","符文金辉圆盾",base
+"Grand Targe","华丽圆盾",base
+"Runeforged Grand Targe","符文华丽圆盾",base
+"Runeforged Hardwood Targe","符文硬木圆盾",base
 "Runemastered Hardwood Targe","符文师匠硬木圆盾",base
 "Pelage Targe","毛皮圆盾",base
 "Mammoth Targe","猛犸圆盾",base
@@ -1122,9 +1269,16 @@
 "Runeforged Stratified Targe","符文分层圆盾",base
 "Carved Targe","雕纹圆盾",base
 "Runeforged Carved Targe","符文雕纹圆盾",base
+"Mosaic Targe","厚装圆盾",base
+"Runeforged Mosaic Targe","符文厚装圆盾",base
 "Venerable Defender","庄严护卫",base
+"[DNT-UNUSED] Venerable Defender","庄严护卫",base
 "Runemastered Venerable Defender","符文师匠庄严护卫",base
 "Blazon Crest Shield","饰印纹章盾",base
+"Empyreal Crest Shield","苍穹纹章盾",base
+"Runeforged Empyreal Crest Shield","符文苍穹纹章盾",base
+"Deified Crest Shield","神尊纹章盾",base
+"Runeforged Deified Crest Shield","符文神尊纹章盾",base
 "Runeforged Blazon Crest Shield","符文饰印纹章盾",base
 "Runemastered Blazon Crest Shield","符文师匠饰印纹章盾",base
 "Sigil Crest Shield","魔印纹章盾",base
@@ -1160,6 +1314,8 @@
 "Runeforged Wayward Crest Shield","符文无定纹章盾",base
 "Seer Crest Shield","先知纹章盾",base
 "Runeforged Seer Crest Shield","符文先知纹章盾",base
+"Stoic Crest Shield","清修纹章盾",base
+"Runeforged Stoic Crest Shield","符文清修纹章盾",base
 "Glacial Fortress","冰川要塞",base
 "Runemastered Glacial Fortress","符文师匠冰川要塞",base
 "Broadhead Quiver","宽矢箭袋",base
@@ -1174,7 +1330,9 @@
 "Primed Quiver","精工箭袋",base
 "Penetrating Quiver","穿射箭袋",base
 "Ab Aeterno","无始之时",unique
-"Aerisvane's Wings","艾瑞斯维恩之翼",unique
+"Abyssus","深渊之唤",unique
+"Aegis Aurora","幻芒圣盾",unique
+"Pledge of Absolution","净罪誓约",unique
 "Alkem Eira","神谕",unique
 "Alpha's Howl","极地之眼",unique
 "Apep's Supremacy","艾普的霸权",unique
@@ -1209,6 +1367,7 @@
 "Bronzebeard","青铜须髯",unique
 "Bushwhack","踏林长靴",unique
 "Cadiro's Gambit","卡迪罗的赌局",unique
+"Caged Mammoth","笼中猛犸",unique
 "Calgyra's Arc","凯尔格拉的弧光",unique
 "Candlemaker","塑烛者",unique
 "Carrion Call","不洁召唤",unique
@@ -1227,6 +1386,7 @@
 "Crown of the Pale King","殒皇之冠",unique
 "Crown of the Victor","胜者桂冠",unique
 "Crown of Thorns","刺棘之冠",unique
+"Daresso's Defiance","德瑞索的卫衣",unique
 "Darkray Vectors","暗雷",unique
 "Death Articulated","死神铰链",unique
 "Deathblow","死神的袭击",unique
@@ -1241,8 +1401,10 @@
 "Doomgate","毁灭雄关",unique
 "Doryani's Prototype","多里亚尼的试作甲",unique
 "Dreadfist","恐惧之拳",unique
+"Dreamer's Benediction","幻梦者的赐福",unique
 "Drillneck","穿心",unique
 "Dunkelhalt","黑暗止步",unique
+"Duskblight","幽暗凋零",unique
 "Dustbloom","尘绽",unique
 "Edyrn's Tusks","艾丁的獠牙",unique
 "Effigy of Cruelty","残酷雕塑",unique
@@ -1255,6 +1417,7 @@
 "Ezomyte Peak","艾兹麦的荣光",unique
 "Facebreaker","毁面者",unique
 "Feathered Fortress","乱羽金城",unique
+"Fidelio","费德里奥",unique
 "Forgotten Warden","遗忘守卫",unique
 "Foxshade","狐毛铠",unique
 "Gamblesprint","博运步伐",unique
@@ -1272,7 +1435,7 @@
 "Hand of Wisdom and Action","智行之手",unique
 "Hateforge","仇恨熔炉",unique
 "Heatshiver","寒焰",unique
-"Horns of Bynden","柏安登的犄角",unique
+"Horns of Brynden","柏安登的犄角",unique
 "Horror's Flight","恐惧之翼",unique
 "Reverie","幻梦曲",unique
 "Hyrri's Ire","西里的战衣",unique
@@ -1285,9 +1448,10 @@
 "Jarngreipr","金石手甲",unique
 "Kaltenhalt","冰霜之镜",unique
 "Kaom's Heart","冈姆的壮志",unique
+"Kaom's Roots","冈姆的稳重之靴",unique
 "Keeper of the Arc","弧光守护者",unique
 "Killjoy","败兴灾星",unique
-"Kingsguard","皇家卫甲",unique
+"The Biting Gale","刺骨狂风",unique
 "Kitoko's Current","奇托克的洪流",unique
 "Leer Cast","共鸣之面",unique
 "March of the Legion","军团的进击",unique
@@ -1308,6 +1472,7 @@
 "Myris Uxor","迈里斯之妇",unique
 "Necromantle","通灵披风",unique
 "Nightscale","夜鳞",unique
+"Nightwalker","循影步",unique
 "Nocturne","夜曲",unique
 "Northpaw","北境凶爪",unique
 "Oaksworn","橡木盟誓",unique
@@ -1336,6 +1501,7 @@
 "Ylfe Ban","禁语",unique
 "Scold's Bridle","禁语",unique
 "Serpent's Lesson","毒蛇的训诫",unique
+"Seven-League Step","神行靴",unique
 "Shackles of the Wretched","悲运之缚",unique
 "Shankgonne","藏锋",unique
 "Sierran Inheritance","山岭的传承",unique
@@ -1345,7 +1511,10 @@
 "Skin of the Loyal","忠诚之肤",unique
 "Snakebite","蝮吻",unique
 "Solus Ipse","形单影只",unique
+"Sorrowshroud","哀痛裹纱",unique
 "Soul Mantle","祖灵之约",unique
+"Spinehail","棘刺冰雹",unique
+"Stalwart Ode","坚毅颂歌",unique
 "Starkonja's Head","斯塔空加之首",unique
 "Sunsplinter","烈阳残片",unique
 "Svalinn","斯瓦林",unique
@@ -1358,16 +1527,21 @@
 "The Black Insignia","黑盗勋章",unique
 "The Brass Dome","巨铜之顶",unique
 "The Bringer of Rain","祭礼之雨",unique
+"The Celestial Brace","天界拥怀",unique
 "The Coming Calamity","灵魂甲胄",unique
 "The Covenant","血誓",unique
-"The Dancing Mirage","跃舞蜃影",unique
+"Vow of Naoma","娜奥玛之誓",unique
 "The Devouring Diadem","吞噬者王冠",unique
 "The Eternal Spark","永恒火花",unique
+"The Fallen Formation","溃灭之阵",unique
+"The Hallowed Monarch","圣洁君临",unique
 "The Hollow Mask","空洞面罩",unique
+"The Honoured Dead","以死为荣",unique
 "The Road Warrior","征途之士",unique
 "The Infinite Pursuit","无尽之距",unique
 "The Knight-errant","豪侠骑士",unique
 "The Lethal Draw","攫命",unique
+"The Leviathan","海怪",unique
 "The Master's Reach","主宰之握",unique
 "The Mutable Star","易变星辰",unique
 "The Prisoner's Manacles","囚徒的镣铐",unique
@@ -1375,14 +1549,18 @@
 "The Smiling Knight","笑面骑士",unique
 "The Sunken Vessel","沉没之舟",unique
 "The Surrender","降伏",unique
+"The Thaumic Draw","奇术引弦",unique
 "The Three Dragons","三龙战纪",unique
 "The Unleashed","破禁者",unique
 "The Vertex","谜容",unique
 "The Vile Knight","厄难骑士",unique
+"The Wanderer","游荡者",unique
 "Threaded Light","明光丝缕",unique
 "Thrillsteel","惊险刺激",unique
 "Thunderfist","轰天雷",unique
+"Thunderstep","雷鸣步伐",unique
 "Titanrot Cataphract","巨人灾星甲胄",unique
+"Torchoak Step","火柳胫甲",unique
 "Trampletoe","踏趾靴",unique
 "Treefingers","树之指",unique
 "Valako's Vice","瓦拉库的离奇",unique
@@ -1413,12 +1591,17 @@
 "Amanamu's Gaze","埃曼纳姆的凝视",base
 "Kurgal's Gaze","古加尔的凝视",base
 "Legacy of Adonia's Ego","阿多尼娅的自我之遗产",base
+"Legacy of Aegis Aurora","幻芒圣盾之遗产",base
+"Legacy of Alkem Eira","神谕之遗产",base
 "Legacy of Amor Mandragora","爱神曼陀罗之遗产",base
 "Legacy of Ashrend","拂烬之遗产",base
 "Legacy of Blackbraid","黑髻之遗产",base
+"Legacy of Bluetongue","幽蓝毒舌之遗产",base
+"Legacy of Brain Rattler","脑乱者之遗产",base
 "Legacy of Bramblejack","刺棘宝甲之遗产",base
 "Legacy of Briarpatch","荆皮护靴之遗产",base
 "Legacy of Briskwrap","荒途之遗产",base
+"Legacy of Bristleboar","棘体猪肤之遗产",base
 "Legacy of Brynhand's Mark","布琳翰德印记之遗产",base
 "Legacy of Bushwhack","踏林长靴之遗产",base
 "Legacy of Candlemaker","塑烛者之遗产",base
@@ -1426,32 +1609,47 @@
 "Legacy of Crown of Thorns","刺棘之冠之遗产",base
 "Legacy of Cursecarver","刻咒之遗产",base
 "Legacy of Deathblow","死神的袭击之遗产",base
+"Legacy of Deidbell","丧钟之遗产",base
+"Legacy of Dionadair","御身守卫之遗产",base
 "Legacy of Duality","二元一体之遗产",base
 "Legacy of Dunkelhalt","黑暗止步之遗产",base
 "Legacy of Dusk Vigil","暮色守望之遗产",base
+"Legacy of Edyrn's Tusks","艾丁的獠牙之遗产",base
 "Legacy of Elevore","艾尔弗雷之遗产",base
 "Legacy of Erian's Cobble","阿里安的拼凑之遗产",base
-"Legacy of A Worthy Foe","劲敌之遗产",base
+"Legacy of Ervig's Cane","厄维格之杖之遗产",base
+"Legacy of Eyes of the Runefather","符父之眼之遗产",base
 "Legacy of Ezomyte Peak","艾兹麦的荣光之遗产",base
 "Legacy of Facebreaker","毁面者之遗产",base
 "Legacy of Foxshade","狐毛铠之遗产",base
+"Legacy of Gatecrasher","破门者之遗产",base
+"Legacy of Greentusk","翠绿獠牙之遗产",base
 "Legacy of Greymake","苍髯皓首之遗产",base
 "Legacy of Hoghunt","猎猪大棒之遗产",base
-"Legacy of Horns of Bynden","柏安登的犄角之遗产",base
+"Legacy of Horns of Brynden","柏安登的犄角之遗产",base
 "Legacy of Hrimnor's Hymn","雷姆诺的夺命凶器之遗产",base
+"Legacy of Ironbound","铁箍战弓之遗产",base
 "Legacy of Keeper of the Arc","弧光守护者之遗产",base
 "Legacy of Kingsguard","皇家卫甲之遗产",base
+"Legacy of Legionstride","军团的进击之遗产",base
 "Legacy of Lifesprig","生机之记之遗产",base
 "Legacy of Mjölner","沉默之雷之遗产",base
 "Legacy of Northpaw","北境凶爪之遗产",base
+"Legacy of Oaksworn","橡木盟誓之遗产",base
 "Legacy of Obern's Bastion","欧本的壁垒之遗产",base
 "Legacy of Olrovasara","欧罗瓦萨拉之遗产",base
 "Legacy of Quill Rain","骤雨之弦之遗产",base
+"Legacy of Redbeak","赤红短刃之遗产",base
+"Legacy of Rondel de Ezo","艾佐的诗篇之遗产",base
 "Legacy of Runeseeker's Call","符文猎手的呼唤之遗产",base
 "Legacy of Serle's Grit","瑟尔的坚毅之遗产",base
+"Legacy of Seske's Spoon","塞丝克的汤匙之遗产",base
+"Legacy of Shiversting","寒光剑之遗产",base
 "Legacy of Spiteful Floret","怨毒之花之遗产",base
 "Legacy of Starkonja's Head","斯塔空加之首之遗产",base
 "Legacy of Svalinn","斯瓦林之遗产",base
+"Legacy of The Blood Thorn","血棘之遗产",base
+"Legacy of The Fallen Formation","溃灭之阵之遗产",base
 "Legacy of The Knight-errant","豪侠骑士之遗产",base
 "Legacy of The Sentry","哨望之遗产",base
 "Legacy of The Smiling Knight","笑面骑士之遗产",base
@@ -1463,6 +1661,9 @@
 "Legacy of Tyranny's Grip","暴政之握之遗产",base
 "Legacy of Wanderlust","苦行之履之遗产",base
 "Legacy of Wings of Caelyn","凯琳飞翼之遗产",base
+"Legacy of Winter's Bite","寒冬噬咬之遗产",base
+"Legacy of Wulfsbane","伍夫之难之遗产",base
+"Soul Core of Vizoma","维佐马的灵核",base
 "Tecrod's Gaze","特克罗的凝视",base
 "Ulaman's Gaze","乌拉曼的凝视",base
 "Thawing Charm","融冰咒符",base
@@ -1495,10 +1696,12 @@
 "Gargantuan Mana Flask","恢弘魔力药剂",base
 "Transcendent Mana Flask","非凡魔力药剂",base
 "Ultimate Mana Flask","终极魔力药剂",base
+"Anemic Flask","贫血药剂",base
 "Arakaali's Gift","阿拉卡力的礼物",unique
 "Beira's Anguish","贝拉的苦楚",unique
 "Blood of the Warrior","战士之血",unique
 "Breath of the Mountains","群山之息",unique
+"Cradle of Blood","血色摇篮",unique
 "Forsaken Bangle","遗弃手镯",unique
 "For Utopia","为了乌托邦",unique
 "Lavianga's Spirits","拉维安加之灵",unique
@@ -1515,6 +1718,7 @@
 "Valako's Roar","瓦拉克怒吼",unique
 "Alchemist's Boon","炼金师的恩典",gem
 "Ancestral Cry","先祖战吼",gem
+"Arcane Parry","奥术招架",gem
 "Archmage","大法师",gem
 "Armour Piercing Rounds","贯甲弹药",gem
 "Attrition","持久鏖战",gem
@@ -1531,11 +1735,13 @@
 "Combat Frenzy","战斗狂怒",gem
 "Convalescence","康复",gem
 "Cull The Weak","终结弱者",gem
+"Cyclone","旋风斩",gem
 "Dark Effigy","黑暗塑像",gem
 "Defiance Banner","抗争战旗",gem
 "Detonating Arrow","爆破箭",gem
 "Dread Banner","恐怖战旗",gem
 "Electrocuting Arrow","电殛箭",gem
+"Elemental Confluence","元素汇流",gem
 "Elemental Conflux","元素汇流",gem
 "Elemental Invocation","元素祈求",gem
 "Elemental Sundering","元素碎裂",gem
@@ -1556,7 +1762,7 @@
 "Freezing Salvo","冻结齐射",gem
 "Frost Darts","冰霜飞镖",gem
 "Frozen Locus","冰凌座",gem
-"Galvanic Shards","电光散射",gem
+"Shockburst Shards","震爆弹片",gem
 "Gas Arrow","瓦斯之箭",gem
 "Gas Grenade","瓦斯榴弹",gem
 "Gathering Storm","聚风雨",gem
@@ -1580,8 +1786,9 @@
 "Magnetic Salvo","磁性齐射",gem
 "Mana Remnants","魔力残片",gem
 "Mantra of Destruction","毁灭之兆",gem
-"Mirage Archer","幻影射手",gem
+"Projected Mirage","蜃影射手",gem
 "Molten Blast","熔岩爆裂",gem
+"Molten Forge","熔火锻炉",gem
 "Mortar Cannon","迫击大炮",gem
 "Oil Barrage","黏油炮弹",gem
 "Oil Grenade","黏油榴弹",gem
@@ -1600,9 +1807,11 @@
 "Resonating Shield","共振护盾",gem
 "Sacrifice","替代牺牲",gem
 "Scavenged Plating","装甲回收",gem
+"Scrap Collector","废料回收",gem
+"Shadow Assault","暗影突袭",gem
 "Shard Scavenger","碎片回收",gem
 "Shield Wall","盾墙",gem
-"Shockburst Rounds","震爆弹药",gem
+"Galvanic Rounds","电能弹药",gem
 "Shockchain Arrow","连环震击箭",gem
 "Siege Cascade","摧城倾泻",gem
 "Siphon Elements","汲取元素",gem
@@ -1653,40 +1862,63 @@
 "Rampage","横冲直撞",gem
 "Bind Spectre","束缚灵体",gem
 "Bitter Dead","苦涩死亡",gem
+"Blade Conduit","轰雷之剑",gem
+"Blade of Night","暗夜之刃",gem
+"Blade Plunge","刃爆",gem
+"Blade Vortex","飞刃风暴",gem
 "Blasphemy","诅咒光环",gem
 "Blood Hunt","猎血寻腥",gem
+"Bloodied Blade","浸血之刃",gem
+"Blood Rage","狂野怒火",gem
 "Bone Offering","装甲奉献",gem
 "Boneshatter","七伤破",gem
 "Briarpatch","荆刺之缚",gem
 "Cast on Critical","暴击时施放",gem
-"Cast on Dodge","躲闪时施放",gem
+"Cast on Dodge","翻滚时施放",gem
 "Cast on Elemental Ailment","元素异常状态时施放",gem
 "Cast on Minion Death","召唤生物死亡时施放",gem
+"Charged Slash","充能挥砍",gem
 "Charged Staff","充能杖",gem
+"Cloak of Darkness","黑暗斗篷",gem
+"Cluster Trap","集束陷阱",gem
+"Cobra Lash","毒蛇鞭击",gem
 "Comet","彗星落",gem
+"Concussive Trap","震荡陷阱",gem
 "Conductive Runes","导电符文",gem
 "Contagion","瘟疫",gem
+"Contingency Plan","应急方案",gem
 "Despair","绝望",gem
+"Detonate","引爆",gem
 "Detonate Dead","爆灵术",gem
 "Detonate Living","活体引爆",gem
 "Disengage","退避三舍",gem
+"Duplicity","双面诡诈",gem
 "Earthquake","震地",gem
+"Earthrend","裂地斩",gem
 "Earthshatter","尖刺战吼",gem
+"Echoing Strikes","回音击",gem
+"Eclipse","黑暗之蚀",gem
+"Electrocution Trap","电殛陷阱",gem
 "Ember Fusillade","灰烬连射",gem
 "Enfeeble","衰弱",gem
+"Engage","迅猛突刺",gem
 "Escape Shot","逃脱射击",gem
 "Essence Drain","精华吸取",gem
 "Eternal March","永恒行军",gem
 "Eternal Rage","永恒狂怒",gem
+"Ethereal Knives","虚空匕首",gem
+"Eviscerate","剔骨",gem
 "Explosive Transmutation","烈性转化",gem
 "Eye of Winter","凛冬之眼",gem
 "Falling Thunder","霹雳闪",gem
 "Ferocious Roar","凶蛮咆哮",gem
 "Firestorm","烈炎风暴",gem
+"Fire Trap","火焰陷阱",gem
 "Flameblast","烈焰爆破",gem
 "Flame Wall","烈焰之墙",gem
 "Flicker Strike","闪现打击",gem
 "Fragments Of The Past","往昔碎片",gem
+"Freezing Trap","冻结陷阱",gem
 "Frostbolt","寒冰弹",gem
 "Frost Bomb","寒霜爆",gem
 "Frostflame Nova","霜焰新星",gem
@@ -1695,7 +1927,10 @@
 "Ghost Dance","幽灵舞步",gem
 "Glacial Cascade","冰川之刺",gem
 "Glacial Lance","冰川长枪",gem
+"Gladiator's Prowess","角斗士的勇武",gem
+"Grim Bargain","黑暗交易",gem
 "Grim Pillars","阴森之柱",gem
+"Haemorrhage","血流不止",gem
 "Herald of Ash","灰烬之捷",gem
 "Herald of Ice","寒冰之捷",gem
 "Herald of Thunder","闪电之捷",gem
@@ -1705,6 +1940,8 @@
 "Ice Strike","幽寒打",gem
 "Incinerate","烧毁",gem
 "Infernal Cry","炽焰战吼",gem
+"Intimidate","威吓",gem
+"Jagged Edge","锯齿锋刃",gem
 "Killing Palm","终结掌",gem
 "Leap Slam","跃击",gem
 "Leylines","地脉",gem
@@ -1714,27 +1951,40 @@
 "Lightning Warp","闪电传送",gem
 "Lingering Illusion","徘徊幻影",gem
 "Mana Tempest","魔力风暴",gem
+"Nightmare","梦魇",gem
+"Null Trap","虚空陷阱",gem
 "Orb of Storms","风暴漩涡",gem
 "Pain Offering","苦痛奉献",gem
+"Perforate","连环突刺",gem
+"Pestilent Volley","瘟疫齐射",gem
 "Plague Bearer","瘟疫使者",gem
+"Poison Trap","剧毒陷阱",gem
 "Powered by Verisium","维金供能",gem
 "Rain of Arrows","箭雨",gem
 "Rain of Blades","刀刃之雨",gem
+"Rain of Steel","钢铁之雨",gem
 "Raise Zombie","魔卫复苏",gem
 "Rapid Assault","极速进攻",gem
 "Refutation","反制",gem
 "Remnants of Kalguur","卡古兰残片",gem
+"Rending Dash","撕裂冲刺",gem
 "Repulsion","斥退",gem
 "Rhoa Mount","恐喙鸟坐骑",gem
 "Artillery Ballista","火力弩炮",gem
 "Rolling Magma","熔岩奔涌",gem
 "Rolling Slam","轰动猛击",gem
 "Runic Reprieve","符文援护",gem
+"Sandblast","流沙冲击",gem
+"Sand Scour","沙暴斩",gem
 "Savage Fury","凶蛮怒火",gem
+"Seething Metal","沸腾金属",gem
 "Seismic Cry","震地战吼",gem
+"Shadow Extraction","暗影萃取",gem
 "Shattering Palm","冰裂掌",gem
 "Shield Charge","重盾冲锋",gem
+"Shock and Awe","雷霆震慑",gem
 "Shockwave Totem","震波图腾",gem
+"Shroud","幽影",gem
 "Skeletal Arsonist","魔侍焚焰使",gem
 "Skeletal Brute","魔侍蛮兵",gem
 "Skeletal Cleric","魔侍祭司",gem
@@ -1742,12 +1992,16 @@
 "Skeletal Reaver","魔侍掠夺者",gem
 "Skeletal Sniper","魔侍神射手",gem
 "Skeletal Storm Mage","魔侍风暴法师",gem
+"Skewer","穿膛",gem
 "Skyfall","天降杀机",gem
+"Slicing Winds","凌迟之风",gem
 "Sniper's Mark","狙击印记",gem
+"Soul Extraction","灵魂萃取",gem
 "Spark","电球",gem
 "Spearfield","枪林矛阵",gem
 "Spell Totem","法术图腾",gem
 "Spiral Volley","螺旋齐射",gem
+"Spirits of Solerai","索瑞之灵",gem
 "Staggering Palm","惊风掌",gem
 "Sunder","大地震击",gem
 "Supercharged Slam","蓄威神锤",gem
@@ -1758,6 +2012,8 @@
 "Trail of Caltrops","铁蒺藜之路",gem
 "Triskelion Cascade","三耀辉轮",gem
 "Verisium Manifestations","维金化形",gem
+"Viper's Bite","毒蛇之咬",gem
+"Viper Strike","蝮蛇打击",gem
 "Volcanic Fissure","火山裂缝",gem
 "Volcano","火山",gem
 "Voltaic Barrier","电能屏障",gem
@@ -1766,43 +2022,60 @@
 "Walking Calamity","灾厄行者",gem
 "Wardbound Minions","结界仆从",gem
 "Wave of Frost","寒霜浪涌",gem
+"Weaver's Trap","织网者陷阱",gem
 "Whirling Assault","旋风击",gem
+"Whirling Blades","回旋之刃",gem
 "Whirling Slash","回旋挥斩",gem
+"Whispers of the Damned","亡者低语",gem
 "Wind Blast","迅风爆",gem
 "Wolf Pack","狼群",gem
 "Pounce","巨狼猛扑",gem
-"Projectile Acceleration I","投射物加速 I",gem
-"Projectile Acceleration III","投射物加速 III",gem
-"Projectile Acceleration II","投射物加速 II",gem
+"Worldcutter","裂界斩",gem
+"Projectile Acceleration","投射物加速",gem
+"Ballistics","弹道学",gem
+"Phasing","迷踪",gem
+"Abundant Remnants I","丰裕残片 I",gem
+"Abundant Remnants II","丰裕残片 II",gem
 "Aftershock I","余震 I",gem
 "Aftershock II","余震 II",gem
-"Ambush","伏击",gem
+"Find Weakness","寻找弱点",gem
+"Amplification","增幅",gem
+"Ancestral Advantage","先祖优势",gem
 "Arcane Surge","秘术增强",gem
 "Rapid Casting I","快速施法 I",gem
-"Rapid Casting III","快速施法 III",gem
+"Shifting Rapid Casting","变幻快速施法",gem
 "Rapid Casting II","快速施法 II",gem
+"Atmospheric Mana","大气魔力",gem
+"Beguiling Shades","惑敌幽影",gem
 "Behead I","斩首 I",gem
 "Behead II","斩首 II",gem
 "Biting Frost I","刺骨寒意 I",gem
 "Biting Frost II","刺骨寒意 II",gem
+"Blade Eruption","刀刃爆发",gem
 "Blazing Critical","炽烈绝杀",gem
-"Blind I","致盲 I",gem
-"Blind II","致盲 II",gem
+"Surprise Attack","奇袭",gem
+"Blinding Potency","致盲效能",gem
+"Bloodthirst","血气",gem
+"Blood Reave","鲜血收割",gem
 "Knockback","击退",gem
-"Bounty I","丰饶 I",gem
+"Bounty","丰饶",gem
 "Bounty II","丰饶 II",gem
+"Breaking Pin","破坏定身",gem
+"Break Posture","摧垮架势",gem
 "Brittle Armour","脆弱护甲",gem
 "Brutality I","野性残暴 I",gem
-"Brutality III","野性残暴 III",gem
+"Pure Brutality","纯粹残暴",gem
 "Brutality II","野性残暴 II",gem
 "Heightened Accuracy I","精准增强 I",gem
 "Heightened Accuracy II","精准增强 II",gem
 "Burning Inscription","燃烧铭文",gem
 "Bursting Plague","迸发之疫",gem
+"Calculated Traps","谋定陷阱",gem
 "Cannibalism I","吞灵 I",gem
 "Cannibalism II","吞灵 II",gem
 "Catalysing Elements","元素催化",gem
 "Chain I","连锁 I",gem
+"Chain Reaction","连锁反应",gem
 "Chain III","连锁 III",gem
 "Chain II","连锁 II",gem
 "Chaos Attunement","混沌协调",gem
@@ -1810,14 +2083,17 @@
 "Charged Mark","充能印记",gem
 "Clarity I","清晰 I",gem
 "Clarity II","清晰 II",gem
+"Cleaving Stance","劈砍姿态",gem
 "Close Combat I","近战 I",gem
 "Close Combat II","近战 II",gem
+"Cloud Of Vipers","毒蛇之云",gem
 "Cold Exposure","冰霜曝露",gem
 "Cold Attunement","冰霜协调",gem
 "Cold Mastery","冰霜专精",gem
-"Cold Penetration","冰霜穿透",gem
+"Elemental Penetration","元素穿透",gem
 "Combo Finisher I","连击终结 I",gem
 "Combo Finisher II","连击终结 II",gem
+"Combustion","燃烧",gem
 "Escalating Poison","毒性加剧",gem
 "Concentrated Area","范围集中",gem
 "Concussive Runes","震荡符文",gem
@@ -1828,66 +2104,77 @@
 "Corrosion","腐蚀",gem
 "Corrupting Cry I","腐化战吼 I",gem
 "Corrupting Cry II","腐化战吼 II",gem
-"Shock Conduction","感电传导",gem
+"Shock Conduction I","感电传导 I",gem
 "Shock Conduction II","感电传导 II",gem
 "Creeping Chill","蔓延霜寒",gem
 "Crescendo I","渐入佳境 I",gem
-"Crescendo III","渐入佳境 III",gem
+"Ancestral Crescendo","先祖强音",gem
 "Crescendo II","渐入佳境 II",gem
+"Dark Torture","黑暗折磨",gem
 "Coursing Current","奔雷疾走",gem
 "Deadly Herald","致命之捷",gem
 "Deadly Poison I","致命毒素 I",gem
 "Deadly Poison II","致命毒素 II",gem
-"Projectile Deceleration I","投射物减速 I",gem
-"Projectile Deceleration II","投射物减速 II",gem
+"Decay","朽坏",gem
+"Heavy Projectiles I","沉重投射物 I",gem
+"Heavy Projectiles II","沉重投射物 II",gem
 "Deep Cuts I","凌迟 I",gem
 "Deep Cuts II","凌迟 II",gem
 "Deep Freeze","深度冻结",gem
+"Defensive Stance","防御姿态",gem
 "Armour Demolisher I","护甲破坏者 I",gem
 "Armour Demolisher II","护甲破坏者 II",gem
+"Dismember I","肢解 I",gem
+"Dismember II","肢解 II",gem
 "Drain Ailments","异常状态吸收",gem
+"Durability II","耐久度 II",gem
 "Echoing Cry","回荡战嚎",gem
 "Electrocute","触电",gem
 "Elemental Army","元素大军",gem
 "Elemental Discharge","元素解放",gem
 "Elemental Focus","元素集中",gem
-"Empowered Sparks I","强化火花 I",gem
-"Empowered Sparks II","强化火花 II",gem
+"Charged Sparks","充能电球",gem
+"Polar Sparks","极地电球",gem
 "Slow Potency","减速效能",gem
 "Enraged Warcry I","燃怒战吼 I",gem
 "Enraged Warcry II","燃怒战吼 II",gem
 "Poison I","中毒 I",gem
 "Poison III","中毒 III",gem
 "Poison II","中毒 II",gem
+"Eroding Sands","侵蚀之沙",gem
+"Escalating Totems","增强图腾",gem
 "Essence Harvest","收割精华",gem
 "Eternal Flame I","长明烈焰 I",gem
-"Eternal Flame III","长明烈焰 III",gem
+"Inferno","炼狱火海",gem
 "Eternal Flame II","长明烈焰 II",gem
 "Eternal Mark","永恒印记",gem
+"Excision","剜除",gem
 "Execute I","处决 I",gem
 "Execute III","处决 III",gem
 "Execute II","处决 II",gem
 "Expand","扩展",gem
-"Exploit Weakness","开发要害",gem
+"Exploit Weakness","弱点击破",gem
 "Accelerated Growth","迅猛绽放",gem
-"Accelerated Growth II","迅猛绽放II",gem
+"Malignant Growth","恶性生长",gem
+"Explosive Retreat","爆破撤退",gem
 "Exposing Cry","洞悉战嚎",gem
-"Fan The Flames","煽风点火",gem
+"Fan The Flames I","煽风点火 I",gem
 "Fan The Flames II","煽风点火II",gem
 "Compressed Duration I","持续时间压缩 I",gem
 "Compressed Duration II","持续时间压缩 II",gem
 "Feeding Frenzy I","狂噬 I",gem
 "Feeding Frenzy II","狂噬 II",gem
 "Fiery Death","炽灭",gem
+"Ancestral Inferno","先祖炼狱",gem
 "Fire Exposure","火焰曝露",gem
 "Fire Attunement","火焰协调",gem
 "Fire Mastery","火焰专精",gem
-"Fire Penetration I","火焰穿透 I",gem
 "Fire Penetration II","火焰穿透 II",gem
 "Fist Of Kalguur","卡古兰之拳",gem
 "Fist of War I","战争铁拳 I",gem
 "Fist of War III","战争铁拳 III",gem
 "Fist of War II","战争铁拳 II",gem
+"Font of Anger","愤怒之泉",gem
 "Font of Blood","血脉源泉",gem
 "Font of Mana","魔力源泉",gem
 "Font of Rage","怒火源泉",gem
@@ -1896,8 +2183,13 @@
 "Fortress II","坚城 II",gem
 "Frostfire","霜火",gem
 "Frost Nexus","封冻枢纽",gem
+"Galvanising Blades I","电光之刃 I",gem
+"Galvanising Blades II","电光之刃 II",gem
 "Freeze","冻结",gem
+"Glorious Carnage","光耀屠杀",gem
 "Gorge","狼吞虎咽",gem
+"Gouge","穿凿",gem
+"Growing Storm","膨胀风暴",gem
 "Healing Runes","治疗符文",gem
 "Heavy Swing","沉重挥舞",gem
 "Heightened Curse","强效诅咒",gem
@@ -1910,20 +2202,26 @@
 "Ignite I","点燃 I",gem
 "Ignite III","点燃 III",gem
 "Ignite II","点燃 II",gem
-"Immolate","献祭",gem
+"Immolate","焚祭",gem
 "Impact Shockwave","冲击震波",gem
+"Impaling Blade I","穿刺之刃 I",gem
+"Impaling Blade III","穿刺之刃 III",gem
+"Impaling Blade II","穿刺之刃 II",gem
 "Impending Doom","末日将至",gem
-"Inexorable Critical I","命定绝杀 I",gem
-"Inexorable Critical II","命定绝杀 II",gem
+"Imminent Doom","末日迫近",gem
+"Inexorable Critical","无情暴击",gem
+"Avowed Inexorable Critical","誓约无情暴击",gem
+"Infernal Empowerment","炼狱强化",gem
 "Infernal Legion I","炎军 I",gem
 "Infernal Legion III","炎军 III",gem
 "Infernal Legion II","炎军 II",gem
 "Cooldown Recovery I","冷却回复 I",gem
 "Cooldown Recovery II","冷却回复 II",gem
+"Inner Rage","怒火中烧",gem
 "Efficiency I","效能 I",gem
 "Efficiency II","效能 II",gem
-"Jagged Ground I","崎岖之地 I",gem
-"Jagged Ground II","崎岖之地 II",gem
+"Jagged Ground","崎岖之地",gem
+"Tectonic Ground","断层地面",gem
 "Bleed I","流血 I",gem
 "Bleed IV","流血 IV",gem
 "Bleed III","流血 III",gem
@@ -1937,17 +2235,17 @@
 "Lightning Exposure","闪电曝露",gem
 "Lightning Attunement","闪电协调",gem
 "Lightning Mastery","闪电专精",gem
-"Lightning Penetration","闪电穿透",gem
 "Longshot I","远射 I",gem
 "Longshot II","远射 II",gem
+"Lunar Bombardment","月华轰击",gem
 "Magnified Area I","范围扩大 I",gem
 "Magnified Area II","范围扩大 II",gem
 "Maim","瘫痪",gem
 "Mana Flare","魔力耀斑",gem
-"Mark of Siphoning","虹吸印记",gem
+"Mark of Siphoning I","虹吸印记 I",gem
 "Mark of Siphoning II","虹吸印记II",gem
 "Rapid Attacks I","快速攻击 I",gem
-"Rapid Attacks III","快速攻击 III",gem
+"Frantic Rapid Attacks","狂乱速攻",gem
 "Rapid Attacks II","快速攻击 II",gem
 "Meat Shield I","肉盾 I",gem
 "Meat Shield II","肉盾 II",gem
@@ -1956,15 +2254,20 @@
 "Minion Splash II","召唤生物溅射伤害 II",gem
 "Mobility","机动",gem
 "Momentum","动量",gem
+"Multitrap","多重陷阱",gem
 "Neural Overload","神经超载",gem
-"Nova Projectiles I","新星投射物 I",gem
-"Nova Projectiles II","新星投射物 II",gem
+"Nova Projectiles","新星投射物",gem
+"Burst Nova","爆裂新星",gem
 "Opening Move","起手式",gem
+"Open Wound","开放创口",gem
+"Open Wound II","开放创口 II",gem
 "Overabundance I","冗余 I",gem
 "Overabundance II","冗余 II",gem
-"Overcharge","过载",gem
+"Overchannel","超载引导",gem
+"Overamplification","过度增幅",gem
 "Stun I","晕眩 I",gem
-"Stun III","晕眩 III",gem
+"Overpowering Fury","无上狂怒",gem
+"Relentless Stun","无休晕眩",gem
 "Stun II","晕眩 II",gem
 "Perpetual Charge","永续充能",gem
 "Prolonged Duration I","持续时间延长 I",gem
@@ -1973,50 +2276,72 @@
 "Pierce I","穿透 I",gem
 "Pierce III","穿透 III",gem
 "Pierce II","穿透 II",gem
-"Pin I","定身 I",gem
+"Pin","定身",gem
+"Pinned","定身",gem
 "Pinpoint Critical","精准暴击",gem
 "Pin III","定身 III",gem
 "Pin II","定身 II",gem
-"Practical Magic I","实用魔法I",gem
-"Practical Magic II","实用魔法II",gem
+"Planned Fuse","预设引信",gem
+"Practical Magic","实用魔法",gem
+"Practical Magic II","实用魔法 II",gem
 "Precision I","精准 I",gem
 "Precision II","精准 II",gem
 "Elemental Armament I","元素军械 I",gem
-"Elemental Armament III","元素军械 III",gem
 "Elemental Armament II","元素军械 II",gem
 "Charge Profusion I","能量球激增 I",gem
 "Charge Profusion II","能量球激增 II",gem
+"Prolonged Electrocution","持久触电",gem
+"Puppet Master I","傀儡大师 I",gem
+"Puppet Master II","傀儡大师 II",gem
+"Quench","淬灭",gem
 "Rage I","狂怒 I",gem
 "Rage III","狂怒 III",gem
 "Rage II","狂怒 II",gem
 "Rending Apex","撕裂巅峰",gem
+"Reprieve","援护",gem
+"Resilient Shades I","坚韧幽影 I",gem
+"Resilient Shades II","坚韧幽影 II",gem
 "Rising Tempest","风暴骤起",gem
 "Runeforged Blades","符文之刃",gem
 "Runic Extraction","符文提取",gem
 "Runic Infusion","符文灌注",gem
+"Sand and Death","黄沙与死亡",gem
+"Sandstorm","沙暴",gem
 "Multishot I","多重射击 I",gem
 "Multishot II","多重射击 II",gem
 "Scouring Flame","涤罪之火",gem
 "Searing Flame I","焚躯烈焰 I",gem
+"Searing Flame III","焚躯烈焰 III",gem
 "Searing Flame II","焚躯烈焰 II",gem
 "Second Wind I","助力之风 I",gem
 "Second Wind III","助力之风 III",gem
 "Second Wind II","助力之风 II",gem
+"Sharpened Blades","锐化之刃",gem
+"Shattering Parry","碎裂招架",gem
+"Sitting Duck","活靶子",gem
+"Skitterbots","探测机兽",gem
 "Tectonic Slams","破釜一击",gem
 "Soul Drain","魂魔榨取",gem
 "Mana Leech","魔力偷取",gem
+"Spectral Staggershot","幻灵搓射",gem
+"Spectral Twinshot","幻灵双射",gem
 "Spell Echo","施法回响",gem
-"Armour Break I","护甲破损 I",gem
-"Armour Break III","护甲破损 III",gem
-"Armour Break II","护甲破损 II",gem
+"Armour Break","护甲粉碎",gem
+"Armour Break III","护甲粉碎 III",gem
+"Armour Break II","护甲粉碎 II",gem
 "Stormfire","风暴之炎",gem
+"Stunforged","晕眩锤锻",gem
 "Supercritical","特化暴击",gem
-"Thrill of the Kill","杀戮快感",gem
+"Thrill of the Kill I","杀戮快感 I",gem
 "Thrill of the Kill II","杀戮快感II",gem
 "Unleash","释出",gem
+"Unstable Ground","摇晃地面",gem
+"Vampirism","吸血主义",gem
 "Vitality I","活力 I",gem
 "Vitality II","活力 II",gem
+"Volatile Shades","无常幽影",gem
 "Wildfire","野火",gem
+"Wind Blades","疾风刃",gem
 "Window of Opportunity I","大好时机 I",gem
 "Window of Opportunity II","大好时机 II",gem
 "Withering Touch","凋零之触",gem
@@ -2030,10 +2355,10 @@
 "Alignment I","相性 I",gem
 "Alignment III","相性 III",gem
 "Alignment II","相性 II",gem
-"Ambrosia","仙馔",gem
+"Ambrosia I","仙馔 I",gem
 "Ambrosia II","仙馔 II",gem
 "Ammo Conservation I","节省弹药 I",gem
-"Ammo Conservation III","节省弹药 III",gem
+"Measured Ammo Conservation","从容节省弹药",gem
 "Ammo Conservation II","节省弹药 II",gem
 "Ancestral Call I","先祖召唤 I",gem
 "Ancestral Call II","先祖召唤 II",gem
@@ -2041,19 +2366,21 @@
 "Urgent Totems III","紧急图腾 III",gem
 "Urgent Totems II","紧急图腾 II",gem
 "Armour Explosion","护甲爆破",gem
+"Armour Implosion","护甲内爆",gem
 "Astral Projection","星界投射",gem
 "Barbs I","荆棘倒刺 I",gem
 "Barbs III","荆棘倒刺 III",gem
 "Barbs II","荆棘倒刺 II",gem
 "Battershout","震撼战吼",gem
 "Bidding I","奉命 I",gem
-"Bidding III","奉命 III",gem
+"Master's Will","主宰之令",gem
 "Bidding II","奉命 II",gem
 "Blindside","盲点",gem
 "Bone Shrapnel","钙质碎片",gem
 "Brambleslam","遍地荆棘",gem
 "Branching Fissures I","分叉裂缝 I",gem
 "Branching Fissures II","分叉裂缝 II",gem
+"Break Endurance","崩解耐力",gem
 "Brink I","崩溃边缘 I",gem
 "Brink II","崩溃边缘 II",gem
 "Burgeon I","迅猛增幅 I",gem
@@ -2066,7 +2393,9 @@
 "Charged Shots I","充能射击 I",gem
 "Charged Shots II","充能射击 II",gem
 "Clash","形势逆转",gem
+"Cold Inhibitor","冰霜抑制器",gem
 "Commiserate","以己度人",gem
+"Conceal","隐匿",gem
 "Concoct I","调和术 I",gem
 "Concoct II","调和术 II",gem
 "Considered Casting","审慎施法",gem
@@ -2075,6 +2404,7 @@
 "Crackling Barrier","霹雳屏障",gem
 "Crater","陨坑",gem
 "Crazed Minions","癫狂召唤生物",gem
+"From the Icy Brink","自冰封边缘",gem
 "Crystalline Shards","水晶碎片",gem
 "Culling Strike I","终结 I",gem
 "Culling Strike II","终结 II",gem
@@ -2083,8 +2413,9 @@
 "Cursed Ground","诅咒之地",gem
 "Danse Macabre","死亡之舞",gem
 "Deadly Resolve","致命决心",gem
+"Deatheater","食死徒",gem
 "Deathmarch","终末行军",gem
-"Decaying Hex","衰颓魔蛊",gem
+"Decaying Hex","朽坏魔蛊",gem
 "Defy I","顽抗 I",gem
 "Defy II","顽抗 II",gem
 "Delayed Gratification","延迟满足",gem
@@ -2101,7 +2432,7 @@
 "Double Barrel I","双管齐下 I",gem
 "Double Barrel III","双管齐下 III",gem
 "Double Barrel II","双管齐下 II",gem
-"Durability","耐久度",gem
+"Durability I","耐久度 I",gem
 "Embitter","苦寒之意",gem
 "Enduring Impact I","持续冲击 I",gem
 "Enduring Impact II","持续冲击 II",gem
@@ -2114,15 +2445,17 @@
 "Short Fuse II","短暂引信 II",gem
 "Extraction","萃取",gem
 "Selfless Remnants","无我残片",gem
+"Fire Inhibitor","火焰抑制器",gem
 "Fluke","运势",gem
 "Focused Curse","聚焦诅咒",gem
-"Fresh Clip I","新装箭匣 I",gem
-"Fresh Clip II","新装箭匣 II",gem
+"Fresh Clip","新装箭匣",gem
+"Rapid Clip","快速箭匣",gem
 "Frozen Spite","冰冻怨恨",gem
 "Gambleshot","投机射击",gem
 "Glacier","冰川",gem
 "Cirel's Cultivation","西雷尔的教化",gem
 "Greatwood II","神木 II",gem
+"Grounding Rod","引雷之柱",gem
 "Haemocrystals","赤炼水晶",gem
 "Hardy Totems I","坚韧图腾 I",gem
 "Hardy Totems II","坚韧图腾 II",gem
@@ -2134,16 +2467,18 @@
 "Boundless Energy I","无边能量 I",gem
 "Boundless Energy II","无边能量 II",gem
 "Incision","创口",gem
-"Inhibitor","抑制器",gem
+"Infusion Inhibitor","灌注抑制器",gem
+"Charge Inhibitor","能量球抑制器",gem
 "Innervate","闪电支配",gem
 "Intense Agony","剧烈痛苦",gem
-"Remnant Potency I","残片效能 I",gem
+"Remnant Potency","残片效能",gem
 "Remnant Potency III","残片效能 III",gem
-"Remnant Potency II","残片效能 II",gem
+"Remnant Resonance","残片共鸣",gem
 "Reinforced Totems I","增强图腾 I",gem
 "Reinforced Totems II","增强图腾 II",gem
 "Last Gasp","亡命之息",gem
-"Living Lightning","活体闪电",gem
+"Lightning Inhibitor","闪电抑制器",gem
+"Living Lightning I","活体闪电 I",gem
 "Living Lightning II","活体闪电 II",gem
 "Long Fuse I","加长引线 I",gem
 "Long Fuse II","加长引线 II",gem
@@ -2161,8 +2496,8 @@
 "Perfection","完美",gem
 "Poison Spores","毒孢迸溅",gem
 "Practiced Combo","娴熟连击",gem
-"Profanity I","不敬 I",gem
-"Profanity II","不敬 II",gem
+"Profanity","亵渎",gem
+"Pervasive Profanity","弥漫亵渎",gem
 "Punch Through","击穿",gem
 "Pursuit I","迫近追逐 I",gem
 "Pursuit III","迫近追逐 III",gem
@@ -2175,7 +2510,7 @@
 "Rearm I","重新武装 I",gem
 "Rearm II","重新武装 II",gem
 "Refraction I","折射 I",gem
-"Refraction III","折射 III",gem
+"Subjugation","强控",gem
 "Refraction II","折射 II",gem
 "Retaliate I","反击 I",gem
 "Retaliate II","反击 II",gem
@@ -2188,18 +2523,19 @@
 "Ricochet II","弹射 II",gem
 "Rip","撕裂",gem
 "Ritualistic Curse","仪祭诅咒",gem
-"Rupture","残破",gem
+"Compound Fracture","破裂之境",gem
 "Sacrificial Lamb I","替罪羔羊 I",gem
 "Sacrificial Lamb II","替罪羔羊 II",gem
 "Salvo","齐射",gem
 "Shocking Leap","电震跃击",gem
 "Electromagnetism","电磁力场",gem
-"Mark for Death","死亡印记",gem
+"Mark for Death I","死亡印记 I",gem
 "Mark for Death II","死亡印记 II",gem
 "Skittering Stone I","飞掠石 I",gem
 "Skittering Stone II","飞掠石 II",gem
 "Spectral Volley","灵体齐射",gem
 "Spell Cascade","多重范围施法",gem
+"Splintering Ice","碎裂寒冰",gem
 "Splinter Totem I","碎片图腾 I",gem
 "Splinter Totem II","碎片图腾 II",gem
 "Static Shocks","静电脉冲",gem
@@ -2213,7 +2549,7 @@
 "Strong Hearted","强健心灵",gem
 "Encroaching Ground","侵蚀地面",gem
 "Swift Affliction I","极速腐化 I",gem
-"Swift Affliction III","极速腐化 III",gem
+"Acute Affliction","剧烈腐化",gem
 "Swift Affliction II","极速腐化 II",gem
 "Syzygy","朔望",gem
 "Tear","撕扯",gem
@@ -2221,8 +2557,8 @@
 "Thornskin II","荆棘皮肤 II",gem
 "Tireless","冷酷",gem
 "Heightened Charges","强化能量球",gem
-"Upheaval I","剧变 I",gem
-"Upheaval II","剧变 II",gem
+"Upheaval","剧变",gem
+"Seismic Upheaval","震地剧变",gem
 "Upwelling I","升流 I",gem
 "Upwelling II","升流 II",gem
 "Vanguard I","先锋 I",gem
@@ -2232,6 +2568,7 @@
 "Volcanic Eruption","熔火喷发",gem
 "Volt","电伏积聚",gem
 "Warm Blooded","温热血脉",gem
+"Wasting Hex","衰败魔蛊",gem
 "Wildshards I","狂野碎片 I",gem
 "Wildshards II","狂野碎片 II",gem
 "Zenith I","天顶 I",gem
@@ -2254,6 +2591,7 @@
 "Heroic Tragedy","英雄的悲歌",unique
 "Megalomaniac","妄想症",unique
 "The Megalomaniac","妄想症",unique
+"Pale Sovereign's Demand","苍白王谕",unique
 "Prism of Belief","信念的棱镜",unique
 "Split Personality","人格分裂",unique
 "The Adorned","浮华",unique
@@ -2305,10 +2643,28 @@
 "Visions of Paradise","乐园幻象",unique
 "Wraeclast Besieged","围困瓦尔克拉斯",unique
 "Glass Shank","玻璃利片",base
+"Phantom Kris","幻影匕首",base
+"Spectral Kris","灵体短剑",base
+"Parrying Dagger","格挡匕首",base
+"Charged Dirk","充能短剑",base
+"Storm Dagger","风暴匕首",base
+"Cinquedea","五指短剑",base
 "Crone Knife","巫妪小刀",base
+"Hexed Blade","巫蛊之刃",base
 "Simple Dagger","朴实匕首",base
-"Skinning Knife","剥皮刀",base
+"Honed Dagger","磨砺匕首",base
+"Skinning Knife","剥皮小刀",base
 "Moon Dagger","月刃匕首",base
+"Crescent Dagger","新月匕首",base
+"Engraved Knife","雕纹小刀",base
+"Ornate Knife","华丽小刀",base
+"Obsidian Dagger","黑曜石匕首",base
+"Midnight Dirk","午夜短剑",base
+"Bloodletting Dagger","放血匕首",base
+"Ritual Dagger","仪式匕首",base
+"Mail Breaker","拆信小刀",base
+"Plate Piercer","破甲刺刃",base
+"Winged Dagger","翼形匕首",base
 "Splintered Flail","碎裂连枷",base
 "Chain Flail","精索连枷",base
 "Holy Flail","神祝连枷",base
@@ -2320,7 +2676,8 @@
 "Bandit Hatchet","盗匪手斧",base
 "Wooden Club","木棒",base
 "Jade Club","翠玉战棒",base
-"Akoyan Club","阿科扬战棒",base
+"Akoyan Club","阿寇亚战棒",base
+"Lumen Mace","流明之锤",base
 "Execratus Hammer","秽咒之锤",base
 "Torment Club","劫难战棒",base
 "Runemastered Torment Club","符文师匠劫难战棒",base
@@ -2353,7 +2710,10 @@
 "Runeforged Morning Star","符文流星锤",base
 "Hardwood Spear","硬木长矛",base
 "Seaglass Spear","海琉长矛",base
-"Akoyan Spear","阿科扬战矛",base
+"Akoyan Spear","阿寇亚战矛",base
+"Bladed Spear","剑刃长矛",base
+"Striking Spear","精标长矛",base
+"Temple Spear","圣殿战矛",base
 "Helix Spear","螺旋长矛",base
 "Ironhead Spear","铁头长矛",base
 "Orichalcum Spear","奥利哈刚战矛",base
@@ -2382,13 +2742,35 @@
 "Runeforged Forked Spear","符文分叉长矛",base
 "Runeforged Barbed Spear","符文倒刺长矛",base
 "Shortsword","短剑",base
+"Runic Shortsword","符文短剑",base
+"Kalguuran Shortsword","卡古兰短剑",base
+"Kopis","双刃弯刀",base
+"Commander Sword","统帅利剑",base
+"Imperial Sword","帝国长剑",base
+"Falchion","弯刃大刀",base
+"Gothic Sword","哥特长剑",base
+"Vampiric Sword","吸血之剑",base
+"Dark Blade","黑暗之刃",base
 "Broadsword","阔剑",base
+"Sanctuary Sword","庇护之剑",base
+"Mortuary Sword","殓骨之剑",base
+"Scimitar","弯刀",base
+"Sabre","骑兵马刀",base
 "Charred Shortsword","焦痕短剑",base
+"Molten Shortsword","熔岩短剑",base
+"Sickle Sword","镰刃剑",base
+"Slaughter Blade","杀戮之刃",base
+"Machete","开山砍刀",base
+"Treasured Blade","珍奇之刃",base
+"Cutlass","军用长刀",base
+"Messer","梅塞尔剑",base
 "Rattling Sceptre","罪孽权杖",base
 "Wrath Sceptre","愤怒权杖",base
+"Chronal Sceptre","时序权杖",base
 "Stoic Sceptre","克己权杖",base
 "Omen Sceptre","预兆权杖",base
 "Shrine Sceptre","圣地权杖",base
+"Clasped Sceptre","握扣权杖",base
 "Withered Wand","凋零法杖",base
 "Dueling Wand","决斗法杖",base
 "Bone Wand","钙石法杖",base
@@ -2397,11 +2779,17 @@
 "Volatile Wand","易变法杖",base
 "Galvanic Wand","电流法杖",base
 "Acrid Wand","刻薄法杖",base
+"Frigid Wand","严寒法杖",base
+"Searing Wand","灼热法杖",base
 "Twisted Wand","扭曲法杖",base
 "Runic Fork","符文之叉",base
 "Runemastered Runic Fork","符文师匠符文之叉",base
 "Crude Bow","粗制弓",base
 "Tribal Bow","部族弓",base
+"Chieftain Bow","酋长之弓",base
+"Double Limb Bow","双臂弓",base
+"Greatbow","巨弓",base
+"Warbow","战弓",base
 "Heavy Bow","重装强弓",base
 "Shortbow","短弓",base
 "Ironwood Shortbow","铁木短弓",base
@@ -2432,11 +2820,14 @@
 "Makeshift Crossbow","拼凑战弩",base
 "Piercing Crossbow","穿刺战弩",base
 "Elegant Crossbow","典雅战弩",base
+"Cumbrous Crossbow","重装战弩",base
+"Dedalian Crossbow","机巧战弩",base
+"Esoteric Crossbow","玄奥战弩",base
+"Extravagant Crossbow","奢华战弩",base
 "Trarthan Cannon","特拉珊火炮",base
 "Tense Crossbow","紧弦战弩",base
 "Flexed Crossbow","弯曲战弩",base
 "Sturdy Crossbow","坚固战弩",base
-"Robust Crossbow","坚固战弩",base
 "Stout Crossbow","粗壮战弩",base
 "Varnished Crossbow","浸漆战弩",base
 "Engraved Crossbow","雕饰战弩",base
@@ -2444,6 +2835,7 @@
 "Twin Crossbow","双生战弩",base
 "Gemini Crossbow","双灵战弩",base
 "Alloy Crossbow","合金战弩",base
+"Intricate Crossbow","精工战弩",base
 "Bombard Crossbow","轰炸战弩",base
 "Cannonade Crossbow","轰鸣战弩",base
 "Siege Crossbow","摧城弩",base
@@ -2451,6 +2843,8 @@
 "Bleak Crossbow","刺骨战弩",base
 "Desolate Crossbow","苍凉战弩",base
 "Blackfire Crossbow","黯焰战弩",base
+"Infernal Crossbow","炼狱战弩",base
+"Conscripted Instrument","征召之器",base
 "Runeforged Makeshift Crossbow","符文拼凑战弩",base
 "Runeforged Tense Crossbow","符文紧弦战弩",base
 "Runemastered Tense Crossbow","符文师匠紧弦战弩",base
@@ -2459,7 +2853,10 @@
 "Wrapped Quarterstaff","裹布节杖",base
 "Smooth Quarterstaff","优雅节杖",base
 "Dreaming Quarterstaff","梦境节杖",base
-"Wyrm Quarterstaff","腾龙节杖",base
+"Anima Quarterstaff","心能节杖",base
+"Pious Quarterstaff","虔信节杖",base
+"Graceful Quarterstaff","风雅节杖",base
+"Aeonic Quarterstaff","亘古节杖",base
 "Long Quarterstaff","长柄节杖",base
 "Striking Quarterstaff","打击节杖",base
 "Gothic Quarterstaff","哥特节杖",base
@@ -2494,15 +2891,22 @@
 "Ravenous Staff","饕餮法杖",base
 "Gelid Staff","冰寒长杖",base
 "Voltaic Staff","雷霆长杖",base
+"Druidic Staff","德鲁伊长杖",base
 "Pyrophyte Staff","耐火长杖",base
 "Chiming Staff","鸣谐长杖",base
+"Rending Staff","撕裂长杖",base
 "Reaping Staff","收割长杖",base
 "Permafrost Staff","永霜法杖",base
 "Reflecting Staff","反射长杖",base
 "Perching Staff","栖鸟长杖",base
+"Rotwood Oar","朽木长桨",base
 "Changeling Talisman","易形魔符",base
 "Lumbering Talisman","蹒跚魔符",base
 "Jade Talisman","翡翠魔符",base
+"Roaring Talisman","怒嚎魔符",base
+"Howling Talisman","怒嚎魔符",base
+"Wingbeat Talisman","翼振魔符",base
+"Condemned Talisman","罪孽魔符",base
 "Nettle Talisman","荨麻魔符",base
 "Spiny Talisman","荆刺魔符",base
 "Cinderbark Talisman","烬皮魔符",base
@@ -2513,8 +2917,6 @@
 "Fury Talisman","狂怒魔符",base
 "Fungal Talisman","真菌魔符",base
 "Primal Talisman","原初魔符",base
-"Roaring Talisman","怒嚎魔符",base
-"Howling Talisman","怒嚎魔符",base
 "Alpha Talisman","首领魔符",base
 "Rabid Talisman","狂犬魔符",base
 "Maji Talisman","众神魔符",base
@@ -2529,12 +2931,36 @@
 "Runeforged Familial Talisman","符文血亲魔符",base
 "Runemastered Familial Talisman","符文师匠血亲魔符",base
 "Runeforged Vicious Talisman","符文凶恶魔符",base
+"Basket Trap","篮式陷阱",base
+"Lead Trap","铅链陷阱",base
+"Heavy Trap","重型陷阱",base
+"Medallion Trap","纹章陷阱",base
+"Clockwork Trap","发条陷阱",base
+"Mechanised Trap","机械陷阱",base
+"Refined Trap","精工陷阱",base
+"Masterwork Trap","大师陷阱",base
+"Clay Trap","黏土陷阱",base
+"Clamping Trap","铁颚陷阱",base
+"Jaw Trap","颚式陷阱",base
+"Urn Trap","古瓮陷阱",base
+"Amphora Trap","土罐陷阱",base
+"Brazier Trap","火盆陷阱",base
+"Arsonist's Trap","纵火陷阱",base
+"Bladed Trap","利刃陷阱",base
+"Lethal Trap","致命陷阱",base
+"Spike Trap","尖刺陷阱",base
+"Conduit Trap","导管陷阱",base
+"Voltaic Trap","电能陷阱",base
+"Snare Trap","套索陷阱",base
+"Hook Trap","钩式陷阱",base
 "Splitting Greataxe","裂刃大斧",base
 "Executioner Greataxe","惩罚者大斧",base
 "Arched Greataxe","弧刃大斧",base
 "Felled Greatclub","伐采巨棍",base
 "Totemic Greatclub","图腾巨棍",base
 "Tawhoan Greatclub","塔赫亚巨棍",base
+"Greatmace","狼牙巨锤",base
+"Precise Greathammer","精准大锤",base
 "Giant Maul","伟岸巨锤",base
 "Oak Greathammer","橡木大锤",base
 "Ironwood Greathammer","铁木大锤",base
@@ -2568,12 +2994,44 @@
 "Runeforged Crumbling Maul","符文摧枯巨锤",base
 "Runeforged Pointed Maul","符文钉头巨锤",base
 "Corroded Longsword","锈斑长剑",base
-"Iron Greatsword","钢铁巨剑",base
-"Blessed Claymore","蒙福大剑",base
-"Rippled Greatsword","波纹巨剑",base
+"Chieftain Sword","酋长之剑",base
+"Ancestral Sword","先祖之剑",base
+"Claymore","双刃砍刀",base
+"Twilight Longsword","暮光长剑",base
+"Ornate Longsword","华丽长剑",base
+"Montante","蒙坦特剑",base
+"Regalia Longsword","王权长剑",base
+"Holy Longsword","神祝长剑",base
+"Dread Longsword","恐惧长剑",base
+"Tyrant Blade","暴君之刃",base
+"Greatsword","双手巨剑",base
+"Bastard Sword","步兵巨剑",base
+"Vampiric Longsword","吸血长剑",base
+"Hungering Longsword","饥渴长剑",base
+"Rippled Longsword","涟漪长剑",base
+"Flamberge","焰形长剑",base
+"Ritual Sword","仪式之剑",base
+"Khanda","坎达之剑",base
+"Arced Blade","弧刃长剑",base
+"Lithe Blade","轻盈之刃",base
+"Flourished Longsword","华彩长剑",base
+"Balanced Longsword","平衡长剑",base
+"Saw Blade","锯刃长剑",base
+"Arming Longsword","护身长剑",base
+"Covetous Blade","贪欲之刃",base
+"Cursed Blade","诅咒之刃",base
+"Runeforged Bastard Sword","符文步兵巨剑",base
+"Runemastered Vampiric Longsword","符文师匠吸血长剑",base
+"Runeforged Arced Blade","符文弧刃长剑",base
 "Adonia's Ego","阿多尼娅的自我",unique
+"Agnar","阿格纳",unique
+"Ako's Answer","阿科的答案",unique
 "Amor Mandragora","爱神曼陀罗",unique
+"Ancestral Arbalest","先祖劲弩",unique
+"Ashcaller","灰烬行者",unique
 "Atziri's Rule","阿兹里的统治",unique
+"Belmund's Bane","贝尔蒙德之厄",unique
+"Benevolence","仁善之心",unique
 "Bluetongue","幽蓝毒舌",unique
 "Brain Rattler","脑乱者",unique
 "Brutus' Lead Sprinkler","布鲁特斯的刑具",unique
@@ -2583,20 +3041,28 @@
 "Collapsing Horizon","崩塌视界",unique
 "Cursecarver","刻咒",unique
 "Daevata's Wind","戴瓦塔的幻风",unique
-"Death's Harp","冥使之琴",unique
+"Death's Hand","死神之手",unique
+"Death's Harp","冥使之弦",unique
 "Doomfletch","灭世",unique
 "Double Vision","双生视界",unique
 "Duality","二元一体",unique
 "Dusk Vigil","暮色守望",unique
 "Earthbound","地缚杖",unique
+"Edge of Confluence","汇流之锋",unique
+"Elysium","极乐世界",unique
 "Enezun's Charge","恩纳尊的职责",unique
+"Ervig's Cane","厄维格之杖",unique
 "Fairgraves' Curse","费尔的诅咒",unique
 "Font of Power","力量的源泉",unique
 "Frostbreath","霜息",unique
 "Fury of the King","君王之怒",unique
+"Grasp of Undeath","不死之握",unique
+"Greentusk","翠绿獠牙",unique
 "Guiding Palm of the Eye","眼目之指引之掌",unique
 "Guiding Palm of the Heart","心脏之指引之掌",unique
 "Guiding Palm of the Mind","意念之指引之掌",unique
+"Hand of Weeping Black","漆黑鸣泣之手",unique
+"Hiltless","无击",unique
 "Hoghunt","猎猪大棒",unique
 "Hrimnor's Hymn","雷姆诺的夺命凶器",unique
 "Hysseg's Claw","西赛格之爪",unique
@@ -2605,6 +3071,7 @@
 "Lifesprig","生机之记",unique
 "Liminal Coil","阈限螺旋",unique
 "Lioneye's Glare","狮眼的战弓",unique
+"Makoto","诚之刃",unique
 "Marohi Erqi","尔奇的巨灵之锤",unique
 "Matsya","摩蹉",unique
 "Mist Whisper","迷雾低语者",unique
@@ -2612,7 +3079,9 @@
 "Nazir's Judgement","纳吉尔的审判",unique
 "Nebuloch","尼布洛克",unique
 "Olrovasara","欧罗瓦萨拉",unique
+"Oro's Sacrifice","欧罗的贡品",unique
 "Palm of the Dreamer","幻梦者之掌",unique
+"Penance","悔恨",unique
 "Periphery","边缘",unique
 "Pillar of the Caged God","囚神杵",unique
 "Quecholli","重击之锤",unique
@@ -2620,14 +3089,20 @@
 "Rampart Raptor","要塞的猛禽",unique
 "Redbeak","赤红短刃",unique
 "Redemption","救赎",unique
+"Riptide","激流猎手",unique
 "Runeseeker's Call","符文猎手的呼唤",unique
+"Sable Edge","玄锋",unique
 "Sacred Flame","神圣之火",unique
 "Sadist's Mercy","施虐者的慈悲",unique
 "Saitha's Spear","赛萨之矛",unique
 "Sanguine Diviner","赤红占卜师",unique
+"Screamcatcher","囚啸之杖",unique
 "Sculpted Suffering","雕琢的苦难",unique
 "Seeing Stars","迷星之锤",unique
 "Serle's Grit","瑟尔的坚毅",unique
+"Seske's Spoon","塞丝克的汤匙",unique
+"Shattered Moon","裂月",unique
+"Shiversting","寒光剑",unique
 "Shyaba","席亚巴",unique
 "Sire of Shards","破碎传承者",unique
 "Skysliver","苍穹裂片",unique
@@ -2644,14 +3119,17 @@
 "The Burden of Shadows","暗影的重负",unique
 "The Dark Defiler","黑暗渎神",unique
 "The Empty Roar","空荡怒吼",unique
+"The Flame of Hope","希望之火",unique
 "The Flesh Poppet","血肉傀儡",unique
 "The Hammer of Faith","信仰之锤",unique
 "The Last Lament","末后哀歌",unique
 "The Ordained","天选之人",unique
 "The Raven's Flock","渡鸦之群",unique
+"The Sands of Time","时之沙",unique
 "The Searing Touch","炽炎之使",unique
 "The Sentry","哨望",unique
 "The Unborn Lich","未生巫妖",unique
+"The Watcher in the Dark","黑暗守望者",unique
 "The Whispering Ice","冰点低语",unique
 "The Wicked Quill","邪恶之翎",unique
 "Tidebreaker","局势逆转者",unique
@@ -2659,8 +3137,10 @@
 "Trephina","穿洞奇械",unique
 "Twisted Empyrean","扭曲天穹",unique
 "Tyranny's Grip","暴政之握",unique
+"Viper's Pledge","毒蛇之誓",unique
 "Voltaxic Rift","魔暴之痕",unique
 "Widowhail","遗孀之雹",unique
+"Windripper","裂风",unique
 "Winter's Bite","寒冬噬咬",unique
 "Urn Relic","壶瓮遗物",base
 "Amphora Relic","土罐遗物",base
@@ -2680,3 +3160,692 @@
 "Lavish Wombgift","丰裕孕育赠礼",base
 "Signet Wombgift","印戒孕育赠礼",base
 "MTX Wrapper","商城物品礼盒",base
+"Scroll of Wisdom","知识卷轴",base
+"Orb of Transmutation","蜕变石",base
+"Greater Orb of Transmutation","高级蜕变石",base
+"Perfect Orb of Transmutation","完美蜕变石",base
+"Orb of Augmentation","增幅石",base
+"Greater Orb of Augmentation","高级增幅石",base
+"Perfect Orb of Augmentation","完美增幅石",base
+"Orb of Chance","机会石",base
+"Orb of Alchemy","点金石",base
+"Chaos Orb","混沌石",base
+"Greater Chaos Orb","高级混沌石",base
+"Perfect Chaos Orb","完美混沌石",base
+"Vaal Orb","瓦尔宝珠",base
+"Regal Orb","富豪石",base
+"Greater Regal Orb","高级富豪石",base
+"Perfect Regal Orb","完美富豪石",base
+"Exalted Orb","崇高石",base
+"Greater Exalted Orb","高级崇高石",base
+"Perfect Exalted Orb","完美崇高石",base
+"Divine Orb","神圣石",base
+"Orb of Annulment","剥离石",base
+"Artificer's Orb","巧匠石",base
+"Fracturing Orb","破溃宝珠",base
+"Mirror of Kalandra","卡兰德的魔镜",base
+"Hinekora's Lock","辛格拉的发辫",base
+"Cryptic Key","神秘钥匙",base
+"Lesser Jeweller's Orb","低等工匠石",base
+"Greater Jeweller's Orb","高等工匠石",base
+"Perfect Jeweller's Orb","完美工匠石",base
+"Armourer's Scrap","护甲片",base
+"Blacksmith's Whetstone","磨刀石",base
+"Arcanist's Etcher","奥术师的铭刻",base
+"Glassblower's Bauble","玻璃弹珠",base
+"Gemcutter's Prism","宝石匠的棱镜",base
+"Transmutation Shard","蜕变石碎片",base
+"Chance Shard","机会石碎片",base
+"Regal Shard","富豪石碎片",base
+"Artificer's Shard","巧匠石碎片",base
+"Kulemak's Invitation","库勒马克之邀",base
+"Breachlord Sac","裂隙领主圣器",base
+"Cowardly Fate","懦弱的命运",base
+"Deadly Fate","危难的命运",base
+"Victorious Fate","胜利的命运",base
+"Ancient Crisis Fragment","远古危机碎片",base
+"Faded Crisis Fragment","褪色危机碎片",base
+"Weathered Crisis Fragment","风蚀危机碎片",base
+"Primary Calamity Fragment","初级血祸碎片",base
+"Secondary Calamity Fragment","次级血祸碎片",base
+"Tertiary Calamity Fragment","三级血祸碎片",base
+"Sevira's First Signet","塞维拉第一印记",base
+"Sevira's Second Signet","塞维拉第二印记",base
+"Sevira's Third Signet","塞维拉第三印记",base
+"Twilight Reliquary Key","暮光圣物厅钥匙",base
+"Xesht's Reliquary Key","薛斯的圣物厅钥匙",base
+"The Trialmaster's Reliquary Key","试炼使者的圣物厅钥匙",base
+"Ritualistic Reliquary Key","仪式的圣物厅钥匙",base
+"Tangmazu's Reliquary Key","唐玛祖的圣物厅钥匙",base
+"Olroth's Reliquary Key","欧罗什的圣物厅钥匙",base
+"The Arbiter's Reliquary Key","仲裁官的圣物厅钥匙",base
+"Zarokh's Reliquary Key: Against the Darkness","扎洛卡的圣物厅钥匙：抗衡黑暗",base
+"Zarokh's Reliquary Key: Sandstorm Visage","扎洛卡的圣物厅钥匙：禁域面容",base
+"Zarokh's Reliquary Key: Blessed Bonds","扎洛卡的圣物厅钥匙：蒙福的羁绊",base
+"Zarokh's Reliquary Key: Sekhema's Resolve","扎洛卡的圣物厅钥匙：丝克玛的决心",base
+"Zarokh's Reliquary Key: Temporalis","扎洛卡的圣物厅钥匙：时空之肌",base
+"Azmeri Reliquary Key","阿兹莫里圣物厅钥匙",base
+"Crimson Iron","赤红之铁",base
+"Sanguine Iron","血色之铁",base
+"Sovereign Iron","君王之铁",base
+"Sanguar Resin","血兽树脂",base
+"Scarlet Hide","猩红之皮",base
+"Incurable Hide","无愈之皮",base
+"Undying Hide","不朽之皮",base
+"Sanguar Thread","血兽丝线",base
+"Vermilion Gold","赤红之金",base
+"Auric Gold","纯黄之金",base
+"Eternal Gold","永恒之金",base
+"Sanguar Oil","血兽油脂",base
+"Raw Bloodstone","原生血石",base
+"Bloodvial of Komaki","科马基血瓶",base
+"Bloodvial of Eldra","艾德拉血瓶",base
+"Bloodvial of Rithva","里斯瓦血瓶",base
+"Bloodvial of Sevira","塞维拉血瓶",base
+"Bloodstone of Sevira","塞维拉血石",base
+"Verisium","维金",base
+"Exceptional Verisium","卓越维金",base
+"Medved's Crest of the Circle","梅德维德的圆环徽记",base
+"Vorana's Crest of the Scythe","沃拉娜的镰刀徽记",base
+"Uhtred's Crest of the Chalice","乌崔德的圣杯徽记",base
+"Olroth's Crest of the Sun","欧罗什的太阳徽记",base
+"Runic Alloy","符文合金",base
+"Adaptive Alloy","适性合金",base
+"Protective Alloy","防护合金",base
+"Expansive Alloy","扩展合金",base
+"Swift Alloy","迅捷合金",base
+"Cyclonic Alloy","飓风合金",base
+"Prismatic Alloy","棱镜合金",base
+"Mystic Alloy","神秘合金",base
+"Sovereign Alloy","君王合金",base
+"Celestial Alloy","天界合金",base
+"Transcendent Alloy","超凡合金",base
+"The Runebinder's Alloy","符文缚者的合金",base
+"The Runefather's Alloy","符文之父的合金",base
+"Venerable Starlit Ore","庄严星辉矿石",base
+"Revered Starlit Ore","尊崇星辉矿石",base
+"Veridical Starlit Ore","真实星辉矿石",base
+"Warding Starlit Ore","守护星辉矿石",base
+"Starlit Ore","星辉矿石",base
+"Liquid Verisium","液态维金",base
+"Lesser Desert Rune","次级沙漠符文",base
+"Lesser Glacial Rune","次级冰川符文",base
+"Lesser Storm Rune","次级风暴符文",base
+"Lesser Iron Rune","次级钢铁符文",base
+"Lesser Body Rune","次级身躯符文",base
+"Lesser Mind Rune","次级心灵符文",base
+"Lesser Rebirth Rune","次级重生符文",base
+"Lesser Inspiration Rune","次级启迪符文",base
+"Lesser Stone Rune","次级磐石符文",base
+"Lesser Vision Rune","次级幻象符文",base
+"Lesser Robust Rune","次级健壮符文",base
+"Lesser Adept Rune","次级行家符文",base
+"Lesser Resolve Rune","次级坚毅符文",base
+"Lesser Ward Rune","次级结界符文",base
+"Lesser Charging Rune","次级充能符文",base
+"Desert Rune","沙漠符文",base
+"Glacial Rune","冰川符文",base
+"Storm Rune","风暴符文",base
+"Iron Rune","钢铁符文",base
+"Body Rune","身躯符文",base
+"Mind Rune","心灵符文",base
+"Rebirth Rune","重生符文",base
+"Inspiration Rune","启迪符文",base
+"Stone Rune","磐石符文",base
+"Vision Rune","幻象符文",base
+"Robust Rune","健壮符文",base
+"Adept Rune","行家符文",base
+"Resolve Rune","坚毅符文",base
+"Ward Rune","结界符文",base
+"Charging Rune","充能符文",base
+"Greater Desert Rune","高级沙漠符文",base
+"Greater Glacial Rune","高级冰川符文",base
+"Greater Storm Rune","高级风暴符文",base
+"Greater Iron Rune","高级钢铁符文",base
+"Greater Body Rune","高级身躯符文",base
+"Greater Mind Rune","高级心灵符文",base
+"Greater Rebirth Rune","高级重生符文",base
+"Greater Inspiration Rune","高级启迪符文",base
+"Greater Stone Rune","高级磐石符文",base
+"Greater Vision Rune","高级幻象符文",base
+"Greater Robust Rune","高级健壮符文",base
+"Greater Adept Rune","高级行家符文",base
+"Greater Resolve Rune","高级坚毅符文",base
+"Greater Ward Rune","高级结界符文",base
+"Greater Charging Rune","高级充能符文",base
+"Perfect Desert Rune","完美沙漠符文",base
+"Perfect Glacial Rune","完美冰川符文",base
+"Perfect Storm Rune","完美风暴符文",base
+"Perfect Iron Rune","完美钢铁符文",base
+"Perfect Body Rune","完美身躯符文",base
+"Perfect Mind Rune","完美心灵符文",base
+"Perfect Rebirth Rune","完美重生符文",base
+"Perfect Inspiration Rune","完美启迪符文",base
+"Perfect Stone Rune","完美磐石符文",base
+"Perfect Vision Rune","完美幻象符文",base
+"Perfect Robust Rune","完美健壮符文",base
+"Perfect Adept Rune","完美行家符文",base
+"Perfect Resolve Rune","完美坚毅符文",base
+"Perfect Ward Rune","完美结界符文",base
+"Perfect Charging Rune","完美充能符文",base
+"Greater Rune of Leadership","高级领袖符文",base
+"Greater Rune of Tithing","高级奉纳符文",base
+"Greater Rune of Alacrity","高级迅捷符文",base
+"Greater Rune of Nobility","高级尊贵符文",base
+"Hedgewitch Assandra's Rune of Wisdom","女巫阿桑德拉的智慧符文",base
+"Saqawal's Rune of the Sky","萨奇沃的苍空符文",base
+"Fenumus' Rune of Agony","费努姆斯的痛苦符文",base
+"Farrul's Rune of Grace","法瑞尔的优雅符文",base
+"Farrul's Rune of the Chase","法瑞尔的追逐符文",base
+"Craiceann's Rune of Warding","克林斯昂的守护符文",base
+"Saqawal's Rune of Memory","萨奇沃的回忆符文",base
+"Saqawal's Rune of Erosion","萨奇沃的碎砾符文",base
+"Farrul's Rune of the Hunt","法瑞尔的狩猎符文",base
+"Craiceann's Rune of Recovery","克林斯昂的回复符文",base
+"Courtesan Mannan's Rune of Cruelty","交际花曼南的残酷符文",base
+"Thane Grannell's Rune of Mastery","格兰内尔领主的掌控符文",base
+"Fenumus' Rune of Spinning","费努姆斯的飞旋符文",base
+"Countess Seske's Rune of Archery","塞丝克伯爵夫人的箭术符文",base
+"Thane Girt's Rune of Wildness","吉尔特领主的荒野符文",base
+"Fenumus' Rune of Draining","费努姆斯的流失符文",base
+"Thane Myrk's Rune of Summer","默克领主的仲夏符文",base
+"Lady Hestra's Rune of Winter","赫丝特拉女士的寒冬符文",base
+"Thane Leld's Rune of Spring","雷尔德领主的春光符文",base
+"The Greatwolf's Rune of Claws","巨狼之利爪符文",base
+"The Greatwolf's Rune of Willpower","巨狼之意志符文",base
+"Rune of Vitality","活力符文",base
+"Rune of the Hunt","狩猎符文",base
+"Rune of Liberation","解放符文",base
+"Rune of Culmination","巅峰符文",base
+"Rune of Renown","声望符文",base
+"Rune of Accumulation","积累符文",base
+"Rune of Foundations","根基符文",base
+"Rune of the Prism","棱镜符文",base
+"Rune of the Blossom","绽放符文",base
+"Rune of Consistency","连贯符文",base
+"Rune of Reach","延伸符文",base
+"Rune of Vital Flame","命焰符文",base
+"Rune of Confrontation","冲突符文",base
+"Ancient Rune of Extraction","提取之远古符文",base
+"Ancient Rune of Blades","利刃之远古符文",base
+"Ancient Rune of Mechanism","机关之远古符文",base
+"Masterwork Rune","大师符文",base
+"Passion of Aldur","奥杜尔之热情",base
+"Breath of Aldur","奥杜尔之呼吸",base
+"Ire of Aldur","奥杜尔之忿怒",base
+"Betrayal of Aldur","奥杜尔之背叛",base
+"Serle's Triumph","瑟尔的凯旋",base
+"Cadigan's Epiphany","卡迪甘的顿悟",base
+"Astrid's Creativity","阿斯特丽德的创造",base
+"Uhtred's Sidereus","乌崔德的星辰",base
+"Kolr's Hunt","克尔的狩猎",base
+"Vorana's Carnage","沃拉娜的屠戮",base
+"Thrud's Might","斯鲁德的神力",base
+"Medved's Tending","梅德维德的照料",base
+"Katla's Gloom","卡塔拉的阴霾",base
+"Aldur's Legacy","奥杜尔的遗产",base
+"Warding Rune of Reinforcement","巩固之结界符文",base
+"Warding Rune of Protection","保护之结界符文",base
+"Warding Rune of Disintegration","瓦解之结界符文",base
+"Warding Rune of Desperation","绝望之结界符文",base
+"Warding Rune of Symbiosis","共生之结界符文",base
+"Warding Rune of Courage","勇气之结界符文",base
+"Warding Rune of Stability","稳定之结界符文",base
+"Warding Rune of Glancing","瞥视之结界符文",base
+"Warding Rune of Heart","心脏之结界符文",base
+"Warding Rune of Nourishment","滋养之结界符文",base
+"Warding Rune of Annihilation","湮灭之结界符文",base
+"Warding Rune of Armature","电枢之结界符文",base
+"Warding Rune of Obsession","痴迷之结界符文",base
+"Warding Rune of Equinox","分点之结界符文",base
+"Warding Rune of Salvaging","回收之结界符文",base
+"Warding Rune of Bodyguards","护卫之结界符文",base
+"Warding Rune of Hollowing","虚化之结界符文",base
+"Ancient Rune of Splinters","碎片之远古符文",base
+"Ancient Rune of Dueling","决斗之远古符文",base
+"Ancient Rune of the Titan","泰坦之远古符文",base
+"Ancient Rune of Shattering","碎离之远古符文",base
+"Ancient Rune of Prowess","英勇之远古符文",base
+"Ancient Rune of Control","操控之远古符文",base
+"Ancient Rune of Discovery","披露之远古符文",base
+"Ancient Rune of Decay","腐朽之远古符文",base
+"Ancient Rune of Witchcraft","巫术之远古符文",base
+"Ancient Rune of the Horde","部落之远古符文",base
+"Ancient Rune of Animosity","憎恨之远古符文",base
+"Ancient Rune of Detonation","引爆之远古符文",base
+"Ancient Rune of Retaliation","报复之远古符文",base
+"Aldur's Saga","奥杜尔之传说",base
+"Medved's Saga","梅德维德之传说",base
+"Vorana's Saga","沃拉娜之传说",base
+"Uhtred's Saga","乌崔德之传说",base
+"Olroth's Saga","欧罗什之传说",base
+"Blazing Flux","炽焰溶剂",base
+"Chilling Flux","冰寒溶剂",base
+"Crackling Flux","雷霆溶剂",base
+"Void Flux","虚空溶剂",base
+"Thaumaturgic Flux (Level 8)","秘术溶剂（等级8）",base
+"Thaumaturgic Flux (Level 9)","秘术溶剂（等级9）",base
+"Thaumaturgic Flux (Level 10)","秘术溶剂（等级10）",base
+"Thaumaturgic Flux (Level 11)","秘术溶剂（等级11）",base
+"Thaumaturgic Flux (Level 12)","秘术溶剂（等级12）",base
+"Thaumaturgic Flux (Level 13)","秘术溶剂（等级13）",base
+"Thaumaturgic Flux (Level 14)","秘术溶剂（等级14）",base
+"Thaumaturgic Flux (Level 15)","秘术溶剂（等级15）",base
+"Thaumaturgic Flux (Level 16)","秘术溶剂（等级16）",base
+"Thaumaturgic Flux (Level 17)","秘术溶剂（等级17）",base
+"Thaumaturgic Flux (Level 18)","秘术溶剂（等级18）",base
+"Thaumaturgic Flux (Level 19)","秘术溶剂（等级19）",base
+"Thaumaturgic Flux (Level 20)","秘术溶剂（等级20）",base
+"Perfect Flux","完美溶剂",base
+"Emergent Vigour","新生活力",base
+"Emergent Possibility","新生可能",base
+"Emergent Protection","新生防护",base
+"Emergent Instinct","新生本能",base
+"Carved Cunning","雕琢诡诈",base
+"Carved Majesty","雕琢威严",base
+"Carved Mischief","雕琢祸心",base
+"Carved Tenacity","雕琢坚韧",base
+"Architect's Orb","建筑师宝珠",base
+"Crystallised Corruption","结晶腐化",base
+"Core Destabiliser","核心失稳装置",base
+"Ancient Infuser","远古注能装置",base
+"Vaal Cultivation Orb","瓦尔培育宝珠",base
+"Vaal Armourer's Infuser","瓦尔护甲师注能装置",base
+"Vaal Blacksmith's Infuser","瓦尔铁匠注能装置",base
+"Vaal Arcanist's Infuser","瓦尔秘术师注能装置",base
+"Vaal Catalysing Infuser","瓦尔催化注能装置",base
+"Orb of Extraction","萃取石",base
+"Vaal Siphoner","瓦尔虹吸者",base
+"Guatelitzi's Thesis","瓜铁雷兹的圣典",base
+"Citaqualotl's Thesis","奇塔夸雷特的圣典",base
+"Jiquani's Thesis","佳华尼的圣典",base
+"Quipolatl's Thesis","奎波拉特尔的圣典",base
+"Soul Core of Tacati","塔卡提的灵核",base
+"Soul Core of Opiloti","欧佩罗蒂的灵核",base
+"Soul Core of Jiquani","佳华尼的灵核",base
+"Soul Core of Zalatl","扎拉迪的灵核",base
+"Soul Core of Citaqualotl","奇塔夸雷特的灵核",base
+"Soul Core of Puhuarte","普华特的灵核",base
+"Soul Core of Tzamoto","提扎墨脱的灵核",base
+"Soul Core of Xopec","肖佩克的灵核",base
+"Soul Core of Azcapa","阿兹卡帕的灵核",base
+"Soul Core of Topotante","托钵塔特的灵核",base
+"Soul Core of Quipolatl","奎波拉特尔的灵核",base
+"Soul Core of Ticaba","提卡巴的灵核",base
+"Soul Core of Atmohua","阿特莫瓦的灵核",base
+"Soul Core of Cholotl","查罗特的灵核",base
+"Soul Core of Zantipi","赞提佩的灵核",base
+"Hayoxi's Soul Core of Heatproofing","海幽夏的耐热灵核",base
+"Zalatl's Soul Core of Insulation","扎拉迪的绝缘灵核",base
+"Topotante's Soul Core of Dampening","托钵塔特的抑制灵核",base
+"Atmohua's Soul Core of Retreat","阿特莫瓦的退却灵核",base
+"Quipolatl's Soul Core of Flow","奎波拉特尔的波流灵核",base
+"Tzamoto's Soul Core of Ferocity","提扎墨脱的狂暴灵核",base
+"Uromoti's Soul Core of Attenuation","武罗摩提的弱化灵核",base
+"Opiloti's Soul Core of Assault","欧佩罗蒂的突袭灵核",base
+"Guatelitzi's Soul Core of Endurance","瓜铁雷兹的耐力灵核",base
+"Xopec's Soul Core of Power","肖佩克的力量灵核",base
+"Estazunti's Soul Core of Convalescence","埃斯塔祖提的康复灵核",base
+"Tacati's Soul Core of Affliction","塔卡提的折磨灵核",base
+"Cholotl's Soul Core of War","查罗特的战争灵核",base
+"Citaqualotl's Soul Core of Foulness","奇塔夸雷特的腐秽灵核",base
+"Xipocado's Soul Core of Dominion","夏波卡多的统御灵核",base
+"Jiquani's Soul Core of Automation","佳华尼的自动灵核",base
+"Jiquani's Soul Core of Malediction","佳华尼的诅咒灵核",base
+"Jiquani's Soul Core of Targeting","佳华尼的瞄准灵核",base
+"Jiquani's Soul Core of Rallying","佳华尼的集结灵核",base
+"Jiquani's Soul Core of Radiance","佳华尼的辐照灵核",base
+"Jiquani's Soul Core of Severing","佳华尼的切断灵核",base
+"Jiquani's Soul Core of Rippling","佳华尼的涟漪灵核",base
+"Jiquani's Soul Core of Quaking","佳华尼的震颤灵核",base
+"Jiquani's Soul Core of Munitions","佳华尼的弹药灵核",base
+"Jiquani's Soul Core of Snares","佳华尼的陷阱灵核",base
+"Jiquani's Soul Core of Abundance","佳华尼的丰饶灵核",base
+"Jiquani's Soul Core of Squalls","佳华尼的暴风灵核",base
+"Jiquani's Soul Core of Thundering","佳华尼的雷鸣灵核",base
+"Atziri's Soul Core of Devotion","阿兹里的奉献灵核",base
+"Atziri's Soul Core of Vitality","阿兹里的活力灵核",base
+"Atziri's Soul Core of Alacrity","阿兹里的敏捷灵核",base
+"Atziri's Soul Core of Inoculation","阿兹里的免疫灵核",base
+"Simulacrum Splinter","梦魇拟像裂片",base
+"Simulacrum","梦魇拟像",base
+"Diluted Liquid Ire","稀释的液化愤怒",base
+"Diluted Liquid Guilt","稀释的液化内疚",base
+"Diluted Liquid Greed","稀释的液化贪婪",base
+"Liquid Paranoia","液化偏执",base
+"Liquid Envy","液化嫉妒",base
+"Liquid Disgust","液化憎恶",base
+"Liquid Despair","液化绝望",base
+"Concentrated Liquid Fear","浓缩的液化恐惧",base
+"Concentrated Liquid Suffering","浓缩的液化痛苦",base
+"Concentrated Liquid Isolation","浓缩的液化孤独",base
+"Potent Liquid Melancholy","强效的液化悲哀",base
+"Potent Liquid Ferocity","强效的液化凶残",base
+"Potent Liquid Contempt","强效的液化轻蔑",base
+"Ancient Potent Liquid Melancholy","远古强效的液化悲哀",base
+"Ancient Potent Liquid Ferocity","远古强效的液化凶残",base
+"Ancient Potent Liquid Contempt","远古强效的液化轻蔑",base
+"Ancient Diluted Liquid Ire","远古稀释的液化愤怒",base
+"Ancient Diluted Liquid Guilt","远古稀释的液化内疚",base
+"Ancient Diluted Liquid Greed","远古稀释的液化贪婪",base
+"Ancient Liquid Paranoia","远古液化偏执",base
+"Ancient Liquid Envy","远古液化嫉妒",base
+"Ancient Liquid Disgust","远古液化憎恶",base
+"Ancient Liquid Despair","远古液化绝望",base
+"Ancient Concentrated Liquid Fear","远古浓缩的液化恐惧",base
+"Ancient Concentrated Liquid Suffering","远古浓缩的液化痛苦",base
+"Ancient Concentrated Liquid Isolation","远古浓缩的液化孤独",base
+"Breach Splinter","裂隙碎片",base
+"Breachstone","裂隙石",base
+"Flesh Catalyst","血肉催化剂",base
+"Neural Catalyst","神经催化剂",base
+"Carapace Catalyst","甲壳催化剂",base
+"Uul-Netol's Catalyst","乌尔尼多催化剂",base
+"Xoph's Catalyst","索伏催化剂",base
+"Tul's Catalyst","托沃催化剂",base
+"Esh's Catalyst","艾许催化剂",base
+"Chayula's Catalyst","夏乌拉催化剂",base
+"Reaver Catalyst","袭击催化剂",base
+"Sibilant Catalyst","嘶语催化剂",base
+"Skittering Catalyst","飞掠催化剂",base
+"Adaptive Catalyst","应变催化剂",base
+"Necrotic Catalyst","腐化催化剂",base
+"Refined Flesh Catalyst","精炼血肉催化剂",base
+"Refined Neural Catalyst","精炼神经催化剂",base
+"Refined Carapace Catalyst","精炼甲壳催化剂",base
+"Refined Uul-Netol's Catalyst","精炼乌尔尼多催化剂",base
+"Refined Xoph's Catalyst","精炼索伏催化剂",base
+"Refined Tul's Catalyst","精炼托沃催化剂",base
+"Refined Esh's Catalyst","精炼艾许催化剂",base
+"Refined Chayula's Catalyst","精炼夏乌拉催化剂",base
+"Refined Reaver Catalyst","精炼袭击催化剂",base
+"Refined Sibilant Catalyst","精炼嘶语催化剂",base
+"Refined Skittering Catalyst","精炼飞掠催化剂",base
+"Refined Adaptive Catalyst","精炼应变催化剂",base
+"Refined Necrotic Catalyst","精炼腐化催化剂",base
+"Call of the Shadows","暗影呼唤",base
+"Head of the King","君王之颅",base
+"Sacred Blossom","神圣之花",base
+"Sacred Bloom","神圣之花",base
+"Omen of Refreshment","恢复预兆",base
+"Omen of Resurgence","复苏预兆",base
+"Omen of Amelioration","进步预兆",base
+"Omen of Whittling","消减预兆",base
+"Omen of Sinistral Erasure","左旋消抹预兆",base
+"Omen of Dextral Erasure","右旋消抹预兆",base
+"Omen of Corruption","腐化预兆",base
+"Omen of Greater Exaltation","强效崇高预兆",base
+"Omen of Sinistral Exaltation","左旋崇高预兆",base
+"Omen of Dextral Exaltation","右旋崇高预兆",base
+"Omen of Sinistral Annulment","左旋剥离预兆",base
+"Omen of Dextral Annulment","右旋剥离预兆",base
+"Omen of Answered Prayers","有求必应预兆",base
+"Omen of the Hunt","狩猎预兆",base
+"Omen of Reinforcements","增援预兆",base
+"Omen of Secret Compartments","秘密暗格预兆",base
+"Omen of Homogenising Exaltation","同质化崇高预兆",base
+"Omen of Homogenising Coronation","同质化加冕预兆",base
+"Omen of Gambling","强运预兆",base
+"Omen of Bartering","互换预兆",base
+"Omen of the Blessed","祝福预兆",base
+"Omen of Chaotic Rarity","混沌稀有预兆",base
+"Omen of Chaotic Quantity","混沌数量预兆",base
+"Omen of Chaotic Monsters","混沌怪物预兆",base
+"Omen of Chaotic Effectiveness","混沌效能预兆",base
+"Omen of Chance","机遇预兆",base
+"Omen of the Ancients","远古预兆",base
+"Omen of Sanctification","神圣预兆",base
+"Omen of Dextral Crystallisation","右旋结晶预兆",base
+"Omen of Sinistral Crystallisation","左旋结晶预兆",base
+"Omen of Catalysing Exaltation","催化崇高预兆",base
+"Omen of Abyssal Echoes","深渊回响预兆",base
+"Omen of the Sovereign","至高预兆",base
+"Omen of the Liege","领主预兆",base
+"Omen of the Blackblooded","黑血预兆",base
+"Omen of Putrefaction","腐烂预兆",base
+"Omen of Light","光明预兆",base
+"Omen of Sinistral Necromancy","左旋死灵预兆",base
+"Omen of Dextral Necromancy","右旋死灵预兆",base
+"Raven-Touched Shard","渡鸦之触碎片",base
+"Bear Idol","巨熊雕像",base
+"Primate Idol","狂猿雕像",base
+"Stag Idol","雄鹿雕像",base
+"Boar Idol","野猪雕像",base
+"Snake Idol","毒蛇雕像",base
+"Wolf Idol","恶狼雕像",base
+"Cat Idol","灵猫雕像",base
+"Owl Idol","猫头鹰雕像",base
+"Ox Idol","公牛雕像",base
+"Fox Idol","狐狸雕像",base
+"Rabbit Idol","狡兔雕像",base
+"Idol of Sirrius","西里乌斯之雕像",base
+"Idol of Thruldana","舒尔达纳之雕像",base
+"Idol of Grold","格罗尔德之雕像",base
+"Idol of Eeshta","埃什塔之雕像",base
+"Idol of Egrin","艾格林之雕像",base
+"Idol of Maxarius","玛萨留斯之雕像",base
+"Idol of Ralakesh","拉克斯之雕像",base
+"Idol of the Sycophant","谄媚者之雕像",base
+"Idol of the Martyr","殉道者之雕像",base
+"Idol of the Pharisee","法利赛之雕像",base
+"Idol of Greust","古斯特之雕像",base
+"Idol of Yeena","伊娜之雕像",base
+"Idol of Eramir","艾米尔之雕像",base
+"Idol of Oak","欧克之雕像",base
+"Idol of Alira","阿莉亚之雕像",base
+"Idol of Kraityn","克雷顿之雕像",base
+"Idol of Silk","流丝之雕像",base
+"Gnawed Jawbone","啃噬颚骨",base
+"Preserved Jawbone","遗存颚骨",base
+"Ancient Jawbone","远古颚骨",base
+"Gnawed Rib","啃噬肋骨",base
+"Preserved Rib","遗存肋骨",base
+"Ancient Rib","远古肋骨",base
+"Gnawed Collarbone","啃噬锁骨",base
+"Preserved Collarbone","遗存锁骨",base
+"Ancient Collarbone","远古锁骨",base
+"Altered Collarbone","变形锁骨",base
+"Preserved Cranium","遗存头骨",base
+"Preserved Vertebrae","遗存椎骨",base
+"Lesser Essence of the Body","次级身躯精华",base
+"Lesser Essence of the Mind","次级心灵精华",base
+"Lesser Essence of Enhancement","次级强化精华",base
+"Lesser Essence of Abrasion","次级磨蚀精华",base
+"Lesser Essence of Flames","次级烈焰精华",base
+"Lesser Essence of Insulation","次级绝缘精华",base
+"Lesser Essence of Ice","次级冰霜精华",base
+"Lesser Essence of Thawing","次级熔解精华",base
+"Lesser Essence of Electricity","次级电光精华",base
+"Lesser Essence of Grounding","次级接地精华",base
+"Lesser Essence of Ruin","次级摧灭精华",base
+"Lesser Essence of Command","次级命令精华",base
+"Lesser Essence of Battle","次级激战精华",base
+"Lesser Essence of Sorcery","次级魔法精华",base
+"Lesser Essence of Haste","次级急速精华",base
+"Lesser Essence of Alacrity","次级迅捷精华",base
+"Lesser Essence of the Infinite","次级永恒精华",base
+"Lesser Essence of Seeking","次级寻觅精华",base
+"Lesser Essence of Opulence","次级丰裕精华",base
+"Essence of the Body","身躯精华",base
+"Essence of the Mind","心灵精华",base
+"Essence of Enhancement","强化精华",base
+"Essence of Abrasion","磨蚀精华",base
+"Essence of Flames","烈焰精华",base
+"Essence of Insulation","绝缘精华",base
+"Essence of Ice","冰霜精华",base
+"Essence of Thawing","熔解精华",base
+"Essence of Electricity","电光精华",base
+"Essence of Grounding","接地精华",base
+"Essence of Ruin","摧灭精华",base
+"Essence of Command","命令精华",base
+"Essence of Battle","激战精华",base
+"Essence of Sorcery","魔法精华",base
+"Essence of Haste","急速精华",base
+"Essence of Alacrity","迅捷精华",base
+"Essence of the Infinite","永恒精华",base
+"Essence of Seeking","寻觅精华",base
+"Essence of Opulence","丰裕精华",base
+"Greater Essence of the Body","强效身躯精华",base
+"Greater Essence of the Mind","强效心灵精华",base
+"Greater Essence of Enhancement","强效强化精华",base
+"Greater Essence of Abrasion","强效磨蚀精华",base
+"Greater Essence of Flames","强效烈焰精华",base
+"Greater Essence of Insulation","强效绝缘精华",base
+"Greater Essence of Ice","强效冰霜精华",base
+"Greater Essence of Thawing","强效熔解精华",base
+"Greater Essence of Electricity","强效电光精华",base
+"Greater Essence of Grounding","强效接地精华",base
+"Greater Essence of Ruin","强效摧灭精华",base
+"Greater Essence of Command","强效命令精华",base
+"Greater Essence of Battle","强效激战精华",base
+"Greater Essence of Sorcery","强效魔法精华",base
+"Greater Essence of Haste","强效急速精华",base
+"Greater Essence of Alacrity","强效迅捷精华",base
+"Greater Essence of the Infinite","强效永恒精华",base
+"Greater Essence of Seeking","强效寻觅精华",base
+"Greater Essence of Opulence","强效丰裕精华",base
+"Perfect Essence of the Body","完美身躯精华",base
+"Perfect Essence of the Mind","完美心灵精华",base
+"Perfect Essence of Enhancement","完美强化精华",base
+"Perfect Essence of Abrasion","完美磨蚀精华",base
+"Perfect Essence of Flames","完美烈焰精华",base
+"Perfect Essence of Insulation","完美绝缘精华",base
+"Perfect Essence of Ice","完美冰霜精华",base
+"Perfect Essence of Thawing","完美熔解精华",base
+"Perfect Essence of Electricity","完美电光精华",base
+"Perfect Essence of Grounding","完美接地精华",base
+"Perfect Essence of Ruin","完美摧灭精华",base
+"Perfect Essence of Command","完美命令精华",base
+"Perfect Essence of Battle","完美激战精华",base
+"Perfect Essence of Sorcery","完美魔法精华",base
+"Perfect Essence of Haste","完美急速精华",base
+"Perfect Essence of Alacrity","完美迅捷精华",base
+"Perfect Essence of the Infinite","完美永恒精华",base
+"Perfect Essence of Seeking","完美寻觅精华",base
+"Perfect Essence of Opulence","完美丰裕精华",base
+"Essence of Hysteria","浮夸精华",base
+"Essence of Delirium","谵妄精华",base
+"Essence of Horror","极恐精华",base
+"Essence of Insanity","错乱精华",base
+"Essence of the Abyss","深渊精华",base
+"Essence of the Breach","裂隙精华",base
+"Uncut Support Gem (Level 1)","未切割的辅助宝石（等级 1）",base
+"Uncut Support Gem (Level 2)","未切割的辅助宝石（等级 2）",base
+"Uncut Support Gem (Level 3)","未切割的辅助宝石（等级 3）",base
+"Uncut Support Gem (Level 4)","未切割的辅助宝石（等级 4）",base
+"Uncut Support Gem (Level 5)","未切割的辅助宝石（等级 5）",base
+"Uncut Spirit Gem (Level 4)","未切割的精魂宝石（等级 4）",base
+"Uncut Spirit Gem (Level 5)","未切割的精魂宝石（等级 5）",base
+"Uncut Spirit Gem (Level 6)","未切割的精魂宝石（等级 6）",base
+"Uncut Spirit Gem (Level 7)","未切割的精魂宝石（等级 7）",base
+"Uncut Spirit Gem (Level 8)","未切割的精魂宝石（等级 8）",base
+"Uncut Spirit Gem (Level 9)","未切割的精魂宝石（等级 9）",base
+"Uncut Spirit Gem (Level 10)","未切割的精魂宝石（等级 10）",base
+"Uncut Spirit Gem (Level 11)","未切割的精魂宝石（等级 11）",base
+"Uncut Spirit Gem (Level 12)","未切割的精魂宝石（等级 12）",base
+"Uncut Spirit Gem (Level 13)","未切割的精魂宝石（等级 13）",base
+"Uncut Spirit Gem (Level 14)","未切割的精魂宝石（等级 14）",base
+"Uncut Spirit Gem (Level 15)","未切割的精魂宝石（等级 15）",base
+"Uncut Spirit Gem (Level 16)","未切割的精魂宝石（等级 16）",base
+"Uncut Spirit Gem (Level 17)","未切割的精魂宝石（等级 17）",base
+"Uncut Spirit Gem (Level 18)","未切割的精魂宝石（等级 18）",base
+"Uncut Spirit Gem (Level 19)","未切割的精魂宝石（等级 19）",base
+"Uncut Spirit Gem (Level 20)","未切割的精魂宝石（等级 20）",base
+"Uncut Skill Gem","未切割的技能宝石",base
+"Uncut Skill Gem (Level 1)","未切割的技能宝石（等级 1）",base
+"Uncut Skill Gem (Level 2)","未切割的技能宝石（等级 2）",base
+"Uncut Skill Gem (Level 3)","未切割的技能宝石（等级 3）",base
+"Uncut Skill Gem (Level 4)","未切割的技能宝石（等级 4）",base
+"Uncut Skill Gem (Level 5)","未切割的技能宝石（等级 5）",base
+"Uncut Skill Gem (Level 6)","未切割的技能宝石（等级 6）",base
+"Uncut Skill Gem (Level 7)","未切割的技能宝石（等级 7）",base
+"Uncut Skill Gem (Level 8)","未切割的技能宝石（等级 8）",base
+"Uncut Skill Gem (Level 9)","未切割的技能宝石（等级 9）",base
+"Uncut Skill Gem (Level 10)","未切割的技能宝石（等级 10）",base
+"Uncut Skill Gem (Level 11)","未切割的技能宝石（等级 11）",base
+"Uncut Skill Gem (Level 12)","未切割的技能宝石（等级 12）",base
+"Uncut Skill Gem (Level 13)","未切割的技能宝石（等级 13）",base
+"Uncut Skill Gem (Level 14)","未切割的技能宝石（等级 14）",base
+"Uncut Skill Gem (Level 15)","未切割的技能宝石（等级 15）",base
+"Uncut Skill Gem (Level 16)","未切割的技能宝石（等级 16）",base
+"Uncut Skill Gem (Level 17)","未切割的技能宝石（等级 17）",base
+"Uncut Skill Gem (Level 18)","未切割的技能宝石（等级 18）",base
+"Uncut Skill Gem (Level 19)","未切割的技能宝石（等级 19）",base
+"Uncut Skill Gem (Level 20)","未切割的技能宝石（等级 20）",base
+"Armoured Vest","铠装背心",base
+"Runemastered Armoured Vest","符文师匠铠装背心",base
+"Plated Raiment","嵌板之衣",base
+"Runemastered Plated Raiment","符文师匠嵌板之衣",base
+"Runemastered Enlightened Robe","符文师匠启迪长袍",base
+"Steeltoe Boots","钢趾靴",base
+"Runeforged Steeltoe Boots","符文钢趾靴",base
+"Armoured Cap","覆甲帽",base
+"Runemastered Armoured Cap","符文师匠覆甲帽",base
+"Aerisvane's Wings","艾瑞斯维恩之翼",unique
+"Horns of Bynden","柏安登的犄角",unique
+"Kingsguard","皇家卫甲",unique
+"The Dancing Mirage","跃舞蜃影",unique
+"Legacy of A Worthy Foe","劲敌之遗产",base
+"Legacy of Horns of Bynden","柏安登的犄角之遗产",base
+"Galvanic Shards","电光散射",gem
+"Mirage Archer","幻影射手",gem
+"Shockburst Rounds","震爆弹药",gem
+"Projectile Acceleration I","投射物加速 I",gem
+"Projectile Acceleration III","投射物加速 III",gem
+"Projectile Acceleration II","投射物加速 II",gem
+"Ambush","伏击",gem
+"Rapid Casting III","快速施法 III",gem
+"Blind I","致盲 I",gem
+"Blind II","致盲 II",gem
+"Bounty I","丰饶 I",gem
+"Brutality III","野性残暴 III",gem
+"Cold Penetration","冰霜穿透",gem
+"Shock Conduction","感电传导",gem
+"Crescendo III","渐入佳境 III",gem
+"Projectile Deceleration I","投射物减速 I",gem
+"Projectile Deceleration II","投射物减速 II",gem
+"Empowered Sparks I","强化火花 I",gem
+"Empowered Sparks II","强化火花 II",gem
+"Eternal Flame III","长明烈焰 III",gem
+"Accelerated Growth II","迅猛绽放II",gem
+"Fan The Flames","煽风点火",gem
+"Fire Penetration I","火焰穿透 I",gem
+"Inexorable Critical I","命定绝杀 I",gem
+"Inexorable Critical II","命定绝杀 II",gem
+"Jagged Ground I","崎岖之地 I",gem
+"Jagged Ground II","崎岖之地 II",gem
+"Lightning Penetration","闪电穿透",gem
+"Mark of Siphoning","虹吸印记",gem
+"Rapid Attacks III","快速攻击 III",gem
+"Nova Projectiles I","新星投射物 I",gem
+"Nova Projectiles II","新星投射物 II",gem
+"Overcharge","过载",gem
+"Stun III","晕眩 III",gem
+"Pin I","定身 I",gem
+"Practical Magic I","实用魔法I",gem
+"Elemental Armament III","元素军械 III",gem
+"Armour Break I","护甲破损 I",gem
+"Thrill of the Kill","杀戮快感",gem
+"Ambrosia","仙馔",gem
+"Ammo Conservation III","节省弹药 III",gem
+"Bidding III","奉命 III",gem
+"Durability","耐久度",gem
+"Fresh Clip I","新装箭匣 I",gem
+"Fresh Clip II","新装箭匣 II",gem
+"Inhibitor","抑制器",gem
+"Remnant Potency I","残片效能 I",gem
+"Remnant Potency II","残片效能 II",gem
+"Living Lightning","活体闪电",gem
+"Profanity I","不敬 I",gem
+"Profanity II","不敬 II",gem
+"Refraction III","折射 III",gem
+"Rupture","残破",gem
+"Mark for Death","死亡印记",gem
+"Swift Affliction III","极速腐化 III",gem
+"Upheaval I","剧变 I",gem
+"Upheaval II","剧变 II",gem
+"Robust Crossbow","坚固战弩",base
+"Wyrm Quarterstaff","腾龙节杖",base
+"Iron Greatsword","钢铁巨剑",base
+"Blessed Claymore","蒙福大剑",base
+"Rippled Greatsword","波纹巨剑",base
