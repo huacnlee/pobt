@@ -199,6 +199,8 @@ Commit subjects and pull request titles name the area first, then say what chang
 - Do not use conventional prefixes (`fix:`, `feat:`, `chore:`).
 - The body (optional for small changes) explains why, wrapped at 72 columns: the problem, the approach and what it
   costs.
+- No `Co-Authored-By` trailers for AI assistants (Claude or another): the commit is its author's, whatever tool
+  helped write it. The same goes for "Generated with" lines in a pull request's description.
 
 A pull request's description follows the template: what it changes and why, screenshots before and after for a
 change you can see, and how you tested it (`nsh check`, the Rust tests, and a run of the app for anything visible).
