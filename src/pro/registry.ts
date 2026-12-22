@@ -1,7 +1,7 @@
 // What POBT Pro adds to the app, where it adds it: the build editor's groups of pages (Analysis, Trade, Compare), the
 // Tools menu's tools, the launcher's entries, the build editor's header, the Items page's market search, another build
 // shown inside the build's pages, Pro's demo
-// (POBT Pro's screen offers it), and what runs as the build service starts or the accounts change. The free app
+// (POBT Pro's screen offers it), the command palette's entries, and what runs as the build service starts or the accounts change. The free app
 // registers its own pages here too; a group with no page is not shown. Pro registers its parts in `registerPro` (src/pro/index.tsx, a no-op in the free app).
 import { type JSX, signal } from "nsh";
 import type { IconName } from "../ui/icon";
@@ -187,3 +187,7 @@ export function provideApp(actions: AppActions) {
 
 /** The app's screens (null before the app is made). */
 export const appActions = (): AppActions | null => app;
+
+/** The command palette's entries (src/palette/registry.ts): Pro registers its own commands and places there, as the
+ * build editor and the main tabs do; its group pages and tools are found there already, by their names. */
+export { type PaletteEntry, type PaletteSource, registerPaletteSource } from "../palette/registry";

@@ -6,6 +6,14 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+### Command palette
+- Press Ctrl+Shift+P or Ctrl+K (Cmd on macOS) anywhere for one search over everything: the main tabs, the game, the
+  language, new, open and save, the build editor's pages, your saved builds (the most recent first), and in a build
+  open its passives (by their name in your language or in English), items, skill groups, configuration options and
+  calculations. Up and Down choose, Enter goes there (the tree centred on the passive, the item's slot chosen, the
+  option or the calculation found), Esc closes.
+- In the build editor, Ctrl+Shift+T shows it in English and back, as it does in the classic Path of Building.
+
 ### Build editor
 - Plan points on the Tree page: give a number of points and a stat, and POBT proposes the passives to take, one step
   at a time, each weighed by Path of Building with the steps before it taken: the passive, the nodes on the way, the

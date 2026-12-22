@@ -926,3 +926,29 @@ price:
     gem: Gem
     card: Divination card
     other: Item
+
+palette:
+  title: Command palette
+  placeholder: Search commands, builds, passives, items…
+  noMatch: Nothing matches
+  typeToSearch: Type to search
+  footer: "↑ ↓ to move · Enter to go · Esc to close"
+  groups:
+    commands: Commands
+    goTo: Go to
+    editor: Build editor
+    builds: Builds
+    passives: Passives
+    items: Items
+    skills: Skills
+    config: Configuration
+    calcs: Calculations
+  game: "Game: %{name}"
+  language: "Language: %{name}"
+  english: Switch to English and back
+  settings: Settings
+  newBuild: New build
+  openBuild: Open a saved build
+  keystone: Keystone
+  notable: Notable
+  allocated: allocated

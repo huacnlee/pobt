@@ -31,6 +31,7 @@ import {
 import { PobHover } from "./skills/Tip";
 import { GemOptimiser } from "./skills/Gems";
 import { MinionLibrary } from "./skills/Spectres";
+import { onTarget } from "../goto";
 
 /** A POB label as a field's name: its colour codes and trailing colon dropped, translated. */
 const labelText = (label: string | undefined) => tr(plain(label ?? "").replace(/:\s*$/, ""));
@@ -46,6 +47,8 @@ export function SkillsPage() {
     ({ group }) => readSkills(group),
   );
   const bump = () => changes.update((n) => n + 1);
+  // a socket group chosen in the command palette
+  onTarget("skills", (t) => wanted.set(t.group));
 
   const groups = (): Group[] => view()?.groups ?? [];
   const detail = () => view()?.detail ?? null;

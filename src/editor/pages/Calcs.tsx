@@ -29,6 +29,7 @@ import { type CalcsData, detailCell, label, type Part, parseKey, type SectionDat
 import { headerOf, type RowEvents, Section } from "./calcs/Sections";
 import { s } from "./calcs/strings";
 import { Toolbar } from "./calcs/Toolbar";
+import { onTarget } from "../goto";
 
 /** About the width of one of POB's columns, with its gaps. */
 const COLUMN = 340;
@@ -53,6 +54,14 @@ export function CalcsPage() {
   const hover = signal<string | undefined>(undefined);
   const pinned = signal<string | undefined>(undefined);
   const active = () => pinned() ?? hover();
+  // a row chosen in the command palette: the search finds it, its breakdown opens beside the sections
+  onTarget("calcs", (t) => {
+    query.set(t.label);
+    if (t.key) {
+      hover.set(t.key);
+      pinned.set(t.key);
+    }
+  });
   // the sections' views, for the navigator
   const views = new Map<number, ViewRef>();
 

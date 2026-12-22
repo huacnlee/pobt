@@ -21,6 +21,7 @@ POBT 直接运行你电脑上已有的 [Path of Building Community](https://path
 
 - 不修改任何 Path of Building 文件，你的 BD 仍在原来的位置。
 - 随时按 **Ctrl+Shift+T** 切换中文 / 英文。
+- 按 **Ctrl+Shift+P** 或 **Ctrl+K**（macOS 上为 Cmd）打开命令面板：一个搜索框搜遍 Tab、命令、已保存的 Build，以及打开的 Build 里的天赋（中文名或英文名）、物品、技能、配置和计算结果。
 - 翻译是 `POBT.exe` 旁边 `trs` 文件夹里的 CSV 文件，可以自己修改或补充（POBT 更新时会覆盖这个文件夹，改过的内容请自己备份）。
 - 有新版本时自动更新；翻译在两次发版之间也会自动更新：翻译的修正几小时内就会送到，无需新版本，存放在 POBT 的设置目录（`%APPDATA%\pobt\trs`），之后 POBT 改读这里而不是 `POBT.exe` 旁边的 `trs`。
 - Path of Building 自己的更新（游戏数据与计算规则）和在 Path of Building 里一样：它下载好更新后，Build 列表会出现“更新 Path of Building”按钮。

@@ -58,6 +58,9 @@ import { checkProInBackground, ProScreen, proLabel } from "./pro/Pro";
 import { accountsWereChanged, launcherItems, onAccountsChanged, provideApp, tools } from "./pro/registry";
 // The icon at the size the launcher shows it (icon.png is the app's, 1024 square).
 import icon from "../assets/ui/icon-64.png";
+import { PaletteHost } from "./palette/Palette";
+import { registerAppPalette } from "./palette/app";
+import { registerEditorPalette } from "./editor/palette";
 type Game = "Poe1" | "Poe2";
 
 interface Settings {
@@ -1993,6 +1996,23 @@ export function App() {
   });
   // What Pro's parts lead to.
   provideApp({ openCharacters: () => openTab("characters"), openEditor: () => openTab("pob"), openPro });
+  // The command palette (Ctrl+Shift+P, Ctrl+K): the tabs, the bar's choices and menus, the build editor's
+  registerAppPalette({
+    tabs: () => mainTabs(t),
+    languages: () => {
+      const available = new Set<string>(JSON.parse(Pob.languages()).map((l: { value: string }) => l.value));
+      return LANGUAGES.filter((l) => l.value === null || available.has(l.value));
+    },
+    chooseLanguage: (value) => (saveSettings({ language: value }), useLanguageOnce()),
+    actions: () => [
+      { id: "releaseNotes", label: t().releaseNotes, keywords: ["release notes"], run: openReleaseNotes },
+      { id: "mcp", label: "MCP", keywords: ["ai agent"], run: openMcp },
+      { id: "pro", label: proLabel(), keywords: ["pobt pro"], run: openPro },
+      { id: "website", label: t().website, keywords: ["website"], run: () => Pob.openUrl(SITE) },
+    ],
+    classic: () => mainTab() === "pob" && running(),
+  });
+  registerEditorPalette();
   // the price check's hotkey and clipboard, as chosen: from the start, whichever tab shows
   void startPriceCheck();
   startFilters();
@@ -2083,6 +2103,7 @@ export function App() {
       <McpDialogHost />
       <ReleaseNotesHost />
       <PriceWindow />
+      <PaletteHost />
       <Toaster />
     </View>
   );

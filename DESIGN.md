@@ -59,6 +59,7 @@ a dialog has a line under its title, fields share one frame.
 | `Select`, `Menu` | A 28pt field; its popup opens 4pt below, never over it, as wide, `rounded-sm` options, the chosen one gold; searchable, grouped, or drawn by the caller |
 | `Switch`, `Checkbox`, `Slider` | 20×36 track turning gold; a 16pt box with its label (`hideLabel` in a table's cell); a 6pt track with a 14pt thumb |
 | `Modal`, `confirm` | 480pt (`class` for wider), `popover` with a border, Cinzel title and an optional line under it, actions at the end, `overlay` behind; all of it fades in. `confirm` asks before what cannot be undone |
+| `CommandPalette` | 640pt, the popover box near the window's top over `overlay`, fading in; a search field with its icon and a rule under it, rows under small muted headings, the one highlighted `accent` with its label gold, a muted line and the keys beside it at the right; how to use it in the footer |
 | `Toaster`, `toast` | Bottom right, at most 380pt, a `trim-hi` edge (red for an error), square, a ringed check / cross / i; 3.5 s, an error 6 s; there only while one shows, so it takes no presses meant for what is under it |
 | `Empty`, `ErrorState`, `Skeleton` | A Cinzel title, a muted line, the trim-coloured icon of what is missing above; an error with Retry; placeholders breathing slowly |
 | `Accordion` | Cards whose header washes like a Row, the chevron turning, the body springing open (`reveal`) |

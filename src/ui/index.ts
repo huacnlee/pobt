@@ -11,6 +11,7 @@ export { Icon, type IconName, type Tone } from "./icon";
 export { later } from "./later";
 export { Menu, MenuItem } from "./menu";
 export { confirm, Modal } from "./modal";
+export { CommandPalette, type PaletteRow } from "./palette";
 export { DURATION, FADE, GROW, POPUP, POPUP_END, POPUP_START, PRESS, PRESS_SCALE, popup, popupEnding, popupStarting, WASH } from "./motion";
 export { Badge, type BadgeTone, Card, Section, Separator } from "./panel";
 export * from "./popover";

@@ -16,6 +16,7 @@ import { createPower, PowerBar, PowerPanel, PowerTools } from "./tree/Power";
 import { createPlan, PlanPanel, PlanTools } from "./tree/Plan";
 import { type Jewel, type TipLine, TreeView } from "./tree/TreeView";
 import { buildOverlay } from "../../pro/registry";
+import { onTarget } from "../goto";
 
 type TreeState = {
   key: string;
@@ -210,6 +211,8 @@ export function TreePage() {
     focus.set({ id, seq: (focus()?.seq ?? 0) + 1 });
     hover(id);
   };
+  // a passive chosen in the command palette, once the tree is placed
+  onTarget("tree", (t) => show(t.node), () => !!model());
 
   // a click, as PassiveTreeView takes it; a class change or a mastery asks first
   const confirm = signal<{ id: number; ask: NonNullable<ClickAnswer["confirm"]> } | null>(null);

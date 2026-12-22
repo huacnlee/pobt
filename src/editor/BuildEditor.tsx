@@ -52,6 +52,11 @@ export function groupPage(group: GroupKey): string {
   const chosen = CHOSEN[group]();
   return pages.some((p) => p.key === chosen) ? chosen : (pages[0]?.key ?? chosen);
 }
+/** Shows a group's page (the palette's way to it). */
+export function openGroupPage(group: GroupKey, key: string) {
+  CHOSEN[group].set(key);
+  page.set(group);
+}
 /** Whether a group's page is the one on screen: such a page loads only then. */
 export const insightShown = (key: string): boolean => page() === "analysis" && groupPage("analysis") === key;
 export const compareShown = (key: string): boolean => page() === "compare" && groupPage("compare") === key;
@@ -78,6 +83,11 @@ const view = Object.assign(
   },
   { set: (v: EditorView) => chosenView.set({ view: v, key: untracked(openKey) }) },
 );
+
+/** Shows the builds, the import of a build code, or the build open (the palette's way to them). */
+export const showEditorView = (v: EditorView) => view.set(v);
+/** Save As's dialog, open (the header's button, the palette). */
+export const savingAs = signal(false);
 
 /** The title bar's back, a level up: from a build or the import to the builds; false on the builds (the launcher is
  * next). */
@@ -233,7 +243,7 @@ function Header() {
     { icon: "file-plus" as const, label: t("saveAs"), onPress: () => naming.set(true) },
   ];
   const saveState = signal<"" | "saving" | "saved">("");
-  const naming = signal(false);
+  const naming = savingAs;
   const sum = () => build.sidebar()?.summary;
   const save = async () => {
     if (!sum()?.path) return naming.set(true);

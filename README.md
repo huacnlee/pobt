@@ -22,6 +22,7 @@ Chinese, Traditional Chinese and Korean are included.
 
 - Your Path of Building files are never modified; your builds stay where they are.
 - Press **Ctrl+Shift+T** at any time to switch to English and back.
+- Press **Ctrl+Shift+P** or **Ctrl+K** (Cmd on macOS) for the command palette: one search over the tabs, the commands, your saved builds and, in a build open, its passives (in your language or in English), items, skills, configuration and calculations.
 - The translations are plain CSV files in the `trs` folder beside `POBT.exe`: edit them to fix one or add your own (an update of POBT replaces the folder, so keep a copy of your changes).
 - POBT updates itself when a new version is out, and its translations in between: a fix to them reaches you within a few hours, with no new version, in POBT's settings folder (`%APPDATA%\pobt\trs`), which it then reads instead of the `trs` beside `POBT.exe`.
 - Path of Building's own updates (its game data and calculations) come as in Path of Building: once it has downloaded one, the build list shows **Update Path of Building**.

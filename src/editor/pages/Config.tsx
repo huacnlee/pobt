@@ -11,6 +11,7 @@ import { language, t, tr } from "../i18n";
 import { beforeSwitch, build, change, type Control, pob } from "../session";
 import { buildOverlay } from "../../pro/registry";
 import { Scenes } from "./config/Scenes";
+import { onTarget } from "../goto";
 
 type Row = {
   /** Absent on a heading. */
@@ -162,6 +163,12 @@ export function ConfigPage() {
   const q = signal("");
   const showAll = signal(false);
   const modOnly = signal(false);
+  // an option chosen in the command palette: the filter finds it (among every option, when POB does not show it)
+  onTarget("config", (t) => {
+    q.set(t.label);
+    modOnly.set(false);
+    if (!t.shown) showAll.set(true);
+  });
   cleanup(() => {
     for (const t of timers.values()) clearTimeout(t);
     timers.clear();

@@ -15,6 +15,7 @@ import { ItemWindow, type WindowKind } from "./items/ItemWindow";
 import { PasteItem } from "./items/PasteItem";
 import { s } from "./items/strings";
 import { buildOverlay, itemSearchDialog } from "../../pro/registry";
+import { onTarget } from "../goto";
 
 type Selection = { slot: string } | { item: number } | null;
 
@@ -36,6 +37,8 @@ export function ItemsPage() {
     () => readItems(),
   );
   const d = () => data();
+  // an item chosen in the command palette: its slot, else the item
+  onTarget("items", (t) => selection.set(t.slot ? { slot: t.slot } : t.item ? { item: t.item } : null), () => !!data());
   const itemOf = (id: number): ItemInfo | undefined => (id > 0 ? d()?.items.find((i) => i.id === id) : undefined);
   const slotOf = (name: string) => d()?.slots.find((x) => x.name === name);
   const selected = (): { item?: ItemInfo; slot?: SlotInfo } => {
