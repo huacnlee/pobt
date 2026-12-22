@@ -1,7 +1,8 @@
 // The support gem optimiser of the Skills page: for the shown socket group, every support Path of Building's gem list
 // offers that can link to its skill, ranked by what it adds when POB calculates the skill again with it (service/
 // gems.lua: GemSelectControl:CalcOutputWithThisGem, the value POB's gem list sorts by), added to the group or in place
-// of each of its supports. Every number is POB's; choosing one goes through the Skills tab (skills.setGem).
+// of each of its supports, or every support slot searched together ("Whole link", Link.tsx). Every number is POB's;
+// choosing one goes through the Skills tab (skills.setGem).
 //
 // Motion inventory:
 // - Calculating: the progress bar grows with the gems done (GROW, 360 ms); rows take their place by value as they
@@ -16,6 +17,7 @@ import { GameArt } from "../../art";
 import { language, t, tr } from "../../i18n";
 import { change, pob } from "../../session";
 import { type Attr, GEM_TEXT, type TipLine } from "./data";
+import { LinkSearch } from "./Link";
 import { PobHover } from "./Tip";
 
 type Candidate = { id: string; art?: string; name: string; attr: Attr; variant?: "awakened" | "transfigured" | "exceptional"; level: number; tags: string };
@@ -45,7 +47,7 @@ type Result = {
   slot?: number;
   replaces?: string;
 };
-type Mode = "add" | "replace";
+type Mode = "add" | "replace" | "link";
 
 /** Gems asked for in one request: POB answers each within a frame or two, so the window never waits long. */
 const CHUNK = 6;
@@ -79,6 +81,8 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
       data.set(c);
       const value = f || c.field;
       if (!f) field.set(c.field);
+      // the whole link is searched when asked (Link.tsx)
+      if (m === "link") return;
       if (m === "replace" && c.supports.length === 0) {
         progress.set(null);
         return;
@@ -161,6 +165,7 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
             items={[
               { value: "add", label: t("gemOptAdd") },
               { value: "replace", label: t("gemOptReplace") },
+              { value: "link", label: t("gemOptLink") },
             ]}
             value={mode()}
             onChange={(v) => mode.set(v)}
@@ -169,7 +174,9 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
             {t("gemOptRankBy")}
           </Text>
           <Select class="h-7 w-40" options={fieldItems()} value={field() || data()?.field || null} label={t("gemOptRankBy")} onChange={(v) => field.set(v)} />
-          <Input class="h-7 flex-1" icon="search" value={filter()} onChange={(v) => filter.set(v)} placeholder={t("gemOptFilter")} accessibilityLabel={t("gemOptFilter")} />
+          <If when={mode() !== "link"}>
+            <Input class="h-7 flex-1" icon="search" value={filter()} onChange={(v) => filter.set(v)} placeholder={t("gemOptFilter")} accessibilityLabel={t("gemOptFilter")} />
+          </If>
         </View>
 
         {/* the group as it is: its skill, its supports, the value now */}
@@ -206,10 +213,21 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
           <Text tone="destructive">{failed()}</Text>
         </If>
 
+        <If when={mode() === "link" && data() && props.group !== null}>
+          <LinkSearch
+            group={props.group ?? 0}
+            supports={data()?.supports ?? []}
+            field={field() || data()?.field || ""}
+            fieldLabel={fieldLabel()}
+            onApplied={props.onApplied}
+            onClose={close}
+          />
+        </If>
+
         <If
-          when={rows().length || progress()}
+          when={mode() !== "link" && (rows().length || progress())}
           else={
-            <If when={data() && !failed()}>
+            <If when={mode() !== "link" && data() && !failed()}>
               <Empty
                 icon="sparkles"
                 title={mode() === "replace" && data()?.supports.length === 0 ? t("gemOptNoSupports") : t("gemOptEmpty")}

@@ -375,5 +375,598 @@ return function(s)
 		return { lines = lines }
 	end
 
+	-- The whole link ("linkStart", "linkStep", "linkStop", "applyLink"): the best set of supports for every support slot
+	-- of a group together, not one swap at a time. Coordinate descent over the slots, two passes: each slot in turn is
+	-- tried with every candidate while the other slots hold the link found so far (the slot's candidate through
+	-- GemSelectControl:CalcOutputWithThisGem, the others put in place as it puts a gem in: its gemData and the level
+	-- ProcessGemLevel gives it, its own quality kept). The best few are calculated again in full (every requirement,
+	-- EHP) and the best one that keeps the build's budget and gains enough is kept. Every full calculation is a whole
+	-- link: the best few of them are the alternatives offered.
+	--
+	-- The budget (pob-redux's passesBudget, MIT, Copyright (c) 2026 Judd; its descent and conflicts ported too): no attribute
+	-- requirement further from met, no reserved pool (mana, life, spirit) further below zero, no cost POB would warn the
+	-- pool cannot pay (calcs.buildOutput's rule) that it did not warn of before, and no cost up by more than
+	-- `maxCostIncrease` percent. Conflicts POB applies itself: the same support twice, an awakened gem with its plain one
+	-- (plusVersionOf), supports of one family (PoE2's gemFamily), more of a lineage support than the build may socket
+	-- (MaxLineageCount, counted across its groups as SkillsTab:UpdateGlobalGemCountAssignments does). A support that
+	-- changes how the skill is used (a trigger, totem, trap, mine, brand, aura, reservation) only takes the place of such a
+	-- support, and the other way round.
+	--
+	-- Between two steps the build is as it was: the link is put in for each calculation and taken out at once, and the
+	-- group is the main skill only while a step runs. A step whose build changed meanwhile answers `{ stale }`.
+	local link
+
+	local CONVERTS = { "Triggered", "SummonsTotem", "Trapped", "RemoteMined", "Mined", "Brand", "Aura", "HasReservation" }
+	local function converts(gemData)
+		local effect = gemData and gemData.grantedEffect
+		if not (effect and type(effect.addSkillTypes) == "table" and type(SkillType) == "table") then
+			return false
+		end
+		for _, st in ipairs(effect.addSkillTypes) do
+			for _, name in ipairs(CONVERTS) do
+				if SkillType[name] ~= nil and st == SkillType[name] then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	-- Whether two supports cannot both count in one group (CalcSetup's addBestSupport supersedes one of them).
+	local function clash(a, b)
+		local ea, eb = a.grantedEffect, b.grantedEffect
+		if a.id == b.id or ea == eb or (ea and eb and ea.id == eb.id) then
+			return true
+		end
+		if not (ea and eb) then
+			return false
+		end
+		if (ea.plusVersionOf and ea.plusVersionOf == eb.id) or (eb.plusVersionOf and eb.plusVersionOf == ea.id) then
+			return true
+		end
+		if type(ea.gemFamily) == "table" and type(eb.gemFamily) == "table" then
+			for _, f1 in ipairs(ea.gemFamily) do
+				for _, f2 in ipairs(eb.gemFamily) do
+					if f1 == f2 then
+						return true
+					end
+				end
+			end
+		end
+		return false
+	end
+
+	local function isLineage(gemData)
+		return gemData and gemData.grantedEffect and gemData.grantedEffect.isLineage and true or false
+	end
+
+	-- How many copies of each lineage support the build may socket (PoE2's MaxLineageCount, 1 at least).
+	local function maxLineage()
+		local env = s.build().calcsTab.mainEnv
+		local ok, n = pcall(function()
+			return env.modDB:Sum("BASE", nil, "MaxLineageCount")
+		end)
+		return (ok and tonumber(n) and n > 0) and n or 1
+	end
+
+	-- What the budget reads of an output, taken at once (an accelerated calculation's output is reused by the next).
+	local POOLS = { Mana = "ManaUnreserved", Life = "LifeUnreserved", Rage = "Rage", ES = "EnergyShield" }
+	local function budgetOf(out)
+		local b = { req = { }, pools = { }, costs = costsOf(out), warn = { } }
+		for _, attr in ipairs({ "Str", "Dex", "Int" }) do
+			b.req[attr] = math.max(0, (out["Req" .. attr] or 0) - (out[attr] or 0))
+		end
+		for _, pool in ipairs({ "Mana", "Life", "Spirit" }) do
+			b.pools[pool] = out[pool .. "Unreserved"]
+		end
+		for res, cost in pairs(b.costs) do
+			local pool = POOLS[res]
+			if pool and type(out[pool]) == "number" and out[pool] < cost then
+				b.warn[res] = true
+			end
+		end
+		return b
+	end
+
+	-- Whether `now` keeps the budget of `was` (the build's own); a reason when not.
+	local function keepsBudget(now, was, cfg)
+		for attr, short in pairs(now.req) do
+			if short > (was.req[attr] or 0) + 1e-6 then
+				return false, "attributes"
+			end
+		end
+		for pool, v in pairs(now.pools) do
+			if type(v) == "number" and v < 0 and v < (was.pools[pool] or 0) - 1e-6 then
+				return false, "reservation"
+			end
+		end
+		for res in pairs(now.warn) do
+			if not was.warn[res] then
+				return false, "cost"
+			end
+		end
+		if cfg.maxCostIncrease then
+			for res, cost in pairs(now.costs) do
+				local before = was.costs[res] or 0
+				if before > 0 and (cost - before) / before * 100 > cfg.maxCostIncrease + 1e-6 then
+					return false, "cost"
+				end
+			end
+		end
+		return true
+	end
+
+	local function gemEntry(st, gemData, gem)
+		return {
+			id = gemData and gemData.id or nil,
+			art = gemData and gemData.gameId or nil,
+			name = (gemData and gemData.name) or (gem and gem.nameSpec) or "",
+			attr = attrOf(gemData and gemData.grantedEffect),
+			variant = gemData and variantOf(gemData) or nil,
+			lineage = isLineage(gemData) or nil,
+			level = gem and gem.gemData == gemData and gem.level or (gemData and st:ProcessGemLevel(gemData)) or 0,
+			quality = gem and gem.quality or 0,
+		}
+	end
+
+	-- Runs `f` with the group's slots holding the gems of `chosen` (slot → gemData), each as CalcOutputWithThisGem puts a
+	-- gem in, and the group's own gems back afterwards, whatever `f` does. Every gem is put back whole: POB's calculation
+	-- writes on the gems it reads (CalcActiveSkill: the part of a skill a support grants, `skillPart`), which neither
+	-- CalcOutputWithThisGem nor the build's own calculation would undo.
+	local function withLink(st, group, chosen, f)
+		local saved = { }
+		local displayGemList = group.displayGemList
+		for j, gem in ipairs(group.gemList) do
+			local copy = { }
+			for k, v in pairs(gem) do
+				copy[k] = v
+			end
+			saved[j] = copy
+		end
+		for j, gemData in pairs(chosen) do
+			local gem = group.gemList[j]
+			if gem.gemData ~= gemData then
+				gem.level = st:ProcessGemLevel(gemData)
+				gem.gemData = gemData
+				gem.displayEffect = nil
+			end
+		end
+		local res = { pcall(f) }
+		for j, copy in pairs(saved) do
+			local gem = group.gemList[j]
+			for k in pairs(gem) do
+				if copy[k] == nil then
+					gem[k] = nil
+				end
+			end
+			for k, v in pairs(copy) do
+				gem[k] = v
+			end
+		end
+		group.displayGemList = displayGemList
+		if not res[1] then
+			error(res[2], 0)
+		end
+		return unpack(res, 2, table.maxn(res))
+	end
+
+	local function linkKey(slots, chosen)
+		local parts = { }
+		for _, j in ipairs(slots) do
+			parts[#parts + 1] = chosen[j] and chosen[j].id or ""
+		end
+		return table.concat(parts, "|")
+	end
+
+	-- The search of one group (run in the job's coroutine; yields only with the build as it was).
+	local function searchGroup(job, spec)
+		local gi = spec.group
+		job.current = gi
+		coroutine.yield()
+		local st, group = display(gi)
+		assert(group.source == nil, "this group's gems cannot be changed")
+		local cfg = job.cfg
+		local field = cfg.field
+		local useFullDPS = field == "FullDPS"
+		local calcFunc, base = calculator(gi)
+		local was = budgetOf(base)
+		local baseValue = valueOf(base, field)
+		local locked = { }
+		for _, j in ipairs(spec.locked or { }) do
+			locked[tonumber(j)] = true
+		end
+		-- the slots searched: the group's supports POB knows, enabled and not locked
+		local slots, original, chosen = { }, { }, { }
+		for j, gem in ipairs(group.gemList) do
+			local effect = gem.gemData and gem.gemData.grantedEffect
+			if effect and effect.support then
+				original[j] = gem.gemData
+				if gem.enabled and not locked[j] then
+					slots[#slots + 1] = j
+					chosen[j] = gem.gemData
+				end
+			end
+		end
+		job.links[gi] = { slots = slots, chosen = chosen }
+		-- the candidates: the selector's, and the group's own supports (one may move to another slot)
+		local sel = selectorOf(st, group, #group.gemList + 1, true)
+		local cands, seen = { }, { }
+		for _, c in ipairs(candidatesOf(st, group, sel)) do
+			cands[#cands + 1] = c.gemData
+			seen[c.gemData.id] = true
+		end
+		for _, j in ipairs(slots) do
+			local gemData = original[j]
+			if not seen[gemData.id] then
+				cands[#cands + 1] = gemData
+				seen[gemData.id] = true
+			end
+		end
+		local report = {
+			group = gi,
+			label = group.displayLabel or group.label or "",
+			base = baseValue,
+			baseText = num(baseValue),
+			baseEHP = base.TotalEHP or 0,
+		}
+		job.reports[#job.reports + 1] = report
+		local share = #slots * #cands * cfg.passes
+		local doneBefore = job.done
+		job.total = job.total + share
+		-- the lineage supports socketed elsewhere: every group's enabled gems but the slots searched
+		local lineage = { }
+		for g, other in ipairs(st.socketGroupList) do
+			if other.enabled ~= false then
+				for j, gem in ipairs(other.gemList) do
+					local searched = job.links[g] and job.links[g].chosen[j] ~= nil
+					if not searched and gem.enabled and isLineage(gem.gemData) then
+						lineage[gem.gemData.name] = (lineage[gem.gemData.name] or 0) + 1
+					end
+				end
+			end
+		end
+		local maxCopies = maxLineage()
+		local function lineageCount(name, except)
+			local n = lineage[name] or 0
+			for g, l in pairs(job.links) do
+				for j, gemData in pairs(l.chosen) do
+					if not (g == gi and j == except) and gemData.name == name then
+						n = n + 1
+					end
+				end
+			end
+			return n
+		end
+		local function allowed(gemData, i)
+			if converts(gemData) ~= converts(original[i]) then
+				return false
+			end
+			for j, gem in ipairs(group.gemList) do
+				local other = chosen[j] or gem.gemData
+				if j ~= i and gem.enabled and other and clash(gemData, other) then
+					return false
+				end
+			end
+			if isLineage(gemData) and lineageCount(gemData.name, i) + 1 > maxCopies then
+				return false
+			end
+			return true
+		end
+
+		-- slot `i` holding `gemData`, the other slots the link's: POB's quick pass as the gem selector sorts with, or a
+		-- full calculation (every requirement, EHP)
+		local fast = { nodeAlloc = true, requirementsItems = true, requirementsGems = true, skipEHP = field ~= "TotalEHP", fullDPSOnly = useFullDPS }
+		local slotSel = { }
+		local function try(i, gemData, full)
+			slotSel[i] = slotSel[i] or selectorOf(st, group, i)
+			local others = { }
+			for j, g in pairs(chosen) do
+				if j ~= i then
+					others[j] = g
+				end
+			end
+			return withLink(st, group, others, function()
+				local out = slotSel[i]:CalcOutputWithThisGem(calcFunc, gemData, useFullDPS, not full and fast or nil)
+				return valueOf(out, field), budgetOf(out), full and { ehp = out.TotalEHP or 0, costs = costChanges(base, out) } or nil
+			end)
+		end
+
+		local curValue, curInfo = baseValue, { ehp = base.TotalEHP or 0, costs = { } }
+		local alternatives = { }
+		-- a link with each of the group's own supports in its own slot (one moved to another slot is the same link)
+		local function canonical(map)
+			local out = { }
+			for j, gemData in pairs(map) do
+				out[j] = gemData
+			end
+			for _, j in ipairs(slots) do
+				if out[j] ~= original[j] then
+					for _, k in ipairs(slots) do
+						if k ~= j and out[k] == original[j] then
+							out[j], out[k] = out[k], out[j]
+							break
+						end
+					end
+				end
+			end
+			return out
+		end
+		local function keep(value, info)
+			local canon = canonical(chosen)
+			local key = linkKey(slots, canon)
+			if key ~= linkKey(slots, original) and (not alternatives[key] or alternatives[key].value < value) then
+				local gems = { }
+				for _, j in ipairs(slots) do
+					gems[#gems + 1] = { slot = j, id = canon[j].id }
+				end
+				alternatives[key] = { value = value, info = info, gems = gems }
+			end
+		end
+		for pass = 1, cfg.passes do
+			local changed = false
+			for _, i in ipairs(slots) do
+				job.progress = { group = gi, pass = pass, slot = i }
+				local ranked = { }
+				for _, gemData in ipairs(cands) do
+					if gemData ~= chosen[i] and allowed(gemData, i) then
+						local value, budget = try(i, gemData, false)
+						if value > curValue and keepsBudget(budget, was, cfg) then
+							ranked[#ranked + 1] = { gemData = gemData, value = value }
+						end
+					end
+					job.done = job.done + 1
+					coroutine.yield()
+				end
+				table.sort(ranked, function(a, b)
+					if a.value ~= b.value then
+						return a.value > b.value
+					end
+					return a.gemData.id < b.gemData.id
+				end)
+				local best
+				for k = 1, math.min(cfg.top, #ranked) do
+					local r = ranked[k]
+					local value, budget, info = try(i, r.gemData, true)
+					if keepsBudget(budget, was, cfg) then
+						local old = chosen[i]
+						chosen[i] = r.gemData
+						keep(value, info)
+						chosen[i] = old
+						if value > curValue and (not best or value > best.value) then
+							best = { gemData = r.gemData, value = value, info = info }
+						end
+					end
+					coroutine.yield()
+				end
+				local gainPct = best and (curValue ~= 0 and (best.value - curValue) / math.abs(curValue) * 100 or math.huge)
+				if best and gainPct >= cfg.minGain then
+					chosen[i] = best.gemData
+					curValue, curInfo = best.value, best.info
+					changed = true
+				end
+			end
+			if not changed then
+				break
+			end
+		end
+		-- the group's whole share of the progress, the passes left out too
+		job.done = doneBefore + share
+
+		-- what each change gains in the link found: the link calculated in full with that slot's own gem back
+		chosen = canonical(chosen)
+		job.links[gi].chosen = chosen
+		local gains = { }
+		for _, j in ipairs(slots) do
+			if chosen[j] ~= original[j] then
+				local value = try(j, original[j], true)
+				gains[j] = { delta = curValue - value, deltaText = (curValue >= value and "+" or "") .. num(curValue - value), pct = pct(curValue, value) }
+				coroutine.yield()
+			end
+		end
+
+		local function summary(value, info)
+			return {
+				value = value,
+				text = num(value),
+				delta = value - baseValue,
+				deltaText = (value >= baseValue and "+" or "") .. num(value - baseValue),
+				pct = pct(value, baseValue),
+				ehp = info.ehp,
+				ehpText = num(info.ehp, 0),
+				ehpDelta = info.ehp - report.baseEHP,
+				ehpDeltaText = (info.ehp >= report.baseEHP and "+" or "") .. num(info.ehp - report.baseEHP, 0),
+				costs = info.costs,
+			}
+		end
+		report.slots = { }
+		for j, gem in ipairs(group.gemList) do
+			if original[j] then
+				local to = chosen[j] or original[j]
+				report.slots[#report.slots + 1] = {
+					slot = j,
+					locked = locked[j] or false,
+					enabled = gem.enabled and true or false,
+					from = gemEntry(st, original[j], gem),
+					to = gemEntry(st, to, gem),
+					changed = to ~= original[j],
+					gain = to ~= original[j] and gains[j] or nil,
+				}
+			end
+		end
+		for k, v in pairs(summary(curValue, curInfo)) do
+			report[k] = v
+		end
+		report.baseEHPText = num(report.baseEHP, 0)
+		report.changed = linkKey(slots, chosen) ~= linkKey(slots, original)
+		-- the best whole links calculated in full, the one found first
+		local list = { }
+		for key, alt in pairs(alternatives) do
+			if alt.value > baseValue then
+				list[#list + 1] = { key = key, alt = alt }
+			end
+		end
+		local bestKey = linkKey(slots, chosen)
+		table.sort(list, function(a, b)
+			if (a.key == bestKey) ~= (b.key == bestKey) then
+				return a.key == bestKey
+			end
+			if a.alt.value ~= b.alt.value then
+				return a.alt.value > b.alt.value
+			end
+			return a.key < b.key
+		end)
+		report.alternatives = { }
+		for k = 1, math.min(cfg.top, #list) do
+			local alt = list[k].alt
+			local entry = summary(alt.value, alt.info)
+			entry.gems = { }
+			for _, g in ipairs(alt.gems) do
+				if g.id ~= original[g.slot].id then
+					local gemData = s.build().data.gems[g.id]
+					local e = gemEntry(st, gemData, group.gemList[g.slot])
+					e.slot = g.slot
+					e.replaces = original[g.slot].name
+					entry.gems[#entry.gems + 1] = e
+				end
+			end
+			report.alternatives[#report.alternatives + 1] = entry
+		end
+	end
+
+	-- Starts the search of `{ group, locked?, groups?, field?, minGain?, maxCostIncrease?, passes?, top? }`: group `group`
+	-- (its support slots `locked`, 1-based, kept), or each of `groups` (`{ group, locked? }`) in turn, ranked by `field`
+	-- (the tab's "Sort gems by" by default); a support kept only when it gains `minGain` percent (1); costs up by at most
+	-- `maxCostIncrease` percent (none); `passes` over the slots (2); `top` full calculations a slot, and alternatives (5).
+	-- `linkStep` runs it.
+	function ops.linkStart(a)
+		local b = s.build()
+		local st = tab()
+		local specs = { }
+		if type(a.groups) == "table" and a.groups[1] then
+			for _, g in ipairs(a.groups) do
+				specs[#specs + 1] = type(g) == "table" and { group = tonumber(g.group), locked = g.locked } or { group = tonumber(g) }
+			end
+		else
+			specs[1] = { group = tonumber(a.group), locked = a.locked }
+		end
+		for _, spec in ipairs(specs) do
+			local group = st.socketGroupList[spec.group]
+			assert(group, "no such socket group")
+			assert(group.source == nil, "this group's gems cannot be changed")
+		end
+		local cfg = {
+			field = a.field or st.sortGemsByDPSField or "CombinedDPS",
+			minGain = tonumber(a.minGain) or 1,
+			maxCostIncrease = tonumber(a.maxCostIncrease),
+			passes = math.max(1, math.min(3, tonumber(a.passes) or 2)),
+			top = math.max(1, math.min(8, tonumber(a.top) or 5)),
+		}
+		local job = {
+			cfg = cfg,
+			revision = b.outputRevision,
+			groups = st.socketGroupList,
+			current = specs[1].group,
+			links = { },
+			reports = { },
+			done = 0,
+			total = 0,
+			started = GetTime(),
+		}
+		job.co = coroutine.create(function()
+			for _, spec in ipairs(specs) do
+				searchGroup(job, spec)
+			end
+		end)
+		link = job
+		return { field = cfg.field }
+	end
+
+	-- Goes on with the search for about `budget` ms (200): `{ progress: { done, total, group, pass, slot } }` while it
+	-- runs, `{ done, field, groups }` when it is done (each group: its value before and after, EHP, cost changes, each
+	-- support slot's gem before and after with what it gained, and the best whole links), `{ stale }` when the build
+	-- changed meanwhile.
+	function ops.linkStep(a)
+		local b = s.build()
+		local job = assert(link, "no link is being optimised")
+		if b.outputRevision ~= job.revision or tab().socketGroupList ~= job.groups then
+			link = nil
+			return { stale = true }
+		end
+		local budget = tonumber(a.budget) or 200
+		local deadline = GetTime() + budget
+		local ok, err = true, nil
+		repeat
+			local g = job.current
+			local okStep, res = pcall(asMain, g, function()
+				-- the gem selectors calculate with the group shown (another request may have shown another)
+				display(g)
+				local r, e = true, nil
+				repeat
+					r, e = coroutine.resume(job.co)
+				until not r or coroutine.status(job.co) == "dead" or job.current ~= g or GetTime() >= deadline
+				return { r, e }
+			end)
+			if not okStep then
+				ok, err = false, res
+			elseif not res[1] then
+				ok, err = false, res[2]
+			end
+		until not ok or coroutine.status(job.co) == "dead" or GetTime() >= deadline
+		wipeCalculator()
+		if not ok then
+			link = nil
+			error(err, 0)
+		end
+		local progress = { done = job.done, total = math.max(job.total, job.done), group = job.progress and job.progress.group or job.current,
+			pass = job.progress and job.progress.pass or 1, slot = job.progress and job.progress.slot or s.json.null }
+		if coroutine.status(job.co) ~= "dead" then
+			return { progress = progress }
+		end
+		link = nil
+		return { done = true, field = job.cfg.field, groups = job.reports, ms = GetTime() - job.started }
+	end
+
+	-- Drops the search running.
+	function ops.linkStop()
+		link = nil
+		return { }
+	end
+
+	-- Puts a found link in, as one change: `{ group, gems: [{ slot, id }] }`, or `{ links: [{ group, gems }] }` for several
+	-- groups. Each gem is chosen in its slot's gem selector, as skills.setGem chooses one; one undo state for them all.
+	function ops.applyLink(a)
+		local links = type(a.links) == "table" and a.links[1] and a.links or { { group = a.group, gems = a.gems } }
+		local st = tab()
+		for _, l in ipairs(links) do
+			local _, group = display(tonumber(l.group))
+			assert(group.source == nil, "this group's gems cannot be changed")
+			for _, g in ipairs(l.gems or { }) do
+				local slot = tonumber(g.slot)
+				assert(group.gemList[slot], "no such gem")
+				st:UpdateGemSlots()
+				local sel = st.gemSlots[slot].nameSpec
+				sel.dropped = true
+				sel:UpdateSortCache()
+				sel:BuildList("")
+				sel.dropped = false
+				local found
+				for index, key in ipairs(sel.list) do
+					local gem = sel.gems[key]
+					if gem and gem.id == g.id then
+						found = index
+					end
+				end
+				assert(found, "Path of Building does not offer this gem here")
+				sel.initialBuf = sel.buf
+				sel.selIndex = found
+				sel:SetText(sel.gems[sel.list[found]].name)
+				sel:UpdateGem(false, false)
+			end
+		end
+		st:AddUndoState()
+		st.build.buildFlag = true
+		return { }
+	end
+
 	return ops
 end

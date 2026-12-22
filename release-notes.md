@@ -11,6 +11,12 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   at a time, each weighed by Path of Building with the steps before it taken: the passive, the nodes on the way, the
   points, the gain and the total. The plan shows on the tree; Apply allocates it, or the steps up to the one chosen, as
   one change. Path of Exile and Path of Exile 2.
+- The support gem optimiser has a Whole link mode: it searches every support of the group together (each slot tried
+  with every support while the others hold the best found so far, over two passes) and shows each slot before and
+  after with what it gains, the value, EHP and costs, and the best few links to choose from; applying one changes the
+  gems in a single undoable step. Supports can be kept, a minimum gain and a cost limit set; a change is kept only if
+  attributes, reservations and costs stay payable and Path of Building's rules allow it (no awakened gem with its plain
+  one, Path of Exile 2's lineage limit and gem families). The build is left as it was until a link is applied.
 - The builds chosen in Compare with are kept in Recent, first, marked “Compared”, so the one compared yesterday is at
   hand again.
 - Choosing a build (Compare with, and every other build picker) shows Folders as a tree: a folder opens and closes in
