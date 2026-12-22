@@ -407,6 +407,49 @@ function __pobt_hookClasses()
 	__pobt_hookEdit(classes)
 	__pobt_hookGemSelect(classes)
 	__pobt_hookTree(classes)
+	__pobt_hookItem(classes)
+end
+
+-- A rare's name that names nothing: what tools write for a rare they had no name of ("Item"), POB's own new item's
+-- ("New Item"), or its base again. POB shows it as the item's name, over its base ("物品 / 钴蓝珠宝"); the item is
+-- left with no name, as POB keeps a magic or normal one, so it is called by its base alone everywhere: its tooltip,
+-- its name in a list.
+local placeholderTitles = { ["Item"] = true, ["New Item"] = true }
+function __pobt_hookItem(classes)
+	-- POB defines a class the first time one is made (getClass): this one is defined now, to be hooked before any
+	if not classes.Item and type(LoadModule) == "function" then
+		pcall(LoadModule, "Classes/Item")
+	end
+	local item = classes.Item
+	if not item or rawget(item, "__pobt") or type(item.ParseRaw) ~= "function" then
+		return
+	end
+	local parse = item.ParseRaw
+	item.ParseRaw = function(self, ...)
+		local r = parse(self, ...)
+		local title, base = self.title, self.baseName
+		if self.rarity == "RARE" and title and base and (placeholderTitles[title] or title == base) then
+			self.title = nil
+			self.name = (self.namePrefix or "") .. base:gsub(" %(.+%)", "") .. (self.nameSuffix or "")
+		end
+		return r
+	end
+	-- A rare's text names it on two lines, its name then its base: one left with no name writes its base on both,
+	-- which reads back as the same item (the name, its base again, is left out once more).
+	local build = item.BuildRaw
+	item.BuildRaw = function(self, ...)
+		if self.rarity ~= "RARE" or self.title or not self.baseName then
+			return build(self, ...)
+		end
+		self.title = self.baseName
+		local ok, raw = pcall(build, self, ...)
+		self.title = nil
+		if not ok then
+			error(raw, 0)
+		end
+		return raw
+	end
+	rawset(item, "__pobt", true)
 end
 
 -- The classic tree on a canvas of its own: what the tree tab's PassiveTreeView draws goes between sg.TreeBegin and

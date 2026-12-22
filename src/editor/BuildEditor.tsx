@@ -254,15 +254,16 @@ function Header() {
       <If when={sum()?.unsaved}>
         <View class="size-2 rounded-full bg-primary" accessibilityLabel={t("unsavedMark")} />
       </If>
-      <Text tone="muted" class="truncate">
+      <Text tone="muted" class="min-w-0 shrink truncate">
         {`${tr(sum()?.ascendClassName && sum()?.ascendClassName !== "None" ? sum()!.ascendClassName : (sum()?.className ?? ""))} · ${t("level")} ${sum()?.level ?? ""}`}
       </Text>
       <If when={sum()?.points}>
         {/* POB's own points line ("118 / 123   8 / 8"), as it draws it */}
         <ColoredText text={sum()!.points} raw class="shrink-0 font-mono text-xs" />
       </If>
-      {/* the middle: the build's versions (POB's loadouts) */}
-      <View class="flex-1 flex-row items-center justify-center">
+      {/* the middle: the build's versions (POB's loadouts); on a narrow window it narrows first, its choice down to a
+          minimum, so nothing in the header is drawn over another */}
+      <View class="min-w-0 flex-1 flex-row items-center justify-center">
         <LoadoutSwitcher />
       </View>
       <If when={build.busy()}>

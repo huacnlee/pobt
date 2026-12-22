@@ -26,13 +26,13 @@ export function LoadoutSwitcher() {
   const importing = signal(false);
   return (
     <If when={data()?.available}>
-      <View class="flex-row items-center gap-1">
-        <Text variant="caption" tone="muted">
+      <View class="min-w-0 shrink flex-row items-center gap-1">
+        <Text variant="caption" tone="muted" class="shrink-0">
           {ls("version")}
         </Text>
         <Select
           label={ls("version")}
-          class="w-52"
+          class="w-52 min-w-24 shrink"
           options={list().map((l) => ({ value: l.name, title: l.title }))}
           value={data()?.active ?? null}
           placeholder={ls("none")}

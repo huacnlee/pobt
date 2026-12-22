@@ -404,6 +404,9 @@ fn run_once(pob_dir: &Path, shared: &Arc<Shared>, rx: mpsc::Receiver<Input>) -> 
     if let Err(e) = callback(l, "OnInit", &[]) {
         report(shared, "Error in OnInit", e);
     }
+    // POB's classes are there now: hooked before anything is loaded (each frame hooks again any defined later).
+    l.get_global("__pobt_hookClasses");
+    let _ = l.pcall(0, 0);
     if !shared.loaded.load(Ordering::SeqCst) && !demo() {
         let steps = shared.loading.lock().unwrap().steps;
         crate::loading::remember(pob_dir, steps);

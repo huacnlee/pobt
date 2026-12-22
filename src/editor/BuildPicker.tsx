@@ -1,6 +1,7 @@
 // Choosing a build of Path of Building's builds folder, anywhere a screen needs one (the trade link's build, a
 // comparison's target): a field that opens a panel with two ways to find it, remembered: Recent (every build, the
-// most recently written or opened first) and Folders (by folder, as POB's build list keeps them); a search over both.
+// most recently written or opened first) and Folders (a tree of POB's builds folder: each folder opened and closed
+// in place, the ones opened remembered); a search over both, which opens every folder with a match.
 import { type JSX, Scroll, signal, Storage, View } from "nsh";
 import { Badge, FIELD, Icon, Input, Popover, Row, Segmented, Spinner, Text } from "../ui";
 import { t, tr } from "./i18n";
@@ -80,6 +81,58 @@ export function shown(mode: PickMode, query: string): (BuildEntry & { usedAt: nu
   return [...found].sort((a, b) => a.subPath.localeCompare(b.subPath) || (a.name ?? "").localeCompare(b.name ?? ""));
 }
 
+/** A row of the Folders tree: a folder (its path, "a/b/"; its name; how many builds it holds, all the way down) or a
+ * build; each indented by its depth. */
+export type TreeItem =
+  | { kind: "folder"; path: string; name: string; count: number; depth: number }
+  | { kind: "build"; entry: BuildEntry & { usedAt: number; opened?: boolean }; depth: number };
+
+/** The rows of the Folders tree of `list`: in each folder its folders first, then its builds, by name; a folder's
+ * contents only when `isOpen` says it is open. */
+export function folderTree(list: (BuildEntry & { usedAt: number; opened?: boolean })[], isOpen: (path: string) => boolean): TreeItem[] {
+  const dirs = new Set<string>();
+  const count = new Map<string, number>();
+  for (const e of list) {
+    const parts = e.subPath.split("/").filter(Boolean);
+    for (let i = 1; i <= parts.length; i++) {
+      const dir = `${parts.slice(0, i).join("/")}/`;
+      dirs.add(dir);
+      count.set(dir, (count.get(dir) ?? 0) + 1);
+    }
+  }
+  const parentOf = (dir: string) => dir.slice(0, dir.slice(0, -1).lastIndexOf("/") + 1);
+  const out: TreeItem[] = [];
+  const walk = (dir: string, depth: number) => {
+    const sub = [...dirs].filter((d) => parentOf(d) === dir).sort((a, b) => a.localeCompare(b));
+    for (const d of sub) {
+      out.push({ kind: "folder", path: d, name: d.slice(dir.length, -1), count: count.get(d) ?? 0, depth });
+      if (isOpen(d)) walk(d, depth + 1);
+    }
+    const here = list.filter((e) => e.subPath === dir).sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
+    for (const e of here) out.push({ kind: "build", entry: e, depth });
+  };
+  walk("", 0);
+  return out;
+}
+
+/** The folders opened in the Folders tree, kept across runs. */
+const openFolders = signal<Set<string> | null>(null);
+const OPEN_KEY = "builds.openFolders";
+function loadOpenFolders() {
+  if (openFolders()) return;
+  openFolders.set(new Set());
+  void Storage.getItem(OPEN_KEY)
+    .then((v) => v && openFolders.set(new Set(JSON.parse(v) as string[])))
+    .catch(() => {});
+}
+function toggleFolder(path: string) {
+  const next = new Set(openFolders() ?? []);
+  if (next.has(path)) next.delete(path);
+  else next.add(path);
+  openFolders.set(next);
+  void Storage.setItem(OPEN_KEY, JSON.stringify([...next])).catch(() => {});
+}
+
 /** `value`: the path of the build chosen (shown in the field); `exclude`: paths shown but not chosen (the build
  * open, say), marked `excludeLabel`; `game`: the Path of Building to start when none runs yet. */
 export function BuildPicker(props: {
@@ -149,12 +202,11 @@ export function BuildPickerPanel(props: {
   void loadOpened();
   void loadEveryBuild();
   const list = () => shown(mode(), props.query);
-  /** In Folders, where a folder starts: its heading goes above its first build. */
-  const heading = (i: number) => {
-    if (mode() !== "folders") return null;
-    const l = list();
-    return i === 0 || l[i - 1]!.subPath !== l[i]!.subPath ? l[i]!.subPath.replace(/\/$/, "") || t("topFolder") : null;
-  };
+  loadOpenFolders();
+  // the chosen build's folder, and those above it, start open
+  const chosenDir = () => everyBuild().find((e) => e.path === props.value)?.subPath ?? "";
+  const isOpen = (path: string) => !!props.query.trim() || !!openFolders()?.has(path) || chosenDir().startsWith(path);
+  const tree = () => folderTree(list(), isOpen);
   return (
     <>
       <View class="flex-row items-center gap-2">
@@ -181,14 +233,45 @@ export function BuildPickerPanel(props: {
         }
       >
         <Scroll class="max-h-96" contentClass="gap-0.5" scrollbar>
-          <Each of={list()} key={(e: BuildEntry & { usedAt: number; opened?: boolean }) => e.path}>
-            {(e, i) => (
-              <>
-                <If when={heading(i())}>{(h) => <Text class="px-2 pt-2 pb-0.5 text-xs font-semibold text-muted-foreground">{h()}</Text>}</If>
-                <PickRow entry={e()} usedAt={e().usedAt} opened={mode() === "recent" ? e().opened : undefined} folder={mode() === "recent"} chosen={e().path === props.value} excluded={props.exclude?.includes(e().path) ? (props.excludeLabel ?? t("pickerCurrent")) : null} onPick={() => props.onPick(e())} />
-              </>
-            )}
-          </Each>
+          <If
+            when={mode() === "folders"}
+            else={
+              <Each of={list()} key={(e: BuildEntry & { usedAt: number; opened?: boolean }) => e.path}>
+                {(e) => (
+                  <PickRow entry={e()} usedAt={e().usedAt} opened={e().opened} folder chosen={e().path === props.value} excluded={props.exclude?.includes(e().path) ? (props.excludeLabel ?? t("pickerCurrent")) : null} onPick={() => props.onPick(e())} />
+                )}
+              </Each>
+            }
+          >
+            <Each of={tree()} key={(x: TreeItem) => (x.kind === "folder" ? `dir:${x.path}` : x.entry.path)}>
+              {(x) => (
+                <View style={{ paddingLeft: x().depth * 16 }}>
+                  <If
+                    when={x().kind === "folder" ? (x() as Extract<TreeItem, { kind: "folder" }>) : null}
+                    else={
+                      <PickRow
+                        entry={(x() as Extract<TreeItem, { kind: "build" }>).entry}
+                        usedAt={(x() as Extract<TreeItem, { kind: "build" }>).entry.usedAt}
+                        folder={false}
+                        chosen={(x() as Extract<TreeItem, { kind: "build" }>).entry.path === props.value}
+                        excluded={props.exclude?.includes((x() as Extract<TreeItem, { kind: "build" }>).entry.path) ? (props.excludeLabel ?? t("pickerCurrent")) : null}
+                        onPick={() => props.onPick((x() as Extract<TreeItem, { kind: "build" }>).entry)}
+                      />
+                    }
+                  >
+                    {(f) => (
+                      <Row onPress={() => toggleFolder(f().path)} label={f().name} testID={`picker-folder:${f().path}`} class="min-h-7 gap-2 py-1">
+                        <Icon name={isOpen(f().path) ? "chevron-down" : "chevron-right"} size="sm" tone="muted" />
+                        <Icon name={isOpen(f().path) ? "folder-open" : "folder"} size="sm" tone="muted" />
+                        <Text class="min-w-0 flex-1 truncate text-sm text-foreground">{f().name}</Text>
+                        <Text class="text-xs tabular-nums text-muted-foreground">{`${f().count}`}</Text>
+                      </Row>
+                    )}
+                  </If>
+                </View>
+              )}
+            </Each>
+          </If>
         </Scroll>
       </If>
     </>

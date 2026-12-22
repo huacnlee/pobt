@@ -219,6 +219,9 @@ fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
         l.get_global("__pobt_hookLaunch");
         let _ = l.pcall(0, 0);
         callback(l, CALLBACK_INIT, &[])?;
+        // POB's classes, hooked as the window's are (prelude.lua: a rare named by a placeholder is named by its base)
+        l.get_global("__pobt_hookClasses");
+        let _ = l.pcall(0, 0);
         // The dispatcher, kept as a global for every request.
         l.load(source("service.lua", SERVICE).as_bytes(), "pobt/service.lua")?;
         l.pcall(0, 1)?;

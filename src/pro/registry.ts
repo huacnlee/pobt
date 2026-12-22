@@ -78,7 +78,7 @@ export type GroupBar = { render: () => JSX.Element; shown?: (page: string) => bo
 const bars = signal<Partial<Record<GroupKey, GroupBar>>>({});
 const toolList = signal<Tool[]>([]);
 const launcher = signal<LauncherItem[]>([]);
-const header = signal<((game: "poe1" | "poe2") => JSX.Element)[]>([]);
+const header = signal<{ id: string; part: (game: "poe1" | "poe2") => JSX.Element }[]>([]);
 const itemSearch = signal<{ dialog: ItemSearch } | null>(null);
 const demo = signal<ProDemo | null>(null);
 const overlay = signal<BuildOverlay | null>(null);
@@ -127,12 +127,13 @@ export function registerLauncherItem(item: LauncherItem) {
 
 export const launcherItems = (): LauncherItem[] => launcher();
 
-/** Adds something to the build editor's header, before its buttons (given the game POB plays). */
-export function registerEditorHeader(part: (game: "poe1" | "poe2") => JSX.Element) {
-  header.update((all) => [...all, part]);
+/** Adds something to the build editor's header, before its buttons (given the game POB plays); `id` names it, so
+ * registering it again (a reload of the code that adds it) replaces it in its place rather than adding another. */
+export function registerEditorHeader(id: string, part: (game: "poe1" | "poe2") => JSX.Element) {
+  header.update((all) => (all.some((x) => x.id === id) ? all.map((x) => (x.id === id ? { id, part } : x)) : [...all, { id, part }]));
 }
 
-export const editorHeader = () => header();
+export const editorHeader = () => header().map((x) => x.part);
 
 /** Gives the Items page a market search: each slot gets a search button that opens `dialog` (null: none). */
 export function registerItemSearch(dialog: ItemSearch | null) {

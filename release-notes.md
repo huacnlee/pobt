@@ -6,6 +6,27 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+### Build editor
+- Choosing a build (Compare with, and every other build picker) shows Folders as a tree: a folder opens and closes in
+  place, shows how many builds it holds, and the ones opened are remembered; a search opens every folder with a match.
+- A rare whose name is only a placeholder ("Item", as some tools write one, or "New Item") is called by its base, as
+  Cobalt Jewel, rather than "Item · Cobalt Jewel".
+- On a narrow window the header's parts narrow (the loadout and Compare with choices down to a minimum) rather than
+  drawing over each other.
+- Dialogs and menus are darker, closer to the page they open over.
+
+### POBT Pro
+- Gear up follows the build chosen in Compare with at the top right, like every other page, and no longer has its own
+  choice of a reference or its recent ones.
+- Gear up ranks the reference's gear by what each piece gives your damage, with its survival, its price and the damage a
+  divine of it buys; their jewels are weighed the same way (in your socket, or on their tree when you have not taken
+  that socket). A row's › opens its details in a dialog: the item, its gains, its search and cheaper alternatives. Items show their pictures; their mods are in the card on hover. Their tree is no
+  longer listed.
+- Gear up keeps the last list of each reference: it shows at once as the page opens, and is made again in the
+  background when your build has changed.
+- The market search of an item (its weighted search, the uniques for its slot) no longer flickers while the page
+  behind it updates, and its list shows every name and column.
+
 ## 0.15.8 — 2026-12-22
 
 ### Market
