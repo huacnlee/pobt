@@ -3,8 +3,9 @@
 #   scripts/bench-tree.sh tree-new|tree-classic
 # tree-new: POBT's tree view (src/editor/pages/tree/bench.ts); tree-classic: the classic POB's tree, driven by input
 # injected in host.rs (`bench_tree`). POBT_BENCH_SECONDS (default 10): the first half drags, the second zooms.
-# Only a package counts: `nsh run --release` still runs a debug host. Exits non-zero over the thresholds (the worst second's
-# p95 of the frame interval <= 8.33 ms, dropped frames < 1 %, longest <= 16.7 ms). macOS only for now.
+# Only a package counts: `nsh run --release` still runs a debug host. Exits non-zero over the thresholds, in refreshes of
+# the display it ran on (the worst second's p95 of the frame interval within one refresh, dropped frames < 1 %, longest
+# within two refreshes). macOS and Windows (Git Bash).
 # NSH (default `nsh`): the nsh CLI that packages it. To bench a checkout of NSH: build its CLI there (`cargo build -p
 # nsh-cli --release`), point ext/pobt-native's nsh-core (the dependency and the patch) at its crates/nsh-core for the
 # run (the host is built from the checkout the app's nsh-core is in), and run with NSH=<checkout>/target/release/nsh
@@ -20,8 +21,9 @@ esac
 
 case "$(uname -s)" in
   Darwin) target=macos ;;
+  MINGW* | MSYS* | CYGWIN*) target=windows ;;
   *)
-    echo "bench-tree.sh: only macOS is wired (nsh package --target macos, the .app's runner); not verified on $(uname -s)" >&2
+    echo "bench-tree.sh: only macOS and Windows are wired; not verified on $(uname -s)" >&2
     exit 2
     ;;
 esac
@@ -31,15 +33,21 @@ cd "$root"
 seconds="${POBT_BENCH_SECONDS:-10}"
 
 "${NSH:-nsh}" package --target "$target" >&2
-exe="$root/.nsh/out/POBT.app/Contents/MacOS/POBT"
+# the app's name in nsh.json: the package's runner
+app="$(sed -n 's/^  "name": "\(.*\)",\r*$/\1/p' nsh.json | head -1)"
+if [ "$target" = macos ]; then
+  exe="$root/.nsh/out/$app.app/Contents/MacOS/$app"
+else
+  exe="$root/.nsh/out/$app/$app.exe"
+fi
 [ -x "$exe" ] || { echo "bench-tree.sh: no $exe after nsh package" >&2; exit 1; }
 
 log="$(mktemp -t bench-tree.XXXXXX)"
-echo "load: $(uptime | sed 's/.*load averages*: //')" >&2
+if command -v uptime >/dev/null; then echo "load: $(uptime | sed 's/.*load averages*: //')" >&2; fi
 echo "log: $log" >&2
 
 # RUST_LOG=info: the packaged runner's log shows `nsh::fps` lines with it (NSH_FPS=1 turns the monitor on).
-env NSH_FPS=1 RUST_LOG=info POBT_BENCH="$name" POBT_BENCH_SECONDS="$seconds" \
+env NSH_FPS=1 RUST_LOG="${RUST_LOG:-info}" POBT_BENCH="$name" POBT_BENCH_SECONDS="$seconds" \
   POBT_EDITOR=1 POBT_BUILD="$root/src/editor/testdata/build.xml" POBT_PAGE=tree \
   "$exe" >"$log" 2>&1 &
 pid=$!
@@ -83,13 +91,15 @@ sed -n "/BENCH START $name/,/BENCH END $name/p" "$log" | grep 'nsh::fps' | awk -
   END {
     if (frames == 0 || refreshes == 0) { print "bench-tree.sh: no nsh::fps lines inside the run" > "/dev/stderr"; exit 1 }
     p50 /= frames; pct = 100 * missed / refreshes
-    printf "%s: %d s, %d frames shown of %d refreshes (%.0f fps)\n", name, secs, shown, refreshes, shown / secs
+    # the refresh rate, from the refreshes counted: a frame should come every one
+    hz = refreshes / secs; period = 1000 / hz
+    printf "%s: %d s, %d frames shown of %d refreshes (%.0f fps, display %.0f Hz)\n", name, secs, shown, refreshes, shown / secs, hz
     printf "frame interval p50 %.2f ms, p95 %.2f ms (worst second), max %.2f ms, dropped %.2f %%\n", p50, worst95, max, pct
     bad = 0
-    # the display refreshes every 8.33 ms: that is the limit on a 120 Hz display
-    if (worst95 > 8.33) { print "FAIL worst-second p95 > 8.33 ms"; bad = 1 }
+    # 2 % over a refresh: the gaps are measured, not exact
+    if (worst95 > period * 1.02) { printf "FAIL worst-second p95 > %.2f ms\n", period; bad = 1 }
     if (pct >= 1) { print "FAIL dropped frames >= 1 %"; bad = 1 }
-    if (max > 16.7) { print "FAIL max > 16.7 ms"; bad = 1 }
+    if (max > 2 * period * 1.02) { printf "FAIL max > %.2f ms\n", 2 * period; bad = 1 }
     if (!bad) print "PASS"
     exit bad
   }'
