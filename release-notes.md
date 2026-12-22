@@ -34,6 +34,12 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Undo and redo in the build editor (the arrows in its header, Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y): every change to the
   build (passives, items, gems, configuration, trying on) is a step, up to the last 100; opening a build starts afresh.
 - The Skills page lists the main skill first.
+- Path of Exile 2 in Simplified Chinese: magic items' names (a flask's "of the Sylvan", a charm's "of the
+  Plentiful"), runes, soul cores and the newest uniques and bases are in Tencent's words, read from its client and its
+  trade site; names the site lists no more keep their words.
+- The Calcs page gives offence and defence as many columns as keep the tallest one shortest, rather than a fixed
+  split that left columns half empty; its scrollbar is at the page's edge.
+- On the Items page an empty slot shows a faint drawing of what goes there (a helmet, a ring, a flask…).
 - The app menu has Check for updates and Quit.
 - The scrollbar of the MCP dialog is at the dialog's edge.
 - The release notes dialog is larger: the versions are listed at the left, the one chosen beside them in larger text.
@@ -89,6 +95,9 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Unique picks: the slots take two lines each, with the best gain beside each slot; the table has bigger pictures, no
   value per divine, and fits the page; every slot's best says how many slots are tried so far.
 - The editor's header no longer repeats the market's realm: the title bar's realm is the one used.
+- Gear up lists under an item what it holds to buy, in the table's columns: the jewels in its sockets (with their
+  picture and card) and, in Path of Exile 2, its runes, soul cores and talismans with their price, how many and their
+  search; one you already have there says so. The total counts each of them.
 - The trade link is no longer on the home page; it is in the Tools menu and the editor's Gear group.
 - Gear (the Trade group) is now four tabs: Gear up, Gear, Skills and, last, the trade link. Gear joins Unique picks and
   Alternatives in one page: every slot, the jewel sockets with them, shows its item's picture in the slot list; a

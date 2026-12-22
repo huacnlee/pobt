@@ -2,7 +2,7 @@
 // slots POB shows (equipment, flasks, the tree's jewel sockets) and every item of the build; the chosen one drawn as
 // POB's tooltip (stat comparisons included). Equipping, flasks and sets go through POB's own controls.
 import { resource, Scroll, signal, View } from "nsh";
-import { Badge, Button, Empty, FADE, type GameTipHeader, IconButton, Row, Card, ProgressBar, Segmented, Select, Checkbox, Text } from "../../ui";
+import { Badge, Button, Empty, FADE, type GameTipHeader, Icon, IconButton, type IconName, Row, Card, ProgressBar, Segmented, Select, Checkbox, Text } from "../../ui";
 import { GameArt } from "../art";
 import { CopyName, copyName, marketKind, marketName } from "../copy";
 import { plain } from "../ColoredText";
@@ -289,6 +289,30 @@ function ItemArt(props: { item?: ItemInfo; size: number; class?: string }) {
   );
 }
 
+/** An empty slot's picture: a faint drawing of what goes there, by POB's slot name, in the box an item's takes. */
+function SlotIcon(props: { slot: string; size: number }) {
+  const name = (): IconName => {
+    const n = props.slot;
+    if (/Socket|^Jewel/.test(n)) return "diamond";
+    if (/^Weapon 2/.test(n)) return "shield";
+    if (/^Weapon/.test(n)) return "sword";
+    if (/^Helmet/.test(n)) return "hard-hat";
+    if (/^Body/.test(n)) return "shirt";
+    if (/^Gloves|^Arm/.test(n)) return "hand";
+    if (/^Boots/.test(n)) return "footprints";
+    if (/^Amulet/.test(n)) return "gem";
+    if (/^Ring/.test(n)) return "circle-dot";
+    if (/^Belt/.test(n)) return "rectangle-horizontal";
+    if (/^Flask/.test(n)) return "flask-conical";
+    return "hexagon";
+  };
+  return (
+    <View class="shrink-0 items-center justify-center opacity-40" style={{ width: props.size, height: props.size }}>
+      <Icon name={name()} size="sm" tone="muted" />
+    </View>
+  );
+}
+
 /** POB's drop-down of a slot (ItemSlotControl): "None", then the items it takes, in their rarity's colour with their
  * picture; choosing one goes through POB's own control. Pointed at, an item shows POB's tooltip for the slot. */
 function SlotSelect(props: { slot: SlotInfo; itemOf: (id: number) => ItemInfo | undefined; label: string; class?: string }) {
@@ -332,7 +356,9 @@ function SlotRow(props: {
           label={`${slotLabel(props.row)}: ${props.item ? tr(props.item.name) : s("empty")}`}
           class="w-40"
         >
-          <ItemArt item={props.item} size={24} />
+          <If when={props.item} else={<SlotIcon slot={props.row.name} size={24} />}>
+            <ItemArt item={props.item} size={24} />
+          </If>
           <Text variant="caption" tone="muted" class="flex-1 truncate">
             {slotLabel(props.row)}
           </Text>

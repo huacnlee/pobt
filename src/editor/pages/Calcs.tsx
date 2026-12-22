@@ -132,19 +132,28 @@ export function CalcsPage() {
       .filter(({ section, si }) => si !== SELECT && (section.enabled || showAll()))
       .filter(({ section }) => !query().trim() || section.subsections.some((sub) => statRows(sub).some((r) => r.label && matches(r.label))));
     const n = Math.min(MOST_COLUMNS, Math.max(1, Math.floor(Math.min(area(), MAX_WIDTH) / COLUMN))); // area() is 0 until laid out: one column
-    // CalcsTab:Draw: offence (group 1) in the first columns, defence (groups 2 and 3) in the last
-    const defence = n >= 2 ? Math.max(1, Math.round((n * 2) / 5)) : 0;
-    const offence = n - defence;
-    const cols: Placed[][] = Array.from({ length: n }, () => []);
-    const heights = new Array<number>(n).fill(0);
-    for (const p of placed.filter((p) => p.section.cols < 3)) {
-      const [from, to] = p.section.group === 1 || defence === 0 ? [0, offence] : [offence, n];
-      let col = from;
-      for (let c = from; c < to; c++) if (heights[c]! < heights[col]!) col = c;
-      cols[col]!.push(p);
-      heights[col]! += height(p.section);
+    // CalcsTab:Draw: offence (group 1) in the first columns, defence (groups 2 and 3) in the last; as many columns
+    // for each as make the tallest column shortest, so a build with little of one leaves no column half empty
+    const narrow = placed.filter((p) => p.section.cols < 3);
+    const fill = (defence: number) => {
+      const offence = n - defence;
+      const cols: Placed[][] = Array.from({ length: n }, () => []);
+      const heights = new Array<number>(n).fill(0);
+      for (const p of narrow) {
+        const [from, to] = p.section.group === 1 || defence === 0 ? [0, offence] : [offence, n];
+        let col = from;
+        for (let c = from; c < to; c++) if (heights[c]! < heights[col]!) col = c;
+        cols[col]!.push(p);
+        heights[col]! += height(p.section);
+      }
+      return { cols, tallest: Math.max(...heights) };
+    };
+    let best = fill(n >= 2 ? 1 : 0);
+    for (let defence = 2; defence < n; defence++) {
+      const next = fill(defence);
+      if (next.tallest < best.tallest) best = next;
     }
-    return { wide: placed.filter((p) => p.section.cols >= 3), cols, all: placed };
+    return { wide: placed.filter((p) => p.section.cols >= 3), cols: best.cols, all: placed };
   });
 
   /** What the breakdown is of: the section and the row (with its damage type in a wide section). */
@@ -179,39 +188,42 @@ export function CalcsPage() {
       <View class="flex-1 flex-row">
         <Navigator sections={layout().all} onPick={(si) => views.get(si)?.reveal({ vertical: "start" })} />
         <View class={`flex-1 ${FADE}`} classList={{ "opacity-60": build.busy() }} onLayout={(e) => area.set(e.bounds.size.width)}>
-          <Scroll class="flex-1" contentClass="gap-3 p-4" style={{ maxWidth: MAX_WIDTH + 32 }}>
-            <If when={data.error()}>
-              <Text tone="destructive" variant="caption">
-                {`${s("failed")}: ${String((data.error() as Error)?.message ?? data.error())}`}
-              </Text>
-            </If>
-            <If when={!data() && !data.error()}>
-              <Text variant="caption" tone="muted">
-                {s("calculating")}
-              </Text>
-            </If>
-            <If when={selectHasRows()}>
-              <Section section={select()!} si={SELECT} events={events} narrow title={s("buffs")} />
-            </If>
-            <Each of={layout().wide} key="index">
-              {(p) => <Section section={p().section} si={p().si} events={events} ref={(r) => views.set(p().si, r)} />}
-            </Each>
-            <View class="flex-row items-start gap-3">
-              <Each of={layout().cols} key="index">
-                {(col) => (
-                  <View class="flex-1 gap-3">
-                    <Each of={col()} key="index">
-                      {(p) => <Section section={p().section} si={p().si} events={events} ref={(r) => views.set(p().si, r)} />}
-                    </Each>
-                  </View>
-                )}
+          {/* the whole width scrolls, so its scrollbar is at the page's edge; the sections keep their width */}
+          <Scroll class="flex-1" contentClass="p-4">
+            <View class="gap-3" style={{ maxWidth: MAX_WIDTH }}>
+              <If when={data.error()}>
+                <Text tone="destructive" variant="caption">
+                  {`${s("failed")}: ${String((data.error() as Error)?.message ?? data.error())}`}
+                </Text>
+              </If>
+              <If when={!data() && !data.error()}>
+                <Text variant="caption" tone="muted">
+                  {s("calculating")}
+                </Text>
+              </If>
+              <If when={selectHasRows()}>
+                <Section section={select()!} si={SELECT} events={events} narrow title={s("buffs")} />
+              </If>
+              <Each of={layout().wide} key="index">
+                {(p) => <Section section={p().section} si={p().si} events={events} ref={(r) => views.set(p().si, r)} />}
               </Each>
+              <View class="flex-row items-start gap-3">
+                <Each of={layout().cols} key="index">
+                  {(col) => (
+                    <View class="flex-1 gap-3">
+                      <Each of={col()} key="index">
+                        {(p) => <Section section={p().section} si={p().si} events={events} ref={(r) => views.set(p().si, r)} />}
+                      </Each>
+                    </View>
+                  )}
+                </Each>
+              </View>
+              <If when={data() && query().trim() && !layout().wide.length && layout().cols.every((c) => !c.length)}>
+                <Text variant="caption" tone="muted">
+                  {s("noMatch")}
+                </Text>
+              </If>
             </View>
-            <If when={data() && query().trim() && !layout().wide.length && layout().cols.every((c) => !c.length)}>
-              <Text variant="caption" tone="muted">
-                {s("noMatch")}
-              </Text>
-            </If>
           </Scroll>
         </View>
         {/* the breakdown of the cell pressed, beside the sections */}
