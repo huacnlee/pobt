@@ -47,6 +47,7 @@ const MODULES: &[(&str, &str)] = &[
     ("overview", include_str!("../service/overview.lua")),
     ("loadouts", include_str!("../service/loadouts.lua")),
     ("mcp", include_str!("../service/mcp.lua")),
+    ("regex", include_str!("../service/regex.lua")),
 ];
 
 struct Job {

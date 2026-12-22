@@ -19,6 +19,7 @@ pub mod lua;
 pub mod mcp;
 #[cfg(not(windows))]
 pub mod modules;
+pub mod mod_texts;
 pub mod names;
 pub mod patch;
 mod oauth;
@@ -378,6 +379,19 @@ impl Pob {
         std::thread::spawn(move || {
             let names: Vec<String> = serde_json::from_str(&json).unwrap_or_default();
             let _ = tx.send(serde_json::to_string(&reverse::english_names(&language, &names)).unwrap_or_default());
+        });
+        rx.await.unwrap_or_else(|_| "[]".into())
+    }
+
+    /// A JSON array of Path of Building's English item text (mod lines with their ranges, base names) as the game
+    /// client of `language` (a `trs` folder, "" for English) words it for `game` (`"poe1"`, `"poe2"`), for the stash
+    /// search's regex (`mod_texts::client_texts`), off the UI thread: a JSON array in the same order, null where no
+    /// dictionary has one.
+    pub async fn client_texts(game: String, language: String, json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let lines: Vec<String> = serde_json::from_str(&json).unwrap_or_default();
+            let _ = tx.send(serde_json::to_string(&mod_texts::client_texts(&game, &language, &lines)).unwrap_or_default());
         });
         rx.await.unwrap_or_else(|_| "[]".into())
     }

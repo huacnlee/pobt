@@ -13,6 +13,8 @@ import { ItemHover } from "./items/ItemHover";
 import { ItemCard, RARITY_TEXT, StatCompare } from "./items/ItemTip";
 import { ItemWindow, type WindowKind } from "./items/ItemWindow";
 import { PasteItem } from "./items/PasteItem";
+import { rs } from "./items/regex-strings";
+import { StashRegex } from "./items/StashRegex";
 import { s } from "./items/strings";
 import { buildOverlay, itemSearchDialog } from "../../pro/registry";
 import { onTarget } from "../goto";
@@ -30,6 +32,8 @@ export function ItemsPage() {
   let makes = 0;
   // the slot whose market search is open (POB's weighted trade search, when Pro gives one: src/pro/registry.ts)
   const searching = signal<SlotInfo | null>(null);
+  // the stash search's regex, at the base of the item chosen when there is one, asked for anew each press
+  const regexFor = signal<{ base?: string; n: number } | null>(null);
 
   // read again after every recalculation
   const data = resource(
@@ -136,6 +140,14 @@ export function ItemsPage() {
           <Button variant="default" size="md" label={tr("Craft item...")} onPress={() => making.set({ what: "craft", n: ++makes })} />
           <Button variant="default" size="md" label={tr("Create custom...")} onPress={() => making.set({ what: "custom", n: ++makes })} />
           <Button variant="default" size="md" label={s("paste")} onPress={() => pasting.set(true)} />
+          <Button
+            variant="default"
+            size="md"
+            icon="search"
+            label={rs("open")}
+            tooltip={rs("openHint")}
+            onPress={() => regexFor.set({ base: shownItem()?.base ?? undefined, n: (regexFor()?.n ?? 0) + 1 })}
+          />
         </View>
         <If when={data.error()}>
           <View class="border-b border-border bg-destructive/10 px-4 py-2">
@@ -251,6 +263,7 @@ export function ItemsPage() {
             return <Search slot={searching() ? { name: searching()!.name, label: slotLabel(searching()!) } : null} onClose={() => searching.set(null)} />;
           }}
         </If>
+        <StashRegex request={regexFor()} onClose={() => regexFor.set(null)} />
         <PasteItem open={pasting()} onClose={() => pasting.set(false)} onAdded={(id) => selection.set({ item: id })} />
       </If>
     </View>

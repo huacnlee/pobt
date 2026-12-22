@@ -1,0 +1,2647 @@
+{
+  "game": "poe1",
+  "pool": {
+    "base": "Two-Stone Ring",
+    "families": [
+      {
+        "group": "PhysicalDamage",
+        "id": "Prefix:PhysicalDamage:938",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Annealed",
+            "id": "AddedPhysicalDamage6",
+            "level": 44,
+            "lines": [
+              "Adds (6-9) to (13-15) Physical Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Gleaming",
+            "id": "AddedPhysicalDamage5",
+            "level": 35,
+            "lines": [
+              "Adds (5-7) to (11-12) Physical Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Honed",
+            "id": "AddedPhysicalDamage4",
+            "level": 28,
+            "lines": [
+              "Adds (4-6) to (9-10) Physical Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Polished",
+            "id": "AddedPhysicalDamage3",
+            "level": 19,
+            "lines": [
+              "Adds (3-4) to (6-7) Physical Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Burnished",
+            "id": "AddedPhysicalDamage2",
+            "level": 13,
+            "lines": [
+              "Adds (2-3) to (4-5) Physical Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Glinting",
+            "id": "AddedPhysicalDamage1",
+            "level": 5,
+            "lines": [
+              "Adds 1 to 2 Physical Damage to Attacks"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FireDamage",
+        "id": "Prefix:FireDamage:1032",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Cremating",
+            "id": "AddedFireDamage9",
+            "level": 76,
+            "lines": [
+              "Adds (19-25) to (39-45) Fire Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Blasting",
+            "id": "AddedFireDamage8",
+            "level": 64,
+            "lines": [
+              "Adds (16-22) to (32-38) Fire Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Incinerating",
+            "id": "AddedFireDamage7",
+            "level": 52,
+            "lines": [
+              "Adds (13-18) to (27-31) Fire Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Scorching",
+            "id": "AddedFireDamage6",
+            "level": 44,
+            "lines": [
+              "Adds (11-15) to (23-27) Fire Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Flaming",
+            "id": "AddedFireDamage5",
+            "level": 35,
+            "lines": [
+              "Adds (9-12) to (19-22) Fire Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Burning",
+            "id": "AddedFireDamage4",
+            "level": 28,
+            "lines": [
+              "Adds (7-10) to (15-18) Fire Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Smoking",
+            "id": "AddedFireDamage3",
+            "level": 20,
+            "lines": [
+              "Adds (5-7) to (11-13) Fire Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Smouldering",
+            "id": "AddedFireDamage2",
+            "level": 12,
+            "lines": [
+              "Adds (3-5) to (7-8) Fire Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Heated",
+            "id": "AddedFireDamage1",
+            "level": 1,
+            "lines": [
+              "Adds 1 to 2 Fire Damage to Attacks"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ColdDamage",
+        "id": "Prefix:ColdDamage:1041",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Entombing",
+            "id": "AddedColdDamage9",
+            "level": 77,
+            "lines": [
+              "Adds (17-22) to (34-40) Cold Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Polar",
+            "id": "AddedColdDamage8",
+            "level": 65,
+            "lines": [
+              "Adds (14-19) to (29-34) Cold Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Glaciated",
+            "id": "AddedColdDamage7",
+            "level": 53,
+            "lines": [
+              "Adds (12-16) to (24-28) Cold Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Frozen",
+            "id": "AddedColdDamage6",
+            "level": 45,
+            "lines": [
+              "Adds (10-13) to (20-24) Cold Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Freezing",
+            "id": "AddedColdDamage5",
+            "level": 36,
+            "lines": [
+              "Adds (8-11) to (16-19) Cold Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Frigid",
+            "id": "AddedColdDamage4",
+            "level": 29,
+            "lines": [
+              "Adds (6-9) to (13-16) Cold Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Icy",
+            "id": "AddedColdDamage3",
+            "level": 21,
+            "lines": [
+              "Adds (5-7) to (10-12) Cold Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Chilled",
+            "id": "AddedColdDamage2",
+            "level": 13,
+            "lines": [
+              "Adds (3-4) to (7-8) Cold Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Frosted",
+            "id": "AddedColdDamage1",
+            "level": 2,
+            "lines": [
+              "Adds 1 to 2 Cold Damage to Attacks"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LightningDamage",
+        "id": "Prefix:LightningDamage:1052",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Electrocuting",
+            "id": "AddedLightningDamage9",
+            "level": 76,
+            "lines": [
+              "Adds (3-7) to (68-72) Lightning Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Discharging",
+            "id": "AddedLightningDamage8",
+            "level": 64,
+            "lines": [
+              "Adds (3-6) to (57-61) Lightning Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Shocking",
+            "id": "AddedLightningDamage7",
+            "level": 52,
+            "lines": [
+              "Adds (2-5) to (47-50) Lightning Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Arcing",
+            "id": "AddedLightningDamage6",
+            "level": 44,
+            "lines": [
+              "Adds (1-4) to (40-43) Lightning Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Sparking",
+            "id": "AddedLightningDamage5",
+            "level": 35,
+            "lines": [
+              "Adds (1-3) to (33-34) Lightning Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Crackling",
+            "id": "AddedLightningDamage4",
+            "level": 28,
+            "lines": [
+              "Adds (1-2) to (27-28) Lightning Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Snapping",
+            "id": "AddedLightningDamage3",
+            "level": 22,
+            "lines": [
+              "Adds (1-2) to (22-23) Lightning Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Buzzing",
+            "id": "AddedLightningDamage2",
+            "level": 13,
+            "lines": [
+              "Adds 1 to (14-15) Lightning Damage to Attacks"
+            ]
+          },
+          {
+            "affix": "Humming",
+            "id": "AddedLightningDamage1",
+            "level": 3,
+            "lines": [
+              "Adds 1 to 5 Lightning Damage to Attacks"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "EvasionRating",
+        "id": "Prefix:EvasionRating:1214",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Vaporous",
+            "id": "IncreasedEvasionRating7",
+            "level": 84,
+            "lines": [
+              "+(151-170) to Evasion Rating"
+            ]
+          },
+          {
+            "affix": "Phased",
+            "id": "IncreasedEvasionRating6",
+            "level": 72,
+            "lines": [
+              "+(121-150) to Evasion Rating"
+            ]
+          },
+          {
+            "affix": "Blurred",
+            "id": "IncreasedEvasionRating5",
+            "level": 58,
+            "lines": [
+              "+(81-120) to Evasion Rating"
+            ]
+          },
+          {
+            "affix": "Fleet",
+            "id": "IncreasedEvasionRating4",
+            "level": 42,
+            "lines": [
+              "+(61-80) to Evasion Rating"
+            ]
+          },
+          {
+            "affix": "Acrobat's",
+            "id": "IncreasedEvasionRating3",
+            "level": 29,
+            "lines": [
+              "+(36-60) to Evasion Rating"
+            ]
+          },
+          {
+            "affix": "Dancer's",
+            "id": "IncreasedEvasionRating2",
+            "level": 18,
+            "lines": [
+              "+(11-35) to Evasion Rating"
+            ]
+          },
+          {
+            "affix": "Agile",
+            "id": "IncreasedEvasionRating1",
+            "level": 1,
+            "lines": [
+              "+(3-10) to Evasion Rating"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "EnergyShield",
+        "id": "Prefix:EnergyShield:1228",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Resplendent",
+            "id": "IncreasedEnergyShield11",
+            "level": 74,
+            "lines": [
+              "+(44-47) to maximum Energy Shield"
+            ]
+          },
+          {
+            "affix": "Incandescent",
+            "id": "IncreasedEnergyShield10",
+            "level": 68,
+            "lines": [
+              "+(38-43) to maximum Energy Shield"
+            ]
+          },
+          {
+            "affix": "Scintillating",
+            "id": "IncreasedEnergyShield9",
+            "level": 59,
+            "lines": [
+              "+(32-37) to maximum Energy Shield"
+            ]
+          },
+          {
+            "affix": "Blazing",
+            "id": "IncreasedEnergyShield8",
+            "level": 50,
+            "lines": [
+              "+(27-31) to maximum Energy Shield"
+            ]
+          },
+          {
+            "affix": "Seething",
+            "id": "IncreasedEnergyShield7",
+            "level": 42,
+            "lines": [
+              "+(23-26) to maximum Energy Shield"
+            ]
+          },
+          {
+            "affix": "Pulsing",
+            "id": "IncreasedEnergyShield6",
+            "level": 35,
+            "lines": [
+              "+(20-22) to maximum Energy Shield"
+            ]
+          },
+          {
+            "affix": "Radiating",
+            "id": "IncreasedEnergyShield5",
+            "level": 29,
+            "lines": [
+              "+(16-19) to maximum Energy Shield"
+            ]
+          },
+          {
+            "affix": "Glowing",
+            "id": "IncreasedEnergyShield4",
+            "level": 23,
+            "lines": [
+              "+(13-15) to maximum Energy Shield"
+            ]
+          },
+          {
+            "affix": "Glittering",
+            "id": "IncreasedEnergyShield3",
+            "level": 17,
+            "lines": [
+              "+(9-12) to maximum Energy Shield"
+            ]
+          },
+          {
+            "affix": "Glimmering",
+            "id": "IncreasedEnergyShield2",
+            "level": 11,
+            "lines": [
+              "+(4-8) to maximum Energy Shield"
+            ]
+          },
+          {
+            "affix": "Shining",
+            "id": "IncreasedEnergyShield1",
+            "level": 3,
+            "lines": [
+              "+(1-3) to maximum Energy Shield"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IncreasedLife",
+        "id": "Prefix:IncreasedLife:1241",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Virile",
+            "id": "IncreasedLife7",
+            "level": 44,
+            "lines": [
+              "+(100-114) to maximum Life"
+            ]
+          },
+          {
+            "affix": "Rotund",
+            "id": "IncreasedLife6",
+            "level": 36,
+            "lines": [
+              "+(85-99) to maximum Life"
+            ]
+          },
+          {
+            "affix": "Robust",
+            "id": "IncreasedLife5",
+            "level": 30,
+            "lines": [
+              "+(70-84) to maximum Life"
+            ]
+          },
+          {
+            "affix": "Stout",
+            "id": "IncreasedLife4",
+            "level": 24,
+            "lines": [
+              "+(55-69) to maximum Life"
+            ]
+          },
+          {
+            "affix": "Stalwart",
+            "id": "IncreasedLife3",
+            "level": 18,
+            "lines": [
+              "+(40-54) to maximum Life"
+            ]
+          },
+          {
+            "affix": "Sanguine",
+            "id": "IncreasedLife2",
+            "level": 11,
+            "lines": [
+              "+(25-39) to maximum Life"
+            ]
+          },
+          {
+            "affix": "Healthy",
+            "id": "IncreasedLife1",
+            "level": 5,
+            "lines": [
+              "+(10-24) to maximum Life"
+            ]
+          },
+          {
+            "affix": "Hale",
+            "id": "IncreasedLife0",
+            "level": 1,
+            "lines": [
+              "+(3-9) to maximum Life"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IncreasedMana",
+        "id": "Prefix:IncreasedMana:1252",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Ultramarine",
+            "id": "IncreasedMana13",
+            "level": 85,
+            "lines": [
+              "+(74-78) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Zaffre",
+            "id": "IncreasedMana12",
+            "level": 81,
+            "lines": [
+              "+(69-73) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Blue",
+            "id": "IncreasedMana11",
+            "level": 75,
+            "lines": [
+              "+(65-68) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Mazarine",
+            "id": "IncreasedMana10",
+            "level": 69,
+            "lines": [
+              "+(60-64) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Chalybeous",
+            "id": "IncreasedMana9",
+            "level": 60,
+            "lines": [
+              "+(55-59) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Gentian",
+            "id": "IncreasedMana8",
+            "level": 51,
+            "lines": [
+              "+(50-54) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Opalescent",
+            "id": "IncreasedMana7",
+            "level": 42,
+            "lines": [
+              "+(45-49) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Aqua",
+            "id": "IncreasedMana6",
+            "level": 35,
+            "lines": [
+              "+(40-44) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Cerulean",
+            "id": "IncreasedMana5",
+            "level": 29,
+            "lines": [
+              "+(35-39) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Sapphire",
+            "id": "IncreasedMana4",
+            "level": 23,
+            "lines": [
+              "+(30-34) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Azure",
+            "id": "IncreasedMana3",
+            "level": 17,
+            "lines": [
+              "+(25-29) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Cobalt",
+            "id": "IncreasedMana2",
+            "level": 11,
+            "lines": [
+              "+(20-24) to maximum Mana"
+            ]
+          },
+          {
+            "affix": "Beryl",
+            "id": "IncreasedMana1",
+            "level": 1,
+            "lines": [
+              "+(15-19) to maximum Mana"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ItemFoundRarityIncreasePrefix",
+        "id": "Prefix:ItemFoundRarityIncreasePrefix:1269",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Perandus'",
+            "id": "ItemFoundRarityIncreasePrefix4_",
+            "level": 84,
+            "lines": [
+              "+(25-28)% to Item Rarity"
+            ]
+          },
+          {
+            "affix": "Dragon's",
+            "id": "ItemFoundRarityIncreasePrefix3",
+            "level": 62,
+            "lines": [
+              "+(19-24)% to Item Rarity"
+            ]
+          },
+          {
+            "affix": "Pirate's",
+            "id": "ItemFoundRarityIncreasePrefix2",
+            "level": 39,
+            "lines": [
+              "+(13-18)% to Item Rarity"
+            ]
+          },
+          {
+            "affix": "Magpie's",
+            "id": "ItemFoundRarityIncreasePrefix1",
+            "level": 20,
+            "lines": [
+              "+(8-12)% to Item Rarity"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IncreasedWeaponElementalDamagePercent",
+        "id": "Prefix:IncreasedWeaponElementalDamagePercent:6057",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Overpowering",
+            "id": "WeaponElementalDamage5",
+            "level": 81,
+            "lines": [
+              "(37-42)% increased Elemental Damage with Attack Skills"
+            ]
+          },
+          {
+            "affix": "Unleashed",
+            "id": "WeaponElementalDamage4",
+            "level": 60,
+            "lines": [
+              "(31-36)% increased Elemental Damage with Attack Skills"
+            ]
+          },
+          {
+            "affix": "Empowering",
+            "id": "WeaponElementalDamage3",
+            "level": 30,
+            "lines": [
+              "(21-30)% increased Elemental Damage with Attack Skills"
+            ]
+          },
+          {
+            "affix": "Infusing",
+            "id": "WeaponElementalDamage2",
+            "level": 15,
+            "lines": [
+              "(11-20)% increased Elemental Damage with Attack Skills"
+            ]
+          },
+          {
+            "affix": "Catalysing",
+            "id": "WeaponElementalDamage1",
+            "level": 4,
+            "lines": [
+              "(5-10)% increased Elemental Damage with Attack Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "AllAttributes",
+        "id": "Suffix:AllAttributes:847",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Comet",
+            "id": "AllAttributes4",
+            "level": 33,
+            "lines": [
+              "+(13-16) to all Attributes"
+            ]
+          },
+          {
+            "affix": "of the Meteor",
+            "id": "AllAttributes3",
+            "level": 22,
+            "lines": [
+              "+(9-12) to all Attributes"
+            ]
+          },
+          {
+            "affix": "of the Sky",
+            "id": "AllAttributes2",
+            "level": 11,
+            "lines": [
+              "+(5-8) to all Attributes"
+            ]
+          },
+          {
+            "affix": "of the Clouds",
+            "id": "AllAttributes1",
+            "level": 1,
+            "lines": [
+              "+(1-4) to all Attributes"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "Strength",
+        "id": "Suffix:Strength:848",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Gods",
+            "id": "Strength9",
+            "level": 82,
+            "lines": [
+              "+(51-55) to Strength"
+            ]
+          },
+          {
+            "affix": "of the Titan",
+            "id": "Strength8",
+            "level": 74,
+            "lines": [
+              "+(43-50) to Strength"
+            ]
+          },
+          {
+            "affix": "of the Leviathan",
+            "id": "Strength7",
+            "level": 66,
+            "lines": [
+              "+(38-42) to Strength"
+            ]
+          },
+          {
+            "affix": "of the Goliath",
+            "id": "Strength6",
+            "level": 55,
+            "lines": [
+              "+(33-37) to Strength"
+            ]
+          },
+          {
+            "affix": "of the Gorilla",
+            "id": "Strength5",
+            "level": 44,
+            "lines": [
+              "+(28-32) to Strength"
+            ]
+          },
+          {
+            "affix": "of the Lion",
+            "id": "Strength4",
+            "level": 33,
+            "lines": [
+              "+(23-27) to Strength"
+            ]
+          },
+          {
+            "affix": "of the Bear",
+            "id": "Strength3",
+            "level": 22,
+            "lines": [
+              "+(18-22) to Strength"
+            ]
+          },
+          {
+            "affix": "of the Wrestler",
+            "id": "Strength2",
+            "level": 11,
+            "lines": [
+              "+(13-17) to Strength"
+            ]
+          },
+          {
+            "affix": "of the Brute",
+            "id": "Strength1",
+            "level": 1,
+            "lines": [
+              "+(8-12) to Strength"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "Dexterity",
+        "id": "Suffix:Dexterity:849",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Wind",
+            "id": "Dexterity9",
+            "level": 82,
+            "lines": [
+              "+(51-55) to Dexterity"
+            ]
+          },
+          {
+            "affix": "of the Phantom",
+            "id": "Dexterity8",
+            "level": 74,
+            "lines": [
+              "+(43-50) to Dexterity"
+            ]
+          },
+          {
+            "affix": "of the Jaguar",
+            "id": "Dexterity7",
+            "level": 66,
+            "lines": [
+              "+(38-42) to Dexterity"
+            ]
+          },
+          {
+            "affix": "of the Leopard",
+            "id": "Dexterity6",
+            "level": 55,
+            "lines": [
+              "+(33-37) to Dexterity"
+            ]
+          },
+          {
+            "affix": "of the Panther",
+            "id": "Dexterity5",
+            "level": 44,
+            "lines": [
+              "+(28-32) to Dexterity"
+            ]
+          },
+          {
+            "affix": "of the Falcon",
+            "id": "Dexterity4",
+            "level": 33,
+            "lines": [
+              "+(23-27) to Dexterity"
+            ]
+          },
+          {
+            "affix": "of the Fox",
+            "id": "Dexterity3",
+            "level": 22,
+            "lines": [
+              "+(18-22) to Dexterity"
+            ]
+          },
+          {
+            "affix": "of the Lynx",
+            "id": "Dexterity2",
+            "level": 11,
+            "lines": [
+              "+(13-17) to Dexterity"
+            ]
+          },
+          {
+            "affix": "of the Mongoose",
+            "id": "Dexterity1",
+            "level": 1,
+            "lines": [
+              "+(8-12) to Dexterity"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "Intelligence",
+        "id": "Suffix:Intelligence:850",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Genius",
+            "id": "Intelligence9",
+            "level": 82,
+            "lines": [
+              "+(51-55) to Intelligence"
+            ]
+          },
+          {
+            "affix": "of the Virtuoso",
+            "id": "Intelligence8",
+            "level": 74,
+            "lines": [
+              "+(43-50) to Intelligence"
+            ]
+          },
+          {
+            "affix": "of the Savant",
+            "id": "Intelligence7",
+            "level": 66,
+            "lines": [
+              "+(38-42) to Intelligence"
+            ]
+          },
+          {
+            "affix": "of the Sage",
+            "id": "Intelligence6",
+            "level": 55,
+            "lines": [
+              "+(33-37) to Intelligence"
+            ]
+          },
+          {
+            "affix": "of the Philosopher",
+            "id": "Intelligence5",
+            "level": 44,
+            "lines": [
+              "+(28-32) to Intelligence"
+            ]
+          },
+          {
+            "affix": "of the Augur",
+            "id": "Intelligence4",
+            "level": 33,
+            "lines": [
+              "+(23-27) to Intelligence"
+            ]
+          },
+          {
+            "affix": "of the Prodigy",
+            "id": "Intelligence3",
+            "level": 22,
+            "lines": [
+              "+(18-22) to Intelligence"
+            ]
+          },
+          {
+            "affix": "of the Student",
+            "id": "Intelligence2",
+            "level": 11,
+            "lines": [
+              "+(13-17) to Intelligence"
+            ]
+          },
+          {
+            "affix": "of the Pupil",
+            "id": "Intelligence1",
+            "level": 1,
+            "lines": [
+              "+(8-12) to Intelligence"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FireDamagePercentage",
+        "id": "Suffix:FireDamagePercentage:1029",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Flames",
+            "id": "FireDamagePercent4",
+            "level": 50,
+            "lines": [
+              "(19-22)% increased Fire Damage"
+            ]
+          },
+          {
+            "affix": "of Cinders",
+            "id": "FireDamagePercent3",
+            "level": 36,
+            "lines": [
+              "(16-18)% increased Fire Damage"
+            ]
+          },
+          {
+            "affix": "of Coals",
+            "id": "FireDamagePercent2",
+            "level": 22,
+            "lines": [
+              "(13-15)% increased Fire Damage"
+            ]
+          },
+          {
+            "affix": "of Embers",
+            "id": "FireDamagePercent1",
+            "level": 8,
+            "lines": [
+              "(10-12)% increased Fire Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ColdDamagePercentage",
+        "id": "Suffix:ColdDamagePercentage:1038",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Rime",
+            "id": "ColdDamagePercent4",
+            "level": 50,
+            "lines": [
+              "(19-22)% increased Cold Damage"
+            ]
+          },
+          {
+            "affix": "of Ice",
+            "id": "ColdDamagePercent3",
+            "level": 36,
+            "lines": [
+              "(16-18)% increased Cold Damage"
+            ]
+          },
+          {
+            "affix": "of Sleet",
+            "id": "ColdDamagePercent2",
+            "level": 24,
+            "lines": [
+              "(13-15)% increased Cold Damage"
+            ]
+          },
+          {
+            "affix": "of Snow",
+            "id": "ColdDamagePercent1",
+            "level": 12,
+            "lines": [
+              "(10-12)% increased Cold Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LightningDamagePercentage",
+        "id": "Suffix:LightningDamagePercentage:1049",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Voltage",
+            "id": "LightningDamagePercent4",
+            "level": 50,
+            "lines": [
+              "(19-22)% increased Lightning Damage"
+            ]
+          },
+          {
+            "affix": "of Electricity",
+            "id": "LightningDamagePercent3",
+            "level": 36,
+            "lines": [
+              "(16-18)% increased Lightning Damage"
+            ]
+          },
+          {
+            "affix": "of Static",
+            "id": "LightningDamagePercent2",
+            "level": 23,
+            "lines": [
+              "(13-15)% increased Lightning Damage"
+            ]
+          },
+          {
+            "affix": "of Sparks",
+            "id": "LightningDamagePercent1",
+            "level": 10,
+            "lines": [
+              "(10-12)% increased Lightning Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IncreasedAttackSpeed",
+        "id": "Suffix:IncreasedAttackSpeed:1082",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Skill",
+            "id": "IncreasedAttackSpeed1",
+            "level": 1,
+            "lines": [
+              "(5-7)% increased Attack Speed"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IncreasedAccuracy",
+        "id": "Suffix:IncreasedAccuracy:1105",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Ranger",
+            "id": "IncreasedAccuracyNew5_",
+            "level": 75,
+            "lines": [
+              "+(351-480) to Accuracy Rating"
+            ]
+          },
+          {
+            "affix": "of the Marksman",
+            "id": "IncreasedAccuracyNew4",
+            "level": 60,
+            "lines": [
+              "+(251-350) to Accuracy Rating"
+            ]
+          },
+          {
+            "affix": "of the Sniper",
+            "id": "IncreasedAccuracyNew3",
+            "level": 40,
+            "lines": [
+              "+(166-250) to Accuracy Rating"
+            ]
+          },
+          {
+            "affix": "of Precision",
+            "id": "IncreasedAccuracyNew2",
+            "level": 20,
+            "lines": [
+              "+(100-165) to Accuracy Rating"
+            ]
+          },
+          {
+            "affix": "of Steadiness",
+            "id": "IncreasedAccuracyNew1_",
+            "level": 1,
+            "lines": [
+              "+(50-100) to Accuracy Rating"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LightRadiusAndAccuracyPercent",
+        "id": "Suffix:LightRadiusAndAccuracyPercent:1106,2180",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Radiance",
+            "id": "LightRadiusAndAccuracy3",
+            "level": 30,
+            "lines": [
+              "(16-20)% increased Global Accuracy Rating",
+              "(21-30)% increased Light Radius"
+            ]
+          },
+          {
+            "affix": "of Light",
+            "id": "LightRadiusAndAccuracyNew2",
+            "level": 15,
+            "lines": [
+              "(12-15)% increased Global Accuracy Rating",
+              "(16-20)% increased Light Radius"
+            ]
+          },
+          {
+            "affix": "of Shining",
+            "id": "LightRadiusAndAccuracyNew1",
+            "level": 8,
+            "lines": [
+              "(9-11)% increased Global Accuracy Rating",
+              "(10-15)% increased Light Radius"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IncreasedCastSpeed",
+        "id": "Suffix:IncreasedCastSpeed:1118",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Expertise",
+            "id": "IncreasedCastSpeed3",
+            "level": 30,
+            "lines": [
+              "(13-16)% increased Cast Speed"
+            ]
+          },
+          {
+            "affix": "of Nimbleness",
+            "id": "IncreasedCastSpeed2",
+            "level": 15,
+            "lines": [
+              "(9-12)% increased Cast Speed"
+            ]
+          },
+          {
+            "affix": "of Talent",
+            "id": "IncreasedCastSpeed1",
+            "level": 2,
+            "lines": [
+              "(5-8)% increased Cast Speed"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LifeRegeneration",
+        "id": "Suffix:LifeRegeneration:1246",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Ryslatha",
+            "id": "LifeRegeneration7",
+            "level": 68,
+            "lines": [
+              "Regenerate (48.1-64) Life per second"
+            ]
+          },
+          {
+            "affix": "of the Troll",
+            "id": "LifeRegeneration6",
+            "level": 55,
+            "lines": [
+              "Regenerate (32.1-48) Life per second"
+            ]
+          },
+          {
+            "affix": "of the Hydra",
+            "id": "LifeRegeneration5",
+            "level": 44,
+            "lines": [
+              "Regenerate (24.1-32) Life per second"
+            ]
+          },
+          {
+            "affix": "of the Starfish",
+            "id": "LifeRegeneration4",
+            "level": 31,
+            "lines": [
+              "Regenerate (16.1-24) Life per second"
+            ]
+          },
+          {
+            "affix": "of the Flatworm",
+            "id": "LifeRegeneration3",
+            "level": 19,
+            "lines": [
+              "Regenerate (8.1-16) Life per second"
+            ]
+          },
+          {
+            "affix": "of the Lizard",
+            "id": "LifeRegeneration2",
+            "level": 7,
+            "lines": [
+              "Regenerate (2.1-8) Life per second"
+            ]
+          },
+          {
+            "affix": "of the Newt",
+            "id": "LifeRegeneration1",
+            "level": 1,
+            "lines": [
+              "Regenerate (1-2) Life per second"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ManaRegeneration",
+        "id": "Suffix:ManaRegeneration:1257",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Nirvana",
+            "id": "ManaRegeneration6",
+            "level": 79,
+            "lines": [
+              "(60-69)% increased Mana Regeneration Rate"
+            ]
+          },
+          {
+            "affix": "of Euphoria",
+            "id": "ManaRegeneration5",
+            "level": 55,
+            "lines": [
+              "(50-59)% increased Mana Regeneration Rate"
+            ]
+          },
+          {
+            "affix": "of Bliss",
+            "id": "ManaRegeneration4",
+            "level": 42,
+            "lines": [
+              "(40-49)% increased Mana Regeneration Rate"
+            ]
+          },
+          {
+            "affix": "of Elation",
+            "id": "ManaRegeneration3",
+            "level": 29,
+            "lines": [
+              "(30-39)% increased Mana Regeneration Rate"
+            ]
+          },
+          {
+            "affix": "of Joy",
+            "id": "ManaRegeneration2",
+            "level": 18,
+            "lines": [
+              "(20-29)% increased Mana Regeneration Rate"
+            ]
+          },
+          {
+            "affix": "of Excitement",
+            "id": "ManaRegeneration1",
+            "level": 2,
+            "lines": [
+              "(10-19)% increased Mana Regeneration Rate"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ItemFoundRarityIncrease",
+        "id": "Suffix:ItemFoundRarityIncrease:1269",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Excavation",
+            "id": "ItemFoundRarityIncrease4",
+            "level": 75,
+            "lines": [
+              "+(21-26)% to Item Rarity"
+            ]
+          },
+          {
+            "affix": "of Archaeology",
+            "id": "ItemFoundRarityIncrease3",
+            "level": 53,
+            "lines": [
+              "+(15-20)% to Item Rarity"
+            ]
+          },
+          {
+            "affix": "of Raiding",
+            "id": "ItemFoundRarityIncrease2",
+            "level": 30,
+            "lines": [
+              "+(11-14)% to Item Rarity"
+            ]
+          },
+          {
+            "affix": "of Plunder",
+            "id": "ItemFoundRarityIncrease1",
+            "level": 3,
+            "lines": [
+              "+(6-10)% to Item Rarity"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "AllResistances",
+        "id": "Suffix:AllResistances:1292",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Rainbow",
+            "id": "AllResistances5",
+            "level": 60,
+            "lines": [
+              "+(15-16)% to all Elemental Resistances"
+            ]
+          },
+          {
+            "affix": "of Variegation",
+            "id": "AllResistances4",
+            "level": 48,
+            "lines": [
+              "+(12-14)% to all Elemental Resistances"
+            ]
+          },
+          {
+            "affix": "of the Kaleidoscope",
+            "id": "AllResistances3",
+            "level": 36,
+            "lines": [
+              "+(9-11)% to all Elemental Resistances"
+            ]
+          },
+          {
+            "affix": "of the Prism",
+            "id": "AllResistances2",
+            "level": 24,
+            "lines": [
+              "+(6-8)% to all Elemental Resistances"
+            ]
+          },
+          {
+            "affix": "of the Crystal",
+            "id": "AllResistances1",
+            "level": 12,
+            "lines": [
+              "+(3-5)% to all Elemental Resistances"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FireResistance",
+        "id": "Suffix:FireResistance:1298",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Tzteosh",
+            "id": "FireResist8",
+            "level": 84,
+            "lines": [
+              "+(46-48)% to Fire Resistance"
+            ]
+          },
+          {
+            "affix": "of the Magma",
+            "id": "FireResist7",
+            "level": 72,
+            "lines": [
+              "+(42-45)% to Fire Resistance"
+            ]
+          },
+          {
+            "affix": "of the Volcano",
+            "id": "FireResist6",
+            "level": 60,
+            "lines": [
+              "+(36-41)% to Fire Resistance"
+            ]
+          },
+          {
+            "affix": "of the Furnace",
+            "id": "FireResist5",
+            "level": 48,
+            "lines": [
+              "+(30-35)% to Fire Resistance"
+            ]
+          },
+          {
+            "affix": "of the Kiln",
+            "id": "FireResist4",
+            "level": 36,
+            "lines": [
+              "+(24-29)% to Fire Resistance"
+            ]
+          },
+          {
+            "affix": "of the Drake",
+            "id": "FireResist3",
+            "level": 24,
+            "lines": [
+              "+(18-23)% to Fire Resistance"
+            ]
+          },
+          {
+            "affix": "of the Salamander",
+            "id": "FireResist2",
+            "level": 12,
+            "lines": [
+              "+(12-17)% to Fire Resistance"
+            ]
+          },
+          {
+            "affix": "of the Whelpling",
+            "id": "FireResist1",
+            "level": 1,
+            "lines": [
+              "+(6-11)% to Fire Resistance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ColdResistance",
+        "id": "Suffix:ColdResistance:1304",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Haast",
+            "id": "ColdResist8",
+            "level": 84,
+            "lines": [
+              "+(46-48)% to Cold Resistance"
+            ]
+          },
+          {
+            "affix": "of the Ice",
+            "id": "ColdResist7",
+            "level": 72,
+            "lines": [
+              "+(42-45)% to Cold Resistance"
+            ]
+          },
+          {
+            "affix": "of the Polar Bear",
+            "id": "ColdResist6",
+            "level": 60,
+            "lines": [
+              "+(36-41)% to Cold Resistance"
+            ]
+          },
+          {
+            "affix": "of the Walrus",
+            "id": "ColdResist5",
+            "level": 50,
+            "lines": [
+              "+(30-35)% to Cold Resistance"
+            ]
+          },
+          {
+            "affix": "of the Yeti",
+            "id": "ColdResist4",
+            "level": 38,
+            "lines": [
+              "+(24-29)% to Cold Resistance"
+            ]
+          },
+          {
+            "affix": "of the Penguin",
+            "id": "ColdResist3",
+            "level": 26,
+            "lines": [
+              "+(18-23)% to Cold Resistance"
+            ]
+          },
+          {
+            "affix": "of the Seal",
+            "id": "ColdResist2",
+            "level": 14,
+            "lines": [
+              "+(12-17)% to Cold Resistance"
+            ]
+          },
+          {
+            "affix": "of the Inuit",
+            "id": "ColdResist1",
+            "level": 1,
+            "lines": [
+              "+(6-11)% to Cold Resistance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LightningResistance",
+        "id": "Suffix:LightningResistance:1309",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Ephij",
+            "id": "LightningResist8",
+            "level": 84,
+            "lines": [
+              "+(46-48)% to Lightning Resistance"
+            ]
+          },
+          {
+            "affix": "of the Lightning",
+            "id": "LightningResist7",
+            "level": 72,
+            "lines": [
+              "+(42-45)% to Lightning Resistance"
+            ]
+          },
+          {
+            "affix": "of the Maelstrom",
+            "id": "LightningResist6",
+            "level": 60,
+            "lines": [
+              "+(36-41)% to Lightning Resistance"
+            ]
+          },
+          {
+            "affix": "of the Tempest",
+            "id": "LightningResist5",
+            "level": 49,
+            "lines": [
+              "+(30-35)% to Lightning Resistance"
+            ]
+          },
+          {
+            "affix": "of the Thunderhead",
+            "id": "LightningResist4",
+            "level": 37,
+            "lines": [
+              "+(24-29)% to Lightning Resistance"
+            ]
+          },
+          {
+            "affix": "of the Storm",
+            "id": "LightningResist3",
+            "level": 25,
+            "lines": [
+              "+(18-23)% to Lightning Resistance"
+            ]
+          },
+          {
+            "affix": "of the Squall",
+            "id": "LightningResist2",
+            "level": 13,
+            "lines": [
+              "+(12-17)% to Lightning Resistance"
+            ]
+          },
+          {
+            "affix": "of the Cloud",
+            "id": "LightningResist1",
+            "level": 1,
+            "lines": [
+              "+(6-11)% to Lightning Resistance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ChaosResistance",
+        "id": "Suffix:ChaosResistance:1315",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Bameth",
+            "id": "ChaosResist6",
+            "level": 81,
+            "lines": [
+              "+(31-35)% to Chaos Resistance"
+            ]
+          },
+          {
+            "affix": "of Exile",
+            "id": "ChaosResist5",
+            "level": 65,
+            "lines": [
+              "+(26-30)% to Chaos Resistance"
+            ]
+          },
+          {
+            "affix": "of Expulsion",
+            "id": "ChaosResist4",
+            "level": 56,
+            "lines": [
+              "+(21-25)% to Chaos Resistance"
+            ]
+          },
+          {
+            "affix": "of Eviction",
+            "id": "ChaosResist3",
+            "level": 44,
+            "lines": [
+              "+(16-20)% to Chaos Resistance"
+            ]
+          },
+          {
+            "affix": "of Banishment",
+            "id": "ChaosResist2",
+            "level": 30,
+            "lines": [
+              "+(11-15)% to Chaos Resistance"
+            ]
+          },
+          {
+            "affix": "of the Lost",
+            "id": "ChaosResist1",
+            "level": 16,
+            "lines": [
+              "+(5-10)% to Chaos Resistance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LifeLeechPermyriad",
+        "id": "Suffix:LifeLeechPermyriad:1323",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Remora",
+            "id": "LifeLeechPermyriadSuffix1",
+            "level": 50,
+            "lines": [
+              "(0.2-0.4)% of Physical Attack Damage Leeched as Life"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ManaLeechPermyriad",
+        "id": "Suffix:ManaLeechPermyriad:1373",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Thirst",
+            "id": "ManaLeechPermyriadSuffix1",
+            "level": 50,
+            "lines": [
+              "(0.2-0.4)% of Physical Attack Damage Leeched as Mana"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LifeGainPerTarget",
+        "id": "Suffix:LifeGainPerTarget:1414",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Rejuvenation",
+            "id": "LifeGainPerTarget1",
+            "level": 8,
+            "lines": [
+              "Gain 2 Life per Enemy Hit with Attacks"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LifeGainedFromEnemyDeath",
+        "id": "Suffix:LifeGainedFromEnemyDeath:1422",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Masterstroke",
+            "id": "LifeGainedFromEnemyDeath6",
+            "level": 81,
+            "lines": [
+              "Gain (84-110) Life per Enemy Killed"
+            ]
+          },
+          {
+            "affix": "of Feat",
+            "id": "LifeGainedFromEnemyDeath5",
+            "level": 66,
+            "lines": [
+              "Gain (56-72) Life per Enemy Killed"
+            ]
+          },
+          {
+            "affix": "of Conquest",
+            "id": "LifeGainedFromEnemyDeath4",
+            "level": 52,
+            "lines": [
+              "Gain (35-44) Life per Enemy Killed"
+            ]
+          },
+          {
+            "affix": "of Triumph",
+            "id": "LifeGainedFromEnemyDeath3",
+            "level": 40,
+            "lines": [
+              "Gain (24-32) Life per Enemy Killed"
+            ]
+          },
+          {
+            "affix": "of Victory",
+            "id": "LifeGainedFromEnemyDeath2",
+            "level": 23,
+            "lines": [
+              "Gain (12-18) Life per Enemy Killed"
+            ]
+          },
+          {
+            "affix": "of Success",
+            "id": "LifeGainedFromEnemyDeath1",
+            "level": 1,
+            "lines": [
+              "Gain (7-10) Life per Enemy Killed"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ManaGainedFromEnemyDeath",
+        "id": "Suffix:ManaGainedFromEnemyDeath:1437",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Retention",
+            "id": "ManaGainedFromEnemyDeath6",
+            "level": 81,
+            "lines": [
+              "Gain (38-50) Mana per Enemy Killed"
+            ]
+          },
+          {
+            "affix": "of Permeation",
+            "id": "ManaGainedFromEnemyDeath5",
+            "level": 66,
+            "lines": [
+              "Gain (26-37) Mana per Enemy Killed"
+            ]
+          },
+          {
+            "affix": "of Diffusion",
+            "id": "ManaGainedFromEnemyDeath4",
+            "level": 52,
+            "lines": [
+              "Gain (16-25) Mana per Enemy Killed"
+            ]
+          },
+          {
+            "affix": "of Consumption",
+            "id": "ManaGainedFromEnemyDeath3",
+            "level": 40,
+            "lines": [
+              "Gain (11-15) Mana per Enemy Killed"
+            ]
+          },
+          {
+            "affix": "of Osmosis",
+            "id": "ManaGainedFromEnemyDeath2",
+            "level": 24,
+            "lines": [
+              "Gain (7-10) Mana per Enemy Killed"
+            ]
+          },
+          {
+            "affix": "of Absorption",
+            "id": "ManaGainedFromEnemyDeath1",
+            "level": 1,
+            "lines": [
+              "Gain (4-6) Mana per Enemy Killed"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "DamageTakenGainedAsLife",
+        "id": "Suffix:DamageTakenGainedAsLife:5834",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Fleshbinding",
+            "id": "DamageTakenGainedAsLife4_",
+            "level": 79,
+            "lines": [
+              "(13-15)% of Damage taken Recouped as Life"
+            ]
+          },
+          {
+            "affix": "of Suturing",
+            "id": "DamageTakenGainedAsLife3",
+            "level": 68,
+            "lines": [
+              "(10-12)% of Damage taken Recouped as Life"
+            ]
+          },
+          {
+            "affix": "of Stitching",
+            "id": "DamageTakenGainedAsLife2",
+            "level": 56,
+            "lines": [
+              "(7-9)% of Damage taken Recouped as Life"
+            ]
+          },
+          {
+            "affix": "of Bandaging",
+            "id": "DamageTakenGainedAsLife1___",
+            "level": 44,
+            "lines": [
+              "(4-6)% of Damage taken Recouped as Life"
+            ]
+          }
+        ]
+      }
+    ],
+    "implicits": [
+      "+(12-16)% to Fire and Cold Resistances"
+    ],
+    "type": "Ring"
+  },
+  "words": {
+    "ko-KR": {
+      "(0.2-0.4)% of Physical Attack Damage Leeched as Life": "물리 공격 피해의 (0.2-0.4)%를 생명력으로 흡수",
+      "(0.2-0.4)% of Physical Attack Damage Leeched as Mana": "물리 공격 피해의 (0.2~0.4)%를 마나로 흡수",
+      "(10-12)% increased Cold Damage": "냉기 피해 (10-12)% 증가",
+      "(10-12)% increased Fire Damage": "화염 피해 (10-12)% 증가",
+      "(10-12)% increased Lightning Damage": "번개 피해 (10-12)% 증가",
+      "(10-12)% of Damage taken Recouped as Life": "받은 피해의 (10-12)%를 생명력으로 회생",
+      "(10-15)% increased Light Radius": "시야 반경 (10-15)% 증가",
+      "(10-19)% increased Mana Regeneration Rate": "마나 재생 속도 (10-19)% 증가",
+      "(11-20)% increased Elemental Damage with Attack Skills": "공격 스킬의 원소 피해 (11-20)% 증가",
+      "(12-15)% increased Global Accuracy Rating": "일반 정확도 (12-15)% 증가",
+      "(13-15)% increased Cold Damage": "냉기 피해 (13-15)% 증가",
+      "(13-15)% increased Fire Damage": "화염 피해 (13-15)% 증가",
+      "(13-15)% increased Lightning Damage": "번개 피해 (13-15)% 증가",
+      "(13-15)% of Damage taken Recouped as Life": "받은 피해의 (13-15)%를 생명력으로 회생",
+      "(13-16)% increased Cast Speed": "시전 속도 (13-16)% 증가",
+      "(16-18)% increased Cold Damage": "냉기 피해 (16-18)% 증가",
+      "(16-18)% increased Fire Damage": "화염 피해 (16-18)% 증가",
+      "(16-18)% increased Lightning Damage": "번개 피해 (16-18)% 증가",
+      "(16-20)% increased Global Accuracy Rating": "일반 정확도 (16-20)% 증가",
+      "(16-20)% increased Light Radius": "시야 반경 (16-20)% 증가",
+      "(19-22)% increased Cold Damage": "냉기 피해 (19-22)% 증가",
+      "(19-22)% increased Fire Damage": "화염 피해 (19-22)% 증가",
+      "(19-22)% increased Lightning Damage": "번개 피해 (19-22)% 증가",
+      "(20-29)% increased Mana Regeneration Rate": "마나 재생 속도 (20-29)% 증가",
+      "(21-30)% increased Elemental Damage with Attack Skills": "공격 스킬의 원소 피해 (21-30)% 증가",
+      "(21-30)% increased Light Radius": "시야 반경 (21-30)% 증가",
+      "(30-39)% increased Mana Regeneration Rate": "마나 재생 속도 (30-39)% 증가",
+      "(31-36)% increased Elemental Damage with Attack Skills": "공격 스킬의 원소 피해 (31-36)% 증가",
+      "(37-42)% increased Elemental Damage with Attack Skills": "공격 스킬의 원소 피해 (37-42)% 증가",
+      "(4-6)% of Damage taken Recouped as Life": "받은 피해의 (4-6)%를 생명력으로 회생",
+      "(40-49)% increased Mana Regeneration Rate": "마나 재생 속도 (40-49)% 증가",
+      "(5-10)% increased Elemental Damage with Attack Skills": "공격 스킬의 원소 피해 (5-10)% 증가",
+      "(5-7)% increased Attack Speed": "공격 속도 (5-7)% 증가",
+      "(5-8)% increased Cast Speed": "시전 속도 (5-8)% 증가",
+      "(50-59)% increased Mana Regeneration Rate": "마나 재생 속도 (50-59)% 증가",
+      "(60-69)% increased Mana Regeneration Rate": "마나 재생 속도 (60-69)% 증가",
+      "(7-9)% of Damage taken Recouped as Life": "받은 피해의 (7-9)%를 생명력으로 회생",
+      "(9-11)% increased Global Accuracy Rating": "일반 정확도 (9-11)% 증가",
+      "(9-12)% increased Cast Speed": "시전 속도 (9-12)% 증가",
+      "+(1-3) to maximum Energy Shield": "에너지 보호막 최대치 +(1-3)",
+      "+(1-4) to all Attributes": "모든 능력치 +(1-4)",
+      "+(10-24) to maximum Life": "생명력 최대치 +(10-24)",
+      "+(100-114) to maximum Life": "생명력 최대치 +(100-114)",
+      "+(100-165) to Accuracy Rating": "정확도 +(100-165)",
+      "+(11-14)% to Item Rarity": null,
+      "+(11-15)% to Chaos Resistance": "카오스 저항 +(11-15)%",
+      "+(11-35) to Evasion Rating": "회피 +(11-35)",
+      "+(12-14)% to all Elemental Resistances": "모든 원소 저항 +(12-14)%",
+      "+(12-16)% to Fire and Cold Resistances": "화염 및 냉기 저항 +(12-16)%",
+      "+(12-17)% to Cold Resistance": "냉기 저항 +(12-17)%",
+      "+(12-17)% to Fire Resistance": "화염 저항 +(12-17)%",
+      "+(12-17)% to Lightning Resistance": "번개 저항 +(12-17)%",
+      "+(121-150) to Evasion Rating": "회피 +(121-150)",
+      "+(13-15) to maximum Energy Shield": "에너지 보호막 최대치 +(13-15)",
+      "+(13-16) to all Attributes": "모든 능력치 +(13-16)",
+      "+(13-17) to Dexterity": "민첩 +(13-17)",
+      "+(13-17) to Intelligence": "지능 +(13-17)",
+      "+(13-17) to Strength": "힘 +(13-17)",
+      "+(13-18)% to Item Rarity": null,
+      "+(15-16)% to all Elemental Resistances": "모든 원소 저항 +(15-16)%",
+      "+(15-19) to maximum Mana": "마나 최대치 +(15-19)",
+      "+(15-20)% to Item Rarity": null,
+      "+(151-170) to Evasion Rating": "회피 +(151-170)",
+      "+(16-19) to maximum Energy Shield": "에너지 보호막 최대치 +(16-19)",
+      "+(16-20)% to Chaos Resistance": "카오스 저항 +(16-20)%",
+      "+(166-250) to Accuracy Rating": "정확도 +(166-250)",
+      "+(18-22) to Dexterity": "민첩 +(18-22)",
+      "+(18-22) to Intelligence": "지능 +(18-22)",
+      "+(18-22) to Strength": "힘 +(18-22)",
+      "+(18-23)% to Cold Resistance": "냉기 저항 +(18-23)%",
+      "+(18-23)% to Fire Resistance": "화염 저항 +(18-23)%",
+      "+(18-23)% to Lightning Resistance": "번개 저항 +(18-23)%",
+      "+(19-24)% to Item Rarity": null,
+      "+(20-22) to maximum Energy Shield": "에너지 보호막 최대치 +(20-22)",
+      "+(20-24) to maximum Mana": "마나 최대치 +(20-24)",
+      "+(21-25)% to Chaos Resistance": "카오스 저항 +(21-25)%",
+      "+(21-26)% to Item Rarity": null,
+      "+(23-26) to maximum Energy Shield": "에너지 보호막 최대치 +(23-26)",
+      "+(23-27) to Dexterity": "민첩 +(23-27)",
+      "+(23-27) to Intelligence": "지능 +(23-27)",
+      "+(23-27) to Strength": "힘 +(23-27)",
+      "+(24-29)% to Cold Resistance": "냉기 저항 +(24-29)%",
+      "+(24-29)% to Fire Resistance": "화염 저항 +(24-29)%",
+      "+(24-29)% to Lightning Resistance": "번개 저항 +(24-29)%",
+      "+(25-28)% to Item Rarity": null,
+      "+(25-29) to maximum Mana": "마나 최대치 +(25-29)",
+      "+(25-39) to maximum Life": "생명력 최대치 +(25-39)",
+      "+(251-350) to Accuracy Rating": "정확도 +(251-350)",
+      "+(26-30)% to Chaos Resistance": "카오스 저항 +(26-30)%",
+      "+(27-31) to maximum Energy Shield": "에너지 보호막 최대치 +(27-31)",
+      "+(28-32) to Dexterity": "민첩 +(28-32)",
+      "+(28-32) to Intelligence": "지능 +(28-32)",
+      "+(28-32) to Strength": "힘 +(28-32)",
+      "+(3-10) to Evasion Rating": "회피 +(3-10)",
+      "+(3-5)% to all Elemental Resistances": "모든 원소 저항 +(3-5)%",
+      "+(3-9) to maximum Life": "생명력 최대치 +(3-9)",
+      "+(30-34) to maximum Mana": "마나 최대치 +(30-34)",
+      "+(30-35)% to Cold Resistance": "냉기 저항 +(30-35)%",
+      "+(30-35)% to Fire Resistance": "화염 저항 +(30-35)%",
+      "+(30-35)% to Lightning Resistance": "번개 저항 +(30-35)%",
+      "+(31-35)% to Chaos Resistance": "카오스 저항 +(31-35)%",
+      "+(32-37) to maximum Energy Shield": "에너지 보호막 최대치 +(32-37)",
+      "+(33-37) to Dexterity": "민첩 +(33-37)",
+      "+(33-37) to Intelligence": "지능 +(33-37)",
+      "+(33-37) to Strength": "힘 +(33-37)",
+      "+(35-39) to maximum Mana": "마나 최대치 +(35-39)",
+      "+(351-480) to Accuracy Rating": "정확도 +(351-480)",
+      "+(36-41)% to Cold Resistance": "냉기 저항 +(36-41)%",
+      "+(36-41)% to Fire Resistance": "화염 저항 +(36-41)%",
+      "+(36-41)% to Lightning Resistance": "번개 저항 +(36-41)%",
+      "+(36-60) to Evasion Rating": "회피 +(36-60)",
+      "+(38-42) to Dexterity": "민첩 +(38-42)",
+      "+(38-42) to Intelligence": "지능 +(38-42)",
+      "+(38-42) to Strength": "힘 +(38-42)",
+      "+(38-43) to maximum Energy Shield": "에너지 보호막 최대치 +(38-43)",
+      "+(4-8) to maximum Energy Shield": "에너지 보호막 최대치 +(4-8)",
+      "+(40-44) to maximum Mana": "마나 최대치 +(40-44)",
+      "+(40-54) to maximum Life": "생명력 최대치 +(40-54)",
+      "+(42-45)% to Cold Resistance": "냉기 저항 +(42-45)%",
+      "+(42-45)% to Fire Resistance": "화염 저항 +(42-45)%",
+      "+(42-45)% to Lightning Resistance": "번개 저항 +(42-45)%",
+      "+(43-50) to Dexterity": "민첩 +(43-50)",
+      "+(43-50) to Intelligence": "지능 +(43-50)",
+      "+(43-50) to Strength": "힘 +(43-50)",
+      "+(44-47) to maximum Energy Shield": "에너지 보호막 최대치 +(44-47)",
+      "+(45-49) to maximum Mana": "마나 최대치 +(45-49)",
+      "+(46-48)% to Cold Resistance": "냉기 저항 +(46-48)%",
+      "+(46-48)% to Fire Resistance": "화염 저항 +(46-48)%",
+      "+(46-48)% to Lightning Resistance": "번개 저항 +(46-48)%",
+      "+(5-10)% to Chaos Resistance": "카오스 저항 +(5-10)%",
+      "+(5-8) to all Attributes": "모든 능력치 +(5-8)",
+      "+(50-100) to Accuracy Rating": "정확도 +(50-100)",
+      "+(50-54) to maximum Mana": "마나 최대치 +(50-54)",
+      "+(51-55) to Dexterity": "민첩 +(51-55)",
+      "+(51-55) to Intelligence": "지능 +(51-55)",
+      "+(51-55) to Strength": "힘 +(51-55)",
+      "+(55-59) to maximum Mana": "마나 최대치 +(55-59)",
+      "+(55-69) to maximum Life": "생명력 최대치 +(55-69)",
+      "+(6-10)% to Item Rarity": null,
+      "+(6-11)% to Cold Resistance": "냉기 저항 +(6-11)%",
+      "+(6-11)% to Fire Resistance": "화염 저항 +(6-11)%",
+      "+(6-11)% to Lightning Resistance": "번개 저항 +(6-11)%",
+      "+(6-8)% to all Elemental Resistances": "모든 원소 저항 +(6-8)%",
+      "+(60-64) to maximum Mana": "마나 최대치 +(60-64)",
+      "+(61-80) to Evasion Rating": "회피 +(61-80)",
+      "+(65-68) to maximum Mana": "마나 최대치 +(65-68)",
+      "+(69-73) to maximum Mana": "마나 최대치 +(69-73)",
+      "+(70-84) to maximum Life": "생명력 최대치 +(70-84)",
+      "+(74-78) to maximum Mana": "마나 최대치 +(74-78)",
+      "+(8-12) to Dexterity": "민첩 +(8-12)",
+      "+(8-12) to Intelligence": "지능 +(8-12)",
+      "+(8-12) to Strength": "힘 +(8-12)",
+      "+(8-12)% to Item Rarity": null,
+      "+(81-120) to Evasion Rating": "회피 +(81-120)",
+      "+(85-99) to maximum Life": "생명력 최대치 +(85-99)",
+      "+(9-11)% to all Elemental Resistances": "모든 원소 저항 +(9-11)%",
+      "+(9-12) to all Attributes": "모든 능력치 +(9-12)",
+      "+(9-12) to maximum Energy Shield": "에너지 보호막 최대치 +(9-12)",
+      "Adds (1-2) to (22-23) Lightning Damage to Attacks": "공격 시 번개 피해 (1-2)~(22-23) 추가",
+      "Adds (1-2) to (27-28) Lightning Damage to Attacks": "공격 시 번개 피해 (1-2)~(27-28) 추가",
+      "Adds (1-3) to (33-34) Lightning Damage to Attacks": "공격 시 번개 피해 (1-3)~(33-34) 추가",
+      "Adds (1-4) to (40-43) Lightning Damage to Attacks": "공격 시 번개 피해 (1-4)~(40-43) 추가",
+      "Adds (10-13) to (20-24) Cold Damage to Attacks": "공격 시 냉기 피해 (10-13)~(20-24) 추가",
+      "Adds (11-15) to (23-27) Fire Damage to Attacks": "공격 시 화염 피해 (11-15)~(23-27) 추가",
+      "Adds (12-16) to (24-28) Cold Damage to Attacks": "공격 시 냉기 피해 (12-16)~(24-28) 추가",
+      "Adds (13-18) to (27-31) Fire Damage to Attacks": "공격 시 화염 피해 (13-18)~(27-31) 추가",
+      "Adds (14-19) to (29-34) Cold Damage to Attacks": "공격 시 냉기 피해 (14-19)~(29-34) 추가",
+      "Adds (16-22) to (32-38) Fire Damage to Attacks": "공격 시 화염 피해 (16-22)~(32-38) 추가",
+      "Adds (17-22) to (34-40) Cold Damage to Attacks": "공격 시 냉기 피해 (17-22)~(34-40) 추가",
+      "Adds (19-25) to (39-45) Fire Damage to Attacks": "공격 시 화염 피해 (19-25)~(39-45) 추가",
+      "Adds (2-3) to (4-5) Physical Damage to Attacks": "공격 시 물리 피해 (2-3)~(4-5) 추가",
+      "Adds (2-5) to (47-50) Lightning Damage to Attacks": "공격 시 번개 피해 (2-5)~(47-50) 추가",
+      "Adds (3-4) to (6-7) Physical Damage to Attacks": "공격 시 물리 피해 (3-4)~(6-7) 추가",
+      "Adds (3-4) to (7-8) Cold Damage to Attacks": "공격 시 냉기 피해 (3-4)~(7-8) 추가",
+      "Adds (3-5) to (7-8) Fire Damage to Attacks": "공격 시 화염 피해 (3-5)~(7-8) 추가",
+      "Adds (3-6) to (57-61) Lightning Damage to Attacks": "공격 시 번개 피해 (3-6)~(57-61) 추가",
+      "Adds (3-7) to (68-72) Lightning Damage to Attacks": "공격 시 번개 피해 (3-7)~(68-72) 추가",
+      "Adds (4-6) to (9-10) Physical Damage to Attacks": "공격 시 물리 피해 (4-6)~(9-10) 추가",
+      "Adds (5-7) to (10-12) Cold Damage to Attacks": "공격 시 냉기 피해 (5-7)~(10-12) 추가",
+      "Adds (5-7) to (11-12) Physical Damage to Attacks": "공격 시 물리 피해 (5-7)~(11-12) 추가",
+      "Adds (5-7) to (11-13) Fire Damage to Attacks": "공격 시 화염 피해 (5-7)~(11-13) 추가",
+      "Adds (6-9) to (13-15) Physical Damage to Attacks": "공격 시 물리 피해 (6-9)~(13-15) 추가",
+      "Adds (6-9) to (13-16) Cold Damage to Attacks": "공격 시 냉기 피해 (6-9)~(13-16) 추가",
+      "Adds (7-10) to (15-18) Fire Damage to Attacks": "공격 시 화염 피해 (7-10)~(15-18) 추가",
+      "Adds (8-11) to (16-19) Cold Damage to Attacks": "공격 시 냉기 피해 (8-11)~(16-19) 추가",
+      "Adds (9-12) to (19-22) Fire Damage to Attacks": "공격 시 화염 피해 (9-12)~(19-22) 추가",
+      "Adds 1 to (14-15) Lightning Damage to Attacks": "공격 시 번개 피해 1~(14-15) 추가",
+      "Adds 1 to 2 Cold Damage to Attacks": "공격 시 냉기 피해 1~2 추가",
+      "Adds 1 to 2 Fire Damage to Attacks": "공격 시 화염 피해 1~2 추가",
+      "Adds 1 to 2 Physical Damage to Attacks": "공격 시 물리 피해 1~2 추가",
+      "Adds 1 to 5 Lightning Damage to Attacks": "공격 시 번개 피해 1~5 추가",
+      "Armour: 500": "방어도: 500",
+      "Attacks per Second: 1.50": "초당 공격 횟수: 1.50",
+      "Block chance: 25%": "막기 확률: 25%",
+      "Chance to Block: 25%": "막기 확률: 25%",
+      "Chaos Damage: 10-20": "카오스 피해: 10-20",
+      "Corrupted": "타락",
+      "Critical Hit Chance: 5.00%": "치명타 확률: 5.00%",
+      "Critical Strike Chance: 5.00%": "치명타 확률: 5.00%",
+      "Dex: 100": "민첩: 100",
+      "Elemental Damage: 10-20": "원소 피해: 10-20",
+      "Energy Shield: 100": "에너지 보호막: 100",
+      "Evasion Rating: 500": "회피: 500",
+      "Fractured Item": "분열된 아이템",
+      "Gain (11-15) Mana per Enemy Killed": "처치한 적 하나당 마나 (11-15) 획득",
+      "Gain (12-18) Life per Enemy Killed": "처치한 적 하나당 생명력 (12-18) 획득",
+      "Gain (16-25) Mana per Enemy Killed": "처치한 적 하나당 마나 (16-25) 획득",
+      "Gain (24-32) Life per Enemy Killed": "처치한 적 하나당 생명력 (24-32) 획득",
+      "Gain (26-37) Mana per Enemy Killed": "처치한 적 하나당 마나 (26-37) 획득",
+      "Gain (35-44) Life per Enemy Killed": "처치한 적 하나당 생명력 (35-44) 획득",
+      "Gain (38-50) Mana per Enemy Killed": "처치한 적 하나당 마나 (38-50) 획득",
+      "Gain (4-6) Mana per Enemy Killed": "처치한 적 하나당 마나 (4-6) 획득",
+      "Gain (56-72) Life per Enemy Killed": "처치한 적 하나당 생명력 (56-72) 획득",
+      "Gain (7-10) Life per Enemy Killed": "처치한 적 하나당 생명력 (7-10) 획득",
+      "Gain (7-10) Mana per Enemy Killed": "처치한 적 하나당 마나 (7-10) 획득",
+      "Gain (84-110) Life per Enemy Killed": "처치한 적 하나당 생명력 (84-110) 획득",
+      "Gain 2 Life per Enemy Hit with Attacks": "명중한 적 하나당 생명력 2 획득",
+      "Int: 100": "지능: 100",
+      "Item Level: 84": "아이템 레벨: 84",
+      "Level: 80": "레벨: 80",
+      "Mirrored": "복제된",
+      "Physical Damage: 10-20": "물리 피해: 10-20",
+      "Quality: +20%": "품질: +20%",
+      "Regenerate (1-2) Life per second": "초당 생명력 (1-2) 재생",
+      "Regenerate (16.1-24) Life per second": "초당 생명력 (16.1-24) 재생",
+      "Regenerate (2.1-8) Life per second": "초당 생명력 (2.1-8) 재생",
+      "Regenerate (24.1-32) Life per second": "초당 생명력 (24.1-32) 재생",
+      "Regenerate (32.1-48) Life per second": "초당 생명력 (32.1-48) 재생",
+      "Regenerate (48.1-64) Life per second": "초당 생명력 (48.1-64) 재생",
+      "Regenerate (8.1-16) Life per second": "초당 생명력 (8.1-16) 재생",
+      "Reload Time: 0.80": null,
+      "Requirements:": null,
+      "Requires Level 80": "요구 사항: 레벨 80",
+      "Spirit: 100": "정신력: 100",
+      "Split": null,
+      "Str: 100": "힘: 100",
+      "Synthesised Item": "결합 아이템",
+      "Two-Stone Ring": "쌍보석 반지",
+      "Unidentified": null,
+      "Ward: 100": "수호: 100",
+      "Weapon Range: 11": "무기 범위: 11"
+    },
+    "zh-rCN": {
+      "(0.2-0.4)% of Physical Attack Damage Leeched as Life": "物理攻击伤害的 (0.2-0.4)% 会转化为生命偷取",
+      "(0.2-0.4)% of Physical Attack Damage Leeched as Mana": "物理攻击伤害的 (0.2-0.4)% 转化为魔力偷取",
+      "(10-12)% increased Cold Damage": "冰霜伤害提高 (10-12)%",
+      "(10-12)% increased Fire Damage": "火焰伤害提高 (10-12)%",
+      "(10-12)% increased Lightning Damage": "闪电伤害提高 (10-12)%",
+      "(10-12)% of Damage taken Recouped as Life": "将所受伤害的(10-12)%吸纳为生命",
+      "(10-15)% increased Light Radius": "照亮范围扩大 (10-15)%",
+      "(10-19)% increased Mana Regeneration Rate": "魔力再生速度提高 (10-19)%",
+      "(11-20)% increased Elemental Damage with Attack Skills": "攻击技能的元素伤害提高 (11-20)%",
+      "(12-15)% increased Global Accuracy Rating": "命中值提高 (12-15)%",
+      "(13-15)% increased Cold Damage": "冰霜伤害提高 (13-15)%",
+      "(13-15)% increased Fire Damage": "火焰伤害提高 (13-15)%",
+      "(13-15)% increased Lightning Damage": "闪电伤害提高 (13-15)%",
+      "(13-15)% of Damage taken Recouped as Life": "将所受伤害的(13-15)%吸纳为生命",
+      "(13-16)% increased Cast Speed": "施法速度加快 (13-16)%",
+      "(16-18)% increased Cold Damage": "冰霜伤害提高 (16-18)%",
+      "(16-18)% increased Fire Damage": "火焰伤害提高 (16-18)%",
+      "(16-18)% increased Lightning Damage": "闪电伤害提高 (16-18)%",
+      "(16-20)% increased Global Accuracy Rating": "命中值提高 (16-20)%",
+      "(16-20)% increased Light Radius": "照亮范围扩大 (16-20)%",
+      "(19-22)% increased Cold Damage": "冰霜伤害提高 (19-22)%",
+      "(19-22)% increased Fire Damage": "火焰伤害提高 (19-22)%",
+      "(19-22)% increased Lightning Damage": "闪电伤害提高 (19-22)%",
+      "(20-29)% increased Mana Regeneration Rate": "魔力再生速度提高 (20-29)%",
+      "(21-30)% increased Elemental Damage with Attack Skills": "攻击技能的元素伤害提高 (21-30)%",
+      "(21-30)% increased Light Radius": "照亮范围扩大 (21-30)%",
+      "(30-39)% increased Mana Regeneration Rate": "魔力再生速度提高 (30-39)%",
+      "(31-36)% increased Elemental Damage with Attack Skills": "攻击技能的元素伤害提高 (31-36)%",
+      "(37-42)% increased Elemental Damage with Attack Skills": "攻击技能的元素伤害提高 (37-42)%",
+      "(4-6)% of Damage taken Recouped as Life": "将所受伤害的(4-6)%吸纳为生命",
+      "(40-49)% increased Mana Regeneration Rate": "魔力再生速度提高 (40-49)%",
+      "(5-10)% increased Elemental Damage with Attack Skills": "攻击技能的元素伤害提高 (5-10)%",
+      "(5-7)% increased Attack Speed": "攻击速度加快 (5-7)%",
+      "(5-8)% increased Cast Speed": "施法速度加快 (5-8)%",
+      "(50-59)% increased Mana Regeneration Rate": "魔力再生速度提高 (50-59)%",
+      "(60-69)% increased Mana Regeneration Rate": "魔力再生速度提高 (60-69)%",
+      "(7-9)% of Damage taken Recouped as Life": "将所受伤害的(7-9)%吸纳为生命",
+      "(9-11)% increased Global Accuracy Rating": "命中值提高 (9-11)%",
+      "(9-12)% increased Cast Speed": "施法速度加快 (9-12)%",
+      "+(1-3) to maximum Energy Shield": "+(1-3) 最大能量护盾",
+      "+(1-4) to all Attributes": "+(1-4) 全属性",
+      "+(10-24) to maximum Life": "+(10-24) 最大生命",
+      "+(100-114) to maximum Life": "+(100-114) 最大生命",
+      "+(100-165) to Accuracy Rating": "+(100-165) 命中值",
+      "+(11-14)% to Item Rarity": "物品稀有度 ++(11-14)%",
+      "+(11-15)% to Chaos Resistance": "+(11-15)% 混沌抗性",
+      "+(11-35) to Evasion Rating": "+(11-35) 点闪避值",
+      "+(12-14)% to all Elemental Resistances": "+(12-14)% 所有元素抗性",
+      "+(12-16)% to Fire and Cold Resistances": "+(12-16)% 火焰与冰霜抗性",
+      "+(12-17)% to Cold Resistance": "+(12-17)% 冰霜抗性",
+      "+(12-17)% to Fire Resistance": "+(12-17)% 火焰抗性",
+      "+(12-17)% to Lightning Resistance": "+(12-17)% 闪电抗性",
+      "+(121-150) to Evasion Rating": "+(121-150) 点闪避值",
+      "+(13-15) to maximum Energy Shield": "+(13-15) 最大能量护盾",
+      "+(13-16) to all Attributes": "+(13-16) 全属性",
+      "+(13-17) to Dexterity": "+(13-17) 敏捷",
+      "+(13-17) to Intelligence": "+(13-17) 智慧",
+      "+(13-17) to Strength": "+(13-17) 力量",
+      "+(13-18)% to Item Rarity": "物品稀有度 ++(13-18)%",
+      "+(15-16)% to all Elemental Resistances": "+(15-16)% 所有元素抗性",
+      "+(15-19) to maximum Mana": "+(15-19) 最大魔力",
+      "+(15-20)% to Item Rarity": "物品稀有度 ++(15-20)%",
+      "+(151-170) to Evasion Rating": "+(151-170) 点闪避值",
+      "+(16-19) to maximum Energy Shield": "+(16-19) 最大能量护盾",
+      "+(16-20)% to Chaos Resistance": "+(16-20)% 混沌抗性",
+      "+(166-250) to Accuracy Rating": "+(166-250) 命中值",
+      "+(18-22) to Dexterity": "+(18-22) 敏捷",
+      "+(18-22) to Intelligence": "+(18-22) 智慧",
+      "+(18-22) to Strength": "+(18-22) 力量",
+      "+(18-23)% to Cold Resistance": "+(18-23)% 冰霜抗性",
+      "+(18-23)% to Fire Resistance": "+(18-23)% 火焰抗性",
+      "+(18-23)% to Lightning Resistance": "+(18-23)% 闪电抗性",
+      "+(19-24)% to Item Rarity": "物品稀有度 ++(19-24)%",
+      "+(20-22) to maximum Energy Shield": "+(20-22) 最大能量护盾",
+      "+(20-24) to maximum Mana": "+(20-24) 最大魔力",
+      "+(21-25)% to Chaos Resistance": "+(21-25)% 混沌抗性",
+      "+(21-26)% to Item Rarity": "物品稀有度 ++(21-26)%",
+      "+(23-26) to maximum Energy Shield": "+(23-26) 最大能量护盾",
+      "+(23-27) to Dexterity": "+(23-27) 敏捷",
+      "+(23-27) to Intelligence": "+(23-27) 智慧",
+      "+(23-27) to Strength": "+(23-27) 力量",
+      "+(24-29)% to Cold Resistance": "+(24-29)% 冰霜抗性",
+      "+(24-29)% to Fire Resistance": "+(24-29)% 火焰抗性",
+      "+(24-29)% to Lightning Resistance": "+(24-29)% 闪电抗性",
+      "+(25-28)% to Item Rarity": "物品稀有度 ++(25-28)%",
+      "+(25-29) to maximum Mana": "+(25-29) 最大魔力",
+      "+(25-39) to maximum Life": "+(25-39) 最大生命",
+      "+(251-350) to Accuracy Rating": "+(251-350) 命中值",
+      "+(26-30)% to Chaos Resistance": "+(26-30)% 混沌抗性",
+      "+(27-31) to maximum Energy Shield": "+(27-31) 最大能量护盾",
+      "+(28-32) to Dexterity": "+(28-32) 敏捷",
+      "+(28-32) to Intelligence": "+(28-32) 智慧",
+      "+(28-32) to Strength": "+(28-32) 力量",
+      "+(3-10) to Evasion Rating": "+(3-10) 点闪避值",
+      "+(3-5)% to all Elemental Resistances": "+(3-5)% 所有元素抗性",
+      "+(3-9) to maximum Life": "+(3-9) 最大生命",
+      "+(30-34) to maximum Mana": "+(30-34) 最大魔力",
+      "+(30-35)% to Cold Resistance": "+(30-35)% 冰霜抗性",
+      "+(30-35)% to Fire Resistance": "+(30-35)% 火焰抗性",
+      "+(30-35)% to Lightning Resistance": "+(30-35)% 闪电抗性",
+      "+(31-35)% to Chaos Resistance": "+(31-35)% 混沌抗性",
+      "+(32-37) to maximum Energy Shield": "+(32-37) 最大能量护盾",
+      "+(33-37) to Dexterity": "+(33-37) 敏捷",
+      "+(33-37) to Intelligence": "+(33-37) 智慧",
+      "+(33-37) to Strength": "+(33-37) 力量",
+      "+(35-39) to maximum Mana": "+(35-39) 最大魔力",
+      "+(351-480) to Accuracy Rating": "+(351-480) 命中值",
+      "+(36-41)% to Cold Resistance": "+(36-41)% 冰霜抗性",
+      "+(36-41)% to Fire Resistance": "+(36-41)% 火焰抗性",
+      "+(36-41)% to Lightning Resistance": "+(36-41)% 闪电抗性",
+      "+(36-60) to Evasion Rating": "+(36-60) 点闪避值",
+      "+(38-42) to Dexterity": "+(38-42) 敏捷",
+      "+(38-42) to Intelligence": "+(38-42) 智慧",
+      "+(38-42) to Strength": "+(38-42) 力量",
+      "+(38-43) to maximum Energy Shield": "+(38-43) 最大能量护盾",
+      "+(4-8) to maximum Energy Shield": "+(4-8) 最大能量护盾",
+      "+(40-44) to maximum Mana": "+(40-44) 最大魔力",
+      "+(40-54) to maximum Life": "+(40-54) 最大生命",
+      "+(42-45)% to Cold Resistance": "+(42-45)% 冰霜抗性",
+      "+(42-45)% to Fire Resistance": "+(42-45)% 火焰抗性",
+      "+(42-45)% to Lightning Resistance": "+(42-45)% 闪电抗性",
+      "+(43-50) to Dexterity": "+(43-50) 敏捷",
+      "+(43-50) to Intelligence": "+(43-50) 智慧",
+      "+(43-50) to Strength": "+(43-50) 力量",
+      "+(44-47) to maximum Energy Shield": "+(44-47) 最大能量护盾",
+      "+(45-49) to maximum Mana": "+(45-49) 最大魔力",
+      "+(46-48)% to Cold Resistance": "+(46-48)% 冰霜抗性",
+      "+(46-48)% to Fire Resistance": "+(46-48)% 火焰抗性",
+      "+(46-48)% to Lightning Resistance": "+(46-48)% 闪电抗性",
+      "+(5-10)% to Chaos Resistance": "+(5-10)% 混沌抗性",
+      "+(5-8) to all Attributes": "+(5-8) 全属性",
+      "+(50-100) to Accuracy Rating": "+(50-100) 命中值",
+      "+(50-54) to maximum Mana": "+(50-54) 最大魔力",
+      "+(51-55) to Dexterity": "+(51-55) 敏捷",
+      "+(51-55) to Intelligence": "+(51-55) 智慧",
+      "+(51-55) to Strength": "+(51-55) 力量",
+      "+(55-59) to maximum Mana": "+(55-59) 最大魔力",
+      "+(55-69) to maximum Life": "+(55-69) 最大生命",
+      "+(6-10)% to Item Rarity": "物品稀有度 ++(6-10)%",
+      "+(6-11)% to Cold Resistance": "+(6-11)% 冰霜抗性",
+      "+(6-11)% to Fire Resistance": "+(6-11)% 火焰抗性",
+      "+(6-11)% to Lightning Resistance": "+(6-11)% 闪电抗性",
+      "+(6-8)% to all Elemental Resistances": "+(6-8)% 所有元素抗性",
+      "+(60-64) to maximum Mana": "+(60-64) 最大魔力",
+      "+(61-80) to Evasion Rating": "+(61-80) 点闪避值",
+      "+(65-68) to maximum Mana": "+(65-68) 最大魔力",
+      "+(69-73) to maximum Mana": "+(69-73) 最大魔力",
+      "+(70-84) to maximum Life": "+(70-84) 最大生命",
+      "+(74-78) to maximum Mana": "+(74-78) 最大魔力",
+      "+(8-12) to Dexterity": "+(8-12) 敏捷",
+      "+(8-12) to Intelligence": "+(8-12) 智慧",
+      "+(8-12) to Strength": "+(8-12) 力量",
+      "+(8-12)% to Item Rarity": "物品稀有度 ++(8-12)%",
+      "+(81-120) to Evasion Rating": "+(81-120) 点闪避值",
+      "+(85-99) to maximum Life": "+(85-99) 最大生命",
+      "+(9-11)% to all Elemental Resistances": "+(9-11)% 所有元素抗性",
+      "+(9-12) to all Attributes": "+(9-12) 全属性",
+      "+(9-12) to maximum Energy Shield": "+(9-12) 最大能量护盾",
+      "Adds (1-2) to (22-23) Lightning Damage to Attacks": "攻击附加 (1-2) - (22-23) 基础闪电伤害",
+      "Adds (1-2) to (27-28) Lightning Damage to Attacks": "攻击附加 (1-2) - (27-28) 基础闪电伤害",
+      "Adds (1-3) to (33-34) Lightning Damage to Attacks": "攻击附加 (1-3) - (33-34) 基础闪电伤害",
+      "Adds (1-4) to (40-43) Lightning Damage to Attacks": "攻击附加 (1-4) - (40-43) 基础闪电伤害",
+      "Adds (10-13) to (20-24) Cold Damage to Attacks": "攻击附加 (10-13) - (20-24) 基础冰霜伤害",
+      "Adds (11-15) to (23-27) Fire Damage to Attacks": "攻击附加 (11-15) - (23-27) 基础火焰伤害",
+      "Adds (12-16) to (24-28) Cold Damage to Attacks": "攻击附加 (12-16) - (24-28) 基础冰霜伤害",
+      "Adds (13-18) to (27-31) Fire Damage to Attacks": "攻击附加 (13-18) - (27-31) 基础火焰伤害",
+      "Adds (14-19) to (29-34) Cold Damage to Attacks": "攻击附加 (14-19) - (29-34) 基础冰霜伤害",
+      "Adds (16-22) to (32-38) Fire Damage to Attacks": "攻击附加 (16-22) - (32-38) 基础火焰伤害",
+      "Adds (17-22) to (34-40) Cold Damage to Attacks": "攻击附加 (17-22) - (34-40) 基础冰霜伤害",
+      "Adds (19-25) to (39-45) Fire Damage to Attacks": "攻击附加 (19-25) - (39-45) 基础火焰伤害",
+      "Adds (2-3) to (4-5) Physical Damage to Attacks": "攻击附加 (2-3) - (4-5) 基础物理伤害",
+      "Adds (2-5) to (47-50) Lightning Damage to Attacks": "攻击附加 (2-5) - (47-50) 基础闪电伤害",
+      "Adds (3-4) to (6-7) Physical Damage to Attacks": "攻击附加 (3-4) - (6-7) 基础物理伤害",
+      "Adds (3-4) to (7-8) Cold Damage to Attacks": "攻击附加 (3-4) - (7-8) 基础冰霜伤害",
+      "Adds (3-5) to (7-8) Fire Damage to Attacks": "攻击附加 (3-5) - (7-8) 基础火焰伤害",
+      "Adds (3-6) to (57-61) Lightning Damage to Attacks": "攻击附加 (3-6) - (57-61) 基础闪电伤害",
+      "Adds (3-7) to (68-72) Lightning Damage to Attacks": "攻击附加 (3-7) - (68-72) 基础闪电伤害",
+      "Adds (4-6) to (9-10) Physical Damage to Attacks": "攻击附加 (4-6) - (9-10) 基础物理伤害",
+      "Adds (5-7) to (10-12) Cold Damage to Attacks": "攻击附加 (5-7) - (10-12) 基础冰霜伤害",
+      "Adds (5-7) to (11-12) Physical Damage to Attacks": "攻击附加 (5-7) - (11-12) 基础物理伤害",
+      "Adds (5-7) to (11-13) Fire Damage to Attacks": "攻击附加 (5-7) - (11-13) 基础火焰伤害",
+      "Adds (6-9) to (13-15) Physical Damage to Attacks": "攻击附加 (6-9) - (13-15) 基础物理伤害",
+      "Adds (6-9) to (13-16) Cold Damage to Attacks": "攻击附加 (6-9) - (13-16) 基础冰霜伤害",
+      "Adds (7-10) to (15-18) Fire Damage to Attacks": "攻击附加 (7-10) - (15-18) 基础火焰伤害",
+      "Adds (8-11) to (16-19) Cold Damage to Attacks": "攻击附加 (8-11) - (16-19) 基础冰霜伤害",
+      "Adds (9-12) to (19-22) Fire Damage to Attacks": "攻击附加 (9-12) - (19-22) 基础火焰伤害",
+      "Adds 1 to (14-15) Lightning Damage to Attacks": "攻击附加 1 - (14-15) 基础闪电伤害",
+      "Adds 1 to 2 Cold Damage to Attacks": "攻击附加 1 - 2 基础冰霜伤害",
+      "Adds 1 to 2 Fire Damage to Attacks": "攻击附加 1 - 2 基础火焰伤害",
+      "Adds 1 to 2 Physical Damage to Attacks": "攻击附加 1 - 2 基础物理伤害",
+      "Adds 1 to 5 Lightning Damage to Attacks": "攻击附加 1 - 5 基础闪电伤害",
+      "Armour: 500": "护甲: 500",
+      "Attacks per Second: 1.50": "每秒攻击次数: 1.50",
+      "Block chance: 25%": "攻击格挡几率: 25%",
+      "Chance to Block: 25%": "格挡几率: 25%",
+      "Chaos Damage: 10-20": "混沌伤害: 10-20",
+      "Corrupted": "已污染",
+      "Critical Hit Chance: 5.00%": "暴击几率: 5.00%",
+      "Critical Strike Chance: 5.00%": "暴击率: 5.00%",
+      "Dex: 100": "敏捷: 100",
+      "Elemental Damage: 10-20": "火焰，冰霜，闪电伤害: 10-20",
+      "Energy Shield: 100": "能量护盾: 100",
+      "Evasion Rating: 500": "闪避值: 500",
+      "Fractured Item": "分裂物品",
+      "Gain (11-15) Mana per Enemy Killed": "每击败一名敌人获得(11-15)点魔力",
+      "Gain (12-18) Life per Enemy Killed": "每击败一名敌人获得(12-18)点生命",
+      "Gain (16-25) Mana per Enemy Killed": "每击败一名敌人获得(16-25)点魔力",
+      "Gain (24-32) Life per Enemy Killed": "每击败一名敌人获得(24-32)点生命",
+      "Gain (26-37) Mana per Enemy Killed": "每击败一名敌人获得(26-37)点魔力",
+      "Gain (35-44) Life per Enemy Killed": "每击败一名敌人获得(35-44)点生命",
+      "Gain (38-50) Mana per Enemy Killed": "每击败一名敌人获得(38-50)点魔力",
+      "Gain (4-6) Mana per Enemy Killed": "每击败一名敌人获得(4-6)点魔力",
+      "Gain (56-72) Life per Enemy Killed": "每击败一名敌人获得(56-72)点生命",
+      "Gain (7-10) Life per Enemy Killed": "每击败一名敌人获得(7-10)点生命",
+      "Gain (7-10) Mana per Enemy Killed": "每击败一名敌人获得(7-10)点魔力",
+      "Gain (84-110) Life per Enemy Killed": "每击败一名敌人获得(84-110)点生命",
+      "Gain 2 Life per Enemy Hit with Attacks": "你的攻击击中每个敌人会回复 2 生命",
+      "Int: 100": "智慧: 100",
+      "Item Level: 84": null,
+      "Level: 80": "等级: 80",
+      "Mirrored": "已复制",
+      "Physical Damage: 10-20": "物理伤害: 10-20",
+      "Quality: +20%": "品质: +20%",
+      "Regenerate (1-2) Life per second": "每秒再生 (1-2) 生命",
+      "Regenerate (16.1-24) Life per second": "每秒再生 (16.1-24) 生命",
+      "Regenerate (2.1-8) Life per second": "每秒再生 (2.1-8) 生命",
+      "Regenerate (24.1-32) Life per second": "每秒再生 (24.1-32) 生命",
+      "Regenerate (32.1-48) Life per second": "每秒再生 (32.1-48) 生命",
+      "Regenerate (48.1-64) Life per second": "每秒再生 (48.1-64) 生命",
+      "Regenerate (8.1-16) Life per second": "每秒再生 (8.1-16) 生命",
+      "Reload Time: 0.80": "装填时间: 0.80",
+      "Requirements:": null,
+      "Requires Level 80": "需求 等级 80",
+      "Spirit: 100": "万灵: 100",
+      "Split": "已分裂",
+      "Str: 100": "力量: 100",
+      "Synthesised Item": "忆境物品",
+      "Two-Stone Ring": "双玉戒指",
+      "Unidentified": null,
+      "Ward: 100": "结界: 100",
+      "Weapon Range: 11": "武器范围: 11"
+    },
+    "zh-rTW": {
+      "(0.2-0.4)% of Physical Attack Damage Leeched as Life": "(0.2-0.4)% 的物理攻擊傷害偷取生命",
+      "(0.2-0.4)% of Physical Attack Damage Leeched as Mana": "(0.2-0.4)% 物理攻擊傷害偷取魔力",
+      "(10-12)% increased Cold Damage": "增加 (10-12)%冰冷傷害",
+      "(10-12)% increased Fire Damage": "增加 (10-12)%火焰傷害",
+      "(10-12)% increased Lightning Damage": "增加 (10-12)%閃電傷害",
+      "(10-12)% of Damage taken Recouped as Life": "承受的 (10-12)% 傷害補償為生命",
+      "(10-15)% increased Light Radius": "增加 (10-15)%光線範圍",
+      "(10-19)% increased Mana Regeneration Rate": "增加 (10-19)% 魔力回復率",
+      "(11-20)% increased Elemental Damage with Attack Skills": "攻擊技能增加 (11-20)% 元素傷害",
+      "(12-15)% increased Global Accuracy Rating": "增加 (12-15)% 全域命中值",
+      "(13-15)% increased Cold Damage": "增加 (13-15)%冰冷傷害",
+      "(13-15)% increased Fire Damage": "增加 (13-15)%火焰傷害",
+      "(13-15)% increased Lightning Damage": "增加 (13-15)%閃電傷害",
+      "(13-15)% of Damage taken Recouped as Life": "承受的 (13-15)% 傷害補償為生命",
+      "(13-16)% increased Cast Speed": "增加 (13-16)% 施放速度",
+      "(16-18)% increased Cold Damage": "增加 (16-18)%冰冷傷害",
+      "(16-18)% increased Fire Damage": "增加 (16-18)%火焰傷害",
+      "(16-18)% increased Lightning Damage": "增加 (16-18)%閃電傷害",
+      "(16-20)% increased Global Accuracy Rating": "增加 (16-20)% 全域命中值",
+      "(16-20)% increased Light Radius": "增加 (16-20)%光線範圍",
+      "(19-22)% increased Cold Damage": "增加 (19-22)%冰冷傷害",
+      "(19-22)% increased Fire Damage": "增加 (19-22)%火焰傷害",
+      "(19-22)% increased Lightning Damage": "增加 (19-22)%閃電傷害",
+      "(20-29)% increased Mana Regeneration Rate": "增加 (20-29)% 魔力回復率",
+      "(21-30)% increased Elemental Damage with Attack Skills": "攻擊技能增加 (21-30)% 元素傷害",
+      "(21-30)% increased Light Radius": "增加 (21-30)%光線範圍",
+      "(30-39)% increased Mana Regeneration Rate": "增加 (30-39)% 魔力回復率",
+      "(31-36)% increased Elemental Damage with Attack Skills": "攻擊技能增加 (31-36)% 元素傷害",
+      "(37-42)% increased Elemental Damage with Attack Skills": "攻擊技能增加 (37-42)% 元素傷害",
+      "(4-6)% of Damage taken Recouped as Life": "承受的 (4-6)% 傷害補償為生命",
+      "(40-49)% increased Mana Regeneration Rate": "增加 (40-49)% 魔力回復率",
+      "(5-10)% increased Elemental Damage with Attack Skills": "攻擊技能增加 (5-10)% 元素傷害",
+      "(5-7)% increased Attack Speed": "增加 (5-7)% 攻擊速度",
+      "(5-8)% increased Cast Speed": "增加 (5-8)% 施放速度",
+      "(50-59)% increased Mana Regeneration Rate": "增加 (50-59)% 魔力回復率",
+      "(60-69)% increased Mana Regeneration Rate": "增加 (60-69)% 魔力回復率",
+      "(7-9)% of Damage taken Recouped as Life": "承受的 (7-9)% 傷害補償為生命",
+      "(9-11)% increased Global Accuracy Rating": "增加 (9-11)% 全域命中值",
+      "(9-12)% increased Cast Speed": "增加 (9-12)% 施放速度",
+      "+(1-3) to maximum Energy Shield": "+(1-3) 最大能量護盾",
+      "+(1-4) to all Attributes": "+(1-4) 點全部能力值",
+      "+(10-24) to maximum Life": "+(10-24) 最大生命",
+      "+(100-114) to maximum Life": "+(100-114) 最大生命",
+      "+(100-165) to Accuracy Rating": "+(100-165) 命中值",
+      "+(11-14)% to Item Rarity": null,
+      "+(11-15)% to Chaos Resistance": "+(11-15)% 混沌抗性",
+      "+(11-35) to Evasion Rating": "+(11-35) 閃避值",
+      "+(12-14)% to all Elemental Resistances": "+(12-14)% 全元素抗性",
+      "+(12-16)% to Fire and Cold Resistances": "+(12-16)% 火焰與冰冷抗性",
+      "+(12-17)% to Cold Resistance": "+(12-17)% 冰冷抗性",
+      "+(12-17)% to Fire Resistance": "+(12-17)% 火焰抗性",
+      "+(12-17)% to Lightning Resistance": "+(12-17)% 閃電抗性",
+      "+(121-150) to Evasion Rating": "+(121-150) 閃避值",
+      "+(13-15) to maximum Energy Shield": "+(13-15) 最大能量護盾",
+      "+(13-16) to all Attributes": "+(13-16) 點全部能力值",
+      "+(13-17) to Dexterity": "+(13-17) 點敏捷",
+      "+(13-17) to Intelligence": "+(13-17) 點智慧",
+      "+(13-17) to Strength": "+(13-17) 點力量",
+      "+(13-18)% to Item Rarity": null,
+      "+(15-16)% to all Elemental Resistances": "+(15-16)% 全元素抗性",
+      "+(15-19) to maximum Mana": "+(15-19) 最大魔力",
+      "+(15-20)% to Item Rarity": null,
+      "+(151-170) to Evasion Rating": "+(151-170) 閃避值",
+      "+(16-19) to maximum Energy Shield": "+(16-19) 最大能量護盾",
+      "+(16-20)% to Chaos Resistance": "+(16-20)% 混沌抗性",
+      "+(166-250) to Accuracy Rating": "+(166-250) 命中值",
+      "+(18-22) to Dexterity": "+(18-22) 點敏捷",
+      "+(18-22) to Intelligence": "+(18-22) 點智慧",
+      "+(18-22) to Strength": "+(18-22) 點力量",
+      "+(18-23)% to Cold Resistance": "+(18-23)% 冰冷抗性",
+      "+(18-23)% to Fire Resistance": "+(18-23)% 火焰抗性",
+      "+(18-23)% to Lightning Resistance": "+(18-23)% 閃電抗性",
+      "+(19-24)% to Item Rarity": null,
+      "+(20-22) to maximum Energy Shield": "+(20-22) 最大能量護盾",
+      "+(20-24) to maximum Mana": "+(20-24) 最大魔力",
+      "+(21-25)% to Chaos Resistance": "+(21-25)% 混沌抗性",
+      "+(21-26)% to Item Rarity": null,
+      "+(23-26) to maximum Energy Shield": "+(23-26) 最大能量護盾",
+      "+(23-27) to Dexterity": "+(23-27) 點敏捷",
+      "+(23-27) to Intelligence": "+(23-27) 點智慧",
+      "+(23-27) to Strength": "+(23-27) 點力量",
+      "+(24-29)% to Cold Resistance": "+(24-29)% 冰冷抗性",
+      "+(24-29)% to Fire Resistance": "+(24-29)% 火焰抗性",
+      "+(24-29)% to Lightning Resistance": "+(24-29)% 閃電抗性",
+      "+(25-28)% to Item Rarity": null,
+      "+(25-29) to maximum Mana": "+(25-29) 最大魔力",
+      "+(25-39) to maximum Life": "+(25-39) 最大生命",
+      "+(251-350) to Accuracy Rating": "+(251-350) 命中值",
+      "+(26-30)% to Chaos Resistance": "+(26-30)% 混沌抗性",
+      "+(27-31) to maximum Energy Shield": "+(27-31) 最大能量護盾",
+      "+(28-32) to Dexterity": "+(28-32) 點敏捷",
+      "+(28-32) to Intelligence": "+(28-32) 點智慧",
+      "+(28-32) to Strength": "+(28-32) 點力量",
+      "+(3-10) to Evasion Rating": "+(3-10) 閃避值",
+      "+(3-5)% to all Elemental Resistances": "+(3-5)% 全元素抗性",
+      "+(3-9) to maximum Life": "+(3-9) 最大生命",
+      "+(30-34) to maximum Mana": "+(30-34) 最大魔力",
+      "+(30-35)% to Cold Resistance": "+(30-35)% 冰冷抗性",
+      "+(30-35)% to Fire Resistance": "+(30-35)% 火焰抗性",
+      "+(30-35)% to Lightning Resistance": "+(30-35)% 閃電抗性",
+      "+(31-35)% to Chaos Resistance": "+(31-35)% 混沌抗性",
+      "+(32-37) to maximum Energy Shield": "+(32-37) 最大能量護盾",
+      "+(33-37) to Dexterity": "+(33-37) 點敏捷",
+      "+(33-37) to Intelligence": "+(33-37) 點智慧",
+      "+(33-37) to Strength": "+(33-37) 點力量",
+      "+(35-39) to maximum Mana": "+(35-39) 最大魔力",
+      "+(351-480) to Accuracy Rating": "+(351-480) 命中值",
+      "+(36-41)% to Cold Resistance": "+(36-41)% 冰冷抗性",
+      "+(36-41)% to Fire Resistance": "+(36-41)% 火焰抗性",
+      "+(36-41)% to Lightning Resistance": "+(36-41)% 閃電抗性",
+      "+(36-60) to Evasion Rating": "+(36-60) 閃避值",
+      "+(38-42) to Dexterity": "+(38-42) 點敏捷",
+      "+(38-42) to Intelligence": "+(38-42) 點智慧",
+      "+(38-42) to Strength": "+(38-42) 點力量",
+      "+(38-43) to maximum Energy Shield": "+(38-43) 最大能量護盾",
+      "+(4-8) to maximum Energy Shield": "+(4-8) 最大能量護盾",
+      "+(40-44) to maximum Mana": "+(40-44) 最大魔力",
+      "+(40-54) to maximum Life": "+(40-54) 最大生命",
+      "+(42-45)% to Cold Resistance": "+(42-45)% 冰冷抗性",
+      "+(42-45)% to Fire Resistance": "+(42-45)% 火焰抗性",
+      "+(42-45)% to Lightning Resistance": "+(42-45)% 閃電抗性",
+      "+(43-50) to Dexterity": "+(43-50) 點敏捷",
+      "+(43-50) to Intelligence": "+(43-50) 點智慧",
+      "+(43-50) to Strength": "+(43-50) 點力量",
+      "+(44-47) to maximum Energy Shield": "+(44-47) 最大能量護盾",
+      "+(45-49) to maximum Mana": "+(45-49) 最大魔力",
+      "+(46-48)% to Cold Resistance": "+(46-48)% 冰冷抗性",
+      "+(46-48)% to Fire Resistance": "+(46-48)% 火焰抗性",
+      "+(46-48)% to Lightning Resistance": "+(46-48)% 閃電抗性",
+      "+(5-10)% to Chaos Resistance": "+(5-10)% 混沌抗性",
+      "+(5-8) to all Attributes": "+(5-8) 點全部能力值",
+      "+(50-100) to Accuracy Rating": "+(50-100) 命中值",
+      "+(50-54) to maximum Mana": "+(50-54) 最大魔力",
+      "+(51-55) to Dexterity": "+(51-55) 點敏捷",
+      "+(51-55) to Intelligence": "+(51-55) 點智慧",
+      "+(51-55) to Strength": "+(51-55) 點力量",
+      "+(55-59) to maximum Mana": "+(55-59) 最大魔力",
+      "+(55-69) to maximum Life": "+(55-69) 最大生命",
+      "+(6-10)% to Item Rarity": null,
+      "+(6-11)% to Cold Resistance": "+(6-11)% 冰冷抗性",
+      "+(6-11)% to Fire Resistance": "+(6-11)% 火焰抗性",
+      "+(6-11)% to Lightning Resistance": "+(6-11)% 閃電抗性",
+      "+(6-8)% to all Elemental Resistances": "+(6-8)% 全元素抗性",
+      "+(60-64) to maximum Mana": "+(60-64) 最大魔力",
+      "+(61-80) to Evasion Rating": "+(61-80) 閃避值",
+      "+(65-68) to maximum Mana": "+(65-68) 最大魔力",
+      "+(69-73) to maximum Mana": "+(69-73) 最大魔力",
+      "+(70-84) to maximum Life": "+(70-84) 最大生命",
+      "+(74-78) to maximum Mana": "+(74-78) 最大魔力",
+      "+(8-12) to Dexterity": "+(8-12) 點敏捷",
+      "+(8-12) to Intelligence": "+(8-12) 點智慧",
+      "+(8-12) to Strength": "+(8-12) 點力量",
+      "+(8-12)% to Item Rarity": null,
+      "+(81-120) to Evasion Rating": "+(81-120) 閃避值",
+      "+(85-99) to maximum Life": "+(85-99) 最大生命",
+      "+(9-11)% to all Elemental Resistances": "+(9-11)% 全元素抗性",
+      "+(9-12) to all Attributes": "+(9-12) 點全部能力值",
+      "+(9-12) to maximum Energy Shield": "+(9-12) 最大能量護盾",
+      "Adds (1-2) to (22-23) Lightning Damage to Attacks": "攻擊附加 (1-2) 至 (22-23) 閃電傷害",
+      "Adds (1-2) to (27-28) Lightning Damage to Attacks": "攻擊附加 (1-2) 至 (27-28) 閃電傷害",
+      "Adds (1-3) to (33-34) Lightning Damage to Attacks": "攻擊附加 (1-3) 至 (33-34) 閃電傷害",
+      "Adds (1-4) to (40-43) Lightning Damage to Attacks": "攻擊附加 (1-4) 至 (40-43) 閃電傷害",
+      "Adds (10-13) to (20-24) Cold Damage to Attacks": "攻擊附加 (10-13) 至 (20-24) 冰冷傷害",
+      "Adds (11-15) to (23-27) Fire Damage to Attacks": "攻擊附加 (11-15) 至 (23-27) 火焰傷害",
+      "Adds (12-16) to (24-28) Cold Damage to Attacks": "攻擊附加 (12-16) 至 (24-28) 冰冷傷害",
+      "Adds (13-18) to (27-31) Fire Damage to Attacks": "攻擊附加 (13-18) 至 (27-31) 火焰傷害",
+      "Adds (14-19) to (29-34) Cold Damage to Attacks": "攻擊附加 (14-19) 至 (29-34) 冰冷傷害",
+      "Adds (16-22) to (32-38) Fire Damage to Attacks": "攻擊附加 (16-22) 至 (32-38) 火焰傷害",
+      "Adds (17-22) to (34-40) Cold Damage to Attacks": "攻擊附加 (17-22) 至 (34-40) 冰冷傷害",
+      "Adds (19-25) to (39-45) Fire Damage to Attacks": "攻擊附加 (19-25) 至 (39-45) 火焰傷害",
+      "Adds (2-3) to (4-5) Physical Damage to Attacks": "攻擊附加 (2-3) 至 (4-5) 物理傷害",
+      "Adds (2-5) to (47-50) Lightning Damage to Attacks": "攻擊附加 (2-5) 至 (47-50) 閃電傷害",
+      "Adds (3-4) to (6-7) Physical Damage to Attacks": "攻擊附加 (3-4) 至 (6-7) 物理傷害",
+      "Adds (3-4) to (7-8) Cold Damage to Attacks": "攻擊附加 (3-4) 至 (7-8) 冰冷傷害",
+      "Adds (3-5) to (7-8) Fire Damage to Attacks": "攻擊附加 (3-5) 至 (7-8) 火焰傷害",
+      "Adds (3-6) to (57-61) Lightning Damage to Attacks": "攻擊附加 (3-6) 至 (57-61) 閃電傷害",
+      "Adds (3-7) to (68-72) Lightning Damage to Attacks": "攻擊附加 (3-7) 至 (68-72) 閃電傷害",
+      "Adds (4-6) to (9-10) Physical Damage to Attacks": "攻擊附加 (4-6) 至 (9-10) 物理傷害",
+      "Adds (5-7) to (10-12) Cold Damage to Attacks": "攻擊附加 (5-7) 至 (10-12) 冰冷傷害",
+      "Adds (5-7) to (11-12) Physical Damage to Attacks": "攻擊附加 (5-7) 至 (11-12) 物理傷害",
+      "Adds (5-7) to (11-13) Fire Damage to Attacks": "攻擊附加 (5-7) 至 (11-13) 火焰傷害",
+      "Adds (6-9) to (13-15) Physical Damage to Attacks": "攻擊附加 (6-9) 至 (13-15) 物理傷害",
+      "Adds (6-9) to (13-16) Cold Damage to Attacks": "攻擊附加 (6-9) 至 (13-16) 冰冷傷害",
+      "Adds (7-10) to (15-18) Fire Damage to Attacks": "攻擊附加 (7-10) 至 (15-18) 火焰傷害",
+      "Adds (8-11) to (16-19) Cold Damage to Attacks": "攻擊附加 (8-11) 至 (16-19) 冰冷傷害",
+      "Adds (9-12) to (19-22) Fire Damage to Attacks": "攻擊附加 (9-12) 至 (19-22) 火焰傷害",
+      "Adds 1 to (14-15) Lightning Damage to Attacks": "攻擊附加 1 至 (14-15) 閃電傷害",
+      "Adds 1 to 2 Cold Damage to Attacks": "攻擊附加 1 至 2 冰冷傷害",
+      "Adds 1 to 2 Fire Damage to Attacks": "攻擊附加 1 至 2 火焰傷害",
+      "Adds 1 to 2 Physical Damage to Attacks": "攻擊附加 1 至 2 物理傷害",
+      "Adds 1 to 5 Lightning Damage to Attacks": "攻擊附加 1 至 5 閃電傷害",
+      "Armour: 500": "護甲: 500",
+      "Attacks per Second: 1.50": "每秒攻擊: 1.50",
+      "Block chance: 25%": "攻擊格擋機率: 25%",
+      "Chance to Block: 25%": "格檔機率: 25%",
+      "Chaos Damage: 10-20": "造成混沌傷害: 10-20",
+      "Corrupted": "已污染",
+      "Critical Hit Chance: 5.00%": "暴擊機率: 5.00%",
+      "Critical Strike Chance: 5.00%": "暴擊率: 5.00%",
+      "Dex: 100": null,
+      "Elemental Damage: 10-20": "元素傷害: 10-20",
+      "Energy Shield: 100": "能量護盾: 100",
+      "Evasion Rating: 500": "閃避: 500",
+      "Fractured Item": "破麻道具",
+      "Gain (11-15) Mana per Enemy Killed": "每個被擊殺的敵人，獲得 (11-15) 魔力",
+      "Gain (12-18) Life per Enemy Killed": "每個被擊殺的敵人，獲得 (12-18) 生命",
+      "Gain (16-25) Mana per Enemy Killed": "每個被擊殺的敵人，獲得 (16-25) 魔力",
+      "Gain (24-32) Life per Enemy Killed": "每個被擊殺的敵人，獲得 (24-32) 生命",
+      "Gain (26-37) Mana per Enemy Killed": "每個被擊殺的敵人，獲得 (26-37) 魔力",
+      "Gain (35-44) Life per Enemy Killed": "每個被擊殺的敵人，獲得 (35-44) 生命",
+      "Gain (38-50) Mana per Enemy Killed": "每個被擊殺的敵人，獲得 (38-50) 魔力",
+      "Gain (4-6) Mana per Enemy Killed": "每個被擊殺的敵人，獲得 (4-6) 魔力",
+      "Gain (56-72) Life per Enemy Killed": "每個被擊殺的敵人，獲得 (56-72) 生命",
+      "Gain (7-10) Life per Enemy Killed": "每個被擊殺的敵人，獲得 (7-10) 生命",
+      "Gain (7-10) Mana per Enemy Killed": "每個被擊殺的敵人，獲得 (7-10) 魔力",
+      "Gain (84-110) Life per Enemy Killed": "每個被擊殺的敵人，獲得 (84-110) 生命",
+      "Gain 2 Life per Enemy Hit with Attacks": "攻擊每擊中一名敵人，獲得 2 生命",
+      "Int: 100": null,
+      "Item Level: 84": null,
+      "Level: 80": "等級: 80",
+      "Mirrored": "已複製",
+      "Physical Damage: 10-20": "物理傷害: 10-20",
+      "Quality: +20%": "品質: +20%",
+      "Regenerate (1-2) Life per second": "(1-2) 每秒生命回復",
+      "Regenerate (16.1-24) Life per second": "(16.1-24) 每秒生命回復",
+      "Regenerate (2.1-8) Life per second": "(2.1-8) 每秒生命回復",
+      "Regenerate (24.1-32) Life per second": "(24.1-32) 每秒生命回復",
+      "Regenerate (32.1-48) Life per second": "(32.1-48) 每秒生命回復",
+      "Regenerate (48.1-64) Life per second": "(48.1-64) 每秒生命回復",
+      "Regenerate (8.1-16) Life per second": "(8.1-16) 每秒生命回復",
+      "Reload Time: 0.80": "裝填時間: 0.80",
+      "Requirements:": null,
+      "Requires Level 80": "需求等級 80",
+      "Spirit: 100": "精魂: 100",
+      "Split": null,
+      "Str: 100": null,
+      "Synthesised Item": "追憶物品",
+      "Two-Stone Ring": "雙玉戒指",
+      "Unidentified": null,
+      "Ward: 100": "保護: 100",
+      "Weapon Range: 11": "武器範圍: 11"
+    }
+  }
+}

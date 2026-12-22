@@ -1,0 +1,2072 @@
+{
+  "game": "poe1",
+  "pool": {
+    "base": "Cobalt Jewel",
+    "families": [
+      {
+        "group": "BlockShieldForJewel",
+        "id": "Prefix:BlockShieldForJewel:811",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Shielding",
+            "id": "BlockShieldJewel",
+            "level": 1,
+            "lines": [
+              "+(2-3)% Chance to Block Attack Damage while holding a Shield"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ShieldSpellBlockForJewel",
+        "id": "Prefix:ShieldSpellBlockForJewel:812",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Thwarting",
+            "id": "ShieldSpellBlockJewel",
+            "level": 1,
+            "lines": [
+              "+(2-3)% Chance to Block Spell Damage while holding a Shield"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "DualWieldingSpellBlockForJewel",
+        "id": "Prefix:DualWieldingSpellBlockForJewel:816",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Dissipating",
+            "id": "DualWieldingSpellBlockForJewel",
+            "level": 1,
+            "lines": [
+              "+(2-3)% Chance to Block Spell Damage while Dual Wielding"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "StaffSpellBlockForJewel",
+        "id": "Prefix:StaffSpellBlockForJewel:822",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Halting",
+            "id": "StaffSpellBlockJewel",
+            "level": 1,
+            "lines": [
+              "+(2-3)% Chance to Block Spell Damage while wielding a Staff"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "BlockStaffForJewel",
+        "id": "Prefix:BlockStaffForJewel:826",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Deflecting",
+            "id": "BlockStaffJewel",
+            "level": 1,
+            "lines": [
+              "+(2-3)% Chance to Block Attack Damage while wielding a Staff"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "BlockDualWieldingForJewel",
+        "id": "Prefix:BlockDualWieldingForJewel:833",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Parrying",
+            "id": "BlockDualWieldingJewel",
+            "level": 1,
+            "lines": [
+              "+(2-3)% Chance to Block Attack Damage while Dual Wielding"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "TotemDamageForJewel",
+        "id": "Prefix:TotemDamageForJewel:864",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Shaman's",
+            "id": "TotemDamageJewel",
+            "level": 1,
+            "lines": [
+              "(12-16)% increased Totem Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "TrapDamageForJewel",
+        "id": "Prefix:TrapDamageForJewel:865",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Trapping",
+            "id": "TrapDamageJewel",
+            "level": 1,
+            "lines": [
+              "(14-16)% increased Trap Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "MineDamageForJewel",
+        "id": "Prefix:MineDamageForJewel:867",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Sabotage",
+            "id": "MineDamageJewel",
+            "level": 1,
+            "lines": [
+              "(14-16)% increased Mine Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "StaffSpellDamageForJewel",
+        "id": "Prefix:StaffSpellDamageForJewel:898",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Wizard's",
+            "id": "StaffSpellDamageJewel",
+            "level": 1,
+            "lines": [
+              "(14-16)% increased Spell Damage while wielding a Staff"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ShieldSpellDamageForJewel",
+        "id": "Prefix:ShieldSpellDamageForJewel:900",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Battlemage's",
+            "id": "ShieldSpellDamageJewel",
+            "level": 1,
+            "lines": [
+              "(14-16)% increased Spell Damage while holding a Shield"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "DualWieldingSpellDamageForJewel",
+        "id": "Prefix:DualWieldingSpellDamageForJewel:901",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Sorcerer's",
+            "id": "DualWieldingSpellDamageJewel_",
+            "level": 1,
+            "lines": [
+              "(14-16)% increased Spell Damage while Dual Wielding"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "PhysicalDamageForJewel",
+        "id": "Prefix:PhysicalDamageForJewel:902",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Sharpened",
+            "id": "PhysicalDamageJewel",
+            "level": 1,
+            "lines": [
+              "(14-16)% increased Global Physical Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FireDamageForJewel",
+        "id": "Prefix:FireDamageForJewel:1029",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Flaming",
+            "id": "FireDamageJewel",
+            "level": 1,
+            "lines": [
+              "(14-16)% increased Fire Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FireGemCastSpeedForJewel",
+        "id": "Prefix:FireGemCastSpeedForJewel:1037",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Pyromantic",
+            "id": "FireGemCastSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(3-5)% increased Cast Speed with Fire Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ColdDamageForJewel",
+        "id": "Prefix:ColdDamageForJewel:1038",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Chilling",
+            "id": "ColdDamageJewel",
+            "level": 1,
+            "lines": [
+              "(14-16)% increased Cold Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ColdGemCastSpeedForJewel",
+        "id": "Prefix:ColdGemCastSpeedForJewel:1048",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Cryomantic",
+            "id": "ColdGemCastSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(3-5)% increased Cast Speed with Cold Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LightningDamageForJewel",
+        "id": "Prefix:LightningDamageForJewel:1049",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Humming",
+            "id": "LightningDamageJewel",
+            "level": 1,
+            "lines": [
+              "(14-16)% increased Lightning Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LightningGemCastSpeedForJewel",
+        "id": "Prefix:LightningGemCastSpeedForJewel:1056",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Electromantic",
+            "id": "LightningGemCastSpeedJewel_",
+            "level": 1,
+            "lines": [
+              "(3-5)% increased Cast Speed with Lightning Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ChaosDamageForJewel",
+        "id": "Prefix:ChaosDamageForJewel:1057",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Chaotic",
+            "id": "ChaosDamageJewel",
+            "level": 1,
+            "lines": [
+              "(9-13)% increased Chaos Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "AttackSpeedWhileDualWieldingForJewel",
+        "id": "Prefix:AttackSpeedWhileDualWieldingForJewel:1087",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Harmonic",
+            "id": "DualWieldingAttackSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(4-6)% increased Attack Speed while Dual Wielding"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "AttackSpeedWithAShieldForJewel",
+        "id": "Prefix:AttackSpeedWithAShieldForJewel:1089",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Charging",
+            "id": "ShieldAttackSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(4-6)% increased Attack Speed while holding a Shield"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "WandAttackSpeedForJewel",
+        "id": "Prefix:WandAttackSpeedForJewel:1099",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Jinxing",
+            "id": "WandAttackSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(6-8)% increased Attack Speed with Wands"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "CastSpeedWhileDualWieldingForJewel",
+        "id": "Prefix:CastSpeedWhileDualWieldingForJewel:1119",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Resonant",
+            "id": "DualWieldingCastSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(3-5)% increased Cast Speed while Dual Wielding"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "CastSpeedWithAShieldForJewel",
+        "id": "Prefix:CastSpeedWithAShieldForJewel:1120",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Warding",
+            "id": "ShieldCastSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(3-5)% increased Cast Speed while holding a Shield"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "CastSpeedWithAStaffForJewel",
+        "id": "Prefix:CastSpeedWithAStaffForJewel:1121",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Wright's",
+            "id": "StaffCastSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(3-5)% increased Cast Speed while wielding a Staff"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FireCritChanceForJewel",
+        "id": "Prefix:FireCritChanceForJewel:1152",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Incinerating",
+            "id": "FireCritChanceJewel",
+            "level": 1,
+            "lines": [
+              "(14-18)% increased Critical Strike Chance with Fire Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LightningCritChanceForJewel",
+        "id": "Prefix:LightningCritChanceForJewel:1153",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Thundering",
+            "id": "LightningCritChanceJewel",
+            "level": 1,
+            "lines": [
+              "(14-18)% increased Critical Strike Chance with Lightning Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ColdCritChanceForJewel",
+        "id": "Prefix:ColdCritChanceForJewel:1154",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Avalanching",
+            "id": "ColdCritChanceJewel",
+            "level": 1,
+            "lines": [
+              "(14-18)% increased Critical Strike Chance with Cold Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FireCritMultiplierForJewel",
+        "id": "Prefix:FireCritMultiplierForJewel:1178",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Infernal",
+            "id": "FireCritMultiplier",
+            "level": 1,
+            "lines": [
+              "+(15-18)% to Critical Strike Multiplier with Fire Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LightningCritMultiplierForJewel",
+        "id": "Prefix:LightningCritMultiplierForJewel:1179",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Surging",
+            "id": "LightningCritMultiplier",
+            "level": 1,
+            "lines": [
+              "+(15-18)% to Critical Strike Multiplier with Lightning Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ColdCritMultiplierForJewel",
+        "id": "Prefix:ColdCritMultiplierForJewel:1180",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Arctic",
+            "id": "ColdCritMultiplier",
+            "level": 1,
+            "lines": [
+              "+(15-18)% to Critical Strike Multiplier with Cold Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "EnergyShieldForJewel",
+        "id": "Prefix:EnergyShieldForJewel:1231",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Shimmering",
+            "id": "EnergyShieldJewel",
+            "level": 1,
+            "lines": [
+              "(6-8)% increased maximum Energy Shield"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "EnergyShieldDelayForJewel",
+        "id": "Prefix:EnergyShieldDelayForJewel:1233",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Serene",
+            "id": "EnergyShieldDelayJewel",
+            "level": 1,
+            "lines": [
+              "(4-6)% faster start of Energy Shield Recharge"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "EnergyShieldRechargeRateForJewel",
+        "id": "Prefix:EnergyShieldRechargeRateForJewel:1236",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Fevered",
+            "id": "EnergyShieldRateJewel",
+            "level": 1,
+            "lines": [
+              "(6-8)% increased Energy Shield Recharge Rate"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "PercentIncreasedLifeForJewel",
+        "id": "Prefix:PercentIncreasedLifeForJewel:1243",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Vivid",
+            "id": "PercentIncreasedLifeJewel",
+            "level": 1,
+            "lines": [
+              "(5-7)% increased maximum Life"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "PercentIncreasedManaForJewel",
+        "id": "Prefix:PercentIncreasedManaForJewel:1253",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Enlightened",
+            "id": "PercentIncreasedManaJewel",
+            "level": 1,
+            "lines": [
+              "(8-10)% increased maximum Mana"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IncreasedManaRegenForJewel",
+        "id": "Prefix:IncreasedManaRegenForJewel:1257",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Energetic",
+            "id": "IncreasedManaRegenJewel",
+            "level": 1,
+            "lines": [
+              "(12-15)% increased Mana Regeneration Rate"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "MinionLifeForJewel",
+        "id": "Prefix:MinionLifeForJewel:1440",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Master's",
+            "id": "MinionLifeJewel",
+            "level": 1,
+            "lines": [
+              "Minions have (8-12)% increased maximum Life"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "TotemLifeForJewel",
+        "id": "Prefix:TotemLifeForJewel:1448",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Carved",
+            "id": "TotemLifeJewel",
+            "level": 1,
+            "lines": [
+              "(8-12)% increased Totem Life"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "TrapThrowSpeedForJewel",
+        "id": "Prefix:TrapThrowSpeedForJewel:1601",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Honed",
+            "id": "TrapThrowSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(6-8)% increased Trap Throwing Speed"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "MineLaySpeedForJewel",
+        "id": "Prefix:MineLaySpeedForJewel:1602",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Arming",
+            "id": "MineLaySpeedJewel",
+            "level": 1,
+            "lines": [
+              "(6-8)% increased Mine Throwing Speed"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "MinionDamageForJewel",
+        "id": "Prefix:MinionDamageForJewel:1647",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Leadership",
+            "id": "MinionDamageJewel",
+            "level": 1,
+            "lines": [
+              "Minions deal (14-16)% increased Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "BeltIncreasedFlaskDuration",
+        "id": "Prefix:BeltIncreasedFlaskDuration:1862",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Prolonging",
+            "id": "FlaskDurationJewel",
+            "level": 1,
+            "lines": [
+              "(6-10)% increased Flask Effect Duration"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ManaReservationEfficiency",
+        "id": "Prefix:ManaReservationEfficiency:1903",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Cerebral",
+            "id": "ManaReservationEfficiencyJewel",
+            "level": 1,
+            "lines": [
+              "(2-3)% increased Mana Reservation Efficiency of Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IncreasedWandDamageForJewel",
+        "id": "Prefix:IncreasedWandDamageForJewel:2637",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Cruel",
+            "id": "WandDamageJewel",
+            "level": 1,
+            "lines": [
+              "(14-16)% increased Damage with Wands"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FasterAilmentDamageForJewel",
+        "id": "Prefix:FasterAilmentDamageForJewel:5856",
+        "kind": "prefix",
+        "tiers": [
+          {
+            "affix": "Decrepifying",
+            "id": "FasterAilmentDamageJewel",
+            "level": 1,
+            "lines": [
+              "Damaging Ailments deal damage (4-6)% Faster"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "AllAttributesForJewel",
+        "id": "Suffix:AllAttributesForJewel:847",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Adaption",
+            "id": "AllAttributesJewel",
+            "level": 1,
+            "lines": [
+              "+(6-8) to all Attributes"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "StrengthForJewel",
+        "id": "Suffix:StrengthForJewel:848",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Strength",
+            "id": "StrengthJewel",
+            "level": 1,
+            "lines": [
+              "+(12-16) to Strength"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "DexterityForJewel",
+        "id": "Suffix:DexterityForJewel:849",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Dexterity",
+            "id": "DexterityJewel",
+            "level": 1,
+            "lines": [
+              "+(12-16) to Dexterity"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IntelligenceForJewel",
+        "id": "Suffix:IntelligenceForJewel:850",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Intelligence",
+            "id": "IntelligenceJewel",
+            "level": 1,
+            "lines": [
+              "+(12-16) to Intelligence"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "StrengthDexterityForJewel",
+        "id": "Suffix:StrengthDexterityForJewel:851",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Athletics",
+            "id": "StrengthDexterityJewel",
+            "level": 1,
+            "lines": [
+              "+(8-10) to Strength and Dexterity"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "StrengthIntelligenceForJewel",
+        "id": "Suffix:StrengthIntelligenceForJewel:852",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Spirit",
+            "id": "StrengthIntelligenceJewel",
+            "level": 1,
+            "lines": [
+              "+(8-10) to Strength and Intelligence"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "DexterityIntelligenceForJewel",
+        "id": "Suffix:DexterityIntelligenceForJewel:853",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Cunning",
+            "id": "DexterityIntelligenceJewel",
+            "level": 1,
+            "lines": [
+              "+(8-10) to Dexterity and Intelligence"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "DamageForJewel",
+        "id": "Suffix:DamageForJewel:862",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Wounding",
+            "id": "DamageJewel",
+            "level": 1,
+            "lines": [
+              "(8-10)% increased Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "DamageOverTimeForJewel",
+        "id": "Suffix:DamageOverTimeForJewel:881",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Entropy",
+            "id": "DamageOverTimeJewel",
+            "level": 1,
+            "lines": [
+              "(10-12)% increased Damage over Time"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "SpellDamageForJewel",
+        "id": "Suffix:SpellDamageForJewel:894",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Mysticism",
+            "id": "SpellDamageJewel",
+            "level": 1,
+            "lines": [
+              "(10-12)% increased Spell Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "GlobalDamageOverTimeMultiplier",
+        "id": "Suffix:GlobalDamageOverTimeMultiplier:913",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Acrimony",
+            "id": "JewelGlobalDamageOverTimeMultiplier1",
+            "level": 1,
+            "lines": [
+              "+(4-6)% to Damage over Time Multiplier"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "PhysicalDamageOverTimeMultiplier",
+        "id": "Suffix:PhysicalDamageOverTimeMultiplier:919",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Exsanguinating",
+            "id": "JewelPhysicalDamageOverTimeMultiplier1",
+            "level": 1,
+            "lines": [
+              "+(6-8)% to Physical Damage over Time Multiplier"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FireDamageOverTimeMultiplier",
+        "id": "Suffix:FireDamageOverTimeMultiplier:923",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Zealousness",
+            "id": "JewelFireDamageOverTimeMultiplier1",
+            "level": 1,
+            "lines": [
+              "+(6-8)% to Fire Damage over Time Multiplier"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ColdDamageOverTimeMultiplier",
+        "id": "Suffix:ColdDamageOverTimeMultiplier:928",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Gelidity",
+            "id": "JewelColdDamageOverTimeMultiplier1",
+            "level": 1,
+            "lines": [
+              "+(6-8)% to Cold Damage over Time Multiplier"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ChaosDamageOverTimeMultiplier",
+        "id": "Suffix:ChaosDamageOverTimeMultiplier:931",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Atrophy",
+            "id": "JewelChaosNonAilmentDamageOverTimeMultiplier2",
+            "level": 1,
+            "lines": [
+              "+(6-8)% to Chaos Damage over Time Multiplier"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IncreasedAttackSpeedForJewel",
+        "id": "Suffix:IncreasedAttackSpeedForJewel:1082",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Berserking",
+            "id": "AttackSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(3-5)% increased Attack Speed"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IncreasedCastSpeedForJewel",
+        "id": "Suffix:IncreasedCastSpeedForJewel:1118",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Enchanting",
+            "id": "CastSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(2-4)% increased Cast Speed"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "SpellCritChanceForJewel",
+        "id": "Suffix:SpellCritChanceForJewel:1129",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Annihilation",
+            "id": "SpellCritChanceJewel",
+            "level": 1,
+            "lines": [
+              "(10-14)% increased Spell Critical Strike Chance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "CritChanceForJewel",
+        "id": "Suffix:CritChanceForJewel:1130",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Menace",
+            "id": "CriticalStrikeChanceJewel",
+            "level": 1,
+            "lines": [
+              "(8-12)% increased Global Critical Strike Chance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ElementalCritChanceForJewel",
+        "id": "Suffix:ElementalCritChanceForJewel:1155",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Apocalypse",
+            "id": "ElementalCritChanceJewel",
+            "level": 1,
+            "lines": [
+              "(10-14)% increased Critical Strike Chance with Elemental Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "CritMultiplierForJewel",
+        "id": "Suffix:CritMultiplierForJewel:1159",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Potency",
+            "id": "CriticalStrikeMultiplierJewel",
+            "level": 1,
+            "lines": [
+              "+(9-12)% to Global Critical Strike Multiplier"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "SpellCritMultiplierForJewel",
+        "id": "Suffix:SpellCritMultiplierForJewel:1163",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Unmaking",
+            "id": "SpellCritMultiplier",
+            "level": 1,
+            "lines": [
+              "+(12-15)% to Critical Strike Multiplier for Spell Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ElementalCritMultiplierForJewel",
+        "id": "Suffix:ElementalCritMultiplierForJewel:1181",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Elements",
+            "id": "ElementalCritMultiplier",
+            "level": 1,
+            "lines": [
+              "+(12-15)% to Critical Strike Multiplier with Elemental Skills"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "AllResistancesForJewel",
+        "id": "Suffix:AllResistancesForJewel:1292",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Resistance",
+            "id": "AllResistancesJewel",
+            "level": 1,
+            "lines": [
+              "+(8-10)% to all Elemental Resistances"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "MaximumFireResistanceForJewel",
+        "id": "Suffix:MaximumFireResistanceForJewel:1296",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Phoenix",
+            "id": "MaximumFireResistanceJewel",
+            "level": 1,
+            "lines": [
+              "+(1-2)% to maximum Fire Resistance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FireResistanceForJewel",
+        "id": "Suffix:FireResistanceForJewel:1298",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Dragon",
+            "id": "FireResistanceJewel",
+            "level": 1,
+            "lines": [
+              "+(12-15)% to Fire Resistance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "MaximumColdResistanceForJewel",
+        "id": "Suffix:MaximumColdResistanceForJewel:1302",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Kraken",
+            "id": "MaximumColdResistanceJewel",
+            "level": 1,
+            "lines": [
+              "+(1-2)% to maximum Cold Resistance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ColdResistanceForJewel",
+        "id": "Suffix:ColdResistanceForJewel:1304",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Beast",
+            "id": "ColdResistanceJewel",
+            "level": 1,
+            "lines": [
+              "+(12-15)% to Cold Resistance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "MaximumLightningResistanceForJewel",
+        "id": "Suffix:MaximumLightningResistanceForJewel:1307",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Leviathan",
+            "id": "MaximumLightningResistanceJewel",
+            "level": 1,
+            "lines": [
+              "+(1-2)% to maximum Lightning Resistance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LightningResistanceForJewel",
+        "id": "Suffix:LightningResistanceForJewel:1309",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Grounding",
+            "id": "LightningResistanceJewel",
+            "level": 1,
+            "lines": [
+              "+(12-15)% to Lightning Resistance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ChaosResistanceForJewel",
+        "id": "Suffix:ChaosResistanceForJewel:1315",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Order",
+            "id": "ChaosResistanceJewel",
+            "level": 1,
+            "lines": [
+              "+(7-13)% to Chaos Resistance"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ChillEffectivenessOnSelf",
+        "id": "Suffix:ChillEffectivenessOnSelf:1319",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Snowbreather",
+            "id": "ChillEffectOnYouJewel",
+            "level": 1,
+            "lines": [
+              "(30-35)% reduced Effect of Chill on you"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "EnergyShieldGainPerTargetForJewel",
+        "id": "Suffix:EnergyShieldGainPerTargetForJewel:1421",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Focus",
+            "id": "EnergyShieldOnHitJewel",
+            "level": 1,
+            "lines": [
+              "Gain (2-3) Energy Shield per Enemy Hit with Attacks"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IncreasedProjectileSpeedForJewel",
+        "id": "Suffix:IncreasedProjectileSpeedForJewel:1470",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Soaring",
+            "id": "ProjectileSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(6-8)% increased Projectile Speed"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ShockChanceAndDurationForJewel",
+        "id": "Suffix:ShockChanceAndDurationForJewel:1531,1707",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Shocking",
+            "id": "ShockChanceAndDurationJewel",
+            "level": 1,
+            "lines": [
+              "(12-16)% increased Shock Duration on Enemies",
+              "(3-5)% chance to Shock"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FreezeChanceAndDurationForJewel",
+        "id": "Suffix:FreezeChanceAndDurationForJewel:1532,1703",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Freezing",
+            "id": "FreezeChanceAndDurationJewel",
+            "level": 1,
+            "lines": [
+              "(12-16)% increased Freeze Duration on Enemies",
+              "(3-5)% chance to Freeze"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "IgniteChanceAndDurationForJewel",
+        "id": "Suffix:IgniteChanceAndDurationForJewel:1533,1700",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Burning",
+            "id": "IgniteChanceAndDurationJewel",
+            "level": 1,
+            "lines": [
+              "(6-8)% increased Ignite Duration on Enemies",
+              "(3-5)% chance to Ignite"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "StunDurationForJewel",
+        "id": "Suffix:StunDurationForJewel:1537",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Stunning",
+            "id": "StunDurationJewel",
+            "level": 1,
+            "lines": [
+              "(10-14)% increased Stun Duration on Enemies"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ReducedIgniteDurationOnSelf",
+        "id": "Suffix:ReducedIgniteDurationOnSelf:1549",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Flameruler",
+            "id": "IgniteDurationOnYouJewel",
+            "level": 1,
+            "lines": [
+              "(30-35)% reduced Ignite Duration on you"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "BurningDamageForJewel",
+        "id": "Suffix:BurningDamageForJewel:1551",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Combusting",
+            "id": "BurningDamageForJewel",
+            "level": 1,
+            "lines": [
+              "(16-20)% increased Burning Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "StunRecoveryForJewel",
+        "id": "Suffix:StunRecoveryForJewel:1576",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Recovery",
+            "id": "StunRecoveryJewel",
+            "level": 1,
+            "lines": [
+              "(25-35)% increased Stun and Block Recovery"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "KnockbackChanceForJewel",
+        "id": "Suffix:KnockbackChanceForJewel:1669",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Fending",
+            "id": "KnockbackChanceJewel_",
+            "level": 1,
+            "lines": [
+              "(4-6)% chance to Knock Enemies Back on hit"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ProjectileDamageForJewel",
+        "id": "Suffix:ProjectileDamageForJewel:1670",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Archery",
+            "id": "ProjectileDamageJewel",
+            "level": 1,
+            "lines": [
+              "(10-12)% increased Projectile Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "AreaDamageForJewel",
+        "id": "Suffix:AreaDamageForJewel:1709",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Blasting",
+            "id": "AreaDamageJewel",
+            "level": 1,
+            "lines": [
+              "(10-12)% increased Area Damage"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "AttackAndCastSpeedForJewel",
+        "id": "Suffix:AttackAndCastSpeedForJewel:1720",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Zeal",
+            "id": "AttackAndCastSpeedJewel",
+            "level": 1,
+            "lines": [
+              "(2-4)% increased Attack and Cast Speed"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "CurseEffectOnYouJewel",
+        "id": "Suffix:CurseEffectOnYouJewel:1845",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Hexwarding",
+            "id": "CurseEffectOnYouJewel",
+            "level": 1,
+            "lines": [
+              "(25-30)% reduced Effect of Curses on you"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "BleedChanceAndDurationForJewel",
+        "id": "Suffix:BleedChanceAndDurationForJewel:2169,4721",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Bleeding",
+            "id": "BleedChanceAndDurationForJewel__",
+            "level": 1,
+            "lines": [
+              "Attacks have (3-5)% chance to cause Bleeding",
+              "(12-16)% increased Bleeding Duration"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "TotemElementalResistancesForJewel",
+        "id": "Suffix:TotemElementalResistancesForJewel:2481",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Runes",
+            "id": "TotemElementalResistancesJewel",
+            "level": 1,
+            "lines": [
+              "Totems gain +(6-10)% to all Elemental Resistances"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FireColdResistanceForJewel",
+        "id": "Suffix:FireColdResistanceForJewel:2492",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Hearth",
+            "id": "FireColdResistanceJewel",
+            "level": 1,
+            "lines": [
+              "+(10-12)% to Fire and Cold Resistances"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "FireLightningResistanceForJewel",
+        "id": "Suffix:FireLightningResistanceForJewel:2493",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Insulation",
+            "id": "FireLightningResistanceJewel",
+            "level": 1,
+            "lines": [
+              "+(10-12)% to Fire and Lightning Resistances"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ColdLightningResistanceForJewel",
+        "id": "Suffix:ColdLightningResistanceForJewel:2494",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Shelter",
+            "id": "ColdLightningResistanceJewel",
+            "level": 1,
+            "lines": [
+              "+(10-12)% to Cold and Lightning Resistances"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "MinionElementalResistancesForJewel",
+        "id": "Suffix:MinionElementalResistancesForJewel:2606",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Resilience",
+            "id": "MinionElementalResistancesJewel",
+            "level": 1,
+            "lines": [
+              "Minions have +(11-15)% to all Elemental Resistances"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "BleedDamageForJewel",
+        "id": "Suffix:BleedDamageForJewel:2864",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Haemophilia",
+            "id": "BleedDamageForJewel",
+            "level": 1,
+            "lines": [
+              "(16-20)% increased Damage with Bleeding"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "PoisonChanceAndDurationForJewel",
+        "id": "Suffix:PoisonChanceAndDurationForJewel:2865,2868",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Poisoning",
+            "id": "PoisonChanceAndDurationForJewel",
+            "level": 1,
+            "lines": [
+              "(6-8)% increased Poison Duration",
+              "(3-5)% chance to Poison on Hit"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "PoisonDamageForJewel",
+        "id": "Suffix:PoisonDamageForJewel:2877",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Venom",
+            "id": "PoisonDamageForJewel",
+            "level": 1,
+            "lines": [
+              "(16-20)% increased Damage with Poison"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ImpaleChanceForJewel",
+        "id": "Suffix:ImpaleChanceForJewel:4638",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Impaling",
+            "id": "ImpaleChanceForJewel_",
+            "level": 1,
+            "lines": [
+              "(5-7)% chance to Impale Enemies on Hit with Attacks"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ManaCostEfficiencyForJewel",
+        "id": "Suffix:ManaCostEfficiencyForJewel:4761",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Efficiency",
+            "id": "ManaCostEfficiencyJewel",
+            "level": 1,
+            "lines": [
+              "(10-15)% increased Mana Cost Efficiency"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "LifeRecoupForJewel",
+        "id": "Suffix:LifeRecoupForJewel:5834",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Infusion",
+            "id": "LifeRecoupJewel",
+            "level": 1,
+            "lines": [
+              "(4-6)% of Damage taken Recouped as Life"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ReducedBleedDuration",
+        "id": "Suffix:ReducedBleedDuration:9815",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Stemming",
+            "id": "BleedDurationOnYouJewel",
+            "level": 1,
+            "lines": [
+              "(30-35)% reduced Bleed Duration on you"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ReducedPoisonDuration",
+        "id": "Suffix:ReducedPoisonDuration:9824",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of Neutralisation",
+            "id": "PoisonDurationOnYouJewel",
+            "level": 1,
+            "lines": [
+              "(30-35)% reduced Poison Duration on you"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "ReducedShockEffectOnSelf",
+        "id": "Suffix:ReducedShockEffectOnSelf:9865",
+        "kind": "suffix",
+        "tiers": [
+          {
+            "affix": "of the Stormdweller",
+            "id": "ShockEffectOnYouJewel",
+            "level": 1,
+            "lines": [
+              "(30-35)% reduced Effect of Shock on you"
+            ]
+          }
+        ]
+      }
+    ],
+    "implicits": [],
+    "type": "Jewel"
+  },
+  "words": {
+    "ko-KR": {
+      "(10-12)% increased Area Damage": "범위 피해 (10-12)% 증가",
+      "(10-12)% increased Damage over Time": "지속 피해 (10-12)% 증가",
+      "(10-12)% increased Projectile Damage": "투사체 피해 (10-12)% 증가",
+      "(10-12)% increased Spell Damage": "주문 피해 (10-12)% 증가",
+      "(10-14)% increased Critical Strike Chance with Elemental Skills": "원소 스킬 치명타 확률 (10-14)% 증가",
+      "(10-14)% increased Spell Critical Strike Chance": "주문 치명타 확률 (10-14)% 증가",
+      "(10-14)% increased Stun Duration on Enemies": "적에게 적용되는 기절 지속시간 (10-14)% 증가",
+      "(10-15)% increased Mana Cost Efficiency": "마나 소모 효율 (10-15)% 증가",
+      "(12-15)% increased Mana Regeneration Rate": "마나 재생 속도 (12-15)% 증가",
+      "(12-16)% increased Bleeding Duration": "출혈 지속시간 (12-16)% 증가",
+      "(12-16)% increased Freeze Duration on Enemies": "적에게 적용되는 동결 지속시간 (12-16)% 증가",
+      "(12-16)% increased Shock Duration on Enemies": "적에게 적용되는 감전 지속시간 (12-16)% 증가",
+      "(12-16)% increased Totem Damage": "토템 피해 (12-16)% 증가",
+      "(14-16)% increased Cold Damage": "냉기 피해 (14-16)% 증가",
+      "(14-16)% increased Damage with Wands": "마법봉 피해 (14-16)% 증가",
+      "(14-16)% increased Fire Damage": "화염 피해 (14-16)% 증가",
+      "(14-16)% increased Global Physical Damage": "일반 물리 피해 (14-16)% 증가",
+      "(14-16)% increased Lightning Damage": "번개 피해 (14-16)% 증가",
+      "(14-16)% increased Mine Damage": "지뢰 피해 (14-16)% 증가",
+      "(14-16)% increased Spell Damage while Dual Wielding": "쌍수 장착 시 주문 피해 (14-16)% 증가",
+      "(14-16)% increased Spell Damage while holding a Shield": "방패를 들고 있는 동안 주문 피해 (14-16)% 증가",
+      "(14-16)% increased Spell Damage while wielding a Staff": "지팡이 장착 시 주문 피해 (14-16)% 증가",
+      "(14-16)% increased Trap Damage": "덫 피해 (14-16)% 증가",
+      "(14-18)% increased Critical Strike Chance with Cold Skills": "냉기 스킬 치명타 확률 (14-18)% 증가",
+      "(14-18)% increased Critical Strike Chance with Fire Skills": "화염 스킬 치명타 확률 (14-18)% 증가",
+      "(14-18)% increased Critical Strike Chance with Lightning Skills": "번개 스킬 치명타 확률 (14-18)% 증가",
+      "(16-20)% increased Burning Damage": "화상 피해 (16-20)% 증가",
+      "(16-20)% increased Damage with Bleeding": "출혈 피해 (16-20)% 증가",
+      "(16-20)% increased Damage with Poison": "중독 피해 (16-20)% 증가",
+      "(2-3)% increased Mana Reservation Efficiency of Skills": "스킬의 마나 점유 효율 (2-3)% 증가",
+      "(2-4)% increased Attack and Cast Speed": "공격 및 시전 속도 (2-4)% 증가",
+      "(2-4)% increased Cast Speed": "시전 속도 (2-4)% 증가",
+      "(25-30)% reduced Effect of Curses on you": "플레이어에게 적용되는 저주 효과 (25-30)% 감소",
+      "(25-35)% increased Stun and Block Recovery": "기절 및 막기 회복 (25-35)% 증가",
+      "(3-5)% chance to Freeze": "(3-5)%의 확률로 동결 유발",
+      "(3-5)% chance to Ignite": "(3-5)%의 확률로 점화 유발",
+      "(3-5)% chance to Poison on Hit": "명중 시 (3-5)% 확률로 중독 유발",
+      "(3-5)% chance to Shock": "(3-5)%의 확률로 감전 유발",
+      "(3-5)% increased Attack Speed": "공격 속도 (3~5)% 증가",
+      "(3-5)% increased Cast Speed while Dual Wielding": "쌍수 장착 시 시전 속도 (3-5)% 증가",
+      "(3-5)% increased Cast Speed while holding a Shield": "방패를 들고 있는 동안 시전 속도 (3-5)% 증가",
+      "(3-5)% increased Cast Speed while wielding a Staff": "지팡이 장착 시 시전 속도 (3-5)% 증가",
+      "(3-5)% increased Cast Speed with Cold Skills": "냉기 스킬 시전 속도 (3-5)% 증가",
+      "(3-5)% increased Cast Speed with Fire Skills": "화염 스킬 사용 시 시전 속도 (3-5)% 증가",
+      "(3-5)% increased Cast Speed with Lightning Skills": "번개 스킬 시전 속도 (3-5)% 증가",
+      "(30-35)% reduced Bleed Duration on you": "플레이어에게 적용되는 출혈 지속시간 (30-35)% 감소",
+      "(30-35)% reduced Effect of Chill on you": "플레이어에게 적용되는 냉각 효과 (30-35)% 감소",
+      "(30-35)% reduced Effect of Shock on you": "플레이어에게 적용되는 감전 효과 (30-35)% 감소",
+      "(30-35)% reduced Ignite Duration on you": "플레이어에게 적용되는 점화 지속시간 (30-35)% 감소",
+      "(30-35)% reduced Poison Duration on you": "플레이어에게 적용되는 중독 지속시간 (30-35)% 감소",
+      "(4-6)% chance to Knock Enemies Back on hit": "명중 시 (4-6)%의 확률로 적을 밀어냄",
+      "(4-6)% faster start of Energy Shield Recharge": "에너지 보호막 재충전 시작 속도 (4-6)% 가속",
+      "(4-6)% increased Attack Speed while Dual Wielding": "쌍수 장착 시 공격 속도 (4-6)% 증가",
+      "(4-6)% increased Attack Speed while holding a Shield": "방패를 들고 있는 동안 공격 속도 (4-6)% 증가",
+      "(4-6)% of Damage taken Recouped as Life": "받은 피해의 (4-6)%를 생명력으로 회생",
+      "(5-7)% chance to Impale Enemies on Hit with Attacks": "공격 명중 시 (5-7)%의 확률로 적 꿰뚫음",
+      "(5-7)% increased maximum Life": "최대 생명력 (5-7)% 증가",
+      "(6-10)% increased Flask Effect Duration": "플라스크 효과 지속시간 (6-10)% 증가",
+      "(6-8)% increased Attack Speed with Wands": "마법봉 사용 시 공격 속도 (6-8)% 증가",
+      "(6-8)% increased Energy Shield Recharge Rate": "에너지 보호막 재충전 속도 (6-8)% 증가",
+      "(6-8)% increased Ignite Duration on Enemies": "적에게 적용되는 점화 지속시간 (6-8)% 증가",
+      "(6-8)% increased Mine Throwing Speed": "지뢰 투척 속도 (6-8)% 증가",
+      "(6-8)% increased Poison Duration": "중독 지속시간 (6-8)% 증가",
+      "(6-8)% increased Projectile Speed": "투사체 속도 (6-8)% 증가",
+      "(6-8)% increased Trap Throwing Speed": "덫 투척 속도 (6-8)% 증가",
+      "(6-8)% increased maximum Energy Shield": "에너지 보호막 최대치 (6-8)% 증가",
+      "(8-10)% increased Damage": "피해 (8-10)% 증가",
+      "(8-10)% increased maximum Mana": "최대 마나 (8-10)% 증가",
+      "(8-12)% increased Global Critical Strike Chance": "일반 치명타 확률 (8-12)% 증가",
+      "(8-12)% increased Totem Life": "토템 생명력 (8-12)% 증가",
+      "(9-13)% increased Chaos Damage": "카오스 피해 (9-13)% 증가",
+      "+(1-2)% to maximum Cold Resistance": "냉기 저항 최대치 +(1-2)%",
+      "+(1-2)% to maximum Fire Resistance": "화염 저항 최대치 +(1-2)%",
+      "+(1-2)% to maximum Lightning Resistance": "번개 저항 최대치 +(1-2)%",
+      "+(10-12)% to Cold and Lightning Resistances": "냉기 및 번개 저항 +(10~12)%",
+      "+(10-12)% to Fire and Cold Resistances": "화염 및 냉기 저항 +(10~12)%",
+      "+(10-12)% to Fire and Lightning Resistances": "화염 및 번개 저항 +(10~12)%",
+      "+(12-15)% to Cold Resistance": "냉기 저항 +(12-15)%",
+      "+(12-15)% to Critical Strike Multiplier for Spell Damage": "주문 피해의 치명타 피해 배율 +(12-15)%",
+      "+(12-15)% to Critical Strike Multiplier with Elemental Skills": "원소 스킬 치명타 피해 배율 +(12-15)%",
+      "+(12-15)% to Fire Resistance": "화염 저항 +(12-15)%",
+      "+(12-15)% to Lightning Resistance": "번개 저항 +(12-15)%",
+      "+(12-16) to Dexterity": "민첩 +(12-16)",
+      "+(12-16) to Intelligence": "지능 +(12-16)",
+      "+(12-16) to Strength": "힘 +(12-16)",
+      "+(15-18)% to Critical Strike Multiplier with Cold Skills": "냉기 스킬 치명타 피해 배율 +(15-18)%",
+      "+(15-18)% to Critical Strike Multiplier with Fire Skills": "화염 스킬 치명타 피해 배율 +(15-18)%",
+      "+(15-18)% to Critical Strike Multiplier with Lightning Skills": "번개 스킬 치명타 피해 배율 +(15-18)%",
+      "+(2-3)% Chance to Block Attack Damage while Dual Wielding": "쌍수 장착 시 공격 피해를 막아낼 확률 +(2-3)%",
+      "+(2-3)% Chance to Block Attack Damage while holding a Shield": "방패를 들고 있는 동안 공격 피해 막기 확률 +(2-3)%",
+      "+(2-3)% Chance to Block Attack Damage while wielding a Staff": "지팡이 장착 시 공격 피해를 막아낼 확률 +(2-3)%",
+      "+(2-3)% Chance to Block Spell Damage while Dual Wielding": "쌍수 장착 시 주문 피해 막기 확률 +(2-3)%",
+      "+(2-3)% Chance to Block Spell Damage while holding a Shield": "방패를 들고 있는 동안 주문 피해 막기 확률 +(2-3)%",
+      "+(2-3)% Chance to Block Spell Damage while wielding a Staff": "지팡이 장착 시 주문 피해를 막아낼 확률 +(2-3)%",
+      "+(4-6)% to Damage over Time Multiplier": "지속 피해 배율 +(4-6)%",
+      "+(6-8) to all Attributes": "모든 능력치 +(6-8)",
+      "+(6-8)% to Chaos Damage over Time Multiplier": "지속 카오스 피해 배율 +(6-8)%",
+      "+(6-8)% to Cold Damage over Time Multiplier": "지속 냉기 피해 배율 +(6-8)%",
+      "+(6-8)% to Fire Damage over Time Multiplier": "지속 화염 피해 배율 +(6-8)%",
+      "+(6-8)% to Physical Damage over Time Multiplier": "지속 물리 피해 배율 +(6-8)%",
+      "+(7-13)% to Chaos Resistance": "카오스 저항 +(7-13)%",
+      "+(8-10) to Dexterity and Intelligence": "민첩 및 지능 +(8-10)",
+      "+(8-10) to Strength and Dexterity": "힘 및 민첩 +(8-10)",
+      "+(8-10) to Strength and Intelligence": "힘 및 지능 +(8-10)",
+      "+(8-10)% to all Elemental Resistances": "모든 원소 저항 +(8-10)%",
+      "+(9-12)% to Global Critical Strike Multiplier": "일반 치명타 피해 배율 +(9-12)%",
+      "Armour: 500": "방어도: 500",
+      "Attacks have (3-5)% chance to cause Bleeding": "공격 시 (3-5)%의 확률로 출혈 유발",
+      "Attacks per Second: 1.50": "초당 공격 횟수: 1.50",
+      "Block chance: 25%": "막기 확률: 25%",
+      "Chance to Block: 25%": "막기 확률: 25%",
+      "Chaos Damage: 10-20": "카오스 피해: 10-20",
+      "Cobalt Jewel": "코발트색 주얼",
+      "Corrupted": "타락",
+      "Critical Hit Chance: 5.00%": "치명타 확률: 5.00%",
+      "Critical Strike Chance: 5.00%": "치명타 확률: 5.00%",
+      "Damaging Ailments deal damage (4-6)% Faster": "피해를 주는 상태 이상의 피해 (4-6)%만큼 가속",
+      "Dex: 100": "민첩: 100",
+      "Elemental Damage: 10-20": "원소 피해: 10-20",
+      "Energy Shield: 100": "에너지 보호막: 100",
+      "Evasion Rating: 500": "회피: 500",
+      "Fractured Item": "분열된 아이템",
+      "Gain (2-3) Energy Shield per Enemy Hit with Attacks": "공격으로 명중한 적 하나당 에너지 보호막 (2-3) 획득",
+      "Int: 100": "지능: 100",
+      "Item Level: 84": "아이템 레벨: 84",
+      "Level: 80": "레벨: 80",
+      "Minions deal (14-16)% increased Damage": "소환수가 주는 피해 (14-16)% 증가",
+      "Minions have (8-12)% increased maximum Life": "소환수의 최대 생명력 (8-12)% 증가",
+      "Minions have +(11-15)% to all Elemental Resistances": "소환수의 모든 원소 저항 +(11-15)%",
+      "Mirrored": "복제된",
+      "Physical Damage: 10-20": "물리 피해: 10-20",
+      "Quality: +20%": "품질: +20%",
+      "Reload Time: 0.80": null,
+      "Requirements:": null,
+      "Requires Level 80": "요구 사항: 레벨 80",
+      "Spirit: 100": "정신력: 100",
+      "Split": null,
+      "Str: 100": "힘: 100",
+      "Synthesised Item": "결합 아이템",
+      "Totems gain +(6-10)% to all Elemental Resistances": "토템의 모든 원소 저항 +(6-10)%",
+      "Unidentified": null,
+      "Ward: 100": "수호: 100",
+      "Weapon Range: 11": "무기 범위: 11"
+    },
+    "zh-rCN": {
+      "(10-12)% increased Area Damage": "范围伤害提高 (10-12)%",
+      "(10-12)% increased Damage over Time": "持续伤害提高 (10-12)%",
+      "(10-12)% increased Projectile Damage": "投射物伤害提高 (10-12)%",
+      "(10-12)% increased Spell Damage": "法术伤害提高 (10-12)%",
+      "(10-14)% increased Critical Strike Chance with Elemental Skills": "元素技能的暴击率提高 (10-14)%",
+      "(10-14)% increased Spell Critical Strike Chance": "法术暴击几率提高 (10-14)%",
+      "(10-14)% increased Stun Duration on Enemies": "敌人的晕眩时间延长 (10-14)%",
+      "(10-15)% increased Mana Cost Efficiency": "魔力消耗效率提高 (10-15)%",
+      "(12-15)% increased Mana Regeneration Rate": "魔力再生速度提高 (12-15)%",
+      "(12-16)% increased Bleeding Duration": "流血持续时间延长 (12-16)%",
+      "(12-16)% increased Freeze Duration on Enemies": "敌人被冰冻的持续时间延长 (12-16)%",
+      "(12-16)% increased Shock Duration on Enemies": "敌人的感电持续时间延长 (12-16)%",
+      "(12-16)% increased Totem Damage": "图腾伤害提高 (12-16)%",
+      "(14-16)% increased Cold Damage": "冰霜伤害提高 (14-16)%",
+      "(14-16)% increased Damage with Wands": "法杖伤害提高 (14-16)%",
+      "(14-16)% increased Fire Damage": "火焰伤害提高 (14-16)%",
+      "(14-16)% increased Global Physical Damage": "全局物理伤害提高 (14-16)%",
+      "(14-16)% increased Lightning Damage": "闪电伤害提高 (14-16)%",
+      "(14-16)% increased Mine Damage": "地雷伤害提高 (14-16)%",
+      "(14-16)% increased Spell Damage while Dual Wielding": "法术伤害在双持武器时提高 (14-16)%",
+      "(14-16)% increased Spell Damage while holding a Shield": "法术伤害在持盾牌时提高 (14-16)%",
+      "(14-16)% increased Spell Damage while wielding a Staff": "法术伤害在持握长杖时提高 (14-16)%",
+      "(14-16)% increased Trap Damage": "陷阱伤害提高 (14-16)%",
+      "(14-18)% increased Critical Strike Chance with Cold Skills": "冰霜技能暴击率提高 (14-18)%",
+      "(14-18)% increased Critical Strike Chance with Fire Skills": "火焰技能暴击率提高 (14-18)%",
+      "(14-18)% increased Critical Strike Chance with Lightning Skills": "闪电技能暴击率提高 (14-18)%",
+      "(16-20)% increased Burning Damage": "燃烧伤害提高 (16-20)%",
+      "(16-20)% increased Damage with Bleeding": "流血伤害提高 (16-20)%",
+      "(16-20)% increased Damage with Poison": "中毒伤害提高 (16-20)%",
+      "(2-3)% increased Mana Reservation Efficiency of Skills": "技能的魔力保留效能提高 (2-3)%",
+      "(2-4)% increased Attack and Cast Speed": "攻击与施法速度加快 (2-4)%",
+      "(2-4)% increased Cast Speed": "施法速度加快 (2-4)%",
+      "(25-30)% reduced Effect of Curses on you": "你受到的诅咒效果降低 (25-30)%",
+      "(25-35)% increased Stun and Block Recovery": "晕眩回复和格挡回复提高 (25-35)%",
+      "(3-5)% chance to Freeze": "有 (3-5)% 的几率造成冻结状态",
+      "(3-5)% chance to Ignite": "有 (3-5)% 的几率点燃",
+      "(3-5)% chance to Poison on Hit": "击中时有 (3-5)% 的几率使目标中毒",
+      "(3-5)% chance to Shock": "闪电伤害击中时有 (3-5)% 的几率使敌人受到感电效果影响",
+      "(3-5)% increased Attack Speed": "攻击速度加快 (3-5)%",
+      "(3-5)% increased Cast Speed while Dual Wielding": "双持时施法速度加快 (3-5)%",
+      "(3-5)% increased Cast Speed while holding a Shield": "持盾牌时施法速度加快 (3-5)%",
+      "(3-5)% increased Cast Speed while wielding a Staff": "持长杖时施法速度加快 (3-5)%",
+      "(3-5)% increased Cast Speed with Cold Skills": "冰霜技能施法速度加快 (3-5)%",
+      "(3-5)% increased Cast Speed with Fire Skills": "火焰技能施法速度加快 (3-5)%",
+      "(3-5)% increased Cast Speed with Lightning Skills": "闪电技能施法速度加快 (3-5)%",
+      "(30-35)% reduced Bleed Duration on you": "你受到的流血持续时间降低 (30-35)%",
+      "(30-35)% reduced Effect of Chill on you": "你受到的冰缓效果降低 (30-35)%",
+      "(30-35)% reduced Effect of Shock on you": "你受到的感电效果降低 (30-35)%",
+      "(30-35)% reduced Ignite Duration on you": "你被点燃的持续时间缩短 (30-35)%",
+      "(30-35)% reduced Poison Duration on you": "你受到的中毒持续时间降低 (30-35)%",
+      "(4-6)% chance to Knock Enemies Back on hit": "击中时有 (4-6)% 的几率击退敌人",
+      "(4-6)% faster start of Energy Shield Recharge": "能量护盾提前 (4-6)% 开始充能",
+      "(4-6)% increased Attack Speed while Dual Wielding": "双持攻击的攻击速度加快 (4-6)%",
+      "(4-6)% increased Attack Speed while holding a Shield": "持盾牌时攻击速度加快 (4-6)%",
+      "(4-6)% of Damage taken Recouped as Life": "将所受伤害的(4-6)%吸纳为生命",
+      "(5-7)% chance to Impale Enemies on Hit with Attacks": "攻击击中时有 (5-7)% 的几率穿刺敌人",
+      "(5-7)% increased maximum Life": "生命上限提高 (5-7)%",
+      "(6-10)% increased Flask Effect Duration": "药剂效果的持续时间延长 (6-10)%",
+      "(6-8)% increased Attack Speed with Wands": "法杖攻击的攻击速度加快 (6-8)%",
+      "(6-8)% increased Energy Shield Recharge Rate": "能量护盾充能率提高 (6-8)%",
+      "(6-8)% increased Ignite Duration on Enemies": "敌人被点燃的持续时间延长 (6-8)%",
+      "(6-8)% increased Mine Throwing Speed": "地雷投掷速度加快 (6-8)%",
+      "(6-8)% increased Poison Duration": "中毒持续时间延长 (6-8)%",
+      "(6-8)% increased Projectile Speed": "投射物速度加快 (6-8)%",
+      "(6-8)% increased Trap Throwing Speed": "陷阱投掷速度加快 (6-8)%",
+      "(6-8)% increased maximum Energy Shield": "能量护盾上限提高 (6-8)%",
+      "(8-10)% increased Damage": "伤害提高 (8-10)%",
+      "(8-10)% increased maximum Mana": "魔力上限提高 (8-10)%",
+      "(8-12)% increased Global Critical Strike Chance": "全域暴击率提高 (8-12)%",
+      "(8-12)% increased Totem Life": "图腾的生命提高 (8-12)%",
+      "(9-13)% increased Chaos Damage": "混沌伤害提高 (9-13)%",
+      "+(1-2)% to maximum Cold Resistance": "+(1-2)% 冰霜抗性上限",
+      "+(1-2)% to maximum Fire Resistance": "+(1-2)% 火焰抗性上限",
+      "+(1-2)% to maximum Lightning Resistance": "+(1-2)% 闪电抗性上限",
+      "+(10-12)% to Cold and Lightning Resistances": "+(10-12)% 冰霜与闪电抗性",
+      "+(10-12)% to Fire and Cold Resistances": "+(10-12)% 火焰与冰霜抗性",
+      "+(10-12)% to Fire and Lightning Resistances": "+(10-12)% 火焰与闪电抗性",
+      "+(12-15)% to Cold Resistance": "+(12-15)% 冰霜抗性",
+      "+(12-15)% to Critical Strike Multiplier for Spell Damage": "法术伤害的暴击伤害加成 +(12-15)%",
+      "+(12-15)% to Critical Strike Multiplier with Elemental Skills": "+(12-15)% 元素技能暴击伤害加成",
+      "+(12-15)% to Fire Resistance": "+(12-15)% 火焰抗性",
+      "+(12-15)% to Lightning Resistance": "+(12-15)% 闪电抗性",
+      "+(12-16) to Dexterity": "+(12-16) 敏捷",
+      "+(12-16) to Intelligence": "+(12-16) 智慧",
+      "+(12-16) to Strength": "+(12-16) 力量",
+      "+(15-18)% to Critical Strike Multiplier with Cold Skills": "+(15-18)% 冰霜技能暴击伤害加成",
+      "+(15-18)% to Critical Strike Multiplier with Fire Skills": "+(15-18)% 火焰技能暴击伤害加成",
+      "+(15-18)% to Critical Strike Multiplier with Lightning Skills": "+(15-18)% 闪电技能暴击伤害加成",
+      "+(2-3)% Chance to Block Attack Damage while Dual Wielding": "双持时攻击伤害格挡几率 +(2-3)%",
+      "+(2-3)% Chance to Block Attack Damage while holding a Shield": "攻击伤害格挡率在持盾牌时 +(2-3)%",
+      "+(2-3)% Chance to Block Attack Damage while wielding a Staff": "持长杖时攻击伤害格挡几率 +(2-3)%",
+      "+(2-3)% Chance to Block Spell Damage while Dual Wielding": "双持时法术伤害格挡几率 +(2-3)%",
+      "+(2-3)% Chance to Block Spell Damage while holding a Shield": "持盾时法术伤害格挡几率 +(2-3)%",
+      "+(2-3)% Chance to Block Spell Damage while wielding a Staff": "持长杖时法术伤害格挡几率 +(2-3)%",
+      "+(4-6)% to Damage over Time Multiplier": "+(4-6)% 持续伤害加成",
+      "+(6-8) to all Attributes": "+(6-8) 全属性",
+      "+(6-8)% to Chaos Damage over Time Multiplier": "+(6-8)% 混沌持续伤害加成",
+      "+(6-8)% to Cold Damage over Time Multiplier": "+(6-8)% 冰霜持续伤害加成",
+      "+(6-8)% to Fire Damage over Time Multiplier": "+(6-8)% 火焰持续伤害加成",
+      "+(6-8)% to Physical Damage over Time Multiplier": "+(6-8)% 物理持续伤害加成",
+      "+(7-13)% to Chaos Resistance": "+(7-13)% 混沌抗性",
+      "+(8-10) to Dexterity and Intelligence": "+(8-10) 敏捷与智慧",
+      "+(8-10) to Strength and Dexterity": "+(8-10) 力量和敏捷",
+      "+(8-10) to Strength and Intelligence": "+(8-10) 力量和智慧",
+      "+(8-10)% to all Elemental Resistances": "+(8-10)% 所有元素抗性",
+      "+(9-12)% to Global Critical Strike Multiplier": "+(9-12)% 全域暴击伤害加成",
+      "Armour: 500": "护甲: 500",
+      "Attacks have (3-5)% chance to cause Bleeding": "攻击有 (3-5)% 的几率导致流血",
+      "Attacks per Second: 1.50": "每秒攻击次数: 1.50",
+      "Block chance: 25%": "攻击格挡几率: 25%",
+      "Chance to Block: 25%": "格挡几率: 25%",
+      "Chaos Damage: 10-20": "混沌伤害: 10-20",
+      "Cobalt Jewel": "钴蓝珠宝",
+      "Corrupted": "已污染",
+      "Critical Hit Chance: 5.00%": "暴击几率: 5.00%",
+      "Critical Strike Chance: 5.00%": "暴击率: 5.00%",
+      "Damaging Ailments deal damage (4-6)% Faster": "伤害型异常状态生效速度加快 (4-6)%",
+      "Dex: 100": "敏捷: 100",
+      "Elemental Damage: 10-20": "火焰，冰霜，闪电伤害: 10-20",
+      "Energy Shield: 100": "能量护盾: 100",
+      "Evasion Rating: 500": "闪避值: 500",
+      "Fractured Item": "分裂物品",
+      "Gain (2-3) Energy Shield per Enemy Hit with Attacks": "攻击每击中一名敌人获得(2-3)点能量护盾",
+      "Int: 100": "智慧: 100",
+      "Item Level: 84": null,
+      "Level: 80": "等级: 80",
+      "Minions deal (14-16)% increased Damage": "召唤生物的伤害提高 (14-16)%",
+      "Minions have (8-12)% increased maximum Life": "召唤生物的最大生命提高 (8-12)%",
+      "Minions have +(11-15)% to all Elemental Resistances": "召唤生物获得 +(11-15)% 元素抗性",
+      "Mirrored": "已复制",
+      "Physical Damage: 10-20": "物理伤害: 10-20",
+      "Quality: +20%": "品质: +20%",
+      "Reload Time: 0.80": "装填时间: 0.80",
+      "Requirements:": null,
+      "Requires Level 80": "需求 等级 80",
+      "Spirit: 100": "万灵: 100",
+      "Split": "已分裂",
+      "Str: 100": "力量: 100",
+      "Synthesised Item": "忆境物品",
+      "Totems gain +(6-10)% to all Elemental Resistances": "图腾 +(6-10)% 元素抗性",
+      "Unidentified": null,
+      "Ward: 100": "结界: 100",
+      "Weapon Range: 11": "武器范围: 11"
+    },
+    "zh-rTW": {
+      "(10-12)% increased Area Damage": "增加 (10-12)% 範圍傷害",
+      "(10-12)% increased Damage over Time": "增加 (10-12)% 持續傷害",
+      "(10-12)% increased Projectile Damage": "增加 (10-12)%投射物傷害",
+      "(10-12)% increased Spell Damage": "增加 (10-12)%法術傷害",
+      "(10-14)% increased Critical Strike Chance with Elemental Skills": "增加 (10-14)% 全元素技能暴擊率",
+      "(10-14)% increased Spell Critical Strike Chance": "增加 (10-14)% 法術暴擊率",
+      "(10-14)% increased Stun Duration on Enemies": "增加 (10-14)% 敵人暈眩時間",
+      "(10-15)% increased Mana Cost Efficiency": "增加 (10-15)%魔力消耗效率",
+      "(12-15)% increased Mana Regeneration Rate": "增加 (12-15)% 魔力回復率",
+      "(12-16)% increased Bleeding Duration": "增加 (12-16)% 流血持續時間",
+      "(12-16)% increased Freeze Duration on Enemies": "增加 (12-16)%敵人身上的冰凍持續時間",
+      "(12-16)% increased Shock Duration on Enemies": "增加 (12-16)% 敵人感電持續時間",
+      "(12-16)% increased Totem Damage": "增加 (12-16)%圖騰傷害",
+      "(14-16)% increased Cold Damage": "增加 (14-16)%冰冷傷害",
+      "(14-16)% increased Damage with Wands": "增加 (14-16)% 法杖傷害",
+      "(14-16)% increased Fire Damage": "增加 (14-16)%火焰傷害",
+      "(14-16)% increased Global Physical Damage": "增加 (14-16)%全域物理傷害",
+      "(14-16)% increased Lightning Damage": "增加 (14-16)%閃電傷害",
+      "(14-16)% increased Mine Damage": "增加 (14-16)% 地雷傷害",
+      "(14-16)% increased Spell Damage while Dual Wielding": "雙持時增加 (14-16)% 法術傷害",
+      "(14-16)% increased Spell Damage while holding a Shield": "持盾時增加 (14-16)% 法術傷害",
+      "(14-16)% increased Spell Damage while wielding a Staff": "持長杖時增加 (14-16)% 法術傷害",
+      "(14-16)% increased Trap Damage": "增加 (14-16)%陷阱傷害",
+      "(14-18)% increased Critical Strike Chance with Cold Skills": "增加 (14-18)% 冰冷技能暴擊率",
+      "(14-18)% increased Critical Strike Chance with Fire Skills": "增加 (14-18)% 火焰技能暴擊率",
+      "(14-18)% increased Critical Strike Chance with Lightning Skills": "增加 (14-18)% 閃電技能暴擊率",
+      "(16-20)% increased Burning Damage": "增加 (16-20)% 燃燒傷害",
+      "(16-20)% increased Damage with Bleeding": "增加 (16-20)% 流血傷害",
+      "(16-20)% increased Damage with Poison": "增加 (16-20)% 中毒傷害",
+      "(2-3)% increased Mana Reservation Efficiency of Skills": "增加 (2-3)% 技能的魔力保留效用",
+      "(2-4)% increased Attack and Cast Speed": "增加 (2-4)% 攻擊和施放速度",
+      "(2-4)% increased Cast Speed": "增加 (2-4)% 施放速度",
+      "(25-30)% reduced Effect of Curses on you": "減少在你身上的詛咒效果 (25-30)%",
+      "(25-35)% increased Stun and Block Recovery": "增加 (25-35)% 暈眩恢復和格擋恢復",
+      "(3-5)% chance to Freeze": "(3-5)% 機率使用冰冷傷害擊中敵人造成冰凍效果",
+      "(3-5)% chance to Ignite": "(3-5)% 機率使用火焰傷害擊中敵人造成點燃效果",
+      "(3-5)% chance to Poison on Hit": "擊中時有 (3-5)% 機率造成中毒",
+      "(3-5)% chance to Shock": "(3-5)% 機率使用閃電傷害擊中敵人造成感電效果",
+      "(3-5)% increased Attack Speed": "增加 (3-5)% 攻擊速度",
+      "(3-5)% increased Cast Speed while Dual Wielding": "雙持武器時增加 (3-5)% 施放速度",
+      "(3-5)% increased Cast Speed while holding a Shield": "持盾時增加 (3-5)% 施放速度",
+      "(3-5)% increased Cast Speed while wielding a Staff": "持長杖時增加 (3-5)% 施放速度",
+      "(3-5)% increased Cast Speed with Cold Skills": "冰冷技能增加 (3-5)% 施放速度",
+      "(3-5)% increased Cast Speed with Fire Skills": "增加 (3-5)% 火焰技能施放速度",
+      "(3-5)% increased Cast Speed with Lightning Skills": "增加 (3-5)% 閃電技能施放速度",
+      "(30-35)% reduced Bleed Duration on you": "減少 (30-35)% 你身上流血的持續時間",
+      "(30-35)% reduced Effect of Chill on you": "減少 (30-35)% 你所承受的冰緩效果",
+      "(30-35)% reduced Effect of Shock on you": "減少 (30-35)% 你身上的感電效果",
+      "(30-35)% reduced Ignite Duration on you": "減少 (30-35)% 你被點燃的持續時間",
+      "(30-35)% reduced Poison Duration on you": "減少 (30-35)%你身上的中毒持續時間",
+      "(4-6)% chance to Knock Enemies Back on hit": "擊中時有 (4-6)% 機率擊退敵人",
+      "(4-6)% faster start of Energy Shield Recharge": "能量護盾開始充能速度加快 (4-6)%",
+      "(4-6)% increased Attack Speed while Dual Wielding": "增加 (4-6)%雙持時，攻擊速度",
+      "(4-6)% increased Attack Speed while holding a Shield": "持盾時，增加 (4-6)%攻擊速度",
+      "(4-6)% of Damage taken Recouped as Life": "承受的 (4-6)% 傷害補償為生命",
+      "(5-7)% chance to Impale Enemies on Hit with Attacks": "攻擊擊中時有 (5-7)% 機率穿刺敵人",
+      "(5-7)% increased maximum Life": "增加 (5-7)% 最大生命",
+      "(6-10)% increased Flask Effect Duration": "增加 (6-10)%藥劑效果持續時間",
+      "(6-8)% increased Attack Speed with Wands": "法杖增加 (6-8)% 攻擊速度",
+      "(6-8)% increased Energy Shield Recharge Rate": "增加 (6-8)% 能量護盾充能率",
+      "(6-8)% increased Ignite Duration on Enemies": "增加 (6-8)% 敵人點燃持續時間",
+      "(6-8)% increased Mine Throwing Speed": "增加 (6-8)% 地雷投擲速度",
+      "(6-8)% increased Poison Duration": "增加 (6-8)% 中毒持續時間",
+      "(6-8)% increased Projectile Speed": "增加 (6-8)%投射物速度",
+      "(6-8)% increased Trap Throwing Speed": "增加 (6-8)% 陷阱投擲速度",
+      "(6-8)% increased maximum Energy Shield": "增加 (6-8)%最大能量護盾",
+      "(8-10)% increased Damage": "增加 (8-10)% 傷害",
+      "(8-10)% increased maximum Mana": "增加 (8-10)% 最大魔力",
+      "(8-12)% increased Global Critical Strike Chance": "增加 (8-12)% 全域暴擊率",
+      "(8-12)% increased Totem Life": "增加 (8-12)%圖騰生命",
+      "(9-13)% increased Chaos Damage": "增加 (9-13)%混沌傷害",
+      "+(1-2)% to maximum Cold Resistance": "+(1-2)% 最大冰冷抗性",
+      "+(1-2)% to maximum Fire Resistance": "+(1-2)% 最大火焰抗性",
+      "+(1-2)% to maximum Lightning Resistance": "+(1-2)% 最大閃電抗性",
+      "+(10-12)% to Cold and Lightning Resistances": "+(10-12)% 冰冷與閃電抗性",
+      "+(10-12)% to Fire and Cold Resistances": "+(10-12)% 火焰與冰冷抗性",
+      "+(10-12)% to Fire and Lightning Resistances": "+(10-12)% 火焰與閃電抗性",
+      "+(12-15)% to Cold Resistance": "+(12-15)% 冰冷抗性",
+      "+(12-15)% to Critical Strike Multiplier for Spell Damage": "+(12-15)% 法術傷害的暴擊加成",
+      "+(12-15)% to Critical Strike Multiplier with Elemental Skills": "+(12-15)% 元素技能暴擊加成",
+      "+(12-15)% to Fire Resistance": "+(12-15)% 火焰抗性",
+      "+(12-15)% to Lightning Resistance": "+(12-15)% 閃電抗性",
+      "+(12-16) to Dexterity": "+(12-16) 點敏捷",
+      "+(12-16) to Intelligence": "+(12-16) 點智慧",
+      "+(12-16) to Strength": "+(12-16) 點力量",
+      "+(15-18)% to Critical Strike Multiplier with Cold Skills": "+(15-18)% 冰冷技能暴擊加成",
+      "+(15-18)% to Critical Strike Multiplier with Fire Skills": "+(15-18)% 火焰技能暴擊加成",
+      "+(15-18)% to Critical Strike Multiplier with Lightning Skills": "+(15-18)% 閃電技能暴擊加成",
+      "+(2-3)% Chance to Block Attack Damage while Dual Wielding": "雙持時 +(2-3)% 攻擊傷害格擋率",
+      "+(2-3)% Chance to Block Attack Damage while holding a Shield": "持盾時 +(2-3)% 攻擊傷害格擋率",
+      "+(2-3)% Chance to Block Attack Damage while wielding a Staff": "持長杖時 +(2-3)% 攻擊傷害格擋率",
+      "+(2-3)% Chance to Block Spell Damage while Dual Wielding": "雙持時 +(2-3)% 法術傷害格擋率",
+      "+(2-3)% Chance to Block Spell Damage while holding a Shield": "持盾時 +(2-3)% 法術傷害格擋率",
+      "+(2-3)% Chance to Block Spell Damage while wielding a Staff": "持長杖時 +(2-3)% 法術傷害格擋率",
+      "+(4-6)% to Damage over Time Multiplier": "+(4-6)% 持續傷害加成",
+      "+(6-8) to all Attributes": "+(6-8) 點全部能力值",
+      "+(6-8)% to Chaos Damage over Time Multiplier": "+(6-8)% 混沌持續傷害加成",
+      "+(6-8)% to Cold Damage over Time Multiplier": "+(6-8)% 冰冷持續傷害加成",
+      "+(6-8)% to Fire Damage over Time Multiplier": "+(6-8)% 火焰持續傷害加成",
+      "+(6-8)% to Physical Damage over Time Multiplier": "+(6-8)% 物理持續傷害加成",
+      "+(7-13)% to Chaos Resistance": "+(7-13)% 混沌抗性",
+      "+(8-10) to Dexterity and Intelligence": "+(8-10) 點敏捷與智慧",
+      "+(8-10) to Strength and Dexterity": "+(8-10) 點力量與敏捷",
+      "+(8-10) to Strength and Intelligence": "+(8-10) 點力量與智慧",
+      "+(8-10)% to all Elemental Resistances": "+(8-10)% 全元素抗性",
+      "+(9-12)% to Global Critical Strike Multiplier": "+(9-12)% 全域暴擊加成",
+      "Armour: 500": "護甲: 500",
+      "Attacks have (3-5)% chance to cause Bleeding": "攻擊有 (3-5)% 機率造成流血",
+      "Attacks per Second: 1.50": "每秒攻擊: 1.50",
+      "Block chance: 25%": "攻擊格擋機率: 25%",
+      "Chance to Block: 25%": "格檔機率: 25%",
+      "Chaos Damage: 10-20": "造成混沌傷害: 10-20",
+      "Cobalt Jewel": "鈷藍珠寶",
+      "Corrupted": "已污染",
+      "Critical Hit Chance: 5.00%": "暴擊機率: 5.00%",
+      "Critical Strike Chance: 5.00%": "暴擊率: 5.00%",
+      "Damaging Ailments deal damage (4-6)% Faster": "傷害型異常狀態造成傷害加速 (4-6)%",
+      "Dex: 100": null,
+      "Elemental Damage: 10-20": "元素傷害: 10-20",
+      "Energy Shield: 100": "能量護盾: 100",
+      "Evasion Rating: 500": "閃避: 500",
+      "Fractured Item": "破麻道具",
+      "Gain (2-3) Energy Shield per Enemy Hit with Attacks": "攻擊每擊中一名敵人，獲得 (2-3) 能量護盾",
+      "Int: 100": null,
+      "Item Level: 84": null,
+      "Level: 80": "等級: 80",
+      "Minions deal (14-16)% increased Damage": "增加 (14-16)%召喚物造成的傷害",
+      "Minions have (8-12)% increased maximum Life": "召喚物增加 (8-12)% 最大生命",
+      "Minions have +(11-15)% to all Elemental Resistances": "召喚物 +(11-15)% 全部元素抗性",
+      "Mirrored": "已複製",
+      "Physical Damage: 10-20": "物理傷害: 10-20",
+      "Quality: +20%": "品質: +20%",
+      "Reload Time: 0.80": "裝填時間: 0.80",
+      "Requirements:": null,
+      "Requires Level 80": "需求等級 80",
+      "Spirit: 100": "精魂: 100",
+      "Split": null,
+      "Str: 100": null,
+      "Synthesised Item": "追憶物品",
+      "Totems gain +(6-10)% to all Elemental Resistances": "圖騰獲得 +(6-10)% 全部元素抗性",
+      "Unidentified": null,
+      "Ward: 100": "保護: 100",
+      "Weapon Range: 11": "武器範圍: 11"
+    }
+  }
+}

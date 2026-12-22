@@ -25,6 +25,11 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   gems in a single undoable step. Supports can be kept, a minimum gain and a cost limit set; a change is kept only if
   attributes, reservations and costs stay payable and Path of Building's rules allow it (no awakened gem with its plain
   one, Path of Exile 2's lineage limit and gem families). The build is left as it was until a link is applied.
+- Items has a Stash search: choose a base and the mods you want on it (and, if you like, the least value of each), and
+  POBT writes the shortest regex for the game's stash and vendor search that finds every tier of those mods and none of
+  the base's other mods, in the words of the game client you play (English, Tencent's Simplified Chinese, Traditional
+  Chinese, Korean), with its length against the game's 250 characters and a Copy button. All of the mods, or any of
+  them; a mod that cannot be told from another says which.
 - The builds chosen in Compare with are kept in Recent, first, marked “Compared”, so the one compared yesterday is at
   hand again.
 - Choosing a build (Compare with, and every other build picker) shows Folders as a tree: a folder opens and closes in

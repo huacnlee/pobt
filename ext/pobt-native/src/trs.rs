@@ -12,8 +12,11 @@ use serde::Deserialize;
 
 /// The `trs` folder beside the program, or up to a few folders above it (a
 /// development run's program sits deep in the source tree), or in a macOS
-/// bundle's `Contents/Resources`, if there is one.
+/// bundle's `Contents/Resources`, if there is one. `POBT_TRS` names another (the integration tests' source tree).
 pub fn root() -> Option<PathBuf> {
+    if let Some(dir) = std::env::var_os("POBT_TRS").map(PathBuf::from).filter(|d| d.join("languages.json").is_file()) {
+        return Some(dir);
+    }
     let exe = std::env::current_exe().ok()?;
     exe.ancestors()
         .skip(1)
