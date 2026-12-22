@@ -7,6 +7,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 ## Unreleased
 
 ### Build editor
+- Plan points on the Tree page: give a number of points and a stat, and POBT proposes the passives to take, one step
+  at a time, each weighed by Path of Building with the steps before it taken: the passive, the nodes on the way, the
+  points, the gain and the total. The plan shows on the tree; Apply allocates it, or the steps up to the one chosen, as
+  one change. Path of Exile and Path of Exile 2.
 - The builds chosen in Compare with are kept in Recent, first, marked “Compared”, so the one compared yesterday is at
   hand again.
 - Choosing a build (Compare with, and every other build picker) shows Folders as a tree: a folder opens and closes in

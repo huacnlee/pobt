@@ -335,5 +335,444 @@ return function(s)
 		return { compare = tt.activeCompareSpec, tint = tint, lit = lit, lines = lines }
 	end
 
+	-- Planning N points ("power.plan*"): the passives worth taking with a budget of points for one stat, one pick at a
+	-- time, each pick valued with the picks before it taken (they change each other's worth, and the paths to the
+	-- others). A greedy knapsack, as pob-redux's `plan_points` (MIT) plans: a shortlist of the passives most worth their
+	-- path within the budget, then in each round every one of them with its path, on top of the picks so far, by POB's
+	-- misc calculator (CalcsTab:GetMiscCalculator, the path an `addNodes` override); the best gain per point is taken.
+	-- The build is never changed: the picks are only in the overrides, and the paths to the others are found here, as
+	-- PassiveSpec:BuildAllDependsAndPaths finds them, with the picks counted allocated. `planApply` allocates a plan.
+	local plan
+
+	-- How many passives the rounds weigh; the most worth their path, then the most per point.
+	local PLAN_SHORTLIST, PLAN_BY_TOTAL = 48, 32
+
+	-- PassiveSpec:BuildAllDependsAndPaths's multi-source 0-1 BFS (PoE2's BuildNodePathsToRootNodes), with the nodes of
+	-- `planned` (a set of nodes) allocated too. Allocating for the main tree: PoE2's weapon set passives are neither a
+	-- start nor a way through. Answers each reachable node's distance and the node it is reached from.
+	local function planPaths(sp, planned)
+		local function taken(n)
+			return planned[n] or (n.alloc and (n.allocMode or 0) == 0)
+		end
+		local function unlocked(n)
+			if not n.unlockConstraint then
+				return true
+			end
+			for _, id in ipairs(n.unlockConstraint.nodes) do
+				local u = sp.nodes[id]
+				if not (u and taken(u)) then
+					return false
+				end
+			end
+			return true
+		end
+		local dist, prev = { }, { }
+		local q, first, last = { }, 1, 0
+		for _, n in pairs(sp.nodes) do
+			if taken(n) and (planned[n] or #(n.intuitiveLeapLikesAffecting or { }) == 0 or n.connectedToStart) then
+				dist[n] = 0
+				last = last + 1
+				q[last] = n
+			end
+		end
+		while first <= last do
+			local n = q[first]
+			first = first + 1
+			if unlocked(n) and n.type ~= "Mastery" then
+				local d = dist[n]
+				for _, o in ipairs(n.linked or { }) do
+					local w = taken(o) and 0 or 1
+					local via = d + w
+					if via < (dist[o] or math.huge) and o.type ~= "ClassStart" and o.type ~= "AscendClassStart"
+						and not (o.alloc and (o.allocMode or 0) ~= 0)
+						and (n.ascendancyName == o.ascendancyName or (d == 0 and not o.ascendancyName)) and unlocked(o) then
+						dist[o] = via
+						prev[o] = n
+						if w == 0 then
+							first = first - 1
+							q[first] = o
+						else
+							last = last + 1
+							q[last] = o
+						end
+					end
+				end
+			end
+		end
+		-- the nodes to allocate for `n`, from the tree out to `n`, and how many: as PowerBuilder counts it, a passive in
+		-- the radius of an allocated Intuitive Leap-like jewel takes itself only
+		return function(n)
+			for _, leap in ipairs(n.intuitiveLeapLikesAffecting or { }) do
+				if leap.alloc or planned[leap] then
+					return { n }, 1
+				end
+			end
+			if not dist[n] then
+				return nil
+			end
+			local path = { }
+			local at = n
+			while at do
+				if not taken(at) then
+					table.insert(path, 1, at)
+				end
+				at = prev[at]
+			end
+			return path, #path
+		end
+	end
+
+	-- A passive a plan may aim for: unallocated, with stats of its own, not an ascendancy's, a mastery (its effect is
+	-- chosen), a jewel socket, a passive of several kinds (PoE2's), or a keystone unless asked.
+	local function planTarget(sp, granted, n, keystones)
+		local t = n.type
+		local tree = sp.tree.nodes[n.id]
+		return not n.alloc and not granted[n.id] and type(n.modKey) == "string" and n.modKey ~= ""
+			and t ~= "ClassStart" and t ~= "AscendClassStart" and t ~= "Mastery" and t ~= "Socket"
+			and (keystones or t ~= "Keystone") and not n.ascendancyName and not n.isMultipleChoiceOption
+			and not (tree and tree.options and not n.isAttribute)
+	end
+
+	-- The plan's coroutine: `job.steps` grows a pick at a time, `job.progress` 0 to 100.
+	local function planner(job)
+		local b = s.build()
+		local sp = b.spec
+		local calcs = b.calcsTab
+		local stat = job.stat
+		local useFullDPS = stat.stat == "FullDPS"
+		local miscCalc, calcBase = calcs:GetMiscCalculator()
+		-- as PowerBuilder asks it (PoE2's calculator takes the last two: only Full DPS read, no EHP unless the stat needs it)
+		local fast = useFullDPS and calcBase.FullDPS and { fullDPSOnly = true } or nil
+		local skipEHP = not stat.requiresEHP
+		local function calc(nodes)
+			local out = miscCalc({ addNodes = nodes }, useFullDPS, fast, skipEHP)
+			coroutine.yield()
+			return out
+		end
+		local granted = calcs.mainEnv and calcs.mainEnv.grantedPassives or { }
+		local budget = job.budget
+
+		-- PoE2: an attribute passive on a path is allocated as the attribute last chosen (Strength before one is), as
+		-- PassiveSpec:AllocNode switches it (SwitchAttributeNode); here a copy of it with that attribute's stats stands
+		-- in for it, the passive itself untouched
+		local attribute = sp.attributeIndex or 1
+		local standIns = { }
+		local function standIn(n)
+			local done = standIns[n]
+			if done ~= nil then
+				return done or n
+			end
+			local tree = sp.tree.nodes[n.id]
+			local option = n.isAttribute and sp.SwitchAttributeNode and tree and tree.options and tree.options[attribute]
+			local unlocked = option and not option.unlockedBy
+			for _, id in ipairs(option and option.unlockedBy or { }) do
+				unlocked = unlocked or sp.allocNodes[id] ~= nil
+			end
+			local copy = false
+			if unlocked then
+				local override = copyTableSafe(tree, true, true)
+				sp:ReplaceNode(override, option)
+				sp.tree:ProcessStats(override)
+				copy = setmetatable({ }, getmetatable(n))
+				for k, v in pairs(n) do
+					copy[k] = v
+				end
+				sp:ReplaceNode(copy, override)
+			end
+			standIns[n] = copy
+			return copy or n
+		end
+		local function override(set)
+			local nodes = { }
+			for n in pairs(set) do
+				nodes[standIn(n)] = true
+			end
+			return nodes
+		end
+
+		-- the shortlist: each passive within the budget alone (one calculation per stats, as PowerBuilder caches), its
+		-- path's worth taken as the sum of its passives'
+		local pathOf = planPaths(sp, { })
+		local reach, single, cache = { }, { }, { }
+		for _, n in pairs(sp.nodes) do
+			local path, d = pathOf(n)
+			if path and d >= 1 and d <= budget and type(standIn(n).modKey) == "string" and standIn(n).modKey ~= "" and not granted[n.id]
+				and n.type ~= "Mastery" and n.type ~= "ClassStart" and n.type ~= "AscendClassStart" and not n.ascendancyName then
+				reach[#reach + 1] = n
+			end
+		end
+		for i, n in ipairs(reach) do
+			local key = standIn(n) ~= n and n.modKey .. "|attribute" or n.modKey
+			if cache[key] == nil then
+				cache[key] = calcs:CalculatePowerStat(stat, calc(override({ [n] = true })), calcBase)
+			end
+			single[n] = cache[key]
+			job.progress = 30 * i / #reach
+		end
+		local list = { }
+		for _, n in ipairs(reach) do
+			if planTarget(sp, granted, n, job.keystones) then
+				local path, d = pathOf(n)
+				local worth = 0
+				for _, p in ipairs(path) do
+					worth = worth + (single[p] or 0)
+				end
+				if worth > 0 then
+					list[#list + 1] = { node = n, worth = worth, perPoint = worth / d }
+				end
+			end
+		end
+		local candidates, chosen = { }, { }
+		table.sort(list, function(x, y) return x.worth > y.worth end)
+		for i = 1, math.min(PLAN_BY_TOTAL, #list) do
+			candidates[#candidates + 1] = list[i].node
+			chosen[list[i].node] = true
+		end
+		table.sort(list, function(x, y) return x.perPoint > y.perPoint end)
+		for _, e in ipairs(list) do
+			if #candidates >= PLAN_SHORTLIST then
+				break
+			end
+			if not chosen[e.node] then
+				candidates[#candidates + 1] = e.node
+				chosen[e.node] = true
+			end
+		end
+		job.progress = 30
+
+		-- the rounds: each passive left with its path, on top of the picks so far; the best gain per point is taken
+		local planned, current = { }, calcBase
+		local remaining, total = budget, 0
+		while remaining > 0 and #candidates > 0 do
+			pathOf = planPaths(sp, planned)
+			local best
+			local left = { }
+			for i, n in ipairs(candidates) do
+				local path, d = pathOf(n)
+				if not planned[n] and path then
+					left[#left + 1] = n
+					if d >= 1 and d <= remaining then
+						local nodes = { }
+						for p in pairs(planned) do
+							nodes[p] = true
+						end
+						for _, p in ipairs(path) do
+							nodes[p] = true
+						end
+						local out = calc(override(nodes))
+						local gain = calcs:CalculatePowerStat(stat, out, current)
+						if gain > 0 and (not best or gain / d > best.gain / best.cost or (gain / d == best.gain / best.cost and gain > best.gain)) then
+							best = { node = n, path = path, cost = d, gain = gain, out = out }
+						end
+					end
+				end
+				job.progress = 30 + 70 * (budget - remaining + i / #candidates) / budget
+			end
+			candidates = left
+			if not best then
+				break
+			end
+			for _, p in ipairs(best.path) do
+				planned[p] = true
+			end
+			current = best.out
+			remaining = remaining - best.cost
+			total = total + best.gain
+			job.steps[#job.steps + 1] = { node = best.node, path = best.path, cost = best.cost, gain = best.gain, total = total,
+				value = data.powerStatList.GetFromOutput(current, stat) }
+			job.progress = 30 + 70 * (budget - remaining) / budget
+		end
+		job.progress = 100
+	end
+
+	-- POB's numbers of the stat as TreeTab:BuildPowerReportList formats its power (the sidebar's format of the stat, in
+	-- the colour of better or worse); `plain` without the colour.
+	local function planFormat(b, stat)
+		local ds = { fmt = ".1f" }
+		for _, d in ipairs(b.displayStats or { }) do
+			if d.stat == stat.stat then
+				ds = d
+				break
+			end
+		end
+		local mult = (ds.pc or ds.mod) and 100 or 1
+		return function(v, plain)
+			v = v * mult
+			local str = formatNumSep(string.format("%" .. ds.fmt, v))
+			if plain then
+				return str
+			elseif (v > 0 and not ds.lowerIsBetter) or (v < 0 and ds.lowerIsBetter) then
+				return colorCodes.POSITIVE .. str
+			elseif (v < 0 and not ds.lowerIsBetter) or (v > 0 and ds.lowerIsBetter) then
+				return colorCodes.NEGATIVE .. str
+			end
+			return str
+		end
+	end
+
+	-- The plan so far, as the page shows it: each step's passive and the nodes it takes (from the tree out), its points,
+	-- its gain and the gains so far, and the stat after it.
+	local function planSteps(b, job)
+		local fmt = planFormat(b, job.stat)
+		local out = { }
+		for i, st in ipairs(job.steps) do
+			local nodes = { }
+			for k, n in ipairs(st.path) do
+				nodes[k] = { id = n.id, name = n.dn or "", type = n.type or "" }
+			end
+			out[i] = {
+				id = st.node.id,
+				name = st.node.dn or "",
+				type = st.node.type or "",
+				nodes = nodes,
+				cost = st.cost,
+				gain = st.gain,
+				gainStr = fmt(st.gain),
+				total = st.total,
+				totalStr = fmt(st.total),
+				value = st.value,
+				valueStr = fmt(st.value, true),
+			}
+		end
+		return out
+	end
+
+	-- Starts planning `points` (1 to 100) points for stat `stat` (1-based in `read`'s list, a stat of its own: not
+	-- "Offence/Defence"); keystones are passed over unless `keystones`. `planStep` goes on with it.
+	function ops.planStart(a)
+		local b = s.build()
+		local stat = assert(statList()[tonumber(a.stat) or 0], "no such stat")
+		assert(stat.stat and not stat.ignoreForNodes, "a plan needs a stat of its own")
+		local points = math.floor(tonumber(a.points) or 0)
+		assert(points >= 1 and points <= 100, "plan 1 to 100 points")
+		local job = {
+			revision = b.outputRevision,
+			spec = b.spec,
+			stat = stat,
+			budget = points,
+			keystones = a.keystones and true or false,
+			steps = { },
+			progress = 0,
+		}
+		job.co = coroutine.create(function() planner(job) end)
+		plan = job
+		return { progress = 0 }
+	end
+
+	-- Resumes the plan `planStart` began for about `budget` ms (250): `{ progress, steps }` while it runs, with `done`
+	-- (and `spent`, `base`) when it is done; `{ stale }` when the build changed meanwhile (start again).
+	function ops.planStep(a)
+		local b = s.build()
+		local job = assert(plan, "no plan is being made")
+		if b.outputRevision ~= job.revision or b.spec ~= job.spec then
+			plan = nil
+			return { stale = true }
+		end
+		local budget = tonumber(a.budget) or 250
+		local started = GetTime()
+		local function resume()
+			local ok, err
+			repeat
+				ok, err = coroutine.resume(job.co)
+			until not ok or coroutine.status(job.co) == "dead" or GetTime() - started >= budget
+			return ok, err
+		end
+		local restore = splitKeys(b)
+		local done, ok, err
+		if job.stat.stat == "FullDPS" then
+			done, ok, err = pcall(resume)
+		else
+			done, ok, err = pcall(s.awayFromTree, "CALCS", resume)
+		end
+		restore()
+		if not done then
+			ok, err = false, ok
+		end
+		if not ok then
+			plan = nil
+			error(err, 0)
+		end
+		local finished = coroutine.status(job.co) == "dead"
+		if finished then
+			plan = nil
+		end
+		local spent = 0
+		for _, st in ipairs(job.steps) do
+			spent = spent + st.cost
+		end
+		local _, calcBase = b.calcsTab:GetMiscCalculator()
+		return {
+			progress = job.progress,
+			done = finished,
+			stat = { label = job.stat.label, stat = job.stat.stat },
+			points = job.budget,
+			spent = spent,
+			base = planFormat(b, job.stat)(data.powerStatList.GetFromOutput(calcBase, job.stat), true),
+			steps = planSteps(b, job),
+		}
+	end
+
+	-- Drops the plan being made.
+	function ops.planStop()
+		plan = nil
+		return { }
+	end
+
+	-- Allocates a plan (`steps`: each step's node ids, as `planStep` gave them, from the tree out) for the main tree,
+	-- as allocating each step's last passive by its path would: one change, undone as one. Nothing is allocated when a
+	-- step no longer joins the tree (the tree changed since): `{ done = false }`.
+	function ops.planApply(a)
+		local b = s.build()
+		local sp = b.spec
+		local steps = assert(type(a.steps) == "table" and a.steps, "no steps")
+		local before = sp:CreateUndoState()
+		local mode = sp.allocMode
+		if mode ~= nil then
+			sp.allocMode = 0
+		end
+		local function apply()
+			for _, ids in ipairs(steps) do
+				local path = { }
+				for i, id in ipairs(ids) do
+					path[i] = assert(sp.nodes[tonumber(id)], "no such passive")
+				end
+				local target = path[#path]
+				if target and not target.alloc then
+					-- a path no longer joining the tree leaves its passives unallocated (BuildAllDependsAndPaths prunes
+					-- them), which the check below finds
+					local fresh = { }
+					for _, n in ipairs(path) do
+						if not n.alloc then
+							fresh[#fresh + 1] = n
+						end
+					end
+					sp:AllocNode(target, fresh)
+				end
+			end
+			for _, ids in ipairs(steps) do
+				for _, id in ipairs(ids) do
+					if not sp.nodes[tonumber(id)].alloc then
+						return false
+					end
+				end
+			end
+			return true
+		end
+		local ok, res = pcall(apply)
+		if mode ~= nil then
+			sp.allocMode = mode
+		end
+		if not ok or not res then
+			sp:RestoreUndoState(before)
+			if not ok then
+				error(res, 0)
+			end
+			return { done = false }
+		end
+		sp:AddUndoState()
+		b.buildFlag = true
+		return { done = true }
+	end
+
 	return ops
 end

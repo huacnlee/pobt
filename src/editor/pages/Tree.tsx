@@ -13,6 +13,7 @@ import { type AscShift, buildModel, type Extra, loadGeometry, type TreeModel } f
 import { tt } from "./tree/strings";
 import { Timeless } from "./tree/Timeless";
 import { createPower, PowerBar, PowerPanel, PowerTools } from "./tree/Power";
+import { createPlan, PlanPanel, PlanTools } from "./tree/Plan";
 import { type Jewel, type TipLine, TreeView } from "./tree/TreeView";
 import { buildOverlay } from "../../pro/registry";
 
@@ -95,10 +96,18 @@ export function TreePage() {
   const ascendancies = computed(() => [state()?.ascendancy ?? "", state()?.secondary ?? ""].filter(Boolean));
   // node power (POB's heat map and report) and the tree compared
   const power = createPower();
-  // another build shown on the tree (src/pro/registry.ts), while the heat map and the tree compared do not show
-  const overlay = () => (power.on() || power.compare() ? undefined : buildOverlay()?.tree);
+  // N points planned (its nodes drawn allocated)
+  const plan = createPlan(power);
+  // another build shown on the tree (src/pro/registry.ts), while the heat map, the tree compared and a plan do not show
+  const overlay = () => (power.on() || power.compare() || plan.lit() ? undefined : buildOverlay()?.tree);
   const tint = computed(() => overlay()?.tint() ?? power.tint(alloc()));
-  const lit = computed(() => overlay()?.lit() ?? power.lit());
+  const lit = computed(() => {
+    const own = overlay()?.lit();
+    if (own) return own;
+    const lit = power.lit();
+    const planned = plan.lit();
+    return lit === "all" || !planned ? lit : new Set([...lit, ...planned]);
+  });
   // PoE2's weapon set passives, drawn in their set's colour
   const weaponSets = computed(() => {
     const w = state()?.weaponSets;
@@ -295,6 +304,7 @@ export function TreePage() {
             )}
           </If>
           <PowerTools power={power} />
+          <PlanTools plan={plan} />
           <View class="flex-1" />
           <Timeless onShow={show} />
           <Input value={query()} onChange={search} placeholder={tt("searchPlaceholder")} accessibilityLabel={tt("searchLabel")} class="w-64" />
@@ -352,6 +362,7 @@ export function TreePage() {
             />
           </If>
           <PowerPanel power={power} onFocus={show} has={(id) => !!model()?.byId.has(id)} />
+          <PlanPanel plan={plan} onFocus={show} has={(id) => !!model()?.byId.has(id)} />
           <If when={overlay()?.panel}>{(panel) => panel()()}</If>
 
           <If when={query().trim() && results().length}>
