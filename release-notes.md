@@ -35,7 +35,9 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   build (passives, items, gems, configuration, trying on) is a step, up to the last 100; opening a build starts afresh.
 - The Skills page lists the main skill first.
 - The app menu has Check for updates and Quit.
-- The scrollbar of the MCP and release notes dialogs is at the dialog's edge.
+- The scrollbar of the MCP dialog is at the dialog's edge.
+- The release notes dialog is larger: the versions are listed at the left, the one chosen beside them in larger text.
+- Primary buttons (Save, Close and the like) are gold trim rather than red, so they no longer outshine the page.
 - The Overview has a build review: what is wrong with the build, worst first (high, medium, low), each with what to do
   and a button to the page it is done on: resistances under their cap, passive and ascendancy points against the
   level, a main skill with few supports or disabled, supports that do nothing, gems and items the level cannot use,

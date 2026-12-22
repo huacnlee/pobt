@@ -1,5 +1,6 @@
-// Buttons: one look per variant, 28pt tall, on nsh/base's Button. The primary is the launcher's red banner in gold
-// trim, its label in the display face; `default` (and `outline`, which draws as it) the bordered secondary.
+// Buttons: one look per variant, 28pt tall, on nsh/base's Button. The primary is gold trim on a faint gold wash, its
+// label in the display face (the launcher's red plaque is its own, PrimaryButton: red here stood out too much beside
+// the pages' other controls); `default` (and `outline`, which draws as it) the bordered secondary.
 import { type JSX, Text, View } from "nsh";
 import { Button as BaseButton, type Placement, Toolbar, Tooltip } from "nsh/base";
 import { Icon, type IconName, type Tone } from "./icon";
@@ -11,18 +12,15 @@ export type ButtonSize = "sm" | "md";
 
 const SECONDARY = { box: "border border-border bg-secondary hover:bg-accent active:bg-accent/80", text: "text-secondary-foreground", tone: "foreground" as Tone };
 
+const GOLD = {
+  box: "border border-gold/70 bg-primary/10 hover:border-gold hover:bg-primary/20 active:bg-primary/25",
+  text: "font-display font-semibold tracking-wide text-primary",
+  tone: "primary" as Tone,
+};
+
 const VARIANT: Record<ButtonVariant, { box: string; text: string; tone: Tone }> = {
-  primary: {
-    box: "border border-trim-hi bg-linear-to-b from-banner-hi to-banner hover:border-gold hover:from-banner-hi hover:to-banner-hi/80 active:from-banner active:to-banner",
-    text: "font-display font-semibold tracking-wide text-banner-foreground",
-    tone: "banner",
-  },
-  // gold trim on a faint gold wash: what should stand out without being the screen's action (POBT Pro's way in)
-  gold: {
-    box: "border border-gold/70 bg-primary/10 hover:border-gold hover:bg-primary/20 active:bg-primary/25",
-    text: "font-display font-semibold tracking-wide text-primary",
-    tone: "primary",
-  },
+  primary: GOLD,
+  gold: GOLD,
   default: SECONDARY,
   outline: SECONDARY,
   ghost: { box: "hover:bg-accent active:bg-accent/80", text: "text-foreground", tone: "foreground" },

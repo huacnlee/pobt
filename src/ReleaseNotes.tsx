@@ -1,9 +1,9 @@
 // The release notes, from the app menu: release-notes.md (release-notes.zh-CN.md in Chinese), shipped with the app
-// and shown in a dialog, newest version first. The files are what the repository keeps: "## <version> — <date>"
+// and shown in a large dialog, its versions listed at the left, newest first. The files are what the repository keeps: "## <version> — <date>"
 // sections of "### <area>" headings and "- " items (an item's lines after its first indented by two spaces).
 import { Scroll, signal, Text, View } from "nsh";
 import { language } from "./editor/i18n";
-import { Button, Empty, Modal } from "./ui";
+import { Button, Empty, Modal, Row } from "./ui";
 import notesEn from "../release-notes.md?url";
 import notesZh from "../release-notes.zh-CN.md?url";
 
@@ -57,12 +57,15 @@ export function parseNotes(text: string): Release[] {
 const shown = signal(false);
 const notes = signal<Release[] | null>(null);
 const failed = signal(false);
+/** The version shown, by its title: the newest until another is chosen. */
+const chosen = signal<string | null>(null);
 
-/** Opens the release notes, read again in the language in use. */
+/** Opens the release notes, read again in the language in use, on the newest version. */
 export function openReleaseNotes() {
   shown.set(true);
   failed.set(false);
   notes.set(null);
+  chosen.set(null);
   fetch(fileOf())
     .then((r) => r.text())
     .then((text) => notes.set(parseNotes(text)))
@@ -70,43 +73,62 @@ export function openReleaseNotes() {
 }
 
 export function ReleaseNotesHost() {
+  const release = () => {
+    const all = notes() ?? [];
+    return all.find((r) => r.title === chosen()) ?? all[0] ?? null;
+  };
   return (
     <Modal
       open={shown()}
       onOpenChange={(on) => (on ? openReleaseNotes() : shown.set(false))}
-      class="w-[720px]"
+      class="w-[960px]"
       title={strings().title}
       footer={<Button variant="primary" label={strings().close} onPress={() => shown.set(false)} />}
     >
       <If when={!failed()} else={<Empty icon="triangle-alert" title={strings().failed} />}>
-        <Scroll class="max-h-[520px] shrink" style={{ marginRight: -16 }} contentClass="gap-5 pr-4" scrollbar>
-          <Each of={notes() ?? []} key={(r) => r.title}>
-            {(r) => (
-              <View class="gap-2.5" testID="release">
-                <Text role="header" class="font-display text-base tracking-wide text-primary">
-                  {r().title}
-                </Text>
-                <Each of={r().areas}>
-                  {(a) => (
-                    <View class="gap-1">
-                      <If when={a().title}>
-                        <Text class="text-xs font-semibold text-foreground">{a().title}</Text>
-                      </If>
-                      <Each of={a().items}>
-                        {(item) => (
-                          <View selectable class="flex-row gap-2 pl-1">
-                            <Text class="text-xs text-muted-foreground">•</Text>
-                            <Text class="flex-1 text-xs leading-relaxed text-muted-foreground">{item()}</Text>
-                          </View>
-                        )}
-                      </Each>
-                    </View>
-                  )}
-                </Each>
-              </View>
-            )}
-          </Each>
-        </Scroll>
+        <View class="h-[600px] min-h-0 shrink flex-row border-t border-border">
+          {/* the versions */}
+          <Scroll class="w-48 border-r border-border" contentClass="gap-0.5 py-2 pr-2" scrollbar>
+            <Each of={notes() ?? []} key={(r) => r.title}>
+              {(r) => (
+                <Row selected={release()?.title === r().title} choose onPress={() => chosen.set(r().title)} label={r().title} testID="release-version">
+                  <Text class={`truncate py-0.5 text-sm ${release()?.title === r().title ? "text-foreground" : "text-muted-foreground"}`}>{r().title}</Text>
+                </Row>
+              )}
+            </Each>
+          </Scroll>
+          {/* the version chosen; its scrollbar at the dialog's edge */}
+          <Scroll class="flex-1" style={{ marginRight: -16 }} contentClass="gap-4 py-3 pl-5 pr-5" scrollbar>
+            <If when={release()}>
+              {(r) => (
+                <View class="gap-4" testID="release">
+                  <Text role="header" class="font-display text-lg tracking-wide text-primary">
+                    {r().title}
+                  </Text>
+                  <Each of={r().areas}>
+                    {(a) => (
+                      <View class="gap-1.5">
+                        <If when={a().title}>
+                          <Text role="header" class="text-sm font-semibold text-foreground">
+                            {a().title}
+                          </Text>
+                        </If>
+                        <Each of={a().items}>
+                          {(item) => (
+                            <View selectable class="flex-row gap-2 pl-1">
+                              <Text class="text-sm text-muted-foreground">•</Text>
+                              <Text class="flex-1 text-sm leading-relaxed text-muted-foreground">{item()}</Text>
+                            </View>
+                          )}
+                        </Each>
+                      </View>
+                    )}
+                  </Each>
+                </View>
+              )}
+            </If>
+          </Scroll>
+        </View>
       </If>
     </Modal>
   );
