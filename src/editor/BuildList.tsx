@@ -43,7 +43,7 @@ function Bullet(props: { path: string }) {
 }
 
 /** A build in Recent: its name, its folder after it (muted), class, level and when it was last written or opened. */
-function RecentRow(props: { entry: BuildEntry; usedAt: number; opened?: boolean; onOpen: () => void; onMenu: (e: ContextMenuEvent) => void }) {
+function RecentRow(props: { entry: BuildEntry; usedAt: number; opened?: boolean; compared?: boolean; onOpen: () => void; onMenu: (e: ContextMenuEvent) => void }) {
   const e = () => props.entry;
   const hover = signal(false);
   return (
@@ -75,7 +75,7 @@ function RecentRow(props: { entry: BuildEntry; usedAt: number; opened?: boolean;
         {e().level ? `${t("level")} ${e().level}` : ""}
       </Text>
       <Text class="w-36 text-right" style={{ fontFamily: BODY, fontSize: 12, color: C.dim }}>
-        {usedAgo(props.usedAt, props.opened)}
+        {usedAgo(props.usedAt, props.opened, props.compared)}
       </Text>
     </View>
   );
@@ -504,8 +504,8 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void })
                   else={<Empty class="flex-1" title={listingBuilds() ? "" : t(typed() ? "pickerNone" : "emptyFolder")} description={listingBuilds() || typed() ? "" : t("emptyFolderHint")} />}
                 >
                   <Scroll class="flex-1" scrollbar>
-                    <Each of={recent()} key={(e: BuildEntry & { usedAt: number; opened?: boolean }) => e.path}>
-                      {(e) => <RecentRow entry={e()} usedAt={e().usedAt} opened={e().opened} onOpen={() => openEntry(e())} onMenu={(ev) => void menu(e(), ev)} />}
+                    <Each of={recent()} key={(e: BuildEntry & { usedAt: number; opened?: boolean; compared?: boolean }) => e.path}>
+                      {(e) => <RecentRow entry={e()} usedAt={e().usedAt} opened={e().opened} compared={e().compared} onOpen={() => openEntry(e())} onMenu={(ev) => void menu(e(), ev)} />}
                     </Each>
                   </Scroll>
                 </If>

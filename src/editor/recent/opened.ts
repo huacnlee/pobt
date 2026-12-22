@@ -16,15 +16,15 @@ export function loadOpened(): Promise<void> {
       // what was noted before the list was read stays first
       const kept = raw ? (JSON.parse(raw) as Opened[]) : [];
       let list = kept;
-      for (const o of [...opened()].reverse()) list = noteOpened(list, o.path, o.at);
+      for (const o of [...opened()].reverse()) list = noteOpened(list, o.path, o.at, o.compared);
       opened.set(list);
     })
     .catch(() => {});
   return loading;
 }
 
-/** Notes that the build at `path` was opened (or saved) now. */
-export function noteOpen(path: string): void {
-  opened.set(noteOpened(opened(), path, Date.now()));
+/** Notes that the build at `path` was opened (or saved) now; `compared`: chosen to compare with, not opened. */
+export function noteOpen(path: string, compared = false): void {
+  opened.set(noteOpened(opened(), path, Date.now(), compared));
   void loadOpened().then(() => Storage.setItem(KEY, JSON.stringify(opened())).catch(() => {}));
 }

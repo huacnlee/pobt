@@ -233,3 +233,16 @@ nav a.sponsor-link:hover { color: #ff9a7e; text-shadow: 0 0 10px rgba(224, 96, 7
 .backdrop.gpu { -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); }
 .backdrop.gpu ~ .gate, .backdrop.gpu ~ .beam { display: none; }
 .hero:has(.backdrop.gpu) { padding-bottom: 140px; }
+
+/* The privacy page: a column of text under the header. */
+.prose { max-width: 760px; padding-top: 32px; }
+.prose h1 { margin: 0; color: var(--gold); font-size: 36px; letter-spacing: .06em; }
+.prose .updated { margin: 6px 0 28px; color: var(--muted); font-size: 13px; }
+.prose h2 { margin: 40px 0 12px; font-size: 22px; }
+.prose p, .prose li { color: var(--text); }
+.prose ul { padding-left: 1.3em; }
+.prose li { margin-bottom: 8px; }
+.prose strong { color: var(--gold-hi); font-weight: 600; }
+.prose a { color: var(--gold); }
+.prose a:hover { color: var(--gold-hi); }
+.prose code { font-size: .9em; padding: 1px 5px; border: 1px solid #2a241a; background: #0e0f12; color: var(--gold-hi); }

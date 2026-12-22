@@ -2,8 +2,9 @@
 // the file was last written (POB's build list gives it); what a search matches, and how long ago that was, in words. Pure: run with
 // `bun test src/editor/recent`.
 
-/** A build POBT opened, and when (Unix ms). */
-export type Opened = { path: string; at: number };
+/** A build POBT opened, and when (Unix ms); `compared` when it was last used as the build compared with (chosen in
+ * the editor's Compare with) rather than opened. */
+export type Opened = { path: string; at: number; compared?: boolean };
 
 /** What a build needs to be ordered and found: POB's list entry. */
 export type Listed = { path: string; name?: string; subPath: string; modified?: number; className?: string; ascendClassName?: string };
@@ -11,21 +12,21 @@ export type Listed = { path: string; name?: string; subPath: string; modified?: 
 /** How many opened builds are kept. */
 export const KEEP = 50;
 
-/** The opened list with `path` opened at `at`: first, once. */
-export function noteOpened(list: Opened[], path: string, at: number): Opened[] {
-  return [{ path, at }, ...list.filter((o) => o.path !== path)].slice(0, KEEP);
+/** The opened list with `path` opened (or `compared` with) at `at`: first, once. */
+export function noteOpened(list: Opened[], path: string, at: number, compared = false): Opened[] {
+  return [compared ? { path, at, compared } : { path, at }, ...list.filter((o) => o.path !== path)].slice(0, KEEP);
 }
 
 /** When a build was last used (Unix ms) and how: when POBT last opened it, else when its file was written (POB's
  * `modified`, in seconds). */
-export function usedAt(e: Listed, opened: Map<string, number>): { usedAt: number; opened: boolean } {
-  const at = opened.get(e.path);
-  return at ? { usedAt: at, opened: true } : { usedAt: (e.modified ?? 0) * 1000, opened: false };
+export function usedAt(e: Listed, opened: Map<string, Opened>): { usedAt: number; opened: boolean; compared: boolean } {
+  const o = opened.get(e.path);
+  return o ? { usedAt: o.at, opened: true, compared: !!o.compared } : { usedAt: (e.modified ?? 0) * 1000, opened: false, compared: false };
 }
 
 /** The builds: those POBT opened, the last opened first; then the others, the last written first (then by name). */
-export function byRecent<T extends Listed>(builds: T[], opened: Opened[]): (T & { usedAt: number; opened: boolean })[] {
-  const at = new Map(opened.map((o) => [o.path, o.at]));
+export function byRecent<T extends Listed>(builds: T[], opened: Opened[]): (T & { usedAt: number; opened: boolean; compared: boolean })[] {
+  const at = new Map(opened.map((o) => [o.path, o]));
   return builds
     .map((e) => ({ ...e, ...usedAt(e, at) }))
     .sort((a, b) => Number(b.opened) - Number(a.opened) || b.usedAt - a.usedAt || (a.name ?? "").localeCompare(b.name ?? ""));

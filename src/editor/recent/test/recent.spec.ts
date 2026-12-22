@@ -70,3 +70,13 @@ describe("ago", () => {
     expect(date(at(2026, 3, 7))).toBe("2026-03-07");
   });
 });
+
+test("a build compared with is first, said as compared, till it is opened", () => {
+  let list = noteOpened([], "a", 1);
+  list = noteOpened(list, "b", 2, true);
+  const builds = [{ path: "a", subPath: "" }, { path: "b", subPath: "" }];
+  const first = byRecent(builds, list)[0]!;
+  expect([first.path, first.compared]).toEqual(["b", true]);
+  list = noteOpened(list, "b", 3);
+  expect(byRecent(builds, list)[0]!.compared).toBe(false);
+});

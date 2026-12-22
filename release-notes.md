@@ -7,6 +7,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 ## Unreleased
 
 ### Build editor
+- The builds chosen in Compare with are kept in Recent, first, marked “Compared”, so the one compared yesterday is at
+  hand again.
 - Choosing a build (Compare with, and every other build picker) shows Folders as a tree: a folder opens and closes in
   place, shows how many builds it holds, and the ones opened are remembered; a search opens every folder with a match.
 - A rare whose name is only a placeholder ("Item", as some tools write one, or "New Item") is called by its base, as

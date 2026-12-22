@@ -6,7 +6,7 @@ import { type JSX, Scroll, signal, Storage, View } from "nsh";
 import { Badge, FIELD, Icon, Input, Popover, Row, Segmented, Spinner, Text } from "../ui";
 import { t, tr } from "./i18n";
 import { ago, byRecent, date, matches } from "./recent/core";
-import { loadOpened, opened } from "./recent/opened";
+import { loadOpened, noteOpen, opened } from "./recent/opened";
 import { type BuildEntry, type Game, listBuilds, listFolders, service, startService } from "./session";
 
 export type PickMode = "recent" | "folders";
@@ -57,11 +57,11 @@ export function rememberedMode<M extends string = PickMode>(key: string, modes: 
 }
 
 /** How long ago a build was used, in words: "3 min ago", "Yesterday", or its date. */
-export function usedAgo(at: number, opened?: boolean, now = Date.now()): string {
+export function usedAgo(at: number, opened?: boolean, compared = false, now = Date.now()): string {
   const a = ago(at, now);
   const when = a.key === "date" ? (at ? date(at) : "") : t(a.key).replace("{n}", String(a.n));
   // opened in POBT, or only written: the list is in that order, so say which
-  return when && opened !== undefined ? t(opened ? "usedOpened" : "usedEdited").replace("{t}", when) : when;
+  return when && opened !== undefined ? t(compared ? "usedCompared" : opened ? "usedOpened" : "usedEdited").replace("{t}", when) : when;
 }
 
 /** A build's class, its ascendancy when it has one, in the language in use. */
@@ -72,7 +72,7 @@ export function className(e: BuildEntry): string {
 
 /** What the list shows in a mode: Recent, every match the most recent first; Folders, by folder (the top first), then
  * by name. */
-export function shown(mode: PickMode, query: string): (BuildEntry & { usedAt: number; opened?: boolean })[] {
+export function shown(mode: PickMode, query: string): (BuildEntry & { usedAt: number; opened?: boolean; compared?: boolean })[] {
   const found = byRecent(
     everyBuild().filter((e) => matches(e, query, tr)),
     opened(),
@@ -85,11 +85,11 @@ export function shown(mode: PickMode, query: string): (BuildEntry & { usedAt: nu
  * build; each indented by its depth. */
 export type TreeItem =
   | { kind: "folder"; path: string; name: string; count: number; depth: number }
-  | { kind: "build"; entry: BuildEntry & { usedAt: number; opened?: boolean }; depth: number };
+  | { kind: "build"; entry: BuildEntry & { usedAt: number; opened?: boolean; compared?: boolean }; depth: number };
 
 /** The rows of the Folders tree of `list`: in each folder its folders first, then its builds, by name; a folder's
  * contents only when `isOpen` says it is open. */
-export function folderTree(list: (BuildEntry & { usedAt: number; opened?: boolean })[], isOpen: (path: string) => boolean): TreeItem[] {
+export function folderTree(list: (BuildEntry & { usedAt: number; opened?: boolean; compared?: boolean })[], isOpen: (path: string) => boolean): TreeItem[] {
   const dirs = new Set<string>();
   const count = new Map<string, number>();
   for (const e of list) {
@@ -148,6 +148,8 @@ export function BuildPicker(props: {
   top?: (close: () => void) => JSX.Element;
   class?: string;
   testID?: string;
+  /** Note the build picked in Recent, as compared with (the editor's Compare with), so it comes first next time. */
+  noteCompared?: boolean;
 }) {
   const open = signal(false);
   const query = signal("");
@@ -161,6 +163,7 @@ export function BuildPicker(props: {
   const pick = (e: BuildEntry) => {
     open.set(false);
     query.set("");
+    if (props.noteCompared) noteOpen(e.path, true);
     props.onPick(e);
   };
   return (
@@ -236,9 +239,9 @@ export function BuildPickerPanel(props: {
           <If
             when={mode() === "folders"}
             else={
-              <Each of={list()} key={(e: BuildEntry & { usedAt: number; opened?: boolean }) => e.path}>
+              <Each of={list()} key={(e: BuildEntry & { usedAt: number; opened?: boolean; compared?: boolean }) => e.path}>
                 {(e) => (
-                  <PickRow entry={e()} usedAt={e().usedAt} opened={e().opened} folder chosen={e().path === props.value} excluded={props.exclude?.includes(e().path) ? (props.excludeLabel ?? t("pickerCurrent")) : null} onPick={() => props.onPick(e())} />
+                  <PickRow entry={e()} usedAt={e().usedAt} opened={e().opened} compared={e().compared} folder chosen={e().path === props.value} excluded={props.exclude?.includes(e().path) ? (props.excludeLabel ?? t("pickerCurrent")) : null} onPick={() => props.onPick(e())} />
                 )}
               </Each>
             }
@@ -279,7 +282,7 @@ export function BuildPickerPanel(props: {
 }
 
 /** A build in the picker: its name, then class, level and (Recent) folder muted; when it was used at its end. */
-function PickRow(props: { entry: BuildEntry; usedAt: number; opened?: boolean; folder: boolean; chosen: boolean; excluded: string | null; onPick: () => void }) {
+function PickRow(props: { entry: BuildEntry; usedAt: number; opened?: boolean; compared?: boolean; folder: boolean; chosen: boolean; excluded: string | null; onPick: () => void }) {
   const e = () => props.entry;
   const line = () =>
     [className(e()), e().level ? `${t("level")} ${e().level}` : "", props.folder ? e().subPath.replace(/\/$/, "") : ""].filter(Boolean).join(" · ");
@@ -289,7 +292,7 @@ function PickRow(props: { entry: BuildEntry; usedAt: number; opened?: boolean; f
         <Text class={`text-sm line-clamp-1 ${props.chosen ? "text-primary" : "text-foreground"}`}>{e().name ?? ""}</Text>
         <Text class="text-xs text-muted-foreground line-clamp-1">{line()}</Text>
       </View>
-      <If when={props.excluded} else={<Text class="text-xs tabular-nums text-muted-foreground">{usedAgo(props.usedAt, props.opened)}</Text>}>
+      <If when={props.excluded} else={<Text class="text-xs tabular-nums text-muted-foreground">{usedAgo(props.usedAt, props.opened, props.compared)}</Text>}>
         {(label) => <Badge label={label()} />}
       </If>
     </>

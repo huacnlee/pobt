@@ -1,0 +1,63 @@
+---
+// The privacy page, at privacy.html: what POBT's usage statistics send (English only).
+import '@fontsource/cinzel/600.css';
+import '@fontsource/cinzel/700.css';
+import '../styles/global.css';
+import { REPO } from '../lib/copy';
+import { privacy as t } from '../lib/privacy';
+
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="shell nav-row">
+        <a class="brand" href={base}>
+          <img src={`${base}favicon.png`} width="40" height="40" alt="" />
+          <span>POBT</span>
+        </a>
+        <nav aria-label="Primary">
+          <a href={base}>{t.back}</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="shell prose">
+      <h1>Privacy</h1>
+      <p class="updated">{t.updated}</p>
+      {t.intro.map((p) => <p set:html={p} />)}
+      {
+        t.sections.map((s) => (
+          <section>
+            <h2>{s.heading}</h2>
+            {s.paragraphs?.map((p) => <p set:html={p} />)}
+            {s.items && (
+              <ul>
+                {s.items.map((i) => <li set:html={i} />)}
+              </ul>
+            )}
+          </section>
+        ))
+      }
+    </main>
+
+    <footer>
+      <div class="shell foot-row">
+        <nav aria-label="Links">
+          <a href={base}>POBT</a>
+          <i aria-hidden="true">◆</i>
+          <a href={REPO} rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
