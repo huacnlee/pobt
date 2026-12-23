@@ -6,6 +6,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+## 0.15.9 — 2026-12-23
+
 ### Command palette
 - Press Ctrl+Shift+P or Ctrl+K (Cmd on macOS) anywhere for one search over everything: the main tabs, the game, the
   language, new, open and save, the build editor's pages, your saved builds (the most recent first), and in a build
