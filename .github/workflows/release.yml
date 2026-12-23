@@ -41,17 +41,8 @@ jobs:
   # says what is there.
   pro:
     runs-on: ubuntu-24.04
-    outputs:
-      nsh: ${{ steps.nsh.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
-      - name: The NSH nightly these packages build with
-        id: nsh
-        run: |
-          commit=$(curl -fsSL https://github.com/longbridge/nsh/releases/download/nightly/nsh-release.json |
-            sed -n 's/.*"commit": *"\([0-9a-f]\{40\}\)".*/\1/p')
-          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::No commit in the nightly's nsh-release.json"; exit 1; }
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
       - name: POBT Pro for this version
         env:
           GH_TOKEN: ${{ github.token }}
@@ -107,25 +98,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
 
+      # The CLI of the NSH release `ext/pobt-native/Cargo.lock` locks: nsh stops on an app of another one.
       - uses: native-shell/setup-nsh@v1
         with:
-          version: nightly
-
-      # nsh stops on an app whose nsh-core is another commit than its own: nsh-core (ext/pobt-native/Cargo.toml
-      # [patch.crates-io], NSH's nightly tag) locked to the commit the nightly installed was built from.
-      - name: Lock nsh-core to the NSH nightly installed
-        env:
-          PRO_NSH: ${{ needs.pro.outputs.nsh }}
-        run: |
-          commit=$(curl -fsSL https://github.com/longbridge/nsh/releases/download/nightly/nsh-release.json |
-            sed -n 's/.*"commit": *"\([0-9a-f]\{40\}\)".*/\1/p')
-          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::No commit in the nightly's nsh-release.json"; exit 1; }
-          nsh --version | grep -q " (${commit:0:7} " ||
-            { echo "::error::NSH's nightly moved while it was installed ($(nsh --version), now $commit): run again"; exit 1; }
-          # the NSH POBT Pro was built with (the `pro` job's): the app and its Pro package on one NSH
-          [ "$commit" = "$PRO_NSH" ] ||
-            { echo "::error::NSH's nightly moved since POBT Pro was built ($PRO_NSH, now $commit): run the release again"; exit 1; }
-          cargo update --quiet --manifest-path ext/pobt-native/Cargo.toml -p nsh-core --precise "$commit"
+          version: v0.11.0
 
       # The app trusts the keys `nsh.json` names (CONTRIBUTING.md "Releasing"): placeholders would ship an app that
       # takes no update.
@@ -310,7 +286,7 @@ jobs:
 
       - uses: native-shell/setup-nsh@v1
         with:
-          version: nightly
+          version: v0.11.0
 
       - name: Write the update manifest
         env:

@@ -1,8 +1,8 @@
-// Fetches a Path of Building for the tests (`POB_DIR`): its portable release without the passive trees' art and the
-// timeless jewels' data, 17 MB of its 650 MB, read out of the release's zip with ranged requests. `--builds` keeps what
-// opening a build needs besides (the golden builds, ext/pobt-native/tests/golden.rs): the trees' data and the timeless
-// jewels' tables (their `.lua` and `.json`), not the trees' art nor the timeless jewels' seeds, so a timeless jewel's
-// passives are not what they are with all of POB; `--poe2` fetches Path of Building for Path of Exile 2 (`POB2_DIR`).
+// Fetches a Path of Building for the tests (`POB_DIR`): its portable release without the passive trees and the timeless
+// jewels' seeds, 17 MB of its 650 MB, read out of the release's zip with ranged requests. The timeless jewels' tables
+// (`.lua`) stay: POB loads them as it starts. `--builds` keeps what opening a build needs besides (the golden builds,
+// ext/pobt-native/tests/golden.rs): the trees' data (their `.lua` and `.json`), not their art; without the timeless
+// jewels' seeds a timeless jewel's passives are not what they are with all of POB; `--poe2` fetches Path of Building for Path of Exile 2 (`POB2_DIR`).
 //
 //   node scripts/fetch-pob.mjs <tag> <dir> [--builds] [--poe2]
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -16,8 +16,9 @@ if (!tag || !out || flags.some((f) => f !== "--builds" && f !== "--poe2")) {
   process.exit(2);
 }
 const builds = flags.includes("--builds");
-const SKIP = ["TreeData/", "Data/TimelessJewelData/"];
-const skipped = (name) => SKIP.some((s) => name.startsWith(s)) && !(builds && /\.(lua|json)$/.test(name));
+const skipped = (name) =>
+  (name.startsWith("TreeData/") && !(builds && /\.(lua|json)$/.test(name))) ||
+  (name.startsWith("Data/TimelessJewelData/") && !(builds ? /\.(lua|json)$/ : /\.lua$/).test(name));
 const release = flags.includes("--poe2")
   ? `https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/download/${tag}/PathOfBuildingCommunity-PoE2-Portable.zip`
   : `https://github.com/PathOfBuildingCommunity/PathOfBuilding/releases/download/${tag}/PathOfBuildingCommunity-Portable.zip`;

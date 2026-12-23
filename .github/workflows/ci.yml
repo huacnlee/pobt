@@ -42,20 +42,10 @@ jobs:
           key: nsh-target-${{ steps.toolchain.outputs.cachekey }}-${{ hashFiles('ext/pobt-native/Cargo.lock') }}
           restore-keys: nsh-target-${{ steps.toolchain.outputs.cachekey }}-
 
+      # The CLI of the NSH release `ext/pobt-native/Cargo.lock` locks: nsh stops on an app of another one.
       - uses: native-shell/setup-nsh@v1
         with:
-          version: nightly
-
-      # nsh stops on an app whose nsh-core is another commit than its own: nsh-core (ext/pobt-native/Cargo.toml
-      # [patch.crates-io], NSH's nightly tag) locked to the commit the nightly installed was built from.
-      - name: Lock nsh-core to the NSH nightly installed
-        run: |
-          commit=$(curl -fsSL https://github.com/longbridge/nsh/releases/download/nightly/nsh-release.json |
-            sed -n 's/.*"commit": *"\([0-9a-f]\{40\}\)".*/\1/p')
-          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::No commit in the nightly's nsh-release.json"; exit 1; }
-          nsh --version | grep -q " (${commit:0:7} " ||
-            { echo "::error::NSH's nightly moved while it was installed ($(nsh --version), now $commit): run again"; exit 1; }
-          cargo update --quiet --manifest-path ext/pobt-native/Cargo.toml -p nsh-core --precise "$commit"
+          version: v0.11.0
 
       - name: Check
         run: nsh check
