@@ -3,7 +3,7 @@
 # from another commit, so the CLI and the nsh-core `ext/pobt-native/Cargo.lock` locks must be the same:
 # - nsh-core from crates.io: the release of its version.
 # - nsh-core from NSH's `nightly` tag: the prebuilt nightly, and Cargo.lock locked to the commit it was built from
-#   (`cargo update --precise`), whatever commit it locked before: CI and the release build with NSH's latest nightly.
+#   (`cargo update --precise`), whatever commit it locked before.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

@@ -12,10 +12,11 @@ publish = false
 nsh-icon-lucide = "0.2.5"
 nsh-icon = "0.2.5"
 nsmetry = "0.1.1"
-# nsh-core from NSH's `nightly` tag itself, not crates.io's patched: nsh reads where the app takes nsh from in its
-# declared dependencies, and builds the release runner's other crates (nsh-js, ...) from there. A crates.io
-# declaration made it build them from crates.io's 0.9.0 under a nightly bundle, which 0.15.0 could not start.
-nsh-core = { git = "https://github.com/longbridge/nsh", tag = "nightly" }
+# An NSH release from crates.io: its version in Cargo.lock is the one CI, the release and `scripts/setup-nsh.sh` install
+# the nsh CLI of. To build with NSH's nightly instead, declare it here from the `nightly` tag, not with a patch alone:
+# nsh reads where the app takes nsh from in its declared dependencies, and builds the release runner's other crates
+# (nsh-js, ...) from there.
+nsh-core = "0.11.0"
 log = "0.4"
 ab_glyph = "0.2"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"] }
@@ -50,8 +51,3 @@ opt-level = 2
 
 [profile.dev.package.pobt-native]
 opt-level = 1
-
-# The same for the crates that use nsh-core (nsh-icon, nsmetry) included: `scripts/setup-nsh.sh`
-# locally, and CI's NSH nightly with Cargo.lock locked to its commit, build with NSH's latest nightly.
-[patch.crates-io]
-nsh-core = { git = "https://github.com/longbridge/nsh", tag = "nightly" }

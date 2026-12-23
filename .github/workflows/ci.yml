@@ -42,20 +42,10 @@ jobs:
           key: nsh-target-${{ steps.toolchain.outputs.cachekey }}-${{ hashFiles('ext/pobt-native/Cargo.lock') }}
           restore-keys: nsh-target-${{ steps.toolchain.outputs.cachekey }}-
 
+      # The CLI of the NSH release `ext/pobt-native/Cargo.lock` locks: nsh stops on an app of another one.
       - uses: native-shell/setup-nsh@v1
         with:
-          version: nightly
-
-      # nsh stops on an app whose nsh-core is another commit than its own: nsh-core (ext/pobt-native/Cargo.toml
-      # [patch.crates-io], NSH's nightly tag) locked to the commit the nightly installed was built from.
-      - name: Lock nsh-core to the NSH nightly installed
-        run: |
-          commit=$(curl -fsSL https://github.com/longbridge/nsh/releases/download/nightly/nsh-release.json |
-            sed -n 's/.*"commit": *"\([0-9a-f]\{40\}\)".*/\1/p')
-          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::No commit in the nightly's nsh-release.json"; exit 1; }
-          nsh --version | grep -q " (${commit:0:7} " ||
-            { echo "::error::NSH's nightly moved while it was installed ($(nsh --version), now $commit): run again"; exit 1; }
-          cargo update --quiet --manifest-path ext/pobt-native/Cargo.toml -p nsh-core --precise "$commit"
+          version: v0.11.0
 
       - name: Check
         run: nsh check
@@ -72,7 +62,8 @@ jobs:
           key: ci-test-deps-o0
 
       # The tests that run POB's Lua (its LuaJIT, its edit boxes) need a Path of Building: its latest portable
-      # release, as POBT installs it, without the art and data they do not read, kept until a new one comes out.
+      # release, as POBT installs it, with the trees' data and the timeless jewels' tables POB loads as it starts, not
+      # their art, kept until a new one comes out.
       - name: Find Path of Building's release
         id: pob
         env:
@@ -86,11 +77,11 @@ jobs:
         id: pob-cache
         with:
           path: ${{ runner.temp }}/pob
-          key: pob-files-${{ steps.pob.outputs.tag }}-${{ hashFiles('scripts/fetch-pob.mjs') }}
+          key: pob-builds-${{ steps.pob.outputs.tag }}-${{ hashFiles('scripts/fetch-pob.mjs') }}
 
       - name: Fetch Path of Building
         if: steps.pob-cache.outputs.cache-hit != 'true'
-        run: node scripts/fetch-pob.mjs "${{ steps.pob.outputs.tag }}" "$POB_DIR"
+        run: node scripts/fetch-pob.mjs "${{ steps.pob.outputs.tag }}" "$POB_DIR" --builds
 
       - name: Test
         run: |

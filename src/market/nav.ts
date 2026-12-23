@@ -1,6 +1,6 @@
 // Where the app is: a section of the market's tabs, and the pages opened from it (an opportunity, an item). Each
-// section has a stack of its own: a tab shows its section at once, as it was left (no slide between sections; a page
-// opened in a section slides in and back as pages do).
+// section has a stack of its own: a tab shows its section at once, as it was left (no motion between sections; a
+// page opened in a section changes as the platform's pages do: at once on desktop).
 import { signal } from "nsh";
 import { createNavStack, type NavStackState } from "nsh/base";
 import { type IconName } from "../ui";
