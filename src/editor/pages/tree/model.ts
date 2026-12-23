@@ -40,6 +40,8 @@ export type Geometry = {
   ring: number;
   /** PassiveTree's `size`, the unit of PassiveTreeView's zoom. */
   size: number;
+  /** PassiveTreeView's highest zoomLevel (PoE2's POB: 20, PoE1's: 12). */
+  maxZoom?: number;
   bounds: [number, number, number, number];
 };
 
@@ -56,6 +58,7 @@ export type TreeModel = {
   classStarts: { name: string; x: number; y: number }[];
   ring: number;
   size: number;
+  maxZoom: number;
   bounds: { x0: number; y0: number; x1: number; y1: number };
   grid: Map<number, number[]>;
 };
@@ -142,6 +145,7 @@ export function buildModel(geo: Geometry, extra: Extra | undefined, shift?: AscS
     classStarts,
     ring: geo.ring,
     size: geo.size,
+    maxZoom: geo.maxZoom ?? 12,
     bounds: { x0: x0 - 200, y0: y0 - 200, x1: x1 + 200, y1: y1 + 200 },
     grid,
   };

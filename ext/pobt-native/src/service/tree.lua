@@ -170,6 +170,8 @@ return function(s)
 			ring = tree.constants and tree.constants.PSSCentreInnerRadius or 130,
 			-- PassiveTree's `size`: PassiveTreeView's scale is min(view width, height) / size × 1.2 ^ zoomLevel
 			size = tree.size,
+			-- PassiveTreeView:Zoom's highest zoomLevel: PoE2's POB zooms further in (to 20) than PoE1's (to 12)
+			maxZoom = tree.ddsMap ~= nil and 20 or 12,
 			bounds = { round(x0), round(y0), round(x1), round(y1) },
 		}
 	end

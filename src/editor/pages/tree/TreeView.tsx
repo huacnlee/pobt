@@ -107,14 +107,15 @@ export function TreeView(props: TreeViewProps) {
   const viewTick = signal(0);
   let ticks = 0;
 
-  // PassiveTreeView's zoom: min(width, height) / tree.size × 1.2 ^ zoomLevel, zoomLevel 0 to 12 (its Zoom clamps there)
+  // PassiveTreeView's zoom: min(width, height) / tree.size × 1.2 ^ zoomLevel, zoomLevel 0 to its highest (its Zoom
+  // clamps there: PoE1's POB at 12, PoE2's at 20)
   const pobScale = (level: number) => {
     const m = props.model;
     return m && m.size > 0 ? (Math.min(size.width, size.height) / m.size) * 1.2 ** level : 0;
   };
   const limits = () => {
     if (!props.model || !size.width) return { min: 0.01, max: 0.6 };
-    return { min: pobScale(0), max: pobScale(12) };
+    return { min: pobScale(0), max: pobScale(props.model.maxZoom) };
   };
 
   const setView = (x: number, y: number, s: number) => {

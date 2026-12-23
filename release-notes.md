@@ -15,6 +15,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - In the build editor, Ctrl+Shift+T shows it in English and back, as it does in the classic Path of Building.
 
 ### Build editor
+- PoE2's passive tree zooms in as far as Path of Building 2's does (zoom level 20, PoE1's stays at 12), so its
+  small nodes can be seen up close.
 - Plan points on the Tree page: give a number of points and a stat, and POBT proposes the passives to take, one step
   at a time, each weighed by Path of Building with the steps before it taken: the passive, the nodes on the way, the
   points, the gain and the total. The plan shows on the tree; Apply allocates it, or the steps up to the one chosen, as
