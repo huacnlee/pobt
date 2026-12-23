@@ -36,12 +36,16 @@ test("equips another item in a slot through POB's slot drop-down", async () => {
 // Needs an installed Path of Building. POB's "Craft item..." window makes a rare of the first base; "Add to build" keeps it.
 test("crafts an item in POB's craft window and adds it to the build", async () => {
   const app = await itemsPage();
+  // the crafted rare is named "New Item", shown by its base alone: the list's count says it was added
+  const items = () => Number(/^All items \((\d+)\)$/.exec(app.texts().find((t) => t.startsWith("All items (")) ?? "")?.[1] ?? NaN);
+  const before = items();
+  expect(before).toBeGreaterThan(0);
   await app.press("text:Craft item...");
   await app.waitFor("text:Craft Item", { timeout: 10000 });
   await app.press("text:Create");
   await app.waitFor("text:Add to build", { timeout: 10000 });
   await app.press("text:Add to build");
-  await app.waitUntil(() => app.texts().some((t) => t.startsWith("New Item")), { timeout: 15000 });
+  await app.waitUntil(() => items() === before + 1, { timeout: 15000 });
 });
 
 // Needs an installed Path of Building. POB's "Create custom..." window reads the item's text.
