@@ -62,7 +62,8 @@ jobs:
           key: ci-test-deps-o0
 
       # The tests that run POB's Lua (its LuaJIT, its edit boxes) need a Path of Building: its latest portable
-      # release, as POBT installs it, without the art and data they do not read, kept until a new one comes out.
+      # release, as POBT installs it, with the trees' data and the timeless jewels' tables POB loads as it starts, not
+      # their art, kept until a new one comes out.
       - name: Find Path of Building's release
         id: pob
         env:
@@ -76,11 +77,11 @@ jobs:
         id: pob-cache
         with:
           path: ${{ runner.temp }}/pob
-          key: pob-files-${{ steps.pob.outputs.tag }}-${{ hashFiles('scripts/fetch-pob.mjs') }}
+          key: pob-builds-${{ steps.pob.outputs.tag }}-${{ hashFiles('scripts/fetch-pob.mjs') }}
 
       - name: Fetch Path of Building
         if: steps.pob-cache.outputs.cache-hit != 'true'
-        run: node scripts/fetch-pob.mjs "${{ steps.pob.outputs.tag }}" "$POB_DIR"
+        run: node scripts/fetch-pob.mjs "${{ steps.pob.outputs.tag }}" "$POB_DIR" --builds
 
       - name: Test
         run: |
