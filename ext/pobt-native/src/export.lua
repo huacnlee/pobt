@@ -37,7 +37,8 @@ if stage == "import" and b == "" then
 		if item.pobtBases then
 			local best, bestLevel
 			for _, name in ipairs(item.pobtBases) do
-				local base = build.data.itemBases[name]
+				-- by its name; Path of Building 2 keyed them by it before 0.25
+				local base = data.getItemBase and data.getItemBase(name) or build.data.itemBases[name]
 				local req = base and base.req and base.req.level or 0
 				if base and req <= math.max(level, 1) and (not bestLevel or req > bestLevel) then
 					best, bestLevel = name, req

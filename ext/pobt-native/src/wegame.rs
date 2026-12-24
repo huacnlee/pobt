@@ -4,7 +4,8 @@
 //! answers have the layout of Path of Exile 2's character API, their text in
 //! Chinese: here it goes back to English for Path of Building 2. Names of
 //! bases, uniques and gems by their art (their icon's path, the same in every
-//! language; `scripts/tencent-stats.mjs poe2`); mods by Tencent's trade list
+//! language; `scripts/tencent-stats.mjs poe2`, and Tencent's client's own bases,
+//! `scripts/tencent-poe2-names.mjs`); mods by Tencent's trade list
 //! joined with the English one. What art leaves open (bases sharing theirs,
 //! a unique's base) Path of Building 2's data settles (`export.lua`).
 
@@ -81,16 +82,27 @@ pub fn character(code: &str) -> Result<(Value, usize), String> {
     Ok(convert(&role, &equipment, &tree, &jewels, &skills))
 }
 
-/// Names by art: `(namespace, name)`s, `ITEM` a base, `UNIQUE`, `GEM`.
-fn arts() -> &'static HashMap<String, Vec<(String, String)>> {
-    static ARTS: OnceLock<HashMap<String, Vec<(String, String)>>> = OnceLock::new();
+/// A name by its art: `ITEM` a base, `UNIQUE`, `GEM`; a base of Tencent's client with its Chinese.
+struct Named {
+    namespace: String,
+    name: String,
+    chinese: Option<String>,
+}
+
+fn arts() -> &'static HashMap<String, Vec<Named>> {
+    static ARTS: OnceLock<HashMap<String, Vec<Named>>> = OnceLock::new();
     ARTS.get_or_init(|| {
-        let mut map: HashMap<String, Vec<(String, String)>> = HashMap::new();
+        let mut map: HashMap<String, Vec<Named>> = HashMap::new();
         for (_, data) in crate::trs::files("zh-rCN/tencent-poe2/art") {
             let mut reader = csv::ReaderBuilder::new().has_headers(false).flexible(true).from_reader(data.as_slice());
             for r in reader.records().flatten() {
                 if let (Some(art), Some(ns), Some(name)) = (r.get(0), r.get(1), r.get(2)) {
-                    map.entry(art.to_string()).or_default().push((ns.to_string(), name.to_string()));
+                    let list = map.entry(art.to_string()).or_default();
+                    let chinese = r.get(3).map(str::to_string);
+                    match list.iter_mut().find(|n| n.namespace == ns && n.name == name) {
+                        Some(known) => known.chinese = known.chinese.take().or(chinese),
+                        None => list.push(Named { namespace: ns.to_string(), name: name.to_string(), chinese }),
+                    }
                 }
             }
         }
@@ -115,7 +127,21 @@ fn art(icon: &str) -> Option<String> {
 /// The English names of `namespace` with the art of `icon`.
 fn names(icon: Option<&str>, namespace: &str) -> Vec<String> {
     let Some(art) = icon.and_then(art) else { return Vec::new() };
-    arts().get(&art).into_iter().flatten().filter(|(ns, _)| ns == namespace).map(|(_, n)| n.clone()).collect()
+    arts().get(&art).into_iter().flatten().filter(|n| n.namespace == namespace).map(|n| n.name.clone()).collect()
+}
+
+/// The English names of the bases with the art of `icon`; only the one `shown` (the item's Chinese type line) names
+/// when the client's words tell which ("符文华丽外套", not "华丽外套": both have one picture).
+fn bases(icon: Option<&str>, shown: &str) -> Vec<String> {
+    let art = icon.and_then(art);
+    let told: Vec<String> = art
+        .and_then(|a| arts().get(&a))
+        .into_iter()
+        .flatten()
+        .filter(|n| n.namespace == "ITEM" && n.chinese.as_deref() == Some(shown.trim()))
+        .map(|n| n.name.clone())
+        .collect();
+    if told.is_empty() { names(icon, "ITEM") } else { told }
 }
 
 /// Tencent's markup as the text it shows: "[Fire|火焰]" as "火焰".
@@ -221,7 +247,7 @@ fn item(src: &Value, missed: &mut usize) -> Option<Value> {
         out["name"] = first.clone().into();
         out["pobtUniques"] = uniques.into();
     } else {
-        let bases = names(icon, "ITEM");
+        let bases = bases(icon, &unmark(src["typeLine"].as_str().unwrap_or("")));
         let Some(first) = bases.first() else {
             log::info!("wegame: unknown base: {}", src["typeLine"]);
             return None;
@@ -381,6 +407,41 @@ mod tests {
         assert_eq!(art(icon).as_deref(), Some("2DItems/Belts/Uniques/Mageblood"));
         assert_eq!(names(Some(icon), "UNIQUE"), ["Mageblood"]);
         assert_eq!(unmark("[Attack|攻击]速度提高 2%"), "攻击速度提高 2%");
+    }
+
+    /// A base Exiled Exchange 2 has no picture for, by the client's own; of the bases sharing it, the one the Chinese names.
+    #[test]
+    fn bases_by_art_and_words() {
+        use base64::engine::general_purpose::STANDARD;
+        let icon = format!("https://x/gen/image/{}/y/z.png", STANDARD.encode(r#"[25,14,{"f":"2DItems/Armours/BodyArmours/Basetypes/BodyDex15"}]"#));
+        let base = |zh: &str| item(&json!({ "icon": icon, "frameType": 2, "name": "日象 避难所", "typeLine": zh }), &mut 0).unwrap();
+        let plain = base("华丽外套");
+        assert_eq!(plain["baseType"], "Adorned Coat");
+        assert!(plain["pobtBases"].is_null());
+        assert_eq!(base("符文华丽外套")["baseType"], "Runeforged Adorned Coat");
+        assert_eq!(base("?")["pobtBases"].as_array().unwrap().len(), 3);
+    }
+
+    /// A coat worn arrives in the build Path of Building 2 (`POB2_DIR`, once it knows the base) makes.
+    #[test]
+    fn worn_coat_exported() {
+        use base64::engine::general_purpose::STANDARD;
+        let Some(dir) = std::env::var_os("POB2_DIR").map(std::path::PathBuf::from) else { return };
+        let bodies = std::fs::read_to_string(dir.join("Data/Bases/body.lua")).unwrap();
+        if !bodies.contains("\"Adorned Coat\"") {
+            eprintln!("this Path of Building 2 has no Adorned Coat: skipped");
+            return;
+        }
+        let icon = format!("https://x/gen/image/{}/y/z.png", STANDARD.encode(r#"[25,14,{"f":"2DItems/Armours/BodyArmours/Basetypes/BodyDex15"}]"#));
+        let equipment = json!({ "equipments": [{
+            "id": "a", "icon": icon, "inventoryId": "BodyArmour", "frameType": 2, "ilvl": 80, "name": "日象 避难所", "typeLine": "华丽外套",
+            "explicitMods": ["+157 生命上限"], "requirements": [{ "name": "等级", "type": 62, "values": [["73", 0]] }],
+        }] });
+        let role = json!({ "name": "S", "class_name": "Deadeye", "level": 90 });
+        let tree = json!({ "talent_tree": { "hashes": [], "specialisations": {}, "jewel_data": {} } });
+        let (char, _) = convert(&role, &equipment, &tree, &Value::Null, &Value::Null);
+        let out = crate::host::export(dir, "WeGame".into(), char.to_string(), String::new(), String::new(), |s| eprintln!("step: {s}")).unwrap();
+        assert!(out.xml.contains("Adorned Coat"), "{}", out.xml);
     }
 
     /// A support's tier by its numeral, its art shared by all tiers.

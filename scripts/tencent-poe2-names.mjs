@@ -8,6 +8,9 @@
 // Words (by their row, the English name in both). The client is read with pathofexile-dat (its bundles, MIT), which
 // Bun installs on its own; a row is written when its Chinese is on the trade site. Run again when a league comes out,
 // with the client updated:
+// Also trs/zh-rCN/tencent-poe2/art/client.csv: every base item of the client by its picture's path (the ItemVisualIdentity
+// its row refers to), with its English and Chinese, which WeGame's characters are read back by (wegame.rs): art.csv
+// beside it, from Exiled Exchange 2, has no picture for many of them.
 //   bun scripts/tencent-poe2-names.mjs "C:/WeGameApps/WeGameApps/rail_apps/流放之路：降临(2002052)"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { readFile } from "fs/promises";
@@ -22,6 +25,7 @@ const ENGLISH = "https://raw.githubusercontent.com/Kvan7/Exiled-Exchange-2/maste
 const SCHEMA = "https://github.com/poe-tool-dev/dat-schema/releases/download/latest/schema.min.json";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const OUT = new URL("../trs/zh-rCN/tencent-poe2/game.csv", import.meta.url);
+const ART = new URL("../trs/zh-rCN/tencent-poe2/art/client.csv", import.meta.url);
 // Words.Wordlist of the uniques' names.
 const UNIQUE_NAMES = 6;
 
@@ -166,6 +170,21 @@ if (kept) console.log(`${kept} names the site lists no more, kept from the file`
 mkdirSync(new URL(".", OUT), { recursive: true });
 const q = (s) => `"${s.replaceAll('"', '""')}"`;
 writeFileSync(OUT, rows.map(([en, zh, kind]) => `${q(en)},${q(zh)},${kind}`).join("\n") + "\n");
+
+// the bases by their picture (gems, which a character's skills name, are art.csv's)
+const [visuals, english, chinese] = await Promise.all([
+  table("Data/Balance", "ItemVisualIdentity", ["DDSFile"]),
+  table("Data/Balance", "BaseItemTypes", ["Name", "ItemVisualIdentity"]),
+  table("Data/Balance/Simplified Chinese", "BaseItemTypes", ["Name"]),
+]);
+const arts = new Set();
+english.forEach((row, i) => {
+  const art = visuals[row.ItemVisualIdentity]?.DDSFile.match(/^Art\/(2DItems\/(?!Gems\/).+)\.dds$/)?.[1];
+  const [en, zh] = [clean(row.Name), clean(chinese[i].Name)];
+  if (art && en && zh && !en.startsWith("[DNT]")) arts.add([art, "ITEM", en, zh].map(q).join(","));
+});
+writeFileSync(ART, [...arts].sort().join("\n") + "\n");
+console.log(`${arts.size} bases by their picture: ${ART.pathname}`);
 
 for (const [kind, [paired, unpaired]] of Object.entries(kinds)) {
   console.log(`${kind}: ${paired} paired, ${unpaired.length} not in the client${unpaired.length ? `: ${[...new Set(unpaired)].join(", ")}` : ""}`);
