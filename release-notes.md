@@ -10,9 +10,19 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   does not have yet, and the game then refused the whole filter ("BaseType ... no exact match"). POBT now leaves out the
   names your installed games lack; they come back once the game is updated. Press Update all on the Filters page, then
   reload the filter in the game.
-- Import from WeGame (Path of Exile 2): items on many bases, such as the Adorned Coat (华丽外套), no longer go missing, and
+- Import from WeGame (Path of Exile 2): items on many bases, such as the Adorned Coat (华丽外套), and uniques such as The Flame of Hope (希望之火) no longer go missing, and
   a Runeforged base is no longer taken for its plain one. A base new in the game also needs a Path of Building 2 that
   knows it (0.28.1 for the Adorned Coat).
+- Path of Building updates itself: an update it has downloaded goes in when POBT starts, instead of waiting for a button.
+  One downloaded while POBT runs shows across the top of the build editor, with its version, to apply at once or later.
+- App menu › Update Path of Building: checks, downloads and puts in the updates of both games' Path of Building at once.
+- Updating Path of Building keeps the builds you have open, with their unsaved changes.
+- Import from WeGame (Path of Exile 2): an amulet's anointment (配置 …) is no longer lost.
+- Characters of one game import while the build editor has the other game's builds open: no more "restart POBT to
+  export".
+- Price check (Path of Exile 2, Tencent): 194 mods the game words otherwise than the trade site, such as poison
+  duration, are recognised.
+- Importing a character says in a toast which items were left out because your Path of Building does not know them yet.
 - POBT Pro, Alternatives, Gems: see more supports than the first few; rank them by damage, damage and effective HP
   together, effective HP or price; each shows its picture, its effective HP and what else it changes, with the full gem
   tooltip on hover.
