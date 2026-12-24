@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::{BTreeSet, HashMap},
+    collections::{BTreeSet, HashMap, HashSet},
     fs,
     io::{Read, Write},
     path::Path,
@@ -100,6 +100,117 @@ fn fetch(game: &str, level: usize) -> Result<String, String> {
         return Err("Invalid NeverSink download".into());
     }
     Ok(data.trim_start_matches('\u{feff}').to_owned())
+}
+
+/// The base items of each installed client of `game` (their names in lower case). A client's tables are read once
+/// after each update of the game (its index alone is 100 MB) and kept beside the downloaded filters.
+fn client_bases(game: &str) -> Vec<Vec<String>> {
+    #[derive(Serialize, Deserialize)]
+    struct Bases {
+        stamp: String,
+        game: String,
+        names: Vec<String>,
+    }
+    let read = |root: &str| -> Option<Bases> {
+        use crate::patch::apply;
+        let stamp = apply::stamp(Path::new(root))?;
+        let kept = crate::images::cache_dir()
+            .join("filters")
+            .join(format!("bases-{}.json", &digest(root)[..16]));
+        if let Some(bases) = fs::read(&kept)
+            .ok()
+            .and_then(|b| serde_json::from_slice::<Bases>(&b).ok())
+            .filter(|b| b.stamp == stamp)
+        {
+            return Some(bases);
+        }
+        match apply::base_names(Path::new(root)) {
+            Ok((game, names)) => {
+                let bases = Bases {
+                    stamp,
+                    game: game.into(),
+                    names: names.iter().map(|n| n.to_lowercase()).collect(),
+                };
+                if let Err(e) = replace(&kept, &serde_json::to_vec(&bases).unwrap_or_default()) {
+                    log::warn!("Caching {}: {e}", kept.display());
+                }
+                Some(bases)
+            }
+            Err(e) => {
+                log::warn!("filters: the base items of {root}: {e}");
+                None
+            }
+        }
+    };
+    crate::patch::apply::find_installs()
+        .iter()
+        .filter_map(|root| read(root))
+        .filter(|b| b.game == game && !b.names.is_empty())
+        .map(|b| b.names)
+        .collect()
+}
+
+/// `source` as every one of `clients` loads it. The game refuses a whole filter for one base type it does not have,
+/// and NeverSink's follows the newest version of the game, which Tencent's client gets later: the names a client lacks
+/// are left out, and a rule with none left (it could match nothing there) with them.
+fn compatible(source: &str, clients: &[Vec<String>]) -> String {
+    let exactly: Vec<HashSet<&str>> = clients
+        .iter()
+        .map(|bases| bases.iter().map(String::as_str).collect())
+        .collect();
+    let known = |name: &str, exact: bool| {
+        let name = name.to_lowercase();
+        clients.iter().zip(&exactly).all(|(bases, exactly)| {
+            if exact {
+                exactly.contains(name.as_str())
+            } else {
+                bases.iter().any(|b| b.contains(&name))
+            }
+        })
+    };
+    let mut output = String::with_capacity(source.len());
+    let mut left_out: BTreeSet<&str> = BTreeSet::new();
+    let mut block: Vec<String> = Vec::new();
+    let mut dead = false;
+    let mut flush = |block: &mut Vec<String>, dead: &mut bool| {
+        for line in block.drain(..) {
+            // The comments after a rule are the next section's.
+            if !*dead || tokens(&line).next().is_none() {
+                output.push_str(&line);
+                output.push('\n');
+            }
+        }
+        *dead = false;
+    };
+    for line in source.lines() {
+        if matches!(tokens(line).next(), Some("Show" | "Hide" | "Minimal")) {
+            flush(&mut block, &mut dead);
+        }
+        let mut kept = line.to_owned();
+        if tokens(line).next() == Some("BaseType") {
+            let code = line.split('#').next().unwrap_or("");
+            let (condition, list) = code.split_at(code.find('"').unwrap_or(code.len()));
+            let operator = condition.trim().trim_start_matches("BaseType").trim();
+            if matches!(operator, "" | "=" | "==") && !list.is_empty() {
+                let (have, lack): (Vec<&str>, Vec<&str>) = list
+                    .split('"')
+                    .skip(1)
+                    .step_by(2)
+                    .partition(|n| known(n, operator == "=="));
+                if !lack.is_empty() {
+                    left_out.extend(lack);
+                    dead |= have.is_empty();
+                    kept = format!("{condition}\"{}\"", have.join("\" \""));
+                }
+            }
+        }
+        block.push(kept);
+    }
+    flush(&mut block, &mut dead);
+    if !left_out.is_empty() {
+        log::info!("filters: not in the installed game, left out: {left_out:?}");
+    }
+    output
 }
 
 const MANIFEST: &str = include_str!("mapping.json");
@@ -532,6 +643,8 @@ pub fn api(game: &str, action: &str, language: &str) -> String {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
     });
+    // Read only when a filter is downloaded, once for all its levels.
+    let bases = std::cell::LazyCell::new(|| client_bases(game));
     let result = dirs::document_dir()
         .ok_or_else(|| "Documents unavailable".to_string())
         .and_then(|dir| {
@@ -540,7 +653,7 @@ pub fn api(game: &str, action: &str, language: &str) -> String {
                 &dir.join("My Games"),
                 game,
                 action,
-                fetch,
+                |game, level| fetch(game, level).map(|source| compatible(&source, &bases)),
                 download_sounds,
             )
         });

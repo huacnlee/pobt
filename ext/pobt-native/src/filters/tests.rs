@@ -17,6 +17,50 @@ fn exact_groups() {
     assert_eq!(render(&partial).0, partial);
 }
 
+/// A name one client lacks is left out, a rule with none left goes, and the rest stays as it was.
+#[test]
+fn bases_a_client_lacks() {
+    let source = "# head\nShow # a\n\tBaseType == \"Gold Ring\" \"New Ring\"\n\tSetFontSize 40\nShow\n\tBaseType == \"New Ring\"\n\tContinue\n\n# next\nHide\n\tBaseType \"Ring\"\n\tClass \"Rings\"\n";
+    // in no order: the game's names are sorted before they are in lower case
+    let old = vec!["iron ring".to_string(), "gold ring".to_string()];
+    let new = vec!["zeal".to_string(), "new ring".to_string(), "a".to_string(), "gold ring".to_string()];
+    assert_eq!(compatible(source, &[]), source);
+    assert_eq!(compatible(source, std::slice::from_ref(&new)), source);
+    assert_eq!(
+        compatible(source, &[new, old]),
+        "# head\nShow # a\n\tBaseType == \"Gold Ring\"\n\tSetFontSize 40\n\n# next\nHide\n\tBaseType \"Ring\"\n\tClass \"Rings\"\n"
+    );
+}
+
+/// NeverSink's filters of today against the games installed here.
+#[test]
+#[ignore = "requires GitHub and an installed game"]
+fn live_bases() {
+    for game in ["poe1", "poe2"] {
+        let start = std::time::Instant::now();
+        let clients = client_bases(game);
+        println!("{game}: {} clients in {:?}", clients.len(), start.elapsed());
+        for level in 0..LEVELS.len() {
+            let source = fetch(game, level).unwrap();
+            let body = compatible(&source, &clients);
+            println!("{game} {level}: {} -> {} lines", source.lines().count(), body.lines().count());
+            assert_eq!(body, compatible(&body, &clients));
+            // only names a client lacks are gone
+            let quoted = |text: &str| -> BTreeSet<String> {
+                text.lines()
+                    .filter(|l| tokens(l).next() == Some("BaseType") && l.contains("=="))
+                    .flat_map(|l| l.split('"').skip(1).step_by(2).map(str::to_lowercase).collect::<Vec<_>>())
+                    .collect()
+            };
+            let kept = quoted(&body);
+            for name in quoted(&source).difference(&kept) {
+                assert!(clients.iter().any(|c| !c.contains(name)), "{name} is in every client");
+            }
+            assert!(clients.is_empty() || !body.contains("BaseType == \"\""));
+        }
+    }
+}
+
 fn audio(value: &str) -> Result<Vec<u8>, String> {
     let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     for name in PACK.files.values() {

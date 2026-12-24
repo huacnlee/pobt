@@ -478,6 +478,29 @@ pub fn restore(root: &Path) -> io::Result<bool> {
     Ok(true)
 }
 
+/// When the client in `root` last changed: the size and time of the file its index is in (`base_names`' answer holds
+/// until then).
+pub fn stamp(root: &Path) -> Option<String> {
+    let ggpk = root.join("Content.ggpk");
+    let file = if ggpk.is_file() { ggpk } else { root.join("Bundles2").join("_.index.bin") };
+    let meta = std::fs::metadata(file).ok()?;
+    let time = meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?;
+    Some(format!("{}-{}", meta.len(), time.as_nanos()))
+}
+
+/// The game of the client in `root` and the English name of every base item it has, as shipped.
+pub fn base_names(root: &Path) -> io::Result<(&'static str, Vec<String>)> {
+    let mut store = Store::open(root, false)?;
+    let index = Index::parse(&store.read("_.index.bin")?)?;
+    let game = if index.find("data/balance/baseitemtypes.datc64").is_some() { "poe2" } else { "poe1" };
+    let mut files = Files::new(&mut store, index);
+    let table = Table::parse(files.read(&table_path(game, "", "baseitemtypes"))?)?;
+    let mut names: Vec<String> = (0..table.rows).filter_map(|r| table.string(r, BASE_NAME)).map(|n| strip(&n)).filter(|n| !n.is_empty()).collect();
+    names.sort();
+    names.dedup();
+    Ok((game, names))
+}
+
 /// Folders where a game is often installed, of those that hold one.
 pub fn find_installs() -> Vec<String> {
     let mut found = Vec::new();
