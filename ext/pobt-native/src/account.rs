@@ -726,8 +726,9 @@ fn free_path(dir: &Path, name: &str) -> PathBuf {
     path
 }
 
-/// The character made a build: `{ code, untranslated }` (`untranslated`: the
-/// lines of mods left in Chinese); the build kept for `BUILD`.
+/// The character made a build: `{ code, untranslated, missing }` (`untranslated`: the
+/// lines of mods left in Chinese; `missing`: the items POB left
+/// out, not knowing their bases); the build kept for `BUILD`.
 fn export(req: &Request) -> Result<Value, String> {
     let account = &req.account;
     let character = req.character.clone().ok_or("no character")?;
@@ -782,7 +783,8 @@ fn export(req: &Request) -> Result<Value, String> {
         passives.to_string(),
         set_step,
     )?;
-    Ok(serde_json::json!({ "code": keep_build(req, &name, out), "untranslated": missed }))
+    let missing = out.missing.clone();
+    Ok(serde_json::json!({ "code": keep_build(req, &name, out), "untranslated": missed, "missing": missing }))
 }
 
 /// The build made kept for `save_build`, which asks where: in POB's builds
@@ -813,7 +815,8 @@ fn export_poe2(req: &Request, name: &str, key: (String, String), kept: Option<Va
     };
     // The character alone: Path of Building 2 reads its items and passives from it.
     let out = crate::host::export(PathBuf::from(&req.pob_dir), name.to_string(), char.to_string(), String::new(), String::new(), set_step)?;
-    Ok(serde_json::json!({ "code": keep_build(req, name, out), "untranslated": 0 }))
+    let missing = out.missing.clone();
+    Ok(serde_json::json!({ "code": keep_build(req, name, out), "untranslated": 0, "missing": missing }))
 }
 
 /// A WeGame character made a build: its items and passives in English (`wegame`), imported by Path of Building 2's
@@ -823,7 +826,8 @@ fn export_wegame(req: &Request, name: &str) -> Result<Value, String> {
     set_step("translating");
     let (char, missed) = crate::wegame::character(&code)?;
     let out = crate::host::export(PathBuf::from(&req.pob_dir), name.to_string(), char.to_string(), String::new(), String::new(), set_step)?;
-    Ok(serde_json::json!({ "code": keep_build(req, name, out), "untranslated": missed }))
+    let missing = out.missing.clone();
+    Ok(serde_json::json!({ "code": keep_build(req, name, out), "untranslated": missed, "missing": missing }))
 }
 
 #[cfg(test)]

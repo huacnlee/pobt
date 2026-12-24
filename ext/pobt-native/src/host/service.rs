@@ -61,6 +61,19 @@ struct Job {
 /// The job that registers a module given at run time (`register`): its name is the job's `args`.
 const REGISTER: &str = "\0register";
 
+/// The job that keeps the service still (`with_folder`): answered once nothing of its POB uses the process's folder, then
+/// held until its `Hold` is dropped.
+const HOLD: &str = "\0hold";
+
+/// What a held service waits on: closed when the POB of the other folder is done.
+static HELD: Mutex<Option<mpsc::Receiver<()>>> = Mutex::new(None);
+
+/// Held while a POB takes the process's folder, which POB reads its files from by relative paths: one at a time.
+static FOLDER: Mutex<()> = Mutex::new(());
+
+/// How long a held service may take to finish what it does (POB's update downloading) before it is given up on.
+const HOLD_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
+
 /// The modules given at run time (`register`), by name, in the order given: each service registers them as it starts,
 /// after the built-in ones.
 static REGISTERED: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
@@ -105,12 +118,10 @@ pub fn start(pob_dir: PathBuf) -> String {
         drop(r.jobs);
         let _ = r.thread.join();
     }
-    // A runtime update POB downloaded goes in before its DLLs load (in a POBT that loaded them already, at its next
-    // start: `apply_update`).
-    if lua::loaded_from().is_none() {
-        if let Err(e) = crate::install::apply_runtime_update(&pob_dir) {
-            log::warn!("updating Path of Building's runtime: {e}");
-        }
+    // An update POB downloaded goes in before it loads (in a POBT that loaded its DLLs already, at its next start, or
+    // by `apply_update`).
+    if let Err(e) = crate::install::apply_waiting(&pob_dir, lua::loaded_from()) {
+        log::warn!("updating Path of Building: {e}");
     }
     if let Err(e) = lua::init(&pob_dir) {
         set_status("failed", &e, "");
@@ -129,6 +140,71 @@ pub fn start(pob_dir: PathBuf) -> String {
     };
     *running = Some(Running { pob_dir, jobs: tx, thread });
     String::new()
+}
+
+/// Whether the service runs, on the POB in `pob_dir` or on another.
+pub fn running_in(pob_dir: &std::path::Path) -> Option<bool> {
+    RUNNING.lock().unwrap().as_ref().map(|r| r.pob_dir == pob_dir)
+}
+
+/// The process's folder and what runs, both held. A `start` holds what runs while the service it stops may wait for the
+/// folder: the folder is let go until it is done.
+fn hold_folder() -> (std::sync::MutexGuard<'static, ()>, std::sync::MutexGuard<'static, Option<Running>>) {
+    loop {
+        let folder = FOLDER.lock().unwrap_or_else(|e| e.into_inner());
+        match RUNNING.try_lock() {
+            Ok(running) => return (folder, running),
+            Err(std::sync::TryLockError::Poisoned(e)) => return (folder, e.into_inner()),
+            Err(std::sync::TryLockError::WouldBlock) => {}
+        }
+        drop(folder);
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+}
+
+/// Runs `f`, which changes the files in `pob_dir`, while no POB reads them: true once done, false when the service runs
+/// there (it started since). One starting there waits.
+pub fn unless_running(pob_dir: &std::path::Path, f: impl FnOnce() -> Result<(), String>) -> Result<bool, String> {
+    let (_folder, running) = hold_folder();
+    if running.as_ref().is_some_and(|r| r.pob_dir == pob_dir) {
+        return Ok(false);
+    }
+    f().map(|()| true)
+}
+
+/// Runs `f` with the process in `pob_dir`, for a POB of its own there (`host::export`): the service's POB of the other
+/// game, if it runs, does nothing meanwhile (its build stays as it is, its requests wait), then goes on in its folder.
+/// `f` hears whether the service runs on `pob_dir` itself (asking here would wait for a `start` that waits for this).
+/// "busy" when it does not come to rest.
+pub fn with_folder<T>(pob_dir: &std::path::Path, f: impl FnOnce(bool) -> Result<T, String>) -> Result<T, String> {
+    let (_folder, running) = hold_folder();
+    let mut back = None;
+    // Dropped at the end, which lets the service go on.
+    let (_hold, held) = mpsc::channel::<()>();
+    let (reply, still) = oneshot::channel();
+    let mut here = false;
+    if let Some(r) = running.as_ref() {
+        here = r.pob_dir == pob_dir;
+        if !here {
+            *HELD.lock().unwrap() = Some(held);
+            if r.jobs.send(Job { op: HOLD.into(), args: String::new(), reply }).is_ok() {
+                back = Some(r.pob_dir.clone());
+            }
+        }
+    }
+    drop(running);
+    if back.is_some() && still.blocking_recv().is_ok_and(|a| a == "busy") {
+        return Err("busy".into());
+    }
+    set_dll_directory(pob_dir);
+    let out = std::env::set_current_dir(pob_dir).map_err(|e| format!("{}: {e}", pob_dir.display())).and_then(|()| f(here));
+    if let Some(dir) = back {
+        set_dll_directory(&dir);
+        if let Err(e) = std::env::set_current_dir(&dir) {
+            log::error!("{}: {e}", dir.display());
+        }
+    }
+    out
 }
 
 /// Applies the update Path of Building downloaded (`pobUpdate`), as its Update button does: the service stops, the
@@ -204,10 +280,13 @@ pub fn pob_dir() -> Option<PathBuf> {
 }
 
 fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
-    set_dll_directory(&pob_dir);
-    if let Err(e) = std::env::set_current_dir(&pob_dir) {
-        set_status("failed", &format!("{}: {e}", pob_dir.display()), "");
-        return;
+    {
+        let _folder = FOLDER.lock().unwrap_or_else(|e| e.into_inner());
+        set_dll_directory(&pob_dir);
+        if let Err(e) = std::env::set_current_dir(&pob_dir) {
+            set_status("failed", &format!("{}: {e}", pob_dir.display()), "");
+            return;
+        }
     }
     let shared = Shared::new();
     // POB's text stays English: the screens translate what they show.
@@ -262,6 +341,23 @@ fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
                 }
                 l.set_top(base);
             }
+            continue;
+        }
+        if job.op == HOLD {
+            let Some(held) = HELD.lock().unwrap().take() else { continue };
+            // Its sub scripts and its workers read the folder too.
+            let since = std::time::Instant::now();
+            while super::with_host(|h| !h.subs.is_empty()).unwrap_or(false) && since.elapsed() < HOLD_WAIT {
+                super::run_subscripts(l);
+                std::thread::sleep(std::time::Duration::from_millis(4));
+            }
+            if since.elapsed() >= HOLD_WAIT {
+                let _ = job.reply.send("busy".into());
+                continue;
+            }
+            super::pool::shutdown();
+            let _ = job.reply.send(String::new());
+            let _ = held.recv();
             continue;
         }
         // What POB's sub scripts (its update check, its downloads) finished meanwhile, as its window's frames would.
@@ -356,17 +452,24 @@ pub(super) fn run(l: Lua, shared: &Arc<Shared>, op: &str, args: &str) -> Result<
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     fn block<F: std::future::Future>(f: F) -> F::Output {
         tokio::runtime::Builder::new_current_thread().build().unwrap().block_on(f)
     }
 
+    /// The service is one for the process: its tests, of either game's POB, go one after another.
+    pub(crate) fn one_at_a_time() -> std::sync::MutexGuard<'static, ()> {
+        static ONE: Mutex<()> = Mutex::new(());
+        ONE.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     /// Needs `POB_DIR` and `POB2_DIR` (both games' Path of Building) and `POBT_TEST_BUILD2` (a PoE2 build's XML):
     /// one process runs one, then the other, as switching games in POBT does.
     #[test]
     fn switches_games() {
+        let _one = one_at_a_time();
         let (Some(dir), Some(dir2), Some(xml)) =
             (std::env::var_os("POB_DIR"), std::env::var_os("POB2_DIR"), std::env::var_os("POBT_TEST_BUILD2"))
         else {
@@ -389,10 +492,77 @@ mod tests {
         assert!(opened.contains("\"ok\""), "{opened}");
     }
 
+    /// A character of one game made a build while the build screens run the other's Path of Building (`POB_DIR`,
+    /// `POB2_DIR`): no start again, and the build open stays, answered for in its own folder.
+    #[test]
+    fn exports_beside_the_other_game() {
+        let _one = one_at_a_time();
+        let (Some(dir), Some(dir2)) = (std::env::var_os("POB_DIR").map(PathBuf::from), std::env::var_os("POB2_DIR").map(PathBuf::from)) else {
+            eprintln!("POB_DIR or POB2_DIR not set: skipped");
+            return;
+        };
+        let at = |d: &std::path::Path| std::env::current_dir().unwrap().canonicalize().unwrap() == d.canonicalize().unwrap();
+        assert_eq!(start(dir.clone()), "");
+        while status().contains("\"loading\"") {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        assert!(status().contains("\"ready\""), "{}", status());
+        let opened = block(request("new".into(), String::new()));
+        assert!(!opened.contains("\"err\""), "{opened}");
+        let before = block(request("summary".into(), "{}".into()));
+        let char = serde_json::json!({
+            "name": "Other", "class": "Witch", "level": 10, "league": "Standard", "equipment": [], "skills": [], "jewels": [],
+            "passives": { "hashes": [], "specialisations": {}, "skill_overrides": {}, "jewel_data": {}, "quest_stats": [] },
+        });
+        let out = crate::host::export(dir2, "Other".into(), char.to_string(), String::new(), String::new(), |_| {}).unwrap();
+        assert!(out.xml.contains("<PathOfBuilding2>"), "{}", out.xml);
+        assert!(at(&dir));
+        assert_eq!(block(request("summary".into(), "{}".into())), before);
+        let again = block(request("new".into(), String::new()));
+        assert!(!again.contains("\"err\""), "{again}");
+    }
+
+    /// A build open while an update goes in is opened again after it as it was, unsaved changes and all (`POB2_DIR`).
+    #[test]
+    fn keeps_the_build_over_an_update() {
+        let _one = one_at_a_time();
+        let Some(dir) = std::env::var_os("POB2_DIR").map(PathBuf::from) else {
+            eprintln!("POB2_DIR not set: skipped");
+            return;
+        };
+        let ready = || {
+            assert_eq!(start(dir.clone()), "");
+            while status().contains("\"loading\"") {
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            assert!(status().contains("\"ready\""), "{}", status());
+        };
+        let ask = |op: &str, args: serde_json::Value| -> serde_json::Value {
+            let answer = block(request(op.into(), args.to_string()));
+            assert!(!answer.contains("\"err\""), "{op}: {answer}");
+            serde_json::from_str::<serde_json::Value>(&answer).unwrap()["ok"].clone()
+        };
+        let none = || serde_json::json!({});
+        ready();
+        ask("new", none());
+        ask("closed", none());
+        ask("notes.write", serde_json::json!({ "text": "kept over the update" }));
+        ask("leave", none());
+        let left = ask("closed", none());
+        assert!(left["now"].is_null(), "{left}");
+        let kept = &left["builds"][0];
+        assert_eq!(apply_update(), "");
+        ready();
+        ask("open", serde_json::json!({ "xml": kept["xml"], "name": kept["summary"]["name"], "unsaved": true }));
+        assert_eq!(ask("notes.read", none())["text"], "kept over the update");
+        assert_eq!(ask("summary", none())["unsaved"], true);
+    }
+
     /// Path of Building's own update, as the build list shows it: its version, whether one is ready; and a check the
     /// user asks for runs POB's `UpdateCheck.lua` and its answer comes back. Needs `POB_DIR`; skipped without it.
     #[test]
     fn reports_its_own_update() {
+        let _one = one_at_a_time();
         let Some(dir) = std::env::var_os("POB_DIR") else {
             eprintln!("POB_DIR not set: skipped");
             return;
@@ -446,6 +616,7 @@ mod tests {
     /// Needs `POB_DIR`; skipped without it.
     #[test]
     fn registers_modules_at_run_time() {
+        let _one = one_at_a_time();
         let Some(dir) = std::env::var_os("POB_DIR") else {
             eprintln!("POB_DIR not set: skipped");
             return;
@@ -463,6 +634,7 @@ mod tests {
     /// Needs `POB_DIR` (an installed Path of Building) and `POBT_TEST_BUILD` (a build's XML); skipped without them.
     #[test]
     fn opens_a_build_and_reads_its_sidebar() {
+        let _one = one_at_a_time();
         let (Some(dir), Some(xml)) = (std::env::var_os("POB_DIR"), std::env::var_os("POBT_TEST_BUILD")) else {
             eprintln!("POB_DIR or POBT_TEST_BUILD not set: skipped");
             return;
@@ -501,6 +673,7 @@ mod tests {
     /// opens again with its file and its unsaved mark. Needs `POB_DIR` and `POBT_TEST_BUILD`; skipped without them.
     #[test]
     fn keeps_the_builds_it_closes() {
+        let _one = one_at_a_time();
         let (Some(dir), Some(xml)) = (std::env::var_os("POB_DIR"), std::env::var_os("POBT_TEST_BUILD")) else {
             eprintln!("POB_DIR or POBT_TEST_BUILD not set: skipped");
             return;

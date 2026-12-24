@@ -84,6 +84,19 @@ fn proxied(url: &str, on: bool) -> String {
     if on && github { format!("{GITHUB_PROXY}{url}") } else { url.to_string() }
 }
 
+/// Whether this is `nsh test`'s runner (`nsh-app-…-test`), the app headless: it reads the user's settings and their Path
+/// of Building, and must change neither.
+pub fn screen_test() -> bool {
+    static TEST: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *TEST.get_or_init(|| {
+        let exe = std::env::current_exe().ok();
+        exe.as_deref().and_then(Path::file_stem).and_then(|s| s.to_str()).is_some_and(|s| s.starts_with("nsh-app-") && s.ends_with("-test"))
+    })
+}
+
+/// What a screen test saved, in place of the user's file.
+static TEST_SAVED: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+
 fn file() -> Option<PathBuf> {
     let dir = dirs::config_dir()?.join("pobt");
     std::fs::create_dir_all(&dir).ok()?;
@@ -92,8 +105,11 @@ fn file() -> Option<PathBuf> {
 
 impl Settings {
     pub fn load() -> Self {
-        let mut s: Settings = file()
-            .and_then(|f| std::fs::read(f).ok())
+        let mut s: Settings = TEST_SAVED
+            .lock()
+            .unwrap()
+            .clone()
+            .or_else(|| file().and_then(|f| std::fs::read(f).ok()))
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
         USE_GITHUB_PROXY.store(s.github_proxy, Ordering::Relaxed);
@@ -108,7 +124,10 @@ impl Settings {
 
     pub fn save(&self) {
         USE_GITHUB_PROXY.store(self.github_proxy, Ordering::Relaxed);
-        if let (Some(f), Ok(json)) = (file(), serde_json::to_vec_pretty(self)) {
+        let Ok(json) = serde_json::to_vec_pretty(self) else { return };
+        if screen_test() {
+            *TEST_SAVED.lock().unwrap() = Some(json);
+        } else if let Some(f) = file() {
             let _ = std::fs::write(f, json);
         }
     }

@@ -9,11 +9,12 @@ import title from "../assets/ui/title.png";
 import { GATE } from "./gate";
 import { BODY, BrassButton as Button, C, DISPLAY, ENGRAVED, Field, Gate, GoldCheckbox, GoldRule as Rule, KeptScreen, Plaque, PressButton, PrimaryButton, say, Segmented, TextLink, TreeRow, textIn, treeRows } from "./ui/launcher";
 import { BuildEditor, editorBack, editorBackLabel, editorScreen, lastPage, page } from "./editor/BuildEditor";
-import { resumeOpenBuild } from "./editor/session";
+import { pobUpdate, resumeOpenBuild } from "./editor/session";
+import { pobUpdateLabel, pobUpdating, updatePobs } from "./pob-update";
 import { useNsMetry, useScreenTracking } from "nsmetry";
 import { nsmetry } from "./analytics";
 import { Icon } from "nsh-icon";
-import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Crown, ExternalLink, Funnel, Gauge, Globe, Languages, LogOut, Menu as MenuIcon, Plug, RefreshCw, ScrollText, Share2, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
+import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Crown, Download, ExternalLink, Funnel, Gauge, Globe, Languages, LogOut, Menu as MenuIcon, Plug, RefreshCw, ScrollText, Share2, Map as MapIcon, Route, Users, WandSparkles } from "nsh-icon-lucide";
 import { Filters, filterLabel, startFilters } from "./Filters";
 import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, pobConfiguring, saveSettings, translationCheck } from "./app-settings";
 import { chooseMarketRealm, followAccounts, followMarketLeague, followOf, followState, isTencent, lockMarketLeague, marketLeagueLock, marketLeagues, marketRealm, realmsOf } from "./editor/market-realm";
@@ -27,6 +28,7 @@ import { AtlasView } from "./atlas/AtlasView";
 import { LevelingView } from "./leveling/LevelingView";
 import { PriceWindow } from "./pricecheck/PriceCheck";
 import { startPriceCheck } from "./pricecheck/store";
+import { tellMissing } from "./missing-items";
 import { Button as UiButton, Card as UiCard, ProgressBar as UiProgressBar, Toaster, toast } from "./ui";
 import { TooltipBubble } from "./ui/button";
 import {
@@ -792,6 +794,7 @@ function AppMenu(props: { t: () => Strings }) {
   const open = signal(false);
   const hover = signal(false);
   const lit = () => hover() || open();
+  const pobReady = () => !!pobUpdate.state()?.available;
   const share = () => Pob.openUrl(`https://twitter.com/intent/tweet?text=${encodeURIComponent(props.t().shareText)}&url=${encodeURIComponent(SITE)}`);
   return (
     <Menu
@@ -821,6 +824,10 @@ function AppMenu(props: { t: () => Strings }) {
           }}
         >
           <Icon icon={MenuIcon} size={16} class={textIn(lit() ? "#fff3d0" : C.gold)} />
+          {/* an update of Path of Building is ready, or on its way */}
+          <If when={pobReady() || pobUpdating()}>
+            <View style={{ position: "absolute", top: 4, right: 4, width: 6, height: 6, borderRadius: 3, backgroundColor: C.unique }} />
+          </If>
         </View>
       }
     >
@@ -830,6 +837,8 @@ function AppMenu(props: { t: () => Strings }) {
       <If when={shellInfo().version}>
         <CardMenuItem icon={RefreshCw} label={props.t().check} onSelect={checkUpdates} testID="app-menu-check-update" />
       </If>
+      {/* both games' Path of Building */}
+      <CardMenuItem icon={Download} label={pobUpdateLabel()} color={pobReady() ? C.unique : undefined} onSelect={() => void updatePobs()} testID="app-menu-update-pob" />
       <CardMenuItem icon={ExternalLink} label={props.t().website} onSelect={() => Pob.openUrl(SITE)} testID="app-menu-website" />
       <CardMenuItem icon={Share2} label={props.t().shareTwitter} onSelect={share} testID="app-menu-share" />
       <MenuRule />
@@ -1563,8 +1572,8 @@ function Characters(props: { t: () => Strings }) {
   const running = () => job()?.state === "running";
   // The guide to the POESESSID, open.
   const guide = signal(false);
-  // A build made, to save where the user says: its character's name, and what was left untranslated.
-  const saving = signal<{ name: string; untranslated: string } | null>(null);
+  // A build made, to save where the user says: its character's name, what was left untranslated, and the items left out.
+  const saving = signal<{ name: string; untranslated: string; missing: string[] } | null>(null);
   const fail = (acc: Account, error: string) => say(errorText(a(), acc.realm, error), true);
 
   const leagues = () => [...new Set(characters().map((c) => c.league))];
@@ -1655,9 +1664,10 @@ function Characters(props: { t: () => Strings }) {
       if (action === "code") {
         await Clipboard.writeText(p.result.code);
         say(a().copied + untranslated);
+        tellMissing(a(), p.result.missing);
       } else {
         // Where in POB's builds folder: the user says, in the tree.
-        saving.set({ name: c.name, untranslated });
+        saving.set({ name: c.name, untranslated, missing: p.result.missing ?? [] });
       }
     });
   };
@@ -1834,10 +1844,11 @@ function Characters(props: { t: () => Strings }) {
             name={build().name}
             onClose={(path) => {
               // Read before the build goes: closing the tree drops it.
-              const untranslated = build().untranslated;
+              const { untranslated, missing } = build();
               saving.set(null);
               // The build's name: its file's, without ".xml".
               if (path) say(a().savedTo(path.split(/[\\/]/).pop()!.replace(/\.xml$/i, "")) + untranslated);
+              if (path) tellMissing(a(), missing);
             }}
           />
         )}

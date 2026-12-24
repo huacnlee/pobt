@@ -11,6 +11,8 @@
 // Also trs/zh-rCN/tencent-poe2/art/client.csv: every base item of the client by its picture's path (the ItemVisualIdentity
 // its row refers to), with its English and Chinese, which WeGame's characters are read back by (wegame.rs): art.csv
 // beside it, from Exiled Exchange 2, has no picture for many of them.
+// And trs/zh-rCN/tencent-poe2/client/allocates.csv: what an anointment says, for every notable passive ("Allocates
+// Heavy Buffer", "配置 沉重缓冲"), which those characters' amulets are read back by.
 //   bun scripts/tencent-poe2-names.mjs "C:/WeGameApps/WeGameApps/rail_apps/流放之路：降临(2002052)"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { readFile } from "fs/promises";
@@ -26,6 +28,7 @@ const SCHEMA = "https://github.com/poe-tool-dev/dat-schema/releases/download/lat
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const OUT = new URL("../trs/zh-rCN/tencent-poe2/game.csv", import.meta.url);
 const ART = new URL("../trs/zh-rCN/tencent-poe2/art/client.csv", import.meta.url);
+const ALLOCATES = new URL("../trs/zh-rCN/tencent-poe2/client/allocates.csv", import.meta.url);
 // Words.Wordlist of the uniques' names.
 const UNIQUE_NAMES = 6;
 
@@ -70,6 +73,8 @@ async function table(dir, name, columns) {
     Object.fromEntries(
       columns.map((c) => {
         const p = 4 + i * width + at[c].offset;
+        if (at[c].type === "bool") return [c, file[p] === 1];
+        // a row's number; none is 0xfefefefe
         return [c, at[c].type === "string" ? text(Number(file.readBigUInt64LE(p))) : file.readInt32LE(p)];
       }),
     ),
@@ -185,6 +190,16 @@ english.forEach((row, i) => {
 });
 writeFileSync(ART, [...arts].sort().join("\n") + "\n");
 console.log(`${arts.size} bases by their picture: ${ART.pathname}`);
+
+// the notables of the tree (an ascendancy's cannot be anointed), and those only an anointment gives
+const NONE = -0x01010102;
+const passives = await pairs("PassiveSkills", "Id", "Name", "Name", (row) => row.IsNotable && row.Ascendancy === NONE && !row.Id.startsWith("atlas"), ["IsNotable", "Ascendancy"]);
+const allocates = new Map();
+for (const [en, zh] of passives) if (/[⺀-鿿]/.test(zh) && !en.startsWith("[DNT")) allocates.set(`${en}\t${zh}`, [en, zh]);
+mkdirSync(new URL(".", ALLOCATES), { recursive: true });
+writeFileSync(ALLOCATES, [...allocates.values()].map(([en, zh]) => `${q(`Allocates ${en}`)},${q(`配置 ${zh}`)}`).sort().join("\n") + "\n");
+const oneChinese = [...byChinese([...allocates.values()])].filter(([, english]) => english.length > 1);
+console.log(`${allocates.size} notables; one Chinese for several: ${oneChinese.map(([zh, english]) => `${zh} (${english.join(", ")})`).join("; ")}`);
 
 for (const [kind, [paired, unpaired]] of Object.entries(kinds)) {
   console.log(`${kind}: ${paired} paired, ${unpaired.length} not in the client${unpaired.length ? `: ${[...new Set(unpaired)].join(", ")}` : ""}`);

@@ -84,6 +84,8 @@ export interface AccountStrings {
   /** A build saved, by its name. */
   savedTo: (name: string) => string;
   untranslated: (n: number) => string;
+  /** Items POB left out of a build, not knowing their bases. */
+  missing: (names: string[]) => string;
   steps: Record<string, string>;
   errors: Record<string, string>;
   login: (realm: Realm) => string;
@@ -143,6 +145,7 @@ const STRINGS: Record<string, AccountStrings> = {
     copied: "Build code copied",
     savedTo: (n) => `Saved: ${n}`,
     untranslated: (n) => `${n} lines of mods are left untranslated`,
+    missing: (names) => `${names.length} not imported: ${names.join(", ")}`,
     steps: {
       account: "Finding the account…",
       characters: "Getting the characters…",
@@ -160,7 +163,8 @@ const STRINGS: Record<string, AccountStrings> = {
       notFound: "No such account or character",
       noCharacters: "The account has no characters",
       noPob: "Choose or install Path of Building for Path of Exile first",
-      restart: "Another Path of Building is loaded (the other game's): restart POBT to export",
+      busy: "Path of Building is still downloading its update: try again in a minute",
+      restart: "The classic Path of Building of the other game is open: restart POBT to export",
       noPob2: "Choose or install Path of Building for Path of Exile 2 first",
       signinTimeout: "Not signed in in time: try again",
       signinDenied: "POBT was not let in on the site",
@@ -231,6 +235,7 @@ const STRINGS: Record<string, AccountStrings> = {
     copied: "已复制 POB 代码",
     savedTo: (n) => `已保存：${n}`,
     untranslated: (n) => `有 ${n} 行词缀未能翻译`,
+    missing: (names) => `${names.length} 件装备未导入：${names.join("、")}`,
     steps: {
       account: "查找账号…",
       characters: "获取角色列表…",
@@ -248,7 +253,8 @@ const STRINGS: Record<string, AccountStrings> = {
       notFound: "找不到这个账号或角色",
       noCharacters: "这个账号没有角色",
       noPob: "请先在主界面选择或安装流放之路的 Path of Building",
-      restart: "已加载另一个游戏的 Path of Building，请重启 POBT 后再导出",
+      busy: "Path of Building 正在下载更新，请一分钟后再试",
+      restart: "经典版 Path of Building 正开着另一个游戏，请重启 POBT 后再导出",
       noPob2: "请先在主界面选择或安装流放之路 2 的 Path of Building",
       signinTimeout: "等待登录超时，请重试",
       signinDenied: "未在官网上授权 POBT",
@@ -315,6 +321,7 @@ const STRINGS: Record<string, AccountStrings> = {
     copied: "已複製 POB 代碼",
     savedTo: (n) => `已儲存：${n}`,
     untranslated: (n) => `有 ${n} 行詞綴未能翻譯`,
+    missing: (names) => `${names.length} 件裝備未匯入：${names.join("、")}`,
     steps: {
       account: "尋找帳號…",
       characters: "取得角色列表…",
@@ -332,7 +339,8 @@ const STRINGS: Record<string, AccountStrings> = {
       notFound: "找不到這個帳號或角色",
       noCharacters: "這個帳號沒有角色",
       noPob: "請先在主介面選擇或安裝流亡黯道的 Path of Building",
-      restart: "已載入另一個遊戲的 Path of Building，請重新啟動 POBT 後再匯出",
+      busy: "Path of Building 正在下載更新，請一分鐘後再試",
+      restart: "經典版 Path of Building 正開著另一個遊戲，請重新啟動 POBT 後再匯出",
       noPob2: "請先在主介面選擇或安裝流亡黯道 2 的 Path of Building",
       signinTimeout: "等待登入逾時，請重試",
       signinDenied: "未在官網上授權 POBT",
@@ -399,6 +407,7 @@ const STRINGS: Record<string, AccountStrings> = {
     copied: "빌드 코드를 복사했습니다",
     savedTo: (n) => `저장했습니다: ${n}`,
     untranslated: (n) => `옵션 ${n}줄을 번역하지 못했습니다`,
+    missing: (names) => `가져오지 못한 아이템 ${names.length}개: ${names.join(", ")}`,
     steps: {
       account: "계정 찾는 중…",
       characters: "캐릭터 불러오는 중…",
@@ -416,7 +425,8 @@ const STRINGS: Record<string, AccountStrings> = {
       notFound: "계정이나 캐릭터를 찾을 수 없습니다",
       noCharacters: "계정에 캐릭터가 없습니다",
       noPob: "먼저 패스 오브 엑자일의 Path of Building을 선택하거나 설치하세요",
-      restart: "다른 게임의 Path of Building이 로드되었습니다: POBT를 다시 시작한 뒤 내보내세요",
+      busy: "Path of Building이 업데이트를 내려받는 중입니다: 잠시 후 다시 시도하세요",
+      restart: "다른 게임의 클래식 Path of Building이 열려 있습니다: POBT를 다시 시작한 뒤 내보내세요",
       noPob2: "먼저 패스 오브 엑자일 2용 Path of Building을 선택하거나 설치하세요",
       signinTimeout: "로그인 시간이 지났습니다: 다시 시도하세요",
       signinDenied: "사이트에서 POBT를 허용하지 않았습니다",

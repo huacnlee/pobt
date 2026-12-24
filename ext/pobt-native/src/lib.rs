@@ -23,6 +23,7 @@ pub mod mod_texts;
 pub mod names;
 pub mod patch;
 mod oauth;
+pub mod pob_update;
 pub mod preset;
 pub mod price_window;
 pub mod prices;
@@ -476,6 +477,33 @@ impl Pob {
         answer
     }
 
+    /// Updates the Path of Building of `game` ("poe1", "poe2") that the build screens' service does not run, in the
+    /// background (the running one updates by its `pobUpdate`): checked, downloaded and put in; `pob_update_progress`
+    /// follows it. "" once started, "none" when the game has no Path of Building, "busy" when one already runs.
+    pub fn pob_update_start(game: String) -> String {
+        let game = game_of(&game);
+        let settings = Settings::load();
+        let Some(dir) = settings.dir(game).map(PathBuf::from) else { return "none".into() };
+        if settings::screen_test() || host::service::running_in(&dir) == Some(true) {
+            return "busy".into();
+        }
+        let apply = |dir: &std::path::Path| {
+            // The classic Path of Building runs on it, or this process on its DLLs and those change: at the next start.
+            let loaded = lua::loaded_from().is_some_and(|d| d == dir);
+            if loaded && (session().is_some() || install::pending_runtime_update(dir).is_some()) {
+                return Ok(false);
+            }
+            host::service::unless_running(dir, || install::apply_update(dir, loaded))
+        };
+        if pob_update::start(game, dir, apply) { String::new() } else { "busy".into() }
+    }
+
+    /// Where `pob_update_start` of `game` stands, as JSON `{ state, version, next, done, total, error }` (`state`
+    /// "checking", "downloading", "latest", "updated", "ready" at POBT's next start, "failed"); "" for none.
+    pub fn pob_update_progress(game: String) -> String {
+        pob_update::progress(game_of(&game)).map(|p| serde_json::to_string(&p).unwrap_or_default()).unwrap_or_default()
+    }
+
     /// The build screens' Path of Building service, as JSON: `{ state, error, version }`, `state` "idle", "loading",
     /// "ready" or "failed" (`host::service::status`).
     pub fn service_status() -> String {
@@ -735,18 +763,16 @@ impl Pob {
         if session().is_some() {
             return String::new();
         }
-        // A runtime update POB left for its `Update.exe` goes in before its DLLs load; in a POBT that loaded them
-        // already, in a new one.
-        if install::pending_runtime_update(std::path::Path::new(&dir)).is_some() {
-            if lua::loaded_from().is_some() {
-                relaunch();
-            }
-            if let Err(e) = install::apply_runtime_update(std::path::Path::new(&dir)) {
-                return format!("updating Path of Building: {e}");
-            }
+        // An update POB downloaded goes in before it loads; its runtime's, in a POBT that loaded the DLLs already, in a
+        // new one.
+        if install::pending_runtime_update(std::path::Path::new(&dir)).is_some() && lua::loaded_from().is_some() {
+            relaunch();
         }
         if lua::loaded_from().is_some_and(|d| d != std::path::Path::new(&dir)) {
             relaunch();
+        }
+        if let Err(e) = install::apply_waiting(std::path::Path::new(&dir), lua::loaded_from()) {
+            return format!("updating Path of Building: {e}");
         }
         load_dictionary((!language.is_empty()).then_some(language));
         *EXPECTED_STEPS.lock().unwrap() = loading::expected(std::path::Path::new(&dir));
@@ -923,9 +949,9 @@ impl Pob {
     pub fn account_start(kind: String, json: String) -> bool {
         let Ok(request) = serde_json::from_str::<account::Request>(&json) else { return false };
         if kind == "export" {
-            // A POB of its own, beside the one running if one is, on POB's LuaJIT, which a process keeps: the same
-            // POB's only.
-            let busy = lua::loaded_from().is_some_and(|d| d != std::path::Path::new(&request.pob_dir));
+            // A POB of its own, beside the build screens' (either game's); the classic one of the other game, drawing
+            // its frames, needs the process's folder all along.
+            let busy = session().is_some() && lua::loaded_from().is_some_and(|d| d != std::path::Path::new(&request.pob_dir));
             if busy {
                 return account::fail(&kind, "restart");
             }

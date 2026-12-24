@@ -110,10 +110,11 @@ fn arts() -> &'static HashMap<String, Vec<Named>> {
     })
 }
 
-/// Path of Exile 2's mods as Tencent words them, the other way.
+/// Path of Exile 2's mods as Tencent words them, the other way: its trade site's words, then its client's own (what an
+/// anointment allocates, and the mods the site words otherwise).
 fn reverse() -> &'static Reverse {
     static REV: OnceLock<Reverse> = OnceLock::new();
-    REV.get_or_init(|| Reverse::load_only("zh-rCN/tencent-poe2"))
+    REV.get_or_init(|| Reverse::load_only(&["zh-rCN/tencent-poe2", "zh-rCN/tencent-poe2/client"]))
 }
 
 /// The art of an icon's address: its path, in the base64 JSON the address holds.
@@ -142,6 +143,30 @@ fn bases(icon: Option<&str>, shown: &str) -> Vec<String> {
         .map(|n| n.name.clone())
         .collect();
     if told.is_empty() { names(icon, "ITEM") } else { told }
+}
+
+/// The uniques by their Chinese (`game.csv`, Tencent's trade site's and client's): the English of each of that name.
+fn uniques_by_chinese() -> &'static HashMap<String, Vec<String>> {
+    static UNIQUES: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
+    UNIQUES.get_or_init(|| {
+        let mut map: HashMap<String, Vec<String>> = HashMap::new();
+        for (_, data) in crate::trs::files("zh-rCN/tencent-poe2").into_iter().filter(|(name, _)| name == "game.csv") {
+            let mut reader = csv::ReaderBuilder::new().has_headers(false).flexible(true).from_reader(data.as_slice());
+            for r in reader.records().flatten().filter(|r| r.get(2) == Some("unique")) {
+                map.entry(r[1].trim().to_string()).or_default().push(r[0].trim_start_matches('\u{feff}').trim().to_string());
+            }
+        }
+        map
+    })
+}
+
+/// The English names of the unique `shown` (its Chinese name) with the art of `icon`: by its name, of several of that
+/// name the one with the art; by the art alone when the name is not known (many uniques have no picture in `art.csv`).
+fn uniques(icon: Option<&str>, shown: &str) -> Vec<String> {
+    let drawn = names(icon, "UNIQUE");
+    let Some(named) = uniques_by_chinese().get(shown.trim()) else { return drawn };
+    let both: Vec<String> = named.iter().filter(|n| drawn.contains(n)).cloned().collect();
+    if both.is_empty() { named.clone() } else { both }
 }
 
 /// Tencent's markup as the text it shows: "[Fire|火焰]" as "火焰".
@@ -229,6 +254,19 @@ fn mods(list: Option<&Value>, missed: &mut usize) -> Vec<Value> {
 /// it in `pobtBases`), a unique by its art too (its base settled in
 /// `export.lua`), its mods by the dictionary.
 fn item(src: &Value, missed: &mut usize) -> Option<Value> {
+    let mut out = english(src, missed)?;
+    out["pobtShown"] = shown(src).into();
+    Some(out)
+}
+
+/// What the player knows an item by, to say it was left out: a unique's name, another's base, in Chinese.
+fn shown(src: &Value) -> String {
+    let text = |key: &str| unmark(src[key].as_str().unwrap_or(""));
+    let (name, base) = (text("name"), text("typeLine"));
+    if !name.is_empty() && (src["frameType"] == 3 || base.is_empty()) { name } else { base }
+}
+
+fn english(src: &Value, missed: &mut usize) -> Option<Value> {
     let icon = src["icon"].as_str();
     let frame = src["frameType"].as_i64().unwrap_or(0);
     let mut out = json!({
@@ -239,7 +277,7 @@ fn item(src: &Value, missed: &mut usize) -> Option<Value> {
         "properties": properties(src.get("properties")), "requirements": properties(src.get("requirements")),
     });
     if frame == 3 {
-        let uniques = names(icon, "UNIQUE");
+        let uniques = uniques(icon, &unmark(src["name"].as_str().unwrap_or("")));
         let Some(first) = uniques.first() else {
             log::info!("wegame: unknown unique: {}", src["name"]);
             return None;
@@ -331,7 +369,20 @@ const ATTRIBUTES: &[(&str, &str)] = &[("力量", "Strength"), ("敏捷", "Dexter
 fn convert(role: &Value, equipment: &Value, tree: &Value, jewels: &Value, skills: &Value) -> (Value, usize) {
     let mut missed = 0;
     let league = equipment["equipments"][0]["league"].as_str().unwrap_or("").to_string();
-    let equipment: Vec<Value> = equipment["equipments"].as_array().into_iter().flatten().filter_map(|i| item(i, &mut missed)).collect();
+    // The items not known at all, to say so.
+    let mut unknown = Vec::new();
+    let equipment: Vec<Value> = equipment["equipments"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|i| {
+            let made = item(i, &mut missed);
+            if made.is_none() {
+                unknown.push(shown(i));
+            }
+            made
+        })
+        .collect();
 
     let t = &tree["talent_tree"];
     let mut overrides = serde_json::Map::new();
@@ -368,7 +419,7 @@ fn convert(role: &Value, equipment: &Value, tree: &Value, jewels: &Value, skills
         let lines: Vec<Value> = j["mod_descriptions"].as_array().into_iter().flatten().filter_map(|m| m["values"][0].as_str()).map(Value::from).collect();
         let src = json!({
             "id": j["id"], "inventoryId": "PassiveJewels", "x": x, "frameType": frame, "icon": j["icon"],
-            "name": if frame == 2 { j["display_name"].clone() } else { "".into() }, "ilvl": j["level"], "explicitMods": lines,
+            "name": if frame == 2 || frame == 3 { j["display_name"].clone() } else { "".into() }, "ilvl": j["level"], "explicitMods": lines,
         });
         let Some(mut jewel) = item(&src, &mut missed) else { continue };
         if let Some(r) = t["jewel_data"][x.to_string()]["radius"].as_i64().and_then(radius) {
@@ -380,7 +431,7 @@ fn convert(role: &Value, equipment: &Value, tree: &Value, jewels: &Value, skills
     let skills: Vec<Value> = skills["skills"].as_array().into_iter().flatten().filter_map(gem).collect();
     let char = json!({
         "name": role["name"], "class": role["class_name"], "level": role["level"].as_u64().unwrap_or(1), "league": league,
-        "equipment": equipment, "jewels": jewel_items, "skills": skills,
+        "equipment": equipment, "jewels": jewel_items, "skills": skills, "pobtMissing": unknown,
         "passives": {
             "hashes": t["hashes"], "specialisations": t["specialisations"], "skill_overrides": overrides,
             "jewel_data": t["jewel_data"], "quest_stats": quest,
@@ -407,6 +458,23 @@ mod tests {
         assert_eq!(art(icon).as_deref(), Some("2DItems/Belts/Uniques/Mageblood"));
         assert_eq!(names(Some(icon), "UNIQUE"), ["Mageblood"]);
         assert_eq!(unmark("[Attack|攻击]速度提高 2%"), "攻击速度提高 2%");
+    }
+
+    /// An anointment, by the passive it allocates; and a mod as the client words it.
+    #[test]
+    fn anointments() {
+        let mut missed = 0;
+        let lines = mods(Some(&json!(["[Allocate|配置] 黑暗之债", "中毒持续时间延长 6%"])), &mut missed);
+        assert_eq!((lines, missed), (vec!["Allocates A Debt to Darkness".into(), "6% increased Poison Duration".into()], 0));
+    }
+
+    /// A unique is known by its Chinese name with no picture of it, and by its picture with no name.
+    #[test]
+    fn uniques_by_name_and_art() {
+        let mageblood = "https://poecdn.game.qq.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvVW5pcXVlcy9NYWdlYmxvb2QiLCJ3IjoyLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/x/Mageblood.png";
+        assert_eq!(uniques(None, "希望之火"), ["The Flame of Hope"]);
+        assert_eq!(uniques(Some(mageblood), "没有这个名字"), ["Mageblood"]);
+        assert!(uniques(None, "没有这个名字").is_empty());
     }
 
     /// A base Exiled Exchange 2 has no picture for, by the client's own; of the bases sharing it, the one the Chinese names.
@@ -436,12 +504,27 @@ mod tests {
         let equipment = json!({ "equipments": [{
             "id": "a", "icon": icon, "inventoryId": "BodyArmour", "frameType": 2, "ilvl": 80, "name": "日象 避难所", "typeLine": "华丽外套",
             "explicitMods": ["+157 生命上限"], "requirements": [{ "name": "等级", "type": 62, "values": [["73", 0]] }],
+        }, {
+            // a base no client has yet: left out, and said so
+            "id": "c", "icon": "https://x/none.png", "inventoryId": "Weapon", "frameType": 3, "ilvl": 80, "name": "希望之火", "typeLine": "弓",
+        }, {
+            "id": "b", "icon": "https://x/none.png", "inventoryId": "Helm", "frameType": 2, "ilvl": 80, "name": "日象 兜帽", "typeLine": "未知头盔",
         }] });
         let role = json!({ "name": "S", "class_name": "Deadeye", "level": 90 });
         let tree = json!({ "talent_tree": { "hashes": [], "specialisations": {}, "jewel_data": {} } });
-        let (char, _) = convert(&role, &equipment, &tree, &Value::Null, &Value::Null);
+        let (mut char, _) = convert(&role, &equipment, &tree, &Value::Null, &Value::Null);
+        // a base this Path of Building 2 does not know, as an older one does not know a new coat
+        let mut boots = char["equipment"][0].clone();
+        boots["inventoryId"] = "Boots".into();
+        boots["typeLine"] = "Boots To Come".into();
+        boots["baseType"] = "Boots To Come".into();
+        boots["pobtBases"] = Value::Null;
+        boots["pobtShown"] = "未来之靴".into();
+        char["equipment"].as_array_mut().unwrap().push(boots);
         let out = crate::host::export(dir, "WeGame".into(), char.to_string(), String::new(), String::new(), |s| eprintln!("step: {s}")).unwrap();
         assert!(out.xml.contains("Adorned Coat"), "{}", out.xml);
+        assert!(out.xml.contains("The Flame of Hope"), "{}", out.xml);
+        assert_eq!(out.missing, ["未知头盔", "未来之靴"]);
     }
 
     /// A support's tier by its numeral, its art shared by all tiers.

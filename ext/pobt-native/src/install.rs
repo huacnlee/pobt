@@ -230,6 +230,16 @@ pub fn apply_update(pob_dir: &Path, runtime_loaded: bool) -> Result<(), String> 
     Ok(())
 }
 
+/// Applies the update waiting in `pob_dir` before a POB starts there, so a new version needs no press of a button: all
+/// of it, or none when this process runs on that folder's DLLs (`loaded_from`), whose POB may have read half its Lua:
+/// it waits for the next start, or for `host::service::apply_update`. Nor in the screen tests, which run on the user's own.
+pub fn apply_waiting(pob_dir: &Path, loaded_from: Option<&Path>) -> Result<(), String> {
+    if loaded_from == Some(pob_dir) || crate::settings::screen_test() {
+        return Ok(());
+    }
+    apply_update(pob_dir, false)
+}
+
 /// Applies a runtime update as POB's `UpdateApply.lua` would, before POB's
 /// DLLs are loaded: its `move` and `delete` lines; not its `start`, which would
 /// open POB's own program.
@@ -238,11 +248,10 @@ pub fn apply_runtime_update(pob_dir: &Path) -> Result<(), String> {
     apply_ops(pob_dir, &ops)
 }
 
-/// The `move` and `delete` lines of an operations file of POB's updates, as its `UpdateApply.lua` runs them; the file
-/// is removed first, as there.
+/// The `move` and `delete` lines of an operations file of POB's updates, as its `UpdateApply.lua` runs them. The file is
+/// removed once all are done, so an update cut short goes on at the next start: a file already moved is passed over.
 fn apply_ops(pob_dir: &Path, ops: &Path) -> Result<(), String> {
     let text = fs::read_to_string(&ops).map_err(|e| format!("{}: {e}", ops.display()))?;
-    let _ = fs::remove_file(&ops);
     let at = |s: &str| {
         let p = Path::new(s);
         if p.is_absolute() { p.to_path_buf() } else { pob_dir.join(p) }
@@ -255,12 +264,17 @@ fn apply_ops(pob_dir: &Path, ops: &Path) -> Result<(), String> {
                 let parts = quoted(args);
                 let [src, dst] = parts.as_slice() else { continue };
                 let (src, dst) = (at(src), at(&dst.replace("{space}", " ")));
+                if !src.exists() && dst.exists() {
+                    continue;
+                }
                 log::info!("updating {}", dst.display());
                 if let Some(parent) = dst.parent() {
                     let _ = fs::create_dir_all(parent);
                 }
-                fs::copy(&src, &dst).map_err(|e| format!("{}: {e}", dst.display()))?;
-                let _ = fs::remove_file(&src);
+                if fs::rename(&src, &dst).is_err() {
+                    fs::copy(&src, &dst).map_err(|e| format!("{}: {e}", dst.display()))?;
+                    let _ = fs::remove_file(&src);
+                }
             }
             "delete" => {
                 if let Some(file) = quoted(args).first() {
@@ -270,7 +284,7 @@ fn apply_ops(pob_dir: &Path, ops: &Path) -> Result<(), String> {
             _ => {}
         }
     }
-    Ok(())
+    fs::remove_file(ops).map_err(|e| format!("{}: {e}", ops.display()))
 }
 
 #[cfg(test)]
@@ -333,6 +347,40 @@ mod tests {
         assert!(!dir.join("gone.dll").exists());
         assert!(!dir.join("Update/new.dll").exists());
         assert!(pending_runtime_update(&dir).is_none());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn applies_a_waiting_update_before_the_start() {
+        let dir = temp("waiting");
+        fs::create_dir_all(dir.join("Update")).unwrap();
+        fs::write(dir.join("Update/Data{slash}Gems.lua"), b"new gems").unwrap();
+        fs::write(dir.join("Update/manifest.xml"), b"new").unwrap();
+        fs::write(dir.join("Update/lua51.dll"), b"new runtime").unwrap();
+        fs::write(dir.join("manifest.xml"), b"old").unwrap();
+        // An update cut short: its first file is in place already.
+        fs::write(dir.join("Launch.lua"), b"new launch").unwrap();
+        let ops = "move \"./Update/Launch.lua\" \"./Launch.lua\"\nmove \"./Update/Data{slash}Gems.lua\" \"./Data/Gems.lua\"\nmove \"./Update/manifest.xml\" \"./manifest.xml\"";
+        fs::write(dir.join("Update/opFile.txt"), ops).unwrap();
+        fs::write(dir.join("Update/opFileRuntime.txt"), "move \"Update/lua51.dll\" \"lua51.dll\"\n").unwrap();
+
+        // This process runs on this folder's DLLs: nothing goes in.
+        apply_waiting(&dir, Some(&dir)).unwrap();
+        assert!(pending_update(&dir).is_some() && pending_runtime_update(&dir).is_some());
+        assert_eq!(fs::read(dir.join("manifest.xml")).unwrap(), b"old");
+
+        // On the other game's: all of it does.
+        apply_waiting(&dir, Some(Path::new("elsewhere"))).unwrap();
+        assert!(pending_update(&dir).is_none() && pending_runtime_update(&dir).is_none());
+        assert_eq!(fs::read(dir.join("Launch.lua")).unwrap(), b"new launch");
+        assert_eq!(fs::read(dir.join("Data/Gems.lua")).unwrap(), b"new gems");
+        assert_eq!(fs::read(dir.join("manifest.xml")).unwrap(), b"new");
+        assert_eq!(fs::read(dir.join("lua51.dll")).unwrap(), b"new runtime");
+
+        // A file neither downloaded nor there: an error, and the update still waits.
+        fs::write(dir.join("Update/opFile.txt"), "move \"./Update/None.lua\" \"./None.lua\"").unwrap();
+        assert!(apply_waiting(&dir, None).is_err());
+        assert!(pending_update(&dir).is_some());
         let _ = fs::remove_dir_all(&dir);
     }
 

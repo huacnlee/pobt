@@ -222,11 +222,11 @@ impl Reverse {
         rev
     }
 
-    /// The reverse of the CSV files of `trs/<dir>` alone: Path of Exile 2's
+    /// The reverse of the CSV files of the `trs/<dir>`s alone, the first before the next: Path of Exile 2's
     /// mods, which Path of Exile's words would take wrongly.
-    pub fn load_only(dir: &str) -> Self {
+    pub fn load_only(dirs: &[&str]) -> Self {
         let mut rev = Reverse::default();
-        for (_, data) in crate::trs::files(dir) {
+        for (_, data) in dirs.iter().flat_map(|dir| crate::trs::files(dir)) {
             rev.read(&data);
         }
         rev

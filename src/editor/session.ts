@@ -311,6 +311,8 @@ export async function startService(game: Game): Promise<void> {
 /** Path of Building's own update (service.lua `pobUpdate`), as its window's Check for Update / Update Ready button. */
 export type PobUpdate = {
   version: string;
+  /** The version downloaded, "" when unknown or none is. */
+  next?: string;
   /** "normal" or "basic" once POB has downloaded one, ready to apply; "" otherwise. */
   available: string;
   checking: boolean;
@@ -351,8 +353,24 @@ export function checkPobUpdate() {
   watchPobUpdate("pobUpdateCheck");
 }
 
-/** Applies the update Path of Building downloaded: POB stops (the open build closes, as POB's own Update restarts it)
- * and starts again on the new version; when POB's runtime changed too, POBT starts again itself. */
+/** Checks for an update of the running Path of Building, which downloads it; resolves with where it then stands. */
+export async function fetchPobUpdate(progress: (text: string) => void): Promise<PobUpdate> {
+  clearTimeout(pobUpdateTimer);
+  let u = await pob<PobUpdate>("pobUpdate");
+  if (!u.available && !u.checking) u = await pob<PobUpdate>("pobUpdateCheck");
+  while (u.checking) {
+    pobUpdate.state.set(u);
+    progress(u.progress);
+    await new Promise((r) => setTimeout(r, 500));
+    u = await pob<PobUpdate>("pobUpdate");
+  }
+  pobUpdate.state.set(u);
+  pobUpdateTimer = setTimeout(watchPobUpdate, 60000);
+  return u;
+}
+
+/** Applies the update Path of Building downloaded: POB stops and starts again on the new version, the open builds then
+ * as they were, with their unsaved changes; when POB's runtime changed too, POBT starts again itself, without them. */
 export async function applyPobUpdate(): Promise<void> {
   const game = service.game();
   if (!game || pobUpdate.applying()) return;
@@ -361,19 +379,33 @@ export async function applyPobUpdate(): Promise<void> {
     pobUpdate.applying.set(true);
     pobUpdate.error.set("");
   });
+  const shown = openBuilds().active;
+  try {
+    if (shown !== null) {
+      for (const flush of [...pending]) await flush();
+      aiReports.set(shown, build.aiReport());
+      await pob("leave");
+      await keepOpen();
+    }
+  } catch (e) {
+    // it could not be kept: no update, rather than its changes lost
+    pobUpdate.error.set(String((e as Error).message ?? e));
+    pobUpdate.applying.set(false);
+    return;
+  }
   const why = Pob.serviceApplyUpdate();
   if (why === "restart") return; // POBT starts again
   batch(() => {
     build.open.set(false);
     build.sidebar.set(null);
     build.error.set("");
-    openBuilds.set(EMPTY);
     pobUpdate.state.set(null);
     service.state.set("idle");
   });
   if (why) pobUpdate.error.set(why);
   await startService(game);
   pobUpdate.applying.set(false);
+  if (shown !== null && service.state() === "ready") await switchTo(shown).catch((e) => build.error.set(String((e as Error).message ?? e)));
 }
 
 /** What the user pasted, as POB opens it: the XML, or a build code (a link is fetched first, by POB's site list; a

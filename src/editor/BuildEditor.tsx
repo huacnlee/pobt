@@ -25,6 +25,7 @@ import { Pob } from "pobt/native";
 import { build, exportCode, openBuild, saveBuild, service, startService, step, type Game } from "./session";
 import { Sidebar } from "./Sidebar";
 import { OpenBuilds } from "./OpenBuilds";
+import { PobUpdateNotice } from "./PobUpdateNotice";
 import { nsmetry } from "../analytics";
 import { loadArt } from "./art";
 import { ColoredText } from "./ColoredText";
@@ -421,6 +422,7 @@ export function BuildEditor(props: { game: Game; file?: string; onBack: () => vo
   return (
     <View class="flex-1 bg-background">
       <If when={service.state() === "ready"} else={<Starting />}>
+        <PobUpdateNotice />
         <If when={view() === "build" && (build.open() || build.loading() !== null)} else={
           <If when={view() === "import"} else={<BuildList onImport={() => view.set("import")} onOpened={() => view.set("build")} />}>
             <OpenBuild onCancel={() => view.set("list")} />

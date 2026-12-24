@@ -10,11 +10,12 @@ import { BODY, BrassButton, C, DISPLAY, Gate, GoldRule, Plaque, Subtitle, textIn
 import { WASH } from "../ui/motion";
 import { t, tr } from "./i18n";
 import { pobConfiguring } from "../app-settings";
-import { applyPobUpdate, build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openBuilds, openFile, pobUpdate, renameEntry, service, type SortMode } from "./session";
+import { build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openBuilds, openFile, pobUpdate, renameEntry, service, type SortMode } from "./session";
 import { nsmetry } from "../analytics";
 import { className, listingBuilds, loadEveryBuild, rememberedMode, shown, usedAgo } from "./BuildPicker";
 import { loadOpened } from "./recent/opened";
 import { PopularBuilds } from "./ninja/NinjaBuilds";
+import { updatePob } from "./PobUpdateNotice";
 
 /** The folders expanded and the sort: kept while the editor is open, as POB keeps them. */
 const expanded = signal<string[]>([]);
@@ -181,7 +182,7 @@ function PobUpdateBar() {
           when={u()?.available}
           else={<Button label={t("pobUpdateCheck")} size="sm" variant="ghost" busy={u()?.checking} onPress={check} />}
         >
-          <Button label={t("pobUpdateApply")} size="sm" busy={pobUpdate.applying()} tooltip={t("pobUpdateHint")} onPress={() => void applyPobUpdate()} />
+          <Button label={t("pobUpdateApply")} size="sm" busy={pobUpdate.applying()} tooltip={t("pobUpdateHint")} onPress={() => void updatePob()} />
         </If>
       </View>
     </If>

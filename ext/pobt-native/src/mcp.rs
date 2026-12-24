@@ -1376,9 +1376,9 @@ fn import_character(a: &Value) -> Result<Value, String> {
     let settings = crate::settings::Settings::load();
     let pob_dir = if game == "poe2" { settings.poe2_dir } else { settings.poe1_dir };
     let pob_dir = pob_dir.ok_or("Path of Building of this game is not installed")?;
-    // the export's POB runs on the LuaJIT a process keeps: the same POB's only
-    if crate::lua::loaded_from().is_some_and(|d| d != pob_dir) {
-        return Err("POBT runs the other game's Path of Building: switch the game in POBT and restart it first".into());
+    // the build opens in the Path of Building that runs: this game's
+    if opt_bool(a, "open") != Some(false) && service::running_in(&pob_dir) == Some(false) {
+        return Err("POBT runs the other game's Path of Building: switch the game in POBT first, or pass `open` false".into());
     }
     let made = account_job("export", crate::account::Request { account: acc, character: Some(character), pob_dir: pob_dir.display().to_string() })?;
     let (xml, root) = {
@@ -1386,7 +1386,8 @@ fn import_character(a: &Value) -> Result<Value, String> {
         let build = build.as_ref().ok_or("POB made no build")?;
         (build.xml.clone(), build.file.parent().map(Path::to_path_buf).ok_or("no builds folder")?)
     };
-    let mut out = json!({ "untranslated": made["untranslated"] });
+    // `missing`: items this Path of Building does not know the bases of, left out of the build
+    let mut out = json!({ "untranslated": made["untranslated"], "missing": made["missing"] });
     let mut saved: Option<PathBuf> = None;
     if let Some(to) = opt_str(a, "save_as") {
         let rel = Path::new(to);
@@ -1657,6 +1658,7 @@ Content-Length: {}
             eprintln!("POB_DIR or POBT_TEST_BUILD not set: skipped");
             return;
         };
+        let _one = service::tests::one_at_a_time();
         assert_eq!(service::start(PathBuf::from(dir)), "");
         let xml = std::fs::read_to_string(xml).unwrap();
         let (err, text) = call_tool_text("open_build", json!({ "xml": xml, "name": "MCP test" }));

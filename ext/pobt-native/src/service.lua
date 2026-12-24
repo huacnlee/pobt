@@ -295,12 +295,25 @@ function launch:OnSubFinished(id, ...)
 	return onSubFinished(self, id, ...)
 end
 
--- `{ version, available ("normal" or "basic" when one is ready, else ""), checking, progress, error, checked }`.
+-- The version of the update downloaded, by the manifest it brings; "" when it does not say.
+local function nextVersion()
+	local file = io.open("Update/manifest.xml", "r")
+	if not file then
+		return ""
+	end
+	local text = file:read("*a")
+	file:close()
+	return text:match('<Version[^>]-number="([^"]+)"') or ""
+end
+
+-- `{ version, next (the version downloaded, or ""), available ("normal" or "basic" when one is ready, else ""), checking, progress, error, checked }`.
 function ops.pobUpdate()
 	local available = update.available or launch.updateAvailable
+	local ready = available and available ~= "none"
 	return {
+		next = ready and nextVersion() or "",
 		version = launch.versionNumber or "",
-		available = (available and available ~= "none") and available or "",
+		available = ready and available or "",
 		checking = launch.updateCheckRunning and true or false,
 		progress = launch.updateCheckRunning and launch.updateProgress or "",
 		error = update.error or "",
@@ -435,6 +448,12 @@ function ops.close()
 		return nil, 1
 	end
 	return { }
+end
+
+-- Closes the build kept as it is (`closed`), to be opened again: before an update of Path of Building goes in.
+function ops.leave()
+	keep()
+	return ops.close()
 end
 
 -- Opens a build: `{ xml }`, or `{ code }` (a build code), named `name`. With `path` (a file of the builds folder, whose

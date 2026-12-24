@@ -4,6 +4,7 @@
 import { Pob } from "pobt/native";
 import { type Account, accountStrings, errorText, watchJob } from "../accounts";
 import { appSettings } from "../app-settings";
+import { tellMissing } from "../missing-items";
 import { language } from "./i18n";
 
 /** Whether `text` is a WeGame share link (`…/helper/poe2/#/share/<code>`). */
@@ -27,6 +28,7 @@ export async function codeOfWeGameShare(url: string): Promise<string> {
   const account = await job<Account>("characters", { account: { realm: "wegame", name: "", sessid: url.trim() } });
   const character = account.characters?.[0];
   if (!character) throw new Error(errorText(accountStrings(language()), "wegame", "shareExpired"));
-  const r = await job<{ code: string }>("export", { account, character, pob_dir: appSettings().poe2_dir ?? "" });
+  const r = await job<{ code: string; missing?: string[] }>("export", { account, character, pob_dir: appSettings().poe2_dir ?? "" });
+  tellMissing(accountStrings(language()), r.missing);
   return r.code;
 }

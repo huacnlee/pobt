@@ -13,6 +13,26 @@ end
 local build = main.modes["BUILD"]
 assert(build and build.importTab, "Path of Building did not open a build")
 
+-- The items POB leaves out as it imports, not knowing their bases (it only prints it), by the names the account gives.
+local missing = { }
+if stage == "import" then
+	local importTab = build.importTab
+	local importItem = importTab.ImportItem
+	local current
+	importTab.ImportItem = function(self, item, ...)
+		current = item
+		return importItem(self, item, ...)
+	end
+	local conPrintf = ConPrintf
+	ConPrintf = function(text, ...)
+		if current and tostring(text):find("Unrecognised base in imported item", 1, true) then
+			local base = current.baseType ~= "" and current.baseType or current.typeLine
+			table.insert(missing, tostring(current.pobtShown or base or current.name))
+		end
+		return conPrintf(text, ...)
+	end
+end
+
 -- Path of Exile 2's character, from its API: the whole of it, which Path of Building 2's Import tab reads.
 if stage == "import" and b == "" then
 	local char = assert(dkjson.decode(a), "the character is not JSON")
@@ -23,6 +43,10 @@ if stage == "import" and b == "" then
 	end
 	char.league = char.league or ""
 	char.level = char.level or 1
+	-- Those a WeGame character's could not be named (`wegame.rs`).
+	for _, name in ipairs(char.pobtMissing or { }) do
+		table.insert(missing, name)
+	end
 
 	-- A WeGame character's items (`wegame.rs`), named by their art: of the bases that share it, the one with the
 	-- highest level its requirement allows; a unique's base, as Path of Building 2 has it.
@@ -94,7 +118,7 @@ if stage == "import" and b == "" then
 	char.passives = passives
 	build.importTab:ImportPassiveTreeAndJewels(char)
 	build.importTab:ImportItemsAndSkills(char)
-	return
+	return unpack(missing)
 end
 
 if stage == "import" then
@@ -162,7 +186,7 @@ if stage == "import" then
 	charData.equipment = items.items or { }
 	charData.guardian = items.guardian
 	importTab:ImportItemsAndSkills(charData, true, true, false)
-	return
+	return unpack(missing)
 end
 
 if stage == "save" then

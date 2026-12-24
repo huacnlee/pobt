@@ -57,7 +57,7 @@ test("the build list's Configure PoB shows each game's Path of Building, to inst
   await app.waitFor("text:新建 Build");
 });
 
-/** The game chosen on the bar (kept in the settings: the tests choose Path of Exile again after another). */
+/** The game chosen on the bar (the settings the tests start with are the user's own, of either game; what they choose is not kept). */
 async function chooseGame(app: App, game: "POE1" | "POE2") {
   await app.press("id:bar-game");
   await app.press(`id:bar-game-${game.toLowerCase()}`);
@@ -66,6 +66,8 @@ async function chooseGame(app: App, game: "POE1" | "POE2") {
 test("the home's entries open the main features, whose tabs are then always on the bar and switch with no way back", async () => {
   const app = await open("../App.tsx", { width: 1280, height: 820, network: { "https://poe.ninja/*": () => ({ error: "offline" }) } });
   await home(app);
+  // the Atlas tree is Path of Exile's
+  await chooseGame(app, "POE1");
   for (const entry of ["home-pob", "home-characters", "home-market", "home-patch", "home-leveling", "home-atlas"]) await app.waitFor(`id:${entry}`);
   // On the home, its entries in place of the tabs
   expect(app.texts()).not.toContain("首页");
@@ -308,6 +310,8 @@ test("shows the release notes from the app menu", async () => {
   const app = await open("../App.tsx", { width: 1280, height: 820 });
   await home(app);
   await app.press("id:bar-app-menu");
+  // both games' Path of Building are updated from it
+  await app.waitFor("id:app-menu-update-pob");
   await app.press("id:app-menu-release-notes");
   // the Chinese notes (the app's language here), their sections newest first, each with its items
   await app.waitFor("id:release");

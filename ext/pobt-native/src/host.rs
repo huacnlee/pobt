@@ -529,13 +529,17 @@ pub struct Exported {
     pub xml: String,
     /// Where POB keeps its builds.
     pub build_path: String,
+    /// The items left out, by the names their account gives them: this POB does not know their bases.
+    pub missing: Vec<String>,
 }
 
 /// Has the POB in `pob_dir` import a character from the JSON an account's
 /// site gives (`char`: its entry in the character list; `items`:
 /// `get-items`; `passives`: `get-passive-skills`), and save the build. A POB
 /// of its own, with no window, on a new thread: it loads as the launcher's
-/// does, a few seconds; `step` hears how far it is. Not while POB runs.
+/// does, a few seconds; `step` hears how far it is. Beside the build
+/// screens' POB, of either game (`service::with_folder`); not beside the classic
+/// one's of the other.
 pub fn export(
     pob_dir: PathBuf,
     name: String,
@@ -544,9 +548,27 @@ pub fn export(
     passives: String,
     step: impl Fn(&str) + Send + 'static,
 ) -> Result<Exported, String> {
+    let dir = pob_dir.clone();
+    service::with_folder(&dir, move |runs| export_there(pob_dir, runs, name, char, items, passives, step))
+}
+
+fn export_there(
+    pob_dir: PathBuf,
+    service_runs: bool,
+    name: String,
+    char: String,
+    items: String,
+    passives: String,
+    step: impl Fn(&str) + Send + 'static,
+) -> Result<Exported, String> {
+    // As the service does before it loads: the newest items' bases come with POB's updates. Not under a service that
+    // runs there.
+    if !service_runs {
+        if let Err(e) = crate::install::apply_waiting(&pob_dir, lua::loaded_from()) {
+            log::warn!("updating Path of Building: {e}");
+        }
+    }
     lua::init(&pob_dir)?;
-    set_dll_directory(&pob_dir);
-    std::env::set_current_dir(&pob_dir).map_err(|e| format!("{}: {e}", pob_dir.display()))?;
     std::thread::Builder::new()
         .name("pobt-export".into())
         .stack_size(64 << 20)
@@ -593,7 +615,13 @@ fn export_in(l: Lua, pob_dir: &Path, shared: &Arc<Shared>, args: &[String; 4], s
         return Err(e);
     }
     step("importing");
-    run("import", &[char, items, passives])?;
+    let missing = run("import", &[char, items, passives])?
+        .into_iter()
+        .filter_map(|v| match v {
+            Value::Str(s) => Some(String::from_utf8_lossy(&s).into_owned()),
+            _ => None,
+        })
+        .collect();
     // Its calculations, which the build's XML holds, in the next frames.
     for _ in 0..2 {
         frame(l, shared);
@@ -610,7 +638,7 @@ fn export_in(l: Lua, pob_dir: &Path, shared: &Arc<Shared>, args: &[String; 4], s
     if code.is_empty() {
         return Err("Path of Building made no build code".into());
     }
-    Ok(Exported { code, xml: text(1), build_path: text(2) })
+    Ok(Exported { code, xml: text(1), build_path: text(2), missing })
 }
 
 /// A few of POB's edit boxes on their own, to try typing in them by hand
