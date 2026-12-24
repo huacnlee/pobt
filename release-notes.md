@@ -6,6 +6,17 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+- Item filters load in the game version you have installed: NeverSink's newest filter names items that Tencent's client
+  does not have yet, and the game then refused the whole filter ("BaseType ... no exact match"). POBT now leaves out the
+  names your installed games lack; they come back once the game is updated. Press Update all on the Filters page, then
+  reload the filter in the game.
+- Import from WeGame (Path of Exile 2): items on many bases, such as the Adorned Coat (华丽外套), no longer go missing, and
+  a Runeforged base is no longer taken for its plain one. A base new in the game also needs a Path of Building 2 that
+  knows it (0.28.1 for the Adorned Coat).
+- POBT Pro, Alternatives, Gems: see more supports than the first few; rank them by damage, damage and effective HP
+  together, effective HP or price; each shows its picture, its effective HP and what else it changes, with the full gem
+  tooltip on hover.
+
 ## 0.15.9 — 2026-12-23
 
 ### Command palette
