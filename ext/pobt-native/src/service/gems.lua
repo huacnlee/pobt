@@ -274,9 +274,41 @@ return function(s)
 		return extra
 	end
 
-	-- Tries gems `{ group, ids, mode = "add" | "replace", field? }`: each added to the group, or in place of each of its
+	-- What `out` changes from `base` in the stats POB's comparisons list (Build:AddStatComparesToTooltip: the sidebar's,
+	-- those that go with the skill), each `{ stat, label, minion?, diff, percent?, better }`, `diff` in POB's unit (a share
+	-- in percent points).
+	local nowhere = { AddLine = function() end, AddSeparator = function() end }
+	local function changesOf(base, out)
+		local b = s.build()
+		local env = b.calcsTab.mainEnv
+		local list = { }
+		local function add(stats, actor, was, now, minion)
+			for _, d in ipairs(stats or { }) do
+				local x, y = d.stat and was[d.stat] or 0, d.stat and now[d.stat] or 0
+				if type(x) == "number" and type(y) == "number" and x ~= y and b:CompareStatList(nowhere, { d }, actor, was, now, "") > 0 then
+					list[#list + 1] = {
+						stat = d.stat,
+						label = d.label,
+						minion = minion,
+						diff = (y - x) * ((d.pc or d.mod) and 100 or 1),
+						percent = x ~= 0 and (y / x * 100 - 100) or nil,
+						better = (y > x) ~= (d.lowerIsBetter and true or false),
+					}
+				end
+			end
+		end
+		if env.minion and base.Minion and out.Minion then
+			add(b.minionDisplayStats, env.minion, base.Minion, out.Minion, true)
+		end
+		add(b.displayStats, env.player, base, out)
+		return list
+	end
+
+	-- Tries gems `{ group, ids, mode = "add" | "replace", field?, changes? }`: each added to the group, or in place of each of its
 	-- supports in turn (the best kept, and every slot's value). Answers `{ base, baseText, results }`, each result
-	-- `{ id, value, text, delta, deltaText, pct, costs, slot?, replaces?, slots?, level, quality }`.
+	-- `{ id, value, text, delta, deltaText, pct, costs, slot?, replaces?, slots?, level, quality }`. With `changes`, each
+	-- of `slots` also has what else it changes, its costs among it (`changes`: `changesOf`), and its Effective Hit Pool against
+	-- the build's (`ehp`, percent).
 	function ops.evaluate(a)
 		local st, group = display(a.group)
 		assert(group.source == nil, "this group's gems cannot be changed")
@@ -310,7 +342,13 @@ return function(s)
 								level = level,
 								quality = old.quality or 0,
 							})
-							slots[#slots + 1] = { slot = j, value = r.value, text = r.text, pct = r.pct }
+							local at = { slot = j, value = r.value, text = r.text, pct = r.pct }
+							if a.changes then
+								at.changes = changesOf(base, output)
+								local was, now = base.TotalEHP or 0, output.TotalEHP or 0
+								at.ehp = was > 0 and (now / was * 100 - 100) or 0
+							end
+							slots[#slots + 1] = at
 							if not best or r.value > best.value then
 								best = r
 							end

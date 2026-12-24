@@ -52,6 +52,17 @@ fn gems_and_minions_poe2() {
     let r = call("gems.evaluate", json!({ "group": g, "ids": [results[1]["id"]], "mode": "replace" }));
     println!("replace: {}", r["results"]);
     assert_eq!(r["results"][0]["replaces"].as_str().is_some(), true);
+    // with what else each changes, for a page that weighs more than the damage
+    let ids: Vec<&Value> = results.iter().take(6).map(|r| &r["id"]).collect();
+    let r = call("gems.evaluate", json!({ "group": g, "ids": ids, "mode": "replace", "changes": true }));
+    for slot in r["results"].as_array().unwrap().iter().flat_map(|x| x["slots"].as_array().unwrap()) {
+        assert!(slot["ehp"].is_number(), "{slot}");
+        for c in slot["changes"].as_array().into_iter().flatten() {
+            assert!(c["label"].is_string() && c["diff"].as_f64().unwrap() != 0.0, "{c}");
+        }
+    }
+    assert!(r["results"].as_array().unwrap().iter().flat_map(|x| x["slots"].as_array().unwrap()).any(|s| s["changes"].as_array().is_some_and(|c| !c.is_empty())));
+    println!("changes: {}", r["results"][0]["slots"][0]);
     assert!(call("gems.compare", json!({ "group": g, "id": results[1]["id"] }))["lines"].as_array().unwrap().len() > 3);
 
     let s = call("skills.newGroup", json!({}))["group"].as_u64().unwrap();
