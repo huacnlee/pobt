@@ -6,13 +6,15 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+## 0.15.10 — 2026-12-25
+
 - Item filters load in the game version you have installed: NeverSink's newest filter names items that Tencent's client
   does not have yet, and the game then refused the whole filter ("BaseType ... no exact match"). POBT now leaves out the
   names your installed games lack; they come back once the game is updated. Press Update all on the Filters page, then
   reload the filter in the game.
-- Import from WeGame (Path of Exile 2): items on many bases, such as the Adorned Coat (华丽外套), and uniques such as The Flame of Hope (希望之火) no longer go missing, and
-  a Runeforged base is no longer taken for its plain one. A base new in the game also needs a Path of Building 2 that
-  knows it (0.28.1 for the Adorned Coat).
+- Import from WeGame (Path of Exile 2): items on many bases, such as the Adorned Coat (华丽外套), and uniques such as
+  The Flame of Hope (希望之火) no longer go missing, and a Runeforged base is no longer taken for its plain one. A base
+  new in the game also needs a Path of Building 2 that knows it (0.28.1 for the Adorned Coat).
 - Path of Building updates itself: an update it has downloaded goes in when POBT starts, instead of waiting for a button.
   One downloaded while POBT runs shows across the top of the build editor, with its version, to apply at once or later.
 - App menu › Update Path of Building: checks, downloads and puts in the updates of both games' Path of Building at once.
