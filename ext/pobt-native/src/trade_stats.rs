@@ -12,11 +12,13 @@ use std::sync::OnceLock;
 static POE1: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
 static POE2: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
 
-/// A `stats.csv` by its English, read once: each wording Tencent has of it, in the file's order (the first the one
-/// its trade site lists, then the ones its items say it with).
+/// A folder's `stats.csv` by its English, read once, then its `client/stats.csv`
+/// (`scripts/tencent-poe2-mods.mjs`): each wording Tencent has of it, in the files' order (the first the one its trade
+/// site lists, then the ones its items say it with: "中毒持续时间提高 #%", "中毒持续时间延长 #%").
 fn read(folder: &str) -> HashMap<String, Vec<String>> {
     let mut texts = HashMap::new();
-    for (_, data) in crate::trs::files(folder).into_iter().filter(|(name, _)| name == "stats.csv") {
+    let client = crate::trs::files(&format!("{folder}/client"));
+    for (_, data) in crate::trs::files(folder).into_iter().chain(client).filter(|(name, _)| name == "stats.csv") {
         let mut reader = csv::ReaderBuilder::new().has_headers(false).flexible(true).from_reader(data.as_slice());
         for record in reader.records().flatten() {
             if record.len() < 2 {
@@ -332,6 +334,8 @@ return {
         assert_eq!(tencent_text("poe1", "not a mod"), None);
         // a mod Tencent's items word two ways: both
         assert_eq!(tencent_texts("poe1", "#% increased Movement Speed"), ["#% 移动速度提高", "移动速度加快 #%"]);
+        // Path of Exile 2's: the site's, then the client's
+        assert_eq!(tencent_texts("poe2", "#% increased Poison Duration"), ["中毒持续时间提高 #%", "中毒持续时间延长 #%"]);
     }
 
     #[test]

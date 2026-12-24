@@ -41,6 +41,10 @@ test("a Tencent item's mods in Tencent's words, each stat once", () => {
   const index = new StatIndex(STATS, "zh-CN");
   expect(index.match("移动速度加快 25%")).toMatchObject({ id: "explicit.stat_2250533757", value: 25 });
   expect(index.match("25% 移动速度提高")).toMatchObject({ id: "explicit.stat_2250533757", value: 25 });
+  // a duration shortened where the site says it lengthened
+  const poison = new StatIndex([{ id: "explicit.stat_2011656677", text: "#% increased Poison Duration", type: "explicit", zh: ["中毒持续时间提高 #%", "中毒持续时间延长 #%"] }], "zh-CN");
+  expect(poison.match("中毒持续时间延长 6%")).toMatchObject({ id: "explicit.stat_2011656677", value: 6 });
+  expect(poison.match("中毒持续时间缩短 6%")).toMatchObject({ id: "explicit.stat_2011656677", value: -6, max: -6 });
   // a language with no words for the stats has no mods
   expect(new StatIndex(STATS, "ko").size).toBe(0);
 });

@@ -61,6 +61,9 @@ const OPPOSITES: [string, string][] = [
   ["more", "less"],
   ["提高", "降低"],
   ["增加", "减少"],
+  ["延长", "缩短"],
+  ["加快", "减慢"],
+  ["扩大", "缩小"],
   // the official client's Traditional Chinese
   ["增加", "減少"],
   ["更多", "更少"],
