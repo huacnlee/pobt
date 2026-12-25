@@ -4,6 +4,7 @@
 import type { CanvasRenderingContext2D } from "nsh";
 import { Pob } from "pobt/native";
 import { pob } from "../../session";
+import type { Detail } from "./detail";
 import { edgeKey } from "./model";
 
 /** `[image, u0, v0, u1, v1, w, h, dim?]`: the part of image `image` (1-based), as fractions, and its size in POB's art
@@ -31,7 +32,8 @@ export type Connector = number[];
 export type ArtData = {
   key: string;
   root: string;
-  images: { path: string; w: number; h: number; absolute?: boolean }[];
+  /** `smaller`: the image's copies at a half, a quarter and an eighth of its size (detail.ts), where it has them. */
+  images: { path: string; w: number; h: number; absolute?: boolean; smaller?: string[] }[];
   sprites: Sprite[];
   /** DrawAsset's scale of a sprite's size, each side of its centre: PoE2's 1 (1.33, ART_SCALE, when not given). */
   artScale?: number;
@@ -76,6 +78,9 @@ export type Art = {
   groupAsc: (g: ArtData["groups"][number]) => string | undefined;
   /** The sprites drawn at halfGray, made by the host (drawn plain where they could not be). */
   dim?: Tinted;
+  /** The copy of each image to draw (its full size when not given), and the images drawn so far. */
+  detail?: Detail;
+  drawn?: Set<number>;
 };
 
 /** POB's halfGray (PassiveTreeView), the colour of an unallocated icon. */
@@ -143,13 +148,9 @@ export function drawSprite(cx: CanvasRenderingContext2D, art: Art, s: number, x:
   const sp = art.data.sprites[s - 1];
   if (!sp) return false;
   if (sp[7] === 1 && !half && drawTinted(cx, art, art.dim, s, HALF_GRAY, x, y)) return true;
-  const img = art.data.images[sp[0] - 1];
-  const url = art.urls[sp[0] - 1];
-  if (!img || !url) return false;
-  const sx = sp[1] * img.w;
-  const sy = sp[2] * img.h;
-  const sw = (sp[3] - sp[1]) * img.w;
-  const sh = (sp[4] - sp[2]) * img.h;
+  const src = copy(art, s);
+  if (!src) return false;
+  const { url, sx, sy, sw, sh } = src;
   const k = art.data.artScale ?? ART_SCALE;
   const hw = sp[5] * k;
   const hh = sp[6] * k;
@@ -168,10 +169,24 @@ export function drawSprite(cx: CanvasRenderingContext2D, art: Art, s: number, x:
 
 /** Draws sprite `s` `w` × `h` tree units, centred on (`x`, `y`) (PassiveTreeView's DrawImage of a ring). */
 export function drawSized(cx: CanvasRenderingContext2D, art: Art, s: number, x: number, y: number, w: number, h: number) {
-  const src = source(art, s);
+  const src = copy(art, s);
   if (src) cx.drawImage(src.url, src.sx, src.sy, src.sw, src.sh, x - w / 2, y - h / 2, w, h);
 }
 
+/** Sprite `s` in the copy of its image the drawing is made with (`art.detail`). */
+function copy(art: Art, s: number) {
+  const src = source(art, s);
+  if (!src) return undefined;
+  const i = art.data.sprites[s - 1]![0] - 1;
+  art.drawn?.add(i);
+  const times = art.detail?.[i] ?? 0;
+  const url = times > 0 ? art.data.images[i]!.smaller?.[times - 1] : undefined;
+  if (!url) return src;
+  const k = 1 / 2 ** times;
+  return { url, sx: src.sx * k, sy: src.sy * k, sw: src.sw * k, sh: src.sh * k };
+}
+
+/** Sprite `s` in its image at full size. */
 function source(art: Art, s: number) {
   const sp = art.data.sprites[s - 1];
   const img = sp && art.data.images[sp[0] - 1];
@@ -240,7 +255,7 @@ export function drawConnector(cx: CanvasRenderingContext2D, art: Art, c: Connect
   // PoE2's art set follows the quads: one for a line, two for an arc
   const set = c[kind === 0 ? 10 : 17] ?? 0;
   const sprite = art.data.connArt[set * 10 + kind]?.[state];
-  const src = sprite ? source(art, sprite) : undefined;
+  const src = sprite ? copy(art, sprite) : undefined;
   if (!src) return false;
   const at = kind > 0 && state === 2 && c.length >= 17 ? 10 : 3;
   const ox = c[at]!;

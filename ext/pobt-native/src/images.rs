@@ -107,19 +107,131 @@ fn convert(path: &Path) -> Vec<(PathBuf, u32, u32)> {
             return cached;
         }
     }
-    let layers = if path.to_string_lossy().to_ascii_lowercase().contains(".dds") {
-        crate::dds::decode_layers(path).unwrap_or_default()
-    } else {
-        decode(path).into_iter().collect()
-    };
-    let mut result = Vec::new();
-    for (l, img) in layers.iter().enumerate() {
+    // the layers written as they are decoded, by a few threads: only those being written are in memory
+    let made: Mutex<Vec<(usize, u32, u32)>> = Mutex::default();
+    let save = |l: usize, img: RgbaImage| {
         if img.save(out(l)).is_ok() {
-            result.push((out(l), img.width(), img.height()));
+            made.lock().unwrap().push((l, img.width(), img.height()));
+        }
+    };
+    let read = if path.to_string_lossy().to_ascii_lowercase().contains(".dds") {
+        std::thread::scope(|s| {
+            let (tx, rx) = mpsc::sync_channel::<(usize, RgbaImage)>(0);
+            let rx = Arc::new(Mutex::new(rx));
+            for _ in 0..threads() {
+                let (rx, save) = (rx.clone(), &save);
+                s.spawn(move || {
+                    loop {
+                        let next = rx.lock().unwrap().recv();
+                        let Ok((l, img)) = next else { break };
+                        save(l, img);
+                    }
+                });
+            }
+            crate::dds::each_layer(path, |l, img| tx.send((l, img)).is_ok())
+        })
+    } else {
+        decode(path).map(|img| save(0, img))
+    };
+    let mut made = if read.is_some() { made.into_inner().unwrap() } else { Vec::new() };
+    made.sort_unstable();
+    let _ = std::fs::write(&index, made.len().to_string());
+    made.into_iter().map(|(l, w, h)| (out(l), w, h)).collect()
+}
+
+/// How many threads images are made with: a picture being written holds up to 64 MB.
+fn threads() -> usize {
+    std::thread::available_parallelism().map_or(2, |n| n.get() / 2).clamp(1, 4)
+}
+
+/// `f` of each of `items`, in order, by a few threads.
+fn in_parallel<T: Sync, R: Send>(items: &[T], f: impl Fn(usize, &T) -> R + Sync) -> Vec<R> {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let done: Mutex<Vec<(usize, R)>> = Mutex::default();
+    std::thread::scope(|s| {
+        for _ in 0..threads().min(items.len()) {
+            s.spawn(|| {
+                loop {
+                    let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    let Some(item) = items.get(i) else { break };
+                    let r = f(i, item);
+                    done.lock().unwrap().push((i, r));
+                }
+            });
+        }
+    });
+    let mut done = done.into_inner().unwrap();
+    done.sort_by_key(|(i, _)| *i);
+    done.into_iter().map(|(_, r)| r).collect()
+}
+
+/// How many smaller copies of an image there are, each half the size of the one before ([`smaller`]).
+const SMALLER: usize = 3;
+
+/// An image with fewer pixels than this has no smaller copies.
+const SMALLER_FROM: u32 = 256 * 256;
+
+/// `img` at half its size (rounded up): each pixel the average of the four it covers, by their alpha.
+fn half(img: &RgbaImage) -> RgbaImage {
+    let (w, h) = img.dimensions();
+    RgbaImage::from_fn(w.div_ceil(2), h.div_ceil(2), |x, y| {
+        let mut sum = [0u32; 4];
+        for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+            // past an odd side: nothing, as beside the image
+            if x * 2 + dx < w && y * 2 + dy < h {
+                let [r, g, b, a] = img.get_pixel(x * 2 + dx, y * 2 + dy).0.map(u32::from);
+                sum = [sum[0] + r * a, sum[1] + g * a, sum[2] + b * a, sum[3] + a];
+            }
+        }
+        let [r, g, b, a] = sum;
+        let of = |c: u32| ((c + a / 2) / a.max(1)) as u8;
+        image::Rgba([of(r), of(g), of(b), ((a + 2) / 4) as u8])
+    })
+}
+
+fn smaller_file(file: &Path, times: usize) -> PathBuf {
+    let name = file.file_stem().unwrap_or_default().to_string_lossy();
+    cache_dir().join(format!("{name}-s{times}.png"))
+}
+
+/// The copies of the image file `file` (one of the cache's: its name is its own) at a half, a quarter and an eighth of
+/// its size, made once: what a canvas showing it small loads, as it keeps each image it draws decoded whole. None for
+/// a small image, or when they cannot be made.
+fn smaller(file: &Path, w: u32, h: u32) -> Vec<Arc<str>> {
+    if w * h < SMALLER_FROM {
+        return Vec::new();
+    }
+    let files: Vec<PathBuf> = (1..=SMALLER).map(|t| smaller_file(file, t)).collect();
+    // the last is written last
+    if !files[SMALLER - 1].exists() {
+        let Some(mut img) = decode(file) else { return Vec::new() };
+        for f in &files {
+            img = half(&img);
+            if save_whole(&img, f).is_none() {
+                return Vec::new();
+            }
         }
     }
-    let _ = std::fs::write(&index, result.len().to_string());
-    result
+    files.iter().map(|f| uri_of(f)).collect()
+}
+
+/// Writes `img` under another name first, so a file there is a whole one.
+fn save_whole(img: &RgbaImage, file: &Path) -> Option<()> {
+    let part = file.with_extension(format!("{}.part", std::process::id()));
+    if img.save_with_format(&part, image::ImageFormat::Png).is_ok() && std::fs::rename(&part, file).is_ok() {
+        return Some(());
+    }
+    let _ = std::fs::remove_file(&part);
+    None
+}
+
+/// The smaller copies ([`smaller`]) of image files of the cache, `[uri, w, h]` each: JSON, a list of URIs an image.
+pub fn smaller_of(files: &[(String, u32, u32)]) -> String {
+    let made = in_parallel(files, |_, (file, w, h)| {
+        let made = smaller(Path::new(file), *w, *h);
+        made.iter().map(|u| u.to_string()).collect::<Vec<_>>()
+    });
+    serde_json::json!(made).to_string()
 }
 
 /// A canvas-loadable file under the granted cache (`${homeDir}/…/pobt/cache`): PoB's TreeData lives outside
@@ -161,7 +273,7 @@ pub fn load(path: &Path) -> (u32, u32, u32, u32) {
 }
 
 /// The pictures of image `id` (a texture array's layers, or its one picture) packed into a few pages, so the canvas
-/// loads those rather than a file a layer: JSON `{ pages: [{ uri, w, h }], cells: [[page, x, y, w, h]] }`, a cell a
+/// loads those rather than a file a layer (large ones a page each): JSON `{ pages: [{ uri, w, h }], cells: [[page, x, y, w, h]] }`, a cell a
 /// layer in order, `page` 1-based. The pages are made once into the cache, named by the layers' files.
 pub fn atlas(id: u32) -> Option<String> {
     static MADE: OnceLock<Mutex<HashMap<u32, String>>> = OnceLock::new();
@@ -179,38 +291,50 @@ pub fn atlas(id: u32) -> Option<String> {
         }
         list
     };
-    // v2: pages kept under the canvas's 64 MB an image
-    let key = hash_of(("v2", &files));
-    let index = cache_dir().join(format!("atlas-{key:016x}.json"));
+    // v3: large pictures a file each, cells where the smaller copies have whole pixels
+    let key = hash_of(("v3", &files));
+    let index = cache_dir().join(format!("atlas3-{key:016x}.json"));
     let json = match std::fs::read_to_string(&index) {
         Ok(json) => json,
         Err(_) => {
-            // a grid of cells of the largest layer's size, 2 pixels apart so the canvas's filtering keeps to a cell;
-            // a page under 4096 a side, as the canvas loads no image of 64 MB (4096 × 4096 × 4) or more
-            const MAX: u32 = 4095;
-            const PAD: u32 = 2;
+            forget_old_atlases();
+            // a grid of cells of the largest layer's size; a page under 4096 a side, as the canvas loads no image of
+            // 64 MB (4096 × 4096 × 4) or more. Cells start on multiples of 8 and are 8 pixels apart or more, so that
+            // at an eighth of the page's size (`smaller`) a cell still has pixels of its own.
+            const MAX: u32 = 4088;
+            const STEP: u32 = 1 << SMALLER;
             let cw = files.iter().map(|f| f.1).max()?.max(1);
             let ch = files.iter().map(|f| f.2).max()?.max(1);
-            let cols = ((MAX + PAD) / (cw + PAD)).max(1);
-            let rows = ((MAX + PAD) / (ch + PAD)).max(1);
-            let per = (cols * rows) as usize;
-            let mut pages = Vec::new();
-            let mut cells = Vec::new();
-            for (p, chunk) in files.chunks(per).enumerate() {
-                let n = chunk.len() as u32;
-                let (used_cols, used_rows) = (n.min(cols), n.div_ceil(cols));
-                let (pw, ph) = (used_cols * (cw + PAD) - PAD, used_rows * (ch + PAD) - PAD);
-                let mut page = RgbaImage::new(pw, ph);
-                for (i, (file, w, h)) in chunk.iter().enumerate() {
-                    let (x, y) = ((i as u32 % cols) * (cw + PAD), (i as u32 / cols) * (ch + PAD));
-                    if let Some(img) = decode(file) {
-                        imageops::replace(&mut page, &img, x as i64, y as i64);
-                    }
-                    cells.push(serde_json::json!([p + 1, x, y, w, h]));
+            let (sx, sy) = (cw.next_multiple_of(STEP) + STEP, ch.next_multiple_of(STEP) + STEP);
+            // large pictures (an ascendancy's background, a mastery's effect) are pages of their own, so the canvas
+            // holds only those it shows, and only those near at their full size
+            let own = cw * ch >= OWN_PAGE;
+            let cols = if own { 1 } else { ((MAX + STEP) / sx).max(1) };
+            let rows = if own { 1 } else { ((MAX + STEP) / sy).max(1) };
+            let chunks: Vec<_> = files.chunks((cols * rows) as usize).collect();
+            let pages: Option<Vec<_>> = in_parallel(&chunks, |p, chunk| {
+                if let ([(file, w, h)], true) = (*chunk, own) {
+                    return Some(serde_json::json!({ "uri": &*uri_of(file), "w": w, "h": h }));
                 }
-                let out = cache_dir().join(format!("atlas-{key:016x}-{p}.png"));
-                page.save(&out).ok()?;
-                pages.push(serde_json::json!({ "uri": &*uri_of(&out), "w": pw, "h": ph }));
+                let n = chunk.len() as u32;
+                let (pw, ph) = (n.min(cols) * sx - STEP, n.div_ceil(cols) * sy - STEP);
+                let mut page = RgbaImage::new(pw, ph);
+                for (i, (file, _, _)) in chunk.iter().enumerate() {
+                    if let Some(img) = decode(file) {
+                        imageops::replace(&mut page, &img, (i as u32 % cols * sx) as i64, (i as u32 / cols * sy) as i64);
+                    }
+                }
+                let out = cache_dir().join(format!("atlas3-{key:016x}-{p}.png"));
+                save_whole(&page, &out)?;
+                Some(serde_json::json!({ "uri": &*uri_of(&out), "w": pw, "h": ph }))
+            })
+            .into_iter()
+            .collect();
+            let pages = pages?;
+            let mut cells = Vec::with_capacity(files.len());
+            for (i, (_, w, h)) in files.iter().enumerate() {
+                let (page, i) = (i as u32 / (cols * rows), i as u32 % (cols * rows));
+                cells.push(serde_json::json!([page + 1, i % cols * sx, i / cols * sy, w, h]));
             }
             let json = serde_json::json!({ "pages": pages, "cells": cells }).to_string();
             // written last: a page missing makes it again
@@ -220,6 +344,21 @@ pub fn atlas(id: u32) -> Option<String> {
     };
     made.lock().unwrap().insert(id, json.clone());
     Some(json)
+}
+
+/// A layer of this many pixels or more is a page of its own ([`atlas`]).
+const OWN_PAGE: u32 = 512 * 512;
+
+/// Deletes the pages of earlier POBTs (`atlas-…`, up to 200 MB a tree), which nothing reads any more; once.
+fn forget_old_atlases() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        for e in std::fs::read_dir(cache_dir()).into_iter().flatten().flatten() {
+            if e.file_name().to_string_lossy().starts_with("atlas-") {
+                let _ = std::fs::remove_file(e.path());
+            }
+        }
+    });
 }
 
 /// Parts of image files multiplied by a colour each, as SimpleGraphic multiplies what it draws by the draw colour:

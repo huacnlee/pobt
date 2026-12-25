@@ -2,12 +2,13 @@
 // by kind, the allocated ones lit; drag to pan, wheel / two-finger swipe / pinch / buttons to zoom (as the classic tree), hover for POB's node tooltip, click to
 // allocate or deallocate. Panning and zooming move animated values the drawing reads, so the tree is recorded again
 // only when what it shows changes; hover, path and search marks are a second, light canvas on top.
-import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, resource, Scroll, signal, token, View } from "nsh";
+import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, effect, OffscreenCanvas, cleanup, pixelRatio, resource, Scroll, signal, token, untracked, View } from "nsh";
 import { GameTip, later, Separator, Peek, Text, ZoomControls } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
 import { tr } from "../../i18n";
 import { ART_SCALE, type Art, drawConnector, drawSized, drawSprite, drawTinted, loadTinted, type NodeSprites, spriteExtent } from "./art";
+import { type Detail, detailOf, type ImageUse, imageUses, sameDetail } from "./detail";
 import { type AscShift, type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
 import { wheelAction } from "./wheel";
 import { tt } from "./strings";
@@ -57,6 +58,8 @@ export type TreeViewProps = {
   /** PoE2's weapon set passives: each set's colour (`#rrggbb`) and the set of each allocated node that is a set's.
    * POB draws their frames and connectors in their set's colour; here a ring and the connectors over the art. */
   weaponSets?: { colours: string[]; of: Map<number, number> };
+  /** Whether the page is shown (it stays made when it is not): hidden, it keeps only the smallest copies of its art. */
+  shown?: boolean;
   /** A node to bring into view (a search result chosen from the list). */
   focus?: { id: number; seq: number };
   /** Tests: `onDraw` hears each recording of the tree and may return the context to record it on instead (a spy
@@ -71,18 +74,36 @@ const TAU = Math.PI * 2;
 
 /** The nodes POB has art for, with their sprites, per tree and art: they change with neither the allocation nor the
  * view, so a recording does not look them up again. */
-const nodeArt = new WeakMap<TreeModel, { art: Art; nodes: { n: PlacedNode; s: NodeSprites }[] }>();
+const nodeArt = new WeakMap<TreeModel, { data: Art["data"]; nodes: { n: PlacedNode; s: NodeSprites }[] }>();
 function artNodes(m: TreeModel, art: Art): { n: PlacedNode; s: NodeSprites }[] {
   const kept = nodeArt.get(m);
-  if (kept?.art === art) return kept.nodes;
+  if (kept?.data === art.data) return kept.nodes;
   const nodes: { n: PlacedNode; s: NodeSprites }[] = [];
   for (const n of m.nodes) {
     const s = art.byNode.get(n.id);
     if (s) nodes.push({ n, s });
   }
-  nodeArt.set(m, { art, nodes });
+  nodeArt.set(m, { data: art.data, nodes });
   return nodes;
 }
+
+/** Resolves once the images `urls` are decoded, in NSH's cache: a canvas drawing one then has it at once, where it shows
+ * nothing of an image until it has loaded. */
+async function decoded(urls: string[]): Promise<void> {
+  if (!urls.length) return;
+  try {
+    const canvas = new OffscreenCanvas(1, 1);
+    const cx = canvas.getContext("2d");
+    for (const url of urls) cx.drawImage(url, 0, 0, 1, 1);
+    await canvas.convertToBlob({ scale: 1 });
+  } catch {
+    // no offscreen canvas here (the tests' headless runs): the canvas loads them itself
+  }
+}
+
+/** How long the view rests before the art is drawn again for it, in ms. */
+const REST = 120;
+
 /** The time, in POB's units (GetTime × 0.00003), the jewel rings are drawn at: about 35° apart, a pair. */
 const RING_TIME = 0.25;
 
@@ -124,7 +145,64 @@ export function TreeView(props: TreeViewProps) {
     panY.set(y);
     scale.set(s);
     viewTick.set(++ticks);
+    rested();
   };
+
+  // The copy of each image of the art the canvases draw (detail.ts): for the view it rests on, set once its images are
+  // decoded, so the tree is drawn again only when the view needs others. Panning and zooming draw what there is.
+  const detail = signal<{ data: Art["data"]; of: Detail } | undefined>(undefined);
+  let uses: { data: Art["data"]; model: TreeModel; of: ImageUse[] } | undefined;
+  /** The images the tree's drawing holds. */
+  let drawn = new Set<number>();
+  const wanted = (m: TreeModel, art: Art): Detail => {
+    if (uses?.data !== art.data || uses.model !== m) {
+      uses = { data: art.data, model: m, of: imageUses(art.data, m, art.data.artScale ?? ART_SCALE, props.ascShift) };
+    }
+    const at = props.shown === false || !size.width ? undefined : { ...view, ...size, ratio: pixelRatio() };
+    return detailOf(art.data, uses.of, at);
+  };
+  /** `art` drawn with the copies chosen for it; before any are, the view's as it is. */
+  const detailed = (m: TreeModel, art: Art): Art => {
+    let kept = detail();
+    if (kept?.data !== art.data) {
+      kept = { data: art.data, of: untracked(() => wanted(m, art)) };
+      first = kept;
+    }
+    return { ...art, detail: kept.of };
+  };
+  /** The copies the first drawing of an art was made with. */
+  let first: { data: Art["data"]; of: Detail } | undefined;
+  let choosing = 0;
+  const choose = async () => {
+    const m = props.model;
+    const art = props.art;
+    if (!m || !art) return;
+    const now = [detail(), first].find((d) => d?.data === art.data);
+    const of = wanted(m, art);
+    // a choice still loading is of a view since left
+    const turn = ++choosing;
+    if (now && sameDetail(now.of, of)) return;
+    const more = of.flatMap((times, i) => {
+      if (!drawn.has(i) || (now && times >= now.of[i]!)) return [];
+      return [times ? art.data.images[i]!.smaller![times - 1]! : art.urls[i]!];
+    });
+    await decoded(more);
+    if (turn === choosing) detail.set({ data: art.data, of });
+  };
+  let resting: ReturnType<typeof setTimeout> | undefined;
+  const rested = () => {
+    clearTimeout(resting);
+    resting = setTimeout(() => void untracked(choose), REST);
+  };
+  cleanup(() => {
+    clearTimeout(resting);
+    choosing++;
+  });
+  effect(() => {
+    // another tree, size or screen, or the page shown or hidden
+    void [props.model, props.art, props.shown, canvasSize(), pixelRatio()];
+    rested();
+  });
 
   props.probe?.setView?.(setView);
 
@@ -307,8 +385,10 @@ export function TreeView(props: TreeViewProps) {
     cx.scale(scale, scale);
     cx.lineCap = "round";
     const art = props.art;
-    if (art) drawArt(cx, m, art);
-    else drawPlain(cx, m);
+    if (art) {
+      drawn = new Set();
+      drawArt(cx, m, { ...detailed(m, art), drawn });
+    } else drawPlain(cx, m);
     drawWeaponSets(cx, m);
     cx.restore();
   };
@@ -516,7 +596,7 @@ export function TreeView(props: TreeViewProps) {
   const drawMarks = (cx: CanvasRenderingContext2D) => {
     const m = props.model;
     if (!m) return;
-    const art = props.art;
+    const art = props.art && detailed(m, props.art);
     const matches = props.matches;
     const hovered = props.hovered;
     const alloc = props.alloc;
