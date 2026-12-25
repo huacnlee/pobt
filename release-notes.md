@@ -6,6 +6,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+- Path of Exile 2's passive tree takes about 900 MB less memory and opens two to three times as fast; on a PC with 4 GB,
+  opening a build no longer runs out of memory. The first time you open the tree after this update, its pictures are
+  prepared again.
+
 ## 0.15.10 — 2026-12-25
 
 - Item filters load in the game version you have installed: NeverSink's newest filter names items that Tencent's client

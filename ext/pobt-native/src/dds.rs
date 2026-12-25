@@ -1,7 +1,7 @@
 //! DDS textures (optionally zstd-compressed, as POB2 ships them): the
 //! uncompressed and BCn formats POB uses, every array layer of mip 0.
 
-use std::path::Path;
+use std::{io::Read, path::Path};
 
 use image::RgbaImage;
 
@@ -47,23 +47,30 @@ fn dxgi(f: u32) -> Option<Format> {
     })
 }
 
-/// All layers of mip 0.
-pub fn decode_layers(path: &Path) -> Option<Vec<RgbaImage>> {
-    let raw = std::fs::read(path).ok()?;
-    let data = if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("zst")) {
-        zstd::stream::decode_all(raw.as_slice()).ok()?
+/// Gives `each` every layer of mip 0 in order (its index and pixels), one held at a time: a texture array of large
+/// pictures decoded whole takes hundreds of megabytes. Stops when `each` is false; `None` when the file is not one of
+/// these.
+pub fn each_layer(path: &Path, mut each: impl FnMut(usize, RgbaImage) -> bool) -> Option<()> {
+    let file = std::io::BufReader::new(std::fs::File::open(path).ok()?);
+    let mut src: Box<dyn Read> = if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("zst")) {
+        Box::new(zstd::stream::read::Decoder::with_buffer(file).ok()?)
     } else {
-        raw
+        Box::new(file)
     };
-    if data.len() < 128 || &data[0..4] != b"DDS " {
+    let mut data = vec![0u8; 128];
+    src.read_exact(&mut data).ok()?;
+    if &data[0..4] != b"DDS " {
         return None;
     }
     let height = u32_at(&data, 12) as usize;
     let width = u32_at(&data, 16) as usize;
-    let mips = (u32_at(&data, 28) as usize).max(1);
+    // Direct3D's largest texture: a damaged header asks for no more memory than that
+    if width > 16384 || height > 16384 {
+        return None;
+    }
+    let mips = (u32_at(&data, 28) as usize).clamp(1, 15);
     let pf_flags = u32_at(&data, 80);
     let fourcc = &data[84..88];
-    let mut offset = 128;
     let mut layers = 1usize;
     let format = if pf_flags & DDPF_FOURCC != 0 {
         match fourcc {
@@ -73,9 +80,10 @@ pub fn decode_layers(path: &Path) -> Option<Vec<RgbaImage>> {
             b"ATI1" | b"BC4U" => Format::Bc4,
             b"ATI2" | b"BC5U" => Format::Bc5,
             b"DX10" => {
-                offset += 20;
-                layers = (u32_at(&data, 128 + 12) as usize).max(1);
-                dxgi(u32_at(&data, 128))?
+                let mut more = [0u8; 20];
+                src.read_exact(&mut more).ok()?;
+                layers = (u32_at(&more, 12) as usize).max(1);
+                dxgi(u32_at(&more, 0))?
             }
             _ => return None,
         }
@@ -90,10 +98,14 @@ pub fn decode_layers(path: &Path) -> Option<Vec<RgbaImage>> {
     };
     let layer_size: usize = (0..mips).map(|m| level_size((width >> m).max(1), (height >> m).max(1))).sum();
 
-    let mut out = Vec::with_capacity(layers);
+    let mut buf = vec![0u8; level_size(width, height)];
+    let smaller = (layer_size - buf.len()) as u64;
     for layer in 0..layers {
-        let start = offset + layer * layer_size;
-        let bytes = data.get(start..start + level_size(width, height))?;
+        if layer > 0 && std::io::copy(&mut src.by_ref().take(smaller), &mut std::io::sink()).ok()? != smaller {
+            return None;
+        }
+        src.read_exact(&mut buf).ok()?;
+        let bytes = buf.as_slice();
         let mut pixels = vec![0u32; width * height];
         let ok = match format {
             Format::Rgba8 | Format::Bgra8 => {
@@ -113,15 +125,23 @@ pub fn decode_layers(path: &Path) -> Option<Vec<RgbaImage>> {
         ok.ok()?;
         // texture2ddecoder writes BGRA as little-endian u32s.
         let mut rgba = Vec::with_capacity(width * height * 4);
-        for p in pixels {
+        for p in &pixels {
             let [b, g, r, a] = p.to_le_bytes();
             rgba.extend_from_slice(&[r, g, b, a]);
         }
-        out.push(RgbaImage::from_raw(width as u32, height as u32, rgba)?);
+        drop(pixels);
+        if !each(layer, RgbaImage::from_raw(width as u32, height as u32, rgba)?) {
+            break;
+        }
     }
-    Some(out)
+    Some(())
 }
 
 pub fn decode(path: &Path) -> Option<RgbaImage> {
-    decode_layers(path)?.into_iter().next()
+    let mut first = None;
+    each_layer(path, |_, img| {
+        first = Some(img);
+        false
+    });
+    first
 }
