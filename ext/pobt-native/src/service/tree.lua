@@ -467,6 +467,10 @@ return function(s)
 					local c = type(at[2]) == "table" and at[2]
 					local img, u0, v0, u1, v1, lw, lh = layer(handle(at[1]), (c and c[5] or at[2]) - 1)
 					if img and c and (lw or 0) > 0 and (lh or 0) > 0 then
+						-- parts of a layer side by side, but for a picture that has the layer to itself
+						if c[3] * c[4] * 2 < lw * lh then
+							whole[img] = false
+						end
 						local du, dv = (u1 - u0) / lw, (v1 - v0) / lh
 						u0, v0, u1, v1 = u0 + c[1] * du, v0 + c[2] * dv, u0 + (c[1] + c[3]) * du, v0 + (c[2] + c[4]) * dv
 						lw, lh = c[3], c[4]

@@ -165,8 +165,9 @@ export function TreeView(props: TreeViewProps) {
   const detailed = (m: TreeModel, art: Art): Art => {
     let kept = detail();
     if (kept?.data !== art.data) {
-      kept = { data: art.data, of: untracked(() => wanted(m, art)) };
-      first = kept;
+      // the first drawing's stays until another is chosen, whichever canvas draws meanwhile
+      if (first?.data !== art.data) first = { data: art.data, of: untracked(() => wanted(m, art)) };
+      kept = first;
     }
     return { ...art, detail: kept.of };
   };
@@ -183,7 +184,7 @@ export function TreeView(props: TreeViewProps) {
     const turn = ++choosing;
     if (now && sameDetail(now.of, of)) return;
     const more = of.flatMap((times, i) => {
-      if (!drawn.has(i) || (now && times >= now.of[i]!)) return [];
+      if (!drawn.has(i) || times === now?.of[i]) return [];
       return [times ? art.data.images[i]!.smaller![times - 1]! : art.urls[i]!];
     });
     await decoded(more);
