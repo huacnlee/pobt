@@ -3,6 +3,9 @@
 One JSON file per build, shown on the Leveling tab under **Build guide**. A guide takes a new character from the first
 area to later maps, for a league's start and for a character with currency to spend.
 
+How to choose a build, read its source, and bring the guides up to date each league is
+[the build-guide skill](../../../.claude/skills/build-guide/SKILL.md), for Claude Code or to follow by hand.
+
 ## Add one
 
 1. Copy the guide nearest to yours to `<game>-<class or ascendancy>-<skill>.json`; the name without `.json` is its `id`.
