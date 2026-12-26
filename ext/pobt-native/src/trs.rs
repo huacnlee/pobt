@@ -32,7 +32,7 @@ pub fn root() -> Option<PathBuf> {
 
 /// Where updated translations go: `trs` in POBT's data folder, beside its settings.
 pub fn downloaded_root() -> Option<PathBuf> {
-    Some(dirs::config_dir()?.join("pobt").join("trs"))
+    Some(crate::settings::own_dir()?.join("trs"))
 }
 
 /// `version.json` of a `trs` folder: when each language's files last changed (Unix seconds of the commit), as the
