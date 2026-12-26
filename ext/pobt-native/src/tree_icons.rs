@@ -114,12 +114,26 @@ mod tests {
         assert_eq!(sprite(lua, "Art/z.png"), None);
     }
 
-    /// Every passive the build guides name has a picture in the installed Path of Building (`POB_DIR`, `POB2_DIR`).
+    /// Whether the Path of Building at `dir` has its trees' art, of any version: the one CI fetches
+    /// (`scripts/fetch-pob.mjs`) has at most their `.lua` and `.json`.
+    fn has_art(dir: &Path) -> bool {
+        let files = |dir: &Path| std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path());
+        files(&dir.join("TreeData"))
+            .flat_map(|version| files(&version))
+            .any(|f| f.extension().is_some_and(|e| ["jpg", "webp", "zst"].iter().any(|art| e == *art)))
+    }
+
+    /// Every passive the build guides name has a picture in the installed Path of Building (`POB_DIR`, `POB2_DIR`);
+    /// skipped for one without the trees' art.
     #[test]
     fn the_guides_passives_have_pictures() {
         let refs: serde_json::Value = serde_json::from_str(include_str!("../../../src/leveling/data/builds-ref.json")).unwrap();
         for (game, var) in [("poe1", "POB_DIR"), ("poe2", "POB2_DIR")] {
             let Some(dir) = std::env::var_os(var).map(PathBuf::from) else { continue };
+            if !has_art(&dir) {
+                eprintln!("skipped {game}: no passive tree art in {var} ({})", dir.display());
+                continue;
+            }
             let icons: Vec<String> = refs[game]["passives"].as_object().unwrap().values().map(|p| p["icon"].as_str().unwrap().to_string()).collect();
             let found = pictures(&dir, refs[game]["tree"].as_str().unwrap(), &icons);
             for (icon, file) in icons.iter().zip(found) {
