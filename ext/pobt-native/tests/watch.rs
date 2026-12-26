@@ -20,8 +20,8 @@ fn calculate(pob_dir: PathBuf, source: Source, place: Value, guide: Value) -> Re
     pobt_native::host::watch::calculate(program, &Work { pob_dir, source, place, guide })
 }
 
-/// The editor's service is the process's: one test has it at a time.
-static EDITOR: std::sync::Mutex<()> = std::sync::Mutex::new(());
+/// The editor's service and the calculation that runs are the process's (`stop` stops whichever it is): one test at a time.
+static TURN: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn call(op: &str, args: Value) -> Value {
     let answer = tokio::runtime::Builder::new_current_thread().build().unwrap().block_on(request(op.into(), args.to_string()));
@@ -59,7 +59,7 @@ fn resist<'a>(v: &'a Value, t: &str) -> &'a Value {
 #[test]
 fn a_poe1_character() {
     let Some(dir) = std::env::var_os("POB_DIR").map(PathBuf::from) else { return eprintln!("skipped: no POB_DIR") };
-    let _editor = EDITOR.lock().unwrap_or_else(|e| e.into_inner());
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     // a build open in the editor, changed and not saved
     assert_eq!(start(dir.clone()), "");
     while status().contains("\"loading\"") {
@@ -146,6 +146,7 @@ fn a_poe1_character() {
 #[test]
 fn a_poe2_character() {
     let Some(dir) = std::env::var_os("POB2_DIR").map(PathBuf::from) else { return eprintln!("skipped: no POB2_DIR") };
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let character = json!({
         "name": "Tester", "realm": "poe2", "class": "Witch", "league": "Standard", "level": 30,
         "equipment": [{ "id": "b1", "inventoryId": "BodyArmour", "frameType": 1, "ilvl": 14, "name": "", "typeLine": "Tattered Robe", "baseType": "Tattered Robe",
@@ -182,6 +183,7 @@ fn a_poe2_character() {
 #[test]
 fn a_guides_masteries() {
     let Some(dir) = std::env::var_os("POB_DIR").map(PathBuf::from) else { return eprintln!("skipped: no POB_DIR") };
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let refs = std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src/leveling/data/builds-ref.json")).unwrap();
     let route = serde_json::from_str::<Value>(&refs).unwrap()["poe1"]["routes"]["poe1-deadeye-one-arrow-three-links"].take();
     let nodes: Vec<Value> = ["act1", "act2", "act3", "act4", "act6", "t1"].iter().flat_map(|s| route["taken"]["rich"][s].as_array().unwrap().clone()).collect();
@@ -211,6 +213,7 @@ fn a_guides_masteries() {
 #[test]
 fn a_poe2_guide_past_the_character() {
     let Some(dir) = std::env::var_os("POB2_DIR").map(PathBuf::from) else { return eprintln!("skipped: no POB2_DIR") };
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let left = |attributes: u32, quests: Value| {
         let mods = json!([format!("+{attributes} to Strength"), format!("+{attributes} to Dexterity"), format!("+{attributes} to Intelligence"), "+500 to maximum Mana"]);
         let character = json!({
@@ -254,7 +257,7 @@ fn corpus(build: &str) -> String {
 #[test]
 fn the_editor_does_not_wait() {
     let (Some(one), Some(two)) = (std::env::var_os("POB_DIR").map(PathBuf::from), std::env::var_os("POB2_DIR").map(PathBuf::from)) else { return eprintln!("skipped: no POB_DIR, POB2_DIR") };
-    let _editor = EDITOR.lock().unwrap_or_else(|e| e.into_inner());
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     assert_eq!(start(one), "");
     while status().contains("\"loading\"") {
         std::thread::sleep(std::time::Duration::from_millis(50));
