@@ -3,6 +3,9 @@ import { expect, open, test } from "nsh/test";
 import index from "../src/editor/ninja/test/poe1-index.json";
 import { FOLDER, inFolder } from "./folder";
 
+// The backdrop moves in the first test, as users see it, and is still in the others (`reducedMotion`): a step on a window
+// waits up to 4 s for one that moves.
+
 // Needs an installed Path of Building. Dragging a build onto a folder moves it there, as in POB's build list.
 test("moves a build into a folder by dragging it there", () => inFolder("builds", async (folder) => {
   const app = await open("../src/editor/builds.fixture.tsx", { storage: { [FOLDER]: folder }, width: 1200, height: 800 });
@@ -19,7 +22,7 @@ test("moves a build into a folder by dragging it there", () => inFolder("builds"
 
 // A folder goes with all it holds.
 test("moves a folder into another by dragging it there", () => inFolder("builds", async (folder) => {
-  const app = await open("../src/editor/builds.fixture.tsx", { storage: { [FOLDER]: folder }, width: 1200, height: 800 });
+  const app = await open("../src/editor/builds.fixture.tsx", { storage: { [FOLDER]: folder }, width: 1200, height: 800, reducedMotion: true });
   // the folders, not Recent (the mode is remembered)
   await app.waitFor("id:builds-folders", { timeout: 25000 });
   await app.press("id:builds-folders");
@@ -37,6 +40,7 @@ test("shows the league's most played builds from poe.ninja and opens one's chara
     storage: { [FOLDER]: folder },
     width: 1200,
     height: 800,
+    reducedMotion: true,
     network: { "https://poe.ninja/poe1/api/data/build-index-state": { body: index }, "*": { error: "offline" } },
   });
   await app.waitFor("id:builds-popular", { timeout: 25000 });

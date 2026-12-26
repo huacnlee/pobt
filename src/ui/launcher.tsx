@@ -1,7 +1,7 @@
 // The launcher's own art (the first screen of POBT), shared with the screens that wear it (the Builds list, the
 // launcher's overlays): Path of Exile 2's palette and faces, plaques cut from the atlas, the jewelled rule, its buttons,
 // fields, segmented choices and build trees, and the gate behind.
-import { Animated, createAnimatedValue, Easing, Image, Shader, signal, Text, View, type ViewStyle } from "nsh";
+import { Animated, createAnimatedValue, Easing, effect, Image, reduceMotion, Shader, signal, Text, View, type ViewStyle } from "nsh";
 import { Checkbox, Input } from "nsh/base";
 import { Icon } from "nsh-icon";
 import { Check } from "nsh-icon-lucide";
@@ -185,7 +185,19 @@ export function BrassButton(props: { label: string; onPress: () => void; dark?: 
 // would redraw the whole window for nothing. A loop of a day of seconds, not one long timing: it has no end, and says so
 // (a window test's step waits for the animations that end by themselves, so it waited its longest at every press).
 export const motionTime = createAnimatedValue(0);
-Animated.loop(Animated.timing(motionTime, { toValue: 86400, duration: 86400 * 1000, easing: Easing.linear, frameRate: 24 })).start();
+const drift = Animated.loop(Animated.timing(motionTime, { toValue: 86400, duration: 86400 * 1000, easing: Easing.linear, frameRate: 24 }));
+/** The moment it stays at while the user asks for less motion (mist in the beam, ash about it, crows in the sky). */
+const STILL = 40;
+// Asked for less motion, or no longer, while POBT runs: the backdrop stops or goes on at once.
+effect(() => {
+  if (reduceMotion()) {
+    drift.stop();
+    motionTime.set(STILL);
+  } else {
+    motionTime.set(0);
+    void drift.start();
+  }
+});
 
 
 /** The gate, lit and drifting, filling its parent behind what follows. */

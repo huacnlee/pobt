@@ -2,8 +2,9 @@ import { readFile } from "fs/promises";
 import { expect, open, test } from "nsh/test";
 import { FOLDER, inFolder } from "./folder";
 
+// The backdrop is still (`reducedMotion`): a step on a window waits up to 4 s for one that moves.
 async function start(fixture: string, folder: string) {
-  const app = await open(fixture, { locale: "en", storage: { [FOLDER]: folder }, width: 1300, height: 850 });
+  const app = await open(fixture, { locale: "en", storage: { [FOLDER]: folder }, width: 1300, height: 850, reducedMotion: true });
   await app.waitFor("id:builds-characters", { timeout: 25000 });
   // the folder read, and its build with it
   await app.press("id:builds-recent");

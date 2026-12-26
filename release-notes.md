@@ -142,6 +142,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   shown by their average hit.
 - Numbers shown after a change are the finished calculation, also when the change takes Path of Building two passes (a
   level that goes up with the points spent).
+- With less motion asked for in the system's settings (Windows: Animation effects off), the moving backdrop of the home
+  and the build list stays still.
 
 ## 0.15.10 — 2026-12-25
 
