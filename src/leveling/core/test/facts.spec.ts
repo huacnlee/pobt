@@ -126,6 +126,11 @@ test("an act for a player: next, passed by with what stays, nothing missed from 
   expect([other.at, other.next, other.missed.size]).toEqual([-1, undefined, 0]);
   // an area that left the campaign is in no act, and so never passed by
   for (const { act } of P2.campaign.acts) for (const id of planAct(P2.campaign, P2.facts, act, areasOf(P2, act).at(-1), new Set()).missed) expect(P2.campaign.areas[id].gone).toBeUndefined();
+  // entered from the town: open until the act's last area, then passed by
+  const four = new Set(["G4_town", "G4_1_1", "G4_1_2", "G4_2_1"]);
+  expect([...planAct(P2.campaign, P2.facts, "4", "G4_2_1", four).missed]).toEqual([]);
+  const end = planAct(P2.campaign, P2.facts, "4", undefined, four).route!.at(-1)!.id;
+  expect(planAct(P2.campaign, P2.facts, "4", end, four).missed.has("G4_4_3") || planAct(P2.campaign, P2.facts, "4", end, four).missed.has("G4_7")).toBe(true);
 });
 
 test("what an area gives, by the kinds asked for", () => {
