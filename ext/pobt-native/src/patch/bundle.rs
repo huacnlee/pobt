@@ -30,7 +30,7 @@ pub fn decode(bundle: &[u8]) -> io::Result<Vec<u8>> {
     let head = u32_at(bundle, 8)? as usize;
     let blocks = u32_at(bundle, 36)? as usize;
     let granularity = u32_at(bundle, 40)? as usize;
-    if granularity == 0 || head != 48 + 4 * blocks || blocks != size.div_ceil(granularity) {
+    if granularity == 0 || head != 48 + 4 * blocks || bundle.len() < 12 + head || blocks != size.div_ceil(granularity) {
         return Err(bad("unknown header"));
     }
     let mut out = vec![0u8; size];

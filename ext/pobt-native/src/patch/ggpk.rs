@@ -92,6 +92,8 @@ fn murmur2(key: &[u8], seed: u32) -> u32 {
 
 pub struct Ggpk {
     file: File,
+    /// Its bytes: a record of a damaged file may tell more, which is not asked memory for.
+    size: u64,
     root: u64,
 }
 
@@ -113,10 +115,14 @@ impl Ggpk {
         if version != 3 {
             return Err(bad(&format!("version {version}")));
         }
-        Ok(Ggpk { file, root: u64::from_le_bytes(head[12..20].try_into().unwrap()) })
+        let size = file.metadata()?.len();
+        Ok(Ggpk { file, size, root: u64::from_le_bytes(head[12..20].try_into().unwrap()) })
     }
 
     fn read_at(&mut self, offset: u64, n: usize) -> io::Result<Vec<u8>> {
+        if offset.checked_add(n as u64).is_none_or(|end| end > self.size) {
+            return Err(bad("a record past the end"));
+        }
         let mut buf = vec![0u8; n];
         self.file.seek(SeekFrom::Start(offset))?;
         self.file.read_exact(&mut buf)?;
@@ -125,7 +131,9 @@ impl Ggpk {
 
     fn write_at(&mut self, offset: u64, bytes: &[u8]) -> io::Result<()> {
         self.file.seek(SeekFrom::Start(offset))?;
-        self.file.write_all(bytes)
+        self.file.write_all(bytes)?;
+        self.size = self.size.max(offset + bytes.len() as u64);
+        Ok(())
     }
 
     fn header(&mut self, offset: u64) -> io::Result<(u32, [u8; 4])> {
@@ -138,13 +146,16 @@ impl Ggpk {
         if &tag != b"PDIR" {
             return Err(bad("expected a folder"));
         }
+        if len < 48 {
+            return Err(bad("a folder too short"));
+        }
         let b = self.read_at(offset, len as usize)?;
         let name_len = u32::from_le_bytes(b[8..12].try_into().unwrap()) as usize;
         let count = u32::from_le_bytes(b[12..16].try_into().unwrap()) as usize;
         let hash: [u8; 32] = b[16..48].try_into().unwrap();
         let name_end = 48 + name_len * 2;
         let name = utf16(b.get(48..name_end).ok_or_else(|| bad("folder name"))?);
-        let mut entries = Vec::with_capacity(count);
+        let mut entries = Vec::with_capacity(count.min(b.len() / 12));
         for i in 0..count {
             let e = b.get(name_end + 12 * i..name_end + 12 * i + 12).ok_or_else(|| bad("folder entries"))?;
             entries.push((u32::from_le_bytes(e[0..4].try_into().unwrap()), u64::from_le_bytes(e[4..12].try_into().unwrap())));
@@ -203,7 +214,8 @@ impl Ggpk {
         }
         let name_len = u32::from_le_bytes(self.read_at(off + 8, 4)?.try_into().unwrap()) as u64;
         let data = off + 8 + 4 + 32 + name_len * 2;
-        self.read_at(data, (off + len as u64 - data) as usize)
+        let n = (off + len as u64).checked_sub(data).ok_or_else(|| bad("a file too short"))?;
+        self.read_at(data, n as usize)
     }
 
     /// Writes `path` (whose folders exist), replacing it or adding it.
@@ -294,6 +306,7 @@ impl Ggpk {
         }
         let end = self.file.seek(SeekFrom::End(0))?;
         self.file.write_all(record)?;
+        self.size = end + record.len() as u64;
         Ok(end)
     }
 

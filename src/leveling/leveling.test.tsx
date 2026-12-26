@@ -385,6 +385,43 @@ test("the act's map says where to go next, and shows the game's painting where t
   expect(plain.shows("id:act-painting")).toBe(false);
 });
 
+test("a client being updated: its pictures show once it can be read, asked for again a few times", async () => {
+  let asks = 0;
+  let busy = true;
+  const app = await open("./leveling.fixture.tsx", {
+    locale: "en",
+    storage: TENCENT_REALM,
+    width: 1280,
+    height: 1400,
+    platform: "windows",
+    network: EXILE_UI,
+    clock: {},
+    modules: {
+      "pobt/native": {
+        "Pob.levelingFind": () => TENCENT,
+        "Pob.settings": POE2,
+        ...pictures(),
+        "Pob.levelingArt": (wanted: string) => {
+          asks++;
+          return busy ? "{}" : JSON.stringify(Object.fromEntries((JSON.parse(wanted) as string[]).map((n) => [n, n === "land/2" ? DOT : ""])));
+        },
+      },
+    },
+  });
+  await app.waitFor("id:act-map", { timeout: 15000 });
+  await app.wait(1000);
+  const first = asks;
+  expect(first).toBeGreaterThan(0);
+  expect(app.shows("id:act-land")).toBe(false);
+  busy = false;
+  await app.wait(61_000);
+  await app.waitFor("id:act-land", { timeout: 5000 });
+  // answered, with a picture or none: not asked for again
+  const answered = asks;
+  await app.wait(130_000);
+  expect(asks).toBe(answered);
+});
+
 test("the head says what to do here and how its boss fights; what the act gives for good is a press away", async () => {
   const app = await start(TENCENT);
   await app.waitFor("id:act-gifts", { timeout: 15000 });

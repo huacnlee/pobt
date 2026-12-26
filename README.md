@@ -137,9 +137,10 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   Press an area, or choose it by name, for its page.
 
 Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in every client and language, so
-Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). It only
-reads, on this computer: the log, and the page's pictures from a Path of Exile 2 client. It never changes the game's
-files, never touches the running game or its memory, and sends nothing anywhere. The areas come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and the game's own files (Path of
+Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). This tab
+only reads, on this computer: the log, and its pictures from a Path of Exile 2 client. It opens the client's files to
+read only, waits a minute after the client last changed (an update), and never writes to the campaign's or any other
+file of the game. It never touches the running game or its memory, and sends nothing anywhere. The areas come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and the game's own files (Path of
 Exile 2), Path of Exile's names in each language from [poedb](https://poedb.tw); the quests, rewards, bosses and ways between
 areas from poedb and [poe2db](https://poe2db.tw) (`scripts/leveling-facts.mjs`).
 

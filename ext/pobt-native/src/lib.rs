@@ -872,8 +872,9 @@ impl Pob {
     }
 
     /// The Leveling tab: the game's pictures of `wanted` (JSON `["painting/OldForest", "map/Boss", "reward/Book"]`),
-    /// from the player's Path of Exile 2 client (read only), kept in the cache: JSON `{ name: file }` of those it has,
-    /// `{}` with no client found (`campaign_art.rs`).
+    /// from the player's Path of Exile 2 client (read only), kept in the cache: JSON `{ name: file }`, "" for a picture
+    /// it has not, a name left out when it could not be read now (no client found, or one being updated:
+    /// `campaign_art.rs`).
     pub async fn leveling_art(wanted: String) -> String {
         bridge::off_thread(move || campaign_art::art(&wanted)).await.unwrap_or_default()
     }

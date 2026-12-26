@@ -804,7 +804,7 @@ leveling:
   voice: Speak the guide
   title: Leveling
   subtitle: Your way through the campaign, from the game's log
-  intro: "POBT reads the game's log (logs/Client.txt beside the game) as you play to know the area you are in, and shows its guide, its map and the act's route. It only reads, on this computer: the log, and the pictures of Path of Exile 2's act map from your client. It never changes the game's files, never touches the running game or its memory, and sends nothing anywhere. The areas are known by their ids, so every client and language works, Tencent's included."
+  intro: "POBT reads the game's log (logs/Client.txt beside the game) as you play to know the area you are in, and shows its guide, its map and the act's route. This page only reads, on this computer: the log, and the campaign's pictures from your Path of Exile 2 client. It changes none of the game's files, never touches the running game or its memory, and sends nothing anywhere. The areas are known by their ids, so every client and language works, Tencent's included."
   add: Add a log
   reading: Reading the game's log…
   noLogs: No game log found
