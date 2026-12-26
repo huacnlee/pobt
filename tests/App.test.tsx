@@ -5,9 +5,10 @@ import { safe } from "./safe";
 
 type App = Awaited<ReturnType<typeof open>>;
 
-/** The first screen: the home, its entries to the main features. */
+/** The first screen: the home, its entries to the main features, in the app's language once its dictionary has loaded. */
 async function home(app: App): Promise<void> {
   await app.waitFor("id:home-pob");
+  await app.waitFor("text:经典版 PoB", { timeout: 10000 });
 }
 
 /** The build editor's build list, by the home's POB; false where no Path of Building is set up (the POB tab then
@@ -261,6 +262,8 @@ test("opens NeverSink filters from the launcher", async () => {
   // a style, installed with the next press
   await app.press("label:样式");
   await app.press("text:Tabula rasa");
+  // the list of styles closes; the button is under it until then
+  await app.waitUntil(() => app.count("text:Tabula rasa") === 1, { timeout: 5000 });
   await app.press("id:filter-install");
   await app.waitUntil(() => actions.length === 2, { timeout: 5000 });
   expect(actions[1]).toBe(JSON.stringify({ custom: true, auto: true, style: "tabula rasa" }));
