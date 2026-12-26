@@ -4,9 +4,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
-import { baseSearch, type Build, type GameRef, type Gear, gearSearch, type GemNotes, gemOffers, gemSearch, type NamedRef, piecesOf, type Refs, searchJson, type Stage, type Terms, uniqueSearch, type Variant, type Words, wordsIn } from "../../../src/leveling/core/builds";
+import { baseSearch, type Build, type GameRef, type Gear, gearSearch, type GemNotes, gemOffers, gemSearch, type NamedRef, piecesOf, type Refs, searchJson, type Slot, type Stage, type Terms, uniqueSearch, type Variant, type Words, wordsIn } from "../../../src/leveling/core/builds";
 import { type Campaign, nameIn } from "../../../src/leveling/core/campaign";
-import { linksText, pobXml, sheetOf, statLines, treePart } from "../../../src/leveling/core/guide-page";
+import { type BoardCell, linksText, pobXml, sheetOf, statLines, treePart } from "../../../src/leveling/core/guide-page";
 import type { Language } from "./copy";
 import { guideCopy } from "./guide-copy";
 import type { RealmId } from "./leagues";
@@ -64,6 +64,17 @@ export interface Card {
   search?: string;
   picture?: string;
 }
+
+interface GearShown {
+  gear: Gear;
+  stage: Stage;
+  /** Of one place on the board: the item shown there, and whether the guide names it. */
+  at?: Slot;
+  item?: BoardCell["item"];
+  named?: boolean;
+}
+/** The trade site's category of a place, where gear for several is searched for one at a time. */
+const CATEGORY: Partial<Record<Slot, string>> = { helmet: "armour.helmet", body: "armour.chest", gloves: "armour.gloves", boots: "armour.boots", ring: "accessory.ring", amulet: "accessory.amulet", belt: "accessory.belt" };
 
 /** A guide in one language: its words, names, links and sources. */
 export class Guide {
@@ -147,21 +158,39 @@ export class Guide {
     return item ? { kind: item.unique ? "unique" : "base", name: item.name } : null;
   }
 
-  private readonly cards = new Map<string, NamedRef | { gear: Gear; stage: Stage }>();
+  private readonly cards = new Map<string, NamedRef | GearShown>();
   /** The cards of every name shown so far: ask for them when the page is written. */
-  cardsShown = (): Record<string, Card> => Object.fromEntries([...this.cards].map(([key, r]) => [key, "gear" in r ? this.gearCard(r.gear, r.stage) : this.card(r)]));
+  cardsShown = (): Record<string, Card> => Object.fromEntries([...this.cards].map(([key, r]) => [key, "gear" in r ? this.gearCard(r) : this.card(r)]));
 
-  private gearCard(x: Gear, s: Stage): Card {
-    const item = this.gearItem(x, s);
+  /** A place of the equipment board: its card's key, its picture, and how rare the item is. */
+  gearCell = (c: BoardCell, s: Stage) => {
+    const x = c.gear!;
+    const named = !!c.item && !![...(x.uniques ?? []), ...(x.bases ?? [])].includes(c.item.name);
+    const key = `gear:${s.id}/${s.gear.indexOf(x)}/${c.at}${named ? `/${c.item!.name}` : ""}`;
+    const cell = { gear: x, stage: s, at: c.at, item: c.item, named };
+    this.cards.set(key, cell);
+    const { title, search } = this.gearCard(cell);
+    const kind = c.item?.unique ? ("unique" as const) : ("base" as const);
+    return { key, title, searched: !!search, picture: c.item && this.picture({ kind, name: c.item.name }), look: c.item?.unique ? "unique" : x.search ? "rare" : "plain" };
+  };
+
+  private gearCard({ gear: x, stage: s, at, item, named }: GearShown): Card {
     const { t } = this;
+    const shown = item ?? null;
+    const first = this.gearItem(x, s);
+    const picture = shown ? this.picture({ kind: shown.unique ? "unique" : "base", name: shown.name }) : first && this.picture(first);
+    const own = named && shown ? this.card({ kind: shown.unique ? "unique" : "base", name: shown.name }) : null;
+    const wanted = x.search && searchJson(gearSearch(this.refs, { ...x.search, category: (at && CATEGORY[at]) ?? x.search.category }, s.acts.length ? s.to : null));
     return {
-      kind: "gear",
-      title: this.words(x.slot),
-      what: t.levels(s.from, s.to),
-      text: [this.plain(x.want)],
-      how: [...(x.when ? [`${t.change} ${this.plain(x.when)}`] : []), ...(x.instead ? [`${t.instead} ${this.plain(x.instead)}`] : [])],
-      search: x.search && searchJson(gearSearch(this.refs, x.search, s.acts.length ? s.to : null)),
-      picture: (item && this.picture(item)?.src) ?? undefined,
+      kind: shown?.unique ? "unique" : "gear",
+      title: own?.title ?? (at ? t.slot[at] : this.words(x.slot)),
+      what: own?.what ?? t.levels(s.from, s.to),
+      text: [this.plain(x.want), ...(x.why ? [this.plain(x.why)] : [])],
+      how: [...(x.when ? [`${t.change} ${this.plain(x.when)}`] : []), ...(x.instead ? [`${t.instead} ${this.plain(x.instead)}`] : []), ...(at && shown && !named ? [t.example] : [])],
+      names: own?.names,
+      // a named base is found by the stats wanted of it, a unique by its name
+      search: shown?.unique ? own?.search : (wanted ?? own?.search),
+      picture: picture?.src,
     };
   }
 

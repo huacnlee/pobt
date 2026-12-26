@@ -86,6 +86,54 @@ export function sheetOf(b: Build, refs: GameRef, s: Stage, v: Variant): SheetPla
   return SHEET.map((row) => row.filter(has).map(place)).filter((row) => row.length > 0);
 }
 
+/** A place of the equipment as the game's own screen lays it out, in the squares of the inventory. */
+export interface BoardCell {
+  at: Slot;
+  /** Which of its kind: the second ring, the third flask. */
+  nth: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** What the stage wants there, and its number in the order to get things; null: nothing of its own. */
+  gear: Gear | null;
+  order: number;
+  item: { name: string; unique: boolean } | null;
+}
+
+/** The size of the board, in squares. */
+export const BOARD = { w: 8.875, h: 8.375 };
+const TOP: Omit<BoardCell, "gear" | "order" | "item">[] = [
+  { at: "weapon", nth: 0, x: 0.1875, y: 0.125, w: 2, h: 4 },
+  { at: "helmet", nth: 0, x: 3.4375, y: 0, w: 2, h: 2 },
+  { at: "offhand", nth: 0, x: 6.6875, y: 0.125, w: 2, h: 4 },
+  { at: "body", nth: 0, x: 3.4375, y: 2.125, w: 2, h: 3 },
+  { at: "amulet", nth: 0, x: 5.5625, y: 2, w: 1, h: 1 },
+  { at: "ring", nth: 0, x: 2.3125, y: 3.125, w: 1, h: 1 },
+  { at: "ring", nth: 1, x: 5.5625, y: 3.125, w: 1, h: 1 },
+  { at: "gloves", nth: 0, x: 1.3125, y: 4.25, w: 2, h: 2 },
+  { at: "belt", nth: 0, x: 3.4375, y: 5.25, w: 2, h: 1 },
+  { at: "boots", nth: 0, x: 5.5625, y: 4.25, w: 2, h: 2 },
+];
+const row = (at: Slot, from: number, y: number, h: number, n: number) => Array.from({ length: n }, (_, nth) => ({ at, nth, x: from + nth * 1.125, y, w: 1, h }));
+const FOOT = {
+  // a life flask, the charms, a mana flask
+  poe2: [...row("flask", 0.1875, 6.375, 2, 1), ...row("charm", 2.8125, 6.875, 1, 3), { at: "flask" as const, nth: 1, x: 7.6875, y: 6.375, w: 1, h: 2 }],
+  poe1: row("flask", 1.6875, 6.375, 2, 5),
+};
+
+/** What a character wears in a stage, place by place. `set`: Path of Exile 2's weapon set shown. */
+export function boardOf(b: Build, refs: GameRef, s: Stage, v: Variant, set: 1 | 2 = 1): BoardCell[] {
+  const list = shownIn(s.gear, v);
+  return [...TOP, ...FOOT[b.game]].map((c) => {
+    const order = list.findIndex((g) => g.at.includes(c.at) && (!g.set || g.set === set));
+    const gear = list[order] ?? null;
+    const own = [...(gear?.uniques ?? []).map((name) => ({ name, unique: true })), ...(gear?.bases ?? []).map((name) => ({ name, unique: false }))].filter((i) => (refs.uniques[i.name] ?? refs.bases[i.name]!).at === c.at);
+    const plain = SLOT_BASES[b.game][c.at] ?? sheetOf(b, refs, s, v).flat().find((p) => p.at === c.at)?.item?.name;
+    return { ...c, gear, order: order + 1, item: !gear ? null : (own[c.nth] ?? own[0] ?? (plain ? { name: plain, unique: false } : null)) };
+  });
+}
+
 // ---- the tree
 
 /** The passives a character has by a stage's end: those of the stages before that it does not refund, and those it adds. */

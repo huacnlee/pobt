@@ -18,6 +18,12 @@ export interface GuideCopy {
   rich: string;
   checked: (patch: string, date: string) => string;
   startHint: string;
+  oneWeapon: string;
+  example: string;
+  priority: string;
+  before: string;
+  after: string;
+  todo: string;
   richHint: string;
   realmHint: string;
   leagueHint: string;
@@ -121,6 +127,12 @@ export const guideCopy: Record<Language, GuideCopy> = {
     start: "League start",
     rich: "With currency",
     checked: (patch, date) => `Made for ${patch}, ${date}.`,
+    oneWeapon: "The same weapon goes in both weapon sets.",
+    example: "The picture is an example: any base of your level will do.",
+    priority: "What to change first, and why",
+    before: "The chapter before",
+    after: "The next chapter",
+    todo: "What to do in this chapter",
     startHint: "What drops and vendors give, for a first character",
     richHint: "With currency to spend",
     realmHint: "Where names are copied for, and the trade links go",
@@ -151,10 +163,10 @@ export const guideCopy: Record<Language, GuideCopy> = {
     treeKey: ["take now", "taken before"],
     route: "Where to go",
     ready: "Before you go on",
-    gear: "Wear",
+    gear: "Gear",
     more: "More",
     moreStage: (stage) => `More on ${stage}: gear, common mistakes`,
-    moreBuild: "More on the build: how to play it, what to get first, why it is built this way",
+    moreBuild: "More on the build: what to get first, why it is built this way, is it for you",
     press: "How to play it",
     first: "What to get first",
     ups: "Good and bad",
@@ -221,6 +233,12 @@ export const guideCopy: Record<Language, GuideCopy> = {
     start: "赛季开荒",
     rich: "有通货",
     checked: (patch, date) => `按 ${patch} 整理，${date}。`,
+    oneWeapon: "两个武器组放同一把武器。",
+    example: "图只是举例，这个等级段的底子都行。",
+    priority: "先换哪件，为什么",
+    before: "上一章",
+    after: "下一章",
+    todo: "这章要做的",
     startHint: "第一个号，靠掉落和商人",
     richHint: "有通货可花",
     realmHint: "复制的名称和交易链接用哪个服",
@@ -251,10 +269,10 @@ export const guideCopy: Record<Language, GuideCopy> = {
     treeKey: ["现在点", "之前点过"],
     route: "路线",
     ready: "过关前",
-    gear: "穿什么",
+    gear: "装备",
     more: "更多",
     moreStage: (stage) => `${stage}更多：装备细节、常见问题`,
-    moreBuild: "这个流派更多：怎么打、先弄什么、为什么这么搭",
+    moreBuild: "这个流派更多：先弄什么、为什么这么搭、适不适合你",
     press: "怎么打",
     first: "先弄什么",
     ups: "好处和坏处",

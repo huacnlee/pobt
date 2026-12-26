@@ -29,10 +29,11 @@ league its trade links open is `website/src/lib/leagues.ts`.
 | --- | --- |
 | `format`, `id`, `game` | `1`, the file's name, `poe1` or `poe2` |
 | `patch`, `checked` | The game version it was checked for, and the day |
-| `credits` | Required. Whose guides it is made from, the one it follows most first: `author`, `title`, `link`, and a `note` of what is from it. A page that only settled an odd fact need not be listed |
+| `credits` | Required. Whose guides it is made from, the one it follows most first: `author`, `title`, `link`, and a `note` of what is from it; `updated`, if the source says when. A page that only settled an odd fact need not be listed |
 | `class`, `ascendancy`, `icon` | In English; `icon` is the gem that stands for the build |
 | `name`, `promise`, `summary`, `suits` | What it is called, the build in one line, how it works in two sentences, who it is for |
 | `facts` | A sentence each: `difficulty`, `cost`, `online` (when it comes together) |
+| `ours` | Optional, English, not shown: each fact and choice that is ours and no source's |
 | `tags` | The same on its card: `difficulty` (`easy`, `medium`, `hard`), `cost` (`low`, `medium`, `high`), `keys` (how many buttons are pressed) |
 | `why` | Why it is built this way: `what` was chosen, and `because` |
 | `strengths`, `weaknesses` | A line each |
@@ -49,9 +50,9 @@ A stage has an `id`, a `name`, the levels it runs `from` and `to`, its `acts` (n
 
 | Field | What it holds |
 | --- | --- |
-| `links` | `gems` linked together (the skill first, or in Path of Exile a trigger support), their `role`; `set`: Path of Exile 2's weapon set; `optional` |
+| `links` | `gems` linked together (the skill first, or in Path of Exile a trigger support), their `role`; `why` these supports and how to use it; `set`: Path of Exile 2's weapon set; `optional` |
 | `passives` | `names` of notables and keystones to head for, and `why`; `anoint` for one an amulet is anointed with; `drop`: those taken before and refunded now; `masteries`: Path of Exile's, each `of` a notable of its group, with the effect's `stat` as the tree words it and a `text`. The way to them through the tree, and its picture, are made from the names |
-| `gear` | Where it is worn (`at`, places of the equipment: `weapon`, `body`…), a `slot`'s name, what to `want`; `when` to change it; `instead`: what to do without it, always with a unique; `uniques` and `bases` by name; `search`: a trade category, `stats` as `type\|text` of the trade site's list, and how many of them at least |
+| `gear` | In the order to get it: the page numbers the pieces so. Where it is worn (`at`, places of the equipment: `weapon`, `body`…), a `slot`'s name, what to `want`; `why` it is worth getting; `set`: only in this weapon set; `when` to change it; `instead`: what to do without it, always with a unique; `uniques` and `bases` by name; `search`: a trade category, `stats` as `type\|text` of the trade site's list, and how many of them at least |
 | `steps` | What to do, each with an `id` that stays the same (the reader's ticks are kept by it) |
 | `spike` | What makes the character much stronger in this stage |
 | `ready` | What to `have` `before` which boss or door |

@@ -7,13 +7,14 @@ import '@fontsource/cinzel/600.css';
 import '@fontsource/cinzel/700.css';
 import '../styles/global.css';
 import '../styles/guide.css';
+import Board from '../components/Board.astro';
 import Footer from '../components/Footer.astro';
 import GuideBar from '../components/GuideBar.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import TreeView from '../components/TreeView.astro';
 import { type Build, shownIn, type Stage, type Variant, VARIANTS } from '../../../src/leveling/core/builds';
-import { ascendIn, linksOf, newGems, stepOf, takenBy, targetsOf } from '../../../src/leveling/core/guide-page';
+import { ascendIn, boardOf, linksOf, newGems, stepOf, takenBy, targetsOf } from '../../../src/leveling/core/guide-page';
 import type { Language } from '../lib/copy';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
 import { picture } from '../lib/pictures';
@@ -58,6 +59,8 @@ const chapters = b.stages.map((s, i) => ({
   ascend: ascendIn(b, s),
   gear: perVariant((v) => shownIn(s.gear, v)),
 }));
+// the board's cards: it is written after the list of them is
+for (const s of b.stages) for (const v of VARIANTS) for (const set of [1, 2] as const) for (const c of boardOf(b, g.refs, s, v, set)) if (c.gear) g.gearCell(c, s);
 const gearNames = (x: Stage['gear'][number]) => [...(x.uniques ?? []).map((n) => ({ kind: 'unique' as const, name: n })), ...(x.bases ?? []).map((n) => ({ kind: 'base' as const, name: n }))];
 const ld = [
   {
@@ -133,7 +136,10 @@ const ld = [
       </div>
 
       <nav class="chapters" id="chapters" aria-label={t.chapters}>
-        <div class="shell">{b.stages.map((s, i) => <a href={`#${s.id}`} aria-current={i === 0 ? 'true' : undefined}>{words(s.name)}</a>)}</div>
+        <div class="shell">
+          <div class="tabs">{b.stages.map((s, i) => <a href={`#${s.id}`} aria-current={i === 0 ? 'true' : undefined}>{words(s.name)} <small>{s.from}–{s.to}</small></a>)}</div>
+          <div class="steps js"><button type="button" data-step="-1" aria-label={t.before} title={t.before} disabled>‹</button><button type="button" data-step="1" aria-label={t.after} title={t.after}>›</button></div>
+        </div>
       </nav>
 
       <div class="shell">
@@ -142,7 +148,18 @@ const ld = [
             <div class="goal">
               <h2>{words(s.name)} <small>{t.levels(s.from, s.to)}</small></h2>
               <p set:html={rich(s.goal)} />
+              <p class="spike" set:html={rich(s.spike)} />
             </div>
+
+            <section class="route">
+              <h3>{t.todo}</h3>
+              <ol>
+                {s.steps.map((x) => {
+                  const { area, text } = stepOf(words(x.text));
+                  return <li data-only={x.only} data-area={area}>{area && <b class="area">{g.area(area)}</b>}<span set:html={g.richText(text)} /></li>;
+                })}
+              </ol>
+            </section>
 
             <section class="skills">
               <h3>{t.skills}</h3>
@@ -150,12 +167,19 @@ const ld = [
                 <div class="groups" data-only={only}>
                   {value.map(({ l, fresh, same }) => (
                     <div class:list={['group', { same }]}>
-                      <p class="role"><span set:html={g.richText(words(l.role).replace(/[.。]$/, ''))} />{l.set && <b>{t.set(l.set)}</b>}{l.optional && <b>{t.optional}</b>}</p>
                       <ol>{l.gems.map((n) => <li class:list={{ fresh: fresh.includes(n) }}><Fragment set:html={g.chip({ kind: 'gem', name: n }, 'big')} />{fresh.includes(n) && <em>{t.newGem}</em>}</li>)}</ol>
+                      <div>
+                        <p class="role"><span set:html={g.richText(words(l.role).replace(/[.。]$/, ''))} />{l.set && <b>{t.set(l.set)}</b>}{l.optional && <b>{t.optional}</b>}</p>
+                        {l.why && <p set:html={rich(l.why)} />}
+                      </div>
                     </div>
                   ))}
                 </div>
               ))}
+              <details class="fold" open={i === 0}>
+                <summary>{t.press}</summary>
+                <dl class="pairs">{b.rotation.map((r) => <div><dt>{words(r.when)}</dt><dd><Fragment set:html={r.gems.map((n) => g.chip({ kind: 'gem', name: n })).join(' <i>›</i> ')} /><p set:html={rich(r.how)} /></dd></div>)}</dl>
+              </details>
             </section>
 
             <section class="passives">
@@ -199,14 +223,30 @@ const ld = [
               ))}
             </section>
 
-            <section class="route">
-              <h3>{t.route}</h3>
-              <ol>
-                {s.steps.map((x) => {
-                  const { area, text } = stepOf(words(x.text));
-                  return <li data-only={x.only} data-area={area}>{area && <b class="area">{g.area(area)}</b>}<span set:html={g.richText(text)} /></li>;
-                })}
-              </ol>
+            <section class="gear">
+              <h3>{t.gear}</h3>
+              {gear.map(({ only, v, value }) => (
+                <div data-only={only}>
+                  <Board g={g} s={s} v={v} />
+                  <details class="fold">
+                    <summary>{t.priority} <span class="turns">{value.map((x) => words(x.slot)).join(' › ')}</span></summary>
+                    <ol class="turn-list">
+                      {value.map((x, n) => (
+                        <li>
+                          <b class="num">{n + 1}</b>
+                          <div>
+                            <p class="what"><Fragment set:html={g.gearChip(x, s)} />{gearNames(x).length > 0 && <Fragment set:html={gearNames(x).map((r) => g.chip(r)).join(t.sep)} />}</p>
+                            <p set:html={rich(x.want)} />
+                            {x.why && <p set:html={rich(x.why)} />}
+                            {x.when && <p><b>{t.change}</b> <span set:html={rich(x.when)} /></p>}
+                            {x.instead && <p><b>{t.instead}</b> <span set:html={rich(x.instead)} /></p>}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                </div>
+              ))}
             </section>
 
             <section class="ready">
@@ -216,29 +256,14 @@ const ld = [
                 {s.wrong.filter((w) => w.kills).map((w) => <li class="kills" data-only={w.only}><span set:html={rich(w.fix)} /></li>)}
               </ul>
               {s.targets && <p class="targets">{targetsOf(s.targets).map((x) => <span class={x.key}>{x.key in t.resist ? t.resist[x.key as keyof typeof t.resist] : t.targets[x.key as keyof typeof t.targets]} {x.value}</span>)}</p>}
-              {gear.map(({ only, value }) => (
-                <div class="wear" data-only={only}><h4>{t.gear}</h4><div set:html={value.flatMap((x) => [g.gearChip(x, s, 'big'), ...gearNames(x).map((r) => g.chip(r, 'big'))]).join('')} /></div>
-              ))}
             </section>
 
-            <details class="more">
-              <summary>{t.moreStage(words(s.name))}</summary>
-              <div>
-                <p><b>{t.spike}</b> <span set:html={rich(s.spike)} /></p>
-                <dl class="pairs">
-                  {s.gear.map((x) => (
-                    <div data-only={x.only}>
-                      <dt set:html={g.gearChip(x, s)} />
-                      <dd><Fragment set:html={rich(x.want)} /> <Fragment set:html={gearNames(x).map((r) => g.chip(r)).join(t.sep)} />{x.when && <p>{t.change} <span set:html={rich(x.when)} /></p>}{x.instead && <p>{t.instead} <span set:html={rich(x.instead)} /></p>}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <h4>{t.wrong}</h4>
-                <dl class="pairs">{s.wrong.map((w) => <div data-only={w.only}><dt set:html={rich(w.problem)} /><dd set:html={rich(w.fix)} /></div>)}</dl>
-                {s.targets && <p class="quiet" set:html={rich(s.targets.source)} />}
-                {s.sample && <p class="quiet">{t.sample}{language === 'en' ? ': ' : '：'}<a href={s.sample.link} target="_blank" rel="noopener">{s.sample.by}</a>, {t.sampleAt(s.sample.level, s.sample.life.toLocaleString('en-US'), s.sample.dps.value.toLocaleString('en-US'), s.sample.dps.pob)}. <span set:html={rich(s.sample.note)} /></p>}
-              </div>
-            </details>
+            <section class="wrong">
+              <h3>{t.wrong}</h3>
+              <dl class="pairs">{s.wrong.map((w) => <div data-only={w.only}><dt set:html={rich(w.problem)} /><dd set:html={rich(w.fix)} /></div>)}</dl>
+              {s.targets && <p class="quiet" set:html={rich(s.targets.source)} />}
+              {s.sample && <p class="quiet">{t.sample}{language === 'en' ? ': ' : '：'}<a href={s.sample.link} target="_blank" rel="noopener">{s.sample.by}</a>, {t.sampleAt(s.sample.level, s.sample.life.toLocaleString('en-US'), s.sample.dps.value.toLocaleString('en-US'), s.sample.dps.pob)}. <span set:html={rich(s.sample.note)} /></p>}
+            </section>
             {next && <p class="onward js"><a class="plaque brass" href={`#${next.id}`}><span>{t.nextStage(words(next.name))}</span></a></p>}
           </article>
         ))}
@@ -247,8 +272,6 @@ const ld = [
           <summary>{t.moreBuild}</summary>
           <div>
             <p set:html={rich(b.summary)} />
-            <h2>{t.press}</h2>
-            <dl class="pairs">{b.rotation.map((r) => <div><dt>{words(r.when)}</dt><dd><Fragment set:html={r.gems.map((n) => g.chip({ kind: 'gem', name: n })).join(' › ')} /><p set:html={rich(r.how)} /></dd></div>)}</dl>
             <h2>{t.first}</h2>
             {VARIANTS.map((v) => <ol data-only={v}>{shownIn(b.first, v).map((f) => <li set:html={rich(f.text)} />)}</ol>)}
             <h2>{t.why}</h2>
@@ -276,6 +299,7 @@ const ld = [
     <Footer language={language} art />
     <script>
       import { startBar } from '../scripts/bar';
+      import { startBoards } from '../scripts/board';
       import { startCards } from '../scripts/cards';
       import { startGuide } from '../scripts/guide';
       import { startTrees } from '../scripts/tree';
@@ -283,6 +307,7 @@ const ld = [
       startCards(market);
       startGuide();
       startTrees();
+      startBoards();
     </script>
   </body>
 </html>

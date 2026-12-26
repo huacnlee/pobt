@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import { type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, VARIANTS, wordsIn } from "../builds";
-import { authorsOf, gemLevel, goneGems, mainGems, newGems, pobCode, pobXml, sheetOf, statLines, stepOf, takenBy, targetsOf, treePart } from "../guide-page";
+import { authorsOf, BOARD, boardOf, gemLevel, goneGems, mainGems, newGems, pobCode, pobXml, sheetOf, statLines, stepOf, takenBy, targetsOf, treePart } from "../guide-page";
 import type { Campaign } from "../campaign";
 
 const leveling = join(import.meta.dir, "../..");
@@ -215,6 +215,24 @@ test("a build code holds its text as zlib reads it, also past one block of it", 
     expect(inflateSync(Buffer.from(pobCode(text), "base64url")).toString("utf8")).toBe(text);
   expect(gemLevel(refs.poe1, "Lightning Arrow", 1)).toBe(1);
   expect(gemLevel(refs.poe1, "Lightning Arrow", 100)).toBe(20);
+});
+
+describe("the equipment board", () => {
+  test("no place lies over another, and each has what the stage wants there, by its turn", () => {
+    for (const { b } of guides)
+      for (const s of b.stages)
+        for (const v of VARIANTS) {
+          const cells = boardOf(b, refs[b.game], s, v);
+          for (const [i, c] of cells.entries()) {
+            expect(c.x >= 0 && c.y >= 0 && c.x + c.w <= BOARD.w && c.y + c.h <= BOARD.h).toBe(true);
+            for (const o of cells.slice(i + 1)) expect(c.x < o.x + o.w && o.x < c.x + c.w && c.y < o.y + o.h && o.y < c.y + c.h).toBe(false);
+            if (c.gear) expect(shownIn(s.gear, v)[c.order - 1]).toBe(c.gear);
+            else expect([c.order, c.item]).toEqual([0, null]);
+          }
+          // nothing the stage asks for is left off it but jewels, which are worn in the tree
+          for (const g of shownIn(s.gear, v)) if (g.at.some((x) => x !== "jewel")) expect(cells.some((c) => c.gear === g) || shownIn(s.gear, v).some((o) => o !== g && o.at.some((x) => g.at.includes(x)))).toBe(true);
+        }
+  });
 });
 
 describe("the game's words a guide shows", () => {

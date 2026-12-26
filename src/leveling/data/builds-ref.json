@@ -296,6 +296,8 @@
 "Engraved Crossbow": {"level":70,"at":"weapon"},
 "Jade Amulet": {"level":8,"at":"amulet"},
 "Leather Vest": {"level":1,"at":"body"},
+"Medium Life Flask": {"level":4,"at":"flask"},
+"Medium Mana Flask": {"level":4,"at":"flask"},
 "Obliterator Bow": {"level":78,"at":"weapon"},
 "Rawhide Belt": {"level":1,"at":"belt"},
 "Rawhide Boots": {"level":1,"at":"boots"},

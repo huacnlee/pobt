@@ -450,8 +450,8 @@
         "1"
       ],
       "goal": {
-        "en": "Both skills at once, a crossbow of your level, {gem:Herald of Ash}.",
-        "zh-rCN": "先拿两个主技能，换上当前等级的弩，开 {gem:Herald of Ash}。"
+        "en": "Get both main skills, keep the crossbow at your level, and have some cold resistance by the act's last boss.",
+        "zh-rCN": "先拿两个主技能，弩跟着等级换，打章末首领前凑一点冰抗。"
       },
       "links": [
         {
@@ -464,7 +464,11 @@
             "en": "Freezes.",
             "zh-rCN": "冻住。"
           },
-          "set": 1
+          "set": 1,
+          "why": {
+            "en": "{gem:Elemental Armament I} raises the cold damage, and the more cold damage in a hit, the faster it freezes. After a freeze {gem:Ice Bite I} adds cold damage for a while, so the next pack freezes sooner.",
+            "zh-rCN": "{gem:Elemental Armament I} 提高冰霜伤害，一下打出的冰霜伤害越高，冻得越快。冻住以后 {gem:Ice Bite I} 会附带一阵冰霜伤害，下一群更好冻。"
+          }
         },
         {
           "gems": [
@@ -476,7 +480,11 @@
             "en": "Shatters.",
             "zh-rCN": "打碎。"
           },
-          "set": 2
+          "set": 2,
+          "why": {
+            "en": "It only explodes on a frozen enemy, so shoot the first skill until you see ice. This is where the damage comes from: the better support goes here.",
+            "zh-rCN": "只有打中冻住的怪才会炸，所以先用第一个技能射到结冰。伤害主要来自这里，有更好的辅助先给它。"
+          }
         },
         {
           "gems": [
@@ -487,6 +495,10 @@
           "role": {
             "en": "For bosses, and to open a fight.",
             "zh-rCN": "打首领和开场用。"
+          },
+          "why": {
+            "en": "A boss cannot be frozen again for a while after a freeze; grenades fill that gap. {gem:Multishot I} throws more of them, {gem:Concentrated Area} makes each hurt more.",
+            "zh-rCN": "首领冻过一次后，有一阵子冻不上，这段时间靠榴弹。{gem:Multishot I} 一次多扔几颗，{gem:Concentrated Area} 让每颗更疼。"
           }
         },
         {
@@ -498,6 +510,10 @@
           "role": {
             "en": "The first Spirit gem, always on.",
             "zh-rCN": "第一颗精魂宝石，常开。"
+          },
+          "why": {
+            "en": "Leave it on. What a kill does beyond the enemy's life sets the ones beside it on fire; {gem:Magnified Area I} reaches further, {gem:Searing Flame I} makes the fire hurt more.",
+            "zh-rCN": "开着就不用管。打死怪时溢出的伤害会点燃旁边的怪，{gem:Magnified Area I} 让它烧得更远，{gem:Searing Flame I} 让它烧得更疼。"
           }
         }
       ],
@@ -512,8 +528,8 @@
             "Overwhelm"
           ],
           "why": {
-            "en": "Crossbows count as two-handed: 25% increased damage.",
-            "zh-rCN": "弩算双手武器，伤害直接提高 25%。"
+            "en": "Go straight for it. Five small passives of two-handed damage lead to it, and it gives another 25%: a crossbow is two-handed. On the way are five attribute passives: take the attribute your next gem or crossbow asks for.",
+            "zh-rCN": "直奔这一个。它前面连着 5 个双手武器伤害小点，自己再加 25%：弩算双手武器，全都吃得到。路上有 5 个属性点，下一颗宝石或下一把弩缺什么属性就点什么。"
           }
         }
       ],
@@ -553,6 +569,10 @@
               "explicit|#% increased Attack Speed (Local)"
             ],
             "atLeast": 1
+          },
+          "why": {
+            "en": "Both skills hit for what the crossbow has, so nothing else in this act adds as much.",
+            "zh-rCN": "两个技能的伤害都按弩来算，这一章没有别的东西比它提升更大。"
           }
         },
         {
@@ -575,7 +595,69 @@
             "en": "Not for sale: any crossbow with physical damage does; go on as at a league's start.",
             "zh-rCN": "买不到就用带物理伤害的普通弩，按赛季首发的打法走。"
           },
-          "only": "rich"
+          "only": "rich",
+          "why": {
+            "en": "The same: both skills hit for what the crossbow has.",
+            "zh-rCN": "两个技能的伤害都按弩来算。"
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed; any amount.",
+            "zh-rCN": "带移动速度的，多少都行。"
+          },
+          "why": {
+            "en": "Most of the act is walking. The first pair that has it is worth wearing even with nothing else on it.",
+            "zh-rCN": "这一章大半时间在跑路。第一双带移速的鞋，别的词缀全没有也值得穿。"
+          },
+          "when": {
+            "en": "A faster pair.",
+            "zh-rCN": "有更快的再换。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed"
+            ],
+            "atLeast": 1
+          },
+          "only": "start"
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Added physical or cold damage to attacks.",
+            "zh-rCN": "攻击附加物理伤害或冰霜伤害。"
+          },
+          "why": {
+            "en": "Early crossbows hit for little, so one line of added damage shows at once. Cold damage helps to freeze as well.",
+            "zh-rCN": "前期的弩本身伤害低，一条附加伤害就很明显。附加冰霜还能帮着冻。"
+          },
+          "when": {
+            "en": "For cold resistance before the act's last boss, if you have none elsewhere.",
+            "zh-rCN": "打章末首领前别处凑不出冰抗，就换一枚冰抗戒指。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "explicit|Adds # to # Cold damage to Attacks"
+            ],
+            "atLeast": 1
+          }
         },
         {
           "at": [
@@ -599,7 +681,15 @@
             ],
             "atLeast": 2
           },
-          "only": "start"
+          "only": "start",
+          "why": {
+            "en": "Your skills reach only a short way, so you take hits. The act's last boss deals cold damage.",
+            "zh-rCN": "你的技能射程短，要贴近打，难免挨打。章末首领打的是冰霜伤害。"
+          },
+          "when": {
+            "en": "As they drop, whichever comes first.",
+            "zh-rCN": "三件谁先掉就先换谁。"
+          }
         },
         {
           "at": [
@@ -624,7 +714,61 @@
             "en": "Each stands alone. Skip what is dear; life and resistances on drops do the same work.",
             "zh-rCN": "三件互不影响，贵的就跳过，掉落的生命抗性装一样能用。"
           },
-          "only": "rich"
+          "only": "rich",
+          "why": {
+            "en": "Good from the level you can wear them, and they last until about act 3.",
+            "zh-rCN": "到等级就能穿，能一直用到第 3 章左右。"
+          }
+        },
+        {
+          "at": [
+            "belt",
+            "amulet"
+          ],
+          "slot": {
+            "en": "Belt and amulet",
+            "zh-rCN": "腰带与项链"
+          },
+          "want": {
+            "en": "Life, or the attribute you are short of.",
+            "zh-rCN": "生命，或者你缺的那种属性。"
+          },
+          "why": {
+            "en": "Nothing here decides the act: wear what drops.",
+            "zh-rCN": "这两件不影响这一章，掉什么戴什么。"
+          },
+          "search": {
+            "category": "accessory.belt",
+            "stats": [
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "One of life and one of mana, of your level.",
+            "zh-rCN": "一瓶生命，一瓶魔力，用当前等级的。"
+          },
+          "why": {
+            "en": "A flask restores a fixed amount: an old one soon is not enough.",
+            "zh-rCN": "药剂回的是固定数值，旧的很快就不够用。"
+          },
+          "when": {
+            "en": "At levels 4 and 10, when the next size can be used.",
+            "zh-rCN": "4 级、10 级各能用大一号的，到了就换。"
+          },
+          "bases": [
+            "Medium Life Flask",
+            "Medium Mana Flask"
+          ]
         }
       ],
       "steps": [
@@ -2791,5 +2935,10 @@
       "en": "The levels each chapter covers, where each passive goes, the lists before each boss and the timing of the last two trials are our own; we have not played its maps ourselves.",
       "zh-rCN": "每章的等级、天赋放在哪一章、打首领前的清单和后两次试炼的时机是我们自己定的；异界部分我们没有亲自玩过。"
     }
+  ],
+  "ours": [
+    "Act 1: the order of the gear and the reason for each piece.",
+    "Act 1: boots, rings, belt, amulet and flasks: what to want. Flask levels 4 and 10 are the game data's.",
+    "Act 1: why each support is linked, put together from the gems' own descriptions."
   ]
 }

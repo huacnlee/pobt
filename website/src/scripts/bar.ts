@@ -31,6 +31,8 @@ export function still(change: () => void) {
 export interface Market {
   realm: () => RealmId;
   league: () => string;
+  /** Runs `then` now and whenever the realm or the league is another. */
+  follow: (then: () => void) => void;
   /** The page shows another game now. */
   game: (game: Game) => void;
 }
@@ -68,14 +70,24 @@ export function startBar(): Market {
     if (mine && list.includes(mine)) league.value = mine;
   };
   fill();
+  const followers: (() => void)[] = [];
+  const changed = () => followers.forEach((f) => f());
   realm.addEventListener("change", () => {
     keep("guides.realm", realm.value);
     fill();
+    changed();
   });
-  league.addEventListener("change", () => keep(key(), league.value));
+  league.addEventListener("change", () => {
+    keep(key(), league.value);
+    changed();
+  });
   return {
     realm: () => realm.value as RealmId,
     league: () => league.value,
+    follow: (then) => {
+      followers.push(then);
+      then();
+    },
     game: (g) => {
       game = g;
       fill();

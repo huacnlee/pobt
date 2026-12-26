@@ -107,7 +107,8 @@ describe("a guide's page", () => {
           for (const t of [c.title, c.what, ...c.text, ...c.how]) expect(t, ref).not.toMatch(/[{}[\]]|undefined/);
           if (c.names) {
             // what is copied is the name alone, as each realm's game has it
-            expect(c.names.en).toBe(name);
+            // (a place of the equipment board has the stage and the place before it)
+            expect(c.names.en).toBe(kind === "gear" ? name!.split("/").slice(3).join("/") : name!);
             expect(c.names.cn).toMatch(/[\u4e00-\u9fff]/);
             for (const n of Object.values(c.names)) expect(n).not.toMatch(/[\n↗]|https?:/);
           }

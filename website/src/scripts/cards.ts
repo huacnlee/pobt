@@ -78,9 +78,10 @@ export function startCards(market: Market) {
     box.replaceChildren(...parts);
     box.setAttribute("aria-label", c.title);
   }
+  const href = (search: string) => tradeHref(game, market.realm(), market.league(), search, tencent);
   function trade(search: string) {
     const a = make("a", "card-trade", words.search);
-    a.href = tradeHref(game, market.realm(), market.league(), search, tencent);
+    a.href = href(search);
     a.target = "_blank";
     a.rel = "noopener nofollow";
     return a;
@@ -153,5 +154,9 @@ export function startCards(market: Market) {
     }
   });
   addEventListener("scroll", () => pinned || hide(), { passive: true });
-  for (const s of all("#realm, #league")) s.addEventListener("change", hide);
+  // the scales of the equipment board go straight there
+  market.follow(() => {
+    hide();
+    for (const a of all<HTMLAnchorElement>("a[data-search]")) Object.assign(a, { href: href(cards[a.dataset.search!]!.search!), target: "_blank", rel: "noopener nofollow" });
+  });
 }

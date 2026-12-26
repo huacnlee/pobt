@@ -23,6 +23,8 @@ export interface LinkGroup extends Only {
   gems: string[];
   /** What it is for. */
   role: Words;
+  /** How it is used, and why these supports. */
+  why?: Words;
   /** Path of Exile 2's weapon set it is used with. */
   set?: 1 | 2;
   /** Not needed to go on: when there is a socket left. */
@@ -51,6 +53,10 @@ export interface Gear extends Only {
   at: Slot[];
   slot: Words;
   want: Words;
+  /** What makes it worth getting; a stage lists its gear in the order to get it. */
+  why?: Words;
+  /** Path of Exile 2's weapon set it is for; none: both. */
+  set?: 1 | 2;
   /** Uniques to look for, by name. */
   uniques?: string[];
   /** Bases to look for, by name. */
@@ -112,6 +118,8 @@ export interface Credit {
   link: string;
   /** What is from it. */
   note: Words;
+  /** When the source says it was last updated ("2026-12-22"); none: it does not say. */
+  updated?: string;
 }
 
 export interface Step extends Only {
@@ -193,6 +201,8 @@ export interface Build {
   stages: Stage[];
   /** What could not be checked, said to the reader. */
   unverified: Words[];
+  /** For who keeps the guide, in English, not shown: each fact and choice that is ours and no source's. */
+  ours?: string[];
 }
 
 // ---- what the game's data says
@@ -335,9 +345,9 @@ export function textsOf(b: Build): [string, Words][] {
     ...b.stages.flatMap((s): [string, Words][] => [
       [`${s.id}.name`, s.name],
       [`${s.id}.goal`, s.goal],
-      ...list(`${s.id}.links`, s.links.map((l) => l.role)),
+      ...list(`${s.id}.links`, s.links.flatMap((l) => [l.role, ...(l.why ? [l.why] : [])])),
       ...list(`${s.id}.passives`, s.passives.flatMap((p) => [p.why, ...(p.masteries ?? []).map((m) => m.text)])),
-      ...list(`${s.id}.gear`, s.gear.flatMap((g) => [g.slot, g.want, ...(g.instead ? [g.instead] : []), ...(g.when ? [g.when] : [])])),
+      ...list(`${s.id}.gear`, s.gear.flatMap((g) => [g.slot, g.want, ...(g.why ? [g.why] : []), ...(g.instead ? [g.instead] : []), ...(g.when ? [g.when] : [])])),
       ...list(`${s.id}.steps`, s.steps.map((x) => x.text)),
       [`${s.id}.spike`, s.spike],
       [`${s.id}.ready`, s.ready.before],
@@ -431,7 +441,7 @@ const KEYS: Record<string, string[]> = {
   stage: ["id", "name", "from", "to", "acts", "goal", "links", "passives", "gear", "steps", "spike", "ready", "wrong"],
 };
 /** The keys a stage may leave out. */
-const MAY = ["targets", "sample", "main"];
+const MAY = ["targets", "sample", "main", "ours"];
 /** Sockets a character has: a body armour's and a two handed weapon's six, four in each of the helmet, gloves, boots. */
 const SOCKETS = 24;
 /** The passive points a campaign's quests give in all, on top of one a level. */

@@ -225,8 +225,8 @@
   "items": {
    "Composite Bow": {
     "file": "poe1/items/composite-bow.webp",
-    "w": 78,
-    "h": 156
+    "w": 156,
+    "h": 312
    },
    "Diamond Flask": {
     "file": "poe1/items/diamond-flask.webp",
@@ -250,8 +250,8 @@
    },
    "Ivory Bow": {
     "file": "poe1/items/ivory-bow.webp",
-    "w": 78,
-    "h": 156
+    "w": 156,
+    "h": 312
    },
    "Jade Amulet": {
     "file": "poe1/items/jade-amulet.webp",
@@ -280,8 +280,8 @@
    },
    "Long Bow": {
     "file": "poe1/items/long-bow.webp",
-    "w": 78,
-    "h": 156
+    "w": 156,
+    "h": 312
    },
    "Quicksilver Flask": {
     "file": "poe1/items/quicksilver-flask.webp",
@@ -300,48 +300,48 @@
    },
    "Recurve Bow": {
     "file": "poe1/items/recurve-bow.webp",
-    "w": 78,
-    "h": 156
+    "w": 156,
+    "h": 312
    },
    "Reflex Bow": {
     "file": "poe1/items/reflex-bow.webp",
-    "w": 78,
-    "h": 156
+    "w": 156,
+    "h": 312
    },
    "Serrated Arrow Quiver": {
     "file": "poe1/items/serrated-arrow-quiver.webp",
-    "w": 104,
-    "h": 156
+    "w": 156,
+    "h": 234
    },
    "Shabby Jerkin": {
     "file": "poe1/items/shabby-jerkin.webp",
-    "w": 104,
-    "h": 156
+    "w": 156,
+    "h": 234
    },
    "Short Bow": {
     "file": "poe1/items/short-bow.webp",
-    "w": 104,
-    "h": 156
+    "w": 156,
+    "h": 234
    },
    "Silverbranch": {
     "file": "poe1/items/silverbranch.webp",
-    "w": 104,
-    "h": 156
+    "w": 156,
+    "h": 234
    },
    "Spine Bow": {
     "file": "poe1/items/spine-bow.webp",
-    "w": 78,
-    "h": 156
+    "w": 156,
+    "h": 312
    },
    "Storm Cloud": {
     "file": "poe1/items/storm-cloud.webp",
-    "w": 78,
-    "h": 156
+    "w": 156,
+    "h": 312
    },
    "Tabula Rasa": {
     "file": "poe1/items/tabula-rasa.webp",
-    "w": 104,
-    "h": 156
+    "w": 156,
+    "h": 234
    },
    "The Fledgling": {
     "file": "poe1/items/the-fledgling.webp",
@@ -3817,58 +3817,58 @@
   "items": {
    "Artillery Bow": {
     "file": "poe2/items/artillery-bow.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Bleak Crossbow": {
     "file": "poe2/items/bleak-crossbow.webp",
-    "w": 78,
-    "h": 156
+    "w": 156,
+    "h": 312
    },
    "Broadhead Quiver": {
     "file": "poe2/items/broadhead-quiver.webp",
-    "w": 105,
-    "h": 156
+    "w": 209,
+    "h": 312
    },
    "Constricting Command": {
     "file": "poe2/items/constricting-command.webp",
-    "w": 156,
-    "h": 156
+    "w": 212,
+    "h": 212
    },
    "Cultist Bow": {
     "file": "poe2/items/cultist-bow.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Engraved Crossbow": {
     "file": "poe2/items/engraved-crossbow.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Goldrim": {
     "file": "poe2/items/goldrim.webp",
-    "w": 156,
-    "h": 156
+    "w": 212,
+    "h": 212
    },
    "Grip of Winter": {
     "file": "poe2/items/grip-of-winter.webp",
-    "w": 156,
-    "h": 156
+    "w": 212,
+    "h": 212
    },
    "Headhunter": {
     "file": "poe2/items/headhunter.webp",
-    "w": 156,
-    "h": 79
+    "w": 212,
+    "h": 108
    },
    "Heatshiver": {
     "file": "poe2/items/heatshiver.webp",
-    "w": 156,
-    "h": 156
+    "w": 212,
+    "h": 212
    },
    "Hyrri's Ire": {
     "file": "poe2/items/hyrri-s-ire.webp",
-    "w": 105,
-    "h": 156
+    "w": 209,
+    "h": 312
    },
    "Jade Amulet": {
     "file": "poe2/items/jade-amulet.webp",
@@ -3877,63 +3877,73 @@
    },
    "Leather Vest": {
     "file": "poe2/items/leather-vest.webp",
+    "w": 209,
+    "h": 312
+   },
+   "Medium Life Flask": {
+    "file": "poe2/items/medium-life-flask.webp",
     "w": 105,
-    "h": 156
+    "h": 212
+   },
+   "Medium Mana Flask": {
+    "file": "poe2/items/medium-mana-flask.webp",
+    "w": 105,
+    "h": 212
    },
    "Mist Whisper": {
     "file": "poe2/items/mist-whisper.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Obliterator Bow": {
     "file": "poe2/items/obliterator-bow.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Rampart Raptor": {
     "file": "poe2/items/rampart-raptor.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Rawhide Belt": {
     "file": "poe2/items/rawhide-belt.webp",
-    "w": 156,
-    "h": 79
+    "w": 212,
+    "h": 108
    },
    "Rawhide Boots": {
     "file": "poe2/items/rawhide-boots.webp",
-    "w": 156,
-    "h": 156
+    "w": 212,
+    "h": 212
    },
    "Recurve Bow": {
     "file": "poe2/items/recurve-bow.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Shabby Hood": {
     "file": "poe2/items/shabby-hood.webp",
-    "w": 156,
-    "h": 156
+    "w": 212,
+    "h": 212
    },
    "Splinterheart": {
     "file": "poe2/items/splinterheart.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Sturdy Crossbow": {
     "file": "poe2/items/sturdy-crossbow.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Suede Bracers": {
     "file": "poe2/items/suede-bracers.webp",
-    "w": 156,
-    "h": 156
+    "w": 212,
+    "h": 212
    },
    "Tense Crossbow": {
     "file": "poe2/items/tense-crossbow.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Thawing Charm": {
     "file": "poe2/items/thawing-charm.webp",
@@ -3952,18 +3962,18 @@
    },
    "Varnished Crossbow": {
     "file": "poe2/items/varnished-crossbow.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Wanderlust": {
     "file": "poe2/items/wanderlust.webp",
-    "w": 156,
-    "h": 156
+    "w": 212,
+    "h": 212
    },
    "Warden Bow": {
     "file": "poe2/items/warden-bow.webp",
-    "w": 79,
-    "h": 156
+    "w": 157,
+    "h": 312
    },
    "Yoke of Suffering": {
     "file": "poe2/items/yoke-of-suffering.webp",

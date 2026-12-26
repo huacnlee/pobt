@@ -57,7 +57,7 @@ async function keep(file, name, most, quality = 82) {
 }
 for (const game of games) {
   const of = { gems: {}, items: {}, passives: {}, classes: {}, trees: {} };
-  for (const kind of ["gems", "items", "passives"]) for (const [name, file] of Object.entries(had[game][kind])) of[kind][name] = await keep(file, `${game}/${kind}/${slug(name)}`, 156);
+  for (const kind of ["gems", "items", "passives"]) for (const [name, file] of Object.entries(had[game][kind])) of[kind][name] = await keep(file, `${game}/${kind}/${slug(name)}`, kind === "items" ? 312 : 156);
   for (const [name, file] of Object.entries(had[game].classes)) of.classes[name] = await keep(file, `${game}/classes/${slug(name)}`, 900, 78);
   manifest[game] = of;
 }
