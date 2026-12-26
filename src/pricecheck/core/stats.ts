@@ -1,4 +1,4 @@
-// An item's mods read as the trade site's stats, Awakened PoE Trade's way (MIT): each line of a copied item is put in
+// An item's mods read as the trade site's stats: each line of a copied item is put in
 // the shape the site words its stats in (its numbers as "#", a "+" before one dropped) and looked up among the site's
 // stats (`/api/trade/data/stats`, as Path of Building keeps them) in the client's words: the official site's English,
 // Tencent's Chinese, the official client's Traditional Chinese (the dictionary's, by the stat's English: an item of

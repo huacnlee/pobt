@@ -1062,7 +1062,7 @@ price:
   search: 搜索
   tradeHint: 在交易网站打开这个搜索
   close: 关闭
-  notes: 价格是标题栏所选游戏和服务器的交易网站实时挂单（通货和命运卡取自通货交易），搜索方式参照 Awakened PoE Trade。POBT 只读取游戏复制出的文字：它像你一样按下 Ctrl+C。
+  notes: 价格是标题栏所选游戏和服务器的交易网站实时挂单（通货和命运卡取自通货交易）。POBT 只读取游戏复制出的文字：它像你一样按下 Ctrl+C。
   rarity:
     normal: 普通
     magic: 魔法

@@ -1062,7 +1062,7 @@ price:
   search: Search
   tradeHint: Open this search on the trade site
   close: Close
-  notes: "Prices are the live listings of the trade site of the game and realm chosen in the title bar (a currency's and a card's from its bulk exchange), searched the way Awakened PoE Trade does. POBT only reads what the game copies: it presses Ctrl+C as you would."
+  notes: "Prices are the live listings of the trade site of the game and realm chosen in the title bar (a currency's and a card's from its bulk exchange). POBT only reads what the game copies: it presses Ctrl+C as you would."
   rarity:
     normal: Normal
     magic: Magic

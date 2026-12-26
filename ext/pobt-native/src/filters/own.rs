@@ -1,4 +1,4 @@
-//! The player's own filters: a `.filter` file chosen on the Filters page (saved from poe2filter.com or any other site),
+//! The player's own filters: a `.filter` file chosen on the Filters page (saved from any site),
 //! put in the game's filter folder under its own name, without the names the installed game lacks, and with POBT's drop
 //! sounds when asked. The file as chosen is kept in POBT's settings folder with a record of the copy made of it: the
 //! copy is made again when the game is updated, and one the player changed since is told from it and left alone.

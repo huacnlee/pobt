@@ -1,4 +1,4 @@
-// Where the price check's window opens and when it closes by itself, Awakened PoE Trade's way (MIT). It opens over the
+// Where the price check's window opens and when it closes by itself. It opens over the
 // game, the game's height, beside the game's panel the item was in: the stash's on the left, the inventory's on the
 // right, each 986/1600 of the game's height wide; it is a fifth of the game wide, as wide as the gap between the panels
 // at most. It stays while the pointer goes about, in it or out of it, and closes when a mouse button is pressed out

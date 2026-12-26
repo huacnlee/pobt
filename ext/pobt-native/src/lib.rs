@@ -825,7 +825,7 @@ impl Pob {
         { 0 }
     }
 
-    /// The price check's window, placed as Awakened PoE Trade's: the game's client area on the screen, JSON `{ x, y,
+    /// Where the price check's window goes: the game's client area on the screen, JSON `{ x, y,
     /// width, height }` in pixels, or `null` when no game runs.
     pub fn price_game_area() -> String {
         price_window::game_area().to_string()

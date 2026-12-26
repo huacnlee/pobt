@@ -72,11 +72,11 @@ Path of Building 的构筑列表。
 
 ## 查价
 
-市场 Tab 里的**查价**，参照 poenavi 的「ぽえとれ」和 Awakened PoE Trade：打开快捷键（Ctrl+D，可以改成任意按键），在游戏里
+市场 Tab 里的**查价**：打开快捷键（Ctrl+D，可以改成任意按键），在游戏里
 指着物品按下，POBT 会像你一样复制它（游戏自己的 Ctrl+C），并在游戏上方的小窗里显示价格。也可以设为复制即查价。物品文字
 支持英文、腾讯服简体中文、繁体中文和韩文。
 
-- 价格是标题栏所选游戏和服务器的交易网站实时挂单（国际服、腾讯服、台服、韩服），搜索方式参照 Awakened PoE Trade：传奇按
+- 价格是标题栏所选游戏和服务器的交易网站实时挂单（国际服、腾讯服、台服、韩服）：传奇按
   名称和基底，宝石按等级和品质，稀有物品按类型和词缀（识别为交易网站的词缀，取数值的九成），连线、物品等级、是否腐化也可作为
   条件。小窗里可勾选、取消和修改这些条件并重新搜索；显示最便宜的挂单（各自的通货，以及同价的数量），并可在网站打开搜索。
   通货和命运卡用交易网站的通货交易查价。腾讯服的交易网站需要先登录腾讯服（和角色页共用）。
@@ -100,15 +100,14 @@ Path of Building 的构筑列表。
 
 ## 剧情
 
-**剧情** Tab 参照 [poenavi](https://github.com/buri34/poenavi) 的做法，在你游戏时从游戏日志（游戏目录下的
+**剧情** Tab 在你游戏时从游戏日志（游戏目录下的
 `logs/Client.txt`）知道你在哪，并告诉你接下来怎么走。会自动找常见位置的游戏（Steam、官方客户端、腾讯 WeGame），找不到时
 可以手动添加日志；有多个日志时每个一个 Tab。
 
 - **当前**：所在区域、章节和等级、第几次到达、城镇或传送点。
-- **攻略**：poenavi 的区域攻略（已翻译为英文、简体中文（腾讯服译名）、繁体中文和韩文）：要做什么、往哪走、按出生点
+- **攻略**：区域攻略（英文、简体中文（腾讯服译名）、繁体中文和韩文）：要做什么、往哪走、按出生点
   判断布局、注意事项；按你第几次到达该区域、进度（到过的区域、遇到的首领）以及第 3、8 章选择的路线给出。
-- **地图**：区域可能出现的几种布局（游戏随机选一种），[Exile UI](https://github.com/Lailloken/Exile-UI) 的地图转成矢量路径
-  （每张几 KB，随应用打包）：先看开局时小地图的样子判断是哪种布局，再看整张布局图和出口、传送点。点击放大。
+- **地图**：区域可能出现的几种布局（游戏随机选一种）：先看开局时小地图的样子判断是哪种布局，再看整张布局图和出口、传送点。点击放大。
 - **章节地图**：本章的区域按彼此相连的关系画成节点和路线（自己排版，不是游戏里的图）：你在哪、去过哪、城镇和传送点，
   以及每个区域有什么：首领，和你选择显示的奖励种类（天赋点、宝石、永久增益、升华试炼、工艺配方……）。点一个区域，或按名字
   选择，就看它的页面。
@@ -120,8 +119,7 @@ Path of Building 的构筑列表。
 - **悬浮窗**：游戏上方半透明的小窗，显示区域、简要攻略、方向箭头、区域的奖励、你的笔记和区域地图（地图可以收起），跑图时
   瞄一眼即可；在 Windows 上可以设为仅在游戏上显示（其他程序在游戏前面时隐藏）。
   **语音播报攻略**在进入区域时用系统对应语言的语音读出简要攻略。
-- **帝王试炼**（流放之路）：当天某个难度的布局，来自 [poelab](https://www.poelab.com)，做法参照
-  [Exile UI](https://github.com/Lailloken/Exile-UI) 的迷宫悬浮窗。**打开 poelab 迷宫布局**会在 POBT 的窗口里显示 poelab
+- **帝王试炼**（流放之路）：当天某个难度的布局，来自 [poelab](https://www.poelab.com)。**打开 poelab 迷宫布局**会在 POBT 的窗口里显示 poelab
   当天的帝王试炼页面，和在 poelab.com 上一样（广告照常显示）：页面上的 compass 文件（布局图下方链接的 `.json`）由页面
   自己取得，就像你下载它一样，然后窗口关闭。下载好的 compass 文件也可以打开或拖到卡片上，或粘贴它的 JSON。跑的时候，你所在的房间画得
   很大（页面和悬浮窗里都有，悬浮窗里代替区域地图）：它的门按 compass 给的方位（东北、西……）画在四边和四角，每扇门标出通往
@@ -273,8 +271,8 @@ curl -fsSL https://huacnlee.github.io/pobt/install.sh | bash
 - [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding)：POBT 运行的构筑工具。
 - [PoeCharm2](https://github.com/Chuanhsing/PoeCharm2)：翻译数据由其贡献者整理（[`trs/SOURCE.md`](trs/SOURCE.md)）。
 - [Native Shell](https://nsh.dev)：POBT 使用的框架。
-- [poenavi](https://github.com/buri34/poenavi)（MIT，作者 Buri）：剧情 Tab 参照了它的练级导航，并使用了它的攻略（已翻译）；[Exile UI](https://github.com/Lailloken/Exile-UI)（MIT，作者 Lailloken）：剧情的区域布局图，帝王试炼参照了它的迷宫悬浮窗；[poelab](https://www.poelab.com)：帝王试炼的每日布局（来自你载入的 compass 文件）；[exile-leveling](https://github.com/HeartofPhos/exile-leveling)（MIT）：剧情的区域、任务和宝石数据。
-- [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)（MIT，作者 SnosMe）：查价参照了它的做法，把物品词缀识别为交易网站的词缀、据此生成搜索条件、实时挂单和通货交易。
+- [poenavi](https://github.com/buri34/poenavi)（MIT，作者 Buri）：剧情 Tab 的攻略（已翻译）；[Exile UI](https://github.com/Lailloken/Exile-UI)（MIT，作者 Lailloken）：剧情的区域布局图；[poelab](https://www.poelab.com)：帝王试炼的每日布局（来自你载入的 compass 文件）；[exile-leveling](https://github.com/HeartofPhos/exile-leveling)（MIT）：剧情的区域、任务和宝石数据。
+- [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)（MIT，作者 SnosMe）：查价的部分内容。
 
 Path of Exile（流放之路）是 Grinding Gear Games 的商标。POBT 与 Grinding Gear Games 及 Path of Building Community
 无关。POBT 以 [Apache License 2.0](LICENSE) 开源。
