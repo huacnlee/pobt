@@ -131,7 +131,6 @@ pub fn serve() {
 fn work_on(work: Work) -> Result<Json, String> {
     let dir = &work.pob_dir;
     set_dll_directory(dir);
-    std::env::set_current_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     lua::init(dir)?;
     // POB's Lua needs a deep stack
     std::thread::Builder::new()
