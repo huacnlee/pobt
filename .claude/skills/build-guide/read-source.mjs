@@ -1,5 +1,5 @@
 // What a build's source says, stage by stage: the game's build planner files (.build) or a Path of Building code, with the
-// names of the installed Path of Building's data in place of ids.
+// names of a Path of Building's data in place of ids.
 //
 //   bun .claude/skills/build-guide/read-source.mjs "<Path of Building folder of the game>" <file or folder>...
 //

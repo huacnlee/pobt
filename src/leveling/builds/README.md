@@ -6,6 +6,9 @@ area to later maps, for a league's start and for a character with currency to sp
 How to choose a build, read its source, and bring the guides up to date each league is
 [the build-guide skill](../../../.claude/skills/build-guide/SKILL.md), for Claude Code or to follow by hand.
 
+The scripts and tests below read Path of Building's files. Give them copies of its folders, never the ones you have
+installed: some tests start it, and it applies a waiting update to the folder it runs in.
+
 ## Add one
 
 1. Copy the guide nearest to yours to `<game>-<class or ascendancy>-<skill>.json`; the name without `.json` is its `id`.
