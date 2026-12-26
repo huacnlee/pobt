@@ -1,0 +1,3586 @@
+{
+  "format": 1,
+  "id": "poe1-necromancer-poison-srs",
+  "game": "poe1",
+  "patch": "3.30",
+  "checked": "2026-12-26",
+  "credits": [
+    {
+      "author": "Helm Breaker",
+      "title": "Poison SRS Necromancer League Starter",
+      "link": "https://maxroll.gg/poe/build-guides/poison-srs-necromancer-league-starter",
+      "updated": "2026-12-03"
+    }
+  ],
+  "class": "Witch",
+  "ascendancy": "Necromancer",
+  "icon": "Summon Raging Spirit",
+  "name": {
+    "en": "Poison Raging Spirits Necromancer",
+    "zh-rCN": "毒狂灵召唤师"
+  },
+  "promise": {
+    "en": "Cast flaming skulls that hunt for you and poison all they bite.",
+    "zh-rCN": "放出火焰骷髅头，自己追着怪咬，还带毒。"
+  },
+  "summary": {
+    "en": "{gem:Summon Raging Spirit} from act 1 to the last bosses; you never aim. Necromancer, in this order: {passive:Commander of Darkness}, {passive:Mindless Aggression}, {passive:Unnatural Strength}, {passive:Bone Barrier}.",
+    "zh-rCN": "从第 1 章到最终首领都用 {gem:Summon Raging Spirit}，不用瞄准。升华选召唤师，顺序：{passive:Commander of Darkness}、{passive:Mindless Aggression}、{passive:Unnatural Strength}、{passive:Bone Barrier}。"
+  },
+  "suits": {
+    "en": "For a league start, Hardcore and solo self-found too. Not for who wants few buttons.",
+    "zh-rCN": "适合赛季开荒，专家模式和自给自足也行。不适合想少按键的人。"
+  },
+  "facts": {
+    "difficulty": {
+      "en": "No aiming, but several buttons, and minions to look after.",
+      "zh-rCN": "不用瞄准，但按键不少，还要照看召唤物。"
+    },
+    "cost": {
+      "en": "Needs no unique to work. The late game is expensive.",
+      "zh-rCN": "没有传奇也能玩，后期很贵。"
+    },
+    "online": {
+      "en": "{gem:Summon Raging Spirit} at level 4; the big step is {unique:The Covenant} in maps.",
+      "zh-rCN": "4 级就有 {gem:Summon Raging Spirit}，真正变强是异界穿上 {unique:The Covenant}。"
+    }
+  },
+  "tags": {
+    "difficulty": "medium",
+    "cost": "later",
+    "keys": 4
+  },
+  "why": [
+    {
+      "what": {
+        "en": "Why a trigger wand",
+        "zh-rCN": "为什么用触发法杖"
+      },
+      "because": {
+        "en": "It casts {gem:Desecrate} and {gem:Flesh Offering} for you, and leaves better defences than the author's other version.",
+        "zh-rCN": "它替你施放 {gem:Desecrate} 和 {gem:Flesh Offering}，前期也比作者的另一个版本更硬。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why poison and chaos",
+        "zh-rCN": "为什么走中毒和混沌"
+      },
+      "because": {
+        "en": "{passive:Unnatural Strength} turns minion damage towards chaos, so {gem:Despair} and {gem:Void Manipulation} raise all of it.",
+        "zh-rCN": "{passive:Unnatural Strength} 让召唤物的伤害偏向混沌，{gem:Despair} 和 {gem:Void Manipulation} 就能整个放大。"
+      }
+    }
+  ],
+  "strengths": [
+    {
+      "en": "Strong against bosses",
+      "zh-rCN": "打首领强"
+    },
+    {
+      "en": "Many layers of defence, early",
+      "zh-rCN": "很早就有多层防御"
+    },
+    {
+      "en": "No aiming",
+      "zh-rCN": "不用瞄准"
+    }
+  ],
+  "weaknesses": [
+    {
+      "en": "Late game is expensive",
+      "zh-rCN": "后期很贵"
+    },
+    {
+      "en": "Many buttons",
+      "zh-rCN": "按键多"
+    },
+    {
+      "en": "Slow clearing without {gem:Animate Guardian}",
+      "zh-rCN": "没有 {gem:Animate Guardian} 时清图慢"
+    }
+  ],
+  "rotation": [
+    {
+      "when": {
+        "en": "Packs",
+        "zh-rCN": "清小怪"
+      },
+      "gems": [
+        "Summon Raging Spirit",
+        "Shield Charge",
+        "Convocation"
+      ],
+      "how": {
+        "en": "Keep casting spirits, charge on, and pull the minions after you.",
+        "zh-rCN": "不停放狂灵，冲锋赶路，再把召唤物拉过来。"
+      }
+    },
+    {
+      "when": {
+        "en": "Bosses",
+        "zh-rCN": "首领"
+      },
+      "gems": [
+        "Despair",
+        "Summon Raging Spirit",
+        "Vaal Discipline"
+      ],
+      "how": {
+        "en": "Curse, then cast spirits without a pause. In the campaign the curse is {gem:Flammability}. {gem:Vaal Discipline} when energy shield is low, late.",
+        "zh-rCN": "先挂诅咒，再不停放狂灵。剧情里诅咒用 {gem:Flammability}。后期能量护盾低了按 {gem:Vaal Discipline}。"
+      }
+    }
+  ],
+  "mechanics": [
+    {
+      "en": "Every spirit or phantasm that dies heals your other minions by 5%, so casting keeps the others alive.",
+      "zh-rCN": "每死一只狂灵或幻影，其他召唤物回 5% 生命，所以不停施放就是在保它们。"
+    },
+    {
+      "en": "Minion gem levels matter much more than quality.",
+      "zh-rCN": "召唤宝石的等级远比品质重要。"
+    },
+    {
+      "en": "{gem:Flesh Offering} eats corpses, your bought spectre corpses too.",
+      "zh-rCN": "{gem:Flesh Offering} 会吃尸体，你买来的灵体尸体也会被吃掉。"
+    },
+    {
+      "en": "Changing weapon set can lower {gem:Raise Spectre} and lose you spectres. Do it in town.",
+      "zh-rCN": "切换武器可能让 {gem:Raise Spectre} 掉级、丢失灵体，要切就在城镇里切。"
+    }
+  ],
+  "ascend": [
+    {
+      "names": [
+        "Commander of Darkness"
+      ],
+      "when": {
+        "en": "First Labyrinth, by level 36",
+        "zh-rCN": "第一次帝王试炼，36 级前"
+      },
+      "why": {
+        "en": "Resistances and damage for you and your minions.",
+        "zh-rCN": "给你和召唤物加抗性和伤害。"
+      },
+      "stage": "act3"
+    },
+    {
+      "names": [
+        "Mindless Aggression"
+      ],
+      "when": {
+        "en": "Second Labyrinth, by level 60",
+        "zh-rCN": "第二次帝王试炼，60 级前"
+      },
+      "why": {
+        "en": "Minion life and damage; the next two lie behind it.",
+        "zh-rCN": "召唤物生命和伤害，后面两个都要经过它。"
+      },
+      "stage": "act6"
+    },
+    {
+      "names": [
+        "Unnatural Strength"
+      ],
+      "when": {
+        "en": "Third Labyrinth, by level 70",
+        "zh-rCN": "第三次帝王试炼，70 级前"
+      },
+      "why": {
+        "en": "Turns minion damage towards chaos.",
+        "zh-rCN": "让召唤物的伤害偏向混沌。"
+      },
+      "stage": "act10"
+    },
+    {
+      "names": [
+        "Bone Barrier"
+      ],
+      "when": {
+        "en": "Last Labyrinth, by level 81",
+        "zh-rCN": "最后一次帝王试炼，81 级前"
+      },
+      "why": {
+        "en": "Minions' damage heals you; sturdier minions.",
+        "zh-rCN": "召唤物的伤害给你回血，召唤物也更硬。"
+      },
+      "stage": "maps1"
+    }
+  ],
+  "variants": {
+    "start": {
+      "en": "The author's one build, from level 1 to 98.",
+      "zh-rCN": "原作者的一套构筑，从 1 级到 98 级。"
+    }
+  },
+  "first": [
+    {
+      "text": {
+        "en": "Resistances at the cap",
+        "zh-rCN": "抗性到上限"
+      }
+    },
+    {
+      "text": {
+        "en": "Trigger wand with +1 to minion gems",
+        "zh-rCN": "召唤物宝石 +1 的触发法杖"
+      }
+    },
+    {
+      "text": {
+        "en": "Six links on a body armour without life",
+        "zh-rCN": "没有生命词缀的六连胸甲"
+      }
+    },
+    {
+      "text": {
+        "en": "Helmet with +2 to minion gems",
+        "zh-rCN": "召唤物宝石 +2 的头盔"
+      }
+    },
+    {
+      "text": {
+        "en": "{unique:The Jinxed Juju}",
+        "zh-rCN": "{unique:The Jinxed Juju}"
+      }
+    },
+    {
+      "text": {
+        "en": "{unique:Darkness Enthroned} with poison jewels",
+        "zh-rCN": "{unique:Darkness Enthroned}，插带中毒几率的珠宝"
+      }
+    },
+    {
+      "text": {
+        "en": "{unique:Aegis Aurora}",
+        "zh-rCN": "{unique:Aegis Aurora}"
+      }
+    },
+    {
+      "text": {
+        "en": "{unique:The Covenant}",
+        "zh-rCN": "{unique:The Covenant}"
+      }
+    },
+    {
+      "text": {
+        "en": "{unique:The Hungry Loop}",
+        "zh-rCN": "{unique:The Hungry Loop}"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "act1",
+      "name": {
+        "en": "Act 1",
+        "zh-rCN": "第 1 章"
+      },
+      "from": 1,
+      "to": 12,
+      "acts": [
+        "1"
+      ],
+      "goal": {
+        "en": "Reach level 4 with a fire spell, then let {gem:Summon Raging Spirit} do the killing.",
+        "zh-rCN": "先用火系法术打到 4 级，之后全靠 {gem:Summon Raging Spirit} 清怪。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Summon Raging Spirit",
+            "Chance to Poison",
+            "Infernal Legion"
+          ],
+          "role": {
+            "en": "Main skill from level 4.",
+            "zh-rCN": "4 级起的主技能。"
+          },
+          "why": {
+            "en": "{gem:Added Lightning Damage} also works in place of {gem:Chance to Poison}.",
+            "zh-rCN": "没有 {gem:Chance to Poison} 时，用 {gem:Added Lightning Damage} 也行。"
+          }
+        },
+        {
+          "gems": [
+            "Rolling Magma",
+            "Arcane Surge"
+          ],
+          "role": {
+            "en": "Only until you have {gem:Summon Raging Spirit}. {gem:Freezing Pulse} works too.",
+            "zh-rCN": "拿到 {gem:Summon Raging Spirit} 之前用。换成 {gem:Freezing Pulse} 也可以。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Holy Flame Totem",
+            "Added Lightning Damage",
+            "Combustion"
+          ],
+          "role": {
+            "en": "Extra damage: cast it on enemies.",
+            "zh-rCN": "补伤害，对着怪放。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Wall"
+          ],
+          "role": {
+            "en": "Extra damage: cast it on enemies.",
+            "zh-rCN": "补伤害，对着怪放。"
+          }
+        },
+        {
+          "gems": [
+            "Raise Zombie",
+            "Summon Phantasm"
+          ],
+          "role": {
+            "en": "Zombies, raised from corpses.",
+            "zh-rCN": "用尸体召出魔卫。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Movement, from level 8. Needs a shield.",
+            "zh-rCN": "赶路，8 级起用，必须带盾。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Dash"
+          ],
+          "role": {
+            "en": "Teleports you. {gem:Frostblink} works too.",
+            "zh-rCN": "瞬移，用 {gem:Frostblink} 也行。"
+          }
+        },
+        {
+          "gems": [
+            "Clarity"
+          ],
+          "role": {
+            "en": "Mana for casting. Keep its level low.",
+            "zh-rCN": "回魔力，等级别升高。"
+          }
+        },
+        {
+          "gems": [
+            "Vitality"
+          ],
+          "role": {
+            "en": "Life regeneration. Keep its level low.",
+            "zh-rCN": "回生命，等级别升高。"
+          }
+        },
+        {
+          "gems": [
+            "Flesh Offering"
+          ],
+          "role": {
+            "en": "From level 12: cast it on corpses to speed up your minions. Needs a corpse.",
+            "zh-rCN": "12 级起用：对尸体施放，召唤物变快。没有尸体放不出来。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Summon Raging Spirit"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Enduring Bond"
+          ],
+          "why": {
+            "en": "Minions last longer and hit harder.",
+            "zh-rCN": "召唤物存在更久，伤害更高。"
+          },
+          "masteries": [
+            {
+              "of": "Enduring Bond",
+              "stat": "Minions have 30% increased Area of Effect",
+              "text": {
+                "en": "30% more area for minions.",
+                "zh-rCN": "召唤物范围扩大 30%。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Arcanist's Dominion"
+          ],
+          "why": {
+            "en": "Cast speed.",
+            "zh-rCN": "施法速度。"
+          }
+        },
+        {
+          "names": [
+            "Lord of the Dead"
+          ],
+          "why": {
+            "en": "Minion life and damage, one more zombie.",
+            "zh-rCN": "召唤物的生命和伤害，多一只魔卫。"
+          }
+        }
+      ],
+      "tree": [57264, 37569, 36542, 4397, 31875, 22062, 15081, 7688, 34552, 11420, 60554, 27611, 48362],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Wand",
+            "zh-rCN": "法杖"
+          },
+          "want": {
+            "en": "Minion damage, or minion attack and cast speed. Linked sockets come first.",
+            "zh-rCN": "召唤物伤害，或召唤物攻击和施法速度。先保证连线。"
+          },
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|Minions deal #% increased Damage",
+              "explicit|Minions have #% increased Attack and Cast Speed"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "offhand"
+          ],
+          "slot": {
+            "en": "Shield",
+            "zh-rCN": "盾"
+          },
+          "want": {
+            "en": "Life and resistances. {gem:Shield Charge} needs one.",
+            "zh-rCN": "生命和抗性。{gem:Shield Charge} 必须带盾。"
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Strength for gems and gear.",
+            "zh-rCN": "补力量，宝石和装备要用。"
+          },
+          "bases": [
+            "Amber Amulet"
+          ]
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Cold resistance for the act's last boss.",
+            "zh-rCN": "冰霜抗性，打本章最后的首领用。"
+          },
+          "bases": [
+            "Sapphire Ring"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "eggs",
+          "text": {
+            "en": "{area:1_1_3}: do Breaking Some Eggs, then take {gem:Summon Raging Spirit} in town; buy {gem:Holy Flame Totem} and {gem:Flame Wall}.",
+            "zh-rCN": "{area:1_1_3}：完成“打破鸟蛋”，回城拿 {gem:Summon Raging Spirit}，再买 {gem:Holy Flame Totem} 和 {gem:Flame Wall}。"
+          }
+        },
+        {
+          "id": "mercy",
+          "text": {
+            "en": "{area:1_1_2a}: do Mercy Mission for {gem:Chance to Poison}.",
+            "zh-rCN": "{area:1_1_2a}：完成“医者之心”，拿 {gem:Chance to Poison}。"
+          }
+        },
+        {
+          "id": "merveil",
+          "text": {
+            "en": "{area:1_1_11_2}: put the {base:Sapphire Ring} on before Merveil.",
+            "zh-rCN": "{area:1_1_11_2}：打莫薇儿之前戴上 {base:Sapphire Ring}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{gem:Summon Raging Spirit} at level 4.",
+        "zh-rCN": "4 级拿到 {gem:Summon Raging Spirit}。"
+      },
+      "ready": {
+        "before": {
+          "en": "Merveil, {area:1_1_11_2}",
+          "zh-rCN": "{area:1_1_11_2} 的莫薇儿"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "{base:Sapphire Ring}",
+              "zh-rCN": "{base:Sapphire Ring}"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "No mana left to cast.",
+            "zh-rCN": "魔力不够放技能。"
+          },
+          "fix": {
+            "en": "Stop levelling {gem:Clarity} and {gem:Vitality}: each level reserves more mana.",
+            "zh-rCN": "{gem:Clarity} 和 {gem:Vitality} 别再升级，等级越高保留的魔力越多。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act2",
+      "name": {
+        "en": "Act 2",
+        "zh-rCN": "第 2 章"
+      },
+      "from": 12,
+      "to": 24,
+      "acts": [
+        "2"
+      ],
+      "goal": {
+        "en": "Get the mastery that heals your minions, and {gem:Summon Skitterbots}.",
+        "zh-rCN": "点出让召唤物回血的专精，换上 {gem:Summon Skitterbots}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Summon Raging Spirit",
+            "Minion Damage",
+            "Added Lightning Damage",
+            "Melee Splash"
+          ],
+          "role": {
+            "en": "Main skill. {gem:Melee Splash} only if you have four links.",
+            "zh-rCN": "主技能。有四连才加 {gem:Melee Splash}。"
+          }
+        },
+        {
+          "gems": [
+            "Raise Zombie",
+            "Minion Life",
+            "Summon Phantasm"
+          ],
+          "role": {
+            "en": "Zombies and phantasms.",
+            "zh-rCN": "魔卫和幻影。"
+          }
+        },
+        {
+          "gems": [
+            "Holy Flame Totem",
+            "Added Lightning Damage",
+            "Combustion"
+          ],
+          "role": {
+            "en": "Extra damage until you have {gem:Summon Skitterbots}.",
+            "zh-rCN": "补伤害，拿到 {gem:Summon Skitterbots} 就撤掉。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Skitterbots",
+            "Infernal Legion"
+          ],
+          "role": {
+            "en": "From level 16, in place of the totem. Always on.",
+            "zh-rCN": "16 级起替换图腾，常开。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Main movement. Needs a shield.",
+            "zh-rCN": "主要的赶路技能，必须带盾。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Dash"
+          ],
+          "role": {
+            "en": "Teleports you over a distance.",
+            "zh-rCN": "瞬移一段距离。"
+          }
+        },
+        {
+          "gems": [
+            "Flesh Offering"
+          ],
+          "role": {
+            "en": "Speeds up minions. Needs a corpse.",
+            "zh-rCN": "给召唤物加速，需要尸体。"
+          }
+        },
+        {
+          "gems": [
+            "Clarity"
+          ],
+          "role": {
+            "en": "Keep its level low.",
+            "zh-rCN": "等级别升高。"
+          }
+        },
+        {
+          "gems": [
+            "Vitality"
+          ],
+          "role": {
+            "en": "Keep its level low.",
+            "zh-rCN": "等级别升高。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Summon Raging Spirit"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Heart and Soul"
+          ],
+          "why": {
+            "en": "Life and mana.",
+            "zh-rCN": "生命和魔力。"
+          }
+        },
+        {
+          "names": [
+            "Practical Application"
+          ],
+          "why": {
+            "en": "Resistances, strength and dexterity.",
+            "zh-rCN": "抗性、力量和敏捷。"
+          }
+        },
+        {
+          "names": [
+            "Retribution"
+          ],
+          "why": {
+            "en": "Minion damage and your own speed.",
+            "zh-rCN": "召唤物伤害，自己也更快。"
+          }
+        },
+        {
+          "names": [
+            "Discipline and Training"
+          ],
+          "why": {
+            "en": "Life.",
+            "zh-rCN": "生命。"
+          }
+        },
+        {
+          "names": [
+            "Sacrifice"
+          ],
+          "why": {
+            "en": "The mastery here is the most important point for your minions: have it by level 21.",
+            "zh-rCN": "这里的专精对召唤物的存活最重要，21 级前点出来。"
+          },
+          "masteries": [
+            {
+              "of": "Sacrifice",
+              "stat": "Minions Recover 5% of Life on Minion Death",
+              "text": {
+                "en": "Every minion that dies heals the others by 5%.",
+                "zh-rCN": "每死一只召唤物，其他的都回 5% 生命。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Spiritual Command"
+          ],
+          "why": {
+            "en": "Faster minions; {gem:Shield Charge} gets their attack speed too.",
+            "zh-rCN": "召唤物更快，{gem:Shield Charge} 也吃到这份攻速。"
+          }
+        }
+      ],
+      "tree": [57264, 37569, 36542, 4397, 31875, 22062, 15081, 7688, 34552, 11420, 60554, 27611, 48362, 27203, 11128, 8135, 60398, 13009, 17735, 49254, 1203, 41472, 34880, 10904, 36915, 48290, 42668, 43689],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Wand",
+            "zh-rCN": "法杖"
+          },
+          "want": {
+            "en": "Minion damage or speed; +1 minion gems if you see it.",
+            "zh-rCN": "召唤物伤害或速度；见到召唤物宝石 +1 就拿。"
+          },
+          "bases": [
+            "Calling Wand"
+          ],
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|Minions deal #% increased Damage",
+              "explicit|Minions have #% increased Attack and Cast Speed"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "The two resistances you lack.",
+            "zh-rCN": "缺哪两种抗性就用哪种。"
+          },
+          "bases": [
+            "Two-Stone Ring"
+          ],
+          "when": {
+            "en": "From level 20.",
+            "zh-rCN": "20 级起。"
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "boots",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Armour and shield",
+            "zh-rCN": "防具和盾"
+          },
+          "want": {
+            "en": "Links first, then life and resistances.",
+            "zh-rCN": "先看连线，再看生命和抗性。"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "skitter",
+          "text": {
+            "en": "{area:1_2_6_2}: kill Fidelitas, then buy {gem:Summon Skitterbots}.",
+            "zh-rCN": "{area:1_2_6_2}：击败费德利塔斯，然后买 {gem:Summon Skitterbots}。"
+          }
+        },
+        {
+          "id": "bandits",
+          "text": {
+            "en": "{area:1_2_12}: hand in the bandits' quest after killing all three, for the passive point.",
+            "zh-rCN": "{area:1_2_12}：三个盗贼头目全杀掉再交任务，拿天赋点。"
+          }
+        },
+        {
+          "id": "swap",
+          "text": {
+            "en": "Keep {gem:Chance to Poison} and {gem:Melee Splash} in the second weapon set to level.",
+            "zh-rCN": "{gem:Chance to Poison} 和 {gem:Melee Splash} 放在副武器里继续升级。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "The mastery on {passive:Sacrifice}: minions stop dying.",
+        "zh-rCN": "{passive:Sacrifice} 旁边的专精：召唤物不再一直死。"
+      },
+      "ready": {
+        "before": {
+          "en": "Vaal Oversoul, {area:1_2_14_3}",
+          "zh-rCN": "{area:1_2_14_3} 的瓦尔超灵"
+        },
+        "have": []
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Zombies keep dying.",
+            "zh-rCN": "魔卫一直死。"
+          },
+          "fix": {
+            "en": "Before the mastery, do not stop to raise them again. Just keep {gem:Raise Zombie} socketed so it levels.",
+            "zh-rCN": "点出专精之前别停下来补，把 {gem:Raise Zombie} 插着升级就行。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act3",
+      "name": {
+        "en": "Act 3",
+        "zh-rCN": "第 3 章"
+      },
+      "from": 24,
+      "to": 36,
+      "acts": [
+        "3"
+      ],
+      "goal": {
+        "en": "Chaos damage on your spirits, the first spectres, the first Labyrinth.",
+        "zh-rCN": "狂灵加上混沌伤害，召出第一批灵体，打第一次帝王试炼。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Summon Raging Spirit",
+            "Added Chaos Damage",
+            "Minion Damage",
+            "Melee Splash"
+          ],
+          "role": {
+            "en": "Main skill, from level 31. Until then keep act 2's links.",
+            "zh-rCN": "31 级起的主技能，之前沿用第 2 章的连线。"
+          },
+          "why": {
+            "en": "{gem:Added Chaos Damage} beats {gem:Added Lightning Damage}.",
+            "zh-rCN": "{gem:Added Chaos Damage} 比 {gem:Added Lightning Damage} 强。"
+          }
+        },
+        {
+          "gems": [
+            "Raise Zombie",
+            "Minion Life",
+            "Summon Phantasm",
+            "Feeding Frenzy"
+          ],
+          "role": {
+            "en": "Zombies and phantasms.",
+            "zh-rCN": "魔卫和幻影。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Skitterbots",
+            "Infernal Legion"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Main movement. Needs a shield.",
+            "zh-rCN": "主要的赶路技能，必须带盾。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Dash"
+          ],
+          "role": {
+            "en": "Teleports you over a distance.",
+            "zh-rCN": "瞬移一段距离。"
+          }
+        },
+        {
+          "gems": [
+            "Convocation"
+          ],
+          "role": {
+            "en": "Pulls every minion to you.",
+            "zh-rCN": "把所有召唤物拉到身边。"
+          }
+        },
+        {
+          "gems": [
+            "Flesh Offering"
+          ],
+          "role": {
+            "en": "Speeds up minions. Needs a corpse.",
+            "zh-rCN": "给召唤物加速，需要尸体。"
+          }
+        },
+        {
+          "gems": [
+            "Flammability"
+          ],
+          "role": {
+            "en": "Curse for rares and bosses.",
+            "zh-rCN": "打精英和首领时挂的诅咒。"
+          }
+        },
+        {
+          "gems": [
+            "Clarity"
+          ],
+          "role": {
+            "en": "Keep its level low.",
+            "zh-rCN": "等级别升高。"
+          }
+        },
+        {
+          "gems": [
+            "Vitality"
+          ],
+          "role": {
+            "en": "Keep its level low.",
+            "zh-rCN": "等级别升高。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Summon Raging Spirit"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Purity of Flesh"
+          ],
+          "why": {
+            "en": "Life, energy shield, chaos resistance.",
+            "zh-rCN": "生命、能量护盾、混沌抗性。"
+          }
+        },
+        {
+          "names": [
+            "Redemption"
+          ],
+          "why": {
+            "en": "Minion damage and speed.",
+            "zh-rCN": "召唤物伤害和速度。"
+          }
+        }
+      ],
+      "tree": [57264, 37569, 36542, 4397, 31875, 22062, 15081, 7688, 34552, 11420, 60554, 27611, 48362, 27203, 11128, 8135, 60398, 13009, 17735, 49254, 1203, 41472, 34880, 10904, 36915, 48290, 42668, 43689, 24824, 6764, 14057, 9386, 5743, 58218, 64210, 26270, 25332, 29106, 15046, 2292, 41190, 26481],
+      "gear": [
+        {
+          "at": [
+            "weapon",
+            "helmet",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Wand, helmet, shield",
+            "zh-rCN": "法杖、头盔、盾"
+          },
+          "want": {
+            "en": "All three can have +1 to minion gems: levels matter most to minions.",
+            "zh-rCN": "这三件都可能带召唤物宝石 +1，召唤物最吃等级。"
+          },
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Minion Skill Gems"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "body",
+            "gloves",
+            "boots",
+            "ring",
+            "belt"
+          ],
+          "slot": {
+            "en": "Everything else",
+            "zh-rCN": "其他部位"
+          },
+          "want": {
+            "en": "Links, life, and fire, cold and lightning resistance towards 75%.",
+            "zh-rCN": "连线、生命，火、冰、电抗性往 75% 凑。"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "curse",
+          "text": {
+            "en": "Finish Lost in Love in {area:1_3_town}: take {gem:Flammability}.",
+            "zh-rCN": "在 {area:1_3_town} 交“迷失的爱情”，拿 {gem:Flammability}。"
+          }
+        },
+        {
+          "id": "siosa",
+          "text": {
+            "en": "{area:1_3_17_1}: finish Siosa's quest, then buy {gem:Added Chaos Damage}, {gem:Feeding Frenzy}, {gem:Convocation} and {gem:Meat Shield}.",
+            "zh-rCN": "{area:1_3_17_1}：做完 Siosa 的任务，买 {gem:Added Chaos Damage}、{gem:Feeding Frenzy}、{gem:Convocation} 和 {gem:Meat Shield}。"
+          }
+        },
+        {
+          "id": "spectre",
+          "text": {
+            "en": "{area:1_2_2}: with {gem:Raise Spectre}, go back, cast {gem:Desecrate} and raise a Carnage Chieftain. Hold A to pick the corpse.",
+            "zh-rCN": "{area:1_2_2}：拿到 {gem:Raise Spectre} 后回来放 {gem:Desecrate}，召一只冷血酋长。按住 A 可以选中具体的尸体。"
+          }
+        },
+        {
+          "id": "swap",
+          "text": {
+            "en": "Level these in the second weapon set: {gem:Raise Spectre} twice, {gem:Animate Guardian}, {gem:Meat Shield}, {gem:Chance to Poison}.",
+            "zh-rCN": "副武器里挂着升级：两颗 {gem:Raise Spectre}、{gem:Animate Guardian}、{gem:Meat Shield}、{gem:Chance to Poison}。"
+          }
+        },
+        {
+          "id": "lab",
+          "text": {
+            "en": "{area:Labyrinth_Airlock}: first Labyrinth, {passive:Commander of Darkness}.",
+            "zh-rCN": "{area:Labyrinth_Airlock}：第一次帝王试炼，点 {passive:Commander of Darkness}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{gem:Added Chaos Damage} at level 31.",
+        "zh-rCN": "31 级的 {gem:Added Chaos Damage}。"
+      },
+      "ready": {
+        "before": {
+          "en": "Dominus, {area:1_3_18_2}",
+          "zh-rCN": "{area:1_3_18_2} 的神主"
+        },
+        "have": []
+      }
+    },
+    {
+      "id": "act4",
+      "name": {
+        "en": "Acts 4 and 5",
+        "zh-rCN": "第 4 到 5 章"
+      },
+      "from": 36,
+      "to": 48,
+      "acts": [
+        "4",
+        "5"
+      ],
+      "goal": {
+        "en": "Add {gem:Unleash}, then make room for {gem:Purity of Elements}.",
+        "zh-rCN": "加上 {gem:Unleash}，再腾出魔力开 {gem:Purity of Elements}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Summon Raging Spirit",
+            "Unleash",
+            "Added Chaos Damage",
+            "Minion Damage",
+            "Melee Splash"
+          ],
+          "role": {
+            "en": "Main skill. With four links, leave {gem:Melee Splash} out.",
+            "zh-rCN": "主技能。只有四连就不放 {gem:Melee Splash}。"
+          }
+        },
+        {
+          "gems": [
+            "Raise Spectre",
+            "Raise Zombie",
+            "Minion Life",
+            "Summon Phantasm"
+          ],
+          "role": {
+            "en": "Spectres and zombies in one link. The spectre is a Carnage Chieftain.",
+            "zh-rCN": "灵体和魔卫共用一组，灵体用冷血酋长。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Carrion Golem",
+            "Feeding Frenzy"
+          ],
+          "role": {
+            "en": "Physical damage for your other minions. {gem:Chance to Poison} sits beside it, unlinked, only to level.",
+            "zh-rCN": "给其他召唤物加物理伤害。{gem:Chance to Poison} 放在旁边不连线，只为升级。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Skitterbots",
+            "Infernal Legion"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Purity of Elements"
+          ],
+          "role": {
+            "en": "From about level 46 to 48, with {passive:Sovereignty} and the Mana Mastery.",
+            "zh-rCN": "46 到 48 级左右开，要先有 {passive:Sovereignty} 和魔力专精。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Main movement. Needs a shield.",
+            "zh-rCN": "主要的赶路技能，必须带盾。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Dash"
+          ],
+          "role": {
+            "en": "Teleports you over a distance.",
+            "zh-rCN": "瞬移一段距离。"
+          }
+        },
+        {
+          "gems": [
+            "Convocation"
+          ],
+          "role": {
+            "en": "Pulls every minion to you.",
+            "zh-rCN": "把所有召唤物拉到身边。"
+          }
+        },
+        {
+          "gems": [
+            "Flesh Offering"
+          ],
+          "role": {
+            "en": "Speeds up minions. Needs a corpse.",
+            "zh-rCN": "给召唤物加速，需要尸体。"
+          }
+        },
+        {
+          "gems": [
+            "Flammability"
+          ],
+          "role": {
+            "en": "Curse for rares and bosses.",
+            "zh-rCN": "打精英和首领时挂的诅咒。"
+          }
+        },
+        {
+          "gems": [
+            "Clarity"
+          ],
+          "role": {
+            "en": "Keep its level low.",
+            "zh-rCN": "等级别升高。"
+          }
+        },
+        {
+          "gems": [
+            "Vitality"
+          ],
+          "role": {
+            "en": "Keep its level low.",
+            "zh-rCN": "等级别升高。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Summon Raging Spirit"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Righteous Army"
+          ],
+          "why": {
+            "en": "Minion damage and regeneration.",
+            "zh-rCN": "召唤物伤害和回血。"
+          }
+        },
+        {
+          "names": [
+            "Sovereignty"
+          ],
+          "why": {
+            "en": "Lets you run {gem:Purity of Elements} beside your other auras.",
+            "zh-rCN": "其他光环之外，还能开 {gem:Purity of Elements}。"
+          }
+        },
+        {
+          "names": [
+            "Mystic Bulwark"
+          ],
+          "why": {
+            "en": "Spell block.",
+            "zh-rCN": "法术格挡。"
+          },
+          "masteries": [
+            {
+              "of": "Mystic Bulwark",
+              "stat": "12% increased Mana Reservation Efficiency of Skills",
+              "text": {
+                "en": "Auras reserve less mana.",
+                "zh-rCN": "光环保留的魔力更少。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Cruel Preparation"
+          ],
+          "why": {
+            "en": "Life and resistances.",
+            "zh-rCN": "生命和抗性。"
+          }
+        },
+        {
+          "names": [
+            "Deep Thoughts"
+          ],
+          "why": {
+            "en": "More mana. Refunded by level 70.",
+            "zh-rCN": "更多魔力，70 级前会洗掉。"
+          }
+        }
+      ],
+      "tree": [57264, 37569, 36542, 4397, 31875, 22062, 15081, 7688, 34552, 11420, 60554, 27611, 48362, 27203, 11128, 8135, 60398, 13009, 17735, 49254, 1203, 41472, 34880, 10904, 36915, 48290, 42668, 43689, 24824, 6764, 14057, 9386, 5743, 58218, 64210, 26270, 25332, 29106, 15046, 2292, 41190, 26481, 19103, 5935, 25831, 21974, 32932, 19635, 50826, 18174, 13862, 1031, 33755, 21958, 60388, 24362, 39648],
+      "gear": [
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Links first, then life and resistances.",
+            "zh-rCN": "先看连线，再看生命和抗性。"
+          }
+        },
+        {
+          "at": [
+            "weapon",
+            "helmet",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Wand, helmet, shield",
+            "zh-rCN": "法杖、头盔、盾"
+          },
+          "want": {
+            "en": "+1 to minion gems, then minion damage or life.",
+            "zh-rCN": "召唤物宝石 +1，其次召唤物伤害或生命。"
+          },
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Minion Skill Gems",
+              "explicit|Minions deal #% increased Damage"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "unleash",
+          "text": {
+            "en": "Finish the quests of {area:1_4_town} for {gem:Unleash}, {gem:Multistrike} and {gem:Summon Carrion Golem}.",
+            "zh-rCN": "做 {area:1_4_town} 的任务，拿 {gem:Unleash}、{gem:Multistrike} 和 {gem:Summon Carrion Golem}。"
+          }
+        },
+        {
+          "id": "multi",
+          "text": {
+            "en": "Level {gem:Multistrike} in the second weapon set.",
+            "zh-rCN": "{gem:Multistrike} 放副武器里升级。"
+          }
+        },
+        {
+          "id": "purity",
+          "text": {
+            "en": "Turn on {gem:Purity of Elements} around level 46.",
+            "zh-rCN": "46 级左右开 {gem:Purity of Elements}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{gem:Unleash} on the main skill.",
+        "zh-rCN": "主技能连上 {gem:Unleash}。"
+      },
+      "ready": {
+        "before": {
+          "en": "Kitava, {area:1_5_8}",
+          "zh-rCN": "{area:1_5_8} 的奇塔弗"
+        },
+        "have": []
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Not enough mana for the new aura.",
+            "zh-rCN": "魔力不够开新光环。"
+          },
+          "fix": {
+            "en": "You need both {passive:Sovereignty} and the Mana Mastery, and low levels on {gem:Clarity} and {gem:Vitality}.",
+            "zh-rCN": "{passive:Sovereignty} 和魔力专精都要有，{gem:Clarity} 和 {gem:Vitality} 等级要低。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act6",
+      "name": {
+        "en": "Acts 6 to 9",
+        "zh-rCN": "第 6 到 9 章"
+      },
+      "from": 48,
+      "to": 60,
+      "acts": [
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "goal": {
+        "en": "Same skills. The points go into blocking with your shield.",
+        "zh-rCN": "技能不变，天赋点投到盾牌格挡上。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Summon Raging Spirit",
+            "Unleash",
+            "Added Chaos Damage",
+            "Minion Damage",
+            "Melee Splash"
+          ],
+          "role": {
+            "en": "Main skill. With four links, leave {gem:Melee Splash} out.",
+            "zh-rCN": "主技能。只有四连就不放 {gem:Melee Splash}。"
+          }
+        },
+        {
+          "gems": [
+            "Raise Spectre",
+            "Raise Zombie",
+            "Minion Life",
+            "Summon Phantasm"
+          ],
+          "role": {
+            "en": "Spectres and zombies in one link. The spectre is a Carnage Chieftain.",
+            "zh-rCN": "灵体和魔卫共用一组，灵体用冷血酋长。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Carrion Golem",
+            "Feeding Frenzy"
+          ],
+          "role": {
+            "en": "Physical damage for your other minions. {gem:Chance to Poison} sits beside it, unlinked, only to level.",
+            "zh-rCN": "给其他召唤物加物理伤害。{gem:Chance to Poison} 放在旁边不连线，只为升级。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Skitterbots",
+            "Infernal Legion"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Purity of Elements"
+          ],
+          "role": {
+            "en": "Resistances for you and your minions.",
+            "zh-rCN": "给你和召唤物加抗性。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Main movement. Needs a shield.",
+            "zh-rCN": "主要的赶路技能，必须带盾。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Dash"
+          ],
+          "role": {
+            "en": "Teleports you over a distance.",
+            "zh-rCN": "瞬移一段距离。"
+          }
+        },
+        {
+          "gems": [
+            "Convocation"
+          ],
+          "role": {
+            "en": "Pulls every minion to you.",
+            "zh-rCN": "把所有召唤物拉到身边。"
+          }
+        },
+        {
+          "gems": [
+            "Flesh Offering"
+          ],
+          "role": {
+            "en": "Speeds up minions. Needs a corpse.",
+            "zh-rCN": "给召唤物加速，需要尸体。"
+          }
+        },
+        {
+          "gems": [
+            "Flammability"
+          ],
+          "role": {
+            "en": "Curse for rares and bosses.",
+            "zh-rCN": "打精英和首领时挂的诅咒。"
+          }
+        },
+        {
+          "gems": [
+            "Clarity"
+          ],
+          "role": {
+            "en": "Keep its level low.",
+            "zh-rCN": "等级别升高。"
+          }
+        },
+        {
+          "gems": [
+            "Vitality"
+          ],
+          "role": {
+            "en": "Keep its level low.",
+            "zh-rCN": "等级别升高。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Summon Raging Spirit"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Quick Recovery"
+          ],
+          "why": {
+            "en": "Life, life and mana regeneration.",
+            "zh-rCN": "生命，生命和魔力回复。"
+          }
+        },
+        {
+          "names": [
+            "Sanctity"
+          ],
+          "why": {
+            "en": "Life regeneration, armour, energy shield.",
+            "zh-rCN": "生命回复、护甲、能量护盾。"
+          }
+        },
+        {
+          "names": [
+            "Safeguard"
+          ],
+          "why": {
+            "en": "Spell block.",
+            "zh-rCN": "法术格挡。"
+          },
+          "masteries": [
+            {
+              "of": "Safeguard",
+              "stat": "+1% Chance to Block Spell Damage per 5% Chance to Block Attack Damage",
+              "text": {
+                "en": "Attack block also gives spell block.",
+                "zh-rCN": "攻击格挡再带来法术格挡。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Tireless"
+          ],
+          "why": {
+            "en": "Life, and cheaper skills.",
+            "zh-rCN": "生命，技能消耗也更省。"
+          }
+        },
+        {
+          "names": [
+            "Sanctuary"
+          ],
+          "why": {
+            "en": "Block with a shield, maximum resistances.",
+            "zh-rCN": "持盾格挡和抗性上限。"
+          },
+          "masteries": [
+            {
+              "of": "Sanctuary",
+              "stat": "+1% Chance to Block Attack Damage per 5% Chance to Block on Equipped Shield",
+              "text": {
+                "en": "More attack block from the shield itself.",
+                "zh-rCN": "盾本身的格挡越高，攻击格挡越高。"
+              }
+            }
+          ]
+        }
+      ],
+      "tree": [57264, 37569, 36542, 4397, 31875, 22062, 15081, 7688, 34552, 11420, 60554, 27611, 48362, 27203, 11128, 8135, 60398, 13009, 17735, 49254, 1203, 41472, 34880, 10904, 36915, 48290, 42668, 43689, 24824, 6764, 14057, 9386, 5743, 58218, 64210, 26270, 25332, 29106, 15046, 2292, 41190, 26481, 19103, 5935, 25831, 21974, 32932, 19635, 50826, 18174, 13862, 1031, 33755, 21958, 60388, 24362, 39648, 17821, 21330, 61471, 26866, 19919, 62767, 63138, 6967, 38921, 44908, 31931, 15631, 44967, 7374, 11088, 3533, 65108, 64426, 1593, 20832, 25535],
+      "gear": [
+        {
+          "at": [
+            "offhand"
+          ],
+          "slot": {
+            "en": "Shield",
+            "zh-rCN": "盾"
+          },
+          "want": {
+            "en": "Block chance, life, resistances.",
+            "zh-rCN": "格挡率、生命、抗性。"
+          },
+          "search": {
+            "category": "armour.shield",
+            "stats": [
+              "explicit|#% increased Chance to Block",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Wand",
+            "zh-rCN": "法杖"
+          },
+          "want": {
+            "en": "+1 to minion gems, minion damage.",
+            "zh-rCN": "召唤物宝石 +1，召唤物伤害。"
+          },
+          "bases": [
+            "Convening Wand"
+          ],
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Minion Skill Gems",
+              "explicit|Minions deal #% increased Damage"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "warcaller",
+          "text": {
+            "en": "{area:2_6_5}: you can swap one Carnage Chieftain for a Warcaller, on the island where enemies drop tattoos.",
+            "zh-rCN": "{area:2_6_5}：可以把一只冷血酋长换成 Warcaller，在怪会掉纹身的那座岛上。"
+          }
+        },
+        {
+          "id": "lab2",
+          "text": {
+            "en": "Second Labyrinth: {passive:Mindless Aggression}, by level 60.",
+            "zh-rCN": "第二次帝王试炼：{passive:Mindless Aggression}，60 级前完成。"
+          }
+        },
+        {
+          "id": "wand",
+          "text": {
+            "en": "{area:2_9_9}: open the hidden drain for the crafting recipe that triggers a socketed spell. You need it in maps.",
+            "zh-rCN": "{area:2_9_9}：找到隐藏的排水口，拿“触发一个镶嵌的法术”的工艺配方，异界要用。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "The two block masteries.",
+        "zh-rCN": "两个格挡专精。"
+      },
+      "ready": {
+        "before": {
+          "en": "The Depraved Trinity, {area:2_9_10_2}",
+          "zh-rCN": "{area:2_9_10_2} 的不洁三巨头"
+        },
+        "have": []
+      }
+    },
+    {
+      "id": "act10",
+      "name": {
+        "en": "Act 10 to level 70",
+        "zh-rCN": "第 10 章到 70 级"
+      },
+      "from": 60,
+      "to": 70,
+      "acts": [
+        "10"
+      ],
+      "goal": {
+        "en": "{passive:Eldritch Battery} pays for your spells; the third Labyrinth turns damage to chaos.",
+        "zh-rCN": "{passive:Eldritch Battery} 解决耗蓝，第三次帝王试炼把伤害转向混沌。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Summon Raging Spirit",
+            "Unleash",
+            "Added Chaos Damage",
+            "Minion Damage",
+            "Melee Splash"
+          ],
+          "role": {
+            "en": "Main skill. With four links, leave {gem:Melee Splash} out.",
+            "zh-rCN": "主技能。只有四连就不放 {gem:Melee Splash}。"
+          }
+        },
+        {
+          "gems": [
+            "Raise Spectre",
+            "Raise Zombie",
+            "Minion Life",
+            "Summon Phantasm"
+          ],
+          "role": {
+            "en": "Spectres and zombies in one link. The spectre is a Carnage Chieftain.",
+            "zh-rCN": "灵体和魔卫共用一组，灵体用冷血酋长。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Carrion Golem",
+            "Feeding Frenzy"
+          ],
+          "role": {
+            "en": "Physical damage for your other minions. {gem:Chance to Poison} sits beside it, unlinked, only to level.",
+            "zh-rCN": "给其他召唤物加物理伤害。{gem:Chance to Poison} 放在旁边不连线，只为升级。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Skitterbots",
+            "Infernal Legion"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Purity of Elements"
+          ],
+          "role": {
+            "en": "Resistances for you and your minions.",
+            "zh-rCN": "给你和召唤物加抗性。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Main movement. Needs a shield.",
+            "zh-rCN": "主要的赶路技能，必须带盾。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Dash"
+          ],
+          "role": {
+            "en": "Teleports you over a distance.",
+            "zh-rCN": "瞬移一段距离。"
+          }
+        },
+        {
+          "gems": [
+            "Convocation"
+          ],
+          "role": {
+            "en": "Pulls every minion to you.",
+            "zh-rCN": "把所有召唤物拉到身边。"
+          }
+        },
+        {
+          "gems": [
+            "Flesh Offering"
+          ],
+          "role": {
+            "en": "Speeds up minions. Needs a corpse.",
+            "zh-rCN": "给召唤物加速，需要尸体。"
+          }
+        },
+        {
+          "gems": [
+            "Flammability"
+          ],
+          "role": {
+            "en": "Curse for rares and bosses.",
+            "zh-rCN": "打精英和首领时挂的诅咒。"
+          }
+        },
+        {
+          "gems": [
+            "Clarity"
+          ],
+          "role": {
+            "en": "Only until you have {passive:Eldritch Battery}.",
+            "zh-rCN": "点出 {passive:Eldritch Battery} 就拿掉。"
+          }
+        },
+        {
+          "gems": [
+            "Vitality"
+          ],
+          "role": {
+            "en": "Keep its level low.",
+            "zh-rCN": "等级别升高。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Summon Raging Spirit"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Gravepact"
+          ],
+          "why": {
+            "en": "Minions deal double damage at times; chaos resistance.",
+            "zh-rCN": "召唤物有几率双倍伤害，加混沌抗性。"
+          }
+        },
+        {
+          "names": [
+            "Devotion"
+          ],
+          "why": {
+            "en": "Life. The Life Mastery by {passive:Tireless} needs a body armour with no life on it.",
+            "zh-rCN": "生命。{passive:Tireless} 旁的生命专精，要求胸甲没有生命词缀。"
+          },
+          "masteries": [
+            {
+              "of": "Tireless",
+              "stat": "15% increased maximum Life if there are no Life Modifiers on Equipped Body Armour",
+              "text": {
+                "en": "15% life, only while the body armour has no life modifier.",
+                "zh-rCN": "最大生命提高 15%，前提是胸甲没有任何生命词缀。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Eldritch Battery"
+          ],
+          "why": {
+            "en": "Energy shield pays for spells first. Refund {passive:Deep Thoughts} for it, then drop {gem:Clarity}.",
+            "zh-rCN": "施法先扣能量护盾。洗掉 {passive:Deep Thoughts}，再拿掉 {gem:Clarity}。"
+          },
+          "drop": [
+            "Deep Thoughts"
+          ]
+        }
+      ],
+      "tree": {
+        "nodes": [57264, 37569, 36542, 4397, 31875, 22062, 15081, 7688, 34552, 11420, 60554, 27611, 48362, 27203, 11128, 8135, 60398, 13009, 17735, 49254, 1203, 41472, 34880, 10904, 36915, 48290, 42668, 43689, 24824, 6764, 14057, 9386, 5743, 58218, 64210, 26270, 25332, 29106, 15046, 2292, 41190, 26481, 19103, 5935, 25831, 21974, 32932, 19635, 50826, 18174, 13862, 1031, 33755, 21958, 39648, 17821, 21330, 61471, 26866, 19919, 62767, 63138, 6967, 38921, 44908, 31931, 15631, 44967, 7374, 11088, 3533, 65108, 64426, 1593, 20832, 25535, 2913, 54267, 23185, 43133, 27308, 15064, 10031, 36949, 48505, 14936, 6712, 44184, 4367, 19501, 5296, 33310, 56075],
+        "unordered": true
+      },
+      "gear": [
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Armour and energy shield, six links, and no life modifier at all.",
+            "zh-rCN": "护甲加能量护盾，六连，不能有任何生命词缀。"
+          },
+          "why": {
+            "en": "The Life Mastery works only without life on it.",
+            "zh-rCN": "生命专精要求胸甲上没有生命。"
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "gloves",
+            "boots",
+            "ring",
+            "amulet"
+          ],
+          "slot": {
+            "en": "Everything else",
+            "zh-rCN": "其他部位"
+          },
+          "want": {
+            "en": "Life and resistances.",
+            "zh-rCN": "生命和抗性。"
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "Life, resistances, strength.",
+            "zh-rCN": "生命、抗性、力量。"
+          },
+          "bases": [
+            "Heavy Belt"
+          ],
+          "search": {
+            "category": "accessory.belt",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Life flask with faster recovery that stops bleeding; {base:Basalt Flask}, {base:Quicksilver Flask}, {base:Quartz Flask}.",
+            "zh-rCN": "回复更快、能止流血的生命药剂，加 {base:Basalt Flask}、{base:Quicksilver Flask}、{base:Quartz Flask}。"
+          },
+          "bases": [
+            "Eternal Life Flask"
+          ],
+          "uniques": [
+            "Rumi's Concoction"
+          ],
+          "instead": {
+            "en": "{base:Granite Flask}.",
+            "zh-rCN": "用 {base:Granite Flask}。"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "lab3",
+          "text": {
+            "en": "Third Labyrinth: {passive:Unnatural Strength}. Then {gem:Despair} replaces {gem:Flammability}.",
+            "zh-rCN": "第三次帝王试炼：{passive:Unnatural Strength}。之后用 {gem:Despair} 换掉 {gem:Flammability}。"
+          }
+        },
+        {
+          "id": "gems",
+          "text": {
+            "en": "Get these for maps: {gem:Despair}, {gem:Summon Stone Golem}, {gem:Steelskin}, {gem:Automation}, and a level 1 {gem:Desecrate}.",
+            "zh-rCN": "为异界备好：{gem:Despair}、{gem:Summon Stone Golem}、{gem:Steelskin}、{gem:Automation}，再加一颗 1 级的 {gem:Desecrate}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{passive:Eldritch Battery}: it pays for {gem:Summon Raging Spirit}.",
+        "zh-rCN": "{passive:Eldritch Battery}：替你付 {gem:Summon Raging Spirit} 的消耗。"
+      },
+      "ready": {
+        "before": {
+          "en": "The first map",
+          "zh-rCN": "第一张异界地图"
+        },
+        "have": []
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "{gem:Summon Raging Spirit} costs more and more mana.",
+            "zh-rCN": "{gem:Summon Raging Spirit} 越来越耗蓝。"
+          },
+          "fix": {
+            "en": "Go straight to {passive:Eldritch Battery}.",
+            "zh-rCN": "先直奔 {passive:Eldritch Battery}。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "maps1",
+      "name": {
+        "en": "First maps",
+        "zh-rCN": "刚进异界"
+      },
+      "from": 70,
+      "to": 81,
+      "acts": [],
+      "goal": {
+        "en": "Five links, then six. White maps are fine as you are.",
+        "zh-rCN": "先五连，再六连。白图现在就能打。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Summon Raging Spirit",
+            "Unleash",
+            "Added Chaos Damage",
+            "Multistrike",
+            "Chance to Poison"
+          ],
+          "role": {
+            "en": "Main skill. {gem:Melee Splash} instead of {gem:Multistrike} in maps, {gem:Minion Damage} as the sixth.",
+            "zh-rCN": "主技能。刷图把 {gem:Multistrike} 换成 {gem:Melee Splash}，第六连加 {gem:Minion Damage}。"
+          }
+        },
+        {
+          "gems": [
+            "Raise Spectre",
+            "Raise Zombie",
+            "Minion Life",
+            "Summon Phantasm"
+          ],
+          "role": {
+            "en": "Spectres and zombies in one link.",
+            "zh-rCN": "灵体和魔卫共用一组。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Stone Golem",
+            "Feeding Frenzy"
+          ],
+          "role": {
+            "en": "Life regeneration, in place of the Carrion Golem.",
+            "zh-rCN": "生命回复，替换掉腐化魔像。"
+          }
+        },
+        {
+          "gems": [
+            "Despair"
+          ],
+          "role": {
+            "en": "Curse for rares and bosses.",
+            "zh-rCN": "打精英和首领时挂的诅咒。"
+          }
+        },
+        {
+          "gems": [
+            "Desecrate",
+            "Flesh Offering"
+          ],
+          "role": {
+            "en": "In the wand with the trigger craft, which casts both for you. Keep {gem:Desecrate} at level 1.",
+            "zh-rCN": "放在带触发工艺的法杖里，自动施放。{gem:Desecrate} 保持 1 级。"
+          }
+        },
+        {
+          "gems": [
+            "Steelskin",
+            "Automation"
+          ],
+          "role": {
+            "en": "A guard skill, cast for you.",
+            "zh-rCN": "护体技能，自动施放。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Main movement. Needs a shield. {gem:Faster Attacks} stays at 13 or below.",
+            "zh-rCN": "主要的赶路技能，必须带盾。{gem:Faster Attacks} 别超过 13 级。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Dash"
+          ],
+          "role": {
+            "en": "Teleports you over a distance.",
+            "zh-rCN": "瞬移一段距离。"
+          }
+        },
+        {
+          "gems": [
+            "Convocation"
+          ],
+          "role": {
+            "en": "Pulls every minion to you.",
+            "zh-rCN": "把所有召唤物拉到身边。"
+          }
+        },
+        {
+          "gems": [
+            "Purity of Elements"
+          ],
+          "role": {
+            "en": "Resistances for you and your minions.",
+            "zh-rCN": "给你和召唤物加抗性。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Skitterbots"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Vitality"
+          ],
+          "role": {
+            "en": "Life regeneration. Keep its level low.",
+            "zh-rCN": "生命回复，等级别升高。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Summon Raging Spirit"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Nomadic Teachings"
+          ],
+          "why": {
+            "en": "Maximum resistances.",
+            "zh-rCN": "抗性上限。"
+          }
+        },
+        {
+          "names": [
+            "Endurance"
+          ],
+          "why": {
+            "en": "One more endurance charge. {passive:Sovereignty} is refunded with it.",
+            "zh-rCN": "耐力球上限 +1，同时洗掉 {passive:Sovereignty}。"
+          },
+          "drop": [
+            "Sovereignty"
+          ]
+        },
+        {
+          "names": [
+            "Testudo"
+          ],
+          "why": {
+            "en": "A cheap {term:anoint} for block and life.",
+            "zh-rCN": "便宜的{term:anoint}，加格挡和生命。"
+          },
+          "anoint": true
+        }
+      ],
+      "tree": {
+        "nodes": [57264, 37569, 36542, 4397, 31875, 22062, 15081, 7688, 34552, 11420, 60554, 27611, 48362, 27203, 11128, 8135, 60398, 13009, 17735, 49254, 1203, 41472, 34880, 10904, 36915, 48290, 42668, 43689, 24824, 6764, 14057, 9386, 5743, 58218, 64210, 26270, 25332, 29106, 15046, 2292, 41190, 26481, 19103, 19635, 50826, 18174, 13862, 1031, 33755, 21958, 39648, 17821, 21330, 61471, 26866, 19919, 62767, 63138, 6967, 38921, 44908, 15631, 44967, 7374, 11088, 3533, 65108, 64426, 1593, 20832, 25535, 2913, 54267, 23185, 43133, 27308, 10031, 36949, 48505, 14936, 6712, 44184, 4367, 19501, 5296, 33310, 56075, 50422, 27195, 34917, 25989, 60472, 34171, 26196, 50862, 23027, 49605, 22618, 21033, 21984, 11730, 38989],
+        "unordered": true
+      },
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Trigger wand",
+            "zh-rCN": "触发法杖"
+          },
+          "want": {
+            "en": "+1 to minion gems first, then minion damage. Craft the trigger on the bench.",
+            "zh-rCN": "先要召唤物宝石 +1，再要召唤物伤害，触发在工艺台上做。"
+          },
+          "bases": [
+            "Convening Wand"
+          ],
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Minion Skill Gems",
+              "explicit|Minions deal #% increased Damage"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Six linked body armour",
+            "zh-rCN": "六连胸甲"
+          },
+          "want": {
+            "en": "Armour and energy shield, resistances, no life modifier.",
+            "zh-rCN": "护甲加能量护盾、抗性，不要任何生命词缀。"
+          },
+          "bases": [
+            "Saintly Chainmail"
+          ]
+        },
+        {
+          "at": [
+            "helmet"
+          ],
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "+2 to minion gems and life; +1 if that is too dear.",
+            "zh-rCN": "召唤物宝石 +2 和生命，太贵就先用 +1。"
+          },
+          "bases": [
+            "Praetor Crown"
+          ],
+          "search": {
+            "category": "armour.helmet",
+            "stats": [
+              "explicit|+# to Level of all Minion Skill Gems",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "offhand"
+          ],
+          "slot": {
+            "en": "Shield",
+            "zh-rCN": "盾"
+          },
+          "want": {
+            "en": "Armour, block chance, life.",
+            "zh-rCN": "护甲、格挡率、生命。"
+          },
+          "bases": [
+            "Ezomyte Tower Shield"
+          ],
+          "search": {
+            "category": "armour.shield",
+            "stats": [
+              "explicit|#% increased Chance to Block",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Two rings",
+            "zh-rCN": "两枚戒指"
+          },
+          "want": {
+            "en": "Minion damage or minion speed, and life.",
+            "zh-rCN": "召唤物伤害或速度，加生命。"
+          },
+          "bases": [
+            "Bone Ring"
+          ],
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Minions deal #% increased Damage",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "gloves",
+            "boots"
+          ],
+          "slot": {
+            "en": "Gloves and boots",
+            "zh-rCN": "手套和鞋"
+          },
+          "want": {
+            "en": "Life, resistances, chaos resistance; movement speed on boots.",
+            "zh-rCN": "生命、抗性、混沌抗性，鞋子要移速。"
+          },
+          "bases": [
+            "Crusader Gloves",
+            "Crusader Boots"
+          ],
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|#% increased Movement Speed"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "75% or more jewel effect, two {base:Ghastly Eye Jewel}.",
+            "zh-rCN": "珠宝效果 75% 以上，插两颗 {base:Ghastly Eye Jewel}。"
+          },
+          "uniques": [
+            "Darkness Enthroned"
+          ],
+          "instead": {
+            "en": "A {base:Heavy Belt} with life and resistances.",
+            "zh-rCN": "带生命和抗性的 {base:Heavy Belt}。"
+          }
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Abyss jewels",
+            "zh-rCN": "深渊珠宝"
+          },
+          "want": {
+            "en": "In the belt: minion chance to poison, and life. In the tree: life, added chaos damage, and taunt.",
+            "zh-rCN": "腰带里插召唤物中毒几率加生命；天赋树上插生命、附加混沌伤害加嘲讽。"
+          },
+          "bases": [
+            "Ghastly Eye Jewel"
+          ],
+          "search": {
+            "category": "jewel.abyss",
+            "stats": [
+              "explicit|Minions have #% chance to Poison Enemies on Hit",
+              "explicit|+# to maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Small cluster jewel",
+            "zh-rCN": "小型星团珠宝"
+          },
+          "want": {
+            "en": "Enduring Composure. It goes in the large socket for now.",
+            "zh-rCN": "带“持久冷静”，先插在大型插槽里。"
+          },
+          "bases": [
+            "Small Cluster Jewel"
+          ],
+          "when": {
+            "en": "About level 76.",
+            "zh-rCN": "76 级左右。"
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "The same five; {base:Amethyst Flask} instead of {base:Basalt Flask} until chaos resistance is capped. Life flask: faster recovery, no bleeding. The others: charges when hit, less curse effect, armour, block recovery.",
+            "zh-rCN": "还是那五瓶；混沌抗性没满时，用 {base:Amethyst Flask} 代替 {base:Basalt Flask}。生命药剂要回复加快、免疫流血；其他要被击中充能、诅咒效果降低、护甲、格挡回复。"
+          },
+          "bases": [
+            "Eternal Life Flask"
+          ],
+          "uniques": [
+            "Rumi's Concoction"
+          ],
+          "instead": {
+            "en": "{base:Granite Flask}.",
+            "zh-rCN": "用 {base:Granite Flask}。"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "resist",
+          "text": {
+            "en": "Resistances at 75%, then 15% more on top against {term:exposure}.",
+            "zh-rCN": "抗性到 75%，再多堆 15% 防{term:exposure}。"
+          }
+        },
+        {
+          "id": "wand",
+          "text": {
+            "en": "Make the trigger wand and put {gem:Desecrate} and {gem:Flesh Offering} in it.",
+            "zh-rCN": "做好触发法杖，把 {gem:Desecrate} 和 {gem:Flesh Offering} 放进去。"
+          }
+        },
+        {
+          "id": "pantheon",
+          "text": {
+            "en": "Pantheon: Lunaris and Gruthkul. Solaris for bosses that stand alone.",
+            "zh-rCN": "万神殿选月影女神和格鲁丝克；打单个首领换日耀女神。"
+          }
+        },
+        {
+          "id": "lab4",
+          "text": {
+            "en": "Last Labyrinth: {passive:Bone Barrier}, by level 81.",
+            "zh-rCN": "最后一次帝王试炼：{passive:Bone Barrier}，81 级前完成。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "+2 to minion gems on the helmet: minions hit much harder and die less.",
+        "zh-rCN": "头盔的召唤物宝石 +2：召唤物伤害和存活都大涨。"
+      },
+      "ready": {
+        "before": {
+          "en": "Harder maps",
+          "zh-rCN": "更高阶的地图"
+        },
+        "have": []
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Minions die or do nothing in maps.",
+            "zh-rCN": "召唤物进图就死，或没伤害。"
+          },
+          "fix": {
+            "en": "Your gems are too low. Level them; do not map with freshly bought level 1 minion gems.",
+            "zh-rCN": "宝石等级太低。先练级，别拿刚买的 1 级召唤宝石去打图。"
+          }
+        },
+        {
+          "problem": {
+            "en": "You die to a map's modifier.",
+            "zh-rCN": "被地图词缀打死。"
+          },
+          "fix": {
+            "en": "Skip weaker auras, no regeneration and lower maximum resistances.",
+            "zh-rCN": "避开光环效果降低、无法回复、抗性上限降低这几条。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "maps2",
+      "name": {
+        "en": "Early maps, 81 to 92",
+        "zh-rCN": "异界前期，81 到 92 级"
+      },
+      "from": 81,
+      "to": 92,
+      "acts": [],
+      "goal": {
+        "en": "Dress the {gem:Animate Guardian}, and add a large cluster jewel.",
+        "zh-rCN": "给 {gem:Animate Guardian} 配装备，再加一颗大型星团珠宝。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Summon Raging Spirit",
+            "Unleash",
+            "Added Chaos Damage",
+            "Chance to Poison",
+            "Multistrike",
+            "Minion Damage"
+          ],
+          "role": {
+            "en": "Main skill. {gem:Melee Splash} instead of {gem:Multistrike} in maps, until the guardian has {unique:Asenath's Gentle Touch}.",
+            "zh-rCN": "主技能。守卫拿到 {unique:Asenath's Gentle Touch} 之前，刷图把 {gem:Multistrike} 换成 {gem:Melee Splash}。"
+          }
+        },
+        {
+          "gems": [
+            "Raise Spectre",
+            "Summon Phantasm",
+            "Minion Life",
+            "Animate Guardian"
+          ],
+          "role": {
+            "en": "Spectres, and the guardian you dress in items.",
+            "zh-rCN": "灵体，还有穿你给的装备的守卫。"
+          },
+          "why": {
+            "en": "Animate it outside town and hideout, with the items on the ground. If it dies, you make it again.",
+            "zh-rCN": "去城镇和藏身处以外的安全地方，把装备丢在地上再施放。它死了要重新召。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Stone Golem",
+            "Feeding Frenzy"
+          ],
+          "role": {
+            "en": "Life regeneration.",
+            "zh-rCN": "生命回复。"
+          }
+        },
+        {
+          "gems": [
+            "Despair"
+          ],
+          "role": {
+            "en": "Curse for rares and bosses.",
+            "zh-rCN": "打精英和首领时挂的诅咒。"
+          }
+        },
+        {
+          "gems": [
+            "Convocation"
+          ],
+          "role": {
+            "en": "Pulls every minion to you.",
+            "zh-rCN": "把所有召唤物拉到身边。"
+          }
+        },
+        {
+          "gems": [
+            "Steelskin",
+            "Automation"
+          ],
+          "role": {
+            "en": "A guard skill, cast for you.",
+            "zh-rCN": "护体技能，自动施放。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Dash"
+          ],
+          "role": {
+            "en": "Teleports you over a distance.",
+            "zh-rCN": "瞬移一段距离。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Main movement. Needs a shield. {gem:Faster Attacks} stays at 13 or below.",
+            "zh-rCN": "主要的赶路技能，必须带盾。{gem:Faster Attacks} 别超过 13 级。"
+          }
+        },
+        {
+          "gems": [
+            "Desecrate",
+            "Flesh Offering"
+          ],
+          "role": {
+            "en": "In the wand with the trigger craft, which casts both for you. Keep {gem:Desecrate} at level 1.",
+            "zh-rCN": "放在带触发工艺的法杖里，自动施放。{gem:Desecrate} 保持 1 级。"
+          }
+        },
+        {
+          "gems": [
+            "Vitality"
+          ],
+          "role": {
+            "en": "Lower its level if you run short of mana.",
+            "zh-rCN": "魔力不够就降级。"
+          }
+        },
+        {
+          "gems": [
+            "Tempest Shield"
+          ],
+          "role": {
+            "en": "Block chance. Needs a shield.",
+            "zh-rCN": "加格挡，必须带盾。"
+          }
+        },
+        {
+          "gems": [
+            "Purity of Elements"
+          ],
+          "role": {
+            "en": "Resistances for you and your minions.",
+            "zh-rCN": "给你和召唤物加抗性。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Summon Raging Spirit"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Ravenous Horde"
+          ],
+          "why": {
+            "en": "Faster minions. {passive:Practical Application}, {passive:Devotion} and the Mana Mastery are refunded.",
+            "zh-rCN": "召唤物更快。洗掉 {passive:Practical Application}、{passive:Devotion} 和魔力专精。"
+          },
+          "masteries": [
+            {
+              "of": "Spiritual Command",
+              "stat": "20% increased effect of Offerings",
+              "text": {
+                "en": "Stronger {gem:Flesh Offering}.",
+                "zh-rCN": "{gem:Flesh Offering} 效果更强。"
+              }
+            }
+          ],
+          "drop": [
+            "Practical Application",
+            "Devotion"
+          ]
+        }
+      ],
+      "tree": {
+        "nodes": [57264, 37569, 36542, 4397, 31875, 22062, 15081, 7688, 34552, 11420, 60554, 27611, 48362, 27203, 60398, 13009, 17735, 49254, 1203, 41472, 34880, 10904, 36915, 48290, 42668, 43689, 24824, 6764, 14057, 9386, 5743, 58218, 64210, 26270, 25332, 29106, 15046, 2292, 41190, 26481, 19103, 19635, 50826, 18174, 1031, 33755, 21958, 39648, 17821, 21330, 61471, 26866, 19919, 62767, 63138, 6967, 38921, 44908, 15631, 44967, 7374, 11088, 3533, 65108, 64426, 1593, 20832, 25535, 2913, 54267, 23185, 43133, 27308, 48505, 14936, 44184, 4367, 19501, 5296, 33310, 56075, 50422, 27195, 34917, 25989, 60472, 34171, 26196, 50862, 49605, 22618, 21033, 21984, 11730, 38989, 9370, 44360, 6685, 29381, 7388, 36634, 35260, 53677, 53279, 61419, 15405, 33631, 54849],
+        "unordered": true
+      },
+      "gear": [
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Large cluster jewel",
+            "zh-rCN": "大型星团珠宝"
+          },
+          "want": {
+            "en": "Call to the Slaughter, with Rotten Claws or Renewal. The small one moves into it.",
+            "zh-rCN": "带“屠夫呼唤”，另一条是“腐烂之爪”或“复兴”。小型那颗改插在它里面。"
+          },
+          "bases": [
+            "Large Cluster Jewel"
+          ]
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Abyss jewels",
+            "zh-rCN": "深渊珠宝"
+          },
+          "want": {
+            "en": "Tree: life and added chaos damage, one with taunt. Belt: still chance to poison.",
+            "zh-rCN": "天赋树上插生命加附加混沌伤害，其中一颗带嘲讽。腰带里仍插中毒几率。"
+          },
+          "bases": [
+            "Ghastly Eye Jewel"
+          ],
+          "search": {
+            "category": "jewel.abyss",
+            "stats": [
+              "explicit|Minions deal # to # additional Chaos Damage",
+              "explicit|+# to maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Life, resistances, dexterity, anointed {passive:Testudo}.",
+            "zh-rCN": "生命、抗性、敏捷，涂 {passive:Testudo}。"
+          },
+          "bases": [
+            "Citrine Amulet"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "juju",
+          "text": {
+            "en": "Get {unique:The Jinxed Juju} as soon as you can, with high chaos resistance.",
+            "zh-rCN": "尽早买 {unique:The Jinxed Juju}，混沌抗性越高越好。"
+          }
+        },
+        {
+          "id": "tempest",
+          "text": {
+            "en": "Swap {gem:Summon Skitterbots} for {gem:Tempest Shield}, between level 80 and 92.",
+            "zh-rCN": "80 到 92 级之间，把 {gem:Summon Skitterbots} 换成 {gem:Tempest Shield}。"
+          }
+        },
+        {
+          "id": "guardian",
+          "text": {
+            "en": "Give the guardian {unique:Leer Cast}, {unique:Cospri's Will}, Dying Breath, {unique:Wake of Destruction} and {unique:Asenath's Gentle Touch}, once its level is 15 or more with your gear counted.",
+            "zh-rCN": "算上装备加成，守卫总等级到 15 后，给它穿 {unique:Leer Cast}、{unique:Cospri's Will}、幽魂之息、{unique:Wake of Destruction}、{unique:Asenath's Gentle Touch}。"
+          }
+        },
+        {
+          "id": "gloves",
+          "text": {
+            "en": "If {unique:Asenath's Gentle Touch} is too dear, use rare gloves corrupted with {gem:Temporal Chains} on hit.",
+            "zh-rCN": "{unique:Asenath's Gentle Touch} 太贵，就先用腐化出“击中施加 {gem:Temporal Chains}”的稀有手套。"
+          }
+        },
+        {
+          "id": "spectres",
+          "text": {
+            "en": "Spectres: Arena Master, often shared by players in /global 6666, and a Forest Warrior. Take {gem:Flesh Offering} out before you raise them.",
+            "zh-rCN": "灵体用 Arena Master（/global 6666 里常有玩家共享）和 Forest Warrior。召之前先取下 {gem:Flesh Offering}。"
+          }
+        },
+        {
+          "id": "corrupt",
+          "text": {
+            "en": "Use a Vaal Orb on the spare level 20 {gem:Raise Spectre} and {gem:Animate Guardian} for a chance at level 21.",
+            "zh-rCN": "备用的 {gem:Raise Spectre} 和 {gem:Animate Guardian} 到 20 级后用瓦尔宝珠，有机会变 21 级。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{unique:Asenath's Gentle Touch} on the guardian: a massive gain in clear speed.",
+        "zh-rCN": "守卫戴上 {unique:Asenath's Gentle Touch}：清图快很多。"
+      },
+      "ready": {
+        "before": {
+          "en": "Harder maps",
+          "zh-rCN": "更高阶的地图"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Resistances 15% above the cap, against {term:exposure}",
+              "zh-rCN": "抗性溢出 15%，防{term:exposure}"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Spectres or the guardian die.",
+            "zh-rCN": "灵体或守卫死掉。"
+          },
+          "fix": {
+            "en": "Stay near the fight: at the screen's edge they leave your resistance aura.",
+            "zh-rCN": "别站太远：在屏幕边缘，它们吃不到你的抗性光环。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Spectres vanish after a gear change.",
+            "zh-rCN": "换完装备灵体没了。"
+          },
+          "fix": {
+            "en": "Change gear in town and put {gem:Raise Spectre} back in the same socket. Never take it out in a map.",
+            "zh-rCN": "在城镇里换装备，{gem:Raise Spectre} 放回原来的插槽，别在地图里取下来。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "maps3",
+      "name": {
+        "en": "Aegis Aurora, 92 to 95",
+        "zh-rCN": "异界，92 到 95 级"
+      },
+      "from": 92,
+      "to": 95,
+      "acts": [],
+      "goal": {
+        "en": "{unique:Aegis Aurora} with {passive:Mind Over Matter}, and {unique:The Covenant}.",
+        "zh-rCN": "{unique:Aegis Aurora} 配 {passive:Mind Over Matter}，再加 {unique:The Covenant}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Summon Raging Spirit",
+            "Unleash",
+            "Multistrike",
+            "Minion Damage",
+            "Void Manipulation",
+            "Unbound Ailments"
+          ],
+          "role": {
+            "en": "Main skill, in {unique:The Covenant}, which adds chaos damage itself.",
+            "zh-rCN": "主技能，放在自带附加混沌伤害的 {unique:The Covenant} 里。"
+          },
+          "why": {
+            "en": "{gem:Unbound Ailments} replaces {gem:Chance to Poison} only at 100% poison chance from jewels.",
+            "zh-rCN": "珠宝把中毒几率堆到 100% 之后，才能用 {gem:Unbound Ailments} 换掉 {gem:Chance to Poison}。"
+          }
+        },
+        {
+          "gems": [
+            "Raise Spectre",
+            "Summon Phantasm",
+            "Minion Life",
+            "Animate Guardian"
+          ],
+          "role": {
+            "en": "Spectres, and the guardian you dress in items.",
+            "zh-rCN": "灵体，还有穿你给的装备的守卫。"
+          },
+          "why": {
+            "en": "Animate it outside town and hideout, with the items on the ground. If it dies, you make it again.",
+            "zh-rCN": "去城镇和藏身处以外的安全地方，把装备丢在地上再施放。它死了要重新召。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Stone Golem",
+            "Feeding Frenzy"
+          ],
+          "role": {
+            "en": "Life regeneration.",
+            "zh-rCN": "生命回复。"
+          }
+        },
+        {
+          "gems": [
+            "Despair"
+          ],
+          "role": {
+            "en": "Curse for rares and bosses.",
+            "zh-rCN": "打精英和首领时挂的诅咒。"
+          }
+        },
+        {
+          "gems": [
+            "Convocation"
+          ],
+          "role": {
+            "en": "Pulls every minion to you.",
+            "zh-rCN": "把所有召唤物拉到身边。"
+          }
+        },
+        {
+          "gems": [
+            "Steelskin",
+            "Automation"
+          ],
+          "role": {
+            "en": "A guard skill, cast for you.",
+            "zh-rCN": "护体技能，自动施放。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Dash"
+          ],
+          "role": {
+            "en": "Teleports you over a distance.",
+            "zh-rCN": "瞬移一段距离。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Main movement. Needs a shield. {gem:Faster Attacks} stays at 13 or below.",
+            "zh-rCN": "主要的赶路技能，必须带盾。{gem:Faster Attacks} 别超过 13 级。"
+          }
+        },
+        {
+          "gems": [
+            "Desecrate",
+            "Flesh Offering"
+          ],
+          "role": {
+            "en": "In the wand with the trigger craft, which casts both for you. Keep {gem:Desecrate} at level 1.",
+            "zh-rCN": "放在带触发工艺的法杖里，自动施放。{gem:Desecrate} 保持 1 级。"
+          }
+        },
+        {
+          "gems": [
+            "Vitality"
+          ],
+          "role": {
+            "en": "Lower its level if you run short of mana.",
+            "zh-rCN": "魔力不够就降级。"
+          }
+        },
+        {
+          "gems": [
+            "Tempest Shield"
+          ],
+          "role": {
+            "en": "Block chance. Needs a shield.",
+            "zh-rCN": "加格挡，必须带盾。"
+          }
+        },
+        {
+          "gems": [
+            "Purity of Elements"
+          ],
+          "role": {
+            "en": "Resistances for you and your minions.",
+            "zh-rCN": "给你和召唤物加抗性。"
+          }
+        },
+        {
+          "gems": [
+            "Vaal Discipline"
+          ],
+          "role": {
+            "en": "In the wand's third socket. Only for its Vaal skill, when energy shield is low; any level will do.",
+            "zh-rCN": "放在法杖的第三个插槽里。只用瓦尔技能，能量护盾低时按，1 级也行。"
+          },
+          "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Summon Raging Spirit"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Melding",
+            "Deep Wisdom",
+            "Written in Blood",
+            "Mind Over Matter"
+          ],
+          "why": {
+            "en": "With {unique:The Jinxed Juju} and {unique:Aegis Aurora}: mana takes part of each hit. The masteries of {passive:Tireless} (life) and {passive:Enduring Bond} (minion area) are refunded too.",
+            "zh-rCN": "有了 {unique:The Jinxed Juju} 和 {unique:Aegis Aurora} 再洗：魔力替你承担部分伤害。{passive:Tireless} 旁的生命专精和 {passive:Enduring Bond} 旁的范围专精也一起洗掉。"
+          },
+          "masteries": [
+            {
+              "of": "Written in Blood",
+              "stat": "Regenerate 2% of Energy Shield per second",
+              "text": {
+                "en": "2% of energy shield back each second.",
+                "zh-rCN": "每秒回复 2% 能量护盾。"
+              }
+            }
+          ],
+          "drop": [
+            "Ravenous Horde",
+            "Cruel Preparation",
+            "Quick Recovery"
+          ]
+        },
+        {
+          "names": [
+            "Death Attunement"
+          ],
+          "why": {
+            "en": "One more spectre, while {gem:Raise Spectre} is below level 25 in all.",
+            "zh-rCN": "{gem:Raise Spectre} 总等级不到 25 时涂它，多一只灵体。"
+          },
+          "anoint": true
+        }
+      ],
+      "tree": {
+        "nodes": [4397, 31875, 22062, 15081, 7688, 11420, 60554, 27611, 48362, 27203, 60398, 13009, 17735, 49254, 1203, 41472, 34880, 10904, 36915, 48290, 42668, 43689, 24824, 6764, 14057, 9386, 5743, 58218, 64210, 26270, 25332, 29106, 15046, 2292, 41190, 26481, 19103, 19635, 50826, 18174, 61471, 26866, 19919, 62767, 63138, 6967, 38921, 44908, 15631, 44967, 7374, 11088, 3533, 65108, 64426, 1593, 20832, 25535, 2913, 54267, 23185, 43133, 27308, 33310, 56075, 50422, 27195, 34917, 25989, 60472, 34171, 26196, 50862, 49605, 22618, 21033, 21984, 11730, 7388, 36634, 53677, 53279, 61419, 15405, 33631, 54849, 32710, 27415, 37671, 61320, 63799, 55247, 18865, 27929, 8948, 27659, 4502, 1822, 38190, 61653, 18769, 857, 34098, 48778, 41263, 57226, 21678, 32210, 9505],
+        "unordered": true
+      },
+      "gear": [
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Anoint {passive:Death Attunement}.",
+            "zh-rCN": "涂 {passive:Death Attunement}。"
+          },
+          "uniques": [
+            "The Jinxed Juju"
+          ],
+          "instead": {
+            "en": "A {base:Citrine Amulet} with life and resistances, anointed {passive:Testudo}.",
+            "zh-rCN": "带生命和抗性的 {base:Citrine Amulet}，涂 {passive:Testudo}。"
+          },
+          "why": {
+            "en": "Your spectres take part of the damage you take.",
+            "zh-rCN": "灵体替你承担一部分伤害。"
+          }
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Abyss jewels",
+            "zh-rCN": "深渊珠宝"
+          },
+          "want": {
+            "en": "Tree: chance to poison and life, one with taunt. Belt: the same, plus added fire or chaos damage.",
+            "zh-rCN": "天赋树上插中毒几率加生命，其中一颗带嘲讽。腰带里也一样，再带附加火焰或混沌伤害。"
+          },
+          "why": {
+            "en": "Minions at 100% chance to poison is a massive gain.",
+            "zh-rCN": "召唤物中毒几率到 100%，伤害提升巨大。"
+          },
+          "bases": [
+            "Ghastly Eye Jewel"
+          ],
+          "search": {
+            "category": "jewel.abyss",
+            "stats": [
+              "explicit|Minions have #% chance to Poison Enemies on Hit",
+              "explicit|+# to maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "30% movement speed, life, resistances.",
+            "zh-rCN": "移速 30%、生命、抗性。"
+          },
+          "bases": [
+            "Sorcerer Boots"
+          ],
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "pseudo|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "gloves"
+          ],
+          "slot": {
+            "en": "Gloves",
+            "zh-rCN": "手套"
+          },
+          "want": {
+            "en": "Minions convert 100% of fire damage to chaos, and life.",
+            "zh-rCN": "召唤物 100% 火焰伤害转混沌，加生命。"
+          },
+          "why": {
+            "en": "A massive gain for {gem:Summon Raging Spirit}.",
+            "zh-rCN": "对 {gem:Summon Raging Spirit} 提升巨大。"
+          },
+          "instead": {
+            "en": "Gloves with life and resistances.",
+            "zh-rCN": "带生命和抗性的手套。"
+          },
+          "bases": [
+            "Sorcerer Gloves"
+          ],
+          "search": {
+            "category": "armour.gloves",
+            "stats": [
+              "explicit|Minions convert #% of Fire Damage to Chaos Damage",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "offhand"
+          ],
+          "slot": {
+            "en": "Shield",
+            "zh-rCN": "盾"
+          },
+          "want": {
+            "en": "Energy shield back with every block.",
+            "zh-rCN": "每次格挡都回能量护盾。"
+          },
+          "uniques": [
+            "Aegis Aurora"
+          ],
+          "instead": {
+            "en": "Your {base:Ezomyte Tower Shield}; do not take {passive:Mind Over Matter} yet.",
+            "zh-rCN": "继续用 {base:Ezomyte Tower Shield}，先别点 {passive:Mind Over Matter}。"
+          }
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "The biggest gain in minion damage. Refund the Life Mastery of {passive:Tireless} with it.",
+            "zh-rCN": "召唤物伤害提升最大的一件。穿上后洗掉 {passive:Tireless} 那边的生命专精。"
+          },
+          "uniques": [
+            "The Covenant"
+          ],
+          "instead": {
+            "en": "Your six linked rare, with {gem:Added Chaos Damage}.",
+            "zh-rCN": "继续用六连稀有胸甲，配 {gem:Added Chaos Damage}。"
+          }
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Trigger wand",
+            "zh-rCN": "触发法杖"
+          },
+          "want": {
+            "en": "+1 to minion gems, minion damage and minion speed.",
+            "zh-rCN": "召唤物宝石 +1、召唤物伤害和速度。"
+          },
+          "bases": [
+            "Convoking Wand"
+          ],
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Minion Skill Gems",
+              "explicit|Minions deal #% increased Damage",
+              "explicit|Minions have #% increased Attack and Cast Speed"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "A {base:Bone Ring}, and an {base:Unset Ring} with life and resistances for one more gem.",
+            "zh-rCN": "一枚 {base:Bone Ring}，一枚带生命和抗性的 {base:Unset Ring}，多放一颗宝石。"
+          },
+          "bases": [
+            "Unset Ring"
+          ]
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Small cluster jewel",
+            "zh-rCN": "小型星团珠宝"
+          },
+          "want": {
+            "en": "A second one, One with the Shield: more from {unique:Aegis Aurora}, and life as you block.",
+            "zh-rCN": "再加一颗带“顽强壁垒”的：{unique:Aegis Aurora} 的防御更高，格挡还回血。"
+          },
+          "bases": [
+            "Small Cluster Jewel"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "third",
+          "text": {
+            "en": "Third spectre: Judgemental Spirit or Perfect Guardian Turtle, whichever you lack.",
+            "zh-rCN": "第三只灵体：Judgemental Spirit 或 Perfect Guardian Turtle，缺哪只补哪只。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{unique:The Covenant}: the biggest gain in minion damage.",
+        "zh-rCN": "{unique:The Covenant}：召唤物伤害提升最大的一件。"
+      },
+      "ready": {
+        "before": {
+          "en": "Uber bosses",
+          "zh-rCN": "终极首领"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "{gem:Animate Guardian} at level 20 or more; else leave it out",
+              "zh-rCN": "{gem:Animate Guardian} 至少 20 级，不到就别带"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "The Abomination in tier 17 maps kills your minions.",
+            "zh-rCN": "T17 地图的 Abomination 首领把召唤物打光。"
+          },
+          "fix": {
+            "en": "Avoid that boss, or be very careful there.",
+            "zh-rCN": "避开它，要打就格外小心。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "maps4",
+      "name": {
+        "en": "The Hungry Loop, 95 to 98",
+        "zh-rCN": "异界，95 到 98 级"
+      },
+      "from": 95,
+      "to": 98,
+      "acts": [],
+      "goal": {
+        "en": "Finish {unique:The Hungry Loop}; add a cluster jewel with Blessed Rebirth.",
+        "zh-rCN": "喂满 {unique:The Hungry Loop}，再加一颗带“受福重生”的星团珠宝。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Summon Raging Spirit",
+            "Unleash",
+            "Multistrike",
+            "Minion Damage",
+            "Void Manipulation",
+            "Unbound Ailments"
+          ],
+          "role": {
+            "en": "Main skill, in {unique:The Covenant}, which adds chaos damage itself.",
+            "zh-rCN": "主技能，放在自带附加混沌伤害的 {unique:The Covenant} 里。"
+          },
+          "why": {
+            "en": "{gem:Unbound Ailments} replaces {gem:Chance to Poison} only at 100% poison chance from jewels.",
+            "zh-rCN": "珠宝把中毒几率堆到 100% 之后，才能用 {gem:Unbound Ailments} 换掉 {gem:Chance to Poison}。"
+          }
+        },
+        {
+          "gems": [
+            "Raise Spectre",
+            "Summon Phantasm",
+            "Minion Life",
+            "Empower"
+          ],
+          "role": {
+            "en": "Spectres. {gem:Empower}, corrupted to level 2 or 3, takes the guardian's place.",
+            "zh-rCN": "灵体。守卫空出来的位置放腐化到 2 或 3 级的 {gem:Empower}。"
+          }
+        },
+        {
+          "gems": [
+            "Animate Guardian"
+          ],
+          "role": {
+            "en": "In {unique:The Hungry Loop}, which supports it with {gem:Minion Life}, {gem:Feeding Frenzy}, {gem:Meat Shield} and {gem:Melee Splash}.",
+            "zh-rCN": "放在 {unique:The Hungry Loop} 里，戒指自带 {gem:Minion Life}、{gem:Feeding Frenzy}、{gem:Meat Shield} 和 {gem:Melee Splash}。"
+          }
+        },
+        {
+          "gems": [
+            "Summon Stone Golem"
+          ],
+          "role": {
+            "en": "Life regeneration.",
+            "zh-rCN": "生命回复。"
+          }
+        },
+        {
+          "gems": [
+            "Despair"
+          ],
+          "role": {
+            "en": "Curse for rares and bosses.",
+            "zh-rCN": "打精英和首领时挂的诅咒。"
+          }
+        },
+        {
+          "gems": [
+            "Convocation"
+          ],
+          "role": {
+            "en": "Pulls every minion to you.",
+            "zh-rCN": "把所有召唤物拉到身边。"
+          }
+        },
+        {
+          "gems": [
+            "Steelskin",
+            "Automation"
+          ],
+          "role": {
+            "en": "A guard skill, cast for you.",
+            "zh-rCN": "护体技能，自动施放。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Dash"
+          ],
+          "role": {
+            "en": "Teleports you over a distance.",
+            "zh-rCN": "瞬移一段距离。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Main movement. Needs a shield. {gem:Faster Attacks} stays at 13 or below.",
+            "zh-rCN": "主要的赶路技能，必须带盾。{gem:Faster Attacks} 别超过 13 级。"
+          }
+        },
+        {
+          "gems": [
+            "Desecrate",
+            "Flesh Offering"
+          ],
+          "role": {
+            "en": "In the wand with the trigger craft, which casts both for you. Keep {gem:Desecrate} at level 1.",
+            "zh-rCN": "放在带触发工艺的法杖里，自动施放。{gem:Desecrate} 保持 1 级。"
+          }
+        },
+        {
+          "gems": [
+            "Vitality"
+          ],
+          "role": {
+            "en": "Lower its level if you run short of mana.",
+            "zh-rCN": "魔力不够就降级。"
+          }
+        },
+        {
+          "gems": [
+            "Tempest Shield"
+          ],
+          "role": {
+            "en": "Block chance. Needs a shield.",
+            "zh-rCN": "加格挡，必须带盾。"
+          }
+        },
+        {
+          "gems": [
+            "Purity of Elements"
+          ],
+          "role": {
+            "en": "Resistances for you and your minions.",
+            "zh-rCN": "给你和召唤物加抗性。"
+          }
+        },
+        {
+          "gems": [
+            "Vaal Discipline"
+          ],
+          "role": {
+            "en": "In the wand's third socket. Only for its Vaal skill, when energy shield is low; any level will do.",
+            "zh-rCN": "放在法杖的第三个插槽里。只用瓦尔技能，能量护盾低时按，1 级也行。"
+          },
+          "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Summon Raging Spirit"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "As The Mountain"
+          ],
+          "why": {
+            "en": "In place of {passive:Death Attunement}, once {gem:Raise Spectre} is level 25 in all: that level itself gives one more spectre.",
+            "zh-rCN": "{gem:Raise Spectre} 总等级到 25 后替换 {passive:Death Attunement}：这个等级本身就多给一只灵体。"
+          },
+          "anoint": true
+        }
+      ],
+      "tree": {
+        "nodes": [4397, 31875, 22062, 15081, 7688, 11420, 60554, 27611, 48362, 27203, 60398, 13009, 17735, 49254, 1203, 41472, 34880, 10904, 36915, 48290, 42668, 43689, 24824, 6764, 14057, 9386, 5743, 58218, 64210, 26270, 25332, 29106, 15046, 2292, 41190, 26481, 19103, 19635, 50826, 18174, 61471, 26866, 19919, 62767, 63138, 6967, 38921, 44908, 15631, 44967, 7374, 11088, 3533, 65108, 64426, 1593, 20832, 25535, 2913, 54267, 23185, 43133, 27308, 33310, 56075, 50422, 27195, 34917, 25989, 60472, 34171, 26196, 50862, 49605, 22618, 21033, 21984, 11730, 7388, 36634, 53677, 53279, 61419, 15405, 33631, 54849, 32710, 27415, 37671, 61320, 63799, 55247, 18865, 27929, 8948, 27659, 4502, 1822, 38190, 61653, 18769, 857, 34098, 48778, 41263, 57226, 21678, 32210, 9505],
+        "note": {
+          "en": "All new points of this chapter are in the medium cluster jewel, which the tree does not show.",
+          "zh-rCN": "这一章新加的点全在中型星团珠宝里，天赋树上看不到。"
+        }
+      },
+      "gear": [
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Ring",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Feed it {gem:Meat Shield}, {gem:Feeding Frenzy}, {gem:Melee Splash} and {gem:Minion Life}, none corrupted.",
+            "zh-rCN": "喂 {gem:Meat Shield}、{gem:Feeding Frenzy}、{gem:Melee Splash} 和 {gem:Minion Life}，不能是腐化的。"
+          },
+          "uniques": [
+            "The Hungry Loop"
+          ],
+          "instead": {
+            "en": "Keep {gem:Animate Guardian} linked with your spectres.",
+            "zh-rCN": "{gem:Animate Guardian} 继续和灵体连在一起。"
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "+1 to {gem:Raise Spectre}, life, movement speed, cold and chaos resistance.",
+            "zh-rCN": "{gem:Raise Spectre} +1、生命、移速、冰霜和混沌抗性。"
+          },
+          "why": {
+            "en": "Level 21 gem, +2 helmet, +1 wand and these boots make level 25.",
+            "zh-rCN": "21 级宝石、头盔 +2、法杖 +1，再加这双鞋，正好 25 级。"
+          },
+          "bases": [
+            "Crusader Boots"
+          ]
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Trigger wand",
+            "zh-rCN": "触发法杖"
+          },
+          "want": {
+            "en": "The same stats, higher: 75% minion damage, 18% minion speed.",
+            "zh-rCN": "词缀不变，数值更高：召唤物伤害 75%、速度 18%。"
+          },
+          "bases": [
+            "Convoking Wand"
+          ],
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Minion Skill Gems",
+              "explicit|Minions deal #% increased Damage",
+              "explicit|Minions have #% increased Attack and Cast Speed"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "helmet"
+          ],
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "+2 to minion gems, life, resistances with chaos.",
+            "zh-rCN": "召唤物宝石 +2、生命、抗性，要带混沌抗性。"
+          },
+          "bases": [
+            "Deicide Mask"
+          ],
+          "search": {
+            "category": "armour.helmet",
+            "stats": [
+              "explicit|+# to Level of all Minion Skill Gems",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+#% total to Chaos Resistance"
+            ],
+            "atLeast": 4
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Other ring",
+            "zh-rCN": "另一枚戒指"
+          },
+          "want": {
+            "en": "Life, chaos resistance, minion damage, minion speed.",
+            "zh-rCN": "生命、混沌抗性、召唤物伤害、召唤物速度。"
+          },
+          "bases": [
+            "Bone Ring"
+          ],
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total to Chaos Resistance",
+              "explicit|Minions deal #% increased Damage",
+              "explicit|Minions have #% increased Attack and Cast Speed"
+            ],
+            "atLeast": 4
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "85% jewel effect.",
+            "zh-rCN": "珠宝效果 85%。"
+          },
+          "uniques": [
+            "Darkness Enthroned"
+          ]
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Medium cluster jewel",
+            "zh-rCN": "中型星团珠宝"
+          },
+          "want": {
+            "en": "Blessed Rebirth: new spirits cannot be hurt for 4 seconds.",
+            "zh-rCN": "带“受福重生”：新召的狂灵 4 秒内不会受伤。"
+          },
+          "bases": [
+            "Medium Cluster Jewel"
+          ],
+          "when": {
+            "en": "At level 95.",
+            "zh-rCN": "95 级时。"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "feed",
+          "text": {
+            "en": "Put each support in {unique:The Hungry Loop} at level 19 with full experience, then level it there.",
+            "zh-rCN": "辅助宝石练到 19 级满经验，放进 {unique:The Hungry Loop} 再升 20 级。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{unique:The Hungry Loop} finished: a very sturdy guardian and faster clearing.",
+        "zh-rCN": "{unique:The Hungry Loop} 喂满：守卫很硬，清图也更快。"
+      },
+      "ready": {
+        "before": {
+          "en": "Uber bosses",
+          "zh-rCN": "终极首领"
+        },
+        "have": []
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Low damage against one target.",
+            "zh-rCN": "打单个目标伤害低。"
+          },
+          "fix": {
+            "en": "Check {gem:Despair}, the poison chance, the guardian's items, the spectres and the minion gem levels.",
+            "zh-rCN": "检查 {gem:Despair}、中毒几率、守卫的装备、灵体的选择和召唤宝石等级。"
+          }
+        }
+      ]
+    }
+  ],
+  "unverified": [
+    {
+      "en": "The author also has sets for after level 98; they are on the author's page.",
+      "zh-rCN": "98 级之后作者还有几套配置，请看原攻略。"
+    }
+  ],
+  "ours": [
+    "Which acts go with levels 36-48, 48-60 and 60-70 (4-5, 6-9, 10): the author gives one skill set for acts 4-10 and trees by level; split by the text's act 4-5 and act 6 remarks and the areas' levels.",
+    "Quest, area and vendor of each gem, gem and base levels: the game's data."
+  ]
+}

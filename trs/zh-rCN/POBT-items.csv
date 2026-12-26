@@ -63,3 +63,8 @@
 "Medved's Felling","梅德维德的砍伐"
 "Sevira's Devotion","塞维拉的虔诚"
 "Enduring Legacy","不灭传承"
+"You and Allies within {0} metres gain {1}% increased Damage","你和 {0} 米范围内的友军伤害提高 {1}%"
+"You and Allies within {0} metres deal {1}% increased Damage","你和 {0} 米范围内的友军造成的伤害提高 {1}%"
+"You and Allies within {0} metres have +{1}% to Elemental Resistances","你和 {0} 米范围内的友军获得 +{1}% 元素抗性"
+"{0}% of Physical Damage prevented from Hits in the past","过去一段时间内击中所减免物理伤害的 {0}%"
+"{0} seconds is Regenerated as Life per second","（{0} 秒内），会每秒再生为生命"

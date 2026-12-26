@@ -1,6 +1,6 @@
 // What a guide's page tells its passive tree (components/TreeView.astro, scripts/tree.ts): each chapter's passives in
 // each variant, which of them it names and why, and the part of the tree it is about.
-import { shownIn, type Stage, type Variant, VARIANTS } from "../../../src/leveling/core/builds";
+import { namesOf, shownIn, type Stage, type Variant, VARIANTS } from "../../../src/leveling/core/builds";
 import { ascendIn, takenBy, turnsOf } from "../../../src/leveling/core/guide-page";
 import type { Guide } from "./guides";
 
@@ -67,6 +67,6 @@ export const treeOf = (g: Guide, root: string): TreeOfGuide => ({
   classId: g.refs.classes[g.b.ascendancy]!.class,
   ascendancy: g.b.ascendancy,
   start: g.refs.routes[g.b.id]!.start,
-  named: Object.entries(g.refs.passives).map(([name, p]) => [name, p.node]),
+  named: [...new Set(namesOf(g.b).passive)].map((name) => [name, g.refs.passives[name]!.node]),
   chapters: Object.fromEntries(g.b.stages.map((s) => [s.id, Object.fromEntries(VARIANTS.map((v) => [v, chapter(g, s, v)])) as Record<Variant, ChapterTree>])),
 });

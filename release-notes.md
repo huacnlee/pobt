@@ -44,13 +44,14 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   as CSV.
 - The title bar shows what a Divine Orb is worth, and warns when that price is old.
 - Leveling, Build guide: choose a class and a build and read one illustrated guide from the first area to maps, for a
-  league's start or a character with currency: linked sockets, the part of the passive tree each stage takes, the gear
+  league's start and, in some builds, a character with currency: linked sockets, the part of the passive tree each stage takes, the gear
   on an equipment sheet and when to change it, which keys to press, what to have before each boss, what characters die
   of, and an example character where its author shared one. Each guide names whose guides it is made from. It opens at
   your character's stage with the one thing to do next, game words explain themselves as the pointer rests on them,
   Whole setup shows a stage on one screen and copies it (as a Path of Building code, too), and gems and gear open on the
-  trade site of your realm. First builds: Three-Trigger Deadeye (Path of Exile), Ice Shot Deadeye and Permafrost
-  Mercenary (Path of Exile 2). They are pages of the website, too, in English and Chinese.
+  trade site of your realm. First builds: Three-Trigger Deadeye, Holy Flame Totem Hierophant, Boneshatter
+  Juggernaut, Poison Raging Spirits Necromancer and Cyclone Shockwave Slayer (Path of Exile), Ice Shot Deadeye and
+  Permafrost Mercenary (Path of Exile 2). They are pages of the website, too, in English and Chinese.
 - Build guides for Path of Exile 2 can be put in the game's own Build Planner: one press in POBT writes the guide where
   the game reads it, or download it from the website. One file has the whole guide, its passives, gems and gear by
   level, and the website has each chapter alone too. POBT replaces only files it wrote itself.

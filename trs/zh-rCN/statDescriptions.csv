@@ -10235,7 +10235,7 @@ Charges,冲锋
 "Ghost Dance",幽灵舞步
 "Cannot Evade enemy Attacks",无法闪避敌人攻击
 "You can't deal Damage with Skills yourself",你自己发动的技能无法造成伤害
-"200 Mana spent Recently, up to 50%","效果提高 {0}%，最多 50%"
+"200 Mana spent Recently, up to 50%","最近每消耗 200 点魔力计一次，最多 50%"
 "Life Regeneration is applied to Energy Shield instead",不再获得生命回复，将其回复效果套用于能量护盾
 "Maximum total Recovery per second from Energy Shield Leech is doubled",从能量护盾偷取中获得的每秒最大总恢复量提高翻倍
 "Converts all Evasion Rating to Armour. Dexterity provides no bonus to Evasion Rating",将所有闪避值转换为护甲，敏捷不再提供闪避值加成
@@ -10253,7 +10253,7 @@ Charges,冲锋
 "Can Allocate Passives from the Duelist's starting point",可以从暗影刺客的起点配置天赋
 "Can Allocate Passives from the Shadow's starting point",可以从暗影刺客的起点配置天赋
 "Can Allocate Passives from the Templar's starting point",可以从圣堂武僧的起点配置天赋
-"Speed to you and Allies","速度加快 {0}%"
+"Speed to you and Allies","攻击和施法速度加快"
 "Ailments never count as being from Critical Strikes",暴击造成的异常状态不在其内
 "Can be modified while Corrupted",可在腐化时添加词缀
 "Affects Passives in Small Ring",影响小环内的天赋
@@ -22406,7 +22406,7 @@ Undead,亡灵生物
 "{0}% of Damage taken Recouped as Mana if you've Warcried Recently","若你近期内使用过战吼，便将承受伤害的 {0}% 吸纳为魔力"
 "With at least {0} Dexterity in Radius, Barrage fires an additional projectile simultaneously on the first and final attacks","若范围内含有 {0} 点敏捷，【弹幕】的第一次和最后一次攻击会附加 1 个额外的投射物"
 "Gain Her Blessing for {0} seconds when you Ignite an Enemy","点燃敌人时获得【女神的祝福】 {0} 秒"
-"{0}% increased Effect of Arcane Surge on you per","最近你每消耗 200 点魔力"
+"{0}% increased Effect of Arcane Surge on you per","你身上的秘术增强效果提高 {0}%："
 "{0}% reduced Effect of Arcane Surge on you per","最近你每消耗 200 点魔力"
 "200 Mana spent Recently","效果降低 {0}%"
 "When you or your Totems Kill a Burning Enemy, {0}% chance for you",当你或你的图腾击败了燃烧中的敌人，
@@ -22434,7 +22434,7 @@ Undead,亡灵生物
 "{0} additional Lightning Trap Projectile","闪电陷阱的投射物额外增加 {0} 个"
 "Lightning Trap has {0}% increased Cooldown Recovery Rate","闪电陷阱的冷却回复率提高 {0}%"
 "Lightning Trap has {0}% reduced Lightning Trap Cooldown Recovery Rate","闪电陷阱的冷却回复率降低 {0}%"
-"Auras from your Skills grant {0}% increased Attack and Cast",你技能的光环可使你和周围友军的攻击和施法
+"Auras from your Skills grant {0}% increased Attack and Cast","你技能的光环可使你和周围友军获得 {0}% 的"
 "Gain Phasing for {0} seconds on Kill","击败敌人时获得 {0} 秒【迷踪】状态"
 "Flasks gain a Charge every {0} seconds","药剂每 {0} 秒获得一次充能"
 "Create Consecrated Ground when Hit, lasting {0} seconds","被击中时制造奉献地面，持续 {0} 秒"
