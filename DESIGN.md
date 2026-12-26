@@ -70,11 +70,15 @@ a dialog has a line under its title, fields share one frame.
 | `GameTip`, `GameTipPanel` | The game's own tooltip: `game-tip` near-black with a `game-tip-edge` gold edge, under POB's header art of the item's rarity (Assets/itemsheader*: ends kept, middle stretched) with the name in Cinzel; a panel of the same box beside it (an item's stat comparison) |
 | `Backdrop`, `Rule`, `Framed`, `Jewel` | The launcher's art: the gate dimmed, the gold rule with its jewel, the double trim, the jewel alone |
 
-**A build guide** (`src/leveling/BuildGuide.tsx`): a header card (the build's gem at 64pt, its name in Cinzel, variant and
-full or setup only), a Segmented of its stages with a pin on the player's, then two columns of cards that wrap to one. Gems,
-passives and items are 40–48pt tiles (picture, name in its game colour, a cart that opens the trade site), a short `trim`
-line between linked gems; what one does shows as the pointer rests. Names inside a text take the same colours, an area is
-an underlined link. What was not verified is a card of its own with `warning` icons, never left out.
+**A build guide** (`src/leveling/BuildGuide.tsx`, its parts in `build-parts.tsx`) reads as an article, not as cards: a
+`Framed` head (the ascendancy's art at 216pt, the name in Cinzel at `text-4xl`, the promise in gold, its skills at 56pt,
+three facts), then a Segmented of its stages with a pin on the player's, and the one thing to do next in a gold frame. A
+stage opens with its part of the passive tree (the way it adds in `primary`, what is had in `trim`, the rest `border`,
+the passives it names as pictures), then parts titled in gold Cinzel with no box around them, in two columns that wrap to
+one: gems as sockets edged in their colour (a skill square, a support round) joined by a `trim-hi` bar, a gold dot on a
+new one; the gear on an equipment sheet of 92pt places, what the stage asks for edged gold and the rest dimmed; the keys
+to press as 56pt keys. Every thing a text names has its picture (22pt) in the line, its name in the game's colour, and
+says what it is as the pointer rests. Whole setup is one card over the stage, for who knows the rest.
 
 **The act's map** (`src/leveling/Areas.tsx`): 28pt circles joined by 2pt lines (`border`; `primary` between areas the
 player went through) on `card`, laid out from the ways between areas, never over a picture of the game's. Where the

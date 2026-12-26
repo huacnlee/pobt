@@ -149,6 +149,7 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
       <If when={props.w.ready} else={<View class="flex-row items-center gap-2"><Spinner size="sm" /><Text class="text-sm text-muted-foreground">{t("leveling.reading")}</Text></View>}>
         <NowBar w={props.w} campaign={props.campaign} run={run()} />
         <ActCard campaign={props.campaign} facts={known()} act={act()} acts={acts()} here={here()} shown={shown()} visited={run()?.visited ?? []} onAct={(a) => picked.set(a)} onArea={go} />
+        {/* the build of the guide chosen, for this act; what watches the player's own build goes right above it */}
         <BuildNow w={props.w} campaign={props.campaign} area={shown()} onArea={go} />
         <View class="flex-row flex-wrap items-start gap-4">
           <View class="min-w-[440px] flex-[3] gap-4">

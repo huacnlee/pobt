@@ -3,7 +3,9 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, wordsIn } from "../builds";
+import { inflateSync } from "node:zlib";
+import { type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, VARIANTS, wordsIn } from "../builds";
+import { gemLevel, goneGems, newGems, pobCode, pobXml, sheetOf, treePart } from "../guide-page";
 import type { Campaign } from "../campaign";
 
 const leveling = join(import.meta.dir, "../..");
@@ -11,10 +13,11 @@ const json = <T>(file: string) => JSON.parse(readFileSync(join(leveling, file), 
 const files = readdirSync(join(leveling, "builds")).filter((f) => f.endsWith(".json"));
 const refs = json<Refs>("data/builds-ref.json");
 const campaigns = { poe1: json<Campaign>("data/poe1.json"), poe2: json<Campaign>("data/poe2.json") };
+const terms = json<Terms>("data/terms.json");
 const guides = files.map((f) => ({ f, b: json<Build>(`builds/${f}`) }));
 const deadeye = guides.find((g) => g.b.id === "poe1-deadeye-ice-shot")!.b;
 const permafrost = guides.find((g) => g.b.id === "poe2-mercenary-permafrost")!.b;
-const faults = (b: Build) => faultsOf(b, refs[b.game], campaigns[b.game]).join("\n");
+const faults = (b: Build) => faultsOf(b, refs[b.game], campaigns[b.game], terms).join("\n");
 /** A guide with one thing changed. */
 const changed = (b: Build, change: (b: Build) => void) => {
   const copy = structuredClone(b);
@@ -36,6 +39,12 @@ describe("every guide shipped", () => {
     const { makeRefs } = await import("../../../../scripts/leveling-builds.mjs");
     expect(makeRefs({ poe1: process.env.POB_DIR, poe2: process.env.POB2_DIR })).toEqual(refs);
   });
+});
+
+test("every gem of a guide is said in plain words, in both languages; every term is", () => {
+  const notes = json<GemNotes>("data/gem-notes.json");
+  for (const game of ["poe1", "poe2"] as const) for (const g of Object.keys(refs[game].gems)) expect(notes[game][g]?.en && notes[game][g]?.["zh-rCN"], `${game} ${g}`).toBeTruthy();
+  for (const [k, w] of Object.entries(terms)) expect(w.name.en && w.name["zh-rCN"] && w.text.en && w.text["zh-rCN"], k).toBeTruthy();
 });
 
 describe("a fault is found", () => {
@@ -62,6 +71,13 @@ describe("a fault is found", () => {
     expect(changed(deadeye, (b) => (b.stages[0]!.goal["zh-rCN"] = "拿到 {gem:Ice Shot}"))).toContain("in Chinese");
     expect(changed(deadeye, (b) => (b.stages[0]!.steps[0]!.text = { en: "{area:9_9_9}", "zh-rCN": "{area:9_9_9}" }))).toContain("area: 9_9_9");
   });
+  test("a unique with nothing in its place, a place that is none, a stage with nothing to check", () => {
+    expect(changed(permafrost, (b) => delete b.stages[0]!.gear.find((g) => g.uniques)!.instead)).toContain('no "instead"');
+    expect(changed(permafrost, (b) => (b.stages[0]!.gear[0]!.at = []))).toContain('"at" is not a place');
+    expect(changed(permafrost, (b) => (b.stages[0]!.ready.have = []))).toContain("ready: none in the variant start");
+    expect(changed(permafrost, (b) => (b.first = b.first.filter((f) => f.only === "rich")))).toMatch(/^$|first: none in the variant start/);
+    expect(changed(permafrost, (b) => (b.ascend[0]!.stage = "act9"))).toContain("no stage act9");
+  });
   test("a key the format does not have", () => {
     expect(changed(deadeye, (b) => ((b as unknown as Record<string, unknown>).video = "x"))).toContain('"video" is not of the format');
   });
@@ -82,8 +98,8 @@ test("the stage a character is at", () => {
   expect(stageAt(deadeye, 72, undefined).id).toBe("maps");
   expect(stageAt(deadeye, 97, undefined).id).toBe("late");
   expect(stageAt(deadeye, null, undefined).id).toBe("act1");
-  // an interlude of Tencent's client is no act of the guide: the level says
-  expect(stageAt(permafrost, 55, "I1").id).toBe("act5");
+  // an act the guide does not cover: the level says
+  expect(stageAt(permafrost, 55, "unknown").id).toBe("act5");
 });
 
 test("a stage's steps in an area", () => {
@@ -109,4 +125,32 @@ test("the act a class first has a gem in", () => {
   const { gems } = refs.poe1;
   expect(gemAct(campaigns.poe1, gems["Manaforged Arrows"]!.id, "Ranger")).toBe("1");
   expect(gemAct(campaigns.poe1, gems["Returning Projectiles"]!.id, "Ranger")).toBe("4");
+});
+
+// ---- what its page is made of (guide-page.ts)
+
+describe("a stage's page", () => {
+  for (const { b } of guides)
+    test(b.id, () => {
+      const ref = refs[b.game];
+      for (const v of VARIANTS) {
+        for (const s of b.stages) {
+          const part = treePart(b, ref, s, v, 900, 340);
+          expect(part.height).toBeLessThanOrEqual(340);
+          // what the stage asks for is in the picture, taken in it
+          const now = part.named.filter((n) => n.state !== "later").map((n) => n.name);
+          for (const n of shownIn(s.passives, v).filter((p) => !p.anoint).flatMap((p) => p.names)) expect(now, `${s.id} ${n}`).toContain(n);
+          for (const row of sheetOf(b, ref, s, v)) for (const p of row) expect(p.item || p.at === "jewel", `${s.id} ${p.at}`).toBeTruthy();
+        }
+        expect(goneGems(b, b.stages[0]!, v)).toEqual([]);
+        expect(newGems(b, b.stages[0]!, v).length).toBeGreaterThan(2);
+      }
+    });
+});
+
+test("a build code holds its text as zlib reads it, also past one block of it", () => {
+  for (const text of ["", "<a>冰</a>", pobXml(permafrost, refs.poe2, "rich", permafrost.stages[0]!, (s) => s.name["zh-rCN"]), "x".repeat(140000)])
+    expect(inflateSync(Buffer.from(pobCode(text), "base64url")).toString("utf8")).toBe(text);
+  expect(gemLevel(refs.poe1, "Ice Shot", 1)).toBe(1);
+  expect(gemLevel(refs.poe1, "Ice Shot", 100)).toBe(20);
 });

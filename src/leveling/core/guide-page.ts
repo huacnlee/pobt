@@ -1,0 +1,191 @@
+// What a build guide's page is made of, for the app (../BuildGuide.tsx) and the website (website/src/pages/guides): what
+// is new in a stage, the part of the passive tree to draw, the texts to copy. No NSH in it.
+import { type Build, type GameRef, type Gear, type LinkGroup, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Variant, VARIANTS } from "./builds";
+
+export const linksOf = (s: Stage, v: Variant): LinkGroup[] => shownIn(s.links, v);
+
+const before = (b: Build, s: Stage) => b.stages.slice(0, b.stages.indexOf(s));
+
+/** The gems of a stage no stage before it had. */
+export function newGems(b: Build, s: Stage, v: Variant): string[] {
+  const had = new Set(before(b, s).flatMap((x) => linksOf(x, v).flatMap((l) => l.gems)));
+  return [...new Set(linksOf(s, v).flatMap((l) => l.gems))].filter((g) => !had.has(g));
+}
+
+/** The gems of the stage before that this one has no more. */
+export function goneGems(b: Build, s: Stage, v: Variant): string[] {
+  const last = before(b, s).at(-1);
+  const now = new Set(linksOf(s, v).flatMap((l) => l.gems));
+  return last ? [...new Set(linksOf(last, v).flatMap((l) => l.gems))].filter((g) => !now.has(g)) : [];
+}
+
+/** The main link of a stage: that of the skill pressed most. */
+export const mainLink = (s: Stage, v: Variant): LinkGroup => linksOf(s, v)[0]!;
+
+/** What a stage's ascendancy passives are, in the order they are taken; those of stages before it are had. */
+export const ascendIn = (b: Build, s: Stage) => b.ascend.filter((a) => a.stage === s.id);
+
+// ---- the equipment sheet
+
+/** The rows of the sheet, as the game's own lays the places out. */
+export const SHEET: Slot[][] = [
+  ["weapon", "helmet", "offhand"],
+  ["gloves", "body", "amulet"],
+  ["ring", "belt", "boots"],
+  ["flask", "charm", "jewel"],
+];
+
+export interface SheetPlace {
+  at: Slot;
+  /** What the guide wants there; none: nothing of its own. */
+  gear: Gear | null;
+  /** The item whose picture shows. */
+  item: { name: string; unique: boolean } | null;
+}
+
+/** A stage's equipment, place by place: rows with nothing to say are left out. */
+export function sheetOf(b: Build, refs: GameRef, s: Stage, v: Variant): SheetPlace[][] {
+  const gear = shownIn(s.gear, v);
+  const earlier = b.stages.slice(0, b.stages.indexOf(s) + 1).reverse().flatMap((x) => x.gear.flatMap((g) => g.bases ?? []));
+  const place = (at: Slot): SheetPlace => {
+    const own = gear.find((g) => g.at.includes(at)) ?? null;
+    const unique = own?.uniques?.find((n) => refs.uniques[n]!.at === at);
+    const base = own?.bases?.find((n) => refs.bases[n]!.at === at) ?? earlier.find((n) => refs.bases[n]!.at === at) ?? SLOT_BASES[b.game][at];
+    return { at, gear: own, item: unique ? { name: unique, unique: true } : base ? { name: base, unique: false } : null };
+  };
+  // Path of Exile 2 has no quivers' place for a crossbow, Path of Exile no charms
+  const has = (at: Slot) => (at === "offhand" || at === "charm" || at === "flask" || at === "jewel" ? b.stages.some((x) => VARIANTS.some((w) => shownIn(x.gear, w).some((g) => g.at.includes(at)))) : true);
+  return SHEET.map((row) => row.filter(has).map(place)).filter((row) => row.length > 0);
+}
+
+// ---- the tree
+
+/** The passives a character has by a stage's end: those of the stages before, and those it adds. */
+export function takenBy(b: Build, route: Route, s: Stage, v: Variant): { had: number[]; now: number[] } {
+  return { had: before(b, s).flatMap((x) => route.taken[v][x.id]!), now: route.taken[v][s.id]! };
+}
+
+export interface TreePart {
+  /** The size of the drawing; every place below is in it. */
+  width: number;
+  height: number;
+  /** Beside the way, not taken. */
+  around: { x: number; y: number; big: boolean }[];
+  lines: { from: [number, number]; to: [number, number]; state: "had" | "now" | "later" }[];
+  dots: { id: number; x: number; y: number; state: "had" | "now" | "later" }[];
+  /** The passives the stage names, to be drawn with their picture. */
+  named: { name: string; x: number; y: number; state: "had" | "now" | "later" }[];
+  start: { x: number; y: number };
+}
+
+/** The part of the passive tree a stage is about, drawn `width` wide and at most `tall` high: the way it adds and what is
+ * near, with what was taken before and comes later where it shows. */
+export function treePart(b: Build, refs: GameRef, s: Stage, v: Variant, width: number, tall: number): TreePart {
+  const route = refs.routes[b.id]!;
+  const { had, now } = takenBy(b, route, s, v);
+  const all = new Set(Object.values(route.taken[v]).flat());
+  const state = (id: number): "had" | "now" | "later" => (id === route.start || had.includes(id) ? "had" : now.includes(id) ? "now" : "later");
+  const shown = now.length ? now : had.length ? had : [route.start];
+  // framed by the stage's own way and where it leaves what was taken
+  const joints = route.edges.filter(([a, z]) => now.includes(a) !== now.includes(z)).flat().filter((id) => state(id) === "had");
+  const spots = [...shown, ...joints].map((id) => route.places[id]!);
+  const [xs, ys] = [spots.map((p) => p[0]), spots.map((p) => p[1])];
+  const pad = b.game === "poe2" ? 620 : 420;
+  const [left, top] = [Math.min(...xs) - pad, Math.min(...ys) - pad];
+  const [w, h] = [Math.max(...xs) + pad - left, Math.max(...ys) + pad - top];
+  const scale = Math.min(width / w, tall / h);
+  const height = Math.round(h * scale);
+  const inset = (width - w * scale) / 2;
+  const at = ([x, y]: [number, number]): [number, number] => [Math.round((inset + (x - left) * scale) * 10) / 10, Math.round((y - top) * scale * 10) / 10];
+  const inside = ([x, y]: [number, number]) => x >= 0 && y >= 0 && x <= width && y <= height;
+  const ids = [route.start, ...all].filter((id) => inside(at(route.places[id]!)));
+  const place = (id: number) => at(route.places[id]!);
+  const node = new Map(Object.entries(refs.passives).map(([name, p]) => [p.node, name]));
+  return {
+    width,
+    height,
+    around: route.around.map(([x, y, big]) => ({ p: at([x, y]), big: big === 1 })).filter((d) => inside(d.p)).map((d) => ({ x: d.p[0], y: d.p[1], big: d.big })),
+    lines: route.edges
+      .filter(([a, z]) => (a === route.start || all.has(a)) && (z === route.start || all.has(z)) && (inside(place(a)) || inside(place(z))))
+      .map(([a, z]) => ({ from: place(a), to: place(z), state: [state(a), state(z)].includes("later") ? "later" : [state(a), state(z)].includes("now") ? "now" : "had" })),
+    dots: ids.map((id) => ({ id, x: place(id)[0], y: place(id)[1], state: state(id) })),
+    named: ids.flatMap((id) => (node.has(id) ? [{ name: node.get(id)!, x: place(id)[0], y: place(id)[1], state: state(id) }] : [])),
+    start: { x: place(route.start)[0], y: place(route.start)[1] },
+  };
+}
+
+// ---- what is copied
+
+/** The highest level of a gem a character of `level` can use. */
+export function gemLevel(refs: GameRef, name: string, level: number): number {
+  const asked = refs.gems[name]!.levels;
+  return Math.max(1, asked.filter((l) => l <= level).length);
+}
+
+/** A stage's links as plain text, a line each, by `name`. */
+export const linksText = (s: Stage, v: Variant, name: (gem: string) => string): string => linksOf(s, v).map((l) => l.gems.map(name).join(" - ")).join("\n");
+
+const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+/** The links of a stage a build holds: a skill an ascendancy passive gives comes with the tree, not as a gem. */
+export const pobLinks = (refs: GameRef, s: Stage, v: Variant): LinkGroup[] => linksOf(s, v).filter((l) => refs.gems[l.gems[0]!]!.tier !== 0);
+
+/** The guide as a Path of Building build: each stage a loadout (a tree and a skill set of the same title), `shown` the
+ * one open. `title`: a stage's name. */
+export function pobXml(b: Build, refs: GameRef, v: Variant, shown: Stage, title: (s: Stage) => string): string {
+  const root = b.game === "poe2" ? "PathOfBuilding2" : "PathOfBuilding";
+  const cls = refs.classes[b.ascendancy]!;
+  const route = refs.routes[b.id]!;
+  const active = b.stages.indexOf(shown) + 1;
+  const specs = b.stages.map((s) => {
+    const { had, now } = takenBy(b, route, s, v);
+    const asc = route.ascended[s.id]!;
+    const nodes = [route.start, ...had, ...now, ...asc].join(",");
+    const own = asc.length ? cls.ascendancy : 0;
+    const id = b.game === "poe2" ? ` classInternalId="${cls.class}"${own ? ` ascendancyInternalId="${cls.id}"` : ""}` : "";
+    return `<Spec title="${escape(title(s))}" treeVersion="${refs.tree}" classId="${cls.class}" ascendClassId="${own}"${id} nodes="${nodes}"></Spec>`;
+  });
+  const sets = b.stages.map((s, i) => {
+    const groups = pobLinks(refs, s, v).map((l) => {
+      const gems = l.gems.map((g) => `<Gem nameSpec="${escape(g)}" level="${gemLevel(refs, g, s.to)}" quality="0" enabled="true" enableGlobal1="true" enableGlobal2="true" count="1"/>`);
+      return `<Skill enabled="true" mainActiveSkill="1">${gems.join("")}</Skill>`;
+    });
+    return `<SkillSet id="${i + 1}" title="${escape(title(s))}">${groups.join("")}</SkillSet>`;
+  });
+  const items = b.stages.map((s, i) => `<ItemSet id="${i + 1}" title="${escape(title(s))}"></ItemSet>`);
+  return [
+    `<?xml version="1.0" encoding="UTF-8"?>`,
+    `<${root}>`,
+    `<Build level="${shown.to}" className="${escape(b.class)}" ascendClassName="${route.ascended[shown.id]!.length ? escape(b.ascendancy) : "None"}" targetVersion="${b.game === "poe2" ? "0_1" : "3_0"}" mainSocketGroup="1"></Build>`,
+    `<Tree activeSpec="${active}">${specs.join("")}</Tree>`,
+    `<Skills activeSkillSet="${active}">${sets.join("")}</Skills>`,
+    `<Items activeItemSet="${active}">${items.join("")}</Items>`,
+    `</${root}>`,
+  ].join("\n");
+}
+
+const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+/** `xml` as a build code: zlib's format with its data stored as it is, so nothing is needed to pack it. */
+export function pobCode(xml: string): string {
+  const data = new TextEncoder().encode(xml);
+  const bytes: number[] = [0x78, 0x01];
+  let [a, z] = [1, 0];
+  for (let i = 0; i < data.length || i === 0; i += 65535) {
+    const part = data.subarray(i, i + 65535);
+    const n = part.length;
+    bytes.push(i + 65535 >= data.length ? 1 : 0, n & 255, n >> 8, ~n & 255, (~n >> 8) & 255);
+    for (const c of part) {
+      bytes.push(c);
+      a = (a + c) % 65521;
+      z = (z + a) % 65521;
+    }
+  }
+  bytes.push(z >> 8, z & 255, a >> 8, a & 255);
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 3) {
+    const [x, y, w] = [bytes[i]!, bytes[i + 1], bytes[i + 2]];
+    out += B64[x >> 2]! + B64[((x & 3) << 4) | ((y ?? 0) >> 4)]! + (y === undefined ? "=" : B64[((y & 15) << 2) | ((w ?? 0) >> 6)]!) + (w === undefined ? "=" : B64[w & 63]!);
+  }
+  return out;
+}

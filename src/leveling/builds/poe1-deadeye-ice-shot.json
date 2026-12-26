@@ -11,14 +11,84 @@
     "en": "Ice Shot Deadeye, one button",
     "zh-rCN": "锐眼冰射 · 一箭三连"
   },
+  "promise": {
+    "en": "Hold one button; three more volleys fire by themselves.",
+    "zh-rCN": "按住一个键，另外三组箭自己射。"
+  },
   "summary": {
-    "en": "Press one bow skill; the mana it spends sets off up to three groups of other bow skills by itself. Levels with {gem:Lightning Arrow}, then presses {gem:Ice Shot} in maps.",
-    "zh-rCN": "只按一个弓技能，它花掉的魔力会自动触发最多三组别的弓技能。剧情用 {gem:Lightning Arrow} 开荒，进异界后主按 {gem:Ice Shot}。"
+    "en": "You press one bow skill. The mana it spends makes {gem:Manaforged Arrows} {term:trigger} up to three groups of other bow skills. The campaign is played with {gem:Lightning Arrow}, maps with {gem:Ice Shot}.",
+    "zh-rCN": "只按一个弓技能，它花掉的魔力会让 {gem:Manaforged Arrows} {term:trigger}最多三组别的弓技能。剧情按 {gem:Lightning Arrow}，异界按 {gem:Ice Shot}。"
   },
   "suits": {
     "en": "Anyone who wants to clear fast at range with very few buttons, and will keep upgrading a bow.",
     "zh-rCN": "想远程快速清图、又不想按很多键的玩家；愿意一路换弓。"
   },
+  "facts": {
+    "difficulty": {
+      "en": "Middling. One button to press, but you are fragile and the trigger has rules.",
+      "zh-rCN": "中等。只按一个键，但身板脆，触发也有讲究。"
+    },
+    "cost": {
+      "en": "Nothing in the campaign. In maps the bow takes most of what you earn.",
+      "zh-rCN": "剧情不花钱，进异界后赚的大多花在弓上。"
+    },
+    "online": {
+      "en": "Level 12 for the campaign, in full with crit gear in maps.",
+      "zh-rCN": "12 级起剧情好打，异界里暴击装备齐了才算成型。"
+    }
+  },
+  "why": [
+    {
+      "what": {
+        "en": "Why triggers",
+        "zh-rCN": "为什么用触发"
+      },
+      "because": {
+        "en": "Bow builds usually lay turrets and keep up buffs by hand. Here {gem:Manaforged Arrows} does it while you shoot and move.",
+        "zh-rCN": "弓系通常要手动放弩炮、补增益。这里 {gem:Manaforged Arrows} 全包了，你只管边射边走。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why Deadeye",
+        "zh-rCN": "为什么选锐眼"
+      },
+      "because": {
+        "en": "{passive:Endless Munitions} adds two projectiles to the skill you press and to every one that is triggered.",
+        "zh-rCN": "{passive:Endless Munitions} 给主按技能和每个触发技能都加两个投射物。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why Lightning Arrow first",
+        "zh-rCN": "为什么先用闪电箭"
+      },
+      "because": {
+        "en": "{gem:Lightning Arrow} hits everything near its target and needs no gear. {gem:Ice Shot} wants a cone, links and a bow to pay off.",
+        "zh-rCN": "{gem:Lightning Arrow} 射中一个就能电到周围一片，不挑装备。{gem:Ice Shot} 要靠范围、连线和好弓才强。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why Frenzy is one of them",
+        "zh-rCN": "为什么触发里有狂怒"
+      },
+      "because": {
+        "en": "{gem:Frenzy} keeps your frenzy {term:charges} full without a key, and those are speed and damage for everything.",
+        "zh-rCN": "{gem:Frenzy} 不占按键就能维持狂怒{term:charges}，速度和伤害一起涨。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why Alira",
+        "zh-rCN": "为什么帮阿莉亚"
+      },
+      "because": {
+        "en": "Of the three {term:bandits} hers is the one that gives {term:resist}, which a bow character is always short of.",
+        "zh-rCN": "三个{term:bandits}里只有她给{term:resist}，弓箭手一直缺这个。"
+      }
+    }
+  ],
   "strengths": [
     {
       "en": "One button for packs and bosses; the triggered skills need no key.",
@@ -120,7 +190,8 @@
       "why": {
         "en": "On the way to the extra arrows.",
         "zh-rCN": "去拿额外箭矢的必经之路。"
-      }
+      },
+      "stage": "act3"
     },
     {
       "names": [
@@ -133,7 +204,8 @@
       "why": {
         "en": "More projectiles for the pressed skill and every triggered one.",
         "zh-rCN": "主技能和所有触发技能都多投射物。"
-      }
+      },
+      "stage": "act6"
     },
     {
       "names": [
@@ -146,7 +218,8 @@
       "why": {
         "en": "Speed for you and your shots.",
         "zh-rCN": "提升行动和射击的速度。"
-      }
+      },
+      "stage": "maps"
     },
     {
       "names": [
@@ -159,7 +232,8 @@
       "why": {
         "en": "Makes the mark count for more against bosses.",
         "zh-rCN": "强化印记，打首领更疼。"
-      }
+      },
+      "stage": "late"
     }
   ],
   "variants": {
@@ -172,6 +246,136 @@
       "zh-rCN": "有通货的第二个号：先买好开荒传奇和连线，进异界就转暴击。"
     }
   },
+  "compare": [
+    {
+      "what": {
+        "en": "Bow",
+        "zh-rCN": "弓"
+      },
+      "start": {
+        "en": "Vendor and dropped bows, a new one each act",
+        "zh-rCN": "商人和掉落的弓，每章换一把"
+      },
+      "rich": {
+        "en": "{unique:Silverbranch}, {unique:Storm Cloud}, {unique:Quill Rain}, then a rare",
+        "zh-rCN": "{unique:Silverbranch}、{unique:Storm Cloud}、{unique:Quill Rain}，之后换稀有弓"
+      }
+    },
+    {
+      "what": {
+        "en": "Links",
+        "zh-rCN": "连线"
+      },
+      "start": {
+        "en": "Three until act 3, then four",
+        "zh-rCN": "第 3 章前三连，之后四连"
+      },
+      "rich": {
+        "en": "{term:sixlink} from level 1 with {unique:Tabula Rasa}",
+        "zh-rCN": "{unique:Tabula Rasa}，1 级就有{term:sixlink}"
+      }
+    },
+    {
+      "what": {
+        "en": "First maps",
+        "zh-rCN": "刚进异界"
+      },
+      "start": {
+        "en": "No crit: {gem:Added Cold Damage}, five links",
+        "zh-rCN": "不走暴击：{gem:Added Cold Damage}，五连"
+      },
+      "rich": {
+        "en": "Turn to {term:crit} at once: {gem:Increased Critical Damage}, {term:sixlink}",
+        "zh-rCN": "直接转{term:crit}：{gem:Increased Critical Damage}，{term:sixlink}"
+      }
+    },
+    {
+      "what": {
+        "en": "Body armour",
+        "zh-rCN": "胸甲"
+      },
+      "start": {
+        "en": "Any with five linked sockets",
+        "zh-rCN": "有五连孔的就行"
+      },
+      "rich": {
+        "en": "{unique:Hyrri's Ire} at level 65",
+        "zh-rCN": "65 级换 {unique:Hyrri's Ire}"
+      }
+    },
+    {
+      "what": {
+        "en": "Red maps",
+        "zh-rCN": "红图"
+      },
+      "start": {
+        "en": "Turn to {term:crit} when a crit bow drops or can be paid for",
+        "zh-rCN": "有了暴击弓再转{term:crit}"
+      },
+      "rich": {
+        "en": "{unique:Black Sun Crest}, then {unique:Crystallised Omniscience} with gear bought for it",
+        "zh-rCN": "{unique:Black Sun Crest}，再配 {unique:Crystallised Omniscience} 和整套属性装"
+      }
+    }
+  ],
+  "first": [
+    {
+      "text": {
+        "en": "A bow with elemental damage, again every ten levels.",
+        "zh-rCN": "带元素附加的弓，每 10 级换一次。"
+      },
+      "only": "start"
+    },
+    {
+      "text": {
+        "en": "Three linked sockets, then four, on any armour.",
+        "zh-rCN": "任意防具的三连孔，之后四连。"
+      },
+      "only": "start"
+    },
+    {
+      "text": {
+        "en": "Boots with movement speed.",
+        "zh-rCN": "带移速的鞋子。"
+      },
+      "only": "start"
+    },
+    {
+      "text": {
+        "en": "{term:resist} on everything from act 4.",
+        "zh-rCN": "第 4 章起每件都要{term:resist}。"
+      },
+      "only": "start"
+    },
+    {
+      "text": {
+        "en": "{unique:Tabula Rasa}: six linked sockets for the whole campaign.",
+        "zh-rCN": "{unique:Tabula Rasa}：整个剧情都有六连。"
+      },
+      "only": "rich"
+    },
+    {
+      "text": {
+        "en": "The three bows: {unique:Silverbranch}, {unique:Quill Rain}, {unique:Storm Cloud}.",
+        "zh-rCN": "三把弓：{unique:Silverbranch}、{unique:Quill Rain}、{unique:Storm Cloud}。"
+      },
+      "only": "rich"
+    },
+    {
+      "text": {
+        "en": "{unique:Goldrim}, {unique:Wanderlust} and {unique:Karui Ward}, all cheap to skip.",
+        "zh-rCN": "{unique:Goldrim}、{unique:Wanderlust}、{unique:Karui Ward}，买不到也不影响。"
+      },
+      "only": "rich"
+    },
+    {
+      "text": {
+        "en": "A crit bow for the day you enter maps. It is the largest cost of the build.",
+        "zh-rCN": "一把进异界当天用的暴击弓，是整个构筑最大的开销。"
+      },
+      "only": "rich"
+    }
+  ],
   "stages": [
     {
       "id": "act1",
@@ -252,6 +456,9 @@
       ],
       "gear": [
         {
+          "at": [
+            "weapon"
+          ],
           "slot": {
             "en": "Bow",
             "zh-rCN": "弓"
@@ -264,25 +471,42 @@
             "Short Bow",
             "Long Bow"
           ],
+          "instead": {
+            "en": "Nothing dropped: the vendor's list changes as you level, look again.",
+            "zh-rCN": "没掉就看商人，升级后货会换。"
+          },
           "only": "start"
         },
         {
+          "at": [
+            "weapon"
+          ],
           "slot": {
             "en": "Bow",
             "zh-rCN": "弓"
           },
           "want": {
-            "en": "Buy both before you start and change as the level allows.",
-            "zh-rCN": "开号前两把都买好，到等级就换。"
+            "en": "Buy all three before you start and change as the level allows.",
+            "zh-rCN": "开号前三把都买好，到等级就换。"
           },
           "uniques": [
             "Silverbranch",
             "Storm Cloud",
             "Quill Rain"
           ],
+          "instead": {
+            "en": "One is enough to start; between them any bow with added damage does.",
+            "zh-rCN": "有一把就能开始，空档用带附加伤害的弓顶上。"
+          },
           "only": "rich"
         },
         {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "boots"
+          ],
           "slot": {
             "en": "Armour",
             "zh-rCN": "防具"
@@ -294,6 +518,12 @@
           "only": "start"
         },
         {
+          "at": [
+            "helmet",
+            "body",
+            "boots",
+            "amulet"
+          ],
           "slot": {
             "en": "Armour",
             "zh-rCN": "防具"
@@ -308,6 +538,10 @@
             "Wanderlust",
             "Karui Ward"
           ],
+          "instead": {
+            "en": "Without {unique:Tabula Rasa} link as at a league's start; the other three are comfort.",
+            "zh-rCN": "没有 {unique:Tabula Rasa} 就按赛季首发的连线来，另外三件只是更舒服。"
+          },
           "only": "rich"
         }
       ],
@@ -376,7 +610,44 @@
             "zh-rCN": "检查 {gem:Manaforged Arrows} 是否和弓技能连着，并且你在用另一个弓技能花魔力。"
           }
         }
-      ]
+      ],
+      "spike": {
+        "en": "Level 12: {gem:Lightning Arrow}. One shot now kills a pack.",
+        "zh-rCN": "12 级换 {gem:Lightning Arrow}，一箭清一群。"
+      },
+      "ready": {
+        "before": {
+          "en": "Merveil, past {area:1_1_11_1}",
+          "zh-rCN": "{area:1_1_11_1} 之后的莫薇儿"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Level 12",
+              "zh-rCN": "12 级"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Manaforged Arrows} linked to {gem:Burning Arrow}",
+              "zh-rCN": "{gem:Manaforged Arrows} 连着 {gem:Burning Arrow}"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Sniper's Mark} and {gem:Dash} on keys",
+              "zh-rCN": "{gem:Sniper's Mark} 和 {gem:Dash} 绑好键"
+            }
+          },
+          {
+            "text": {
+              "en": "Three linked sockets somewhere",
+              "zh-rCN": "身上有一处三连孔"
+            },
+            "only": "start"
+          }
+        ]
+      }
     },
     {
       "id": "act2",
@@ -486,6 +757,9 @@
       ],
       "gear": [
         {
+          "at": [
+            "weapon"
+          ],
           "slot": {
             "en": "Bow",
             "zh-rCN": "弓"
@@ -497,6 +771,10 @@
           "bases": [
             "Composite Bow"
           ],
+          "instead": {
+            "en": "Use an essence on a white bow of your level.",
+            "zh-rCN": "拿一把当前等级的白弓，用精髓做。"
+          },
           "search": {
             "category": "weapon.bow",
             "stats": [
@@ -510,6 +788,9 @@
           "only": "start"
         },
         {
+          "at": [
+            "weapon"
+          ],
           "slot": {
             "en": "Bow",
             "zh-rCN": "弓"
@@ -522,9 +803,17 @@
             "Storm Cloud",
             "Quill Rain"
           ],
+          "instead": {
+            "en": "A rare bow with two added elemental damages is as good.",
+            "zh-rCN": "带两条元素附加的稀有弓一样好用。"
+          },
           "only": "rich"
         },
         {
+          "at": [
+            "ring",
+            "amulet"
+          ],
           "slot": {
             "en": "Rings and amulet",
             "zh-rCN": "戒指与项链"
@@ -603,7 +892,43 @@
             "zh-rCN": "它要几种元素伤害接近：除了闪电，再补冰霜或火焰。"
           }
         }
-      ]
+      ],
+      "spike": {
+        "en": "{passive:Multishot} and {passive:Master Fletcher}: two more arrows on every bow skill.",
+        "zh-rCN": "{passive:Multishot} 加 {passive:Master Fletcher}：每个弓技能多两支箭。"
+      },
+      "ready": {
+        "before": {
+          "en": "The Vaal Oversoul, in {area:1_2_14_3}",
+          "zh-rCN": "{area:1_2_14_3} 的瓦尔超灵"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Two trigger groups, one with {gem:Frenzy}",
+              "zh-rCN": "两组触发，其中一组是 {gem:Frenzy}"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Herald of Ice} on",
+              "zh-rCN": "开着 {gem:Herald of Ice}"
+            }
+          },
+          {
+            "text": {
+              "en": "A bow found in this act",
+              "zh-rCN": "这一章拿到的弓"
+            }
+          },
+          {
+            "text": {
+              "en": "Alira helped, for the {term:resist}",
+              "zh-rCN": "帮过阿莉亚，拿到{term:resist}"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "act3",
@@ -715,6 +1040,9 @@
       ],
       "gear": [
         {
+          "at": [
+            "weapon"
+          ],
           "slot": {
             "en": "Bow",
             "zh-rCN": "弓"
@@ -740,6 +1068,9 @@
           "only": "start"
         },
         {
+          "at": [
+            "weapon"
+          ],
           "slot": {
             "en": "Bow",
             "zh-rCN": "弓"
@@ -761,6 +1092,9 @@
           "only": "rich"
         },
         {
+          "at": [
+            "boots"
+          ],
           "slot": {
             "en": "Boots",
             "zh-rCN": "鞋子"
@@ -838,7 +1172,43 @@
             "zh-rCN": "站远一点射；把 {gem:Anger} 换成 {gem:Grace}。"
           }
         }
-      ]
+      ],
+      "spike": {
+        "en": "{gem:Storm Rain} and {gem:Blast Rain} in one trigger group: bosses start to melt.",
+        "zh-rCN": "{gem:Storm Rain} 加 {gem:Blast Rain} 放进一组触发，打首领开始快起来。"
+      },
+      "ready": {
+        "before": {
+          "en": "Dominus, in {area:1_3_18_2}",
+          "zh-rCN": "{area:1_3_18_2} 的圣宗神主"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Four linked sockets with {gem:Trinity}",
+              "zh-rCN": "四连，带 {gem:Trinity}"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Storm Rain} and {gem:Blast Rain} triggering",
+              "zh-rCN": "{gem:Storm Rain} 和 {gem:Blast Rain} 能触发"
+            }
+          },
+          {
+            "text": {
+              "en": "A new bow",
+              "zh-rCN": "换过弓"
+            }
+          },
+          {
+            "text": {
+              "en": "The first {term:lab} done",
+              "zh-rCN": "打过第一档{term:lab}"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "act4",
@@ -935,13 +1305,16 @@
             "Quickstep"
           ],
           "why": {
-            "en": "Evasion and staying alive as you move up the tree.",
-            "zh-rCN": "往上走的路上补闪避和生存。"
+            "en": "Mana back on every hit, {term:suppress} and speed.",
+            "zh-rCN": "每次击中回魔，再补{term:suppress}和移速。"
           }
         }
       ],
       "gear": [
         {
+          "at": [
+            "weapon"
+          ],
           "slot": {
             "en": "Bow",
             "zh-rCN": "弓"
@@ -966,6 +1339,9 @@
           }
         },
         {
+          "at": [
+            "offhand"
+          ],
           "slot": {
             "en": "Quiver",
             "zh-rCN": "箭袋"
@@ -986,6 +1362,12 @@
           }
         },
         {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "boots"
+          ],
           "slot": {
             "en": "Armour",
             "zh-rCN": "防具"
@@ -1056,7 +1438,37 @@
             "zh-rCN": "一把弓别用超过两章，换。"
           }
         }
-      ]
+      ],
+      "spike": {
+        "en": "{gem:Returning Projectiles} after Malachai: arrows hit on the way out and on the way back.",
+        "zh-rCN": "击败玛拉凯后的 {gem:Returning Projectiles}：箭去一次、回一次，打两遍。"
+      },
+      "ready": {
+        "before": {
+          "en": "Kitava, in {area:1_5_8}",
+          "zh-rCN": "{area:1_5_8} 的奇塔弗"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "30 more of each elemental {term:resist} than you need: he takes 30 for good",
+              "zh-rCN": "每种元素{term:resist}多备 30：打完会永久扣 30"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Grace} levelled and ready to turn on",
+              "zh-rCN": "{gem:Grace} 练好，随时能开"
+            }
+          },
+          {
+            "text": {
+              "en": "A bow of level 40 or so",
+              "zh-rCN": "40 级左右的弓"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "act6",
@@ -1167,8 +1579,8 @@
             "Longshot"
           ],
           "why": {
-            "en": "Bow damage at range.",
-            "zh-rCN": "远距离弓伤害。"
+            "en": "Crit chance with bows, and damage that grows with distance.",
+            "zh-rCN": "弓的暴击率，以及离得越远越高的伤害。"
           }
         },
         {
@@ -1177,13 +1589,16 @@
             "Frenetic"
           ],
           "why": {
-            "en": "Frenzy charges, which the {gem:Frenzy} group keeps up.",
-            "zh-rCN": "狂怒球，由 {gem:Frenzy} 那组维持。"
+            "en": "One more frenzy charge each, which the {gem:Frenzy} group keeps full.",
+            "zh-rCN": "狂怒球上限各加 1，由 {gem:Frenzy} 那组维持。"
           }
         }
       ],
       "gear": [
         {
+          "at": [
+            "weapon"
+          ],
           "slot": {
             "en": "Bow",
             "zh-rCN": "弓"
@@ -1209,6 +1624,12 @@
           }
         },
         {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "boots"
+          ],
           "slot": {
             "en": "Armour",
             "zh-rCN": "防具"
@@ -1228,14 +1649,23 @@
           }
         },
         {
+          "at": [
+            "flask"
+          ],
           "slot": {
             "en": "Flasks",
             "zh-rCN": "药剂"
           },
           "want": {
-            "en": "Quests give a Jade, a Diamond and a Silver Flask. Keep a Quicksilver.",
-            "zh-rCN": "任务会给翠玉、宝钻、真银药剂，再留一瓶水银。"
-          }
+            "en": "Quests give the first three. Look for a {base:Quicksilver Flask} from act 1 on.",
+            "zh-rCN": "前三瓶任务会给，{base:Quicksilver Flask} 从第 1 章起留意。"
+          },
+          "bases": [
+            "Jade Flask",
+            "Diamond Flask",
+            "Silver Flask",
+            "Quicksilver Flask"
+          ]
         }
       ],
       "steps": [
@@ -1310,7 +1740,54 @@
             "zh-rCN": "最后的奇塔弗会再降一次，买装备时把它算进去。"
           }
         }
-      ]
+      ],
+      "spike": {
+        "en": "{passive:Endless Munitions}, from the second {term:lab}: two more projectiles on everything.",
+        "zh-rCN": "第二档{term:lab}的 {passive:Endless Munitions}：所有技能多两个投射物。"
+      },
+      "ready": {
+        "before": {
+          "en": "The last Kitava, and {term:maps}",
+          "zh-rCN": "最后的奇塔弗，以及{term:maps}"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "75% fire, cold and lightning {term:resist}, with 30 to spare for Kitava",
+              "zh-rCN": "火、冰、电{term:resist} 75%，再多留 30 给奇塔弗扣"
+            }
+          },
+          {
+            "text": {
+              "en": "The second {term:lab} done",
+              "zh-rCN": "打过第二档{term:lab}"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Ice Shot} levelling in a spare socket",
+              "zh-rCN": "{gem:Ice Shot} 放在空孔里练级"
+            }
+          },
+          {
+            "text": {
+              "en": "Every quest that gives a passive point",
+              "zh-rCN": "给天赋点的任务全部做完"
+            }
+          }
+        ]
+      },
+      "targets": {
+        "resist": {
+          "fire": 75,
+          "cold": 75,
+          "lightning": 75
+        },
+        "source": {
+          "en": "The cap every source of this build asks for before maps.",
+          "zh-rCN": "参考过的攻略都要求进异界前达到这个上限。"
+        }
+      }
     },
     {
       "id": "maps",
@@ -1433,8 +1910,8 @@
             "Heartseeker"
           ],
           "why": {
-            "en": "Start of crit; take them with a bow that crits.",
-            "zh-rCN": "开始转暴击，弓带暴击再点。"
+            "en": "Attack speed and accuracy, then crit multiplier.",
+            "zh-rCN": "先攻速和命中，再暴击倍率。"
           }
         },
         {
@@ -1449,6 +1926,9 @@
       ],
       "gear": [
         {
+          "at": [
+            "weapon"
+          ],
           "slot": {
             "en": "Bow",
             "zh-rCN": "弓"
@@ -1461,6 +1941,10 @@
             "Spine Bow",
             "Imperial Bow"
           ],
+          "instead": {
+            "en": "Stay on the campaign's bow while it kills; the first good drop to sell pays for the next.",
+            "zh-rCN": "剧情的弓还打得动就继续用，卖掉第一件好东西再换。"
+          },
           "search": {
             "category": "weapon.bow",
             "stats": [
@@ -1474,6 +1958,9 @@
           "only": "start"
         },
         {
+          "at": [
+            "weapon"
+          ],
           "slot": {
             "en": "Bow",
             "zh-rCN": "弓"
@@ -1485,6 +1972,10 @@
           "bases": [
             "Spine Bow"
           ],
+          "instead": {
+            "en": "Without crit on the bow, play the league start's links until you have one.",
+            "zh-rCN": "弓上没有暴击就先用赛季首发的连线。"
+          },
           "search": {
             "category": "weapon.bow",
             "stats": [
@@ -1499,6 +1990,9 @@
           "only": "rich"
         },
         {
+          "at": [
+            "offhand"
+          ],
           "slot": {
             "en": "Quiver",
             "zh-rCN": "箭袋"
@@ -1519,6 +2013,9 @@
           }
         },
         {
+          "at": [
+            "body"
+          ],
           "slot": {
             "en": "Body armour",
             "zh-rCN": "胸甲"
@@ -1530,6 +2027,9 @@
           "only": "start"
         },
         {
+          "at": [
+            "body"
+          ],
           "slot": {
             "en": "Body armour",
             "zh-rCN": "胸甲"
@@ -1541,9 +2041,17 @@
           "uniques": [
             "Hyrri's Ire"
           ],
+          "instead": {
+            "en": "Five or six links on an evasion body armour first; this one can wait.",
+            "zh-rCN": "先用五连或六连的闪避胸甲，这件不急。"
+          },
           "only": "rich"
         },
         {
+          "at": [
+            "ring",
+            "amulet"
+          ],
           "slot": {
             "en": "Rings and amulet",
             "zh-rCN": "戒指与项链"
@@ -1589,8 +2097,8 @@
         {
           "id": "trigger",
           "text": {
-            "en": "Shoot at a wall for a few seconds: all three groups should go off.",
-            "zh-rCN": "对空地射几秒，三组都应该触发。"
+            "en": "In your hideout, shoot at nothing for a few seconds: all three groups should go off.",
+            "zh-rCN": "在藏身处对空射几秒，三组都应该触发。"
           }
         }
       ],
@@ -1615,7 +2123,55 @@
             "zh-rCN": "先补生命，开着 {gem:Grace}，别再拿防御换伤害。"
           }
         }
-      ]
+      ],
+      "spike": {
+        "en": "All three groups going off by themselves while you hold {gem:Ice Shot}.",
+        "zh-rCN": "按住 {gem:Ice Shot}，三组触发一起响。"
+      },
+      "ready": {
+        "before": {
+          "en": "The red {term:maps}",
+          "zh-rCN": "打红图{term:maps}"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "75% elemental {term:resist}",
+              "zh-rCN": "元素{term:resist} 75%"
+            }
+          },
+          {
+            "text": {
+              "en": "Life passives on your way taken, or life on every piece of gear",
+              "zh-rCN": "顺路的生命天赋点了，或者每件装备都带生命"
+            }
+          },
+          {
+            "text": {
+              "en": "{passive:Gathering Winds}, from the third {term:lab}",
+              "zh-rCN": "第三档{term:lab}的 {passive:Gathering Winds}"
+            }
+          },
+          {
+            "text": {
+              "en": "A bow with crit chance on it",
+              "zh-rCN": "带暴击率的弓"
+            },
+            "only": "rich"
+          }
+        ]
+      },
+      "targets": {
+        "resist": {
+          "fire": 75,
+          "cold": 75,
+          "lightning": 75
+        },
+        "source": {
+          "en": "The cap every source of this build asks for before maps.",
+          "zh-rCN": "参考过的攻略都要求进异界前达到这个上限。"
+        }
+      }
     },
     {
       "id": "late",
@@ -1763,8 +2319,8 @@
             "Ballistics"
           ],
           "why": {
-            "en": "Damage once crit is there.",
-            "zh-rCN": "暴击成型后补伤害。"
+            "en": "Crit chance and multiplier for projectiles, and faster arrows.",
+            "zh-rCN": "投射物的暴击率和暴击倍率，箭也更快。"
           }
         },
         {
@@ -1773,13 +2329,16 @@
             "Blood Drinker"
           ],
           "why": {
-            "en": "To finish the tree.",
-            "zh-rCN": "天赋树收尾。"
+            "en": "Life, {term:evasion} and {term:suppress}, to finish the tree.",
+            "zh-rCN": "生命、{term:evasion}、{term:suppress}，给天赋树收尾。"
           }
         }
       ],
       "gear": [
         {
+          "at": [
+            "weapon"
+          ],
           "slot": {
             "en": "Bow",
             "zh-rCN": "弓"
@@ -1804,6 +2363,9 @@
           }
         },
         {
+          "at": [
+            "helmet"
+          ],
           "slot": {
             "en": "Helmet",
             "zh-rCN": "头盔"
@@ -1815,6 +2377,9 @@
           "only": "start"
         },
         {
+          "at": [
+            "helmet"
+          ],
           "slot": {
             "en": "Helmet",
             "zh-rCN": "头盔"
@@ -1826,9 +2391,16 @@
           "uniques": [
             "Black Sun Crest"
           ],
+          "instead": {
+            "en": "A rare helmet with life and suppression is the safer choice anyway.",
+            "zh-rCN": "生命加法术压制的稀有头盔其实更稳。"
+          },
           "only": "rich"
         },
         {
+          "at": [
+            "amulet"
+          ],
           "slot": {
             "en": "Amulet",
             "zh-rCN": "项链"
@@ -1840,6 +2412,9 @@
           "only": "start"
         },
         {
+          "at": [
+            "amulet"
+          ],
           "slot": {
             "en": "Amulet",
             "zh-rCN": "项链"
@@ -1851,9 +2426,16 @@
           "uniques": [
             "Crystallised Omniscience"
           ],
+          "instead": {
+            "en": "Keep a rare amulet. Never wear this one before the other pieces bring attributes: your resistances would fall apart.",
+            "zh-rCN": "继续戴稀有项链。其他部位没堆好属性前别换这条，抗性会崩。"
+          },
           "only": "rich"
         },
         {
+          "at": [
+            "boots"
+          ],
           "slot": {
             "en": "Boots",
             "zh-rCN": "鞋子"
@@ -1916,8 +2498,65 @@
             "en": "Compare bows in the build editor before you buy the next one.",
             "zh-rCN": "买下一把弓前，先在构筑编辑器里比较。"
           }
+        },
+        {
+          "problem": {
+            "en": "A group fires less often since you got better gear.",
+            "zh-rCN": "装备好了，触发反而变慢。"
+          },
+          "fix": {
+            "en": "Something lowers the cost of the skill you press. {passive:Thrill of Battle} and {gem:Inspiration} do it too: trade one of them, or trigger cheaper skills.",
+            "zh-rCN": "有东西降低了主按技能的消耗，{passive:Thrill of Battle} 和 {gem:Inspiration} 都会。去掉一个，或换更便宜的触发技能。"
+          }
         }
-      ]
+      ],
+      "spike": {
+        "en": "{term:crit} with both kinds of {term:charges} up: the build's full damage.",
+        "zh-rCN": "{term:crit}成型，两种{term:charges}都满：这时才是完整伤害。"
+      },
+      "ready": {
+        "before": {
+          "en": "The hardest bosses",
+          "zh-rCN": "最难的首领"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "All eight ascendancy points",
+              "zh-rCN": "8 点升华点满"
+            }
+          },
+          {
+            "text": {
+              "en": "Crit chance and crit multiplier both raised",
+              "zh-rCN": "暴击率和暴击倍率都堆上来"
+            }
+          },
+          {
+            "text": {
+              "en": "{term:suppress} as near 100% as you can",
+              "zh-rCN": "{term:suppress}尽量接近 100%"
+            }
+          },
+          {
+            "text": {
+              "en": "Chaos {term:resist} above zero",
+              "zh-rCN": "混沌{term:resist}不是负数"
+            }
+          }
+        ]
+      },
+      "targets": {
+        "resist": {
+          "fire": 75,
+          "cold": 75,
+          "lightning": 75
+        },
+        "source": {
+          "en": "The cap every source of this build asks for before maps.",
+          "zh-rCN": "参考过的攻略都要求进异界前达到这个上限。"
+        }
+      }
     }
   ],
   "unverified": [
@@ -1936,6 +2575,10 @@
     {
       "en": "The three-group setup is an earlier league's, put together with a 3.30 character's gear and passives.",
       "zh-rCN": "三组触发的搭配来自更早的赛季，装备和天赋参考的是 3.30 的角色。"
+    },
+    {
+      "en": "What to have before each boss is our own reading of what the stage gives; only the level 32 of act 4 is another player's advice.",
+      "zh-rCN": "“过关前该有什么”是我们按每个阶段能拿到的东西整理的，只有第 4 章的 32 级来自其他玩家的建议。"
     }
   ]
 }

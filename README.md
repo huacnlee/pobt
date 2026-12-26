@@ -134,9 +134,12 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   the points of Path of Exile 2's world map, its crafting recipe, and where it leads. The names of areas are ways to
   their pages; the areas before it you have not been to are said first. A town lists its act's quests.
 - **Build guide**: choose a class and a build, then a league's start or a character with currency, and read one guide from
-  the first area to maps: each stage's gem links with where each gem comes from, passives, gear, what to do in which area
-  and what commonly goes wrong. It opens at the stage your character is at, the areas it names lead to their pages, steps
-  can be ticked, and **Setup only** leaves just the links, gear and passives. Gems and gear open on the trade site of the
+  the first area to maps: each stage's gems as linked sockets with where each new one comes from, the part of the passive
+  tree to take, the gear on an equipment sheet, what to do in which area, what to have before going on and what commonly
+  goes wrong; then the keys to press, why the build is made this way and what to get first. It opens at the stage your
+  character is at with the one thing to do next, the areas it names lead to their pages, steps can be ticked, and a word
+  of the game explains itself as the pointer rests on it. **Whole setup** puts a stage on one screen and copies its gem
+  links, its gear with the trade links, or the whole guide as a Path of Building code. Gems and gear open on the trade site of the
   realm in the title bar. Two builds so far: an Ice Shot Deadeye (Path of Exile) and a Permafrost Mercenary (Path of
   Exile 2). [How to add one](src/leveling/builds/README.md).
 - **Your note** on an area, shown in the overlay too, and **Route presets**: each keeps your notes and the routes
