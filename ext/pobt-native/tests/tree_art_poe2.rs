@@ -4,7 +4,7 @@
 // and frame, the connectors, the unallocated icons dimmed as POB dims them (halfGray).
 use pobt_native::host::service::{request, start, status};
 use serde_json::{Value, json};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 fn block<F: std::future::Future>(f: F) -> F::Output {
     tokio::runtime::Builder::new_current_thread().build().unwrap().block_on(f)
@@ -17,13 +17,21 @@ fn call(op: &str, args: Value) -> Value {
     v["ok"].clone()
 }
 
+/// Whether the art of the tree in `dir` (`TreeData/<version>`) has a picture named `name`.
+fn has_picture(dir: &Path, name: &str) -> bool {
+    let tree: Value = serde_json::from_slice(&std::fs::read(dir.join("tree.json")).unwrap()).unwrap();
+    let sheets = ["ddsCoords", "spriteCoords"].iter().filter_map(|k| tree[k].as_object()).flat_map(|s| s.values());
+    tree["assets"].get(name).is_some() || sheets.into_iter().any(|s| s.get(name).is_some())
+}
+
 #[test]
 fn tree_art_poe2_latest() {
     let Some(dir) = std::env::var_os("POB2_DIR") else {
         eprintln!("skipped: no POB2_DIR");
         return;
     };
-    assert_eq!(start(PathBuf::from(dir)), "");
+    let dir = PathBuf::from(dir);
+    assert_eq!(start(dir.clone()), "");
     while status().contains("\"loading\"") {
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
@@ -33,9 +41,12 @@ fn tree_art_poe2_latest() {
 
     let sprites = art["sprites"].as_array().unwrap();
     let images = art["images"].as_array().unwrap();
-    // PoE2's art: drawn at its own scale, the background and the class's art there
+    // PoE2's art: drawn at its own scale, the class's art there, and the background where the tree has one
     assert!(art["artScale"].as_f64().is_some(), "artScale: {}", art["artScale"]);
-    assert!(art["background"].as_u64().unwrap() > 0, "no background");
+    // (the official 1_0 has no picture of the background, its earlier trees do)
+    let version = art["key"].as_str().unwrap().split(':').next().unwrap();
+    let has = has_picture(&dir.join("TreeData").join(version), "Background2");
+    assert_eq!(art["background"].as_u64().unwrap() > 0, has, "the background");
     assert!(!art["classArt"].as_array().unwrap().is_empty(), "no class art");
     for i in images {
         let p = i["path"].as_str().unwrap();
