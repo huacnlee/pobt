@@ -1,4 +1,4 @@
-// What a league changed for the build guides shipped (src/leveling/builds): per guide and stage, what they name that the new
+// What a league changed for the build guides shipped (guides/): per guide and stage, what they name that the new
 // Path of Building's data has no more, calls otherwise or asks another level for, ways through the tree that broke or cost
 // other points, and the campaign's areas and rewards that changed. It changes no file.
 //
@@ -249,7 +249,7 @@ if (import.meta.main) {
   const here = (f) => readFileSync(join(root, f), "utf8").replaceAll("\r", "");
   const data = "src/leveling/data";
   const wasRefs = JSON.parse(before(`${data}/builds-ref.json`));
-  const terms = JSON.parse(here(`${data}/terms.json`));
+  const terms = JSON.parse(here("guides/terms.json"));
   const versions = JSON.parse(here(`${data}/now.json`));
   const file = "website/src/lib/leagues.json";
   const leagues = JSON.parse(here(file));

@@ -1,4 +1,4 @@
-// The build guides (src/leveling/builds/<id>.json, described in src/leveling/builds/README.md): one build from its first
+// The build guides (guides/<game>/<name>.json, described in guides/README.md): one build from its first
 // area to later maps, in stages, for a league's start and for a character with currency. What the game's data says of the
 // gems, passives, items and stats a guide names is data/builds-ref.json, by scripts/leveling-builds.mjs. No NSH in it.
 import type { Campaign, Lang, Offer } from "./campaign";
@@ -189,7 +189,7 @@ export interface Stage {
 
 export interface Build {
   format: 1;
-  /** The file's name. */
+  /** Its file: `poe1-juggernaut-boneshatter` is guides/poe1/juggernaut-boneshatter.json. */
   id: string;
   game: "poe1" | "poe2";
   /** The game version it was checked for, and when. */
@@ -324,14 +324,14 @@ export interface GameRef {
   routes: Record<string, Route>;
 }
 
-/** What a word of the game means, for who does not know it (data/terms.json). */
+/** What a word of the game means, for who does not know it (guides/terms.json). */
 export interface Term {
   name: Words;
   text: Words;
 }
 export type Terms = Record<string, Term>;
 
-/** What each gem does in plain words (data/gem-notes.json), by game and name. */
+/** What each gem does in plain words (guides/gem-notes), by game and name. */
 export type GemNotes = Record<"poe1" | "poe2", Record<string, Words>>;
 
 export type Refs = Record<"poe1" | "poe2", GameRef>;

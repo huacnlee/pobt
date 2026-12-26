@@ -13,6 +13,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { saysPassives, SLOT_BASES } from "../src/leveling/core/builds.ts";
+import { guides } from "./leveling-builds.mjs";
 import { pobCode, pobXml, treeKey, wholeWay } from "../src/leveling/core/guide-page.ts";
 import { packTree } from "./guide-tree.mjs";
 
@@ -21,7 +22,7 @@ const out = join(root, "website/public/game");
 const sharp = createRequire(join(root, "website/package.json"))("sharp");
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const refs = json(join(root, "src/leveling/data/builds-ref.json"));
-const builds = readdirSync(join(root, "src/leveling/builds")).filter((f) => f.endsWith(".json")).map((f) => json(join(root, "src/leveling/builds", f)));
+const builds = guides().map((g) => g.build);
 const games = [...new Set(builds.map((b) => b.game))];
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

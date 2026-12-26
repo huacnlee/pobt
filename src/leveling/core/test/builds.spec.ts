@@ -1,4 +1,4 @@
-// The build guides shipped (src/leveling/builds/*.json) against what the game's data says (data/builds-ref.json) and the
+// The build guides shipped (guides/poe1, guides/poe2) against what the game's data says (data/builds-ref.json) and the
 // campaign; with POB_DIR and POB2_DIR set, that data against the installed Path of Building.
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
@@ -10,12 +10,14 @@ import type { Campaign } from "../campaign";
 
 const leveling = join(import.meta.dir, "../..");
 const json = <T>(file: string) => JSON.parse(readFileSync(join(leveling, file), "utf8")) as T;
-const files = readdirSync(join(leveling, "builds")).filter((f) => f.endsWith(".json"));
+const root = join(leveling, "../..");
+const files = ["poe1", "poe2"].flatMap((game) => readdirSync(join(root, "guides", game)).map((f) => `${game}/${f}`));
+const own = <T>(file: string) => json<T>(join("../../guides", file));
 const refs = json<Refs>("data/builds-ref.json");
 const campaigns = { poe1: json<Campaign>("data/poe1.json"), poe2: json<Campaign>("data/poe2.json") };
-const terms = json<Terms>("data/terms.json");
+const terms = own<Terms>("terms.json");
 const words = json<Record<"poe1" | "poe2", { passives: Record<string, { name: string; stats: (string | null)[] }> }>>("data/builds-words.json");
-const guides = files.map((f) => ({ f, b: json<Build>(`builds/${f}`) }));
+const guides = files.map((f) => ({ f, b: own<Build>(f) }));
 const deadeye = guides.find((g) => g.b.id === "poe1-deadeye-one-arrow-three-links")!.b;
 const permafrost = guides.find((g) => g.b.id === "poe2-mercenary-permafrost")!.b;
 const faults = (b: Build) => faultsOf(b, refs[b.game], campaigns[b.game], terms).join("\n");
@@ -29,10 +31,11 @@ const changed = (b: Build, change: (b: Build) => void) => {
 describe("every guide shipped", () => {
   for (const { f, b } of guides) {
     test(f, () => {
-      expect(`${b.id}.json`).toBe(f);
+      expect(`${b.id}.json`).toBe(f.replace("/", "-"));
+      expect(f).toStartWith(`${b.game}/`);
       expect(faults(b)).toBe("");
       // listed, so the app loads it
-      expect(readFileSync(join(leveling, "build-choice.ts"), "utf8")).toContain(`"./builds/${f}?url"`);
+      expect(readFileSync(join(leveling, "build-choice.ts"), "utf8")).toContain(`"../../guides/${f}?url"`);
     });
   }
 
@@ -43,7 +46,7 @@ describe("every guide shipped", () => {
 });
 
 test("every gem of a guide is said in plain words, in both languages; every term is", () => {
-  const notes = json<GemNotes>("data/gem-notes.json");
+  const notes: GemNotes = { poe1: own("gem-notes/poe1.json"), poe2: own("gem-notes/poe2.json") };
   for (const game of ["poe1", "poe2"] as const) for (const g of Object.keys(refs[game].gems)) expect(notes[game][g]?.en && notes[game][g]?.["zh-rCN"], `${game} ${g}`).toBeTruthy();
   for (const [k, w] of Object.entries(terms)) expect(w.name.en && w.name["zh-rCN"] && w.text.en && w.text["zh-rCN"], k).toBeTruthy();
 });

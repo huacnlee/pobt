@@ -1,4 +1,4 @@
-// What the game's data says of all the build guides name (src/leveling/builds/*.json): their gems, passives, uniques, bases
+// What the game's data says of all the build guides name (guides/poe1/*.json, guides/poe2/*.json): their gems, passives, uniques, bases
 // and the trade site's stats, read from Path of Building's own files into src/leveling/data/builds-ref.json. Run it when a
 // guide names something new, or when a league changes the data. It stops at a name the game does not have, and at an author's
 // tree (a stage's `tree`) that is not one: a passive that is not there, or that nothing leads to.
@@ -12,13 +12,21 @@ import { luaTable } from "./lua-table.mjs";
 
 const root = join(import.meta.dir, "..");
 const OUT = join(root, "src/leveling/data/builds-ref.json");
-const BUILDS = join(root, "src/leveling/builds");
+const GUIDES = join(root, "guides");
 
+/** Every guide and its file in guides/: `poe1/juggernaut-boneshatter.json` is the guide `poe1-juggernaut-boneshatter`. */
 export const guides = () =>
-  readdirSync(BUILDS)
-    .filter((f) => f.endsWith(".json"))
-    .sort()
-    .map((f) => ({ file: f, build: JSON.parse(readFileSync(join(BUILDS, f), "utf8")) }));
+  ["poe1", "poe2"].flatMap((game) =>
+    readdirSync(join(GUIDES, game))
+      .filter((f) => f.endsWith(".json"))
+      .sort()
+      .map((f) => {
+        const build = JSON.parse(readFileSync(join(GUIDES, game, f), "utf8"));
+        const id = `${game}-${f.slice(0, -".json".length)}`;
+        if (build.id !== id || build.game !== game) throw new Error(`guides/${game}/${f}: its "id" has to be "${id}" and its "game" "${game}"`);
+        return { file: `${game}/${f}`, build };
+      }),
+  );
 
 const lines = (x) => (Array.isArray(x) ? x : Object.values(x ?? {})).flatMap((s) => String(s).split(/\r?\n/));
 
@@ -512,7 +520,7 @@ if (import.meta.main) {
   if (mode === "check") {
     if (json !== readFileSync(OUT, "utf8").replaceAll("\r", "")) throw new Error("builds-ref.json is not what Path of Building's data makes: run this script");
   } else writeFileSync(OUT, json);
-  const terms = JSON.parse(readFileSync(join(root, "src/leveling/data/terms.json"), "utf8"));
+  const terms = JSON.parse(readFileSync(join(root, "guides/terms.json"), "utf8"));
   let bad = 0;
   for (const { build } of guides()) for (const n of notesOf(build, refs[build.game], JSON.parse(readFileSync(join(root, `src/leveling/data/${build.game}.json`), "utf8")))) console.error(`note: ${n}`);
   for (const { build } of guides()) {

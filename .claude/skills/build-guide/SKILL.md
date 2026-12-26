@@ -1,11 +1,11 @@
 ---
 name: build-guide
-description: Add a starter build guide to POBT (src/leveling/builds), or bring the guides shipped up to date for a new league or patch. Use for "add a build guide", "update the guides for the new league", "is this guide still valid", "the author updated their build".
+description: Add a starter build guide to POBT (guides/), or bring the guides shipped up to date for a new league or patch. Use for "add a build guide", "update the guides for the new league", "is this guide still valid", "the author updated their build".
 ---
 
 # Build guides: adding one, and updating them each league
 
-Read first [the format and its commands](../../../src/leveling/builds/README.md); the types are in
+Read first [the format and its commands](../../../guides/README.md); the types are in
 [core/builds.ts](../../../src/leveling/core/builds.ts). This file is what those do not say.
 
 - A new guide: [Add](#add). A new league or patch, or an author who changed their build: [Update](#update), which edits
@@ -217,7 +217,7 @@ The report's word is a first guess from the data. The patch notes and the author
 - [ ] README steps 4 to 6 run, 0 faults; `bun run test` in `website/`; changed pages looked at in both languages
 - [ ] Nothing of an author's, and no scratch file, in `git status`
 
-Commit a guide's changes with the data they made (`builds-ref.json`, `builds-words.json`, `gem-notes.json`, `terms.json`);
+Commit a guide's changes with the data they made (`builds-ref.json`, `builds-words.json`, `guides/gem-notes`, `guides/terms.json`);
 the campaign's data, `now.json` and the leagues are commits of their own. In `release-notes.md` and `release-notes.zh-CN.md`, in the
 same commit, say what a player notices: which guides are checked for the new version, which build replaces which, what is
 not checked yet. Leave out the data and the scripts.

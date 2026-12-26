@@ -31,8 +31,8 @@ const { readdirSync, readFileSync } = await import("node:fs");
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const refs = json("src/leveling/data/builds-ref.json");
 const out = [];
-for (const f of readdirSync("src/leveling/builds").filter((f) => f.startsWith(process.env.GAME) && f.endsWith(".json"))) {
-  const b = json("src/leveling/builds/" + f);
+for (const f of readdirSync("guides/" + process.env.GAME)) {
+  const b = json("guides/" + process.env.GAME + "/" + f);
   for (const v of ["start", "rich"]) {
     const r = refs[b.game];
     const stages = b.stages.map((s) => {

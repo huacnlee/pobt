@@ -17,9 +17,8 @@ const dist = join(root, "dist");
 const leveling = process.env.LEVELING_DIR ?? join(root, "../src/leveling");
 const base = process.env.BASE_PATH ?? "/pobt";
 const read = (path: string) => readFileSync(join(dist, path), "utf8");
-const builds = readdirSync(join(leveling, "builds"))
-  .filter((f) => f.endsWith(".json"))
-  .map((f) => JSON.parse(readFileSync(join(leveling, "builds", f), "utf8")) as Build);
+const guides = process.env.GUIDES_DIR ?? join(root, "../guides");
+const builds = ["poe1", "poe2"].flatMap((game) => readdirSync(join(guides, game)).map((f) => JSON.parse(readFileSync(join(guides, game, f), "utf8")) as Build));
 const refs = JSON.parse(readFileSync(join(leveling, "data/builds-ref.json"), "utf8")) as Refs;
 const decode = (s: string) => s.replace(/&quot;|&#34;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#38;|&amp;/g, "&");
 const all = (html: string, re: RegExp) => [...html.matchAll(re)].map((m) => decode(m[1]!));

@@ -1,4 +1,4 @@
-// The build guides loaded (src/leveling/builds/*.json, core/builds.ts) and what the player chose of them, kept in Storage:
+// The build guides loaded (guides/poe1, guides/poe2, core/builds.ts) and what the player chose of them, kept in Storage:
 // each game's build and variant, the stage shown, the steps ticked, and whether the tab shows the campaign or the guide.
 import { openUrl, signal, Storage } from "nsh";
 import { t } from "nsh/i18n";
@@ -10,19 +10,20 @@ import { toast } from "../ui";
 import { behind, type Build, gemItem, type GemNotes, type Now, type Refs, searchJson, type Terms, type Variant } from "./core/builds";
 import type { GameId } from "./store";
 import refsUrl from "./data/builds-ref.json?url";
-import termsUrl from "./data/terms.json?url";
-import notesUrl from "./data/gem-notes.json?url";
+import termsUrl from "../../guides/terms.json?url";
+import notes1Url from "../../guides/gem-notes/poe1.json?url";
+import notes2Url from "../../guides/gem-notes/poe2.json?url";
 import nowUrl from "./data/now.json?url";
-import tripleUrl from "./builds/poe1-deadeye-one-arrow-three-links.json?url";
-import hierophantUrl from "./builds/poe1-hierophant-holy-flame-totem.json?url";
-import juggernautUrl from "./builds/poe1-juggernaut-boneshatter.json?url";
-import necromancerUrl from "./builds/poe1-necromancer-poison-srs.json?url";
-import slayerUrl from "./builds/poe1-slayer-cyclone-shockwave.json?url";
-import iceShotUrl from "./builds/poe2-deadeye-ice-shot.json?url";
-import permafrostUrl from "./builds/poe2-mercenary-permafrost.json?url";
-import sorceressUrl from "./builds/poe2-sorceress-frost-wall.json?url";
-import shadowUrl from "./builds/poe2-shadow-concussive-trap.json?url";
-import duelistUrl from "./builds/poe2-duelist-cyclone.json?url";
+import tripleUrl from "../../guides/poe1/deadeye-one-arrow-three-links.json?url";
+import hierophantUrl from "../../guides/poe1/hierophant-holy-flame-totem.json?url";
+import juggernautUrl from "../../guides/poe1/juggernaut-boneshatter.json?url";
+import necromancerUrl from "../../guides/poe1/necromancer-poison-srs.json?url";
+import slayerUrl from "../../guides/poe1/slayer-cyclone-shockwave.json?url";
+import iceShotUrl from "../../guides/poe2/deadeye-ice-shot.json?url";
+import permafrostUrl from "../../guides/poe2/mercenary-permafrost.json?url";
+import sorceressUrl from "../../guides/poe2/sorceress-frost-wall.json?url";
+import shadowUrl from "../../guides/poe2/shadow-concussive-trap.json?url";
+import duelistUrl from "../../guides/poe2/duelist-cyclone.json?url";
 
 /** Every guide shipped, in the order they are listed. */
 const URLS = [tripleUrl, slayerUrl, juggernautUrl, hierophantUrl, necromancerUrl, permafrostUrl, iceShotUrl, sorceressUrl, shadowUrl, duelistUrl];
@@ -41,10 +42,10 @@ let asked: Promise<void> | undefined;
 export function loadBuilds(): Promise<void> {
   asked ??= (async () => {
     const load = (url: string) => fetch(url).then((r) => r.json());
-    const [all, ref, words, notes, patches] = await Promise.all([Promise.all(URLS.map(load)), load(refsUrl), load(termsUrl), load(notesUrl), load(nowUrl)]);
+    const [all, ref, words, poe1, poe2, patches] = await Promise.all([Promise.all(URLS.map(load)), load(refsUrl), load(termsUrl), load(notes1Url), load(notes2Url), load(nowUrl)]);
     now.set(patches as Now);
     terms.set(words as Terms);
-    gemNotes.set(notes as GemNotes);
+    gemNotes.set({ poe1, poe2 } as GemNotes);
     refs.set(ref as Refs);
     builds.set(all as Build[]);
   })();

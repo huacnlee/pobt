@@ -187,7 +187,8 @@ fn guide_words() {
     }
     // the classes and ascendancies of the guides
     let mut classes = Map::new();
-    for f in std::fs::read_dir(data.join("builds")).unwrap().flatten().filter(|f| f.path().extension().is_some_and(|e| e == "json")) {
+    let guides = data.join("../../guides");
+    for f in ["poe1", "poe2"].iter().flat_map(|game| std::fs::read_dir(guides.join(game)).unwrap().flatten()) {
         let b = read(&f.path());
         for k in ["class", "ascendancy"] {
             let name = b[k].as_str().unwrap();

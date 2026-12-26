@@ -127,7 +127,7 @@ if (import.meta.main) {
   const game = /PoE2/i.test(readFileSync(join(dir, "manifest.xml"), "utf8")) ? "poe2" : "poe1";
   const data = dataOf(game, dir);
   const guide = guides().find((g) => g.build.id === old)?.build;
-  if (!guide && !existsSync(old)) throw new Error(`${old} is neither a guide of src/leveling/builds nor a file`);
+  if (!guide && !existsSync(old)) throw new Error(`${old} is neither a guide of guides/ nor a file`);
   if (guide && guide.game !== game) throw new Error(`${old} is of ${guide.game}, that folder's Path of Building of ${game}`);
   const refs = guide && JSON.parse(readFileSync(join(import.meta.dir, "../../../src/leveling/data/builds-ref.json"), "utf8"))[game];
   const was = guide ? stagesOfGuide(guide, variant, refs.routes[guide.id], data) : readSource([old], data);

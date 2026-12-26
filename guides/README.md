@@ -1,18 +1,28 @@
 # Build guides
 
-One JSON file per build, shown on the Leveling tab under **Build guide**. A guide takes a new character from the first
+One JSON file per build, shown on the Leveling tab under **Build guide** and as a page of the website. A guide takes a new character from the first
 area to later maps. It follows one build of one author, as they played it: nothing of another's is blended in, and what
 the author does not say is left out.
 
 How to choose a build, read its source, and bring the guides up to date each league is
-[the build-guide skill](../../../.claude/skills/build-guide/SKILL.md), for Claude Code or to follow by hand.
+[the build-guide skill](../.claude/skills/build-guide/SKILL.md), for Claude Code or to follow by hand.
+
+| Here | What it is |
+| --- | --- |
+| `poe1/`, `poe2/` | The guides of each game, one file each and nothing else |
+| `gem-notes/poe1.json`, `gem-notes/poe2.json` | What each gem does, in plain words |
+| `terms.json` | The game's words a new player does not know, explained |
+
+What the scripts make of them is in `src/leveling/data` (`builds-ref.json`, `builds-words.json`), with the campaign's data and
+`now.json`: do not edit the first two by hand.
 
 The scripts and tests below read Path of Building's files. Give them copies of its folders, never the ones you have
 installed: some tests start it, and it applies a waiting update to the folder it runs in.
 
 ## Add one
 
-1. Copy the guide nearest to yours to `<game>-<class or ascendancy>-<skill>.json`; the name without `.json` is its `id`.
+1. Copy the guide nearest to yours to `guides/<game>/<class or ascendancy>-<skill>.json`. Its `id` is the folder and the
+   name: `guides/poe1/juggernaut-boneshatter.json` is `poe1-juggernaut-boneshatter`, which is its page's address too.
 2. Write it in your own words, in English and Simplified Chinese. Copy no article's text or pictures. Say in `credits`
    whose guide it is: the page shows it at its head, and a guide without credits does not pass. The passives of each
    stage (`tree`) come from the author's own file or Path of Building code: `bun .claude/skills/build-guide/tree-of.mjs`.
@@ -44,7 +54,7 @@ game's data, and with `POB2_DIR` set reads each file back and compares it with t
 
 | Field | What it holds |
 | --- | --- |
-| `format`, `id`, `game` | `1`, the file's name, `poe1` or `poe2` |
+| `format`, `id`, `game` | `1`; the folder and the file's name, `poe1-juggernaut-boneshatter`; the folder, `poe1` or `poe2` |
 | `patch`, `checked` | The game version it was checked for, and the day |
 | `credits` | Required. Whose guide it is: `author`, `title`, `link`; optional, a `note` of what is from it, and `updated`, if the source says when. A page that only settled an odd fact need not be listed |
 | `next` | Optional: the guide its author sends the reader to after this one, `author`, `title`, `link`; shown at the end of the last stage |
@@ -86,7 +96,7 @@ shows in both.
 A text is `{ "en": …, "zh-rCN": … }`. In it, name things as `{gem:Ice Shot}`, `{passive:Multishot}`,
 `{unique:Goldrim}`, `{base:Spine Bow}` or `{area:1_1_2}` (an id of `data/<game>.json`): they show in the game's own
 words with their picture, an area as a way to its page. A word a new player does not know is `{term:freeze}`, explained in
-`src/leveling/data/terms.json`; each gem a guide uses has a line in plain words in `src/leveling/data/gem-notes.json`. Both languages must name the same things.
+`terms.json`; each gem a guide uses has a line in plain words in `gem-notes/<game>.json`. Both languages must name the same things.
 
 ## Rules the test checks
 
