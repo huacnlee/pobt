@@ -3,9 +3,9 @@
 // whether it is corrupted, mirrored or unidentified, and the lines its mods are among (`stats.ts` reads them). The
 // official client's English, Tencent's Simplified Chinese, Traditional Chinese and Korean are read; in English and
 // Tencent's Chinese also its class as the trade site's category, its influences, whether it is fractured, split or
-// synthesised, its defences, and a weapon's damage per second as the trade site counts it (at 20% quality, Awakened
-// PoE Trade's way). An item of the official client's Traditional Chinese is searched on the official site in English:
-// its names as the dictionary has them (`siteNamed`). No NSH in it (`bun test src/pricecheck/core`).
+// synthesised, its defences, and a weapon's damage per second as the trade site counts it (at 20% quality).
+// An item of the official client's Traditional Chinese is searched on the official site in English: its names as the
+// dictionary has them (`siteNamed`). No NSH in it (`bun test src/pricecheck/core`).
 import { stripModPatch } from "../../patch/core";
 
 export type Rarity = "normal" | "magic" | "rare" | "unique" | "currency" | "gem" | "card" | "other";
@@ -220,7 +220,7 @@ function damageOf(value: string | undefined): number {
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** A weapon's damage per second as the trade site counts it, its physical damage at 20% quality when its quality is
- * less (the physical damage's increases `increased` %, its mods'), Awakened PoE Trade's way. */
+ * less (the physical damage's increases `increased` %, its mods'). */
 export function weaponDps(w: { physical: number; elemental: number; chaos: number; aps: number }, quality: number, increased: number) {
   const q20 = quality < 20 ? (100 + increased + 20) / (100 + increased + quality) : 1;
   const pdps = w.physical * q20 * w.aps;

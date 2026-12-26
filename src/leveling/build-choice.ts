@@ -1,0 +1,100 @@
+// The build guides loaded (src/leveling/builds/*.json, core/builds.ts) and what the player chose of them, kept in Storage:
+// each game's build and variant, the stage shown, the steps ticked, and whether the tab shows the campaign or the guide.
+import { openUrl, signal, Storage } from "nsh";
+import { t } from "nsh/i18n";
+import { Pob } from "pobt/native";
+import { language, tr } from "../editor/i18n";
+import { loadMarket, siteQuery, siteUrl } from "../editor/market-realm";
+import { toast } from "../ui";
+import { type Build, type Refs, searchJson, type Variant } from "./core/builds";
+import type { GameId } from "./store";
+import refsUrl from "./data/builds-ref.json?url";
+import deadeyeUrl from "./builds/poe1-deadeye-ice-shot.json?url";
+import permafrostUrl from "./builds/poe2-mercenary-permafrost.json?url";
+
+/** Every guide shipped, in the order they are listed. */
+const URLS = [deadeyeUrl, permafrostUrl];
+
+export const builds = signal<Build[] | null>(null);
+export const refs = signal<Refs | null>(null);
+
+let asked: Promise<void> | undefined;
+
+export function loadBuilds(): Promise<void> {
+  asked ??= (async () => {
+    const load = (url: string) => fetch(url).then((r) => r.json());
+    const [all, ref] = await Promise.all([Promise.all(URLS.map(load)), load(refsUrl)]);
+    refs.set(ref as Refs);
+    builds.set(all as Build[]);
+  })();
+  return asked;
+}
+
+// ---- what the player chose
+
+export interface Chosen {
+  build: string | null;
+  variant: Variant;
+  /** The stage last shown: where the guide opens with no log to say where the player is. */
+  stage: string | null;
+}
+
+interface Kept extends Record<GameId, Chosen> {
+  view: "campaign" | "guide";
+  /** The setup alone: links, passives and gear, for who knows the rest. */
+  brief: boolean;
+  /** The steps ticked, `<build>/<stage>/<step>`. */
+  done: string[];
+}
+
+const KEY = "leveling.build";
+const NONE: Chosen = { build: null, variant: "start", stage: null };
+export const kept = signal<Kept>({ view: "campaign", brief: false, done: [], poe1: NONE, poe2: NONE });
+
+let read: Promise<void> | undefined;
+
+/** Reads what was kept, once. */
+export function loadChosen(): Promise<void> {
+  read ??= (async () => {
+    const s = await Storage.getItem(KEY).catch(() => null);
+    if (s) kept.set({ ...kept(), ...(JSON.parse(s) as Kept) });
+  })().catch((e) => console.error("leveling: the build kept could not be read", e));
+  return read;
+}
+
+export function keep(change: Partial<Kept>) {
+  kept.set({ ...kept(), ...change });
+  void Storage.setItem(KEY, JSON.stringify(kept())).catch(() => {});
+}
+
+export const choose = (game: GameId, change: Partial<Chosen>) => keep({ [game]: { ...kept()[game], ...change } });
+
+/** The guide chosen for `game`; undefined when none is (or it ships no more). Reactive. */
+export const buildOf = (game: GameId): Build | undefined => builds()?.find((b) => b.game === game && b.id === kept()[game].build);
+
+export const stepKey = (b: Build, stage: string, step: string) => `${b.id}/${stage}/${step}`;
+export const tick = (key: string, on: boolean) => keep({ done: on ? [...kept().done, key] : kept().done.filter((k) => k !== key) });
+/** Unticks every step of a build: a new character. */
+export const untickAll = (b: Build) => keep({ done: kept().done.filter((k) => !k.startsWith(`${b.id}/`)) });
+
+// ---- names, and buying
+
+/** An item's or a gem's name in the language in use, as the game writes it. Reactive. */
+export function gameName(game: GameId, name: string, kind: "gem" | "unique" | "base", support = false): string {
+  tr("");
+  const lang = language();
+  if (lang === null) return name;
+  const [own] = JSON.parse(Pob.gameNames(game, lang, JSON.stringify([{ name: support && game === "poe1" ? `${name} Support` : name, kind }]))) as string[];
+  // a support's mark after its name says what its place in a link already does
+  return (own || name).replace(/\s*[（(]辅[）)]$/, "").replace(/ Support$/, "");
+}
+
+/** Opens `query` on the trade site of the realm and the league chosen in the title bar. */
+export async function buy(game: GameId, query: object) {
+  const { realm, league } = await loadMarket(game);
+  if (!league) {
+    toast(t("leveling.build.noLeague"), "error");
+    return;
+  }
+  openUrl(`${siteUrl(realm)}/search/${encodeURIComponent(league)}?q=${encodeURIComponent(siteQuery(realm, searchJson(query)))}`);
+}

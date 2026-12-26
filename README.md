@@ -76,13 +76,13 @@ Currency Exchange, each with its risk and its steps). In Chinese, items are name
 
 ## Price check
 
-The Market tab's **Price check**, as poenavi's ぽえとれ and Awakened PoE Trade do: turn on its hotkey (Ctrl+D, any
+The Market tab's **Price check**: turn on its hotkey (Ctrl+D, any
 keys you like) and press it pointing at an item in the game; POBT copies it as you would (the game's own Ctrl+C) and
 shows its price in a small window over the game. Or have it price every item you copy. The text is read in English,
 Tencent's Simplified Chinese, Traditional Chinese and Korean.
 
 - Prices are the live listings of the trade site of the game and realm chosen in the title bar (the official site,
-  Tencent's, Garena's, Kakao's), searched as Awakened PoE Trade searches them: a unique by its name and base, a gem by
+  Tencent's, Garena's, Kakao's): a unique by its name and base, a gem by
   its level and quality, a rare by its type and its mods (read as the site's stats, at nine tenths of their rolls),
   with links, item level and corrupted as filters. The window lists them to tick, untick and change, and searches again;
   it shows the cheapest listings, each in its own currency with how many ask it, and opens the search on the site.
@@ -114,19 +114,17 @@ WeGame) and takes any other folder.
 
 ## Leveling
 
-The **Leveling** tab follows the campaign as you play, the way [poenavi](https://github.com/buri34/poenavi) does, from
-the game's log (`logs/Client.txt` beside the game), to show where you are and how to go on. It finds the games
-installed in the usual places (Steam, the standalone client, Tencent's WeGame), or takes a log you add when none is
-found; with several, each is a tab.
+The **Leveling** tab follows the campaign as you play, from the game's log (`logs/Client.txt` beside the game), to show
+where you are and how to go on. It finds the games installed in the usual places (Steam, the standalone client,
+Tencent's WeGame), or takes a log you add when none is found; with several, each is a tab.
 
 - **Now**: the area you are in, its act and level, the visit it is, a town or a waypoint.
-- **Guide**: poenavi's guide to the area, translated (English, Simplified Chinese in Tencent's words, Traditional
+- **Guide**: a guide to the area (English, Simplified Chinese in Tencent's words, Traditional
   Chinese, Korean): what to do, which way to go, how to tell the layout from where you start, tips; by your visit of
   the area (the first, the second…), how far you are (an area reached, a boss met), and the route chosen of Act 3 and
   Act 8.
-- **Map**: the layouts an area may have (the game picks one), [Exile UI](https://github.com/Lailloken/Exile-UI)'s maps
-  made vector paths (a few KB each, in the app): what the map looks like at the start, to tell your layout by, then the
-  whole layout with its exits and waypoint. Press one to see it big.
+- **Map**: the layouts an area may have (the game picks one): what the map looks like at the start, to tell your layout
+  by, then the whole layout with its exits and waypoint. Press one to see it big.
 - **Act map**: the act's areas joined by the ways between them, laid out from where each leads (not the game's own
   picture): where you are and have been, towns and waypoints, and on each area what is there, its bosses and the kinds
   of reward you choose to see (passive points, gems, permanent bonuses, ascendancy trials, crafting recipes…). Press an
@@ -135,29 +133,34 @@ found; with several, each is a tab.
   into The Submerged Passage", "On visit 2"); its quests, the optional ones tagged, with what each gives; its bosses,
   the points of Path of Exile 2's world map, its crafting recipe, and where it leads. The names of areas are ways to
   their pages; the areas before it you have not been to are said first. A town lists its act's quests.
+- **Build guide**: choose a class and a build, then a league's start or a character with currency, and read one guide from
+  the first area to maps: each stage's gem links with where each gem comes from, passives, gear, what to do in which area
+  and what commonly goes wrong. It opens at the stage your character is at, the areas it names lead to their pages, steps
+  can be ticked, and **Setup only** leaves just the links, gear and passives. Gems and gear open on the trade site of the
+  realm in the title bar. Two builds so far: an Ice Shot Deadeye (Path of Exile) and a Permafrost Mercenary (Path of
+  Exile 2). [How to add one](src/leveling/builds/README.md).
 - **Your note** on an area, shown in the overlay too, and **Route presets**: each keeps your notes and the routes
   chosen, copied as text to share, and added from one pasted.
 - **Route**: each act's areas in the order you meet them, where you are and have been, and their levels.
 - **Overlay**: a small see-through window over the game with the area, its short guide and direction, what the area
   gives, your note, and its map (folded away when you want), to glance at while you run; on Windows, only over the
-  game if you ask (hidden while another program is in front of it). **Speak the guide** reads each area's short guide aloud as
-  you go in, with the system's voice of your language.
-- **Labyrinth** (Path of Exile): the day's layout of a difficulty from [poelab](https://www.poelab.com), the way
-  [Exile UI](https://github.com/Lailloken/Exile-UI)'s lab overlay does it. **Open poelab's lab layout** shows poelab's
-  page of the day's lab in a window of POBT's, as it is on poelab.com (its ads too): the page's compass file (the
-  `.json` linked under the layout) is taken from the page itself, as you would download it, and the window closes. A
-  compass file you downloaded can be opened or dropped on the card, or its JSON pasted. While you run it, the room
-  you are in is drawn large, on the page and in the overlay (in place of the area's map): its doors where the compass
-  puts them (north-east, west…), each with the room it leads to and what is in that room, the door on the shortest way
-  to Izaro green and tagged, and "Next: the north-east door, to …" said over it. The rooms' own shapes are not drawn:
-  no picture of them is free to use, so a room is a box with its doors on its sides. Under it, the whole layout: each
-  room named in your language (Tencent's Chinese of that difficulty), keys, golden and silver doors, darkshrines,
-  Argus and traps as icons, the trials and Izaro, the way to Izaro, where you are and have been. A layout of another
-  difficulty than the one you run is said to be, with the right one a press away. The log names each room the game makes by its area's id, on every client and in every language; the game's
-  name of it (data/labyrinth.json, from the game's files) is the compass's, and of the rooms of that name, it is the one
-  beside the room you came from (the one gone back to by its seed). When it cannot tell, press the room you are in.
-  A layout is kept until the day changes (midnight UTC). Please support poelab: keep its site open while you run the
-  lab, with your ad blocker off.
+  game if you ask (hidden while another program is in front of it). **Speak the guide** reads each area's short guide
+  aloud as you go in, with the system's voice of your language.
+- **Labyrinth** (Path of Exile): the day's layout of a difficulty from [poelab](https://www.poelab.com). **Open poelab's
+  lab layout** shows poelab's page of the day's lab in a window of POBT's, as it is on poelab.com (its ads too): the
+  page's compass file (the `.json` linked under the layout) is taken from the page itself, as you would download it, and
+  the window closes. A compass file you downloaded can be opened or dropped on the card, or its JSON pasted. While you
+  run it, the room you are in is drawn large, on the page and in the overlay (in place of the area's map): its doors
+  where the compass puts them (north-east, west…), each with the room it leads to and what is in that room, the door on
+  the shortest way to Izaro green and tagged, and "Next: the north-east door, to …" said over it. The rooms' own shapes
+  are not drawn: no picture of them is free to use, so a room is a box with its doors on its sides. Under it, the whole
+  layout: each room named in your language (Tencent's Chinese of that difficulty), keys, golden and silver doors,
+  darkshrines, Argus and traps as icons, the trials and Izaro, the way to Izaro, where you are and have been. A layout
+  of another difficulty than the one you run is said to be, with the right one a press away. The log names each room the
+  game makes by its area's id, on every client and in every language; the game's name of it (data/labyrinth.json, from
+  the game's files) is the compass's, and of the rooms of that name, it is the one beside the room you came from (the
+  one gone back to by its seed). When it cannot tell, press the room you are in. A layout is kept until the day changes
+  (midnight UTC). Please support poelab: keep its site open while you run the lab, with your ad blocker off.
 
 Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in every client and language, so
 Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). It reads the
@@ -320,12 +323,11 @@ welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding), the planner POBT runs.
 - [PoeCharm2](https://github.com/Chuanhsing/PoeCharm2), whose contributors wrote the translations ([`trs/SOURCE.md`](trs/SOURCE.md)).
 - [Native Shell](https://nsh.dev), the framework POBT is built with.
-- [poenavi](https://github.com/buri34/poenavi) (MIT, by Buri), whose leveling navigator the Leveling tab follows, and
-  whose guide it shows, translated; [Exile UI](https://github.com/Lailloken/Exile-UI) (MIT, by Lailloken), whose maps of
-  the areas' layouts it shows and whose lab overlay its Labyrinth follows; [poelab](https://www.poelab.com), whose
-  daily Labyrinth layouts it draws, from the compass file you load; [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (MIT), its campaign's areas, quests and gems.
-- [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) (MIT, by SnosMe), whose price check the Price check
-  follows: an item's mods read as the trade site's stats, the filters made from them, the listings and the bulk exchange.
+- [poenavi](https://github.com/buri34/poenavi) (MIT, by Buri), whose guide the Leveling tab shows, translated; [Exile
+  UI](https://github.com/Lailloken/Exile-UI) (MIT, by Lailloken), its maps of the areas' layouts;
+  [poelab](https://www.poelab.com), whose daily Labyrinth layouts it draws, from the compass file you load;
+  [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (MIT), its campaign's areas, quests and gems.
+- [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) (MIT, by SnosMe): parts of the price check.
 
 Path of Exile is a trademark of Grinding Gear Games. POBT is not affiliated with Grinding Gear Games or the Path of
 Building Community. POBT is licensed under the [Apache License 2.0](LICENSE).

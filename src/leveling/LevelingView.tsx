@@ -4,7 +4,7 @@
 import { computed, effect, signal, Text, untracked, View } from "nsh";
 import { createNavStack, NavStack } from "nsh/base";
 import { t } from "nsh/i18n";
-import { Badge, Button, Card, Empty, Icon, IconButton, Popover, Row, Spinner, toast } from "../ui";
+import { Badge, Button, Card, Empty, Icon, IconButton, Popover, Row, Segmented, Spinner, toast } from "../ui";
 import { isTencent, marketRealm } from "../editor/market-realm";
 import { Page } from "../market/ui/Page";
 import { appGame } from "../app-settings";
@@ -22,6 +22,9 @@ import { labAreaName } from "./compass";
 import { LabCard } from "./Lab";
 import { followWatch } from "./watch";
 import { WatchPanel } from "./CheckUp";
+import { BuildGuide, BuildNow } from "./BuildGuide";
+import { joinGuides } from "./guide-source";
+import { keep, kept, loadBuilds, loadChosen } from "./build-choice";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
 
@@ -102,6 +105,9 @@ function RouteCard(props: { campaign: Campaign; run: Run | undefined; act: strin
   );
 }
 
+/** The area whose page the build guide asked for: the campaign opens on it. */
+const askedArea = signal<string | null>(null);
+
 /** One log's tab. */
 function LogPanel(props: { w: Watched; campaign: Campaign }) {
   const run = () => props.w.progress.runs.at(-1);
@@ -127,7 +133,10 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
   const entered = computed(() => `${here()}:${props.w.progress.area?.seed}`);
   effect(() => {
     entered();
-    untracked(() => go(null));
+    untracked(() => {
+      go(askedArea());
+      askedArea.set(null);
+    });
   });
   // Path of Exile 2's 1.0 made Acts 5 and 6 of what were the interludes: Tencent's client, not on 1.0 yet, has the
   // interludes still and the others Acts 5 and 6 only. The act the player is in always shows.
@@ -142,8 +151,9 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
       <If when={props.w.error}>{(e) => <Text class="text-sm text-destructive">{e()}</Text>}</If>
       <If when={props.w.ready} else={<View class="flex-row items-center gap-2"><Spinner size="sm" /><Text class="text-sm text-muted-foreground">{t("leveling.reading")}</Text></View>}>
         <NowBar w={props.w} campaign={props.campaign} run={run()} />
-        <WatchPanel w={props.w} campaign={props.campaign} onArea={go} />
         <ActCard campaign={props.campaign} facts={known()} act={act()} acts={acts()} here={here()} shown={shown()} visited={run()?.visited ?? []} onAct={(a) => picked.set(a)} onArea={go} />
+        <WatchPanel w={props.w} campaign={props.campaign} onArea={go} />
+        <BuildNow w={props.w} campaign={props.campaign} area={shown()} onArea={go} />
         <View class="flex-row flex-wrap items-start gap-4">
           <View class="min-w-[440px] flex-[3] gap-4">
             <If when={inside()}>
@@ -182,6 +192,9 @@ function LevelingPage() {
   void startLeveling();
   void loadLevelingSettings();
   void loadPresets();
+  void loadBuilds();
+  void loadChosen();
+  joinGuides();
   const chosen = signal<string | null>(null);
   // the logs of the game and realm chosen in the title bar (Tencent's client's, or the others'; those whose game no
   // area has said yet too), the latest played first
@@ -205,6 +218,10 @@ function LevelingPage() {
   });
   followVoice(here);
   followWatch(shown, campaignShown);
+  const openArea = (id: string) => {
+    askedArea.set(id);
+    keep({ view: "campaign" });
+  };
   const add = async () => {
     try {
       const log = await addLog();
@@ -229,23 +246,34 @@ function LevelingPage() {
       }
     >
       <Overlay here={() => here()} w={shown} campaign={campaignShown} />
+      <Segmented
+        label={t("leveling.title")}
+        items={[
+          { value: "campaign", label: t("leveling.build.campaign"), testID: "view-campaign" },
+          { value: "guide", label: t("leveling.build.title"), testID: "view-guide" },
+        ]}
+        value={kept().view}
+        onChange={(view) => keep({ view })}
+      />
       <If when={searched() ? campaigns() : null} else={<Spinner />}>
         {(all) => (
-          <If
-            when={shown()}
-            else={
-              watched().length ? (
-                <Empty icon="file-text" title={t("leveling.noLogs")} description={t("leveling.otherGame", { game: `${gameName(appGame())} · ${tencent() ? t("patch.tencent") : t("patch.official")}` })} action={<Button label={t("leveling.add")} icon="file-plus" onPress={add} />} />
-              ) : (
-                <Empty icon="file-text" title={t("leveling.noLogs")} description={t("leveling.noLogsHint")} action={<Button label={t("leveling.add")} icon="file-plus" onPress={add} />} />
-              )
-            }
-          >
-            {(w) => (
-              <Each of={[w().log]} key={(x) => x}>
-                {() => <LogPanel w={shown()!} campaign={all()[shown()!.game ?? appGame()]} />}
-              </Each>
-            )}
+          <If when={kept().view === "campaign"} else={<BuildGuide w={shown()} campaign={all()[appGame()]} onArea={shown() ? openArea : undefined} />}>
+            <If
+              when={shown()}
+              else={
+                watched().length ? (
+                  <Empty icon="file-text" title={t("leveling.noLogs")} description={t("leveling.otherGame", { game: `${gameName(appGame())} · ${tencent() ? t("patch.tencent") : t("patch.official")}` })} action={<Button label={t("leveling.add")} icon="file-plus" onPress={add} />} />
+                ) : (
+                  <Empty icon="file-text" title={t("leveling.noLogs")} description={t("leveling.noLogsHint")} action={<Button label={t("leveling.add")} icon="file-plus" onPress={add} />} />
+                )
+              }
+            >
+              {(w) => (
+                <Each of={[w().log]} key={(x) => x}>
+                  {() => <LogPanel w={shown()!} campaign={all()[shown()!.game ?? appGame()]} />}
+                </Each>
+              )}
+            </If>
           </If>
         )}
       </If>

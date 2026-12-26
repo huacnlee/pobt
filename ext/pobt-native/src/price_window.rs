@@ -1,4 +1,4 @@
-//! What the price check's window is placed and closed by, as Awakened PoE Trade's is: the game's window (its client
+//! What the price check's window is placed and closed by: the game's window (its client
 //! area on the screen, `POEWindowClass`, Path of Exile's and Path of Exile 2's, Tencent's clients too), and the
 //! pointer with the modifier keys held. In the screen's pixels; Windows only.
 

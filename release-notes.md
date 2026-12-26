@@ -49,6 +49,11 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Market: Sales lists what you sold on the trade site by day, with the income in the currency you choose, and exports it
   as CSV.
 - The title bar shows what a Divine Orb is worth, and warns when that price is old.
+- Leveling, Build guide: choose a class and a build and read one illustrated guide from the first area to maps, for a
+  league's start or a character with currency: gem links and where each gem comes from, passives, gear, what to do in
+  which area and what commonly goes wrong. It opens at your character's stage, steps can be ticked, Setup only leaves
+  just the setup, and gems and gear open on the trade site of your realm. First builds: Ice Shot Deadeye (Path of
+  Exile) and Permafrost Mercenary (Path of Exile 2).
 - Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
   Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to

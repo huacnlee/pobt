@@ -1,5 +1,5 @@
-// The price check's page (a section of the Market tab: 查价) and its window, laid out as Awakened PoE Trade's (MIT)
-// and the Chinese checkers' "pick the filters, then search" panel. The page: how to check (the hotkey, its keys,
+// The price check's page (a section of the Market tab: 查价) and its window: pick the filters, then search.
+// The page: how to check (the hotkey, its keys,
 // watching the clipboard, the mods ticked as an item opens, how far under a roll its least starts) and the item checked
 // last as the window shows it. The window: one column over the game, the game's height beside the panel the item was
 // in (kept where the player moves it): the item's name, base and type to search it by; its rarity and states
@@ -290,7 +290,7 @@ const Head = (props: { label: string; class: string }) => <Text class={`text-xs 
 const ROW = "h-6 flex-row items-center gap-1.5 px-1";
 const stripe = (i: number) => (i % 2 ? "bg-foreground/5" : "");
 
-/** A search's listings a row each, cheapest first (Awakened PoE Trade's result table): price, item level and quality
+/** A search's listings a row each, cheapest first: price, item level and quality
  * when the site gave them, the seller, how long ago it was listed; under them, what the stack copied is worth at the
  * cheapest when it stacks. */
 function ListingTable(props: { c: Checked }) {
@@ -339,7 +339,7 @@ function ListingTable(props: { c: Checked }) {
   );
 }
 
-/** What the stack copied and a full stack are worth (Awakened PoE Trade's stack value). */
+/** What the stack copied and a full stack are worth. */
 function Worth(props: { have: { amount: number; total: number }; stack: { amount: number; total: number } | null; currency: string }) {
   return (
     <View class="mt-1 flex-row flex-wrap gap-x-4 rounded-sm border border-dashed border-border px-1.5 py-0.5">
@@ -351,7 +351,7 @@ function Worth(props: { have: { amount: number; total: number }; stack: { amount
   );
 }
 
-/** The bulk exchange's offers of one currency, cheapest for one first (Awakened PoE Trade's bulk table): what one
+/** The bulk exchange's offers of one currency, cheapest for one first: what one
  * costs, what is paid for how many, the seller's stock, how many times the bulk can be bought, how long ago; then what
  * the stack copied and a full stack are worth at the cheapest. */
 function OfferTable(props: { c: Checked; have: string }) {

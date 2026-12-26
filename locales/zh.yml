@@ -835,6 +835,54 @@ leveling:
         title: "前面阶段的天赋没点：%{passives}"
         why: "攻略在本阶段之前就点了它们。"
         next: "不是有意跳过的话，接下来先点它们。"
+  build:
+    title: 流派攻略
+    campaign: 剧情
+    choose: 选择流派
+    chooseHint: 从第一个区域到异界的完整攻略，每个阶段都有连线、装备和天赋。
+    game: 游戏
+    class: 职业
+    none: 这款游戏还没有攻略。
+    other: 换一个流派
+    variant: 开局方式
+    start: 赛季开荒
+    rich: 有通货
+    show: 显示
+    full: 完整攻略
+    brief: 只看配置
+    stages: 阶段
+    levels: "%{from} 到 %{to} 级"
+    here: 你在这里
+    links: 宝石连线
+    steps: 要做的事
+    gear: 装备
+    passives: 天赋
+    wrong: 常见问题
+    about: 流派说明
+    rotation: 按键与手法
+    mechanics: 原理
+    ascendancy: 升华
+    judge: 适不适合你
+    strengths: 优点
+    weaknesses: 缺点
+    unverified: 未核实
+    checked: "按 %{patch} 核对，%{date}"
+    tencent: "这份攻略针对 %{patch}，腾讯服可能还没有其中的全部内容。名称和交易链接用的是腾讯服的。"
+    set: "武器组 %{n}"
+    again: 清除所有勾选
+    open: 打开攻略
+    nowHint: 选一个流派，剧情旁边会显示它在每一章需要什么。
+    fromLevel: "%{level} 级起"
+    buy: "在交易网站搜索%{name}"
+    search: 搜索
+    noLeague: 还不知道交易网站的赛季，请在标题栏选择。
+    given: "%{act}任务“%{quest}”奖励"
+    sold: "%{act}任务“%{quest}”后，%{npc}出售"
+    traded: 向其他玩家购买
+    uncutSkill: "%{n} 级或以上未切割的技能宝石"
+    uncutSpirit: "%{n} 级或以上未切割的精魂宝石"
+    uncutSupport: "%{n} 级或以上未切割的辅助宝石"
+    fromAscendancy: 升华天赋给予
   map: 地图
   noMap: 这个区域没有布局图。
   mapHint: "地图来自 Exile UI（Lailloken，MIT），与游戏内地图画法一致。每个区域游戏会随机一种布局：对照刚进区域时的游戏地图（Tab），点选长得一样的那张；如需再往里走一段，继续点选，直到得出完整布局。"
@@ -1214,7 +1262,7 @@ price:
   search: 搜索
   tradeHint: 在交易网站打开这个搜索
   close: 关闭
-  notes: 价格是标题栏所选游戏和服务器的交易网站实时挂单（通货和命运卡取自通货交易），搜索方式参照 Awakened PoE Trade。POBT 只读取游戏复制出的文字：它像你一样按下 Ctrl+C。
+  notes: 价格是标题栏所选游戏和服务器的交易网站实时挂单（通货和命运卡取自通货交易）。POBT 只读取游戏复制出的文字：它像你一样按下 Ctrl+C。
   rarity:
     normal: 普通
     magic: 魔法

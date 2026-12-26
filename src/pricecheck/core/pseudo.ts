@@ -1,4 +1,4 @@
-// The trade site's pseudo stats an item's mods add up to, Awakened PoE Trade's rules (MIT, its filters/pseudo): total
+// The trade site's pseudo stats an item's mods add up to: total
 // maximum life (life and half the strength), mana (mana and half the intelligence), elemental resistance (each
 // resistance once per element it gives), all resistances (chaos too), chaos resistance, each attribute, all
 // attributes, energy shield, attack and cast speed, movement speed. A total is made when a mod of it is there (life

@@ -1,4 +1,4 @@
-// An item copied, priced by the live listings of the trade site of the realm chosen, Awakened PoE Trade's way (MIT):
+// An item copied, priced by the live listings of the trade site of the realm chosen:
 // its search made of filters the player can change before it runs (its name, base or category, its rarity, corrupted,
 // mirrored, fractured, split, synthesised, its influences, item level, links, sockets, quality, gem level, defences,
 // damage per second, its mods and pseudo totals with the values they roll, the listings' status, the currency asked
@@ -72,14 +72,13 @@ export interface StartOptions {
 /** Whether an item is priced by the bulk exchange (a currency, a card, a fragment: what stacks). */
 export const isBulk = (item: CopiedItem) => item.rarity === "currency" || item.rarity === "card" || (item.rarity === "normal" && item.stack > 1);
 
-/** The least a roll `v` is searched at, `spread` percent under it (of a negative one, over it): Awakened PoE Trade's
- * default range is ten. */
+/** The least a roll `v` is searched at, `spread` percent under it (of a negative one, over it). */
 export const rollFloor = (v: number, spread = 10) => Math.round(v * (1 - (Math.sign(v) * spread) / 100) * 10) / 10;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** The least a mod is searched at: `spread` percent under its value, not under the least its tier rolls; a unique's,
- * whose mods have one tier, by that much of what it rolls between, a perfect roll as it is (Exiled Exchange 2's). */
+ * whose mods have one tier, by that much of what it rolls between, a perfect roll as it is. */
 function modFloor(m: ModFilter, spread: number, unique: boolean): number | null {
   if (m.min === null) return null;
   if (!m.roll) return rollFloor(m.min, spread);
@@ -121,7 +120,7 @@ const WEIGHTY = (m: ModFilter) => m.tier !== undefined && m.tier <= 2;
 /** The mods of an item's search, its pseudo totals first, ticked as the player chose ("none": none), else
  * ("auto"): a unique's explicit mods and enchants, not its implicits or totals; another item's high tiers (1 and 2)
  * and the totals a high tier makes, a total ticked in place of its mods; with no tiers known (a plain copy), its
- * explicit mods and enchants, its life and elemental resistance totals in place of theirs (Awakened PoE Trade's). Each
+ * explicit mods and enchants, its life and elemental resistance totals in place of theirs. Each
  * roll's least `spread` percent under it (`modFloor`). A unique with more than three mods that vary is searched by those
  * rolled well: any other of it has the poor ones as good or better. */
 export function startMods(item: CopiedItem, mods: ModFilter[], totals: PseudoMod[], o: StartOptions = {}): ModFilter[] {
@@ -201,7 +200,7 @@ export function defaultFilters(item: CopiedItem, mods: ModFilter[], o: StartOpti
     ev: range(false, floor(item.defences.ev)),
     es: range(false, floor(item.defences.es)),
     ward: range(false, floor(item.defences.ward)),
-    // a weapon not unique is priced by its damage per second first (Awakened PoE Trade's)
+    // a weapon not unique is priced by its damage per second first
     dps: range(!!item.weapon?.dps && !unique, floor(item.weapon?.dps)),
     pdps: range(false, floor(item.weapon?.pdps)),
     edps: range(false, floor(item.weapon?.edps)),

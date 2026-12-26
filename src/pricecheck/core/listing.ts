@@ -1,4 +1,4 @@
-// What the trade site answered for an item checked, as Awakened PoE Trade shows it (MIT): a search's listings one row
+// What the trade site answered for an item checked: a search's listings one row
 // each, cheapest first as the site gave them, a seller's listings at one price on one row with how many there are;
 // the bulk exchange's offers by the currency they ask, cheapest for one first, each with how many the seller has and
 // how many times its bulk can be bought; how long ago each was listed; what the player's stack is worth at the

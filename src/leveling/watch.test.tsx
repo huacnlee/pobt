@@ -113,3 +113,23 @@ test("the maps out of reach, on the page and in the overlay: asked for once, not
   await new Promise((r) => setTimeout(r, 1500));
   expect(app.requests().filter((r) => r.url.includes("Exile-UI")).length).toBeLessThan(5);
 });
+
+test("with a guide chosen: its stage is calculated too, what differs is said against it, and it opens there", async () => {
+  const asked: any[] = [];
+  const guided = (r: any) => {
+    asked.push(r);
+    const deals = (value: number, done: unknown) => ({ stat: "CombinedDPS", value, done });
+    return { ...one, hits: [], guide: r.guide && { stage: r.guide.stage, mine: deals(100, false), skills: deals(400, 7), tree: deals(900, 7) } };
+  };
+  const chosen = { build: "poe1-deadeye-ice-shot", variant: "start", stage: null };
+  const app = await start(guided, { storage: { "leveling.build": JSON.stringify({ view: "campaign", brief: false, done: [], poe1: chosen, poe2: { ...chosen, build: null } }) } });
+  await app.waitFor("id:watch-vitals", { timeout: 15000 });
+  expect(asked[0].guide.links[0].length).toBeGreaterThan(1);
+  expect(asked[0].guide.passives.length).toBeGreaterThan(3);
+  if (app.shows("id:watch-more")) await app.press("id:watch-more");
+  await app.waitFor("id:watch-damageGuide", { timeout: 3000 });
+  expect(app.texts().some((s) => s.startsWith("Compared with your guide's gems and passives of this stage on your own items: they deal 900, you deal 100 (9.0 times)."))).toBe(true);
+  expect(app.shows("id:watch-links")).toBe(true);
+  await app.press("id:watch-do-damageGuide");
+  await app.waitFor("id:build-guide", { timeout: 3000 });
+});

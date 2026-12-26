@@ -1,0 +1,1948 @@
+{
+  "format": 1,
+  "id": "poe2-mercenary-permafrost",
+  "game": "poe2",
+  "patch": "1.0.1",
+  "checked": "2026-12-26",
+  "class": "Mercenary",
+  "ascendancy": "Tactician",
+  "icon": "Permafrost Bolts",
+  "name": {
+    "en": "Permafrost Mercenary",
+    "zh-rCN": "佣兵冰喷"
+  },
+  "summary": {
+    "en": "Freeze with {gem:Permafrost Bolts}, shatter with {gem:Fragmentation Rounds}. Both are there from the first level and stay to the end.",
+    "zh-rCN": "{gem:Permafrost Bolts} 冻住，{gem:Fragmentation Rounds} 打碎。两个技能一开始就有，一直用到最后。"
+  },
+  "suits": {
+    "en": "A first character of a league, new players too: two buttons, no key item to wait for.",
+    "zh-rCN": "适合赛季首发，也适合新手：两个键，不用等核心装备。"
+  },
+  "strengths": [
+    {
+      "en": "The whole build works from level 1.",
+      "zh-rCN": "1 级就成型。"
+    },
+    {
+      "en": "Frozen monsters do not hit back.",
+      "zh-rCN": "冻住的怪不会还手。"
+    },
+    {
+      "en": "A frozen boss takes up to three explosions.",
+      "zh-rCN": "冻住的首领最多能吃三次爆炸。"
+    }
+  ],
+  "weaknesses": [
+    {
+      "en": "No freeze, no damage: what cannot be frozen is slow to kill.",
+      "zh-rCN": "冻不住就没伤害，冻不了的怪打得慢。"
+    },
+    {
+      "en": "Both skills want close range, and you are fragile without gear.",
+      "zh-rCN": "两个技能都要贴近打，没装备时比较脆。"
+    },
+    {
+      "en": "Better gear makes mana the problem.",
+      "zh-rCN": "装备越好越缺魔力。"
+    }
+  ],
+  "rotation": [
+    {
+      "when": {
+        "en": "Packs",
+        "zh-rCN": "清小怪"
+      },
+      "gems": [
+        "Permafrost Bolts",
+        "Fragmentation Rounds"
+      ],
+      "how": {
+        "en": "Bolts until they freeze, then one round into the middle: the explosion spreads to other frozen monsters.",
+        "zh-rCN": "先射到冻住，再朝中间打一发碎裂，爆炸会传给其他冻住的怪。"
+      }
+    },
+    {
+      "when": {
+        "en": "Rares",
+        "zh-rCN": "精英"
+      },
+      "gems": [
+        "Permafrost Bolts",
+        "Fragmentation Rounds"
+      ],
+      "how": {
+        "en": "Step in close, freeze, then two rounds: a rare's freeze can be spent twice.",
+        "zh-rCN": "贴近冻住，再打两发：精英的冰冻能消耗两次。"
+      }
+    },
+    {
+      "when": {
+        "en": "Bosses",
+        "zh-rCN": "首领"
+      },
+      "gems": [
+        "Permafrost Bolts",
+        "Fragmentation Rounds",
+        "Explosive Grenade"
+      ],
+      "how": {
+        "en": "Freeze, then three rounds. A boss resists a new freeze for a while: throw grenades and dodge until it takes again.",
+        "zh-rCN": "冻住后打三发。之后一段时间冻不上，用榴弹过渡并躲技能，等能冻了再来。"
+      }
+    }
+  ],
+  "mechanics": [
+    {
+      "en": "{gem:Fragmentation Rounds} only explodes on a frozen enemy, and spends the freeze.",
+      "zh-rCN": "{gem:Fragmentation Rounds} 只有打中冰冻的敌人才爆炸，并且会消耗冰冻。"
+    },
+    {
+      "en": "Put {gem:Permafrost Bolts} on weapon set 1 and {gem:Fragmentation Rounds} on set 2, each on its own key. The game swaps for you; one crossbow can serve both sets.",
+      "zh-rCN": "{gem:Permafrost Bolts} 放武器组一，{gem:Fragmentation Rounds} 放武器组二，各绑一个键，游戏会自动切换。一把弩可以两组共用。"
+    },
+    {
+      "en": "Both fire a cone: the closer you stand, the more of it hits.",
+      "zh-rCN": "两个都是扇形散射，站得越近命中越多。"
+    },
+    {
+      "en": "+Projectile skill levels are worth a lot: the explosion grows quickly with the gem's level.",
+      "zh-rCN": "弩上的投射物技能等级很值钱，爆炸伤害随宝石等级涨得很快。"
+    }
+  ],
+  "ascend": [
+    {
+      "names": [
+        "Unleash Hell!"
+      ],
+      "when": {
+        "en": "First trial, act 2",
+        "zh-rCN": "第二章，第一次试炼"
+      },
+      "why": {
+        "en": "Gives {gem:Supporting Fire}, which hits the whole screen and bosses.",
+        "zh-rCN": "给 {gem:Supporting Fire}，全屏打击，首领也打得到。"
+      }
+    },
+    {
+      "names": [
+        "A Solid Plan"
+      ],
+      "when": {
+        "en": "Second trial, act 3",
+        "zh-rCN": "第三章，第二次试炼"
+      },
+      "why": {
+        "en": "Persistent skills reserve much less Spirit: one more of them fits.",
+        "zh-rCN": "持续技能占用的精魂大减，能多开一个。"
+      }
+    },
+    {
+      "names": [
+        "Suppressing Fire",
+        "Right Where We Want Them"
+      ],
+      "when": {
+        "en": "Third trial. Refund {passive:Unleash Hell!}",
+        "zh-rCN": "第三次试炼，同时洗掉 {passive:Unleash Hell!}"
+      },
+      "why": {
+        "en": "Pins what you shoot: safer than more damage while the gear is weak.",
+        "zh-rCN": "射中就定身，装备差的时候比伤害更有用。"
+      }
+    },
+    {
+      "names": [
+        "Polish That Gear"
+      ],
+      "when": {
+        "en": "Fourth trial",
+        "zh-rCN": "第四次试炼"
+      },
+      "why": {
+        "en": "Defence from your gear. With good armour and evasion, trade the pinning for {passive:Stay Light, Use Cover}.",
+        "zh-rCN": "从装备拿防御。护甲和闪避高了以后，把定身换成 {passive:Stay Light, Use Cover}。"
+      }
+    }
+  ],
+  "variants": {
+    "start": {
+      "en": "A league's first character: what drops, vendors and the bench give.",
+      "zh-rCN": "赛季第一个号：掉落、商人和工艺台给什么用什么。"
+    },
+    "rich": {
+      "en": "A later character: a good crossbow bought at each step, and uniques.",
+      "zh-rCN": "有通货的第二个号：每个阶段买把好弩，再加传奇。"
+    }
+  },
+  "stages": [
+    {
+      "id": "act1",
+      "name": {
+        "en": "Act 1",
+        "zh-rCN": "第 1 章"
+      },
+      "from": 1,
+      "to": 15,
+      "acts": [
+        "1"
+      ],
+      "goal": {
+        "en": "Both skills at once, a crossbow of your level, {gem:Herald of Ash}.",
+        "zh-rCN": "先拿两个主技能，换上当前等级的弩，开 {gem:Herald of Ash}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Permafrost Bolts",
+            "Elemental Armament I",
+            "Ice Bite I"
+          ],
+          "role": {
+            "en": "Freezes.",
+            "zh-rCN": "冻住。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Fragmentation Rounds",
+            "Elemental Armament I",
+            "Cold Attunement"
+          ],
+          "role": {
+            "en": "Shatters.",
+            "zh-rCN": "打碎。"
+          },
+          "set": 2
+        },
+        {
+          "gems": [
+            "Explosive Grenade",
+            "Multishot I",
+            "Concentrated Area"
+          ],
+          "role": {
+            "en": "For bosses, and to open a fight.",
+            "zh-rCN": "打首领和开场用。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash",
+            "Magnified Area I",
+            "Searing Flame I"
+          ],
+          "role": {
+            "en": "The first Spirit gem, always on.",
+            "zh-rCN": "第一颗精魂宝石，常开。"
+          }
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Overwhelm"
+          ],
+          "why": {
+            "en": "The first goal.",
+            "zh-rCN": "第一个目标。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Crossbow",
+            "zh-rCN": "弩"
+          },
+          "want": {
+            "en": "Look at the vendor at every level: physical damage first.",
+            "zh-rCN": "每升几级看一次商人，先看物理伤害。"
+          },
+          "bases": [
+            "Tense Crossbow"
+          ],
+          "search": {
+            "category": "weapon.crossbow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|# to Level of all Projectile Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 1
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Crossbow",
+            "zh-rCN": "弩"
+          },
+          "want": {
+            "en": "More freezing from the first level, then attack speed.",
+            "zh-rCN": "开局冻得更快，之后换攻速。"
+          },
+          "uniques": [
+            "Mist Whisper",
+            "Rampart Raptor"
+          ],
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "Life, and cold resistance before the last boss.",
+            "zh-rCN": "生命，打章末首领前补冰抗。"
+          },
+          "search": {
+            "category": "armour.helmet",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "More freezing, resistances, movement speed.",
+            "zh-rCN": "冻得更快，补抗性和移速。"
+          },
+          "uniques": [
+            "Grip of Winter",
+            "Goldrim",
+            "Wanderlust"
+          ],
+          "only": "rich"
+        }
+      ],
+      "steps": [
+        {
+          "id": "gems",
+          "text": {
+            "en": "{area:G1_1}: take {gem:Permafrost Bolts} first, then {gem:Fragmentation Rounds} with the next uncut gem.",
+            "zh-rCN": "{area:G1_1}：先选 {gem:Permafrost Bolts}，下一颗未切割宝石做 {gem:Fragmentation Rounds}。"
+          }
+        },
+        {
+          "id": "beira",
+          "text": {
+            "en": "{area:G1_2}: kill Beira for cold resistance.",
+            "zh-rCN": "{area:G1_2}：击败腐败兽群的贝拉，得冰霜抗性。"
+          }
+        },
+        {
+          "id": "crow",
+          "text": {
+            "en": "{area:G1_11}: kill the Crowbell for two weapon set passive points.",
+            "zh-rCN": "{area:G1_11}：击败悬铃巨鸦，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "mists",
+          "text": {
+            "en": "{area:G1_12}: kill the King in the Mists for 30 Spirit, then make {gem:Herald of Ash}.",
+            "zh-rCN": "{area:G1_12}：击败迷雾之王，得 30 精魂，做 {gem:Herald of Ash}。"
+          }
+        },
+        {
+          "id": "una",
+          "text": {
+            "en": "{area:G1_13_1}: Una's Hut, two weapon set passive points.",
+            "zh-rCN": "{area:G1_13_1}：乌娜的小屋，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "manor",
+          "text": {
+            "en": "{area:G1_15}: kill Candlemass for 20 life.",
+            "zh-rCN": "{area:G1_15}：击败烛火雕像，得 20 生命。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "The round goes off and nothing explodes.",
+            "zh-rCN": "碎裂打出去没爆炸。"
+          },
+          "fix": {
+            "en": "The target was not frozen yet. Watch for the ice before you press it.",
+            "zh-rCN": "目标还没冻住，看到冰再按。"
+          }
+        },
+        {
+          "problem": {
+            "en": "The last boss freezes you.",
+            "zh-rCN": "章末首领把你冻死。"
+          },
+          "fix": {
+            "en": "Cold resistance, and dodge the big swing instead of trading.",
+            "zh-rCN": "补冰抗，大招要躲，不要换血。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act2",
+      "name": {
+        "en": "Act 2",
+        "zh-rCN": "第 2 章"
+      },
+      "from": 15,
+      "to": 32,
+      "acts": [
+        "2"
+      ],
+      "goal": {
+        "en": "The first ascendancy, {gem:Herald of Ice}, longer freezes.",
+        "zh-rCN": "第一次升华，开 {gem:Herald of Ice}，冻得更稳。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Permafrost Bolts",
+            "Elemental Armament II",
+            "Ice Bite I",
+            "Freeze"
+          ],
+          "role": {
+            "en": "Freezes.",
+            "zh-rCN": "冻住。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Fragmentation Rounds",
+            "Elemental Armament I",
+            "Cold Attunement",
+            "Deliberation"
+          ],
+          "role": {
+            "en": "Shatters.",
+            "zh-rCN": "打碎。"
+          },
+          "set": 2
+        },
+        {
+          "gems": [
+            "Explosive Grenade",
+            "Multishot I",
+            "Concentrated Area"
+          ],
+          "role": {
+            "en": "For bosses.",
+            "zh-rCN": "打首领。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ice",
+            "Elemental Armament II",
+            "Magnified Area I",
+            "Cold Attunement"
+          ],
+          "role": {
+            "en": "What you shatter bursts and hits the next pack.",
+            "zh-rCN": "打碎的怪会炸开，带到下一群。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash",
+            "Magnified Area I",
+            "Searing Flame I"
+          ],
+          "role": {
+            "en": "If there is Spirit for it.",
+            "zh-rCN": "精魂够再开。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Supporting Fire",
+            "Brutality I",
+            "Bidding I"
+          ],
+          "role": {
+            "en": "From the ascendancy; it is a minion skill.",
+            "zh-rCN": "升华给的，算召唤物技能。"
+          }
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Remorseless",
+            "Ricochet"
+          ],
+          "why": {
+            "en": "Projectile damage and clear.",
+            "zh-rCN": "投射物伤害和清图。"
+          }
+        },
+        {
+          "names": [
+            "Afterimage"
+          ],
+          "why": {
+            "en": "On the way to the crossbow passives.",
+            "zh-rCN": "去弩天赋的路上顺便点。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Crossbow",
+            "zh-rCN": "弩"
+          },
+          "want": {
+            "en": "The base that loads one more bolt.",
+            "zh-rCN": "多装一发弩箭的底子。"
+          },
+          "bases": [
+            "Varnished Crossbow"
+          ],
+          "search": {
+            "category": "weapon.crossbow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|# to Level of all Projectile Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "slot": {
+            "en": "Rings and amulet",
+            "zh-rCN": "戒指与项链"
+          },
+          "want": {
+            "en": "Added physical damage on rings; lightning resistance before the last boss.",
+            "zh-rCN": "戒指要附加物理伤害；打章末首领前补电抗。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed.",
+            "zh-rCN": "移速。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "kabala",
+          "text": {
+            "en": "{area:G2_4_1}: kill Kabala for two weapon set passive points.",
+            "zh-rCN": "{area:G2_4_1}：击败狂蟒女王卡芭菈，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "trial",
+          "text": {
+            "en": "{area:G2_13}: the first ascendancy trial. Take {passive:Unleash Hell!}",
+            "zh-rCN": "{area:G2_13}：第一次升华试炼，点 {passive:Unleash Hell!}"
+          }
+        },
+        {
+          "id": "letter",
+          "text": {
+            "en": "{area:G2_8}: find the Final Letter, two weapon set passive points.",
+            "zh-rCN": "{area:G2_8}：找到最后的书信，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "sisters",
+          "text": {
+            "en": "{area:G2_9_2}: the Sisters of Garukhan give lightning resistance.",
+            "zh-rCN": "{area:G2_9_2}：格鲁坎的姐妹给闪电抗性。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "The boss will not freeze again.",
+            "zh-rCN": "首领冻不上第二次。"
+          },
+          "fix": {
+            "en": "That is the game's rule for a while after each freeze. Grenades, dodge, then again.",
+            "zh-rCN": "每次冻过之后会有一段时间冻不上，先用榴弹、躲技能，再来。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Not enough Spirit.",
+            "zh-rCN": "精魂不够。"
+          },
+          "fix": {
+            "en": "One herald is fine until act 3.",
+            "zh-rCN": "第三章前开一个捷就行。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act3",
+      "name": {
+        "en": "Act 3",
+        "zh-rCN": "第 3 章"
+      },
+      "from": 32,
+      "to": 45,
+      "acts": [
+        "3"
+      ],
+      "goal": {
+        "en": "The second ascendancy and a third persistent skill.",
+        "zh-rCN": "第二次升华，多开一个持续技能。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Permafrost Bolts",
+            "Elemental Armament II",
+            "Ice Bite I",
+            "Freeze"
+          ],
+          "role": {
+            "en": "Freezes.",
+            "zh-rCN": "冻住。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Fragmentation Rounds",
+            "Elemental Armament I",
+            "Cold Attunement",
+            "Deliberation"
+          ],
+          "role": {
+            "en": "Shatters.",
+            "zh-rCN": "打碎。"
+          },
+          "set": 2
+        },
+        {
+          "gems": [
+            "Explosive Grenade",
+            "Multishot I",
+            "Concentrated Area"
+          ],
+          "role": {
+            "en": "For bosses.",
+            "zh-rCN": "打首领。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ice",
+            "Elemental Armament II",
+            "Magnified Area I",
+            "Cold Attunement"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash",
+            "Magnified Area I",
+            "Searing Flame I"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Wind Dancer"
+          ],
+          "role": {
+            "en": "The third one, for evasion.",
+            "zh-rCN": "第三个，补闪避。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Supporting Fire",
+            "Brutality I",
+            "Bidding I"
+          ],
+          "role": {
+            "en": "Keep it up.",
+            "zh-rCN": "保持在场。"
+          }
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Reusable Ammunition",
+            "Efficient Loading",
+            "Full Salvo"
+          ],
+          "why": {
+            "en": "The crossbow passives, taken together: less time reloading.",
+            "zh-rCN": "弩天赋一起点，少花时间装填。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Crossbow",
+            "zh-rCN": "弩"
+          },
+          "want": {
+            "en": "Physical damage and projectile skill levels.",
+            "zh-rCN": "物理伤害和投射物技能等级。"
+          },
+          "search": {
+            "category": "weapon.crossbow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|# to Level of all Projectile Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "Evasion, or armour and evasion, with life.",
+            "zh-rCN": "闪避或甲闪底，带生命。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed and resistances.",
+            "zh-rCN": "移速和抗性。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "silver",
+          "text": {
+            "en": "{area:G3_3}: kill Mighty Silverfist for two weapon set passive points.",
+            "zh-rCN": "{area:G3_3}：击败威猛银拳，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "blackjaw",
+          "text": {
+            "en": "{area:G3_6_1}: kill Blackjaw for fire resistance.",
+            "zh-rCN": "{area:G3_6_1}：击败遗世的黑颚，得火焰抗性。"
+          }
+        },
+        {
+          "id": "bog",
+          "text": {
+            "en": "{area:G3_7}: kill Ignagduk for 30 Spirit.",
+            "zh-rCN": "{area:G3_7}：击败伊格纳杜克，得 30 精魂。"
+          }
+        },
+        {
+          "id": "chaos",
+          "text": {
+            "en": "{area:G3_10}: the second ascendancy trial. Take {passive:A Solid Plan}.",
+            "zh-rCN": "{area:G3_10}：第二次升华试炼，点 {passive:A Solid Plan}。"
+          }
+        },
+        {
+          "id": "blood",
+          "text": {
+            "en": "{area:G3_16}: the Blood Sacrifice, two weapon set passive points.",
+            "zh-rCN": "{area:G3_16}：生命的奉献，得 2 点武器组天赋。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "Tanky monsters survive.",
+            "zh-rCN": "厚血怪打不死。"
+          },
+          "fix": {
+            "en": "You stand too far: the cone spreads. Step in once they are frozen.",
+            "zh-rCN": "站太远，散射打散了。冻住后上前一步。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Mana runs out.",
+            "zh-rCN": "魔力见底。"
+          },
+          "fix": {
+            "en": "Do not raise every gem at once; {gem:Fragmentation Rounds} first.",
+            "zh-rCN": "别把所有宝石一起升，先升 {gem:Fragmentation Rounds}。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act4",
+      "name": {
+        "en": "Act 4",
+        "zh-rCN": "第 4 章"
+      },
+      "from": 45,
+      "to": 53,
+      "acts": [
+        "4"
+      ],
+      "goal": {
+        "en": "Four supports on both main skills.",
+        "zh-rCN": "两个主技能都连满四个辅助。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Permafrost Bolts",
+            "Elemental Armament II",
+            "Ice Bite II",
+            "Freeze",
+            "Cold Attunement"
+          ],
+          "role": {
+            "en": "Freezes.",
+            "zh-rCN": "冻住。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Fragmentation Rounds",
+            "Elemental Armament II",
+            "Cold Attunement",
+            "Deliberation",
+            "Close Combat II"
+          ],
+          "role": {
+            "en": "Shatters, at close range.",
+            "zh-rCN": "贴近打碎。"
+          },
+          "set": 2
+        },
+        {
+          "gems": [
+            "Explosive Grenade",
+            "Multishot II",
+            "Elemental Armament II",
+            "Concentrated Area"
+          ],
+          "role": {
+            "en": "For bosses.",
+            "zh-rCN": "打首领。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ice",
+            "Elemental Armament II",
+            "Magnified Area II",
+            "Cold Attunement"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash",
+            "Magnified Area I",
+            "Searing Flame II"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Supporting Fire",
+            "Brutality II",
+            "Bidding II"
+          ],
+          "role": {
+            "en": "Keep it up.",
+            "zh-rCN": "保持在场。"
+          }
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Run and Gun",
+            "Spray and Pray"
+          ],
+          "why": {
+            "en": "Shoot while you move.",
+            "zh-rCN": "边走边射。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Crossbow",
+            "zh-rCN": "弩"
+          },
+          "want": {
+            "en": "A new crossbow for this act.",
+            "zh-rCN": "这一章换把新弩。"
+          },
+          "search": {
+            "category": "weapon.crossbow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|# to Level of all Projectile Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Crossbow",
+            "zh-rCN": "弩"
+          },
+          "want": {
+            "en": "Physical damage, projectile levels and attack speed together.",
+            "zh-rCN": "物理、投射物等级、攻速都要。"
+          },
+          "search": {
+            "category": "weapon.crossbow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|# to Level of all Projectile Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 3
+          },
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Rings and amulet",
+            "zh-rCN": "戒指与项链"
+          },
+          "want": {
+            "en": "Added physical damage, life and resistances.",
+            "zh-rCN": "附加物理、生命、抗性。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "slot": {
+            "en": "Gloves",
+            "zh-rCN": "手套"
+          },
+          "want": {
+            "en": "Life and resistances.",
+            "zh-rCN": "生命和抗性。"
+          },
+          "search": {
+            "category": "armour.gloves",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "shark",
+          "text": {
+            "en": "{area:G4_3_1}: kill the Great White One for more armour and evasion.",
+            "zh-rCN": "{area:G4_3_1}：击败巨白鲨，护甲和闪避提高。"
+          }
+        },
+        {
+          "id": "navali",
+          "text": {
+            "en": "{area:G4_4_1}: Navali's Rest gives mana.",
+            "zh-rCN": "{area:G4_4_1}：娜瓦莉之眠，加魔力。"
+          }
+        },
+        {
+          "id": "yama",
+          "text": {
+            "en": "{area:G4_4_2}: kill Yama for two weapon set passive points, and choose a tattoo.",
+            "zh-rCN": "{area:G4_4_2}：击败白之雅玛，得 2 点武器组天赋，再选一个先祖文身。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "Shots miss at range.",
+            "zh-rCN": "远了打不中。"
+          },
+          "fix": {
+            "en": "{gem:Close Combat II} pays only near the target. Close in, or leave it out.",
+            "zh-rCN": "{gem:Close Combat II} 只有贴近才有用，上前打，或者先不放。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Dying while reloading.",
+            "zh-rCN": "装填时被打死。"
+          },
+          "fix": {
+            "en": "Swap to the other skill: the first reloads behind you.",
+            "zh-rCN": "换另一个技能射，前一个会在后台装填。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act5",
+      "name": {
+        "en": "Acts 5 and 6",
+        "zh-rCN": "第 5、6 章"
+      },
+      "from": 53,
+      "to": 65,
+      "acts": [
+        "5",
+        "6"
+      ],
+      "goal": {
+        "en": "Resistances at 75% and a crossbow for the first maps.",
+        "zh-rCN": "三抗到 75%，准备进图用的弩。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Permafrost Bolts",
+            "Elemental Armament II",
+            "Ice Bite II",
+            "Freeze",
+            "Cold Attunement"
+          ],
+          "role": {
+            "en": "Freezes.",
+            "zh-rCN": "冻住。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Fragmentation Rounds",
+            "Elemental Armament II",
+            "Deliberation",
+            "Close Combat II",
+            "Cold Attunement"
+          ],
+          "role": {
+            "en": "Shatters.",
+            "zh-rCN": "打碎。"
+          },
+          "set": 2
+        },
+        {
+          "gems": [
+            "Explosive Grenade",
+            "Elemental Armament II",
+            "Multishot II",
+            "Concentrated Area",
+            "Short Fuse I"
+          ],
+          "role": {
+            "en": "For bosses.",
+            "zh-rCN": "打首领。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ice",
+            "Elemental Armament II",
+            "Magnified Area II",
+            "Cold Attunement"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash",
+            "Magnified Area II",
+            "Searing Flame II"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Wind Dancer",
+            "Maim"
+          ],
+          "role": {
+            "en": "With the Spirit from the Source of the Blight.",
+            "zh-rCN": "用菌潮之源给的精魂开。"
+          },
+          "optional": true
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "The Spring Hare",
+            "The Wild Cat"
+          ],
+          "why": {
+            "en": "Defence, on the way.",
+            "zh-rCN": "顺路补防御。"
+          }
+        },
+        {
+          "names": [
+            "Acceleration",
+            "Enduring Deflection"
+          ],
+          "why": {
+            "en": "Speed and deflection.",
+            "zh-rCN": "速度和偏斜。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Crossbow",
+            "zh-rCN": "弩"
+          },
+          "want": {
+            "en": "Buy or make one before the act 5 boss.",
+            "zh-rCN": "打第五章首领前换一把。"
+          },
+          "search": {
+            "category": "weapon.crossbow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|# to Level of all Projectile Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Crossbow",
+            "zh-rCN": "弩"
+          },
+          "want": {
+            "en": "The one you will use in maps.",
+            "zh-rCN": "直接买进图用的。"
+          },
+          "search": {
+            "category": "weapon.crossbow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|# to Level of all Projectile Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 3
+          },
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "Fire, cold and lightning resistance at 75%.",
+            "zh-rCN": "火、冰、电抗性到 75%。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed.",
+            "zh-rCN": "移速。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "theater",
+          "text": {
+            "en": "{area:G5_4}: the Theater of Flesh, two weapon set passive points.",
+            "zh-rCN": "{area:G5_4}：血肉剧场，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "thrax",
+          "text": {
+            "en": "{area:G5_6}: kill Thrax for two weapon set passive points.",
+            "zh-rCN": "{area:G5_6}：击败特雷克斯，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "blight",
+          "text": {
+            "en": "{area:G5_8_2}: the Source of the Blight, 40 Spirit.",
+            "zh-rCN": "{area:G5_8_2}：菌潮之源，得 40 精魂。"
+          }
+        },
+        {
+          "id": "fractured",
+          "text": {
+            "en": "{area:G6_5}: the Church of the Fractured, two weapon set passive points.",
+            "zh-rCN": "{area:G6_5}：破碎之人的教堂，得 2 点武器组天赋。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "You die before anything freezes.",
+            "zh-rCN": "还没冻住就死了。"
+          },
+          "fix": {
+            "en": "Open with bolts from a little further, and step in once they are frozen.",
+            "zh-rCN": "先远一点起手，冻住再贴近。"
+          }
+        },
+        {
+          "problem": {
+            "en": "The boss takes minutes.",
+            "zh-rCN": "首领磨很久。"
+          },
+          "fix": {
+            "en": "The crossbow is behind. It is worth more than every other slot together.",
+            "zh-rCN": "弩落后了，它比其他部位加起来都重要。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "maps",
+      "name": {
+        "en": "Early maps",
+        "zh-rCN": "前期异界"
+      },
+      "from": 65,
+      "to": 79,
+      "acts": [],
+      "goal": {
+        "en": "{gem:Eternal Rage}, {gem:Freezing Mark} and exposure join the two skills.",
+        "zh-rCN": "加入 {gem:Eternal Rage}、{gem:Freezing Mark} 和降抗。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Permafrost Bolts",
+            "Ice Bite II",
+            "Elemental Armament II",
+            "Ricochet II",
+            "Cold Exposure"
+          ],
+          "role": {
+            "en": "Freezes, and lowers cold resistance.",
+            "zh-rCN": "冻住，并降低冰抗。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Fragmentation Rounds",
+            "Elemental Confluence",
+            "Concentrated Area",
+            "Rageforged II",
+            "Elemental Focus"
+          ],
+          "role": {
+            "en": "Shatters.",
+            "zh-rCN": "打碎。"
+          },
+          "set": 2
+        },
+        {
+          "gems": [
+            "Eternal Rage",
+            "Clarity II",
+            "Precision II"
+          ],
+          "role": {
+            "en": "Rage at all times, and mana back.",
+            "zh-rCN": "一直有怒火，顺便回魔。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ice",
+            "Elemental Armament II",
+            "Magnified Area II",
+            "Elemental Focus",
+            "Longshot II"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Freezing Mark",
+            "Prolonged Duration II",
+            "Charged Mark",
+            "Eternal Mark"
+          ],
+          "role": {
+            "en": "On rares and bosses, before you shoot.",
+            "zh-rCN": "打精英和首领前先挂。"
+          }
+        },
+        {
+          "gems": [
+            "Oil Grenade",
+            "Potent Exposure",
+            "Prolonged Duration II",
+            "Magnified Area I"
+          ],
+          "role": {
+            "en": "Exposure on bosses.",
+            "zh-rCN": "给首领降抗。"
+          }
+        },
+        {
+          "gems": [
+            "Shard Scavenger"
+          ],
+          "role": {
+            "en": "Reloads as you spend a freeze.",
+            "zh-rCN": "消耗冰冻时自动装填。"
+          },
+          "set": 2
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Blurred Motion"
+          ],
+          "why": {
+            "en": "More evasion.",
+            "zh-rCN": "更多闪避。"
+          }
+        },
+        {
+          "names": [
+            "Forces of Nature",
+            "Emboldened Avatar"
+          ],
+          "why": {
+            "en": "Elemental damage.",
+            "zh-rCN": "元素伤害。"
+          }
+        },
+        {
+          "names": [
+            "Rhythm of Ice"
+          ],
+          "why": {
+            "en": "Out of reach: anoint the amulet with it, not walk there.",
+            "zh-rCN": "离得太远，用项链涂油拿，不要走过去。"
+          },
+          "only": "rich"
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Crossbow",
+            "zh-rCN": "弩"
+          },
+          "want": {
+            "en": "The base that loads one more bolt, with physical damage and projectile levels.",
+            "zh-rCN": "多装一发的底子，带物理伤害和投射物等级。"
+          },
+          "bases": [
+            "Engraved Crossbow"
+          ],
+          "search": {
+            "category": "weapon.crossbow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|# to Level of all Projectile Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Armour and evasion, life, some Spirit.",
+            "zh-rCN": "甲闪底、生命，带点精魂。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Life and resistances.",
+            "zh-rCN": "生命和抗性。"
+          },
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Hits on frozen enemies treat their resistances as inverted.",
+            "zh-rCN": "打冰冻的敌人时，把它们的抗性反过来算。"
+          },
+          "uniques": [
+            "The Pandemonius"
+          ],
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "30% movement speed.",
+            "zh-rCN": "30% 移速。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "res",
+          "text": {
+            "en": "Resistances at 75%, then life, then armour and evasion.",
+            "zh-rCN": "先三抗 75%，再生命，再护甲和闪避。"
+          }
+        },
+        {
+          "id": "asc3",
+          "text": {
+            "en": "Third trial: refund {passive:Unleash Hell!} for {passive:Suppressing Fire} and {passive:Right Where We Want Them}.",
+            "zh-rCN": "第三次试炼：洗掉 {passive:Unleash Hell!}，换 {passive:Suppressing Fire} 和 {passive:Right Where We Want Them}。"
+          }
+        },
+        {
+          "id": "quality",
+          "text": {
+            "en": "Quality on {gem:Fragmentation Rounds} first, then {gem:Permafrost Bolts}.",
+            "zh-rCN": "先给 {gem:Fragmentation Rounds} 上品质，再给 {gem:Permafrost Bolts}。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "Mana, all the time.",
+            "zh-rCN": "一直缺魔力。"
+          },
+          "fix": {
+            "en": "{gem:Efficiency II} on {gem:Permafrost Bolts}, {gem:Clarity II} on {gem:Eternal Rage}.",
+            "zh-rCN": "{gem:Permafrost Bolts} 连 {gem:Efficiency II}，{gem:Eternal Rage} 连 {gem:Clarity II}。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Only two explosions on a boss.",
+            "zh-rCN": "首领只吃到两次爆炸。"
+          },
+          "fix": {
+            "en": "The freeze ran out first: attack speed and bolts loaded help more than damage here.",
+            "zh-rCN": "冰冻先结束了。这时攻速和弩箭数比伤害更有用。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "late",
+      "name": {
+        "en": "Later maps",
+        "zh-rCN": "后期异界"
+      },
+      "from": 79,
+      "to": 95,
+      "acts": [],
+      "goal": {
+        "en": "Every freeze spent in full, and enough defence to stand close.",
+        "zh-rCN": "每次冰冻都打满消耗，防御够贴脸输出。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Permafrost Bolts",
+            "Ice Bite II",
+            "Elemental Armament II",
+            "Elemental Penetration",
+            "Ricochet II",
+            "Efficiency II"
+          ],
+          "role": {
+            "en": "Freezes.",
+            "zh-rCN": "冻住。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Fragmentation Rounds",
+            "Concentrated Area",
+            "Elemental Armament II",
+            "Elemental Focus",
+            "Rageforged II"
+          ],
+          "role": {
+            "en": "Shatters.",
+            "zh-rCN": "打碎。"
+          },
+          "set": 2,
+          "only": "start"
+        },
+        {
+          "gems": [
+            "Fragmentation Rounds",
+            "Concentrated Area",
+            "Elemental Confluence",
+            "Elemental Focus",
+            "Rageforged II",
+            "Close Combat II"
+          ],
+          "role": {
+            "en": "Shatters.",
+            "zh-rCN": "打碎。"
+          },
+          "set": 2,
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "Eternal Rage",
+            "Clarity II",
+            "Precision II",
+            "Cannibalism II",
+            "Vitality II"
+          ],
+          "role": {
+            "en": "Rage, mana and life.",
+            "zh-rCN": "怒火、回魔、回血。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash",
+            "Magnified Area II",
+            "Elemental Armament II",
+            "Fire Mastery"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ice",
+            "Magnified Area II",
+            "Elemental Armament II",
+            "Elemental Focus",
+            "Longshot II"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Freezing Mark",
+            "Prolonged Duration II",
+            "Charged Mark",
+            "Eternal Mark"
+          ],
+          "role": {
+            "en": "On rares and bosses.",
+            "zh-rCN": "打精英和首领。"
+          }
+        },
+        {
+          "gems": [
+            "Oil Grenade",
+            "Potent Exposure",
+            "Prolonged Duration II",
+            "Magnified Area II"
+          ],
+          "role": {
+            "en": "Exposure on bosses.",
+            "zh-rCN": "给首领降抗。"
+          }
+        },
+        {
+          "gems": [
+            "Shard Scavenger"
+          ],
+          "role": {
+            "en": "Reloads as you spend a freeze.",
+            "zh-rCN": "消耗冰冻时自动装填。"
+          },
+          "set": 2
+        },
+        {
+          "gems": [
+            "Berserk"
+          ],
+          "role": {
+            "en": "More damage from rage. It drains life: keep {gem:Vitality II}.",
+            "zh-rCN": "怒火换伤害，会掉血，要有 {gem:Vitality II}。"
+          },
+          "set": 2,
+          "optional": true
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Thrill of Battle",
+            "Battle Trance"
+          ],
+          "why": {
+            "en": "More from rage.",
+            "zh-rCN": "强化怒火。"
+          }
+        },
+        {
+          "names": [
+            "Defiance",
+            "Frantic Fighter"
+          ],
+          "why": {
+            "en": "For fighting surrounded, with {unique:Constricting Command}.",
+            "zh-rCN": "配合 {unique:Constricting Command}，被包围时变强。"
+          },
+          "only": "rich"
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Crossbow",
+            "zh-rCN": "弩"
+          },
+          "want": {
+            "en": "Physical damage, projectile levels and attack speed on one crossbow.",
+            "zh-rCN": "一把弩上有物理、投射物等级和攻速。"
+          },
+          "bases": [
+            "Engraved Crossbow"
+          ],
+          "search": {
+            "category": "weapon.crossbow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|# to Level of all Projectile Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 4
+          }
+        },
+        {
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "Life, resistances, armour and evasion.",
+            "zh-rCN": "生命、抗性、甲闪。"
+          },
+          "search": {
+            "category": "armour.helmet",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "The build's dearest piece: a few enemies already count as surrounding you. {unique:Heatshiver} is the other choice.",
+            "zh-rCN": "最贵的一件：身边少量敌人就算被包围。也可以用 {unique:Heatshiver}。"
+          },
+          "uniques": [
+            "Constricting Command",
+            "Heatshiver"
+          ],
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Life and resistances.",
+            "zh-rCN": "生命和抗性。"
+          },
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Either one, by price.",
+            "zh-rCN": "两个都行，看价格。"
+          },
+          "uniques": [
+            "The Pandemonius",
+            "Yoke of Suffering"
+          ],
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Charms",
+            "zh-rCN": "护符"
+          },
+          "want": {
+            "en": "One against freezing.",
+            "zh-rCN": "带一个防冰冻的。"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "asc4",
+          "text": {
+            "en": "Fourth trial: {passive:Polish That Gear}.",
+            "zh-rCN": "第四次试炼：{passive:Polish That Gear}。"
+          }
+        },
+        {
+          "id": "def",
+          "text": {
+            "en": "With good armour and evasion, take {passive:Stay Light, Use Cover}.",
+            "zh-rCN": "护甲和闪避高了，换 {passive:Stay Light, Use Cover}。"
+          }
+        },
+        {
+          "id": "spent",
+          "text": {
+            "en": "Practise it: two rounds on a rare, three on a boss, then back to freezing.",
+            "zh-rCN": "练熟节奏：精英两发，首领三发，再回去冻。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "The build editor shows low damage.",
+            "zh-rCN": "构筑编辑器里伤害很低。"
+          },
+          "fix": {
+            "en": "It does not count this build's explosions well. Compare two items with it, do not read the total.",
+            "zh-rCN": "它算不准这个流派的爆炸。用来比较两件装备可以，总数别当真。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Bosses that cannot be frozen in a phase.",
+            "zh-rCN": "有的首领某个阶段冻不了。"
+          },
+          "fix": {
+            "en": "Survive the phase: grenades and dodging, damage comes after.",
+            "zh-rCN": "先活过这个阶段，用榴弹和闪避，之后再输出。"
+          }
+        }
+      ]
+    }
+  ],
+  "unverified": [
+    {
+      "en": "The levels each stage starts at follow the areas' levels; the characters it is based on give the links by act, not by level.",
+      "zh-rCN": "各阶段的起始等级按区域等级划分；参考的角色只给出每章的连线，没有给等级。"
+    },
+    {
+      "en": "When exactly to do the third and fourth trials, and in which stage to take each passive, is our own judgement.",
+      "zh-rCN": "第三、四次试炼的时机，以及每个天赋放在哪个阶段，是我们自己的判断。"
+    },
+    {
+      "en": "Links for maps come from a character played without trading to level 90; we have not played it ourselves.",
+      "zh-rCN": "异界的连线来自一个不交易、打到 90 级的角色，我们没有亲自玩过。"
+    },
+    {
+      "en": "Tencent's client was not on 1.0 when this was checked: freezes spent several times and acts 5 and 6 may not be there yet.",
+      "zh-rCN": "核对时腾讯服还没有更新到 1.0：冰冻多次消耗、第 5 和第 6 章可能还没有。"
+    }
+  ]
+}

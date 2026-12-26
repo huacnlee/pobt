@@ -1,4 +1,4 @@
-// The price check (poenavi's ぽえとれ, Awakened PoE Trade's way): an item copied in the game priced by the live listings
+// The price check: an item copied in the game priced by the live listings
 // of the trade site of the realm chosen in the title bar (the official site, Kakao's, Garena's, Tencent's, as the
 // Market tab's realm), in the league chosen beside it (the current one, or one locked to). A hotkey (Ctrl+D by default, wherever the keyboard is) copies the item under the pointer for
 // the player (`Pob.priceCopy`: the game's own advanced copy, Ctrl+Alt+C) and prices what the clipboard then holds; or,
@@ -8,7 +8,7 @@
 // priced by its name, searched as it opens); a currency or a card is priced by the site's bulk exchange. An item of the
 // official client's Traditional Chinese is searched on the official site by its names in English (the dictionary's)
 // and its mods' stats, and shown as it was copied. What the site
-// answers is kept as it came (its listings, its offers), shown as Awakened PoE Trade shows them. Tencent's site has no
+// answers is kept as it came (its listings, its offers). Tencent's site has no
 // bulk exchange: a currency is searched there as an item. Kept for the next runs: the choices (the currency prices
 // are asked in, the listings' status, the mods ticked, the rolls' spread among them); for this run: the item checked
 // last.
