@@ -11,7 +11,7 @@
       "link": "https://www.bilibili.com/opus/1076356638765481987",
       "note": {
         "en": "The whole build: its links by stage, the order of the three trigger groups, when to turn to crit, the checks before maps and the order to upgrade in. Written for league S31; we checked it against 3.30 and put it in our own words. The four Path of Building characters shown on this page are theirs.",
-        "zh-rCN": "整套思路：每个阶段的连线、三组触发的先后、什么时候转暴击、进图前的检查、装备升级顺序。原文写于 S31，我们按 3.30 核对过，并用自己的话重写。本页引用的四份 Path of Building 也出自这篇攻略。"
+        "zh-rCN": "整套思路：每个阶段的连线、三组触发的先后、什么时候转暴击、进图前的检查、装备升级顺序。原文写于 S31，我们按 3.30 重新对过，用自己的话重写。本页引用的四份 Path of Building 也出自这篇攻略。"
       }
     }
   ],
@@ -47,6 +47,11 @@
       "en": "{gem:Manaforged Arrows} from act 1, {gem:Lightning Arrow} from level 12, crit from level 90.",
       "zh-rCN": "第 1 章就有 {gem:Manaforged Arrows}，12 级换 {gem:Lightning Arrow}，90 级转暴击。"
     }
+  },
+  "tags": {
+    "difficulty": "medium",
+    "cost": "low",
+    "keys": 1
   },
   "why": [
     {

@@ -2,11 +2,13 @@
 // page in both languages; what search engines and a reader with no script need is in the HTML; every link in the site
 // leads somewhere; every trade link is the site's of its realm.
 import { describe, expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import type { Build, Refs } from "../../src/leveling/core/builds";
-import { inTencent } from "../src/lib/trade";
+import type { Card } from "../src/lib/guides";
+import { LEAGUES } from "../src/lib/leagues";
+import { inTencent, type TencentWords, tradeHref } from "../src/lib/trade";
 
 const root = join(import.meta.dir, "..");
 const dist = join(root, "dist");
@@ -19,6 +21,7 @@ const builds = readdirSync(join(leveling, "builds"))
 const refs = JSON.parse(readFileSync(join(leveling, "data/builds-ref.json"), "utf8")) as Refs;
 const decode = (s: string) => s.replace(/&quot;|&#34;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#38;|&amp;/g, "&");
 const all = (html: string, re: RegExp) => [...html.matchAll(re)].map((m) => decode(m[1]!));
+const pictures = existsSync(join(dist, "game/manifest.json"));
 const LANGS = [
   { lang: "en", dir: "guides", words: (w: { en: string; "zh-rCN": string }) => w.en },
   { lang: "zh-CN", dir: "zh-CN/guides", words: (w: { en: string; "zh-rCN": string }) => w["zh-rCN"] },
@@ -86,15 +89,46 @@ describe("a guide's page", () => {
           expect(html).toContain(`href="${c.link}"`);
           expect(decode(html)).toContain(c.author);
         }
-        const host = lang === "en" ? "https://www.pathofexile.com" : "https://poe.game.qq.com";
-        const trade = [...html.matchAll(/<a class="trade"[^>]*?href="([^"]+)"/g)].map((m) => new URL(decode(m[1]!)));
-        expect(trade.length).toBeGreaterThan(20);
-        for (const u of trade) {
-          expect(u.origin).toBe(host);
-          expect(u.pathname).toStartWith(b.game === "poe2" ? "/trade2/search/" : "/trade/search/");
-          const { query } = JSON.parse(u.searchParams.get("q")!) as { query: { type?: string } };
-          if (lang !== "en" && query.type) expect(query.type).toMatch(/[\u4e00-\u9fff]/);
+        // nothing of the site's or the game's data as it is stored
+        const text = decode(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " "));
+        expect(text).not.toMatch(/[{}[\]]|核对|未核实/);
+        // every name has its card, and its picture where the site has the game's
+        const { cards, tencent } = JSON.parse(/id="cards">([\s\S]+?)<\/script>/.exec(html)![1]!) as { cards: Record<string, Card>; tencent: TencentWords };
+        const shown = [...html.matchAll(/<span class="n ([^"]+)" data-ref="([^"]+)">(<img [^>]+>)?/g)];
+        expect(shown.length).toBeGreaterThan(100);
+        for (const [, kind, ref, img] of shown) {
+          expect(cards, ref).toHaveProperty([decode(ref!)]);
+          if (pictures && !/^(term|gear)/.test(kind!)) expect(img, ref).toBeDefined();
         }
+        for (const ref of all(html, /data-ref="([^"]+)"/g)) expect(cards, ref).toHaveProperty([ref]);
+        const own = refs[b.game];
+        for (const [ref, c] of Object.entries(cards)) {
+          const [kind, name] = [ref.slice(0, ref.indexOf(":")), ref.slice(ref.indexOf(":") + 1)];
+          for (const t of [c.title, c.what, ...c.text, ...c.how]) expect(t, ref).not.toMatch(/[{}[\]]|undefined/);
+          if (c.names) {
+            // what is copied is the name alone, as each realm's game has it
+            expect(c.names.en).toBe(name);
+            expect(c.names.cn).toMatch(/[\u4e00-\u9fff]/);
+            for (const n of Object.values(c.names)) expect(n).not.toMatch(/[\n↗]|https?:/);
+          }
+          const traded = kind === "unique" || kind === "base" || (kind === "gem" && own.gems[name]!.tier !== 0);
+          if (kind !== "gear") expect(!!c.search, ref).toBe(traded);
+          if (!c.search) continue;
+          for (const realm of ["official", "tencent"] as const) {
+            const u = new URL(tradeHref(b.game, realm, LEAGUES[realm][b.game][0], c.search, tencent));
+            expect(u.origin).toBe(realm === "official" ? "https://www.pathofexile.com" : "https://poe.game.qq.com");
+            expect(u.pathname).toStartWith(b.game === "poe2" ? "/trade2/search/" : "/trade/search/");
+            const { query } = JSON.parse(u.searchParams.get("q")!) as { query: { type?: string } };
+            if (realm === "tencent" && query.type) expect(query.type).toMatch(/[\u4e00-\u9fff]/);
+          }
+        }
+        // the page sends its reader nowhere but to a chapter, and has no shop at its end
+        const chapters = b.stages.map((s) => `#${s.id}`);
+        for (const href of all(html, /<a [^>]*?href="(#[^"]+)"/g)) expect([...chapters, "#main"]).toContain(href);
+        expect(html).not.toMatch(/<a [^>]*href="[^"]*\/trade2?\//);
+        expect(html).not.toContain('type="checkbox"');
+        // the first chapter is all new, so nothing in it is marked as it
+        expect(html.slice(html.indexOf(`id="${b.stages[0]!.id}"`), html.indexOf(`id="${b.stages[1]!.id}"`))).not.toContain('class="fresh"');
         const codes = all(html, /data-copy-text="(eNr[^"]+|eN[^"]+)"/g);
         expect(codes).toHaveLength(2);
         for (const code of codes) expect(inflateSync(Buffer.from(code, "base64url")).toString("utf8")).toContain(`treeVersion="${refs[b.game].tree}"`);
@@ -110,4 +144,24 @@ test("a search in Tencent's words: its names, no stat it does not list, a group 
   const words = { types: { "Ice Shot": "冰霜射击" }, uniques: { Goldrim: "金缕帽" }, unlisted: ["a"], status: "securable" };
   const search = { query: { name: "Goldrim", type: "Ice Shot", status: { option: "online" }, stats: [{ type: "and", filters: [] }, { type: "count", filters: [{ id: "a" }] }, { type: "count", filters: [{ id: "a" }, { id: "b" }] }] } };
   expect(JSON.parse(inTencent(JSON.stringify(search), words))).toEqual({ query: { name: "金缕帽", type: "冰霜射击", status: { option: "securable" }, stats: [{ type: "and", filters: [] }, { type: "count", filters: [{ id: "b" }] }] } });
+});
+
+describe("the choice of a guide", () => {
+  for (const { lang, dir } of LANGS)
+    test(lang, () => {
+      const html = read(`${dir}/index.html`);
+      const cards = [...html.matchAll(/<li data-class="[^"]+">([\s\S]*?)<\/li>/g)].map((m) => m[1]!);
+      expect(cards).toHaveLength(builds.length);
+      // the card is the one link, with nothing to press in it and three tags at most
+      for (const c of cards) {
+        expect(c.match(/<a /g)).toHaveLength(1);
+        expect(c).not.toMatch(/<button|<select/);
+        expect(/class="tags">([\s\S]*?)<\/span><\/span>/.exec(c)![1]!.match(/<span/g)!.length).toBeLessThanOrEqual(3);
+      }
+    });
+});
+
+test("no picture for a phone or a page is heavy", () => {
+  if (!pictures) return;
+  for (const f of readdirSync(join(dist, "game"), { recursive: true, withFileTypes: true })) if (f.name.endsWith(".webp")) expect(statSync(join(f.parentPath, f.name)).size, f.name).toBeLessThan(200 * 1024);
 });

@@ -7,6 +7,17 @@ on:
     branches: [main]
     paths:
       - "website/**"
+      # what the build guides' pages are made of
+      - "src/leveling/builds/**"
+      - "src/leveling/core/builds.ts"
+      - "src/leveling/core/guide-page.ts"
+      - "src/leveling/core/campaign.ts"
+      - "src/leveling/data/builds-ref.json"
+      - "src/leveling/data/builds-words.json"
+      - "src/leveling/data/terms.json"
+      - "src/leveling/data/gem-notes.json"
+      - "src/leveling/data/poe1.json"
+      - "src/leveling/data/poe2.json"
       - ".github/workflows/website.yml"
   workflow_dispatch:
 

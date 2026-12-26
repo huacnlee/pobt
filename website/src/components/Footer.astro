@@ -2,11 +2,14 @@
 import { copy, POB, REPO, SPONSOR, type Language } from '../lib/copy';
 import { guideCopy } from '../lib/guide-copy';
 import { indexPath } from '../lib/guides';
+import { hasPictures } from '../lib/pictures';
 
 interface Props {
   language: Language;
+  /** The page shows the game's pictures. */
+  art?: boolean;
 }
-const { language } = Astro.props;
+const { language, art = false } = Astro.props;
 const t = copy[language];
 const base = import.meta.env.BASE_URL;
 ---
@@ -25,5 +28,5 @@ const base = import.meta.env.BASE_URL;
     </nav>
     <p>{t.footer} · <a href={`${base}privacy.html`}>Privacy</a></p>
   </div>
-  <p class="shell trademark">{t.trademark}</p>
+  <p class="shell trademark">{art && hasPictures && `${guideCopy[language].art} `}{t.trademark}</p>
 </footer>

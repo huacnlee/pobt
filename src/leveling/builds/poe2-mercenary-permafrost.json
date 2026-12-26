@@ -75,6 +75,11 @@
       "zh-rCN": "1 级起就能玩，第 2 章、第 4 章和刚进异界时各有一次大提升。"
     }
   },
+  "tags": {
+    "difficulty": "easy",
+    "cost": "low",
+    "keys": 2
+  },
   "why": [
     {
       "what": {
@@ -507,8 +512,8 @@
             "Overwhelm"
           ],
           "why": {
-            "en": "The first goal.",
-            "zh-rCN": "第一个目标。"
+            "en": "Crossbows count as two-handed: 25% increased damage.",
+            "zh-rCN": "弩算双手武器，伤害直接提高 25%。"
           }
         }
       ],
@@ -2783,20 +2788,8 @@
   ],
   "unverified": [
     {
-      "en": "The levels each stage starts at follow the areas' levels; the characters it is based on give the links by act, not by level.",
-      "zh-rCN": "各阶段的起始等级按区域等级划分；参考的角色只给出每章的连线，没有给等级。"
-    },
-    {
-      "en": "When exactly to do the third and fourth trials, and in which stage to take each passive, is our own judgement.",
-      "zh-rCN": "第三、四次试炼的时机，以及每个天赋放在哪个阶段，是我们自己的判断。"
-    },
-    {
-      "en": "Links for maps come from a character played without trading to level 90; we have not played it ourselves.",
-      "zh-rCN": "异界的连线来自一个不交易、打到 90 级的角色，我们没有亲自玩过。"
-    },
-    {
-      "en": "What to have before each boss is our own reading of what the stage gives; only the level 14 of act 1 is another player's advice.",
-      "zh-rCN": "“过关前该有什么”是我们按每个阶段能拿到的东西整理的，只有第 1 章的 14 级来自其他玩家的建议。"
+      "en": "The levels each chapter covers, where each passive goes, the lists before each boss and the timing of the last two trials are our own; we have not played its maps ourselves.",
+      "zh-rCN": "每章的等级、天赋放在哪一章、打首领前的清单和后两次试炼的时机是我们自己定的；异界部分我们没有亲自玩过。"
     }
   ]
 }

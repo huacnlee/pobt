@@ -1,0 +1,32 @@
+---
+// The choices every guide follows, on each of their pages: how much currency there is, and the realm and league the
+// names are copied for and the trade links go to (scripts/bar.ts keeps them). With no script the first one works by CSS.
+import type { Language } from '../lib/copy';
+import { guideCopy } from '../lib/guide-copy';
+import type { Game } from '../lib/leagues';
+import { LEAGUES } from '../lib/leagues';
+
+interface Props {
+  language: Language;
+  game: Game;
+}
+const { language, game } = Astro.props;
+const t = guideCopy[language];
+const realm = language === 'en' ? 'official' : 'tencent';
+---
+<div class="bar">
+  <div class="shell">
+    <div class="seg" role="radiogroup">
+      <label title={t.startHint}><input type="radio" name="variant" id="v-start" value="start" checked /><span>{t.start}</span></label>
+      <label title={t.richHint}><input type="radio" name="variant" id="v-rich" value="rich" /><span>{t.rich}</span></label>
+    </div>
+    <div class="market js">
+      <select id="realm" aria-label={t.realmHint} title={t.realmHint}>
+        <option value="official" selected={realm === 'official'}>{t.official}</option>
+        <option value="tencent" selected={realm === 'tencent'}>{t.tencent}</option>
+      </select>
+      <select id="league" aria-label={t.league} title={t.leagueHint}>{LEAGUES[realm][game].map((l) => <option>{l}</option>)}</select>
+    </div>
+  </div>
+  <script is:inline type="application/json" id="leagues" set:html={JSON.stringify(LEAGUES)} />
+</div>

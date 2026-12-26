@@ -1,0 +1,53 @@
+---
+// A stage's part of the passive tree: the game's own tree as Path of Building draws it, the way of the stage lit, the
+// passives the stage names numbered as in the list beside it, each with its card. A click opens it to the wheel and to
+// dragging (scripts/tree.ts). Without the game's pictures, the drawn one (Tree.astro).
+import { namesOf, type Stage, type Variant } from '../../../src/leveling/core/builds';
+import type { Guide } from '../lib/guides';
+import { treePicture } from '../lib/pictures';
+import Tree from './Tree.astro';
+
+interface Props {
+  g: Guide;
+  s: Stage;
+  v: Variant;
+  /** The passives to number, in order. */
+  names: string[];
+  ascend?: boolean;
+}
+const { g, s, v, names, ascend = false } = Astro.props;
+const { t } = g;
+const route = g.refs.routes[g.b.id]!;
+const kinds = ascend ? (['ascend'] as const) : (['part', 'whole'] as const);
+const pictures = kinds.map((kind) => ({ kind, p: treePicture(g.b, route, s, v, kind) }));
+const own = new Set(namesOf(g.b).passive);
+const alt = (ascend ? t.ascendAlt : t.treeAlt)(names.map(g.passive).join(t.sep));
+---
+{
+  pictures[0]!.p ? (
+    <div class:list={['view', { ascend }]}>
+      {!ascend && (
+        <div class="view-kind js" role="group">
+          <button type="button" data-show="part" aria-pressed="true">{t.part}</button>
+          <button type="button" data-show="whole" aria-pressed="false">{t.wholeTree}</button>
+        </div>
+      )}
+      <div class="stage-view" title={t.zoomHint}>
+        <div class="pan">
+          {pictures.map(({ kind, p }) => (
+            <div class="sheet-of" data-kind={kind} hidden={kind === 'whole'}>
+              <img src={p!.src} srcset={p!.srcset} sizes={ascend ? '(max-width: 760px) 100vw, 360px' : '(max-width: 760px) 100vw, 700px'} width={p!.w} height={p!.h} alt={alt} loading="lazy" decoding="async" />
+              {Object.entries(p!.spots).filter(([n]) => own.has(n)).map(([n, [x, y]]) => {
+                const number = names.indexOf(n) + 1;
+                return <span class:list={['spot', { numbered: number > 0 }]} style={`left:${x}%;top:${y}%`} data-ref={`passive:${n}`}>{number || ''}</span>;
+              })}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="view-zoom js"><button type="button" data-zoom="in" aria-label={t.zoomIn}>+</button><button type="button" data-zoom="out" aria-label={t.zoomOut}>−</button></div>
+    </div>
+  ) : (
+    !ascend && <div class="view"><Tree shapes={g.tree(s, v, 720, 460)} alt={alt} numbers={names} /></div>
+  )
+}

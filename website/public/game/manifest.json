@@ -1,0 +1,7286 @@
+{
+ "poe1": {
+  "gems": {
+   "Added Cold Damage": {
+    "file": "poe1/gems/added-cold-damage.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Anger": {
+    "file": "poe1/gems/anger.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Arctic Armour": {
+    "file": "poe1/gems/arctic-armour.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Artillery Ballista": {
+    "file": "poe1/gems/artillery-ballista.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Automation": {
+    "file": "poe1/gems/automation.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Barrage Support": {
+    "file": "poe1/gems/barrage-support.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Barrage of Volley Fire": {
+    "file": "poe1/gems/barrage-of-volley-fire.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Blast Rain": {
+    "file": "poe1/gems/blast-rain.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Burning Arrow": {
+    "file": "poe1/gems/burning-arrow.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Cast On Critical Strike": {
+    "file": "poe1/gems/cast-on-critical-strike.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Elemental Damage with Attacks": {
+    "file": "poe1/gems/elemental-damage-with-attacks.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Elemental Hit of the Spectrum": {
+    "file": "poe1/gems/elemental-hit-of-the-spectrum.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Flame Dash": {
+    "file": "poe1/gems/flame-dash.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Focused Ballista": {
+    "file": "poe1/gems/focused-ballista.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Frenzy": {
+    "file": "poe1/gems/frenzy.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Frostblink": {
+    "file": "poe1/gems/frostblink.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Galvanic Arrow": {
+    "file": "poe1/gems/galvanic-arrow.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Grace": {
+    "file": "poe1/gems/grace.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Herald of Ice": {
+    "file": "poe1/gems/herald-of-ice.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Herald of Thunder": {
+    "file": "poe1/gems/herald-of-thunder.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Hydrosphere": {
+    "file": "poe1/gems/hydrosphere.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Hypothermia": {
+    "file": "poe1/gems/hypothermia.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Increased Critical Damage": {
+    "file": "poe1/gems/increased-critical-damage.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Lifetap": {
+    "file": "poe1/gems/lifetap.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Lightning Arrow": {
+    "file": "poe1/gems/lightning-arrow.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Manaforged Arrows": {
+    "file": "poe1/gems/manaforged-arrows.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Mark On Hit": {
+    "file": "poe1/gems/mark-on-hit.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Mirage Archer": {
+    "file": "poe1/gems/mirage-archer.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Multiple Projectiles": {
+    "file": "poe1/gems/multiple-projectiles.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Pierce": {
+    "file": "poe1/gems/pierce.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Power Charge On Critical": {
+    "file": "poe1/gems/power-charge-on-critical.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Precision": {
+    "file": "poe1/gems/precision.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Purity of Elements": {
+    "file": "poe1/gems/purity-of-elements.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Rain of Arrows": {
+    "file": "poe1/gems/rain-of-arrows.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Returning Projectiles": {
+    "file": "poe1/gems/returning-projectiles.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Shrapnel Ballista": {
+    "file": "poe1/gems/shrapnel-ballista.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Sniper's Mark": {
+    "file": "poe1/gems/sniper-s-mark.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Split Arrow": {
+    "file": "poe1/gems/split-arrow.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Steelskin": {
+    "file": "poe1/gems/steelskin.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Storm Rain": {
+    "file": "poe1/gems/storm-rain.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Tornado": {
+    "file": "poe1/gems/tornado.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Tornado Shot": {
+    "file": "poe1/gems/tornado-shot.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Trinity": {
+    "file": "poe1/gems/trinity.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Vaal Grace": {
+    "file": "poe1/gems/vaal-grace.webp",
+    "w": 78,
+    "h": 78
+   }
+  },
+  "items": {
+   "Composite Bow": {
+    "file": "poe1/items/composite-bow.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Diamond Flask": {
+    "file": "poe1/items/diamond-flask.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Goldrim": {
+    "file": "poe1/items/goldrim.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Granite Flask": {
+    "file": "poe1/items/granite-flask.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Hyrri's Truth": {
+    "file": "poe1/items/hyrri-s-truth.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Ivory Bow": {
+    "file": "poe1/items/ivory-bow.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Jade Amulet": {
+    "file": "poe1/items/jade-amulet.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Jade Flask": {
+    "file": "poe1/items/jade-flask.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Leather Belt": {
+    "file": "poe1/items/leather-belt.webp",
+    "w": 156,
+    "h": 78
+   },
+   "Leather Cap": {
+    "file": "poe1/items/leather-cap.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Lioneye's Paws": {
+    "file": "poe1/items/lioneye-s-paws.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Long Bow": {
+    "file": "poe1/items/long-bow.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Quicksilver Flask": {
+    "file": "poe1/items/quicksilver-flask.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Rawhide Boots": {
+    "file": "poe1/items/rawhide-boots.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Rawhide Gloves": {
+    "file": "poe1/items/rawhide-gloves.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Recurve Bow": {
+    "file": "poe1/items/recurve-bow.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Reflex Bow": {
+    "file": "poe1/items/reflex-bow.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Serrated Arrow Quiver": {
+    "file": "poe1/items/serrated-arrow-quiver.webp",
+    "w": 104,
+    "h": 156
+   },
+   "Shabby Jerkin": {
+    "file": "poe1/items/shabby-jerkin.webp",
+    "w": 104,
+    "h": 156
+   },
+   "Short Bow": {
+    "file": "poe1/items/short-bow.webp",
+    "w": 104,
+    "h": 156
+   },
+   "Silverbranch": {
+    "file": "poe1/items/silverbranch.webp",
+    "w": 104,
+    "h": 156
+   },
+   "Spine Bow": {
+    "file": "poe1/items/spine-bow.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Storm Cloud": {
+    "file": "poe1/items/storm-cloud.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Tabula Rasa": {
+    "file": "poe1/items/tabula-rasa.webp",
+    "w": 104,
+    "h": 156
+   },
+   "The Fledgling": {
+    "file": "poe1/items/the-fledgling.webp",
+    "w": 156,
+    "h": 156
+   },
+   "The Taming": {
+    "file": "poe1/items/the-taming.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Topaz Ring": {
+    "file": "poe1/items/topaz-ring.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Wanderlust": {
+    "file": "poe1/items/wanderlust.webp",
+    "w": 156,
+    "h": 156
+   }
+  },
+  "passives": {
+   "Acuity": {
+    "file": "poe1/passives/acuity.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Aspect of the Eagle": {
+    "file": "poe1/passives/aspect-of-the-eagle.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Aspect of the Lynx": {
+    "file": "poe1/passives/aspect-of-the-lynx.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Ballistics": {
+    "file": "poe1/passives/ballistics.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Blood Drinker": {
+    "file": "poe1/passives/blood-drinker.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Clever Thief": {
+    "file": "poe1/passives/clever-thief.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Cornered Prey": {
+    "file": "poe1/passives/cornered-prey.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Disciple of the Unyielding": {
+    "file": "poe1/passives/disciple-of-the-unyielding.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Endless Munitions": {
+    "file": "poe1/passives/endless-munitions.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Entrench": {
+    "file": "poe1/passives/entrench.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Far Shot": {
+    "file": "poe1/passives/far-shot.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Farsight": {
+    "file": "poe1/passives/farsight.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Finesse": {
+    "file": "poe1/passives/finesse.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Focal Point": {
+    "file": "poe1/passives/focal-point.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Forces of Nature": {
+    "file": "poe1/passives/forces-of-nature.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Fury Bolts": {
+    "file": "poe1/passives/fury-bolts.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Gathering Winds": {
+    "file": "poe1/passives/gathering-winds.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Ghost Dance": {
+    "file": "poe1/passives/ghost-dance.webp",
+    "w": 52,
+    "h": 53
+   },
+   "Graceful Assault": {
+    "file": "poe1/passives/graceful-assault.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Heart of Oak": {
+    "file": "poe1/passives/heart-of-oak.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Heartseeker": {
+    "file": "poe1/passives/heartseeker.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Herbalism": {
+    "file": "poe1/passives/herbalism.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Intuition": {
+    "file": "poe1/passives/intuition.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Inveterate": {
+    "file": "poe1/passives/inveterate.webp",
+    "w": 37,
+    "h": 37
+   },
+   "King of the Hill": {
+    "file": "poe1/passives/king-of-the-hill.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Lethality": {
+    "file": "poe1/passives/lethality.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Longshot": {
+    "file": "poe1/passives/longshot.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Mark the Prey": {
+    "file": "poe1/passives/mark-the-prey.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Master Fletcher": {
+    "file": "poe1/passives/master-fletcher.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Multishot": {
+    "file": "poe1/passives/multishot.webp",
+    "w": 37,
+    "h": 37
+   },
+   "One With Nature": {
+    "file": "poe1/passives/one-with-nature.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Point Blank": {
+    "file": "poe1/passives/point-blank.webp",
+    "w": 52,
+    "h": 53
+   },
+   "Precise Technique": {
+    "file": "poe1/passives/precise-technique.webp",
+    "w": 52,
+    "h": 53
+   },
+   "Primal Spirit": {
+    "file": "poe1/passives/primal-spirit.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Primeval Force": {
+    "file": "poe1/passives/primeval-force.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Quickstep": {
+    "file": "poe1/passives/quickstep.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Revenge of the Hunted": {
+    "file": "poe1/passives/revenge-of-the-hunted.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Ricochet": {
+    "file": "poe1/passives/ricochet.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Selective Precision": {
+    "file": "poe1/passives/selective-precision.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Thick Skin": {
+    "file": "poe1/passives/thick-skin.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Thrill of Battle": {
+    "file": "poe1/passives/thrill-of-battle.webp",
+    "w": 37,
+    "h": 37
+   }
+  },
+  "classes": {
+   "Deadeye": {
+    "file": "poe1/classes/deadeye.webp",
+    "w": 498,
+    "h": 498
+   }
+  },
+  "trees": {
+   "poe1-deadeye-one-arrow-three-links": {
+    "act1": {
+     "part": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1m3dbv4",
+       "spots": {
+        "Aspect of the Eagle": [
+         57.02,
+         58.37
+        ],
+        "Aspect of the Lynx": [
+         81.89,
+         58.37
+        ],
+        "Ballistics": [
+         42.5,
+         58.37
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1m3dbv4",
+       "spots": {
+        "Aspect of the Eagle": [
+         57.02,
+         58.37
+        ],
+        "Aspect of the Lynx": [
+         81.89,
+         58.37
+        ],
+        "Ballistics": [
+         42.5,
+         58.37
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act1-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1m3dbv4",
+       "spots": {
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act1-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1m3dbv4",
+       "spots": {
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ]
+       }
+      }
+     }
+    },
+    "act2": {
+     "part": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1x4uzvt",
+       "spots": {
+        "Aspect of the Eagle": [
+         60.93,
+         19.94
+        ],
+        "Ballistics": [
+         34.62,
+         19.94
+        ],
+        "Finesse": [
+         34.62,
+         70.99
+        ],
+        "Heart of Oak": [
+         44.82,
+         45.7
+        ],
+        "One With Nature": [
+         68.74,
+         80.06
+        ],
+        "Primal Spirit": [
+         31.22,
+         45.7
+        ],
+        "Quickstep": [
+         68.74,
+         63.06
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1x4uzvt",
+       "spots": {
+        "Aspect of the Eagle": [
+         60.93,
+         19.94
+        ],
+        "Ballistics": [
+         34.62,
+         19.94
+        ],
+        "Finesse": [
+         34.62,
+         70.99
+        ],
+        "Heart of Oak": [
+         44.82,
+         45.7
+        ],
+        "One With Nature": [
+         68.74,
+         80.06
+        ],
+        "Primal Spirit": [
+         31.22,
+         45.7
+        ],
+        "Quickstep": [
+         68.74,
+         63.06
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act2-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1x4uzvt",
+       "spots": {
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act2-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1x4uzvt",
+       "spots": {
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ]
+       }
+      }
+     }
+    },
+    "act3": {
+     "part": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "9xxq71",
+       "spots": {
+        "Farsight": [
+         28.7,
+         66.59
+        ],
+        "Finesse": [
+         34.37,
+         14.4
+        ],
+        "Heart of Oak": [
+         39.64,
+         1.33
+        ],
+        "Intuition": [
+         71.27,
+         14.4
+        ],
+        "One With Nature": [
+         52.01,
+         19.09
+        ],
+        "Precise Technique": [
+         35.54,
+         89.69
+        ],
+        "Primal Spirit": [
+         32.61,
+         1.33
+        ],
+        "Quickstep": [
+         52.01,
+         10.31
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "9xxq71",
+       "spots": {
+        "Farsight": [
+         28.7,
+         66.59
+        ],
+        "Finesse": [
+         34.37,
+         14.4
+        ],
+        "Heart of Oak": [
+         39.64,
+         1.33
+        ],
+        "Intuition": [
+         71.27,
+         14.4
+        ],
+        "One With Nature": [
+         52.01,
+         19.09
+        ],
+        "Precise Technique": [
+         35.54,
+         89.69
+        ],
+        "Primal Spirit": [
+         32.61,
+         1.33
+        ],
+        "Quickstep": [
+         52.01,
+         10.31
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act3-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "9xxq71",
+       "spots": {
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Precise Technique": [
+         40.18,
+         79.05
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act3-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "9xxq71",
+       "spots": {
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Precise Technique": [
+         40.18,
+         79.05
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act3-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "1ne27mf",
+       "spots": {
+        "Endless Munitions": [
+         43.91,
+         22.56
+        ],
+        "Far Shot": [
+         80.45,
+         28.95
+        ],
+        "Focal Point": [
+         44.06,
+         79.17
+        ],
+        "Gathering Winds": [
+         31.43,
+         57.37
+        ],
+        "Ricochet": [
+         56.62,
+         32.18
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act3-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "1ne27mf",
+       "spots": {
+        "Endless Munitions": [
+         43.91,
+         22.56
+        ],
+        "Far Shot": [
+         80.45,
+         28.95
+        ],
+        "Focal Point": [
+         44.06,
+         79.17
+        ],
+        "Gathering Winds": [
+         31.43,
+         57.37
+        ],
+        "Ricochet": [
+         56.62,
+         32.18
+        ]
+       }
+      }
+     }
+    },
+    "act4": {
+     "part": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "dry01k",
+       "spots": {
+        "Graceful Assault": [
+         26.22,
+         53.6
+        ],
+        "Point Blank": [
+         73.75,
+         87.85
+        ],
+        "Precise Technique": [
+         66.62,
+         21.11
+        ],
+        "Thick Skin": [
+         64.21,
+         46.21
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "dry01k",
+       "spots": {
+        "Graceful Assault": [
+         26.22,
+         53.6
+        ],
+        "Point Blank": [
+         73.75,
+         87.85
+        ],
+        "Precise Technique": [
+         66.62,
+         21.11
+        ],
+        "Thick Skin": [
+         64.21,
+         46.21
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act4-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "dry01k",
+       "spots": {
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Graceful Assault": [
+         29.45,
+         87.68
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Point Blank": [
+         42.08,
+         96.77
+        ],
+        "Precise Technique": [
+         40.18,
+         79.05
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act4-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "dry01k",
+       "spots": {
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Graceful Assault": [
+         29.45,
+         87.68
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Point Blank": [
+         42.08,
+         96.77
+        ],
+        "Precise Technique": [
+         40.18,
+         79.05
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ]
+       }
+      }
+     }
+    },
+    "act6": {
+     "part": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act6-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "x1ls9k",
+       "spots": {
+        "Acuity": [
+         49.83,
+         66
+        ],
+        "Aspect of the Eagle": [
+         23.42,
+         51.94
+        ],
+        "Aspect of the Lynx": [
+         35.54,
+         51.94
+        ],
+        "Ballistics": [
+         16.35,
+         51.94
+        ],
+        "Blood Drinker": [
+         46.89,
+         5.36
+        ],
+        "Clever Thief": [
+         44.47,
+         16.58
+        ],
+        "Farsight": [
+         13.4,
+         92.79
+        ],
+        "Finesse": [
+         16.35,
+         65.66
+        ],
+        "Heart of Oak": [
+         19.09,
+         58.86
+        ],
+        "Herbalism": [
+         44.98,
+         69.1
+        ],
+        "Intuition": [
+         35.54,
+         65.66
+        ],
+        "Inveterate": [
+         47.02,
+         43.05
+        ],
+        "Master Fletcher": [
+         67.38,
+         61.5
+        ],
+        "Multishot": [
+         52.71,
+         36.65
+        ],
+        "One With Nature": [
+         25.52,
+         68.1
+        ],
+        "Primal Spirit": [
+         15.43,
+         58.86
+        ],
+        "Primeval Force": [
+         43.36,
+         82.71
+        ],
+        "Quickstep": [
+         25.52,
+         63.53
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act6-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "x1ls9k",
+       "spots": {
+        "Acuity": [
+         49.83,
+         66
+        ],
+        "Aspect of the Eagle": [
+         23.42,
+         51.94
+        ],
+        "Aspect of the Lynx": [
+         35.54,
+         51.94
+        ],
+        "Ballistics": [
+         16.35,
+         51.94
+        ],
+        "Blood Drinker": [
+         46.89,
+         5.36
+        ],
+        "Clever Thief": [
+         44.47,
+         16.58
+        ],
+        "Farsight": [
+         13.4,
+         92.79
+        ],
+        "Finesse": [
+         16.35,
+         65.66
+        ],
+        "Heart of Oak": [
+         19.09,
+         58.86
+        ],
+        "Herbalism": [
+         44.98,
+         69.1
+        ],
+        "Intuition": [
+         35.54,
+         65.66
+        ],
+        "Inveterate": [
+         47.02,
+         43.05
+        ],
+        "Master Fletcher": [
+         67.38,
+         61.5
+        ],
+        "Multishot": [
+         52.71,
+         36.65
+        ],
+        "One With Nature": [
+         25.52,
+         68.1
+        ],
+        "Primal Spirit": [
+         15.43,
+         58.86
+        ],
+        "Primeval Force": [
+         43.36,
+         82.71
+        ],
+        "Quickstep": [
+         25.52,
+         63.53
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act6-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "x1ls9k",
+       "spots": {
+        "Acuity": [
+         59.98,
+         55.68
+        ],
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Blood Drinker": [
+         58.2,
+         19.17
+        ],
+        "Clever Thief": [
+         56.75,
+         25.93
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Graceful Assault": [
+         29.45,
+         87.68
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Herbalism": [
+         57.05,
+         57.55
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "Inveterate": [
+         58.28,
+         41.87
+        ],
+        "Master Fletcher": [
+         70.55,
+         52.98
+        ],
+        "Multishot": [
+         61.71,
+         38.01
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Point Blank": [
+         42.08,
+         96.77
+        ],
+        "Precise Technique": [
+         40.18,
+         79.05
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Primeval Force": [
+         56.08,
+         65.75
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act6-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "x1ls9k",
+       "spots": {
+        "Acuity": [
+         59.98,
+         55.68
+        ],
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Blood Drinker": [
+         58.2,
+         19.17
+        ],
+        "Clever Thief": [
+         56.75,
+         25.93
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Graceful Assault": [
+         29.45,
+         87.68
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Herbalism": [
+         57.05,
+         57.55
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "Inveterate": [
+         58.28,
+         41.87
+        ],
+        "Master Fletcher": [
+         70.55,
+         52.98
+        ],
+        "Multishot": [
+         61.71,
+         38.01
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Point Blank": [
+         42.08,
+         96.77
+        ],
+        "Precise Technique": [
+         40.18,
+         79.05
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Primeval Force": [
+         56.08,
+         65.75
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act6-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "5d0hds",
+       "spots": {
+        "Endless Munitions": [
+         43.91,
+         22.56
+        ],
+        "Far Shot": [
+         80.45,
+         28.95
+        ],
+        "Focal Point": [
+         44.06,
+         79.17
+        ],
+        "Gathering Winds": [
+         31.43,
+         57.37
+        ],
+        "Ricochet": [
+         56.62,
+         32.18
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/act6-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "5d0hds",
+       "spots": {
+        "Endless Munitions": [
+         43.91,
+         22.56
+        ],
+        "Far Shot": [
+         80.45,
+         28.95
+        ],
+        "Focal Point": [
+         44.06,
+         79.17
+        ],
+        "Gathering Winds": [
+         31.43,
+         57.37
+        ],
+        "Ricochet": [
+         56.62,
+         32.18
+        ]
+       }
+      }
+     }
+    },
+    "t1": {
+     "part": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "4hm0n2",
+       "spots": {
+        "Acuity": [
+         69.77,
+         32.41
+        ],
+        "Aspect of the Eagle": [
+         45.52,
+         19.5
+        ],
+        "Aspect of the Lynx": [
+         56.65,
+         19.5
+        ],
+        "Ballistics": [
+         39.02,
+         19.5
+        ],
+        "Entrench": [
+         45.96,
+         67.29
+        ],
+        "Farsight": [
+         36.32,
+         57.02
+        ],
+        "Finesse": [
+         39.02,
+         32.1
+        ],
+        "Forces of Nature": [
+         61.37,
+         6.09
+        ],
+        "Graceful Assault": [
+         23.23,
+         81.21
+        ],
+        "Heart of Oak": [
+         41.54,
+         25.86
+        ],
+        "Herbalism": [
+         65.32,
+         35.26
+        ],
+        "Intuition": [
+         56.65,
+         32.1
+        ],
+        "Inveterate": [
+         67.19,
+         11.34
+        ],
+        "Longshot": [
+         55.54,
+         84.23
+        ],
+        "Master Fletcher": [
+         85.89,
+         28.28
+        ],
+        "Multishot": [
+         72.41,
+         5.46
+        ],
+        "One With Nature": [
+         47.45,
+         34.34
+        ],
+        "Point Blank": [
+         42.47,
+         95.08
+        ],
+        "Precise Technique": [
+         39.58,
+         68.05
+        ],
+        "Primal Spirit": [
+         38.19,
+         25.86
+        ],
+        "Primeval Force": [
+         63.82,
+         47.76
+        ],
+        "Quickstep": [
+         47.45,
+         30.15
+        ],
+        "Revenge of the Hunted": [
+         49.51,
+         4.92
+        ],
+        "Thick Skin": [
+         38.61,
+         78.22
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "4hm0n2",
+       "spots": {
+        "Acuity": [
+         69.77,
+         32.41
+        ],
+        "Aspect of the Eagle": [
+         45.52,
+         19.5
+        ],
+        "Aspect of the Lynx": [
+         56.65,
+         19.5
+        ],
+        "Ballistics": [
+         39.02,
+         19.5
+        ],
+        "Entrench": [
+         45.96,
+         67.29
+        ],
+        "Farsight": [
+         36.32,
+         57.02
+        ],
+        "Finesse": [
+         39.02,
+         32.1
+        ],
+        "Forces of Nature": [
+         61.37,
+         6.09
+        ],
+        "Graceful Assault": [
+         23.23,
+         81.21
+        ],
+        "Heart of Oak": [
+         41.54,
+         25.86
+        ],
+        "Herbalism": [
+         65.32,
+         35.26
+        ],
+        "Intuition": [
+         56.65,
+         32.1
+        ],
+        "Inveterate": [
+         67.19,
+         11.34
+        ],
+        "Longshot": [
+         55.54,
+         84.23
+        ],
+        "Master Fletcher": [
+         85.89,
+         28.28
+        ],
+        "Multishot": [
+         72.41,
+         5.46
+        ],
+        "One With Nature": [
+         47.45,
+         34.34
+        ],
+        "Point Blank": [
+         42.47,
+         95.08
+        ],
+        "Precise Technique": [
+         39.58,
+         68.05
+        ],
+        "Primal Spirit": [
+         38.19,
+         25.86
+        ],
+        "Primeval Force": [
+         63.82,
+         47.76
+        ],
+        "Quickstep": [
+         47.45,
+         30.15
+        ],
+        "Revenge of the Hunted": [
+         49.51,
+         4.92
+        ],
+        "Thick Skin": [
+         38.61,
+         78.22
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t1-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "4hm0n2",
+       "spots": {
+        "Acuity": [
+         59.98,
+         55.68
+        ],
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Blood Drinker": [
+         58.2,
+         19.17
+        ],
+        "Clever Thief": [
+         56.75,
+         25.93
+        ],
+        "Entrench": [
+         44.37,
+         78.55
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Forces of Nature": [
+         54.47,
+         38.42
+        ],
+        "Graceful Assault": [
+         29.45,
+         87.68
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Herbalism": [
+         57.05,
+         57.55
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "Inveterate": [
+         58.28,
+         41.87
+        ],
+        "Longshot": [
+         50.64,
+         89.66
+        ],
+        "Master Fletcher": [
+         70.55,
+         52.98
+        ],
+        "Multishot": [
+         61.71,
+         38.01
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Point Blank": [
+         42.08,
+         96.77
+        ],
+        "Precise Technique": [
+         40.18,
+         79.05
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Primeval Force": [
+         56.08,
+         65.75
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Revenge of the Hunted": [
+         46.69,
+         37.66
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t1-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "4hm0n2",
+       "spots": {
+        "Acuity": [
+         59.98,
+         55.68
+        ],
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Blood Drinker": [
+         58.2,
+         19.17
+        ],
+        "Clever Thief": [
+         56.75,
+         25.93
+        ],
+        "Entrench": [
+         44.37,
+         78.55
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Forces of Nature": [
+         54.47,
+         38.42
+        ],
+        "Graceful Assault": [
+         29.45,
+         87.68
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Herbalism": [
+         57.05,
+         57.55
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "Inveterate": [
+         58.28,
+         41.87
+        ],
+        "Longshot": [
+         50.64,
+         89.66
+        ],
+        "Master Fletcher": [
+         70.55,
+         52.98
+        ],
+        "Multishot": [
+         61.71,
+         38.01
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Point Blank": [
+         42.08,
+         96.77
+        ],
+        "Precise Technique": [
+         40.18,
+         79.05
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Primeval Force": [
+         56.08,
+         65.75
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Revenge of the Hunted": [
+         46.69,
+         37.66
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t1-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "g7oycg",
+       "spots": {
+        "Endless Munitions": [
+         43.91,
+         22.56
+        ],
+        "Far Shot": [
+         80.45,
+         28.95
+        ],
+        "Focal Point": [
+         44.06,
+         79.17
+        ],
+        "Gathering Winds": [
+         31.43,
+         57.37
+        ],
+        "Ricochet": [
+         56.62,
+         32.18
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t1-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "g7oycg",
+       "spots": {
+        "Endless Munitions": [
+         43.91,
+         22.56
+        ],
+        "Far Shot": [
+         80.45,
+         28.95
+        ],
+        "Focal Point": [
+         44.06,
+         79.17
+        ],
+        "Gathering Winds": [
+         31.43,
+         57.37
+        ],
+        "Ricochet": [
+         56.62,
+         32.18
+        ]
+       }
+      }
+     }
+    },
+    "t6": {
+     "part": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t6-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "11znywy",
+       "spots": {
+        "Blood Drinker": [
+         30.24,
+         66.9
+        ],
+        "Clever Thief": [
+         25.17,
+         90.49
+        ],
+        "Ghost Dance": [
+         38.75,
+         11.26
+        ],
+        "Mark the Prey": [
+         61.22,
+         83.94
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t6-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "11znywy",
+       "spots": {
+        "Blood Drinker": [
+         30.24,
+         66.9
+        ],
+        "Clever Thief": [
+         25.17,
+         90.49
+        ],
+        "Ghost Dance": [
+         38.75,
+         11.26
+        ],
+        "Mark the Prey": [
+         61.22,
+         83.94
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t6-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "11znywy",
+       "spots": {
+        "Acuity": [
+         59.98,
+         55.68
+        ],
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Blood Drinker": [
+         58.2,
+         19.17
+        ],
+        "Clever Thief": [
+         56.75,
+         25.93
+        ],
+        "Entrench": [
+         44.37,
+         78.55
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Forces of Nature": [
+         54.47,
+         38.42
+        ],
+        "Ghost Dance": [
+         60.64,
+         3.23
+        ],
+        "Graceful Assault": [
+         29.45,
+         87.68
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Herbalism": [
+         57.05,
+         57.55
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "Inveterate": [
+         58.28,
+         41.87
+        ],
+        "Longshot": [
+         50.64,
+         89.66
+        ],
+        "Mark the Prey": [
+         67.08,
+         24.06
+        ],
+        "Master Fletcher": [
+         70.55,
+         52.98
+        ],
+        "Multishot": [
+         61.71,
+         38.01
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Point Blank": [
+         42.08,
+         96.77
+        ],
+        "Precise Technique": [
+         40.18,
+         79.05
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Primeval Force": [
+         56.08,
+         65.75
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Revenge of the Hunted": [
+         46.69,
+         37.66
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t6-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "11znywy",
+       "spots": {
+        "Acuity": [
+         59.98,
+         55.68
+        ],
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Blood Drinker": [
+         58.2,
+         19.17
+        ],
+        "Clever Thief": [
+         56.75,
+         25.93
+        ],
+        "Entrench": [
+         44.37,
+         78.55
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Forces of Nature": [
+         54.47,
+         38.42
+        ],
+        "Ghost Dance": [
+         60.64,
+         3.23
+        ],
+        "Graceful Assault": [
+         29.45,
+         87.68
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Herbalism": [
+         57.05,
+         57.55
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "Inveterate": [
+         58.28,
+         41.87
+        ],
+        "Longshot": [
+         50.64,
+         89.66
+        ],
+        "Mark the Prey": [
+         67.08,
+         24.06
+        ],
+        "Master Fletcher": [
+         70.55,
+         52.98
+        ],
+        "Multishot": [
+         61.71,
+         38.01
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Point Blank": [
+         42.08,
+         96.77
+        ],
+        "Precise Technique": [
+         40.18,
+         79.05
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Primeval Force": [
+         56.08,
+         65.75
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Revenge of the Hunted": [
+         46.69,
+         37.66
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t6-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "tsmxpa",
+       "spots": {
+        "Endless Munitions": [
+         43.91,
+         22.56
+        ],
+        "Far Shot": [
+         80.45,
+         28.95
+        ],
+        "Focal Point": [
+         44.06,
+         79.17
+        ],
+        "Gathering Winds": [
+         31.43,
+         57.37
+        ],
+        "Ricochet": [
+         56.62,
+         32.18
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/t6-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "tsmxpa",
+       "spots": {
+        "Endless Munitions": [
+         43.91,
+         22.56
+        ],
+        "Far Shot": [
+         80.45,
+         28.95
+        ],
+        "Focal Point": [
+         44.06,
+         79.17
+        ],
+        "Gathering Winds": [
+         31.43,
+         57.37
+        ],
+        "Ricochet": [
+         56.62,
+         32.18
+        ]
+       }
+      }
+     }
+    },
+    "crit": {
+     "part": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/crit-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1bh8jk5",
+       "spots": {
+        "Acuity": [
+         53.35,
+         22.36
+        ],
+        "Aspect of the Eagle": [
+         23.14,
+         6.28
+        ],
+        "Aspect of the Lynx": [
+         37,
+         6.28
+        ],
+        "Ballistics": [
+         15.05,
+         6.28
+        ],
+        "Cornered Prey": [
+         26.56,
+         93.87
+        ],
+        "Entrench": [
+         23.69,
+         65.8
+        ],
+        "Farsight": [
+         11.68,
+         53.01
+        ],
+        "Finesse": [
+         15.05,
+         21.97
+        ],
+        "Heart of Oak": [
+         18.18,
+         14.2
+        ],
+        "Heartseeker": [
+         53.35,
+         6.13
+        ],
+        "Herbalism": [
+         47.8,
+         25.91
+        ],
+        "Intuition": [
+         37,
+         21.97
+        ],
+        "King of the Hill": [
+         73.43,
+         11.81
+        ],
+        "Lethality": [
+         35.57,
+         59.28
+        ],
+        "Longshot": [
+         35.62,
+         86.9
+        ],
+        "Master Fletcher": [
+         73.43,
+         17.21
+        ],
+        "One With Nature": [
+         25.54,
+         24.76
+        ],
+        "Primal Spirit": [
+         14,
+         14.2
+        ],
+        "Primeval Force": [
+         45.94,
+         41.47
+        ],
+        "Quickstep": [
+         25.54,
+         19.54
+        ],
+        "Thick Skin": [
+         14.53,
+         79.42
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/crit-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1bh8jk5",
+       "spots": {
+        "Acuity": [
+         53.35,
+         22.36
+        ],
+        "Aspect of the Eagle": [
+         23.14,
+         6.28
+        ],
+        "Aspect of the Lynx": [
+         37,
+         6.28
+        ],
+        "Ballistics": [
+         15.05,
+         6.28
+        ],
+        "Cornered Prey": [
+         26.56,
+         93.87
+        ],
+        "Entrench": [
+         23.69,
+         65.8
+        ],
+        "Farsight": [
+         11.68,
+         53.01
+        ],
+        "Finesse": [
+         15.05,
+         21.97
+        ],
+        "Heart of Oak": [
+         18.18,
+         14.2
+        ],
+        "Heartseeker": [
+         53.35,
+         6.13
+        ],
+        "Herbalism": [
+         47.8,
+         25.91
+        ],
+        "Intuition": [
+         37,
+         21.97
+        ],
+        "King of the Hill": [
+         73.43,
+         11.81
+        ],
+        "Lethality": [
+         35.57,
+         59.28
+        ],
+        "Longshot": [
+         35.62,
+         86.9
+        ],
+        "Master Fletcher": [
+         73.43,
+         17.21
+        ],
+        "One With Nature": [
+         25.54,
+         24.76
+        ],
+        "Primal Spirit": [
+         14,
+         14.2
+        ],
+        "Primeval Force": [
+         45.94,
+         41.47
+        ],
+        "Quickstep": [
+         25.54,
+         19.54
+        ],
+        "Thick Skin": [
+         14.53,
+         79.42
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/crit-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1bh8jk5",
+       "spots": {
+        "Acuity": [
+         59.98,
+         55.68
+        ],
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Blood Drinker": [
+         58.2,
+         19.17
+        ],
+        "Clever Thief": [
+         56.75,
+         25.93
+        ],
+        "Cornered Prey": [
+         45.87,
+         93.33
+        ],
+        "Entrench": [
+         44.37,
+         78.55
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Forces of Nature": [
+         54.47,
+         38.42
+        ],
+        "Ghost Dance": [
+         60.64,
+         3.23
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Heartseeker": [
+         59.98,
+         47.14
+        ],
+        "Herbalism": [
+         57.05,
+         57.55
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "Inveterate": [
+         58.28,
+         41.87
+        ],
+        "King of the Hill": [
+         70.55,
+         50.13
+        ],
+        "Lethality": [
+         50.61,
+         75.12
+        ],
+        "Longshot": [
+         50.64,
+         89.66
+        ],
+        "Mark the Prey": [
+         67.08,
+         24.06
+        ],
+        "Master Fletcher": [
+         70.55,
+         52.98
+        ],
+        "Multishot": [
+         61.71,
+         38.01
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Primeval Force": [
+         56.08,
+         65.75
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Revenge of the Hunted": [
+         46.69,
+         37.66
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/crit-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1bh8jk5",
+       "spots": {
+        "Acuity": [
+         59.98,
+         55.68
+        ],
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Blood Drinker": [
+         58.2,
+         19.17
+        ],
+        "Clever Thief": [
+         56.75,
+         25.93
+        ],
+        "Cornered Prey": [
+         45.87,
+         93.33
+        ],
+        "Entrench": [
+         44.37,
+         78.55
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Forces of Nature": [
+         54.47,
+         38.42
+        ],
+        "Ghost Dance": [
+         60.64,
+         3.23
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Heartseeker": [
+         59.98,
+         47.14
+        ],
+        "Herbalism": [
+         57.05,
+         57.55
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "Inveterate": [
+         58.28,
+         41.87
+        ],
+        "King of the Hill": [
+         70.55,
+         50.13
+        ],
+        "Lethality": [
+         50.61,
+         75.12
+        ],
+        "Longshot": [
+         50.64,
+         89.66
+        ],
+        "Mark the Prey": [
+         67.08,
+         24.06
+        ],
+        "Master Fletcher": [
+         70.55,
+         52.98
+        ],
+        "Multishot": [
+         61.71,
+         38.01
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Primeval Force": [
+         56.08,
+         65.75
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Revenge of the Hunted": [
+         46.69,
+         37.66
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/crit-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "uy0gjz",
+       "spots": {
+        "Endless Munitions": [
+         43.91,
+         22.56
+        ],
+        "Far Shot": [
+         80.45,
+         28.95
+        ],
+        "Focal Point": [
+         44.06,
+         79.17
+        ],
+        "Gathering Winds": [
+         31.43,
+         57.37
+        ],
+        "Ricochet": [
+         56.62,
+         32.18
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/crit-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "uy0gjz",
+       "spots": {
+        "Endless Munitions": [
+         43.91,
+         22.56
+        ],
+        "Far Shot": [
+         80.45,
+         28.95
+        ],
+        "Focal Point": [
+         44.06,
+         79.17
+        ],
+        "Gathering Winds": [
+         31.43,
+         57.37
+        ],
+        "Ricochet": [
+         56.62,
+         32.18
+        ]
+       }
+      }
+     }
+    },
+    "mid": {
+     "part": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/mid-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "azakbp",
+       "spots": {
+        "Heartseeker": [
+         19.63,
+         36.78
+        ],
+        "Thrill of Battle": [
+         58.37,
+         29.87
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/mid-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "azakbp",
+       "spots": {
+        "Heartseeker": [
+         19.63,
+         36.78
+        ],
+        "Thrill of Battle": [
+         58.37,
+         29.87
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/mid-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "azakbp",
+       "spots": {
+        "Acuity": [
+         59.98,
+         55.68
+        ],
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Blood Drinker": [
+         58.2,
+         19.17
+        ],
+        "Clever Thief": [
+         56.75,
+         25.93
+        ],
+        "Cornered Prey": [
+         45.87,
+         93.33
+        ],
+        "Entrench": [
+         44.37,
+         78.55
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Forces of Nature": [
+         54.47,
+         38.42
+        ],
+        "Ghost Dance": [
+         60.64,
+         3.23
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Heartseeker": [
+         59.98,
+         47.14
+        ],
+        "Herbalism": [
+         57.05,
+         57.55
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "Inveterate": [
+         58.28,
+         41.87
+        ],
+        "King of the Hill": [
+         70.55,
+         50.13
+        ],
+        "Lethality": [
+         50.61,
+         75.12
+        ],
+        "Longshot": [
+         50.64,
+         89.66
+        ],
+        "Mark the Prey": [
+         67.08,
+         24.06
+        ],
+        "Master Fletcher": [
+         70.55,
+         52.98
+        ],
+        "Multishot": [
+         61.71,
+         38.01
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Primeval Force": [
+         56.08,
+         65.75
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Revenge of the Hunted": [
+         46.69,
+         37.66
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ],
+        "Thrill of Battle": [
+         64.98,
+         46.25
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe1/trees/poe1-deadeye-one-arrow-three-links/mid-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "azakbp",
+       "spots": {
+        "Acuity": [
+         59.98,
+         55.68
+        ],
+        "Aspect of the Eagle": [
+         44.07,
+         47.22
+        ],
+        "Aspect of the Lynx": [
+         51.37,
+         47.22
+        ],
+        "Ballistics": [
+         39.81,
+         47.22
+        ],
+        "Blood Drinker": [
+         58.2,
+         19.17
+        ],
+        "Clever Thief": [
+         56.75,
+         25.93
+        ],
+        "Cornered Prey": [
+         45.87,
+         93.33
+        ],
+        "Entrench": [
+         44.37,
+         78.55
+        ],
+        "Farsight": [
+         38.04,
+         71.82
+        ],
+        "Finesse": [
+         39.81,
+         55.48
+        ],
+        "Forces of Nature": [
+         54.47,
+         38.42
+        ],
+        "Ghost Dance": [
+         60.64,
+         3.23
+        ],
+        "Heart of Oak": [
+         41.46,
+         51.39
+        ],
+        "Heartseeker": [
+         59.98,
+         47.14
+        ],
+        "Herbalism": [
+         57.05,
+         57.55
+        ],
+        "Intuition": [
+         51.37,
+         55.48
+        ],
+        "Inveterate": [
+         58.28,
+         41.87
+        ],
+        "King of the Hill": [
+         70.55,
+         50.13
+        ],
+        "Lethality": [
+         50.61,
+         75.12
+        ],
+        "Longshot": [
+         50.64,
+         89.66
+        ],
+        "Mark the Prey": [
+         67.08,
+         24.06
+        ],
+        "Master Fletcher": [
+         70.55,
+         52.98
+        ],
+        "Multishot": [
+         61.71,
+         38.01
+        ],
+        "One With Nature": [
+         45.34,
+         56.95
+        ],
+        "Primal Spirit": [
+         39.26,
+         51.39
+        ],
+        "Primeval Force": [
+         56.08,
+         65.75
+        ],
+        "Quickstep": [
+         45.34,
+         54.2
+        ],
+        "Revenge of the Hunted": [
+         46.69,
+         37.66
+        ],
+        "Thick Skin": [
+         39.54,
+         85.72
+        ],
+        "Thrill of Battle": [
+         64.98,
+         46.25
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "poe2": {
+  "gems": {
+   "Barrage": {
+    "file": "poe2/gems/barrage.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Berserk": {
+    "file": "poe2/gems/berserk.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Bidding I": {
+    "file": "poe2/gems/bidding-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Bidding II": {
+    "file": "poe2/gems/bidding-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Brutality I": {
+    "file": "poe2/gems/brutality-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Brutality II": {
+    "file": "poe2/gems/brutality-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Cannibalism II": {
+    "file": "poe2/gems/cannibalism-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Charge Profusion I": {
+    "file": "poe2/gems/charge-profusion-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Charge Profusion II": {
+    "file": "poe2/gems/charge-profusion-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Charged Mark": {
+    "file": "poe2/gems/charged-mark.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Clarity II": {
+    "file": "poe2/gems/clarity-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Close Combat II": {
+    "file": "poe2/gems/close-combat-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Cold Attunement": {
+    "file": "poe2/gems/cold-attunement.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Cold Exposure": {
+    "file": "poe2/gems/cold-exposure.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Combat Frenzy": {
+    "file": "poe2/gems/combat-frenzy.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Concentrated Area": {
+    "file": "poe2/gems/concentrated-area.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Cooldown Recovery I": {
+    "file": "poe2/gems/cooldown-recovery-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Cooldown Recovery II": {
+    "file": "poe2/gems/cooldown-recovery-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Deliberation": {
+    "file": "poe2/gems/deliberation.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Efficiency II": {
+    "file": "poe2/gems/efficiency-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Elemental Armament I": {
+    "file": "poe2/gems/elemental-armament-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Elemental Armament II": {
+    "file": "poe2/gems/elemental-armament-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Elemental Confluence": {
+    "file": "poe2/gems/elemental-confluence.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Elemental Focus": {
+    "file": "poe2/gems/elemental-focus.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Elemental Penetration": {
+    "file": "poe2/gems/elemental-penetration.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Eternal Mark": {
+    "file": "poe2/gems/eternal-mark.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Eternal Rage": {
+    "file": "poe2/gems/eternal-rage.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Explosive Grenade": {
+    "file": "poe2/gems/explosive-grenade.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Fire Mastery": {
+    "file": "poe2/gems/fire-mastery.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Fork": {
+    "file": "poe2/gems/fork.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Fragmentation Rounds": {
+    "file": "poe2/gems/fragmentation-rounds.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Freeze": {
+    "file": "poe2/gems/freeze.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Freezing Mark": {
+    "file": "poe2/gems/freezing-mark.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Freezing Salvo": {
+    "file": "poe2/gems/freezing-salvo.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Frost Bomb": {
+    "file": "poe2/gems/frost-bomb.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Herald of Ash": {
+    "file": "poe2/gems/herald-of-ash.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Herald of Ice": {
+    "file": "poe2/gems/herald-of-ice.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Herald of Thunder": {
+    "file": "poe2/gems/herald-of-thunder.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Ice Bite I": {
+    "file": "poe2/gems/ice-bite-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Ice Bite II": {
+    "file": "poe2/gems/ice-bite-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Ice Shot": {
+    "file": "poe2/gems/ice-shot.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Ice-Tipped Arrows": {
+    "file": "poe2/gems/ice-tipped-arrows.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Knockback": {
+    "file": "poe2/gems/knockback.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Lightning Arrow": {
+    "file": "poe2/gems/lightning-arrow.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Lightning Rod": {
+    "file": "poe2/gems/lightning-rod.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Longshot II": {
+    "file": "poe2/gems/longshot-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Lunar Bombardment": {
+    "file": "poe2/gems/lunar-bombardment.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Magnified Area I": {
+    "file": "poe2/gems/magnified-area-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Magnified Area II": {
+    "file": "poe2/gems/magnified-area-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Maim": {
+    "file": "poe2/gems/maim.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Mirage Deadeye": {
+    "file": "poe2/gems/mirage-deadeye.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Multishot I": {
+    "file": "poe2/gems/multishot-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Multishot II": {
+    "file": "poe2/gems/multishot-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Oil Grenade": {
+    "file": "poe2/gems/oil-grenade.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Overabundance II": {
+    "file": "poe2/gems/overabundance-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Permafrost Bolts": {
+    "file": "poe2/gems/permafrost-bolts.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Perpetual Charge": {
+    "file": "poe2/gems/perpetual-charge.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Potent Exposure": {
+    "file": "poe2/gems/potent-exposure.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Precision II": {
+    "file": "poe2/gems/precision-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Prolonged Duration I": {
+    "file": "poe2/gems/prolonged-duration-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Prolonged Duration II": {
+    "file": "poe2/gems/prolonged-duration-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Rageforged II": {
+    "file": "poe2/gems/rageforged-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Rapid Attacks I": {
+    "file": "poe2/gems/rapid-attacks-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Rapid Attacks II": {
+    "file": "poe2/gems/rapid-attacks-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Rapid Casting II": {
+    "file": "poe2/gems/rapid-casting-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Ricochet II": {
+    "file": "poe2/gems/ricochet-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Searing Flame I": {
+    "file": "poe2/gems/searing-flame-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Searing Flame II": {
+    "file": "poe2/gems/searing-flame-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Shard Scavenger": {
+    "file": "poe2/gems/shard-scavenger.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Short Fuse I": {
+    "file": "poe2/gems/short-fuse-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Snipe": {
+    "file": "poe2/gems/snipe.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Supporting Fire": {
+    "file": "poe2/gems/supporting-fire.webp",
+    "w": 80,
+    "h": 80
+   },
+   "Tornado Shot": {
+    "file": "poe2/gems/tornado-shot.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Vitality II": {
+    "file": "poe2/gems/vitality-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Wind Dancer": {
+    "file": "poe2/gems/wind-dancer.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Window of Opportunity I": {
+    "file": "poe2/gems/window-of-opportunity-i.webp",
+    "w": 108,
+    "h": 108
+   }
+  },
+  "items": {
+   "Artillery Bow": {
+    "file": "poe2/items/artillery-bow.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Bleak Crossbow": {
+    "file": "poe2/items/bleak-crossbow.webp",
+    "w": 78,
+    "h": 156
+   },
+   "Broadhead Quiver": {
+    "file": "poe2/items/broadhead-quiver.webp",
+    "w": 105,
+    "h": 156
+   },
+   "Constricting Command": {
+    "file": "poe2/items/constricting-command.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Cultist Bow": {
+    "file": "poe2/items/cultist-bow.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Engraved Crossbow": {
+    "file": "poe2/items/engraved-crossbow.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Goldrim": {
+    "file": "poe2/items/goldrim.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Grip of Winter": {
+    "file": "poe2/items/grip-of-winter.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Headhunter": {
+    "file": "poe2/items/headhunter.webp",
+    "w": 156,
+    "h": 79
+   },
+   "Heatshiver": {
+    "file": "poe2/items/heatshiver.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Hyrri's Ire": {
+    "file": "poe2/items/hyrri-s-ire.webp",
+    "w": 105,
+    "h": 156
+   },
+   "Jade Amulet": {
+    "file": "poe2/items/jade-amulet.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Leather Vest": {
+    "file": "poe2/items/leather-vest.webp",
+    "w": 105,
+    "h": 156
+   },
+   "Mist Whisper": {
+    "file": "poe2/items/mist-whisper.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Obliterator Bow": {
+    "file": "poe2/items/obliterator-bow.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Rampart Raptor": {
+    "file": "poe2/items/rampart-raptor.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Rawhide Belt": {
+    "file": "poe2/items/rawhide-belt.webp",
+    "w": 156,
+    "h": 79
+   },
+   "Rawhide Boots": {
+    "file": "poe2/items/rawhide-boots.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Recurve Bow": {
+    "file": "poe2/items/recurve-bow.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Shabby Hood": {
+    "file": "poe2/items/shabby-hood.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Splinterheart": {
+    "file": "poe2/items/splinterheart.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Sturdy Crossbow": {
+    "file": "poe2/items/sturdy-crossbow.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Suede Bracers": {
+    "file": "poe2/items/suede-bracers.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Tense Crossbow": {
+    "file": "poe2/items/tense-crossbow.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Thawing Charm": {
+    "file": "poe2/items/thawing-charm.webp",
+    "w": 108,
+    "h": 108
+   },
+   "The Pandemonius": {
+    "file": "poe2/items/the-pandemonius.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Topaz Ring": {
+    "file": "poe2/items/topaz-ring.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Varnished Crossbow": {
+    "file": "poe2/items/varnished-crossbow.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Wanderlust": {
+    "file": "poe2/items/wanderlust.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Warden Bow": {
+    "file": "poe2/items/warden-bow.webp",
+    "w": 79,
+    "h": 156
+   },
+   "Yoke of Suffering": {
+    "file": "poe2/items/yoke-of-suffering.webp",
+    "w": 108,
+    "h": 108
+   }
+  },
+  "passives": {
+   "A Solid Plan": {
+    "file": "poe2/passives/a-solid-plan.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Acceleration": {
+    "file": "poe2/passives/acceleration.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Afterimage": {
+    "file": "poe2/passives/afterimage.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Agile Succession": {
+    "file": "poe2/passives/agile-succession.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Battle Trance": {
+    "file": "poe2/passives/battle-trance.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Beastial Skin": {
+    "file": "poe2/passives/beastial-skin.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Blurred Motion": {
+    "file": "poe2/passives/blurred-motion.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Clean Shot": {
+    "file": "poe2/passives/clean-shot.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Coming Calamity": {
+    "file": "poe2/passives/coming-calamity.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Death from Afar": {
+    "file": "poe2/passives/death-from-afar.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Deep Freeze": {
+    "file": "poe2/passives/deep-freeze.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Defiance": {
+    "file": "poe2/passives/defiance.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Efficient Loading": {
+    "file": "poe2/passives/efficient-loading.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Emboldened Avatar": {
+    "file": "poe2/passives/emboldened-avatar.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Endless Munitions": {
+    "file": "poe2/passives/endless-munitions.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Enduring Deflection": {
+    "file": "poe2/passives/enduring-deflection.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Enhanced Reflexes": {
+    "file": "poe2/passives/enhanced-reflexes.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Escape Velocity": {
+    "file": "poe2/passives/escape-velocity.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Essence of the Mountain": {
+    "file": "poe2/passives/essence-of-the-mountain.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Feathered Fletching": {
+    "file": "poe2/passives/feathered-fletching.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Forces of Nature": {
+    "file": "poe2/passives/forces-of-nature.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Frantic Fighter": {
+    "file": "poe2/passives/frantic-fighter.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Full Salvo": {
+    "file": "poe2/passives/full-salvo.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Gathering Winds": {
+    "file": "poe2/passives/gathering-winds.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Honed Instincts": {
+    "file": "poe2/passives/honed-instincts.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Marked Agility": {
+    "file": "poe2/passives/marked-agility.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Marked for Sickness": {
+    "file": "poe2/passives/marked-for-sickness.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Mindful Awareness": {
+    "file": "poe2/passives/mindful-awareness.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Mirage Deadeye": {
+    "file": "poe2/passives/mirage-deadeye.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Overwhelm": {
+    "file": "poe2/passives/overwhelm.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Polish That Gear": {
+    "file": "poe2/passives/polish-that-gear.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Primal Sundering": {
+    "file": "poe2/passives/primal-sundering.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Projectile Proximity Specialisation": {
+    "file": "poe2/passives/projectile-proximity-specialisation.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Remorseless": {
+    "file": "poe2/passives/remorseless.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Reusable Ammunition": {
+    "file": "poe2/passives/reusable-ammunition.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Rhythm of Ice": {
+    "file": "poe2/passives/rhythm-of-ice.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Ricochet": {
+    "file": "poe2/passives/ricochet.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Right Where We Want Them": {
+    "file": "poe2/passives/right-where-we-want-them.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Run and Gun": {
+    "file": "poe2/passives/run-and-gun.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Spray and Pray": {
+    "file": "poe2/passives/spray-and-pray.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Stay Light, Use Cover": {
+    "file": "poe2/passives/stay-light-use-cover.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Subterfuge Mask": {
+    "file": "poe2/passives/subterfuge-mask.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Suppressing Fire": {
+    "file": "poe2/passives/suppressing-fire.webp",
+    "w": 128,
+    "h": 128
+   },
+   "The Spring Hare": {
+    "file": "poe2/passives/the-spring-hare.webp",
+    "w": 128,
+    "h": 128
+   },
+   "The Wild Cat": {
+    "file": "poe2/passives/the-wild-cat.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Thrill of Battle": {
+    "file": "poe2/passives/thrill-of-battle.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Unleash Hell!": {
+    "file": "poe2/passives/unleash-hell.webp",
+    "w": 128,
+    "h": 128
+   }
+  },
+  "classes": {
+   "Deadeye": {
+    "file": "poe2/classes/deadeye.webp",
+    "w": 900,
+    "h": 900
+   },
+   "Tactician": {
+    "file": "poe2/classes/tactician.webp",
+    "w": 900,
+    "h": 900
+   }
+  },
+  "trees": {
+   "poe2-deadeye-ice-shot": {
+    "act1": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "ywi2hk",
+       "spots": {
+        "Clean Shot": [
+         82.41,
+         60.3
+        ],
+        "Honed Instincts": [
+         58.49,
+         51.67
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "ywi2hk",
+       "spots": {
+        "Clean Shot": [
+         82.41,
+         60.3
+        ],
+        "Honed Instincts": [
+         58.49,
+         51.67
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act1-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "ywi2hk",
+       "spots": {
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act1-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "ywi2hk",
+       "spots": {
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ]
+       }
+      }
+     }
+    },
+    "act2": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "cp8g2i",
+       "spots": {
+        "Clean Shot": [
+         12.98,
+         25.9
+        ],
+        "Deep Freeze": [
+         93.62,
+         47.03
+        ],
+        "Honed Instincts": [
+         5.5,
+         23.2
+        ],
+        "Primal Sundering": [
+         25.3,
+         54.59
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "cp8g2i",
+       "spots": {
+        "Clean Shot": [
+         12.98,
+         25.9
+        ],
+        "Deep Freeze": [
+         93.62,
+         47.03
+        ],
+        "Honed Instincts": [
+         5.5,
+         23.2
+        ],
+        "Primal Sundering": [
+         25.3,
+         54.59
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act2-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "cp8g2i",
+       "spots": {
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act2-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "cp8g2i",
+       "spots": {
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ]
+       }
+      }
+     }
+    },
+    "act2b": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act2b-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1wx1p6j",
+       "spots": {
+        "Clean Shot": [
+         14.6,
+         48.77
+        ],
+        "Coming Calamity": [
+         94.28,
+         84.37
+        ],
+        "Deep Freeze": [
+         98.3,
+         70.71
+        ],
+        "Essence of the Mountain": [
+         16.78,
+         19.92
+        ],
+        "Honed Instincts": [
+         6.84,
+         45.97
+        ],
+        "Primal Sundering": [
+         27.38,
+         78.56
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act2b-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1wx1p6j",
+       "spots": {
+        "Clean Shot": [
+         14.6,
+         48.77
+        ],
+        "Coming Calamity": [
+         94.28,
+         84.37
+        ],
+        "Deep Freeze": [
+         98.3,
+         70.71
+        ],
+        "Essence of the Mountain": [
+         16.78,
+         19.92
+        ],
+        "Honed Instincts": [
+         6.84,
+         45.97
+        ],
+        "Primal Sundering": [
+         27.38,
+         78.56
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act2b-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1wx1p6j",
+       "spots": {
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act2b-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1wx1p6j",
+       "spots": {
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act2b-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "1mffv4k",
+       "spots": {
+        "Endless Munitions": [
+         32.37,
+         46.64
+        ],
+        "Gathering Winds": [
+         30.09,
+         67.54
+        ],
+        "Mirage Deadeye": [
+         49.25,
+         34.29
+        ],
+        "Projectile Proximity Specialisation": [
+         51.9,
+         57.93
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act2b-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "1mffv4k",
+       "spots": {
+        "Endless Munitions": [
+         32.37,
+         46.64
+        ],
+        "Gathering Winds": [
+         30.09,
+         67.54
+        ],
+        "Mirage Deadeye": [
+         49.25,
+         34.29
+        ],
+        "Projectile Proximity Specialisation": [
+         51.9,
+         57.93
+        ]
+       }
+      }
+     }
+    },
+    "act3": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "rjyuz2",
+       "spots": {
+        "Marked Agility": [
+         35.81,
+         86.86
+        ],
+        "Marked for Sickness": [
+         45.36,
+         74.9
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "rjyuz2",
+       "spots": {
+        "Marked Agility": [
+         35.81,
+         86.86
+        ],
+        "Marked for Sickness": [
+         45.36,
+         74.9
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act3-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "rjyuz2",
+       "spots": {
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Marked Agility": [
+         60.78,
+         95.37
+        ],
+        "Marked for Sickness": [
+         64.15,
+         91.16
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act3-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "rjyuz2",
+       "spots": {
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Marked Agility": [
+         60.78,
+         95.37
+        ],
+        "Marked for Sickness": [
+         64.15,
+         91.16
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act3-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "5khvps",
+       "spots": {
+        "Endless Munitions": [
+         32.37,
+         46.64
+        ],
+        "Gathering Winds": [
+         30.09,
+         67.54
+        ],
+        "Mirage Deadeye": [
+         49.25,
+         34.29
+        ],
+        "Projectile Proximity Specialisation": [
+         51.9,
+         57.93
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act3-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "5khvps",
+       "spots": {
+        "Endless Munitions": [
+         32.37,
+         46.64
+        ],
+        "Gathering Winds": [
+         30.09,
+         67.54
+        ],
+        "Mirage Deadeye": [
+         49.25,
+         34.29
+        ],
+        "Projectile Proximity Specialisation": [
+         51.9,
+         57.93
+        ]
+       }
+      }
+     }
+    },
+    "act4": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1sygd6c",
+       "spots": {
+        "Beastial Skin": [
+         59.02,
+         26.97
+        ],
+        "Coming Calamity": [
+         79.98,
+         78.15
+        ],
+        "Death from Afar": [
+         31.46,
+         87.13
+        ],
+        "Deep Freeze": [
+         87.23,
+         53.5
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1sygd6c",
+       "spots": {
+        "Beastial Skin": [
+         59.02,
+         26.97
+        ],
+        "Coming Calamity": [
+         79.98,
+         78.15
+        ],
+        "Death from Afar": [
+         31.46,
+         87.13
+        ],
+        "Deep Freeze": [
+         87.23,
+         53.5
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act4-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1sygd6c",
+       "spots": {
+        "Beastial Skin": [
+         72.28,
+         35.78
+        ],
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Death from Afar": [
+         62.37,
+         57.41
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Marked Agility": [
+         60.78,
+         95.37
+        ],
+        "Marked for Sickness": [
+         64.15,
+         91.16
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act4-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1sygd6c",
+       "spots": {
+        "Beastial Skin": [
+         72.28,
+         35.78
+        ],
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Death from Afar": [
+         62.37,
+         57.41
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Marked Agility": [
+         60.78,
+         95.37
+        ],
+        "Marked for Sickness": [
+         64.15,
+         91.16
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ]
+       }
+      }
+     }
+    },
+    "act5": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act5-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "vriafu",
+       "spots": {
+        "Beastial Skin": [
+         64.24,
+         35.33
+        ],
+        "Coming Calamity": [
+         80.16,
+         74.18
+        ],
+        "Death from Afar": [
+         43.31,
+         81
+        ],
+        "Deep Freeze": [
+         85.66,
+         55.47
+        ],
+        "Enhanced Reflexes": [
+         64.24,
+         13.94
+        ],
+        "Escape Velocity": [
+         18.75,
+         62.85
+        ],
+        "Feathered Fletching": [
+         92.18,
+         82.26
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act5-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "vriafu",
+       "spots": {
+        "Beastial Skin": [
+         64.24,
+         35.33
+        ],
+        "Coming Calamity": [
+         80.16,
+         74.18
+        ],
+        "Death from Afar": [
+         43.31,
+         81
+        ],
+        "Deep Freeze": [
+         85.66,
+         55.47
+        ],
+        "Enhanced Reflexes": [
+         64.24,
+         13.94
+        ],
+        "Escape Velocity": [
+         18.75,
+         62.85
+        ],
+        "Feathered Fletching": [
+         92.18,
+         82.26
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act5-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "vriafu",
+       "spots": {
+        "Beastial Skin": [
+         72.28,
+         35.78
+        ],
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Death from Afar": [
+         62.37,
+         57.41
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Enhanced Reflexes": [
+         72.28,
+         25.65
+        ],
+        "Escape Velocity": [
+         50.73,
+         48.82
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Feathered Fletching": [
+         85.52,
+         58.01
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Marked Agility": [
+         60.78,
+         95.37
+        ],
+        "Marked for Sickness": [
+         64.15,
+         91.16
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act5-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "vriafu",
+       "spots": {
+        "Beastial Skin": [
+         72.28,
+         35.78
+        ],
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Death from Afar": [
+         62.37,
+         57.41
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Enhanced Reflexes": [
+         72.28,
+         25.65
+        ],
+        "Escape Velocity": [
+         50.73,
+         48.82
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Feathered Fletching": [
+         85.52,
+         58.01
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Marked Agility": [
+         60.78,
+         95.37
+        ],
+        "Marked for Sickness": [
+         64.15,
+         91.16
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ]
+       }
+      }
+     }
+    },
+    "maps": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/maps-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1jmfwn2",
+       "spots": {
+        "Agile Succession": [
+         38.72,
+         6.82
+        ],
+        "Beastial Skin": [
+         81.66,
+         35.23
+        ],
+        "Clean Shot": [
+         16.61,
+         28.32
+        ],
+        "Coming Calamity": [
+         92.76,
+         62.34
+        ],
+        "Death from Afar": [
+         67.05,
+         67.1
+        ],
+        "Deep Freeze": [
+         96.6,
+         49.29
+        ],
+        "Enhanced Reflexes": [
+         81.66,
+         20.31
+        ],
+        "Escape Velocity": [
+         49.92,
+         54.44
+        ],
+        "Essence of the Mountain": [
+         18.7,
+         0.75
+        ],
+        "Honed Instincts": [
+         9.2,
+         25.65
+        ],
+        "Primal Sundering": [
+         28.83,
+         56.79
+        ],
+        "The Wild Cat": [
+         74.6,
+         87.91
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/maps-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1jmfwn2",
+       "spots": {
+        "Agile Succession": [
+         38.72,
+         6.82
+        ],
+        "Beastial Skin": [
+         81.66,
+         35.23
+        ],
+        "Clean Shot": [
+         16.61,
+         28.32
+        ],
+        "Coming Calamity": [
+         92.76,
+         62.34
+        ],
+        "Death from Afar": [
+         67.05,
+         67.1
+        ],
+        "Deep Freeze": [
+         96.6,
+         49.29
+        ],
+        "Enhanced Reflexes": [
+         81.66,
+         20.31
+        ],
+        "Escape Velocity": [
+         49.92,
+         54.44
+        ],
+        "Essence of the Mountain": [
+         18.7,
+         0.75
+        ],
+        "Honed Instincts": [
+         9.2,
+         25.65
+        ],
+        "Primal Sundering": [
+         28.83,
+         56.79
+        ],
+        "The Wild Cat": [
+         74.6,
+         87.91
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/maps-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1jmfwn2",
+       "spots": {
+        "Agile Succession": [
+         43.13,
+         16.49
+        ],
+        "Beastial Skin": [
+         72.28,
+         35.78
+        ],
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Death from Afar": [
+         62.37,
+         57.41
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Enhanced Reflexes": [
+         72.28,
+         25.65
+        ],
+        "Escape Velocity": [
+         50.73,
+         48.82
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Feathered Fletching": [
+         85.52,
+         58.01
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Marked Agility": [
+         60.78,
+         95.37
+        ],
+        "Marked for Sickness": [
+         64.15,
+         91.16
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ],
+        "The Wild Cat": [
+         67.49,
+         71.54
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/maps-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1jmfwn2",
+       "spots": {
+        "Agile Succession": [
+         43.13,
+         16.49
+        ],
+        "Beastial Skin": [
+         72.28,
+         35.78
+        ],
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Death from Afar": [
+         62.37,
+         57.41
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Enhanced Reflexes": [
+         72.28,
+         25.65
+        ],
+        "Escape Velocity": [
+         50.73,
+         48.82
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Feathered Fletching": [
+         85.52,
+         58.01
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Marked Agility": [
+         60.78,
+         95.37
+        ],
+        "Marked for Sickness": [
+         64.15,
+         91.16
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ],
+        "The Wild Cat": [
+         67.49,
+         71.54
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/maps-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "87pl86",
+       "spots": {
+        "Endless Munitions": [
+         32.37,
+         46.64
+        ],
+        "Gathering Winds": [
+         30.09,
+         67.54
+        ],
+        "Mirage Deadeye": [
+         49.25,
+         34.29
+        ],
+        "Projectile Proximity Specialisation": [
+         51.9,
+         57.93
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/maps-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "87pl86",
+       "spots": {
+        "Endless Munitions": [
+         32.37,
+         46.64
+        ],
+        "Gathering Winds": [
+         30.09,
+         67.54
+        ],
+        "Mirage Deadeye": [
+         49.25,
+         34.29
+        ],
+        "Projectile Proximity Specialisation": [
+         51.9,
+         57.93
+        ]
+       }
+      }
+     }
+    },
+    "late": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/late-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "8d74iw",
+       "spots": {
+        "Agile Succession": [
+         52.99,
+         17.63
+        ],
+        "Beastial Skin": [
+         84.17,
+         38.26
+        ],
+        "Clean Shot": [
+         36.94,
+         33.24
+        ],
+        "Coming Calamity": [
+         92.23,
+         57.95
+        ],
+        "Death from Afar": [
+         73.56,
+         61.41
+        ],
+        "Deep Freeze": [
+         95.02,
+         48.47
+        ],
+        "Enduring Deflection": [
+         63.32,
+         91.25
+        ],
+        "Enhanced Reflexes": [
+         84.17,
+         27.43
+        ],
+        "Escape Velocity": [
+         61.12,
+         52.21
+        ],
+        "Essence of the Mountain": [
+         38.45,
+         13.22
+        ],
+        "Feathered Fletching": [
+         98.32,
+         62.04
+        ],
+        "Honed Instincts": [
+         31.55,
+         31.3
+        ],
+        "Marked for Sickness": [
+         75.47,
+         97.5
+        ],
+        "Mindful Awareness": [
+         36.08,
+         4.95
+        ],
+        "Primal Sundering": [
+         45.81,
+         53.91
+        ],
+        "Subterfuge Mask": [
+         59.33,
+         18.37
+        ],
+        "The Wild Cat": [
+         79.04,
+         76.51
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/late-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "8d74iw",
+       "spots": {
+        "Agile Succession": [
+         52.99,
+         17.63
+        ],
+        "Beastial Skin": [
+         84.17,
+         38.26
+        ],
+        "Clean Shot": [
+         36.94,
+         33.24
+        ],
+        "Coming Calamity": [
+         92.23,
+         57.95
+        ],
+        "Death from Afar": [
+         73.56,
+         61.41
+        ],
+        "Deep Freeze": [
+         95.02,
+         48.47
+        ],
+        "Enduring Deflection": [
+         63.32,
+         91.25
+        ],
+        "Enhanced Reflexes": [
+         84.17,
+         27.43
+        ],
+        "Escape Velocity": [
+         61.12,
+         52.21
+        ],
+        "Essence of the Mountain": [
+         38.45,
+         13.22
+        ],
+        "Feathered Fletching": [
+         98.32,
+         62.04
+        ],
+        "Honed Instincts": [
+         31.55,
+         31.3
+        ],
+        "Marked for Sickness": [
+         75.47,
+         97.5
+        ],
+        "Mindful Awareness": [
+         36.08,
+         4.95
+        ],
+        "Primal Sundering": [
+         45.81,
+         53.91
+        ],
+        "Subterfuge Mask": [
+         59.33,
+         18.37
+        ],
+        "The Wild Cat": [
+         79.04,
+         76.51
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/late-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "8d74iw",
+       "spots": {
+        "Agile Succession": [
+         43.13,
+         16.49
+        ],
+        "Beastial Skin": [
+         72.28,
+         35.78
+        ],
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Death from Afar": [
+         62.37,
+         57.41
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Enduring Deflection": [
+         52.79,
+         85.32
+        ],
+        "Enhanced Reflexes": [
+         72.28,
+         25.65
+        ],
+        "Escape Velocity": [
+         50.73,
+         48.82
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Feathered Fletching": [
+         85.52,
+         58.01
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Marked Agility": [
+         60.78,
+         95.37
+        ],
+        "Marked for Sickness": [
+         64.15,
+         91.16
+        ],
+        "Mindful Awareness": [
+         27.32,
+         4.63
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ],
+        "Subterfuge Mask": [
+         49.06,
+         17.18
+        ],
+        "The Wild Cat": [
+         67.49,
+         71.54
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/late-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "8d74iw",
+       "spots": {
+        "Agile Succession": [
+         43.13,
+         16.49
+        ],
+        "Beastial Skin": [
+         72.28,
+         35.78
+        ],
+        "Clean Shot": [
+         28.12,
+         31.08
+        ],
+        "Coming Calamity": [
+         79.82,
+         54.18
+        ],
+        "Death from Afar": [
+         62.37,
+         57.41
+        ],
+        "Deep Freeze": [
+         82.43,
+         45.32
+        ],
+        "Enduring Deflection": [
+         52.79,
+         85.32
+        ],
+        "Enhanced Reflexes": [
+         72.28,
+         25.65
+        ],
+        "Escape Velocity": [
+         50.73,
+         48.82
+        ],
+        "Essence of the Mountain": [
+         29.54,
+         12.36
+        ],
+        "Feathered Fletching": [
+         85.52,
+         58.01
+        ],
+        "Honed Instincts": [
+         23.09,
+         29.27
+        ],
+        "Marked Agility": [
+         60.78,
+         95.37
+        ],
+        "Marked for Sickness": [
+         64.15,
+         91.16
+        ],
+        "Mindful Awareness": [
+         27.32,
+         4.63
+        ],
+        "Primal Sundering": [
+         36.42,
+         50.41
+        ],
+        "Subterfuge Mask": [
+         49.06,
+         17.18
+        ],
+        "The Wild Cat": [
+         67.49,
+         71.54
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/late-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "aano69",
+       "spots": {
+        "Endless Munitions": [
+         32.37,
+         46.64
+        ],
+        "Gathering Winds": [
+         30.09,
+         67.54
+        ],
+        "Mirage Deadeye": [
+         49.25,
+         34.29
+        ],
+        "Projectile Proximity Specialisation": [
+         51.9,
+         57.93
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/late-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "aano69",
+       "spots": {
+        "Endless Munitions": [
+         32.37,
+         46.64
+        ],
+        "Gathering Winds": [
+         30.09,
+         67.54
+        ],
+        "Mirage Deadeye": [
+         49.25,
+         34.29
+        ],
+        "Projectile Proximity Specialisation": [
+         51.9,
+         57.93
+        ]
+       }
+      }
+     }
+    }
+   },
+   "poe2-mercenary-permafrost": {
+    "act1": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1pg99ci",
+       "spots": {
+        "Overwhelm": [
+         42.49,
+         89.61
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1pg99ci",
+       "spots": {
+        "Overwhelm": [
+         42.49,
+         89.61
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act1-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1pg99ci",
+       "spots": {
+        "Overwhelm": [
+         33.19,
+         41.07
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act1-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1pg99ci",
+       "spots": {
+        "Overwhelm": [
+         33.19,
+         41.07
+        ]
+       }
+      }
+     }
+    },
+    "act2": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "op7ctn",
+       "spots": {
+        "Afterimage": [
+         32.65,
+         86.4
+        ],
+        "Overwhelm": [
+         46.67,
+         67.08
+        ],
+        "Remorseless": [
+         64.83,
+         25.05
+        ],
+        "Ricochet": [
+         67.22,
+         39.76
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "op7ctn",
+       "spots": {
+        "Afterimage": [
+         32.65,
+         86.4
+        ],
+        "Overwhelm": [
+         46.67,
+         67.08
+        ],
+        "Remorseless": [
+         64.83,
+         25.05
+        ],
+        "Ricochet": [
+         67.22,
+         39.76
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act2-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "op7ctn",
+       "spots": {
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act2-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "op7ctn",
+       "spots": {
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act2-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "9zvhse",
+       "spots": {
+        "A Solid Plan": [
+         24.63,
+         58.17
+        ],
+        "Polish That Gear": [
+         55.32,
+         49.87
+        ],
+        "Right Where We Want Them": [
+         38.87,
+         19.4
+        ],
+        "Stay Light, Use Cover": [
+         55.32,
+         19.37
+        ],
+        "Suppressing Fire": [
+         38.87,
+         49.91
+        ],
+        "Unleash Hell!": [
+         71.47,
+         60.69
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act2-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "9zvhse",
+       "spots": {
+        "A Solid Plan": [
+         24.63,
+         58.17
+        ],
+        "Polish That Gear": [
+         55.32,
+         49.87
+        ],
+        "Right Where We Want Them": [
+         38.87,
+         19.4
+        ],
+        "Stay Light, Use Cover": [
+         55.32,
+         19.37
+        ],
+        "Suppressing Fire": [
+         38.87,
+         49.91
+        ],
+        "Unleash Hell!": [
+         71.47,
+         60.69
+        ]
+       }
+      }
+     }
+    },
+    "act3": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "13j725j",
+       "spots": {
+        "Afterimage": [
+         3.39,
+         3.13
+        ],
+        "Efficient Loading": [
+         60.34,
+         88.96
+        ],
+        "Full Salvo": [
+         63.65,
+         80.11
+        ],
+        "Reusable Ammunition": [
+         66.56,
+         87.92
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "13j725j",
+       "spots": {
+        "Afterimage": [
+         3.39,
+         3.13
+        ],
+        "Efficient Loading": [
+         60.34,
+         88.96
+        ],
+        "Full Salvo": [
+         63.65,
+         80.11
+        ],
+        "Reusable Ammunition": [
+         66.56,
+         87.92
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act3-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "13j725j",
+       "spots": {
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Efficient Loading": [
+         51.89,
+         89.88
+        ],
+        "Full Salvo": [
+         53.39,
+         85.87
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Reusable Ammunition": [
+         54.71,
+         89.41
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act3-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "13j725j",
+       "spots": {
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Efficient Loading": [
+         51.89,
+         89.88
+        ],
+        "Full Salvo": [
+         53.39,
+         85.87
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Reusable Ammunition": [
+         54.71,
+         89.41
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act3-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "6q48so",
+       "spots": {
+        "A Solid Plan": [
+         24.63,
+         58.17
+        ],
+        "Polish That Gear": [
+         55.32,
+         49.87
+        ],
+        "Right Where We Want Them": [
+         38.87,
+         19.4
+        ],
+        "Stay Light, Use Cover": [
+         55.32,
+         19.37
+        ],
+        "Suppressing Fire": [
+         38.87,
+         49.91
+        ],
+        "Unleash Hell!": [
+         71.47,
+         60.69
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act3-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "6q48so",
+       "spots": {
+        "A Solid Plan": [
+         24.63,
+         58.17
+        ],
+        "Polish That Gear": [
+         55.32,
+         49.87
+        ],
+        "Right Where We Want Them": [
+         38.87,
+         19.4
+        ],
+        "Stay Light, Use Cover": [
+         55.32,
+         19.37
+        ],
+        "Suppressing Fire": [
+         38.87,
+         49.91
+        ],
+        "Unleash Hell!": [
+         71.47,
+         60.69
+        ]
+       }
+      }
+     }
+    },
+    "act4": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1awrlok",
+       "spots": {
+        "Full Salvo": [
+         27.72,
+         90.34
+        ],
+        "Run and Gun": [
+         75.26,
+         28.92
+        ],
+        "Spray and Pray": [
+         68.47,
+         30.81
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1awrlok",
+       "spots": {
+        "Full Salvo": [
+         27.72,
+         90.34
+        ],
+        "Run and Gun": [
+         75.26,
+         28.92
+        ],
+        "Spray and Pray": [
+         68.47,
+         30.81
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act4-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1awrlok",
+       "spots": {
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Efficient Loading": [
+         51.89,
+         89.88
+        ],
+        "Full Salvo": [
+         53.39,
+         85.87
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Reusable Ammunition": [
+         54.71,
+         89.41
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ],
+        "Run and Gun": [
+         69.77,
+         64.71
+        ],
+        "Spray and Pray": [
+         67.43,
+         65.35
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act4-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "1awrlok",
+       "spots": {
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Efficient Loading": [
+         51.89,
+         89.88
+        ],
+        "Full Salvo": [
+         53.39,
+         85.87
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Reusable Ammunition": [
+         54.71,
+         89.41
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ],
+        "Run and Gun": [
+         69.77,
+         64.71
+        ],
+        "Spray and Pray": [
+         67.43,
+         65.35
+        ]
+       }
+      }
+     }
+    },
+    "act5": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act5-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "18ywthf",
+       "spots": {
+        "Acceleration": [
+         68.1,
+         21.05
+        ],
+        "Enduring Deflection": [
+         41.07,
+         42.84
+        ],
+        "Run and Gun": [
+         8.53,
+         65.55
+        ],
+        "Spray and Pray": [
+         2.49,
+         67.23
+        ],
+        "The Spring Hare": [
+         52.34,
+         63.35
+        ],
+        "The Wild Cat": [
+         75.27,
+         10.77
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act5-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "18ywthf",
+       "spots": {
+        "Acceleration": [
+         68.1,
+         21.05
+        ],
+        "Enduring Deflection": [
+         41.07,
+         42.84
+        ],
+        "Run and Gun": [
+         8.53,
+         65.55
+        ],
+        "Spray and Pray": [
+         2.49,
+         67.23
+        ],
+        "The Spring Hare": [
+         52.34,
+         63.35
+        ],
+        "The Wild Cat": [
+         75.27,
+         10.77
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act5-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "18ywthf",
+       "spots": {
+        "Acceleration": [
+         92.82,
+         47.49
+        ],
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Efficient Loading": [
+         51.89,
+         89.88
+        ],
+        "Enduring Deflection": [
+         82.36,
+         55.92
+        ],
+        "Full Salvo": [
+         53.39,
+         85.87
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Reusable Ammunition": [
+         54.71,
+         89.41
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ],
+        "Run and Gun": [
+         69.77,
+         64.71
+        ],
+        "Spray and Pray": [
+         67.43,
+         65.35
+        ],
+        "The Spring Hare": [
+         86.72,
+         63.86
+        ],
+        "The Wild Cat": [
+         95.59,
+         43.51
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/act5-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "18ywthf",
+       "spots": {
+        "Acceleration": [
+         92.82,
+         47.49
+        ],
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Efficient Loading": [
+         51.89,
+         89.88
+        ],
+        "Enduring Deflection": [
+         82.36,
+         55.92
+        ],
+        "Full Salvo": [
+         53.39,
+         85.87
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Reusable Ammunition": [
+         54.71,
+         89.41
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ],
+        "Run and Gun": [
+         69.77,
+         64.71
+        ],
+        "Spray and Pray": [
+         67.43,
+         65.35
+        ],
+        "The Spring Hare": [
+         86.72,
+         63.86
+        ],
+        "The Wild Cat": [
+         95.59,
+         43.51
+        ]
+       }
+      }
+     }
+    },
+    "maps": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/maps-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "9bcymj",
+       "spots": {
+        "Blurred Motion": [
+         51.04,
+         79.52
+        ],
+        "Emboldened Avatar": [
+         39.44,
+         14.45
+        ],
+        "Forces of Nature": [
+         37.82,
+         22.07
+        ],
+        "Full Salvo": [
+         6.76,
+         88.8
+        ],
+        "Run and Gun": [
+         63.54,
+         15.43
+        ],
+        "Spray and Pray": [
+         55.42,
+         17.68
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/maps-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "9bcymj",
+       "spots": {
+        "Blurred Motion": [
+         51.04,
+         79.52
+        ],
+        "Emboldened Avatar": [
+         39.44,
+         14.45
+        ],
+        "Forces of Nature": [
+         37.82,
+         22.07
+        ],
+        "Full Salvo": [
+         6.76,
+         88.8
+        ],
+        "Run and Gun": [
+         63.54,
+         15.43
+        ],
+        "Spray and Pray": [
+         55.42,
+         17.68
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/maps-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "9bcymj",
+       "spots": {
+        "Acceleration": [
+         92.82,
+         47.49
+        ],
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Blurred Motion": [
+         66.17,
+         83.19
+        ],
+        "Efficient Loading": [
+         51.89,
+         89.88
+        ],
+        "Emboldened Avatar": [
+         62.82,
+         64.42
+        ],
+        "Enduring Deflection": [
+         82.36,
+         55.92
+        ],
+        "Forces of Nature": [
+         62.35,
+         66.62
+        ],
+        "Full Salvo": [
+         53.39,
+         85.87
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Reusable Ammunition": [
+         54.71,
+         89.41
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ],
+        "Run and Gun": [
+         69.77,
+         64.71
+        ],
+        "Spray and Pray": [
+         67.43,
+         65.35
+        ],
+        "The Spring Hare": [
+         86.72,
+         63.86
+        ],
+        "The Wild Cat": [
+         95.59,
+         43.51
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/maps-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "9bcymj",
+       "spots": {
+        "Acceleration": [
+         92.82,
+         47.49
+        ],
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Blurred Motion": [
+         66.17,
+         83.19
+        ],
+        "Efficient Loading": [
+         51.89,
+         89.88
+        ],
+        "Emboldened Avatar": [
+         62.82,
+         64.42
+        ],
+        "Enduring Deflection": [
+         82.36,
+         55.92
+        ],
+        "Forces of Nature": [
+         62.35,
+         66.62
+        ],
+        "Full Salvo": [
+         53.39,
+         85.87
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Reusable Ammunition": [
+         54.71,
+         89.41
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ],
+        "Run and Gun": [
+         69.77,
+         64.71
+        ],
+        "Spray and Pray": [
+         67.43,
+         65.35
+        ],
+        "The Spring Hare": [
+         86.72,
+         63.86
+        ],
+        "The Wild Cat": [
+         95.59,
+         43.51
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/maps-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "yznquc",
+       "spots": {
+        "A Solid Plan": [
+         24.63,
+         58.17
+        ],
+        "Polish That Gear": [
+         55.32,
+         49.87
+        ],
+        "Right Where We Want Them": [
+         38.87,
+         19.4
+        ],
+        "Stay Light, Use Cover": [
+         55.32,
+         19.37
+        ],
+        "Suppressing Fire": [
+         38.87,
+         49.91
+        ],
+        "Unleash Hell!": [
+         71.47,
+         60.69
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/maps-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "yznquc",
+       "spots": {
+        "A Solid Plan": [
+         24.63,
+         58.17
+        ],
+        "Polish That Gear": [
+         55.32,
+         49.87
+        ],
+        "Right Where We Want Them": [
+         38.87,
+         19.4
+        ],
+        "Stay Light, Use Cover": [
+         55.32,
+         19.37
+        ],
+        "Suppressing Fire": [
+         38.87,
+         49.91
+        ],
+        "Unleash Hell!": [
+         71.47,
+         60.69
+        ]
+       }
+      }
+     }
+    },
+    "late": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/late-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "x24bfl",
+       "spots": {
+        "Afterimage": [
+         60.54,
+         28.83
+        ],
+        "Battle Trance": [
+         8.65,
+         71.26
+        ],
+        "Overwhelm": [
+         77.15,
+         5.93
+        ],
+        "Thrill of Battle": [
+         51.16,
+         28.7
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/late-part-rich",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "z4p60g",
+       "spots": {
+        "Afterimage": [
+         60.54,
+         23.95
+        ],
+        "Battle Trance": [
+         8.65,
+         66.38
+        ],
+        "Defiance": [
+         65.52,
+         23.95
+        ],
+        "Frantic Fighter": [
+         21.36,
+         73.31
+        ],
+        "Overwhelm": [
+         77.15,
+         1.04
+        ],
+        "Thrill of Battle": [
+         51.16,
+         23.82
+        ]
+       }
+      }
+     },
+     "whole": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/late-whole",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "x24bfl",
+       "spots": {
+        "Acceleration": [
+         92.82,
+         47.49
+        ],
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Battle Trance": [
+         3.72,
+         69.18
+        ],
+        "Blurred Motion": [
+         66.17,
+         83.19
+        ],
+        "Efficient Loading": [
+         51.89,
+         89.88
+        ],
+        "Emboldened Avatar": [
+         62.82,
+         64.42
+        ],
+        "Enduring Deflection": [
+         82.36,
+         55.92
+        ],
+        "Forces of Nature": [
+         62.35,
+         66.62
+        ],
+        "Full Salvo": [
+         53.39,
+         85.87
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Reusable Ammunition": [
+         54.71,
+         89.41
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ],
+        "Run and Gun": [
+         69.77,
+         64.71
+        ],
+        "Spray and Pray": [
+         67.43,
+         65.35
+        ],
+        "The Spring Hare": [
+         86.72,
+         63.86
+        ],
+        "The Wild Cat": [
+         95.59,
+         43.51
+        ],
+        "Thrill of Battle": [
+         22.01,
+         50.87
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/late-whole-rich",
+       "widths": [
+        1600
+       ],
+       "h": 1280,
+       "of": "z4p60g",
+       "spots": {
+        "Acceleration": [
+         92.82,
+         47.49
+        ],
+        "Afterimage": [
+         26.04,
+         50.93
+        ],
+        "Battle Trance": [
+         3.72,
+         69.18
+        ],
+        "Blurred Motion": [
+         66.17,
+         83.19
+        ],
+        "Defiance": [
+         28.18,
+         50.93
+        ],
+        "Efficient Loading": [
+         51.89,
+         89.88
+        ],
+        "Emboldened Avatar": [
+         62.82,
+         64.42
+        ],
+        "Enduring Deflection": [
+         82.36,
+         55.92
+        ],
+        "Forces of Nature": [
+         62.35,
+         66.62
+        ],
+        "Frantic Fighter": [
+         9.19,
+         72.16
+        ],
+        "Full Salvo": [
+         53.39,
+         85.87
+        ],
+        "Overwhelm": [
+         33.19,
+         41.07
+        ],
+        "Remorseless": [
+         42.45,
+         19.65
+        ],
+        "Reusable Ammunition": [
+         54.71,
+         89.41
+        ],
+        "Ricochet": [
+         43.66,
+         27.15
+        ],
+        "Run and Gun": [
+         69.77,
+         64.71
+        ],
+        "Spray and Pray": [
+         67.43,
+         65.35
+        ],
+        "The Spring Hare": [
+         86.72,
+         63.86
+        ],
+        "The Wild Cat": [
+         95.59,
+         43.51
+        ],
+        "Thrill of Battle": [
+         22.01,
+         50.87
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/late-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "1hm0x43",
+       "spots": {
+        "A Solid Plan": [
+         24.63,
+         58.17
+        ],
+        "Polish That Gear": [
+         55.32,
+         49.87
+        ],
+        "Right Where We Want Them": [
+         38.87,
+         19.4
+        ],
+        "Stay Light, Use Cover": [
+         55.32,
+         19.37
+        ],
+        "Suppressing Fire": [
+         38.87,
+         49.91
+        ],
+        "Unleash Hell!": [
+         71.47,
+         60.69
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-mercenary-permafrost/late-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "1hm0x43",
+       "spots": {
+        "A Solid Plan": [
+         24.63,
+         58.17
+        ],
+        "Polish That Gear": [
+         55.32,
+         49.87
+        ],
+        "Right Where We Want Them": [
+         38.87,
+         19.4
+        ],
+        "Stay Light, Use Cover": [
+         55.32,
+         19.37
+        ],
+        "Suppressing Fire": [
+         38.87,
+         49.91
+        ],
+        "Unleash Hell!": [
+         71.47,
+         60.69
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

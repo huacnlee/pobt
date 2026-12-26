@@ -47,15 +47,36 @@ fn words_of(game: &str, refs: &Value, dict: &crate::translate::Dictionary) -> Va
     })
 }
 
+/// Each name as the international client writes it in Traditional Chinese, which is what a player there searches by; one
+/// the dictionary has not is left out.
+fn traditional(game: &str, refs: &Value, dict: &crate::translate::Dictionary) -> Value {
+    let mut out = Map::new();
+    for (list, kind) in [("gems", "gem"), ("uniques", "unique"), ("bases", "base"), ("passives", "")] {
+        let mut names = Map::new();
+        for (name, g) in refs[list].as_object().unwrap() {
+            let full = if game == "poe1" && g["support"] == true && !name.ends_with(" Support") { format!("{name} Support") } else { name.clone() };
+            let own = if kind.is_empty() { dict.translate(name) } else { Some(crate::names::game_name(game, "zh-rTW", &full, Some(kind), |s| dict.translate(s))) };
+            if let Some(own) = own.filter(|n| !n.is_ascii()) {
+                names.insert(name.clone(), own.into());
+            }
+        }
+        out.insert(list.into(), names.into());
+    }
+    out.into()
+}
+
 #[test]
 fn guide_words() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/leveling");
     let read = |p: &Path| -> Value { serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap() };
     let refs = read(&data.join("data/builds-ref.json"));
     let dict = crate::translate::Dictionary::load("zh-rCN");
+    let tw = crate::translate::Dictionary::load("zh-rTW");
     let mut words = Map::new();
     for game in ["poe1", "poe2"] {
-        words.insert(game.into(), words_of(game, &refs[game], &dict));
+        let mut own = words_of(game, &refs[game], &dict);
+        own["tw"] = traditional(game, &refs[game], &tw);
+        words.insert(game.into(), own);
     }
     // the classes and ascendancies of the guides
     let mut classes = Map::new();

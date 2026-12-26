@@ -1,6 +1,8 @@
 // The passive tree as the official Path of Building placed it (service/tree.lua `geometry`: Classes/PassiveTree.lua's
 // node positions and connectors), kept once per tree version for the page's canvas and its hit tests.
 import { pob } from "../../session";
+import { edgeKey } from "./paint";
+export { edgeKey };
 
 export type NodeKind = "normal" | "notable" | "keystone" | "mastery" | "jewel" | "classStart" | "ascStart";
 
@@ -65,7 +67,6 @@ export type TreeModel = {
 
 const CELL = 256;
 const cellKey = (cx: number, cy: number) => cx * 4096 + cy;
-export const edgeKey = (a: number, b: number) => `${Math.min(a, b)}:${Math.max(a, b)}`;
 
 function place(cols: Columns, asc: Ascendancy[]): PlacedNode[] {
   return cols.id.map((id, i) => {

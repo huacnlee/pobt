@@ -225,3 +225,28 @@ export function pobCode(xml: string): string {
   }
   return out;
 }
+
+/** What a picture of the tree was made of, to tell one that is behind its guide (scripts/guide-pictures.mjs). */
+export function treeKey(p: { had: number[]; now: number[] }): string {
+  let h = 5381;
+  for (const c of `${[...p.had].sort((a, b) => a - b)}|${[...p.now].sort((a, b) => a - b)}`) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+  return h.toString(36);
+}
+
+/** A passive's stats as they are read, by its English lines: one that starts in small letters goes on from the line before
+ * it (the tree wraps a long stat). `own`: the lines in the reader's language, null where it has none. */
+export function statLines(en: string[], own: (string | null)[]): string[] {
+  const out: string[] = [];
+  en.forEach((line, i) => {
+    const text = own[i] ?? line;
+    if (i > 0 && /^[a-z]/.test(line)) out[out.length - 1] += /[\u4e00-\u9fff]$/.test(out.at(-1)!) && /^[\u4e00-\u9fff]/.test(text) ? text : ` ${text}`;
+    else out.push(text);
+  });
+  return out;
+}
+
+/** A step's area, when it starts by naming it ("{area:G1_2}: ..."), and what is done there. */
+export function stepOf(text: string): { area: string | null; text: string } {
+  const m = /^\{area:([^{}]+)\}[:：]\s*/.exec(text);
+  return m ? { area: m[1]!, text: text.slice(m[0].length) } : { area: null, text };
+}

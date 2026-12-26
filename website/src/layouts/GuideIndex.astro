@@ -1,17 +1,17 @@
 ---
-// Every build guide: by game, then by class; each card leads to its guide in either variant.
+// Every build guide as a card, a game at a time: the whole card is the link. With no script both games show.
 import '@fontsource/cinzel/600.css';
 import '@fontsource/cinzel/700.css';
 import '../styles/global.css';
 import '../styles/guide.css';
 import Footer from '../components/Footer.astro';
+import GuideBar from '../components/GuideBar.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
-import Tree from '../components/Tree.astro';
 import type { Language } from '../lib/copy';
 import { guideCopy } from '../lib/guide-copy';
-import { authorsOf } from '../../../src/leveling/core/guide-page';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
+import { picture } from '../lib/pictures';
 
 interface Props {
   language: Language;
@@ -21,12 +21,14 @@ const t = guideCopy[language];
 const base = import.meta.env.BASE_URL;
 const paths = { en: indexPath('en'), 'zh-CN': indexPath('zh-CN') };
 const abs = (path: string) => new URL(path, Astro.site).href;
+/** With more guides than this, a game's can be narrowed to a class. */
+const MANY = 6;
 const games = (['poe1', 'poe2'] as const)
   .map((game) => {
     const own = guides.filter((b) => b.game === game).map((b) => new Guide(b, language));
-    return { game, classes: [...new Set(own.map((g) => g.b.class))].map((c) => ({ cls: c, name: own.find((g) => g.b.class === c)!.cls(c), own: own.filter((g) => g.b.class === c) })) };
+    return { game, own, classes: own.length > MANY ? [...new Map(own.map((g) => [g.b.class, g.cls(g.b.class)]))] : [] };
   })
-  .filter((x) => x.classes.length > 0);
+  .filter((x) => x.own.length > 0);
 const ld = [
   {
     '@context': 'https://schema.org',
@@ -41,45 +43,55 @@ const ld = [
 <!doctype html>
 <html lang={language}>
   <head>
-    <Head language={language} title={t.indexTitle} description={t.indexDescription} paths={paths} image={{ src: `${base}guides/${guides[0]!.id}.png`, width: 1200, height: 630, alt: t.whole }}>
+    <Head language={language} title={t.indexTitle} description={t.indexDescription} paths={paths} image={{ src: `${base}guides/${guides[0]!.id}.png`, width: 1200, height: 630, alt: t.guides }}>
       <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+      <script is:inline>document.documentElement.classList.add('scripted');</script>
     </Head>
   </head>
-  <body class="guide">
+  <body class="guide" data-game={games[0]!.game}>
     <a class="skip" href="#main">{language === 'en' ? 'Skip to content' : '跳到正文'}</a>
     <Header language={language} otherHref={indexPath(language === 'en' ? 'zh-CN' : 'en')} />
-    <main id="main" class="shell guide-index">
+    <GuideBar language={language} game={games[0]!.game} />
+    <main id="main" class="shell choose">
       <h1>{t.indexTitle}</h1>
-      <p class="lead">{t.indexIntro}</p>
-      <nav class="jump" aria-label={t.contents}>
-        {games.map((x) => <p><a href={`#${x.game}`}><b>{t.game[x.game]}</b></a>{x.classes.map((c) => <a href={`#${x.game}-${c.cls.toLowerCase()}`}>{c.name}</a>)}</p>)}
-      </nav>
-      {games.map((x) => (
-        <section id={x.game}>
-          <h2>{t.game[x.game]}</h2>
-          {x.classes.map((c) => (
-            <section id={`${x.game}-${c.cls.toLowerCase()}`}>
-              <h3>{c.name}</h3>
-              <ul class="builds">
-                {c.own.map((g) => (
-                  <li class="card">
-                    <Tree shapes={g.tree(null, 'start', 300, 230)} alt={t.whole} />
-                    <div>
-                      <h4><a href={guidePath(language, g.b.id)}>{g.words(g.b.name)}</a></h4>
-                      <p class="kicker"><b>{t.game[g.b.game]}</b> · {g.cls(g.b.ascendancy)} · {g.b.patch}</p>
-                      <p class="promise">{g.words(g.b.promise)}</p>
-                      <p>{g.plain(g.b.suits)}</p>
-                      <p class="checked">{t.credit(authorsOf(g.b).join(t.sep))}</p>
-                      <p class="go"><a href={guidePath(language, g.b.id)}>{t.start}</a><a href={`${guidePath(language, g.b.id)}?v=rich`}>{t.rich}</a></p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+      <div class="games js" role="group" aria-label={t.games}>
+        {games.map((x, i) => <button type="button" data-of={x.game} aria-pressed={i === 0 ? 'true' : 'false'}><b>{t.game[x.game]}</b> <small>{t.count(x.own.length)}</small></button>)}
+      </div>
+      {games.map((x, i) => (
+        <section class:list={['of-game', { on: i === 0 }]} data-of={x.game} aria-label={t.game[x.game]}>
+          {x.classes.length > 0 && (
+            <div class="classes js" role="group" aria-label={t.classes}>
+              <button type="button" data-class="" aria-pressed="true">{t.every}</button>
+              {x.classes.map(([id, name]) => <button type="button" data-class={id} aria-pressed="false">{name}</button>)}
+            </div>
+          )}
+          <ul class="builds">
+            {x.own.map((g) => {
+              const art = picture(x.game, 'classes', g.b.ascendancy);
+              const icon = picture(x.game, 'gems', g.b.icon);
+              return (
+                <li data-class={g.b.class}>
+                  <a href={guidePath(language, g.b.id)}>
+                    {art && <img class="art" src={art.src} width={art.w} height={art.h} alt="" loading="lazy" decoding="async" />}
+                    <span class="over">
+                      {icon && <img class="icon" src={icon.src} width={icon.w} height={icon.h} alt="" loading="lazy" decoding="async" />}
+                      <b>{g.words(g.b.name)}</b>
+                      <span class="promise">{g.words(g.b.promise)}</span>
+                      <span class="tags"><span>{t.difficulty[g.b.tags.difficulty]}</span><span>{t.cost[g.b.tags.cost]}</span><span>{t.keys(g.b.tags.keys)}</span></span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       ))}
     </main>
-    <Footer language={language} />
+    <Footer language={language} art />
+    <script>
+      import { startBar } from '../scripts/bar';
+      import { startIndex } from '../scripts/index';
+      startIndex(startBar());
+    </script>
   </body>
 </html>
