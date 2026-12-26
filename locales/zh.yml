@@ -2,6 +2,8 @@ language:
   name: 中文
 
 common:
+  copyName: 复制名称
+  nameCopied: "已复制：%{name}"
   close: 关闭
   resize: 调整详情宽度
   loading: 正在加载…
@@ -700,7 +702,6 @@ leveling:
     justNow: 刚刚
     minutes: "%{n} 分钟前"
     hours: "%{n} 小时前"
-    "off": 已关闭自动检查
     stale: "网站上还是你 %{level} 级时的角色，暂时按它给建议。"
     outdated: "数据已过时：这是你 %{level} 级时的角色。可在「详情」里重新读取。"
     needAccount: "这里登录的账号中没有 %{name}。"
@@ -729,7 +730,7 @@ leveling:
       accounts: "游玩时，POBT 会读取角色 %{name}：只读等级、装备、宝石和天赋。已登录的账号里还没有列出这个角色，所以会在这些%{realm}账号中逐个查找：%{accounts}。"
       share: "游玩时，POBT 会通过你保存的 WeGame 分享链接读取角色 %{name}：只读等级、装备、宝石和天赋。"
       unnamed: 尚无名称的账号
-      when: "%{n} 秒后开始。以后随时可以在本页关闭。"
+      when: "%{n} 秒后开始。以后随时可以在「详情」里关闭。"
       start: 现在开始
       "off": 关闭自动检查
       overlay: "POBT 会在游玩时读取%{realm}角色 %{name} 的等级、装备、宝石和天赋。完整账号在 POBT 的剧情页查看。"
@@ -977,8 +978,9 @@ leveling:
       jewel: 珠宝
   map: 地图
   noMap: 这个区域没有布局图。
-  mapHint: "地图来自 Exile UI（Lailloken，MIT），与游戏内地图画法一致。每个区域游戏会随机一种布局：对照刚进区域时的游戏地图（Tab），点选长得一样的那张；如需再往里走一段，继续点选，直到得出完整布局。"
-  mapHintPoe2: "Exile UI 作者说明其流放之路 2 的地图部分已过时（早于 1.0）：若没有一张像你的地图，请以游戏内地图为准。Exile UI 一发布新图，这里会自动更新。"
+  mapCredit: "区域地图来自 Exile UI（作者 Lailloken，MIT）。"
+  mapHint: "每个区域每次随机用一种布局。在游戏里按 Tab 看地图，点选长得一样的那张；如果再问一次，往里走一段再选。"
+  mapHintPoe2: "部分图是 1.0 之前的：没有一张像你的地图时，以游戏内地图为准。"
   mapLoading: 正在获取地图…
   mapFailed: "无法获取地图（%{why}）。如果连不上 GitHub，请在首页打开「GitHub 加速」。"
   mapRetry: 重试
@@ -999,7 +1001,7 @@ leveling:
   area: 区域
   noActMap: 不清楚这些区域之间怎么相连：请从路线中选择。
   backHere: 回到当前区域
-  notBeen: 在此之前还没去过：
+  notBeen: "前面还没去过的区域："
   laterVisit: "第 %{n} 次到达时"
   laterArea: 进入以下区域后
   laterSpeaker: "%{name}之后"
@@ -1064,14 +1066,11 @@ leveling:
   mapTurned: "%{deg}°%{mirror}"
   mapMirrored: " · 镜像"
   guide: 攻略
-  guideCredit: 攻略来自 poenavi（作者 Buri，MIT），已翻译。
-  guideCreditPoe2db: poenavi 的攻略还没有这个区域：本攻略由 poe2db 的数据整理（首领、任务、世界地图与相连区域）。
-  visit1: 第一次到达
+  guideCredit: "攻略来自 poenavi（作者 Buri，MIT），已翻译；没有攻略的区域由游戏数据整理。"
   visitN: "第 %{n} 次到达"
   objective: 目标
-  direction: 方向
-  layout: 地图布局
-  tips: 提示
+  layout: "怎么走"
+  tips: "留意"
   noGuide: 这个区域没有攻略。
   noArea: 还没有进入剧情区域。
   routeChoice: 路线
@@ -1086,7 +1085,6 @@ leveling:
   opacity: 背景不透明度
   voice: 语音播报攻略
   title: 剧情
-  subtitle: 从游戏日志跟踪你的剧情进度
   intro: "POBT 在你游戏时读取游戏日志（游戏目录下的 logs/Client.txt），以知道你所在的区域，并显示它的攻略、地图和本章流程。剧情页只在本机读取：游戏日志，以及流放之路 2 客户端里的剧情图片；只读取图片，不修改剧情相关的文件或其他任何游戏文件，不碰运行中的游戏和内存，也不发送任何东西。区域按 ID 识别，所以任何客户端和语言都能用，包括腾讯服。"
   add: 添加日志
   reading: 正在读取游戏日志…
@@ -1099,34 +1097,26 @@ leveling:
   waypoint: 传送点
   acts: 章节
   act: "第 %{act} 章"
-  route: 流程
-  routeHint: 本章的区域，按遇到的顺序排列，附区域等级。
+  route: "本章的区域和奖励"
+  more: "任务、通往哪里、我的笔记"
+  mapHelp: "图上的标记是什么意思"
   next: 下一站
-  todo: 在这里做什么
-  bossHere: 这里的首领
   lastBoss: 本章最终首领
-  deals: 造成
+  deals: "防备"
   resists: 抗性高
-  weak: 弱点
+  weak: "弱点"
   damage:
     physical: 物理
     fire: 火焰
     cold: 冰霜
     lightning: 闪电
     chaos: 混沌
-  gifts: 本章的永久奖励
-  giftsLeft: "%{all} 项中有 %{n} 项在你还没去过的区域"
-  giftsBeen: "有永久奖励的区域都去过了；日志里没有是否领取的记录。"
-  onTheWay: 走过的路
-  ahead: 前面的路
-  notFollowed: 日志里没有这个角色从第一个区域开始的记录，去过哪里不清楚
-  been: "已去过 %{n} / %{all} 个区域"
-  missed: 漏掉
-  fromTown: 从前面的区域或传送点前往
-  missions: 赛季任务区域（从世界地图前往）
-  tooHigh: "对 %{level} 级角色来说等级过高，经验会减少。"
-  tooLow: "区域等级低于你的 %{level} 级太多，经验变少，可以继续往前走。"
-  levelRight: "你是 %{level} 级，在这里能拿到全部经验。"
+  notFollowed: "日志里没有这个角色从头开始的记录，漏了什么无法判断。"
+  missed: "漏了奖励"
+  fromTown: "从城镇或传送点前往"
+  missions: "本赛季的任务区域（从世界地图前往）"
+  tooHigh: "你 %{level} 级，这里等级偏高，经验会减少。"
+  tooLow: "你已 %{level} 级，这里经验变少，可以往前走。"
   visited: 已到过
   here: 你在这里
   notes: "区域等级来自游戏自身的数据（流放之路取自 exile-leveling 的整理）。"

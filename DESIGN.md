@@ -84,23 +84,26 @@ says what it is as the pointer rests. Whole setup is one card over the stage, fo
 it goes with, on `game-tip`, light text over it (`banner-foreground`, `gold`). Never a picture alone, nor a bare outline
 icon where the game has a picture; without a client POBT's icon takes the same place, so nothing moves.
 
-- **Its head** (`Now.tsx`): where the player is, over the painting the game loads the area with, darkened under the words.
-  Three boxes that wrap: the area (72pt medallion, a 30pt name), their level against it and what to do here; its boss
-  (88pt face), what it deals, resists and is weak to, in words beside each element; and next, a `banner` box to press.
+- **At first sight** it says where the player is, where to go next and what to do, no more. What is of use only at times
+  shows only then: a boss's fight in its area, a level too high or too low, a permanent reward passed by. All else is in
+  a hover card or a `Fold`. Nothing is for the player to tick: progress is the log's. Colour says a state; words are in
+  one light colour.
+- **Its head** (`Now.tsx`): over the painting the game loads the area with, darkened under the words: the area (72pt
+  medallion, a 30pt name) and what to do; its boss, what it hits with and is weak to (the rest in its card); and next, a
+  `banner` box, the page's one main action. Rewards passed by stand under them, `warning`.
 - **The act's map** (`ActMap.tsx`): the act's land as its ground, the act's carved plate as its title, then the way through
   the act: 64pt medallions of the game's world map (a town, a waypoint, the face of the boss whose lair it is), one after
   another in rows that turn at the card's edge, each going on under the end of the last, so any width is used and nothing
-  scrolls sideways. Under each: its name (14pt, two lines), its boss, what it gives for good in words, other rewards at
-  26pt. Its height is reckoned from what it says, so no row runs into the next.
-- **The road**: on a dark bed, `primary` where the player went, `banner-hi` to the next, `trim` ahead; whole where the area
-  is walked to from the one before, broken where it is from one further back.
+  scrolls sideways. A station is its picture, its name (14pt, two lines) and one mark at most; its card has the rest.
+- **The road**: on a dark bed, `primary` where the player went, `banner-hi` to the next, `trim` ahead.
 - **How an area stands** is said in a word or a mark, never by colour alone: here, the player's figure and a filled
-  `primary` name; next, a pulsing `banner-hi` ring (still under reduced motion) and its tag; missed, `warning` and its tag.
-  Missed is only said when the log has the character from its first area. What may be skipped is a 44pt dashed row under
-  the area it is entered from; a league's missions are such rows under the map.
-- **What the act gives for good** stands over the map, each a press from its area; one been to is ticked, no more: the log
-  does not say what was taken.
-- **The route's list** (`RouteCard.tsx`): 48pt rows, a 40pt medallion, the name, its boss, what it gives for good.
+  `primary` name; next, a pulsing `banner-hi` ring (still under reduced motion) and its tag; a reward missed, `warning`
+  and its tag; been to, dimmed. Missed is only said when the log has the character from its first area. What may be
+  skipped is a 44pt dashed row under the area it is entered from.
+- **The act's areas and rewards** (`RouteCard.tsx`): in a `Fold` at the end: 48pt rows, a 40pt medallion, the name, its
+  boss, its level, what it gives for good; a league's missions after them.
+- **A skill's or an item's name** in a text has its picture beside it and, as the pointer rests, a `NameCard`: the
+  picture, what is known of it, and one press that copies the name.
 
 **My character** (`src/leveling/CheckUp.tsx`): a Card between where the player is and the act's map. At rest it is read at
 a glance: one line in 16pt with an icon (all good, or how many things to improve) and the most urgent of them, its 40pt
@@ -110,8 +113,8 @@ which and why, with Start now and Turn off automatic checks; with nothing read y
 when the character read is behind the one played. Details, a press away, has every thing to do with its reason muted under
 it, snooze and put away (never needed: what is solved goes by itself), then how the character stands: a bar for each
 resistance in its damage type's colour (`gem-str`, `gem-int`, `warning`, `chart-3`), its value over its cap and what the
-act's end makes of it, a 2pt mark where the guide wants it by its stage's end, the numbers beside; last its age and what
-the calculation leaves out. In the overlay the sentence alone, for 45 s after going into an area, once a stage, never
+act's end makes of it, a 2pt mark where the guide wants it by its stage's end, the numbers beside; last its age, the switch
+of the automatic checks and what the calculation leaves out. In the overlay the sentence alone, for 45 s after going into an area, once a stage, never
 where one goes for an act's last boss; before the first read, what is about to be read, never with an account's name.
 
 **Items and passives.** Wherever an item or a passive is named (a list, a slot, a breakdown's source, the overview),

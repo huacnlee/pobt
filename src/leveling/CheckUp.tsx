@@ -3,7 +3,7 @@
 // and how that is known. And its line in the overlay.
 import { cleanup, computed, effect, type JSX, lifecycle, platform, signal, Text, View } from "nsh";
 import { t } from "nsh/i18n";
-import { Badge, Button, Card, Icon, IconButton, type IconName, Modal, Spinner, TextArea } from "../ui";
+import { Badge, Button, Card, Icon, IconButton, type IconName, Modal, Spinner, Switch, TextArea } from "../ui";
 import { accountStrings, errorText, type Realm } from "../accounts";
 import { appActions } from "../pro/registry";
 import { GameArt, needArt } from "../editor/art";
@@ -274,13 +274,11 @@ export function WatchPanel(props: { w: Watched; campaign: Campaign; onArea: (id:
               <Paste />
               <Text class="text-xs text-muted-foreground" testID="watch-age">{c.known()!.pasted ? t("leveling.watch.pasted", { age: age() }) : t("leveling.watch.updated", { age: age() })}</Text>
             </If>
-            <If when={!levelingSettings().watch}>
-              <Badge label={t("leveling.watch.off")} />
-            </If>
             <If when={c.away() > 0 && c.key()}>
               <Button size="sm" variant="ghost" icon="undo" label={t("leveling.watch.away", { n: c.away() })} testID="watch-again" onPress={() => showAgain(c.key()!)} />
             </If>
           </View>
+          <Switch label={t("leveling.watch.setting")} checked={levelingSettings().watch} onChange={(v: boolean) => changeLevelingSettings({ watch: v })} />
           <If when={read() ? why() : null}>{(e) => <Text class="text-sm text-warning" testID="watch-error">{e()}</Text>}</If>
           <If when={c.snapshot()}>
             <Text class="text-xs text-muted-foreground">{t("leveling.watch.limits")}</Text>

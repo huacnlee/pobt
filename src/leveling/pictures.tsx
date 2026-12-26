@@ -5,14 +5,14 @@
 import { effect, Image, type JSX, resource, Text, untracked, View } from "nsh";
 import { t } from "nsh/i18n";
 import { Pob } from "pobt/native";
-import { Icon, type IconName } from "../ui";
+import { HoverCard, Icon, type IconName, NameCard } from "../ui";
 import { artUrls } from "../editor/art";
 import { tx } from "../market/data/i18n";
 import { language } from "../editor/i18n";
 import { artOf, dropArt, wantArt } from "./campaign-art";
 import { type Campaign, type Lang, type Names, nameIn } from "./core/campaign";
 import type { AreaMark, Facts, Point, Reward } from "./core/facts";
-import { type Boss, type Damage, MARK_ART, type Named, pointArt, rewardArt, rewardItem } from "./core/pictured";
+import { type Boss, type Damage, itemName, MARK_ART, type Named as NamedIn, pointArt, rewardArt, rewardItem } from "./core/pictured";
 import { pictured } from "./store";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
@@ -91,13 +91,23 @@ export function RewardPicture(props: { game: Campaign["game"]; reward: Reward; s
   );
 }
 
-/** A reward: its picture, its words. */
-export const RewardLine = (props: { game: Campaign["game"]; reward: Reward; size?: number; class?: string }) => (
-  <View class="shrink flex-row items-center gap-2">
-    <RewardPicture game={props.game} reward={props.reward} size={props.size ?? 28} />
-    <Text class={`shrink text-sm ${props.class ?? "text-foreground"}`}>{nameIn(props.reward.text, lang())}</Text>
-  </View>
-);
+/** A reward: its picture, its words; an item's or a gem's card as the pointer rests, unless what it is in has its own
+ * (`plain`). */
+export function RewardLine(props: { game: Campaign["game"]; reward: Reward; size?: number; plain?: boolean; class?: string }) {
+  const line = () => (
+    <View class="shrink flex-row items-center gap-2">
+      <RewardPicture game={props.game} reward={props.reward} size={props.size ?? 28} />
+      <Text class={`shrink text-sm ${props.class ?? "text-foreground"}`}>{nameIn(props.reward.text, lang())}</Text>
+    </View>
+  );
+  return (
+    <If when={!props.plain && rewardItem(props.reward)} else={line()}>
+      <NameCard name={itemName(nameIn(props.reward.text, lang()))} picture={() => <RewardPicture game={props.game} reward={props.reward} size={40} />} class="shrink">
+        {line()}
+      </NameCard>
+    </If>
+  );
+}
 
 /** A point of the world map's own picture. */
 export const PointPicture = (props: { act: string; point: Point; size: number }) => (
@@ -116,9 +126,9 @@ export const BossFace = (props: { boss: Boss | undefined; last?: boolean; size: 
   </Art>
 );
 
-const Elements = (props: { label: string; kinds: Damage[]; class: string }) => (
+const Elements = (props: { label: string; kinds: Damage[] }) => (
   <View class="flex-row flex-wrap items-center gap-x-2.5 gap-y-1">
-    <Text class={`text-xs font-semibold ${props.class}`}>{props.label}</Text>
+    <Text class="text-sm text-banner-foreground/70">{props.label}</Text>
     <Each of={props.kinds} key={(k) => k}>
       {(k) => (
         <View class="flex-row items-center gap-1">
@@ -132,20 +142,21 @@ const Elements = (props: { label: string; kinds: Damage[]; class: string }) => (
   </View>
 );
 
-/** A boss, its face, and what is known of the fight: what it deals (to dress against), what it is weak to and resists. */
-export function BossPanel(props: { game: Campaign["game"]; name: Names; last?: boolean; size?: number }) {
+/** A boss, its face, and what is known of the fight: what it hits with (to dress against) and is weak to; unless
+ * `brief`, what it resists too, and that it is the act's last. */
+export function BossPanel(props: { game: Campaign["game"]; name: Names; last?: boolean; size?: number; brief?: boolean }) {
   const boss = () => bossOf(props.game, props.name);
   return (
     <View class="flex-row items-center gap-3" testID="leveling-boss">
       <BossFace boss={boss()} last={props.last} size={props.size ?? 72} />
       <View class="flex-1 gap-1">
-        <Text class="font-display text-base text-gold">{nameIn(props.name, lang())}</Text>
-        <If when={props.last}>
+        <Text class="font-display text-base text-banner-foreground">{nameIn(props.name, lang())}</Text>
+        <If when={props.last && !props.brief}>
           <Text class="text-xs text-banner-foreground">{t("leveling.lastBoss")}</Text>
         </If>
-        <If when={boss()?.hits}>{(k) => <Elements label={t("leveling.deals")} kinds={k()} class="text-warning" />}</If>
-        <If when={boss()?.weak}>{(k) => <Elements label={t("leveling.weak")} kinds={k()} class="text-positive" />}</If>
-        <If when={boss()?.resists}>{(k) => <Elements label={t("leveling.resists")} kinds={k()} class="text-destructive" />}</If>
+        <If when={boss()?.hits}>{(k) => <Elements label={t("leveling.deals")} kinds={k()} />}</If>
+        <If when={boss()?.weak}>{(k) => <Elements label={t("leveling.weak")} kinds={k()} />}</If>
+        <If when={props.brief ? undefined : boss()?.resists}>{(k) => <Elements label={t("leveling.resists")} kinds={k()} />}</If>
       </View>
     </View>
   );
@@ -188,9 +199,36 @@ export function Medallion(props: { campaign: Campaign; facts: Facts | undefined;
   );
 }
 
-/** What a line of the guide names, pictured. */
-export const NamedPicture = (props: { game: Campaign["game"]; named: Named; size: number }) => (
-  <If when={"boss" in props.named ? props.named.boss : undefined} else={<ItemPicture game={props.game} name={(props.named as { item: string }).item} size={props.size} />}>
-    {(name) => <BossFace boss={pictured()[props.game]?.bosses[name()]} size={props.size} />}
-  </If>
+/** The picture of an item known by its name alone: its own, else the game's of its kind. */
+const NamedItem = (props: { game: Campaign["game"]; name: string; size: number }) => (
+  <ItemPicture game={props.game} name={props.name} size={props.size}>
+    <Art names={[rewardArt({ kind: / Gem$/.test(props.name) ? "gem" : "item", text: { en: props.name } })]} size={props.size}>
+      <Stand icon={/ Gem$/.test(props.name) ? "gem" : "shield"} size={props.size} />
+    </Art>
+  </ItemPicture>
 );
+
+/** A boss or an item a text names, in the text's line: its picture, its name, and its card as the pointer rests. */
+export function Named(props: { game: Campaign["game"]; named: NamedIn; words: string; size: number; class?: string }) {
+  const line = (picture: JSX.Element) => (
+    <View class="flex-row items-center gap-1 px-0.5">
+      {picture}
+      <Text class={`font-semibold text-foreground ${props.class ?? ""}`}>{props.words}</Text>
+    </View>
+  );
+  const named = props.named;
+  if ("item" in named)
+    return (
+      <View class="align-middle" copyText={props.words}>
+        <NameCard name={props.words} picture={() => <NamedItem game={props.game} name={named.item} size={40} />}>
+          {line(<NamedItem game={props.game} name={named.item} size={props.size} />)}
+        </NameCard>
+      </View>
+    );
+  const boss = () => pictured()[props.game]?.bosses[named.boss];
+  return (
+    <View class="align-middle" copyText={props.words}>
+      <HoverCard content={() => <BossPanel game={props.game} name={{ en: named.boss, [lang()]: props.words }} size={56} />}>{line(<BossFace boss={boss()} size={props.size} />)}</HoverCard>
+    </View>
+  );
+}

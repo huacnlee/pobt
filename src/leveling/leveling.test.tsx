@@ -38,13 +38,13 @@ test("Path of Exile 2's six acts, on the official realm and Tencent's", async ()
   const official = JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/poe2-act5.txt", tencent: false }]);
   const app = await start(official, "en", { "market.realm": JSON.stringify({ poe1: "pc", poe2: "poe2" }) });
   await app.waitFor("Oriath Harbour", { timeout: 15000 });
-  expect(app.texts()).toContain("Act 5");
-  expect(app.texts()).toContain("Area level 54");
+  expect(app.texts()).toContain("Act 5 · Area level 54");
   expect(app.texts()).toContain("The Hideaway");
   // poenavi's guide to it: the boss, the steps
-  await app.waitUntil(() => app.texts().some((s) => s.includes("Kill the boss “Odyg, the Watch Sergeant”")), { timeout: 15000 });
+  await app.waitUntil(() => said(app).includes("Kill the boss “Odyg, the Watch Sergeant”"), { timeout: 15000 });
   expect(app.texts().some((s) => s.includes("A layout stretching far to the left"))).toBe(true);
-  expect(app.texts().some((s) => s.startsWith("The guide is poenavi's"))).toBe(true);
+  await app.press("id:leveling-about");
+  await app.waitUntil(() => app.texts().some((s) => s.startsWith("The guide is poenavi's")), { timeout: 5000 });
   // the acts to choose from, a digit each, in a row
   const acts = (texts: string[]) => texts.join("|").includes("|1|2|3|4|5|6|") && !texts.join("|").includes("|6|7|");
   expect(acts(app.texts())).toBe(true);
@@ -53,23 +53,57 @@ test("Path of Exile 2's six acts, on the official realm and Tencent's", async ()
   expect(acts(tencent.texts())).toBe(true);
 });
 
+/** All a page says, the names within a line in their place. */
+const said = (app: { texts: () => string[] }) => app.texts().join("");
+
+test("a permanent reward passed by is said in the head and on the map, and only then", async () => {
+  const lines = ["G1_1", "G1_town", "G1_4", "G1_5"].map((id, i) => `2026/12/20 20:10:0${i} 103970000${i} 6205380e [DEBUG Client 42196] Generating level ${i + 1} area "${id}" with seed ${5000 + i}`);
+  const app = await open("./leveling.fixture.tsx", {
+    locale: "en",
+    storage: TENCENT_REALM,
+    width: 1280,
+    height: 1400,
+    platform: "windows",
+    network: EXILE_UI,
+    modules: { "pobt/native": { "Pob.levelingFind": () => TENCENT, "Pob.levelingRead": (_log: string, from: string) => JSON.stringify({ next: 9, lines: from === "0" ? lines : [] }), "Pob.settings": POE2, ...pictures() } },
+  });
+  await app.waitFor("id:leveling-missed-gifts", { timeout: 15000 });
+  expect(app.shows("label:+10% to Cold Resistance, Clearfell")).toBe(true);
+  await app.press("label:+10% to Cold Resistance, Clearfell");
+  await app.waitFor("Guide · Clearfell", { timeout: 5000 });
+});
+
+test("an item a guide names: its card as the pointer rests, its name copied by one press", async () => {
+  const app = await start(TENCENT, "zh-CN");
+  await app.waitFor("id:act-map", { timeout: 15000 });
+  await app.press("text:1 >> nth=0");
+  await app.waitFor("id:act-area-G1_11", { timeout: 5000 });
+  await app.press("id:act-area-G1_11");
+  await app.waitFor("攻略 · 猎场", { timeout: 5000 });
+  await app.hover("text:未切割的辅助宝石 >> nth=0");
+  await app.waitFor("id:copy-name", { timeout: 5000 });
+  await app.press("id:copy-name");
+  expect(String(await app.clipboard())).toBe("未切割的辅助宝石");
+});
+
 test("follows a log: the area, its guide and map, the act's route", async () => {
   const app = await start(TENCENT);
   await app.waitFor("Vastiri Outskirts", { timeout: 15000 });
   const texts = app.texts();
-  expect(texts).toContain("Act 2");
-  expect(texts).toContain("Area level 16");
+  expect(texts).toContain("Act 2 · Area level 16");
   // the route of the act it is in
   expect(texts).toContain("The Halani Gates");
   // poenavi's guide to the area, translated
-  expect(texts).toContain("• Kill the boss “Rathbreaker”");
-  expect(texts).toContain("First visit");
+  expect(said(app)).toContain("• Kill the boss “Rathbreaker”");
   // its layouts' map: Exile UI's pictures, its one start passed, the three layouts it may then be to pick from
   await app.waitFor("id:layout-1_1", { timeout: 5000 });
   expect(app.shows("id:layout-1_2")).toBe(true);
   expect(app.shows("id:layout-1_3")).toBe(true);
   expect(app.texts()).toContain("Further in: which looks like yours?");
-  // Exile UI's Path of Exile 2 pictures are partly out of date, as its author says: said under them
+  // Exile UI's Path of Exile 2 pictures are partly out of date, as its author says: said where the marks are
+  expect(app.shows("id:map-legend")).toBe(false);
+  await app.press("id:map-help");
+  await app.waitFor("id:map-legend", { timeout: 3000 });
   expect(app.shows("id:map-hint-poe2")).toBe(true);
   await app.press("id:layout-1_2");
   await app.waitFor("id:layout-whole", { timeout: 3000 });
@@ -77,15 +111,15 @@ test("follows a log: the area, its guide and map, the act's route", async () => 
   // back to the three
   await app.press("id:layout-back");
   await app.waitFor("id:layout-1_3", { timeout: 3000 });
-  // the guide and the map on the left, the route on the right, under the bar of where the player is
+  // the guide and the map side by side, under the bar of where the player is; the act's areas last
   const now = app.layout("id:leveling-now")!;
   const guide = app.layout("id:leveling-guide")!;
   const map = app.layout("id:leveling-map")!;
   const route = app.layout("id:leveling-route")!;
   expect(guide.y).toBeGreaterThanOrEqual(now.y + now.height);
-  expect(route.y).toBe(guide.y);
-  expect(route.x).toBeGreaterThanOrEqual(guide.x + guide.width);
-  expect(map.y).toBeGreaterThanOrEqual(guide.y + guide.height);
+  expect(map.y).toBe(guide.y);
+  expect(map.x).toBeGreaterThanOrEqual(guide.x + guide.width);
+  expect(route.y).toBeGreaterThanOrEqual(Math.max(guide.y + guide.height, map.y + map.height));
 });
 
 test("the overlay opens over the game, and closes", async () => {
@@ -120,10 +154,10 @@ test("in Simplified Chinese, the areas are named as Tencent's client names them"
   const app = await start(TENCENT, "zh-CN");
   await app.waitFor("瓦斯提里外沿", { timeout: 15000 });
   const texts = app.texts();
-  expect(texts).toContain("第 2 章");
+  expect(texts).toContain("第 2 章 · 区域等级 16");
   expect(texts).toContain("哈拉尼之门");
   expect(texts).toContain("阿杜拉的商队");
-  expect(texts).toContain("• 击败首领「摧寨魔」");
+  expect(said(app)).toContain("• 击败首领「摧寨魔」");
 });
 
 // Path of Exile's The Coast: the starts it may have, the sixth with two layouts under it: the player picks theirs, down to
@@ -142,6 +176,8 @@ test("the layout picked of an area is the map shown", async () => {
   await app.waitFor("The Coast", { timeout: 15000 });
   await app.waitFor("id:layout-6", { timeout: 5000 });
   expect(app.texts()).toContain("Which looks like your map where you came in?");
+  await app.press("id:map-help");
+  await app.waitFor("id:map-legend", { timeout: 3000 });
   expect(app.shows("id:map-hint-poe2")).toBe(false);
   expect(app.shows("id:layout-1")).toBe(true);
   expect(app.shows("id:layout-2")).toBe(true);
@@ -341,7 +377,9 @@ test("an area pressed on the act's map shows its page, its links the next one's"
   await app.press("text:Where I am");
   await app.waitFor("Guide · Vastiri Outskirts", { timeout: 5000 });
   expect(app.shows("id:act-area-G2_1")).toBe(true);
-  // the route's rows go to an area too
+  // the rows of the act's areas go to one too
+  await app.press("id:route-open");
+  await app.waitFor("id:route-G2_town", { timeout: 3000 });
   await app.press("id:route-G2_town");
   await app.waitFor("Guide · The Ardura Caravan", { timeout: 5000 });
   expect(app.texts()).toContain("The act's quests");
@@ -422,16 +460,18 @@ test("a client being updated: its pictures show once it can be read, asked for a
   expect(asks).toBe(answered);
 });
 
-test("the head says what to do here and how its boss fights; what the act gives for good is a press away", async () => {
+test("the head says what to do here and how its boss fights; the rest waits to be asked for", async () => {
   const app = await start(TENCENT);
-  await app.waitFor("id:act-gifts", { timeout: 15000 });
+  await app.waitFor("id:act-map", { timeout: 15000 });
   expect(app.shows("id:leveling-todo")).toBe(true);
-  for (const s of ["The boss here", "Rathbreaker", "Deals", "Physical", "Weak to", "Fire", "Resists", "Cold"]) expect(app.texts()).toContain(s);
-  expect(app.texts()).toContain("+10% to Lightning Resistance");
+  for (const s of ["Rathbreaker", "It hits with", "Physical", "Weak to", "Fire"]) expect(app.texts()).toContain(s);
+  for (const s of ["Resists", "+10% to Lightning Resistance"])  expect(app.texts()).not.toContain(s);
   // with no client's pictures the page is whole, POBT's icons in their place
   expect(app.shows("id:act-land")).toBe(false);
   expect(app.shows("id:act-plate")).toBe(true);
-  await app.press("label:+10% to Lightning Resistance, The Spires of Deshar");
+  await app.press("id:route-open");
+  await app.waitFor("+10% to Lightning Resistance", { timeout: 3000 });
+  await app.press("id:route-G2_9_2");
   await app.waitFor("Guide · The Spires of Deshar", { timeout: 5000 });
 });
 
@@ -439,16 +479,18 @@ test("a log without the character's start: nothing is said to be missed", async 
   const official = JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/poe2-act5.txt", tencent: false }]);
   const app = await start(official, "en", { "market.realm": JSON.stringify({ poe1: "pc", poe2: "poe2" }) });
   await app.waitFor("id:act-map", { timeout: 15000 });
-  expect(app.texts()).toContain("The log does not have this character from its first area: where you have been is not known");
-  expect(app.texts()).not.toContain("Missed");
-  expect(app.shows("id:leveling-missed")).toBe(false);
+  expect(app.texts()).not.toContain("Reward missed");
+  expect(app.shows("id:leveling-missed-gifts")).toBe(false);
+  await app.press("id:route-open");
+  await app.waitFor("The log does not have this character from the start, so what was missed is not known.", { timeout: 3000 });
 });
 
 test("the kinds of reward left out show nowhere", async () => {
   const app = await start(TENCENT);
   await app.waitFor("id:act-map", { timeout: 15000 });
-  await app.press("id:route-G2_town");
+  await app.press("id:act-area-G2_town");
   await app.waitUntil(() => app.texts().includes("2 Passive Skill Points"), { timeout: 5000 });
+  await app.press("id:route-open");
   await app.press("id:leveling-rewards");
   await app.press("label:Passive points");
   await app.waitUntil(() => !app.texts().includes("2 Passive Skill Points"), { timeout: 5000 });
@@ -457,7 +499,9 @@ test("the kinds of reward left out show nowhere", async () => {
 
 test("a note on an area is kept, shown in the overlay, and shared with its preset", async () => {
   const app = await start(TENCENT);
-  await app.waitFor("id:leveling-note", { timeout: 15000 });
+  await app.waitFor("id:guide-more", { timeout: 15000 });
+  await app.press("id:guide-more");
+  await app.waitFor("id:leveling-note", { timeout: 3000 });
   await app.type("id:leveling-note", "North first");
   await app.press("label:Overlay");
   await app.waitUntil(() => app.windowIds().includes("leveling-overlay"), { timeout: 5000 });
@@ -504,7 +548,9 @@ test("Path of Exile's areas: what to do there later, its links", async () => {
     network: EXILE_UI,
     modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe1", language: null }), ...pictures() } },
   });
-  await app.waitFor("id:leveling-later", { timeout: 15000 });
+  await app.waitFor("id:guide-more", { timeout: 15000 });
+  await app.press("id:guide-more");
+  await app.waitFor("id:leveling-later", { timeout: 3000 });
   expect(app.texts()).toContain("After going into");
   await app.press("text:9 >> nth=0");
   await app.press("id:act-area-2_9_8");

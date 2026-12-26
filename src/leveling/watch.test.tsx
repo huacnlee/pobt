@@ -113,6 +113,9 @@ test("turned off, nothing is asked by itself; without an account, what the log s
   await app.type("label:Paste a build code", "code");
   await app.press("id:watch-check");
   await app.waitUntil(() => asked === 2, { timeout: 3000 });
+  // turned on again where it was read
+  await app.press("label:Check my character as I play");
+  await app.waitUntil(() => JSON.parse(app.storage()["leveling.settings"]!).watch === true, { timeout: 3000 });
 });
 
 /** What is kept of a character read from a build code at level 41, in Act 5; `more` changes it. */

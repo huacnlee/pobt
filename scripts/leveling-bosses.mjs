@@ -7,6 +7,7 @@
 //   bun scripts/leveling-bosses.mjs "C:/WeGameApps/WeGameApps/rail_apps/流放之路：降临(2002052)"
 import { readFileSync, writeFileSync } from "fs";
 import { official, SCHEMA, table, tencent } from "./poe2-tables.mjs";
+import { unpriced } from "./unpriced.mjs";
 
 const DATA = new URL("../src/leveling/data/", import.meta.url);
 const folder = process.argv[2];
@@ -91,7 +92,7 @@ for (const { areas: ids } of campaign.acts)
 const base = await rows("BaseItemTypes", ["Id", "Name"]);
 const names = {};
 for (const [lang, loader, dir] of [["zh-rTW", client, "Traditional Chinese"], ["ko-KR", client, "Korean"], ["zh-rCN", cn, "Simplified Chinese"]])
-  names[lang] = new Map((await table(loader, schema, dir, "BaseItemTypes", ["Id", "Name"])).map((r) => [r.Id, r.Name]));
+  names[lang] = new Map((await table(loader, schema, dir, "BaseItemTypes", ["Id", "Name"])).map((r) => [r.Id, unpriced(r.Name)]));
 const said = Object.values(guide.texts).map((t) => t.en ?? "").join("\n");
 const items = {};
 for (const { Id, Name } of base) {

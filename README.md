@@ -119,23 +119,20 @@ The **Leveling** tab follows the campaign as you play, from the game's log (`log
 where you are and how to go on. It finds the games installed in the usual places (Steam, the standalone client,
 Tencent's WeGame), or takes a log you add when none is found; with several, each is a tab.
 
-- **Now**: the area you are in, its act and level, the visit it is, a town or a waypoint.
+- **At a glance**: where you are, what to do here and where to go next. Its boss, a level too high or too low, and a
+  permanent reward you passed by show only when they matter. Nothing is for you to tick: it all follows the log.
 - **Guide**: a guide to the area (English, Simplified Chinese in Tencent's words, Traditional
   Chinese, Korean): what to do, which way to go, how to tell the layout from where you start, tips; by your visit of
   the area (the first, the second…), how far you are (an area reached, a boss met), and the route chosen of Act 3 and
   Act 8.
 - **Map**: the layouts an area may have (the game picks one): what the map looks like at the start, to tell your layout
   by, then the whole layout with its exits and waypoint. Press one to see it big.
-- **At a glance**: where you are, what to do here, whether your level is right for it, the boss with what it deals, resists
-  and is weak to, and where to go next.
-- **Act map**: the way through the act as the story goes, in rows that fit the window: where you are, have been and go
-  next, what you missed, and under the area it is entered from, what may be skipped. Each area shows its level (marked
-  when too high for you), a waypoint, its boss and the rewards you choose to see (passive points, gems, permanent
-  bonuses, ascendancy trials, crafting recipes…); rest on one for its bosses, quests and rewards. A whole line is walked,
-  a broken one starts from an earlier area or a waypoint. What the act gives for good (passive points, resistances, life,
-  Spirit) stands above it, with the area of each. The league's missions of Path of Exile 2 are apart, under it. With a
-  Path of Exile 2 client on the computer the page shows the game's own pictures, read from its files and never changed.
-  Press an area, or choose it by name, for its page.
+- **Act map**: the way through the act as the story goes, in rows that fit the window: where you are, what is next, what
+  is behind you (dimmed), a permanent reward you missed, and under the area it is entered from, what may be skipped. Rest
+  on an area for its level, bosses, quests and rewards; press it for its page. With a Path of Exile 2 client on the
+  computer the page shows the game's own pictures, read from its files and never changed.
+- **The act's areas and rewards**, opened under the map: each area's level, boss and what it gives for good (passive points,
+  resistances, life, Spirit), and the missions of Path of Exile 2's league.
 - **An area's page**: the guide above, for any area; what to do there later, under what comes before it ("After going
   into The Submerged Passage", "On visit 2"); its quests, the optional ones tagged, with what each gives; its bosses,
   the points of Path of Exile 2's world map, its crafting recipe, and where it leads. The names of areas are ways to
@@ -158,7 +155,6 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   leaving town, and says so before the first time; or paste a build code. The overlay reminds you too.
 - **Your note** on an area, shown in the overlay too, and **Route presets**: each keeps your notes and the routes
   chosen, copied as text to share, and added from one pasted.
-- **Route**: each act's areas in the order you meet them, where you are and have been, and their levels.
 - **Overlay**: a small see-through window over the game with the area, its short guide and direction, what the area
   gives, your note, and its map (folded away when you want), to glance at while you run; on Windows, only over the
   game if you ask (hidden while another program is in front of it). **Speak the guide** reads each area's short guide

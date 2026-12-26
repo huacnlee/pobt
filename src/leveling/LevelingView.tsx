@@ -84,24 +84,22 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
         <WatchPanel w={props.w} campaign={props.campaign} onArea={go} />
         <ActCard campaign={props.campaign} facts={known()} plan={plan()} act={act()} acts={acts()} level={props.w.progress.level} here={here()} shown={shown()} visited={visited()} onAct={(a) => picked.set(a)} onArea={go} />
         <BuildNow w={props.w} campaign={props.campaign} area={shown()} onArea={go} />
-        <View class="flex-row flex-wrap items-start gap-4">
-          <View class="min-w-[440px] flex-[3] gap-4">
-            <If when={inside()}>
-              <LabCard w={props.w} />
-            </If>
-            {/* the plaza is an area of the campaign too (Act 3's), with its guide */}
-            <If when={!inside() || area() || props.campaign.areas[here() ?? ""]}>
+        <If when={inside()}>
+          <LabCard w={props.w} />
+        </If>
+        {/* the plaza is an area of the campaign too (Act 3's), with its guide */}
+        <If when={!inside() || area() || props.campaign.areas[here() ?? ""]}>
+          <View class="flex-row flex-wrap items-start gap-4">
+            <View class="min-w-[400px] flex-1">
               <GuideCard w={props.w} campaign={props.campaign} file={guides()?.[props.campaign.game]} facts={known()} area={area()} onArea={go} />
-              <MapCard w={props.w} campaign={props.campaign} area={area()} />
-            </If>
+            </View>
+            <MapCard w={props.w} campaign={props.campaign} area={area()} />
           </View>
-          <View class="min-w-80 flex-[2] gap-4">
-            <RouteCard campaign={props.campaign} facts={known()} plan={plan()} visited={visited()} act={act()} here={here()} shown={shown()} onArea={go} />
-            <If when={lab() && !inside()}>
-              <LabCard w={props.w} />
-            </If>
-          </View>
-        </View>
+        </If>
+        <If when={lab() && !inside()}>
+          <LabCard w={props.w} />
+        </If>
+        <RouteCard campaign={props.campaign} facts={known()} plan={plan()} visited={visited()} act={act()} here={here()} shown={shown()} onArea={go} />
       </If>
     </View>
   );
@@ -163,7 +161,6 @@ function LevelingPage() {
   return (
     <Page
       title={t("leveling.title")}
-      subtitle={t("leveling.subtitle")}
       testID="page-leveling"
       actions={
         <>
@@ -171,6 +168,10 @@ function LevelingPage() {
           <If when={campaigns()}>{(all) => <RoutePresets campaign={all()[appGame()]} />}</If>
           <Popover trigger={<IconButton icon="info" size="sm" label={t("leveling.title")} testID="leveling-about" />} align="end" class="w-96 gap-3 p-4">
             <Text class="text-sm text-popover-foreground">{t("leveling.intro")}</Text>
+            <Text class="text-xs text-muted-foreground">{t("leveling.guideCredit")}</Text>
+            <Text class="text-xs text-muted-foreground">{t("leveling.mapCredit")}</Text>
+            <Text class="text-xs text-muted-foreground">{t("leveling.factsCredit", { site: appGame() === "poe2" ? "poe2db" : "poedb" })}</Text>
+            <Text class="text-xs text-muted-foreground">{t("leveling.notes")}</Text>
           </Popover>
         </>
       }
@@ -207,7 +208,6 @@ function LevelingPage() {
           </If>
         )}
       </If>
-      <Text class="text-xs text-muted-foreground">{t("leveling.notes")}</Text>
     </Page>
   );
 }

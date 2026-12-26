@@ -6,6 +6,7 @@ import data from "../../data/bosses-poe2.json";
 import type { Campaign } from "../campaign";
 import type { Facts, Reward } from "../facts";
 import { namedIn, type Pictured, pointArt, rewardArt, rewardItem } from "../pictured";
+import { withoutFights } from "../guide";
 
 const P2 = campaign as unknown as Campaign;
 const FACTS = facts as unknown as Facts;
@@ -22,16 +23,26 @@ test("every boss of the campaign is known, and every act has its last one", () =
   expect(PICTURED.bosses["Beira of the Rotten Pack"]).toEqual({ art: "1CarrionCrone", hits: ["physical", "cold"], resists: ["cold"], weak: ["fire"] });
 });
 
+test("how a boss fights is the boss's card's to say, not the guide's again", () => {
+  expect(withoutFights("Go on\n\n【首领信息】\n摧寨魔\n属性：物理\n抗性：－\n弱点：－")).toBe("Go on");
+  expect(withoutFights("【Boss Info】\nRathbreaker\nDamage: Physical\nWeak to: Fire\nHow to: stay close\n\nThen go")).toBe("【Boss Info】\nRathbreaker\nHow to: stay close\n\nThen go");
+  for (const text of Object.values(guide.texts)) for (const lang of ["en", "zh-rCN", "zh-rTW", "ko-KR"]) expect(withoutFights((text as Record<string, string>)[lang] ?? "").replace(/<[^>]+>/g, "")).not.toMatch(/^(抗性|弱点|弱點|저항|약점|Weak to)[:：]/m);
+});
+
 test("the interludes are nowhere in the guide", () => {
   for (const id of Object.keys(guide.areas)) expect(P2.areas[id]?.gone ?? false).toBe(false);
   expect(Object.keys(guide.texts).filter((k) => k.includes("interlude"))).toEqual([]);
 });
 
-test("what a line names is found in its language, the longer name first, each once", () => {
+test("what a line names is found in its language, the longer name first", () => {
   const en = namedIn(P2, FACTS, PICTURED, "en");
-  expect(en("Kill the boss “Rathbreaker” for an Uncut Support Gem, then Rathbreaker again")).toEqual([{ boss: "Rathbreaker" }, { item: "Uncut Support Gem" }]);
-  expect(en("Go on")).toEqual([]);
-  expect(namedIn(P2, FACTS, PICTURED, "zh-rCN")("击败首领「摧寨魔」")).toEqual([{ boss: "Rathbreaker" }]);
+  expect(en("Kill “Rathbreaker” for an Uncut Support Gem")).toEqual(["Kill “", { words: "Rathbreaker", named: { boss: "Rathbreaker" } }, "” for an ", { words: "Uncut Support Gem", named: { item: "Uncut Support Gem" } }]);
+  expect(en("Go on")).toEqual(["Go on"]);
+  expect(namedIn(P2, FACTS, PICTURED, "zh-rCN")("击败首领「摧寨魔」")).toEqual(["击败首领「", { words: "摧寨魔", named: { boss: "Rathbreaker" } }, "」"]);
+});
+
+test("no name carries the price a price patch wrote after it", () => {
+  expect(JSON.stringify([PICTURED, guide])).not.toMatch(/[‹›]/);
 });
 
 test("a reward's picture is of what it gives, its item without its number or level", () => {

@@ -1,21 +1,19 @@
-// A guide's text drawn (core/guide.ts `pieces`), the bosses and items a line names pictured before it.
+// A guide's text drawn (core/guide.ts `pieces`): the bosses and items it names with their picture, and their card as the
+// pointer rests.
 import { computed, Text, View } from "nsh";
 import { language } from "../editor/i18n";
 import type { Campaign, Lang } from "./core/campaign";
 import type { Facts, LinkedPiece } from "./core/facts";
 import { MARKS, pieces } from "./core/guide";
-import { type Named, namedIn } from "./core/pictured";
-import { NamedPicture } from "./pictures";
+import { type Cut, namedIn } from "./core/pictured";
+import { Named } from "./pictures";
 import { pictured } from "./store";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
-/** The pictures a line has room for. */
-const PICTURES = 3;
 
-/** A guide's text: its lines, colours (poenavi's, game-like on the dark theme) and marks; the areas it names pressed to
- * go to their pages, where `link` finds them; with `campaign` and `facts`, the bosses and items it names pictured,
- * `picture` points across. */
-export function GuideText(props: { text: string; link?: (text: string) => LinkedPiece[]; onArea?: (id: string) => void; campaign?: Campaign; facts?: Facts; picture?: number; class?: string }) {
+/** A guide's text: its lines and marks, all in one colour; the areas it names pressed to go to their pages, where `link`
+ * finds them; with `campaign` and `facts`, the bosses and items it names pictured, `picture` points across; `faces` false: not the bosses, shown beside it already. */
+export function GuideText(props: { text: string; link?: (text: string) => LinkedPiece[]; onArea?: (id: string) => void; campaign?: Campaign; facts?: Facts; picture?: number; faces?: boolean; size?: string; class?: string }) {
   const lines = () => {
     const out: LinkedPiece[][] = [[]];
     for (const p of props.link ? props.link(props.text) : pieces(props.text)) {
@@ -24,44 +22,40 @@ export function GuideText(props: { text: string; link?: (text: string) => Linked
     }
     return out;
   };
-  const named = computed(() => {
+  const cut = computed(() => {
     const known = props.campaign && pictured()[props.campaign.game];
-    return known && props.facts ? namedIn(props.campaign!, props.facts, known, lang()) : (): Named[] => [];
+    return known && props.facts ? namedIn(props.campaign!, props.facts, known, lang()) : (line: string): Cut[] => [line];
   });
+  const size = () => props.size ?? "text-sm";
   return (
-    <View class={`gap-0.5 ${props.class ?? ""}`}>
+    <View class={`gap-1 ${props.class ?? ""}`}>
       <Each of={lines()}>
-        {(line) => {
-          const pictures = () => named()(line().map((p) => ("text" in p ? p.text : "")).join("")).slice(0, PICTURES);
-          const words = () => (
-            <Text class="shrink text-sm text-foreground">
-              <Each of={line()}>
-                {(p) => {
-                  const x = p();
-                  if ("mark" in x) return <Text class="text-primary">{`${MARKS[x.mark]} `}</Text>;
-                  const words = "text" in x ? x.text : "";
-                  const color = "color" in x && x.color && x.color.toLowerCase() !== "#ffffff" ? { color: x.color } : undefined;
-                  return x.to && props.onArea ? (
-                    <Text role="link" class="cursor-pointer text-primary underline" onPress={() => props.onArea!(x.to!)}>
+        {(line) => (
+          <Text class={`shrink text-foreground ${size()}`}>
+            <Each of={line()}>
+              {(p) => {
+                const x = p();
+                if ("mark" in x) return <Text>{`${MARKS[x.mark]} `}</Text>;
+                const words = "text" in x ? x.text : "";
+                if (x.to && props.onArea)
+                  return (
+                    <Text role="link" class="cursor-pointer underline" onPress={() => props.onArea!(x.to!)}>
                       {words}
                     </Text>
-                  ) : (
-                    <Text style={color}>{words}</Text>
                   );
-                }}
-              </Each>
-              {line().length ? "" : " "}
-            </Text>
-          );
-          return (
-            <If when={pictures().length} else={words()}>
-              <View class="flex-row items-center gap-2 py-0.5">
-                <Each of={pictures()}>{(n) => <NamedPicture game={props.campaign!.game} named={n()} size={props.picture ?? 28} />}</Each>
-                {words()}
-              </View>
-            </If>
-          );
-        }}
+                return (
+                  <Each of={cut()(words)}>
+                    {(c) => {
+                      const y = c();
+                      return typeof y === "string" ? <Text>{y}</Text> : props.faces === false && "boss" in y.named ? <Text class="font-semibold">{y.words}</Text> : <Named game={props.campaign!.game} named={y.named} words={y.words} size={props.picture ?? 24} class={size()} />;
+                    }}
+                  </Each>
+                );
+              }}
+            </Each>
+            {line().length ? "" : " "}
+          </Text>
+        )}
       </Each>
     </View>
   );

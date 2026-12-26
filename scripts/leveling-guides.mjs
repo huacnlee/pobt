@@ -18,6 +18,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "fs";
 import { readFile } from "fs/promises";
 import { join } from "path";
+import { unpriced } from "./unpriced.mjs";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const DATA = new URL("../src/leveling/data/", import.meta.url);
@@ -218,7 +219,7 @@ async function readTencent() {
     ["BaseItemTypes", "Name"],
   ]) {
     const [en, zh] = await Promise.all([column("Data/Balance", name, col), column("Data/Balance/Simplified Chinese", name, col)]);
-    en.forEach((e, i) => e && zh[i] && !e.startsWith("[DNT") && !tencentWords.has(e) && tencentWords.set(e, zh[i]));
+    en.forEach((e, i) => e && zh[i] && !e.startsWith("[DNT") && !tencentWords.has(e) && tencentWords.set(e, unpriced(zh[i])));
   }
   // what NPCs say, for the lines a flag is set by
   const [en, zh] = await Promise.all([column("Data/Balance", "NPCTextAudio", "Text"), column("Data/Balance/Simplified Chinese", "NPCTextAudio", "Text")]);

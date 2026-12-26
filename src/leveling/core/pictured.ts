@@ -27,9 +27,10 @@ export type Named = { boss: string } | { item: string };
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Finds what a line names of the bosses and the items, in `lang` or in English (a name the translation left), in the
- * line's order, each once. */
-export function namedIn(campaign: Campaign, facts: Facts, pictured: Pictured, lang: Lang): (line: string) => Named[] {
+/** A line cut at the bosses and the items it names, in `lang` or in English (a name the translation left): its words, and
+ * each name as the line has it. */
+export type Cut = string | { words: string; named: Named };
+export function namedIn(campaign: Campaign, facts: Facts, pictured: Pictured, lang: Lang): (line: string) => Cut[] {
   const by = new Map<string, Named>();
   const add = (names: Names, named: Named) => {
     for (const name of [names[lang], names.en]) if (name && !by.has(name)) by.set(name, named);
@@ -39,9 +40,15 @@ export function namedIn(campaign: Campaign, facts: Facts, pictured: Pictured, la
   // the longest first: "Uncut Support Gem" before a name within it
   const any = new RegExp([...by.keys()].sort((a, b) => b.length - a.length).map(escape).join("|"), "g");
   return (line) => {
-    const out = new Map<Named, true>();
-    for (const [name] of line.matchAll(any)) out.set(by.get(name)!, true);
-    return [...out.keys()];
+    const out: Cut[] = [];
+    let last = 0;
+    for (const m of line.matchAll(any)) {
+      if (m.index > last) out.push(line.slice(last, m.index));
+      out.push({ words: m[0], named: by.get(m[0])! });
+      last = m.index + m[0].length;
+    }
+    if (last < line.length) out.push(line.slice(last));
+    return out;
   };
 }
 
@@ -76,6 +83,9 @@ export const rewardArt = (r: Reward): string | undefined => GIFTS.find(([words])
 
 /** The item a reward is, by the name its picture is found by: without how many of it, or its level. */
 export const rewardItem = (r: Reward): string | undefined => (r.kind === "item" || r.kind === "gem" || r.kind === "currency" ? (r.text.en ?? "").replace(/ x\d+$| \(?(?:Level|Tier) \d+\)?$/, "") : undefined);
+
+/** A reward's own words, in any language, without how many of it or its level: the item's name. */
+export const itemName = (words: string): string => words.replace(/ x\d+$/, "").replace(/\s*[（(][^（()）]*\d+[^（()）]*[)）]$/, "");
 
 /** The game's pictures of a point of the world map: the act's own, else every act's. */
 export const pointArt = (act: string, icon: string): string[] => (icon ? [`act/${act}${icon}`, `map/${icon}`] : []);

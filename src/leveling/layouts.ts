@@ -3,7 +3,7 @@
 // (Exile UI's pictures of a new act, a layout redrawn) brings the new list, and the pictures kept are dropped to be
 // fetched again. Through the gh-proxy.org mirror when the launcher's GitHub mirror is on. With no data folder (the
 // headless tests) a picture is shown from its URL.
-import { signal } from "nsh";
+import { signal, untracked } from "nsh";
 import { Pob } from "pobt/native";
 import { appSettings } from "../app-settings";
 import { CACHE } from "../market/data/cache";
@@ -52,9 +52,10 @@ async function load(game: LayoutGame) {
   }
 }
 
-/** Gets a game's list of pictures, once a run (again after a failure with nothing kept). */
+/** Gets a game's list of pictures, once a run (again after a failure with nothing kept). An effect that calls it does
+ * not run again by the failure: it would ask without end. */
 export function loadLayouts(game: LayoutGame): void {
-  if (loading.has(game) && !failures()[game]) return;
+  if (loading.has(game) && !untracked(failures)[game]) return;
   const p = load(game);
   loading.set(game, p);
 }

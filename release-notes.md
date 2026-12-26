@@ -66,18 +66,18 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   Mercenary (Path of Exile 2). They are pages of the website, too, in English and Chinese.
 - Leveling (Path of Exile 2): the guide is updated to 1.0. Acts 1 to 4 have the new routes, and Acts 5 and 6 have full
   steps, layouts and tips. Quest items, bosses and areas have the names your client shows.
-- Leveling: a new page that looks like the game. At the top: where you are, what to do here, whether your level is right
-  for the area, the boss with what it deals, resists and is weak to (Path of Exile 2), and where to go next.
+- Leveling: a new page that looks like the game and answers at a glance: where you are, what to do here, where to go
+  next. Your area's boss, a level that does not fit and a permanent reward you missed show only when they matter. It all
+  follows the game's log: there is nothing to tick.
 - Leveling: a map of each act, over the act's own land: the way through it as the story goes, in rows that fit the
-  window, with where you are, what is next, what you missed, and what may be skipped beside the way. Each area shows its
-  level, boss, waypoint and rewards; the act's permanent rewards (passive points, resistances, life, Spirit) are listed
-  above with where each one is. Bosses, areas and rewards have their pictures in the map, the guide and the route; with a
-  Path of Exile 2 client on the computer these are the game's own (its files are only read). The overlay names the next
-  area too. Press an area for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to
-  other areas.
+  window, with where you are, what is next, and what is behind you dimmed. Rest on an area for its level, bosses, quests
+  and rewards; press it for its page. Bosses, areas and rewards have their pictures; with a Path of Exile 2 client on the
+  computer these are the game's own (its files are only read).
+- Leveling: an item or gem named in the guide has its picture, and a card that copies its name with one press.
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to
   show.
-- Leveling: the overlay shows an area's rewards and your note, and on Windows can show only over the game.
+- Leveling: the overlay shows the next area, the permanent rewards here or missed, and your note, and on Windows can show
+  only over the game.
 - Filters: choose where your item filter comes from. NeverSink now comes in its styles too (15 for Path of Exile, 8 for
   Path of Exile 2). poe2filter.com and poe1filter.com open from the page with the steps to follow, and any `.filter`
   file you have can be imported; an imported filter does not update itself. Installed filters can be removed.
