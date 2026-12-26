@@ -196,6 +196,8 @@ details p { margin: 0; padding: 0 22px 18px 44px; color: var(--muted); }
 .credits a:hover { color: #fff3d0; text-shadow: 0 0 10px rgba(240, 220, 170, .8); }
 .credits p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 
+.credits.home-guides { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+
 footer { margin-top: 96px; padding: 24px 0 40px; background: linear-gradient(#07080a00, #000 60%); color: var(--dim); font-size: 13px; }
 .foot-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .foot-row p { margin: 0; }
@@ -207,7 +209,7 @@ footer { margin-top: 96px; padding: 24px 0 40px; background: linear-gradient(#07
   .intro { margin-top: 80px; }
 }
 @media (max-width: 620px) {
-  nav > a:not(.lang), nav i { display: none; }
+  nav > a:not(.lang, .keep), nav i { display: none; }
   .steps { grid-template-columns: 1fr; }
   .plaque.big { min-width: 0; width: 100%; font-size: 17px; }
   .subtitle { padding: 10px 24px; }
@@ -246,3 +248,4 @@ nav a.sponsor-link:hover { color: #ff9a7e; text-shadow: 0 0 10px rgba(224, 96, 7
 .prose a { color: var(--gold); }
 .prose a:hover { color: var(--gold-hi); }
 .prose code { font-size: .9em; padding: 1px 5px; border: 1px solid #2a241a; background: #0e0f12; color: var(--gold-hi); }
+@media (max-width: 380px) { .brand span { display: none; } }

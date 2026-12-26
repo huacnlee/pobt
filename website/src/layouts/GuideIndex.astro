@@ -1,0 +1,85 @@
+---
+// Every build guide: by game, then by class; each card leads to its guide in either variant.
+import '@fontsource/cinzel/600.css';
+import '@fontsource/cinzel/700.css';
+import '../styles/global.css';
+import '../styles/guide.css';
+import Footer from '../components/Footer.astro';
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+import Tree from '../components/Tree.astro';
+import type { Language } from '../lib/copy';
+import { guideCopy } from '../lib/guide-copy';
+import { authorsOf } from '../../../src/leveling/core/guide-page';
+import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+const t = guideCopy[language];
+const base = import.meta.env.BASE_URL;
+const paths = { en: indexPath('en'), 'zh-CN': indexPath('zh-CN') };
+const abs = (path: string) => new URL(path, Astro.site).href;
+const games = (['poe1', 'poe2'] as const)
+  .map((game) => {
+    const own = guides.filter((b) => b.game === game).map((b) => new Guide(b, language));
+    return { game, classes: [...new Set(own.map((g) => g.b.class))].map((c) => ({ cls: c, name: own.find((g) => g.b.class === c)!.cls(c), own: own.filter((g) => g.b.class === c) })) };
+  })
+  .filter((x) => x.classes.length > 0);
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.home, item: abs(homePath(language)) },
+      { '@type': 'ListItem', position: 2, name: t.guides, item: abs(paths[language]) },
+    ],
+  },
+];
+---
+<!doctype html>
+<html lang={language}>
+  <head>
+    <Head language={language} title={t.indexTitle} description={t.indexDescription} paths={paths} image={{ src: `${base}guides/${guides[0]!.id}.png`, width: 1200, height: 630, alt: t.whole }}>
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+    </Head>
+  </head>
+  <body class="guide">
+    <a class="skip" href="#main">{language === 'en' ? 'Skip to content' : '跳到正文'}</a>
+    <Header language={language} otherHref={indexPath(language === 'en' ? 'zh-CN' : 'en')} />
+    <main id="main" class="shell guide-index">
+      <h1>{t.indexTitle}</h1>
+      <p class="lead">{t.indexIntro}</p>
+      <nav class="jump" aria-label={t.contents}>
+        {games.map((x) => <p><a href={`#${x.game}`}><b>{t.game[x.game]}</b></a>{x.classes.map((c) => <a href={`#${x.game}-${c.cls.toLowerCase()}`}>{c.name}</a>)}</p>)}
+      </nav>
+      {games.map((x) => (
+        <section id={x.game}>
+          <h2>{t.game[x.game]}</h2>
+          {x.classes.map((c) => (
+            <section id={`${x.game}-${c.cls.toLowerCase()}`}>
+              <h3>{c.name}</h3>
+              <ul class="builds">
+                {c.own.map((g) => (
+                  <li class="card">
+                    <Tree shapes={g.tree(null, 'start', 300, 230)} alt={t.whole} />
+                    <div>
+                      <h4><a href={guidePath(language, g.b.id)}>{g.words(g.b.name)}</a></h4>
+                      <p class="kicker"><b>{t.game[g.b.game]}</b> · {g.cls(g.b.ascendancy)} · {g.b.patch}</p>
+                      <p class="promise">{g.words(g.b.promise)}</p>
+                      <p>{g.plain(g.b.suits)}</p>
+                      <p class="checked">{t.credit(authorsOf(g.b).join(t.sep))}</p>
+                      <p class="go"><a href={guidePath(language, g.b.id)}>{t.start}</a><a href={`${guidePath(language, g.b.id)}?v=rich`}>{t.rich}</a></p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </section>
+      ))}
+    </main>
+    <Footer language={language} />
+  </body>
+</html>

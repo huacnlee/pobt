@@ -1,0 +1,8 @@
+---
+import GuidePage from '../../../layouts/GuidePage.astro';
+import { guides } from '../../../lib/guides';
+
+export const getStaticPaths = () => guides.map((build) => ({ params: { id: build.id }, props: { build } }));
+const { build } = Astro.props;
+---
+<GuidePage build={build} language="zh-CN" />

@@ -8,37 +8,61 @@
    "en": "An aura that adds fire damage to your attacks.",
    "zh-rCN": "光环，给攻击附加火焰伤害。"
   },
+  "Arctic Armour": {
+   "en": "You take less while you stand still, and cannot be frozen.",
+   "zh-rCN": "站着不动时少受伤，而且不会被冻住。"
+  },
+  "Artillery Ballista": {
+   "en": "A ballista that rains fiery arrows in a line.",
+   "zh-rCN": "放一座弩炮，朝一条线上连射火箭。"
+  },
+  "Automation": {
+   "en": "Casts the linked skill for you, again and again.",
+   "zh-rCN": "自动反复施放相连的技能。"
+  },
+  "Barrage Support": {
+   "en": "The shots come one after another at one target: for bosses.",
+   "zh-rCN": "箭改成连着射同一个方向，打首领用。"
+  },
+  "Barrage of Volley Fire": {
+   "en": "Many shots in a row: the best against one enemy.",
+   "zh-rCN": "一口气连射很多箭，打单个目标最强。"
+  },
   "Blast Rain": {
    "en": "Arrows fall on one spot several times over.",
    "zh-rCN": "箭雨反复落在同一个点上。"
-  },
-  "Blink Arrow": {
-   "en": "Teleports you to where the arrow lands.",
-   "zh-rCN": "射出一箭，人传送到落点。"
   },
   "Burning Arrow": {
    "en": "A cheap fire arrow that can set enemies alight.",
    "zh-rCN": "便宜的火焰箭，能点燃敌人。"
   },
-  "Cast when Damage Taken": {
-   "en": "Casts the linked spell by itself after you have taken enough damage.",
-   "zh-rCN": "受到足够伤害后，自动放出连着的法术。"
-  },
-  "Dash": {
-   "en": "A short teleport, three times in a row.",
-   "zh-rCN": "短距离瞬移，可以连用几次。"
+  "Cast On Critical Strike": {
+   "en": "Your critical hits cast the linked spells.",
+   "zh-rCN": "打出暴击时自动施放相连的法术。"
   },
   "Elemental Damage with Attacks": {
    "en": "More fire, cold and lightning damage for attacks.",
    "zh-rCN": "提高攻击的火、冰、电伤害。"
   },
-  "Ensnaring Arrow": {
-   "en": "Ties an enemy down and slows it.",
-   "zh-rCN": "把敌人拴住并减速。"
+  "Elemental Hit of the Spectrum": {
+   "en": "An arrow of fire, cold and lightning at once, with a blast around what it hits.",
+   "zh-rCN": "一箭同时带火、冰、电三种伤害，命中还会炸一圈。"
+  },
+  "Flame Dash": {
+   "en": "Teleports you and leaves burning ground.",
+   "zh-rCN": "瞬移，原地留下火。"
+  },
+  "Focused Ballista": {
+   "en": "The ballista shoots only as you attack, much harder.",
+   "zh-rCN": "弩炮只在你攻击时跟着射，伤害更高。"
   },
   "Frenzy": {
    "en": "An attack that gives a frenzy charge each time it hits.",
    "zh-rCN": "击中就得一个狂怒球的攻击。"
+  },
+  "Frostblink": {
+   "en": "Teleports you and chills what is at both ends.",
+   "zh-rCN": "瞬移，起点和落点都会冰缓敌人。"
   },
   "Galvanic Arrow": {
    "en": "A short burst of lightning in front of you, strong at close range.",
@@ -52,21 +76,25 @@
    "en": "Always on: adds cold damage, and shattered enemies burst.",
    "zh-rCN": "常开：附加冰霜伤害，打碎的怪会炸开。"
   },
-  "Ice Shot": {
-   "en": "An arrow that freezes a cone behind its target.",
-   "zh-rCN": "射中目标后，在它身后打出一片冰锥。"
+  "Herald of Thunder": {
+   "en": "Adds lightning damage; a shocked enemy that dies calls lightning down.",
+   "zh-rCN": "附加闪电伤害；感电的敌人死后会召来落雷。"
   },
-  "Immortal Call": {
-   "en": "Take much less damage for a moment.",
-   "zh-rCN": "短时间大幅减少受到的伤害。"
+  "Hydrosphere": {
+   "en": "A ball of water that makes it easier to chill and shock.",
+   "zh-rCN": "一颗水球，让敌人更容易冰缓和感电。"
+  },
+  "Hypothermia": {
+   "en": "More damage against chilled enemies.",
+   "zh-rCN": "对冰缓的敌人伤害更高。"
   },
   "Increased Critical Damage": {
    "en": "Your crits hit harder.",
    "zh-rCN": "提高暴击伤害。"
   },
-  "Inspiration": {
-   "en": "Lowers the cost and makes the skill stronger as you spend mana.",
-   "zh-rCN": "降低消耗，花魔力越多技能越强。"
+  "Lifetap": {
+   "en": "The skill costs life in place of mana.",
+   "zh-rCN": "技能改为消耗生命，不花魔力。"
   },
   "Lightning Arrow": {
    "en": "An arrow whose target calls lightning on the enemies around it.",
@@ -84,13 +112,13 @@
    "en": "A ghost above you goes on shooting the skill for a while.",
    "zh-rCN": "头顶出现一个幻影，继续帮你射一会儿。"
   },
-  "Momentum": {
-   "en": "Attack faster the longer you keep attacking.",
-   "zh-rCN": "持续攻击时越打越快。"
-  },
   "Multiple Projectiles": {
    "en": "Fires more arrows, each a little weaker.",
    "zh-rCN": "多射几支箭，单支伤害略低。"
+  },
+  "Pierce": {
+   "en": "Projectiles go through enemies.",
+   "zh-rCN": "投射物穿过敌人。"
   },
   "Power Charge On Critical": {
    "en": "Crits give power charges.",
@@ -99,6 +127,10 @@
   "Precision": {
    "en": "An aura for accuracy and crit chance; its level decides the mana it takes.",
    "zh-rCN": "光环，提高命中和暴击率，等级越高占的魔力越多。"
+  },
+  "Purity of Elements": {
+   "en": "Resistances to fire, cold and lightning for you.",
+   "zh-rCN": "给你加火、冰、电抗性。"
   },
   "Rain of Arrows": {
    "en": "Arrows rain on an area and look for targets.",
@@ -116,20 +148,40 @@
    "en": "The marked enemy takes more damage from arrows, and they split off it.",
    "zh-rCN": "被标记的敌人受到的箭矢伤害更高，箭还会分裂。"
   },
+  "Split Arrow": {
+   "en": "Several arrows, each at another target.",
+   "zh-rCN": "一次射出几支箭，各打不同目标。"
+  },
+  "Steelskin": {
+   "en": "A shield that takes part of the next hits.",
+   "zh-rCN": "套一层盾，替你挡一部分伤害。"
+  },
   "Storm Rain": {
    "en": "Arrows stick in the ground and send beams between them.",
    "zh-rCN": "箭插在地上，彼此之间放出闪电束。"
+  },
+  "Tornado": {
+   "en": "A whirlwind your arrows can hit, passing the damage on.",
+   "zh-rCN": "一股旋风，你的箭打中它，伤害会传给周围敌人。"
+  },
+  "Tornado Shot": {
+   "en": "The arrow bursts where you aim and sends more out on all sides.",
+   "zh-rCN": "箭飞到你指的位置，再向四面八方射出更多箭。"
   },
   "Trinity": {
    "en": "Stronger while you deal two or three elements in similar amounts.",
    "zh-rCN": "几种元素伤害接近时，伤害大幅提高。"
   },
-  "Vaal Ice Shot": {
-   "en": "Ice Shot, and a Vaal skill beside it that calls archers for a boss.",
-   "zh-rCN": "冰霜射击，另带一个瓦尔技能，打首领时召出一队射手。"
+  "Vaal Grace": {
+   "en": "Evasion for you; the Vaal skill gives more for a short time.",
+   "zh-rCN": "提高闪避；瓦尔技能能短时间再提高一截。"
   }
  },
  "poe2": {
+  "Barrage": {
+   "en": "Your next bow attack is repeated several times.",
+   "zh-rCN": "下一次弓攻击会连续重复几次。"
+  },
   "Berserk": {
    "en": "Makes rage stronger and drains your life while it is on.",
    "zh-rCN": "怒火效果更强，但开着会一直掉血。"
@@ -154,6 +206,14 @@
    "en": "Life back on each kill.",
    "zh-rCN": "击杀回血。"
   },
+  "Charge Profusion I": {
+   "en": "A chance for one more charge.",
+   "zh-rCN": "得球时有几率多得一个。"
+  },
+  "Charge Profusion II": {
+   "en": "A chance for one more charge, and one of another kind.",
+   "zh-rCN": "得球时有几率多得一个，还可能再给一个别的球。"
+  },
   "Charged Mark": {
    "en": "Leaves shocked ground when the mark goes off.",
    "zh-rCN": "印记激活时留下感电地面。"
@@ -174,9 +234,21 @@
    "en": "Freezing an enemy also lowers its resistance.",
    "zh-rCN": "冻住敌人时，顺便降低它的抗性。"
   },
+  "Combat Frenzy": {
+   "en": "A frenzy charge when you freeze an enemy.",
+   "zh-rCN": "冻住敌人时得一个狂怒球。"
+  },
   "Concentrated Area": {
    "en": "A smaller explosion that hits harder.",
    "zh-rCN": "范围变小，伤害变高。"
+  },
+  "Cooldown Recovery I": {
+   "en": "The skill is ready again sooner.",
+   "zh-rCN": "技能冷却更快。"
+  },
+  "Cooldown Recovery II": {
+   "en": "The skill is ready again much sooner.",
+   "zh-rCN": "技能冷却快很多。"
   },
   "Deliberation": {
    "en": "More damage, and you walk slower while shooting.",
@@ -222,6 +294,10 @@
    "en": "One more level for a fire skill.",
    "zh-rCN": "火焰技能等级 +1。"
   },
+  "Fork": {
+   "en": "The projectile splits in two when it hits.",
+   "zh-rCN": "投射物命中后分成两支。"
+  },
   "Fragmentation Rounds": {
    "en": "Shots that make a frozen enemy explode.",
    "zh-rCN": "打中冰冻的敌人就会爆炸。"
@@ -234,6 +310,14 @@
    "en": "The marked enemy freezes sooner, and you gain cold damage when it does.",
    "zh-rCN": "被标记的敌人更容易冻住，冻住后你还能获得冰霜伤害。"
   },
+  "Freezing Salvo": {
+   "en": "Charges by itself, then a volley that freezes.",
+   "zh-rCN": "平时自己积攒，放出来就是一轮冰箭，很容易冻住。"
+  },
+  "Frost Bomb": {
+   "en": "An orb of frost that lowers resistances, then bursts.",
+   "zh-rCN": "一颗冰球，先降低抗性，再爆炸。"
+  },
   "Herald of Ash": {
    "en": "Always on: killing with damage to spare burns what is near.",
    "zh-rCN": "常开：打死时溢出的伤害会点燃旁边的怪。"
@@ -241,6 +325,10 @@
   "Herald of Ice": {
    "en": "Always on: shattered enemies burst and hit what is near.",
    "zh-rCN": "常开：打碎的怪会炸开，伤到旁边的怪。"
+  },
+  "Herald of Thunder": {
+   "en": "After you kill a shocked enemy your hits throw lightning.",
+   "zh-rCN": "杀死感电的敌人后，你的攻击会放出闪电。"
   },
   "Ice Bite I": {
    "en": "Freezing something gives you cold damage for a while.",
@@ -250,9 +338,33 @@
    "en": "Freezing something gives you cold damage for a while.",
    "zh-rCN": "冻住敌人后，一段时间内附带冰霜伤害。"
   },
+  "Ice Shot": {
+   "en": "An arrow that sprays shards of ice behind what it hits.",
+   "zh-rCN": "一支冰箭，命中后向后喷出一片冰碎。"
+  },
+  "Ice-Tipped Arrows": {
+   "en": "Your next arrows deal cold and burst into ice.",
+   "zh-rCN": "接下来几箭转成冰霜伤害，命中还会冒冰。"
+  },
+  "Knockback": {
+   "en": "Hits push enemies away.",
+   "zh-rCN": "命中把敌人推开。"
+  },
+  "Lightning Arrow": {
+   "en": "An arrow that throws lightning at enemies near the one hit.",
+   "zh-rCN": "命中后向附近的敌人放出闪电。"
+  },
+  "Lightning Rod": {
+   "en": "An arrow that stands in the ground and gives off lightning when lightning reaches it.",
+   "zh-rCN": "一支箭插在地上，闪电连到它就会再放一次电。"
+  },
   "Longshot II": {
    "en": "More damage from far away.",
    "zh-rCN": "离得越远伤害越高。"
+  },
+  "Lunar Bombardment": {
+   "en": "A frenzy charge makes your next attacks call down moonlight.",
+   "zh-rCN": "得到狂怒球后，接下来几次攻击会召来月光。"
   },
   "Magnified Area I": {
    "en": "A larger area.",
@@ -266,6 +378,10 @@
    "en": "What you hit moves slower.",
    "zh-rCN": "击中的敌人移动变慢。"
   },
+  "Mirage Deadeye": {
+   "en": "As you shoot, a mirage appears and shoots the bow skill you put in it.",
+   "zh-rCN": "你射箭时会出现蜃影，用你放进去的弓技能一起射。"
+  },
   "Multishot I": {
    "en": "Throws more grenades at once.",
    "zh-rCN": "一次多扔几颗。"
@@ -278,9 +394,17 @@
    "en": "Covers the ground and enemies in oil; here it carries exposure.",
    "zh-rCN": "把地面和敌人涂满油，这里用来附带曝露。"
   },
+  "Overabundance II": {
+   "en": "One more can stand at a time, for a shorter while.",
+   "zh-rCN": "能同时存在的数量更多，但持续时间变短。"
+  },
   "Permafrost Bolts": {
    "en": "A close-range burst of ice that freezes very fast.",
    "zh-rCN": "近距离喷出冰弩箭，冻得非常快。"
+  },
+  "Perpetual Charge": {
+   "en": "A chance to keep your charges when they are used.",
+   "zh-rCN": "用掉球的时候有几率不消耗。"
   },
   "Potent Exposure": {
    "en": "The exposure lowers more resistance.",
@@ -290,6 +414,10 @@
    "en": "More accuracy.",
    "zh-rCN": "提高命中。"
   },
+  "Prolonged Duration I": {
+   "en": "Lasts longer.",
+   "zh-rCN": "持续更久。"
+  },
   "Prolonged Duration II": {
    "en": "Lasts longer.",
    "zh-rCN": "持续更久。"
@@ -297,6 +425,18 @@
   "Rageforged II": {
    "en": "Spends rage for more damage.",
    "zh-rCN": "消耗怒火换伤害。"
+  },
+  "Rapid Attacks I": {
+   "en": "Attacks faster.",
+   "zh-rCN": "攻击更快。"
+  },
+  "Rapid Attacks II": {
+   "en": "Attacks much faster.",
+   "zh-rCN": "攻击快很多。"
+  },
+  "Rapid Casting II": {
+   "en": "Casts much faster.",
+   "zh-rCN": "施法快很多。"
   },
   "Ricochet II": {
    "en": "Shots can bounce off walls.",
@@ -318,9 +458,17 @@
    "en": "Grenades go off sooner.",
    "zh-rCN": "榴弹更快爆炸。"
   },
+  "Snipe": {
+   "en": "Hold, let go at the right moment: a hard shot that takes up the freeze and explodes.",
+   "zh-rCN": "按住蓄力，掐准时机松手：重重一箭，消耗冰冻并爆炸。"
+  },
   "Supporting Fire": {
    "en": "Archers behind you fire where you point.",
    "zh-rCN": "身后的射手朝你指的地方射击。"
+  },
+  "Tornado Shot": {
+   "en": "A whirlwind that swallows your arrows and throws out copies.",
+   "zh-rCN": "放一股旋风，吸进你的箭再向四周射出复制的箭。"
   },
   "Vitality II": {
    "en": "Life comes back all the time.",
@@ -329,6 +477,10 @@
   "Wind Dancer": {
    "en": "Always on: more evasion until something hits you.",
    "zh-rCN": "常开：没被打中前，闪避越来越高。"
+  },
+  "Window of Opportunity I": {
+   "en": "More damage when let go at the right moment, which is shorter.",
+   "zh-rCN": "掐准时机松手伤害更高，但时机更短。"
   }
  }
 }

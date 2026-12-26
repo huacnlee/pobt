@@ -43,7 +43,7 @@ export type Slot = (typeof SLOTS)[number];
 /** A plain base of each place: its picture stands for the place where a guide names no item of its own. */
 export const SLOT_BASES: Record<"poe1" | "poe2", Partial<Record<Slot, string>>> = {
   poe1: { helmet: "Leather Cap", body: "Shabby Jerkin", gloves: "Rawhide Gloves", boots: "Rawhide Boots", belt: "Leather Belt", amulet: "Jade Amulet", ring: "Topaz Ring", offhand: "Serrated Arrow Quiver", flask: "Quicksilver Flask" },
-  poe2: { helmet: "Shabby Hood", body: "Leather Vest", gloves: "Suede Bracers", boots: "Rawhide Boots", belt: "Rawhide Belt", amulet: "Jade Amulet", ring: "Topaz Ring", charm: "Thawing Charm" },
+  poe2: { helmet: "Shabby Hood", body: "Leather Vest", gloves: "Suede Bracers", boots: "Rawhide Boots", belt: "Rawhide Belt", amulet: "Jade Amulet", ring: "Topaz Ring", offhand: "Broadhead Quiver", charm: "Thawing Charm" },
 };
 
 export interface Gear extends Only {
@@ -57,6 +57,8 @@ export interface Gear extends Only {
   bases?: string[];
   /** What to do until it is had. Uniques always say it. */
   instead?: Words;
+  /** When to change it. */
+  when?: Words;
   search?: GearSearch;
 }
 
@@ -66,6 +68,14 @@ export interface Targets {
   resist?: { fire?: number; cold?: number; lightning?: number; chaos?: number };
   life?: number;
   energyShield?: number;
+  /** Chance to suppress spell damage, in percent. */
+  suppress?: number;
+  /** Mana not reserved. */
+  mana?: number;
+  /** Mana not reserved, in uses of the main skill: at least this many times what one costs. */
+  manaUses?: number;
+  /** Accuracy rating above maximum life. */
+  accuracyOverLife?: true;
   /** `stat`: Path of Building's; `pob`: the version that gave it. */
   dps?: { value: number; stat: string; pob: string };
   /** Where the numbers come from. */
@@ -77,12 +87,44 @@ export interface PassiveGoal extends Only {
   why: Words;
   /** Got by anointing the amulet: no way is taken to it. */
   anoint?: true;
+  /** Taken before and refunded here, with the passives that only led to them. */
+  drop?: string[];
+  /** Path of Exile's masteries, a point each: the notable `of` whose group it is, the effect's `stat` as the tree words it
+   * (its lines joined by " / "), and it in the guide's words. */
+  masteries?: { of: string; stat: string; text: Words }[];
+}
+
+/** A character as its author shared it, by Path of Building: an example, not what the stage asks for. */
+export interface Sample {
+  /** Of the guide's credits. */
+  by: string;
+  link: string;
+  level: number;
+  life: number;
+  dps: { value: number; stat: string; pob: string };
+  note: Words;
+}
+
+/** Whose guide this one is made from. */
+export interface Credit {
+  author: string;
+  title: string;
+  link: string;
+  /** What is from it. */
+  note: Words;
 }
 
 export interface Step extends Only {
   /** Its own in the stage: what the player ticked is kept by it. */
   id: string;
   text: Words;
+}
+
+/** The skills that do the damage: `clear` for packs, `boss` for a boss where it is another. One that leads no link of the
+ * stage takes the place of its first link's skill, in the same sockets (`mainGems`). */
+export interface MainSkill extends Only {
+  clear: string;
+  boss?: string;
 }
 
 export interface Stage {
@@ -95,6 +137,8 @@ export interface Stage {
   acts: string[];
   goal: Words;
   links: LinkGroup[];
+  /** One for each variant at most; none where it cannot be told. */
+  main?: MainSkill[];
   passives: PassiveGoal[];
   gear: Gear[];
   steps: Step[];
@@ -103,8 +147,9 @@ export interface Stage {
   /** What to have before going on: before which door or boss, and the list. */
   ready: { before: Words; have: ({ text: Words } & Only)[] };
   targets?: Targets;
-  /** What commonly goes wrong, and what to do about it. */
-  wrong: { problem: Words; fix: Words; only?: Variant }[];
+  sample?: Sample;
+  /** What commonly goes wrong, and what to do about it; `kills`: what characters die of. */
+  wrong: { problem: Words; fix: Words; only?: Variant; kills?: true }[];
 }
 
 export interface Build {
@@ -115,6 +160,8 @@ export interface Build {
   /** The game version it was checked for, and when. */
   patch: string;
   checked: string;
+  /** Whose guides it is made from, the first the one it follows most. */
+  credits: Credit[];
   class: string;
   ascendancy: string;
   /** The gem whose picture stands for the build. */
@@ -149,8 +196,12 @@ export interface Build {
 // ---- what the game's data says
 
 export interface GemRef {
-  /** Its base item's id in the game's data: its picture's, and the campaign's offers'. */
+  /** Its base item's id in the game's data: its picture's. */
   id: string;
+  /** Path of Exile: its id in the campaign's offers; none: no quest or vendor has it. */
+  offered?: string;
+  /** Path of Exile: another form of a gem, had in the Labyrinth. */
+  transfigured?: true;
   color: "str" | "dex" | "int" | "white";
   support: boolean;
   /** The character's level its first level asks for; Path of Exile 2's: that of a skill gem of its tier. */
@@ -183,6 +234,10 @@ export interface Route {
   around: [number, number, 0 | 1][];
   /** What each stage adds, in order. */
   taken: Record<Variant, Record<string, number[]>>;
+  /** What each stage refunds, before it adds; stages that refund nothing are not in it. */
+  refunded: Record<Variant, Record<string, number[]>>;
+  /** The mastery effects a character has by each stage's end: the mastery's id and the effect's. */
+  masteries: Record<Variant, Record<string, [number, number][]>>;
   /** The ascendancy passives a character has by each stage's end. */
   ascended: Record<string, number[]>;
 }
@@ -272,19 +327,21 @@ export function textsOf(b: Build): [string, Words][] {
     ...list("unverified", b.unverified),
     ...list("rotation", b.rotation.flatMap((r) => [r.when, r.how])),
     ...list("ascend", b.ascend.flatMap((a) => [a.when, a.why])),
+    ...list("credits", b.credits.map((c) => c.note)),
     ["variants.start", b.variants.start],
     ["variants.rich", b.variants.rich],
     ...b.stages.flatMap((s): [string, Words][] => [
       [`${s.id}.name`, s.name],
       [`${s.id}.goal`, s.goal],
       ...list(`${s.id}.links`, s.links.map((l) => l.role)),
-      ...list(`${s.id}.passives`, s.passives.map((p) => p.why)),
-      ...list(`${s.id}.gear`, s.gear.flatMap((g) => [g.slot, g.want, ...(g.instead ? [g.instead] : [])])),
+      ...list(`${s.id}.passives`, s.passives.flatMap((p) => [p.why, ...(p.masteries ?? []).map((m) => m.text)])),
+      ...list(`${s.id}.gear`, s.gear.flatMap((g) => [g.slot, g.want, ...(g.instead ? [g.instead] : []), ...(g.when ? [g.when] : [])])),
       ...list(`${s.id}.steps`, s.steps.map((x) => x.text)),
       [`${s.id}.spike`, s.spike],
       [`${s.id}.ready`, s.ready.before],
       ...list(`${s.id}.ready`, s.ready.have.map((h) => h.text)),
       ...(s.targets ? [[`${s.id}.targets`, s.targets.source] as [string, Words]] : []),
+      ...(s.sample ? [[`${s.id}.sample`, s.sample.note] as [string, Words]] : []),
       ...list(`${s.id}.wrong`, s.wrong.flatMap((w) => [w.problem, w.fix])),
     ]),
   ];
@@ -297,8 +354,9 @@ export function namesOf(b: Build): Record<RefKind | "stat", string[]> {
   for (const r of b.rotation) for (const g of r.gems) out.gem.add(g);
   for (const a of b.ascend) for (const n of [...a.names, ...(a.drop ?? [])]) out.passive.add(n);
   for (const s of b.stages) {
+    for (const m of s.main ?? []) for (const g of [m.clear, m.boss ?? m.clear]) out.gem.add(g);
     for (const l of s.links) for (const g of l.gems) out.gem.add(g);
-    for (const p of s.passives) for (const n of p.names) out.passive.add(n);
+    for (const p of s.passives) for (const n of [...p.names, ...(p.drop ?? []), ...(p.masteries ?? []).map((m) => m.of)]) out.passive.add(n);
     for (const g of s.gear) {
       for (const n of g.uniques ?? []) out.unique.add(n);
       for (const n of g.bases ?? []) out.base.add(n);
@@ -310,18 +368,18 @@ export function namesOf(b: Build): Record<RefKind | "stat", string[]> {
 
 // ---- where a gem is had
 
-/** Path of Exile 1: how class `cls` first gets gem `id`: the quest that gives it, and the first that has it sold; not
+/** Path of Exile 1: how class `cls` first gets the gem offered as `id` (GemRef's `offered`): the quest that gives it, and the first that has it sold; not
  * Tencent's own offers unless `tencent`. */
-export function gemOffers(campaign: Campaign, id: string, cls: string, tencent: boolean): { given?: Offer; sold?: Offer } {
+export function gemOffers(campaign: Campaign, id: string | undefined, cls: string, tencent: boolean): { given?: Offer; sold?: Offer } {
   const acts = campaign.acts.map((a) => a.act);
-  const own = (campaign.gems?.[id] ?? [])
+  const own = ((id && campaign.gems?.[id]) || [])
     .filter((o) => (!o.classes.length || o.classes.includes(cls)) && (tencent || !o.tencent))
     .sort((a, b) => acts.indexOf(campaign.quests![a.quest]!.act) - acts.indexOf(campaign.quests![b.quest]!.act));
   return { given: own.find((o) => !o.sold), sold: own.find((o) => o.sold) };
 }
 
-/** The first act class `cls` can have gem `id` in; null when no quest gives it and no vendor sells it. */
-export function gemAct(campaign: Campaign, id: string, cls: string): string | null {
+/** The first act class `cls` can have the gem offered as `id` in; null when no quest gives it and no vendor sells it. */
+export function gemAct(campaign: Campaign, id: string | undefined, cls: string): string | null {
   const { given, sold } = gemOffers(campaign, id, cls, false);
   const acts = [given, sold].filter((o) => !!o).map((o) => campaign.acts.findIndex((a) => a.act === campaign.quests![o.quest]!.act));
   return acts.length ? campaign.acts[Math.min(...acts)]!.act : null;
@@ -343,8 +401,10 @@ export const stepsIn = (s: Stage, variant: Variant, id: string): Step[] =>
 
 // ---- what is bought
 
-/** The trade site's search of a gem (Path of Exile's site names a support with "Support" after it). */
-export const gemSearch = (game: Build["game"], name: string, ref: GemRef) => ({ type: game === "poe1" && ref.support ? `${name} Support` : name });
+/** A gem's name as an item: Path of Exile writes "Support" after a support's; "Barrage Support" has it in its own. */
+export const gemItem = (game: Build["game"], name: string, support: boolean) => (game === "poe1" && support && !name.endsWith(" Support") ? `${name} Support` : name);
+/** The trade site's search of a gem. */
+export const gemSearch = (game: Build["game"], name: string, ref: GemRef) => ({ type: gemItem(game, name, ref.support) });
 export const uniqueSearch = (ref: GameRef, name: string) => ({ name, type: ref.uniques[name]!.base });
 export const baseSearch = (name: string) => ({ type: name });
 
@@ -365,17 +425,20 @@ export const searchJson = (query: object): string => JSON.stringify({ query: { s
 // ---- its faults
 
 const KEYS: Record<string, string[]> = {
-  build: ["format", "id", "game", "patch", "checked", "class", "ascendancy", "icon", "name", "promise", "summary", "suits", "facts", "why", "strengths", "weaknesses", "rotation", "mechanics", "ascend", "variants", "compare", "first", "stages", "unverified"],
+  build: ["format", "id", "game", "patch", "checked", "credits", "class", "ascendancy", "icon", "name", "promise", "summary", "suits", "facts", "why", "strengths", "weaknesses", "rotation", "mechanics", "ascend", "variants", "compare", "first", "stages", "unverified"],
   stage: ["id", "name", "from", "to", "acts", "goal", "links", "passives", "gear", "steps", "spike", "ready", "wrong"],
 };
 /** The keys a stage may leave out. */
-const MAY = ["targets"];
+const MAY = ["targets", "sample", "main"];
 /** Sockets a character has: a body armour's and a two handed weapon's six, four in each of the helmet, gloves, boots. */
 const SOCKETS = 24;
 /** The passive points a campaign's quests give in all, on top of one a level. */
 const QUEST_POINTS = { poe1: 24, poe2: 24 };
 /** The most gems linked to one skill: six of Path of Exile's, a skill and five supports of Path of Exile 2's. */
 const LINKED = 6;
+
+/** The texts shown as they are, with no names in them. */
+const PLAIN = /^(name|promise|[^.]+\.name)$/;
 
 /** What is wrong with a guide, each in a line; empty when it can ship. */
 export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Terms): string[] {
@@ -391,6 +454,8 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
   if (!b.id.startsWith(`${b.game}-`)) say("id", `does not start with "${b.game}-"`);
   if (!/^\d+\.\d+(\.\d+)?$/.test(b.patch)) say("patch", "not a version");
   if (!/^\d{4}-\d\d-\d\d$/.test(b.checked)) say("checked", "not a date");
+  if (!b.credits.length) say("credits", "whose guides is it made from?");
+  for (const c of b.credits) if (!c.author?.trim() || !c.title?.trim() || !/^https:\/\/\S+$/.test(c.link ?? "") || !c.note) say("credits", `${c.author || "one"}: an author, a title, a link and a note`);
   for (const s of b.stages) keys(s.id ?? "a stage", s, KEYS.stage!);
   if (out.length) return out;
 
@@ -402,6 +467,7 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
     if (/国服|國服/.test(w["zh-rCN"])) say(where, "腾讯服, never 国服");
     const named = (t: string) => namedIn(t).map((r) => `${r.kind}:${r.name}`).sort().join(", ");
     if (named(w.en) !== named(w["zh-rCN"])) say(where, `names ${named(w.en)} in English, ${named(w["zh-rCN"])} in Chinese`);
+    if (PLAIN.test(where) && namedIn(w.en).length) say(where, "a title names nothing: it shows as plain words");
     if (/[{}]/.test(piecesOf(w.en).concat(piecesOf(w["zh-rCN"])).filter((p) => typeof p === "string").join(""))) say(where, "a name not closed");
   }
   const names = namesOf(b);
@@ -410,6 +476,7 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
   if (out.length) return out;
   if (!refs.routes[b.id]) return [`${b.id}: no way through the tree (run scripts/leveling-builds.mjs)`];
 
+  for (const s of b.stages) if (s.sample && !b.credits.some((c) => c.author === s.sample!.by)) say(s.id, `sample: ${s.sample.by} is not in the credits`);
   for (const key of ["strengths", "weaknesses", "rotation", "mechanics", "ascend", "why", "compare", "stages"] as const) if (!b[key].length) say(key, "empty");
   for (const v of VARIANTS) if (!shownIn(b.first, v).length) say("first", `none in the variant ${v}`);
   for (const a of b.ascend) if (!b.stages.some((s) => s.id === a.stage)) say("ascend", `no stage ${a.stage}`);
@@ -435,8 +502,16 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
     if (new Set(s.steps.map((x) => x.id)).size !== s.steps.length) say(s.id, "a step's id twice");
     for (const v of VARIANTS) {
       const links = shownIn(s.links, v);
+      const main = shownIn(s.main ?? [], v);
+      if (main.length > 1) say(s.id, `${v}: more than one main skill`);
+      for (const n of main.flatMap((m) => [m.clear, m.boss ?? m.clear])) {
+        if (refs.gems[n]!.support) say(s.id, `${n} is the main skill and a support`);
+        else if (refs.gems[n]!.level > s.to) say(s.id, `${n} asks for level ${refs.gems[n]!.level}, the stage ends at ${s.to}`);
+      }
+      if (main.length && !main.some((m) => [m.clear, m.boss].includes(links[0]!.gems[0]) || links.some((l) => l.gems[0] === m.clear))) say(s.id, `${v}: neither main skill leads a link`);
       if (!shownIn(s.ready.have, v).length) say(s.id, `ready: none in the variant ${v}`);
-      const points = b.stages.slice(0, i + 1).reduce((n, x) => n + refs.routes[b.id]!.taken[v][x.id]!.length, 0);
+      const route = refs.routes[b.id]!;
+      const points = b.stages.slice(0, i + 1).reduce((n, x) => n + route.taken[v][x.id]!.length - (route.refunded[v][x.id]?.length ?? 0), route.masteries[v][s.id]?.length ?? 0);
       if (points > s.to - 1 + QUEST_POINTS[b.game]) say(s.id, `${v}: ${points} passives to there, a character of level ${s.to} has ${s.to - 1 + QUEST_POINTS[b.game]} points`);
       for (const part of ["links", "passives", "gear", "steps", "wrong"] as const) if (!shownIn(s[part] as Only[], v).length) say(s.id, `${part}: none in the variant ${v}`);
       for (const l of links) {
@@ -456,7 +531,7 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
           if (ref.level > s.to) say(s.id, `${g} asks for level ${ref.level}, the stage ends at ${s.to}`);
           // with currency a gem is bought; at a league's start it is a quest's or a vendor's
           if (b.game !== "poe1" || v === "rich" || !s.acts.length) continue;
-          const act = gemAct(campaign, ref.id, b.class);
+          const act = gemAct(campaign, ref.offered, b.class);
           if (act === null) say(s.id, `${g}: no quest gives it to a ${b.class} and no vendor sells it`);
           else if (acts.indexOf(act) > lastAct) say(s.id, `${g} is first had in act ${act}, after the stage`);
         }

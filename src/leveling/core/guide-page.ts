@@ -1,6 +1,6 @@
 // What a build guide's page is made of, for the app (../BuildGuide.tsx) and the website (website/src/pages/guides): what
 // is new in a stage, the part of the passive tree to draw, the texts to copy. No NSH in it.
-import { type Build, type GameRef, type Gear, type LinkGroup, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Variant, VARIANTS } from "./builds";
+import { type Build, type GameRef, type Gear, type LinkGroup, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Targets, type Variant, VARIANTS } from "./builds";
 
 export const linksOf = (s: Stage, v: Variant): LinkGroup[] => shownIn(s.links, v);
 
@@ -22,8 +22,36 @@ export function goneGems(b: Build, s: Stage, v: Variant): string[] {
 /** The main link of a stage: that of the skill pressed most. */
 export const mainLink = (s: Stage, v: Variant): LinkGroup => linksOf(s, v)[0]!;
 
+/** The gems of a stage's main skills as they are linked: `clear` for packs and `boss`, null where a stage does not say or
+ * they are the same. A skill that leads no link of its own is put in the first link's sockets. */
+export function mainGems(s: Stage, v: Variant): { clear: string[]; boss: string[] | null } | null {
+  const main = shownIn(s.main ?? [], v)[0];
+  if (!main) return null;
+  const links = linksOf(s, v);
+  const link = (skill: string) => links.find((l) => l.gems[0] === skill)?.gems ?? [skill, ...links[0]!.gems.slice(1).filter((g) => g !== skill)];
+  return { clear: link(main.clear), boss: main.boss ? link(main.boss) : null };
+}
+
 /** What a stage's ascendancy passives are, in the order they are taken; those of stages before it are had. */
 export const ascendIn = (b: Build, s: Stage) => b.ascend.filter((a) => a.stage === s.id);
+
+/** The authors a guide is made from, each once. */
+export const authorsOf = (b: Build): string[] => [...new Set(b.credits.map((c) => c.author))];
+
+export type TargetKey = "fire" | "cold" | "lightning" | "chaos" | "life" | "energyShield" | "suppress" | "mana" | "manaUses" | "accuracyOverLife" | "dps";
+/** What a stage asks a character to have, in the order shown, each as it is read; accuracy above life has no number. */
+export function targetsOf(t: Targets | undefined): { key: TargetKey; value: string }[] {
+  if (!t) return [];
+  const number = (n: number) => n.toLocaleString("en-US");
+  const out: { key: TargetKey; value: string }[] = (["fire", "cold", "lightning", "chaos"] as const).flatMap((key) => (t.resist?.[key] === undefined ? [] : [{ key, value: `${t.resist[key]}%` }]));
+  for (const key of ["life", "energyShield"] as const) if (t[key] !== undefined) out.push({ key, value: number(t[key]) });
+  if (t.suppress !== undefined) out.push({ key: "suppress", value: `${t.suppress}%` });
+  if (t.mana !== undefined) out.push({ key: "mana", value: number(t.mana) });
+  if (t.manaUses !== undefined) out.push({ key: "manaUses", value: number(t.manaUses) });
+  if (t.accuracyOverLife) out.push({ key: "accuracyOverLife", value: "" });
+  if (t.dps) out.push({ key: "dps", value: number(t.dps.value) });
+  return out;
+}
 
 // ---- the equipment sheet
 
@@ -60,9 +88,15 @@ export function sheetOf(b: Build, refs: GameRef, s: Stage, v: Variant): SheetPla
 
 // ---- the tree
 
-/** The passives a character has by a stage's end: those of the stages before, and those it adds. */
+/** The passives a character has by a stage's end: those of the stages before that it does not refund, and those it adds. */
 export function takenBy(b: Build, route: Route, s: Stage, v: Variant): { had: number[]; now: number[] } {
-  return { had: before(b, s).flatMap((x) => route.taken[v][x.id]!), now: route.taken[v][s.id]! };
+  let had: number[] = [];
+  for (const x of [...before(b, s), s]) {
+    const gone = route.refunded[v][x.id] ?? [];
+    had = had.filter((id) => !gone.includes(id));
+    if (x !== s) had.push(...route.taken[v][x.id]!);
+  }
+  return { had, now: route.taken[v][s.id]! };
 }
 
 export interface TreePart {
@@ -79,10 +113,10 @@ export interface TreePart {
 }
 
 /** The part of the passive tree a stage is about, drawn `width` wide and at most `tall` high: the way it adds and what is
- * near, with what was taken before and comes later where it shows. */
-export function treePart(b: Build, refs: GameRef, s: Stage, v: Variant, width: number, tall: number): TreePart {
+ * near, with what was taken before and comes later where it shows. With no stage, the whole way of the guide. */
+export function treePart(b: Build, refs: GameRef, s: Stage | null, v: Variant, width: number, tall: number): TreePart {
   const route = refs.routes[b.id]!;
-  const { had, now } = takenBy(b, route, s, v);
+  const { had, now } = s ? takenBy(b, route, s, v) : { had: [], now: Object.values(route.taken[v]).flat() };
   const all = new Set(Object.values(route.taken[v]).flat());
   const state = (id: number): "had" | "now" | "later" => (id === route.start || had.includes(id) ? "had" : now.includes(id) ? "now" : "later");
   const shown = now.length ? now : had.length ? had : [route.start];
@@ -140,10 +174,12 @@ export function pobXml(b: Build, refs: GameRef, v: Variant, shown: Stage, title:
   const specs = b.stages.map((s) => {
     const { had, now } = takenBy(b, route, s, v);
     const asc = route.ascended[s.id]!;
-    const nodes = [route.start, ...had, ...now, ...asc].join(",");
+    const masteries = route.masteries[v][s.id] ?? [];
+    const nodes = [route.start, ...had, ...now, ...asc, ...masteries.map(([node]) => node)].join(",");
+    const effects = masteries.length ? ` masteryEffects="${masteries.map((m) => `{${m.join(",")}}`).join(",")}"` : "";
     const own = asc.length ? cls.ascendancy : 0;
     const id = b.game === "poe2" ? ` classInternalId="${cls.class}"${own ? ` ascendancyInternalId="${cls.id}"` : ""}` : "";
-    return `<Spec title="${escape(title(s))}" treeVersion="${refs.tree}" classId="${cls.class}" ascendClassId="${own}"${id} nodes="${nodes}"></Spec>`;
+    return `<Spec title="${escape(title(s))}" treeVersion="${refs.tree}" classId="${cls.class}" ascendClassId="${own}"${id} nodes="${nodes}"${effects}></Spec>`;
   });
   const sets = b.stages.map((s, i) => {
     const groups = pobLinks(refs, s, v).map((l) => {

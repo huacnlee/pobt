@@ -7,16 +7,17 @@ import { chooseAppGame } from "../app-settings";
 import { language, tr } from "../editor/i18n";
 import { loadMarket, siteQuery, siteUrl } from "../editor/market-realm";
 import { toast } from "../ui";
-import { type Build, type GemNotes, type Refs, searchJson, type Terms, type Variant } from "./core/builds";
+import { type Build, gemItem, type GemNotes, type Refs, searchJson, type Terms, type Variant } from "./core/builds";
 import type { GameId } from "./store";
 import refsUrl from "./data/builds-ref.json?url";
 import termsUrl from "./data/terms.json?url";
 import notesUrl from "./data/gem-notes.json?url";
-import deadeyeUrl from "./builds/poe1-deadeye-ice-shot.json?url";
+import tripleUrl from "./builds/poe1-deadeye-one-arrow-three-links.json?url";
+import iceShotUrl from "./builds/poe2-deadeye-ice-shot.json?url";
 import permafrostUrl from "./builds/poe2-mercenary-permafrost.json?url";
 
 /** Every guide shipped, in the order they are listed. */
-const URLS = [deadeyeUrl, permafrostUrl];
+const URLS = [tripleUrl, permafrostUrl, iceShotUrl];
 
 export const builds = signal<Build[] | null>(null);
 export const refs = signal<Refs | null>(null);
@@ -99,13 +100,16 @@ export const untickAll = (b: Build) => keep({ done: kept().done.filter((k) => !k
 
 // ---- names, and buying
 
+/** A passive's name. One named as a support gem is (Point Blank) has the gem's name, whose mark is not the passive's. */
+export const passiveName = (name: string) => tr(name).replace(/\s*[（(]辅[）)]$/, "");
 /** An item's or a gem's name in the language in use, as the game writes it. Reactive. */
 export function gameName(game: GameId, name: string, kind: "gem" | "unique" | "base", support = false): string {
   tr("");
   const lang = language();
   if (lang === null) return name;
-  const [own] = JSON.parse(Pob.gameNames(game, lang, JSON.stringify([{ name: support && game === "poe1" ? `${name} Support` : name, kind }]))) as string[];
-  // a support's mark after its name says what its place in a link already does
+  const [own] = JSON.parse(Pob.gameNames(game, lang, JSON.stringify([{ name: gemItem(game, name, support), kind }]))) as string[];
+  // a support's mark after its name says what its place in a link already does, but where the name is a skill's without it
+  if (support && name.endsWith(" Support")) return own || name;
   return (own || name).replace(/\s*[（(]辅[）)]$/, "").replace(/ Support$/, "");
 }
 

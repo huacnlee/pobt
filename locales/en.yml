@@ -933,6 +933,23 @@ leveling:
     given: "reward of %{quest}, %{act}"
     sold: "%{npc} sells it after %{quest}, %{act}"
     traded: from other players
+    transfigured: The Labyrinth, or other players
+    credit: "Made from the guides of %{authors}"
+    credits: Credits
+    original: Open the original
+    kills: Kills you
+    change: "When to change it:"
+    refund: Refund
+    mastery: Mastery
+    life: Life
+    energyShield: Energy shield
+    suppress: Spell suppression
+    mana: Free mana
+    manaUses: Free mana, in shots
+    accuracyOverLife: Accuracy above life
+    dps: Damage per second
+    sample: A character to compare with
+    sampleAt: "Level %{level}, %{life} life, %{dps} damage per second by Path of Building %{pob}"
     uncutSkill: "uncut skill gem of level %{n} or more"
     uncutSpirit: "uncut Spirit gem of level %{n} or more"
     uncutSupport: "uncut support gem of level %{n} or more"

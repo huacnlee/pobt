@@ -37,7 +37,7 @@ for (const f of readdirSync("src/leveling/builds").filter((f) => f.startsWith(pr
     const r = refs[b.game];
     const stages = b.stages.map((s) => {
       const { had, now } = takenBy(b, r.routes[b.id], s, v);
-      return { title: s.name.en, used: had.length + now.length, asc: r.routes[b.id].ascended[s.id].length, gems: pobLinks(r, s, v).flatMap((l) => l.gems).length };
+      return { title: s.name.en, used: had.length + now.length + (r.routes[b.id].masteries[v][s.id]?.length ?? 0), asc: r.routes[b.id].ascended[s.id].length, gems: pobLinks(r, s, v).flatMap((l) => l.gems).length };
     });
     out.push({ id: b.id, variant: v, class: b.class, ascendancy: b.ascendancy, stages, code: pobCode(pobXml(b, r, v, b.stages.at(-1), (s) => s.name.en)) });
   }

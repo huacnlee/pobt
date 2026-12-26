@@ -6,15 +6,22 @@ area to later maps, for a league's start and for a character with currency to sp
 ## Add one
 
 1. Copy the guide nearest to yours to `<game>-<class or ascendancy>-<skill>.json`; the name without `.json` is its `id`.
-2. Write it in your own words, in English and Simplified Chinese. Copy no article's text or pictures.
+2. Write it in your own words, in English and Simplified Chinese. Copy no article's text or pictures. Say in `credits`
+   whose guides it is made from: the page shows them at its head, and a guide without credits does not pass.
 3. List it in `src/leveling/build-choice.ts` (an import and an entry of `URLS`).
 4. Run `bun scripts/leveling-builds.mjs "<Path of Building Community>" "<Path of Building Community-PoE2>"`: it looks up
    everything the guide names in Path of Building's data, writes `src/leveling/data/builds-ref.json` and lists what is
    wrong.
-5. Run `bun test src/leveling/core` and `nsh test src/leveling/build-guide.test.tsx`.
+5. Run `BLESS=1 cargo test --lib guide_words` in `ext/pobt-native`: it writes the names in Simplified Chinese the website
+   shows (`src/leveling/data/builds-words.json`) from the app's dictionary.
+6. Run `bun test src/leveling/core` and `nsh test src/leveling/build-guide.test.tsx`.
 
 Pictures, colours, gem levels, where each gem comes from, passives' stats, localized names and trade links are made from
 the names: do not write them down. The types, each field described, are in `src/leveling/core/builds.ts`.
+
+The website makes the guide's page in both languages, its preview picture, its entry in the index and in the sitemap from
+the same file, with nothing to add there: `bun run test` in `website/` builds it and checks it. When a league starts, the
+league its trade links open is `website/src/lib/leagues.ts`.
 
 ## Fields
 
@@ -22,6 +29,7 @@ the names: do not write them down. The types, each field described, are in `src/
 | --- | --- |
 | `format`, `id`, `game` | `1`, the file's name, `poe1` or `poe2` |
 | `patch`, `checked` | The game version it was checked for, and the day |
+| `credits` | Required. Whose guides it is made from, the one it follows most first: `author`, `title`, `link`, and a `note` of what is from it. A page that only settled an odd fact need not be listed |
 | `class`, `ascendancy`, `icon` | In English; `icon` is the gem that stands for the build |
 | `name`, `promise`, `summary`, `suits` | What it is called, the build in one line, how it works in two sentences, who it is for |
 | `facts` | A sentence each: `difficulty`, `cost`, `online` (when it comes together) |
@@ -41,13 +49,15 @@ A stage has an `id`, a `name`, the levels it runs `from` and `to`, its `acts` (n
 | Field | What it holds |
 | --- | --- |
 | `links` | `gems` linked together (the skill first, or in Path of Exile a trigger support), their `role`; `set`: Path of Exile 2's weapon set; `optional` |
-| `passives` | `names` of notables and keystones to head for, and `why`; `anoint` for one an amulet is anointed with. The way to them through the tree, and its picture, are made from the names |
-| `gear` | Where it is worn (`at`, places of the equipment: `weapon`, `body`…), a `slot`'s name, what to `want`; `instead`: what to do without it, always with a unique; `uniques` and `bases` by name; `search`: a trade category, `stats` as `type\|text` of the trade site's list, and how many of them at least |
+| `passives` | `names` of notables and keystones to head for, and `why`; `anoint` for one an amulet is anointed with; `drop`: those taken before and refunded now; `masteries`: Path of Exile's, each `of` a notable of its group, with the effect's `stat` as the tree words it and a `text`. The way to them through the tree, and its picture, are made from the names |
+| `gear` | Where it is worn (`at`, places of the equipment: `weapon`, `body`…), a `slot`'s name, what to `want`; `when` to change it; `instead`: what to do without it, always with a unique; `uniques` and `bases` by name; `search`: a trade category, `stats` as `type\|text` of the trade site's list, and how many of them at least |
 | `steps` | What to do, each with an `id` that stays the same (the reader's ticks are kept by it) |
 | `spike` | What makes the character much stronger in this stage |
 | `ready` | What to `have` `before` which boss or door |
-| `targets` | Only what a source says: resistances, life, energy shield, damage, with the `source` |
-| `wrong` | A common `problem` and its `fix` |
+| `main` | The skill that does the damage: `clear` for packs, and `boss` where it is another; one entry for both variants or one each. One that leads no link of the stage goes in the first link's sockets. Leave it out where you cannot tell |
+| `targets` | Only what a source says: resistances, life, energy shield, `suppress` (spell suppression), `mana` (not reserved), `manaUses` (the same, in uses of the main skill), `accuracyOverLife`, damage, with the `source`. They hold until a later stage says another: say each once |
+| `sample` | A character its author shared, as Path of Building reckons it: `by` (an author of the credits), `link`, `level`, `life`, `dps`, and a `note`. An example, not a target |
+| `wrong` | A common `problem` and its `fix`; `kills` for what characters die of |
 
 An entry of these takes `"only": "start"` or `"only": "rich"` when it is one variant's; else it shows in both.
 
@@ -58,6 +68,7 @@ words with their picture, an area as a way to its page. A word a new player does
 
 ## Rules the test checks
 
+- It has credits, each with an author, a title and a link.
 - Every name is in the game's data; every text is in both languages.
 - Each stage starts at the level the one before ends at, from 1; every act has a stage; maps have at least two.
 - No gem, unique or base before its level. At a league's start, no Path of Exile gem before the act in which a quest gives
