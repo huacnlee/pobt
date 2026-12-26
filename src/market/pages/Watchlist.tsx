@@ -10,7 +10,8 @@ import { type OpportunityAlerts, type OpportunityType, settings, updateWatch, ty
 import { engine } from "../data/engine";
 import type { Risk } from "../data/types";
 import { go, openItem } from "../nav";
-import { price, trim } from "../ui/format";
+import { baseUnit, price, trim } from "../ui/format";
+import { Price } from "../ui/Price";
 import { Page } from "../ui/Page";
 import { Change } from "../ui/Stat";
 import { Button, IconButton, NumberField, Row, Select, Badge, Card, Section, Separator, Empty, ErrorState, toast, Switch } from "../../ui";
@@ -33,7 +34,11 @@ function WatchRow(props: { watch: Watch; chaos: number | undefined; icon?: strin
           <Text class="text-sm text-foreground line-clamp-1">{itemName(props.watch.name)}</Text>
           <Text class="text-xs text-muted-foreground">{t("watch.addedAt", { price: price(props.watch.addedChaos, props.divine) })}</Text>
         </View>
-        <Text class="w-24 text-right text-sm tabular-nums text-foreground">{props.chaos === undefined ? "—" : price(props.chaos, props.divine)}</Text>
+        <View class="w-24 items-end">
+          <If when={props.chaos !== undefined} else={<Text class="text-sm text-foreground">—</Text>}>
+            <Price chaos={props.chaos!} divine={props.divine} />
+          </If>
+        </View>
         <View class="w-24">
           <Change value={since()} />
         </View>
@@ -104,7 +109,7 @@ function OpportunityAlertsCard() {
             label={t("watch.oppMinProfit")}
             min={0}
             step={10}
-            suffix="c"
+            suffix={baseUnit()}
             class="w-28"
             testID="opp-min-profit"
           />

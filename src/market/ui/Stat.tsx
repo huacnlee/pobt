@@ -1,15 +1,18 @@
 // A key number and a change, as the market shows them: up is red, down is green (DESIGN.md "Market").
-import { Text, View } from "nsh";
+import { type JSX, Text, View } from "nsh";
 import { Icon } from "../../ui";
 import { percent as fmtPercent } from "./format";
 
-/** One key number with its label. */
-export function Stat(props: { label: string; value: string; tone?: "up" | "down" | "foreground"; hint?: string }) {
+/** One key number with its label: text, or prices drawn with their currency (`value` a function given the number's
+ * class). */
+export function Stat(props: { label: string; value: string | ((cls: string) => JSX.Element); tone?: "up" | "down" | "foreground"; hint?: string }) {
   const color = () => (props.tone === "up" ? "text-up" : props.tone === "down" ? "text-down" : "text-foreground");
   return (
     <View class="gap-1">
       <Text class="text-xs font-medium text-muted-foreground">{props.label}</Text>
-      <Text class={`text-xl font-semibold tabular-nums ${color()}`}>{props.value}</Text>
+      <If when={typeof props.value === "string"} else={(props.value as (cls: string) => JSX.Element)(`text-xl font-semibold ${color()}`)}>
+        <Text class={`text-xl font-semibold tabular-nums ${color()}`}>{props.value as string}</Text>
+      </If>
       <If when={props.hint}>
         <Text class="text-xs text-muted-foreground">{props.hint}</Text>
       </If>

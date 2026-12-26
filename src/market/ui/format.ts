@@ -17,6 +17,18 @@ export function price(chaos: number, divine?: number): string {
   return `${trim(chaos)} ${unit}`;
 }
 
+/** What a price is said in: the base unit, or divines once it is worth one ("auto"); always one of them. */
+export type PriceUnit = "auto" | "base" | "divine";
+
+/** The currency of a unit, by its trade id. */
+export const inUnit = (u: "base" | "divine"): string => (u === "divine" ? "divine" : unit === "ex" ? "exalted" : "chaos");
+
+/** A price (in the base unit) as an amount of a currency; the base unit's while the divine's price is not known. */
+export function priceIn(chaos: number, divine: number | undefined, as: PriceUnit = "auto"): { amount: number; currency: string } {
+  const divines = !!divine && divine > 0 && (as === "divine" || (as === "auto" && chaos >= divine));
+  return divines ? { amount: chaos / divine, currency: inUnit("divine") } : { amount: chaos, currency: inUnit("base") };
+}
+
 /** The base unit only, signed: a profit or a loss. */
 export function signedChaos(chaos: number): string {
   return `${chaos > 0 ? "+" : chaos < 0 ? "−" : ""}${trim(Math.abs(chaos))} ${unit}`;

@@ -9,6 +9,7 @@ import { fetchSummary, findRow, itemIcons } from "../data/market";
 import { ItemArt } from "../ui/ItemArt";
 import { openItem } from "../nav";
 import { baseUnit, day, price, signedChaos, trim } from "../ui/format";
+import { Price, statPrice } from "../ui/Price";
 import { Page } from "../ui/Page";
 import { Stat } from "../ui/Stat";
 import { Button, IconButton, Field, Input, NumberField, confirm, Modal, popup, popupEnding, popupStarting, Badge, Card, Section, Empty, toast } from "../../ui";
@@ -68,11 +69,17 @@ function TradeRow(props: { trade: Trade; index: number; icon?: string; divine: n
         <Text class={`text-sm text-foreground line-clamp-1 ${props.trade.itemId ? "hover:underline" : ""}`}>{itemName(props.trade.itemName)}</Text>
         <Text class="text-xs text-muted-foreground">{`${t("ledger.bought", { day: day(props.trade.at) })}${props.trade.soldAt ? t("ledger.sold", { day: day(props.trade.soldAt) }) : ""}`}</Text>
       </BaseButton>
-      <Text class="w-28 text-right text-sm tabular-nums text-muted-foreground">{`${props.trade.qty} × ${price(props.trade.buy, props.divine)}`}</Text>
-      <Text class="w-24 text-right text-sm tabular-nums text-muted-foreground">{props.trade.sell === undefined ? "—" : price(props.trade.sell, props.divine)}</Text>
+      <View class="w-28 items-end">
+        <Price chaos={props.trade.buy} divine={props.divine} prefix={`${props.trade.qty} × `} class="text-sm text-muted-foreground" />
+      </View>
+      <View class="w-24 items-end">
+        <If when={props.trade.sell !== undefined} else={<Text class="text-sm text-muted-foreground">—</Text>}>
+          <Price chaos={props.trade.sell!} divine={props.divine} class="text-sm text-muted-foreground" />
+        </If>
+      </View>
       <View class="w-28 items-end">
         <If when={profit() !== undefined} else={<Badge label={t("ledger.holding")} tone="primary" />}>
-          <Text class={`text-sm font-semibold tabular-nums ${profit()! >= 0 ? "text-up" : "text-down"}`}>{signedChaos(profit()!)}</Text>
+          <Price chaos={profit()!} signed class={`text-sm font-semibold ${profit()! >= 0 ? "text-up" : "text-down"}`} />
         </If>
       </View>
       <View class="w-20 items-end">
@@ -177,8 +184,8 @@ export function Ledger() {
       testID="page-ledger"
     >
       <View class="flex-row flex-wrap gap-10">
-        <Stat label={t("ledger.realized")} value={signedChaos(totals().realized)} tone={totals().realized >= 0 ? "up" : "down"} />
-        <Stat label={t("ledger.held")} value={price(totals().held, summary()?.divine)} />
+        <Stat label={t("ledger.realized")} value={statPrice(totals().realized, undefined, true)} tone={totals().realized >= 0 ? "up" : "down"} />
+        <Stat label={t("ledger.held")} value={statPrice(totals().held, summary()?.divine)} />
         <Stat label={t("ledger.closed")} value={t("ledger.closedCount", { n: totals().closed })} />
         <Stat label={t("ledger.winRate")} value={totals().closed ? `${Math.round(totals().winRate * 100)}%` : "—"} />
       </View>

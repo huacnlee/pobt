@@ -10,6 +10,7 @@ import type { Cycle, Opportunity } from "../data/types";
 import { go, openItem, stack } from "../nav";
 import { CycleRing } from "../ui/CycleRing";
 import { hours, price, signedChaos, trim } from "../ui/format";
+import { statPrice } from "../ui/Price";
 import { Page } from "../ui/Page";
 import { RiskBadge, where } from "../ui/Risk";
 import { Stat } from "../ui/Stat";
@@ -112,9 +113,9 @@ export function OpportunityDetail(props: { id: string }) {
             {(o) => (
               <>
                 <View class="flex-row flex-wrap gap-8">
-                  <Stat label={t("opp.profit")} value={signedChaos(o().profit)} tone="up" hint={t("opp.roi", { roi: (o().roi * 100).toFixed(0) })} />
-                  <Stat label={t("opp.stake")} value={price(o().buy.cost, data()!.divine)} hint={t("opp.stakeHint", { qty: o().buy.qty, price: price(o().buy.price, data()!.divine) })} />
-                  <Stat label={t("opp.target")} value={price(o().sell.price, data()!.divine)} hint={where(o().sell.where)} />
+                  <Stat label={t("opp.profit")} value={statPrice(o().profit, undefined, true)} tone="up" hint={t("opp.roi", { roi: (o().roi * 100).toFixed(0) })} />
+                  <Stat label={t("opp.stake")} value={statPrice(o().buy.cost, data()!.divine)} hint={t("opp.stakeHint", { qty: o().buy.qty, price: price(o().buy.price, data()!.divine) })} />
+                  <Stat label={t("opp.target")} value={statPrice(o().sell.price, data()!.divine)} hint={where(o().sell.where)} />
                   <Stat label={t("opp.sellTime")} value={hours(o().sellHours)} />
                   <View class="gap-1">
                     <Text class="text-xs text-muted-foreground">{t("opp.risk")}</Text>

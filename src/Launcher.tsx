@@ -23,6 +23,7 @@ import { PatchPage } from "./patch/PatchView";
 import { createNavStack, NavStack } from "nsh/base";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
 import { MarketStatus, MarketView } from "./market/Shell";
+import { DivineRate } from "./market/ui/Rate";
 import { Disclaimer } from "./market/ui/Page";
 import { AtlasView } from "./atlas/AtlasView";
 import { LevelingView } from "./leveling/LevelingView";
@@ -1050,6 +1051,9 @@ function TitleBar(props: {
       </If>
       <View style={{ flex: 1 }} />
       <If when={props.tabs}>
+        <If when={!narrow()}>
+          <DivineRate onPress={() => openTab("market")} />
+        </If>
         {/* What the app works on, side by side: the game, the market's realm, its league */}
         <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 0 }}>
           <BarMenu

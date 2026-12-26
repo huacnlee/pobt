@@ -7,7 +7,8 @@ import { errorDetail, errorText } from "../data/ninja";
 import { engine, marketSource } from "../data/engine";
 import { fetchRows, fetchSummary, kindLabel, KINDS, retry, search } from "../data/market";
 import type { Brief, HeatCell, Kind, Period, Row as MarketRow, Summary } from "../data/types";
-import { baseUnit, ago, hours, percent, price } from "../ui/format";
+import { baseUnit, ago, hours, inUnit, percent, price, type PriceUnit, trim } from "../ui/format";
+import { CurrencyIcon, Price } from "../ui/Price";
 import { ItemArt } from "../ui/ItemArt";
 import { Sparkline } from "../ui/Chart";
 import { ItemRow } from "../ui/ItemRow";
@@ -37,15 +38,15 @@ function PriceHeader() {
       <View class="w-8" />
       <Text class="flex-1 text-xs text-muted-foreground">{t("search.item")}</Text>
       <Text class="w-20 text-xs text-muted-foreground">{t("search.week")}</Text>
-      <Text class="w-24 text-right text-xs text-muted-foreground">{t("search.price")}</Text>
+      <Text class="w-28 text-right text-xs text-muted-foreground">{t("search.price")}</Text>
       <Text class="w-20 text-right text-xs text-muted-foreground">{t("search.day")}</Text>
-      <Text class="w-16 text-right text-xs text-muted-foreground">{t("search.liquidity")}</Text>
+      <Text class="w-20 text-right text-xs text-muted-foreground">{t("item.volume")}</Text>
       <Text class="w-24 text-right text-xs text-muted-foreground">{t("search.sellTime")}</Text>
     </View>
   );
 }
 
-function PriceRow(props: { row: MarketRow; divine: number; rank: number }) {
+function PriceRow(props: { row: MarketRow; divine: number; rank: number; unit: PriceUnit }) {
   const detail = () =>
     [categoryLabel(props.row.category), props.row.itemLevel ? t("common.level", { level: props.row.itemLevel }) : "", props.row.influence ? influenceLabel(props.row.influence) : ""]
       .filter(Boolean)
@@ -59,64 +60,141 @@ function PriceRow(props: { row: MarketRow; divine: number; rank: number }) {
         <Text class="text-xs text-muted-foreground line-clamp-1">{detail()}</Text>
       </View>
       <Sparkline values={props.row.spark} />
-      <Text class="w-24 text-right text-sm tabular-nums text-foreground">{`${props.row.borrowed ? "~" : ""}${price(props.row.chaos, props.divine)}`}</Text>
+      <View class="w-28 items-end">
+        <Price chaos={props.row.chaos} divine={props.divine} unit={props.unit} prefix={props.row.borrowed ? "~" : ""} swap />
+      </View>
       <View class="w-20">
         <Change value={props.row.change1d} />
       </View>
-      <Text class="w-16 text-right text-sm tabular-nums text-muted-foreground">{`${Math.round(props.row.liquidity * 100)}%`}</Text>
+      <Text class="w-20 text-right text-sm tabular-nums text-muted-foreground">{trim(props.row.depth)}</Text>
       <Text class="w-24 text-right text-xs text-muted-foreground">{hours(props.row.sellHours)}</Text>
     </Row>
   );
 }
 
-/** Every price, the dearest first: of one kind or of all, and those a search finds (by either name). A price from
- * too few listings to be one (`thin`) is left out of the ranking, so a seller asking a fortune does not top it; a
- * search finds it all the same. */
-function Prices(props: { summary: Summary }) {
-  const kind = signal<"all" | Kind>("all");
-  const query = signal("");
-  const rows = resource(
-    () => [kind(), engine.version()] as const,
-    async ([k]) => (await Promise.all((k === "all" ? RANKED_KINDS : [k]).map((x) => fetchRows(x)))).flatMap((f) => f.rows),
+/** What the prices list shows: every kind, a kind, or one of a kind's categories. */
+type Shelf = { kind: Kind | "all"; category?: string };
+
+/** The kinds and their categories, each with the picture of the item of it that trades the most. */
+function shelvesOf(rows: MarketRow[]): { kind: Kind; categories: { category: string; icon?: string }[] }[] {
+  const best = new Map<string, MarketRow>();
+  for (const r of rows) {
+    const key = `${r.kind}:${r.category}`;
+    const now = best.get(key);
+    if (!now || (r.icon && (!now.icon || r.chaos * r.depth > now.chaos * now.depth))) best.set(key, r);
+  }
+  return KINDS.map((kind) => ({ kind, categories: [...best.values()].filter((r) => r.kind === kind).map((r) => ({ category: r.category, icon: r.icon })) })).filter((k) => k.categories.length);
+}
+
+function ShelfRow(props: { label: string; icon?: string; on: boolean; onPress: () => void; testID?: string }) {
+  return (
+    <Row onPress={props.onPress} selected={props.on} label={props.label} testID={props.testID}>
+      <ItemArt icon={props.icon} name={props.label} size={20} />
+      <Text class={`min-w-0 flex-1 truncate text-sm ${props.on ? "text-primary" : "text-foreground"}`}>{props.label}</Text>
+    </Row>
   );
+}
+
+/** The kinds beside the prices, each a group of its categories; a kind with one category is that row alone. */
+function Shelves(props: { rows: MarketRow[]; shelf: Shelf; onChange: (s: Shelf) => void }) {
+  const is = (kind: Shelf["kind"], category?: string) => props.shelf.kind === kind && props.shelf.category === category;
+  return (
+    <View class="w-44 shrink-0 gap-3" testID="shelves">
+      <ShelfRow label={t("kind.all")} on={is("all")} onPress={() => props.onChange({ kind: "all" })} testID="shelf-all" />
+      <Each of={shelvesOf(props.rows)} key={(k) => k.kind}>
+        {(k) => (
+          <View class="gap-0.5">
+            <If when={k().categories.length > 1}>
+              <Text class="border-b border-border px-2 pb-1 text-xs text-muted-foreground">{kindLabel(k().kind)}</Text>
+            </If>
+            <ShelfRow
+              label={k().categories.length > 1 ? t("search.allOf", { kind: kindLabel(k().kind) }) : kindLabel(k().kind)}
+              icon={k().categories[0]?.icon}
+              on={is(k().kind)}
+              onPress={() => props.onChange({ kind: k().kind })}
+              testID={`shelf-${k().kind}`}
+            />
+            <If when={k().categories.length > 1}>
+              <Each of={k().categories} key={(c) => c.category}>
+                {(c) => <ShelfRow label={categoryLabel(c().category)} icon={c().icon} on={is(k().kind, c().category)} onPress={() => props.onChange({ kind: k().kind, category: c().category })} />}
+              </Each>
+            </If>
+          </View>
+        )}
+      </Each>
+    </View>
+  );
+}
+
+/** What the prices are said in: each in the unit that reads best, or all in one, by its picture. */
+const priceUnit = signal<PriceUnit>("auto");
+
+function UnitChoice() {
+  const part = (u: PriceUnit, label: string, child: JSX.Element) => (
+    <View
+      role="radio"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: priceUnit() === u }}
+      onPress={() => priceUnit.set(u)}
+      class={`h-7 min-w-9 select-none items-center justify-center px-2 ${priceUnit() === u ? "bg-accent" : "hover:bg-accent/60"}`}
+    >
+      {child}
+    </View>
+  );
+  return (
+    <View role="radiogroup" accessibilityLabel={t("search.unit")} class="flex-row overflow-hidden rounded-(--radius-sm) border border-border">
+      {part("auto", t("search.unitAuto"), <Text class="text-xs text-foreground">{t("search.unitAuto")}</Text>)}
+      {part("base", inUnit("base"), <CurrencyIcon id={inUnit("base")} />)}
+      {part("divine", "divine", <CurrencyIcon id="divine" />)}
+    </View>
+  );
+}
+
+/** Every price, the dearest first: of one kind, of one of its categories or of all, and those a search finds (by
+ * either name). A price from too few listings to be one (`thin`) is left out of the ranking, so a seller asking a
+ * fortune does not top it; a search finds it all the same. */
+function Prices(props: { summary: Summary }) {
+  const shelf = signal<Shelf>({ kind: "all" });
+  const query = signal("");
+  const rows = resource(engine.version, async () => (await Promise.all(KINDS.map((k) => fetchRows(k)))).flatMap((f) => f.rows));
   const shown = () => {
-    const all = rows() ?? [];
+    const { kind, category } = shelf();
+    const all = (rows() ?? []).filter((r) => (kind === "all" ? RANKED_KINDS.includes(r.kind) : r.kind === kind) && (!category || r.category === category));
     const found = query().trim() ? search(all, query(), Infinity) : all.filter((r) => !r.tags.includes("thin"));
     return [...found].sort((a, b) => b.chaos - a.chaos).slice(0, RANKED);
   };
   return (
-    <View class="gap-4">
-      <View class="flex-row items-center gap-3">
-        <Segmented
-          label={t("search.label")}
-          value={kind()}
-          onChange={(k) => kind.set(k)}
-          items={[{ value: "all" as const, label: t("kind.all") }, ...KINDS.map((k) => ({ value: k, label: kindLabel(k) }))]}
-        />
-        <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("search.placeholder")} icon="search" class="w-72" accessibilityLabel={t("search.label")} testID="search" />
-        <View class="flex-1" />
-        {/* Tencent's market: what it borrowed from the official realm's is a reference, not Tencent's price */}
-        <If when={marketSource().tencent}>
-          <View class="flex-row items-center gap-1.5" testID="borrowed-alert" tooltip={<TooltipBubble text={t("market.borrowedHint")} />}>
-            <Icon name="triangle-alert" tone="warning" size="sm" />
-            <Text class="text-xs text-warning">{t("market.borrowedShort")}</Text>
+    <If when={!rows.error()} else={<ErrorState message={errorText(rows.error())} detail={errorDetail(rows.error())} onRetry={() => retry(rows)} />}>
+      <If when={rows()} else={<SkeletonList rows={8} rowClass="h-10" />}>
+        {(all) => (
+          <View class="flex-row items-start gap-4">
+            <Shelves rows={all()} shelf={shelf()} onChange={(s) => shelf.set(s)} />
+            <View class="min-w-0 flex-1 gap-3">
+              <View class="flex-row items-center gap-3">
+                <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("search.placeholder")} icon="search" class="min-w-0 flex-1" accessibilityLabel={t("search.label")} testID="search" />
+                {/* Tencent's market: what it borrowed from the official realm's is a reference, not Tencent's price */}
+                <If when={marketSource().tencent}>
+                  <View class="flex-row items-center gap-1.5" testID="borrowed-alert" tooltip={<TooltipBubble text={t("market.borrowedHint")} />}>
+                    <Icon name="triangle-alert" tone="warning" size="sm" />
+                    <Text class="text-xs text-warning">{t("market.borrowedShort")}</Text>
+                  </View>
+                </If>
+                <UnitChoice />
+              </View>
+              <Card bodyClass="p-1">
+                <PriceHeader />
+                <Each of={shown().map((row, rank) => ({ row, rank }))} key={(r: { row: MarketRow; rank: number }) => r.row.id}>
+                  {(r) => <PriceRow row={r().row} rank={r().rank} divine={props.summary.divine} unit={priceUnit()} />}
+                </Each>
+                <If when={!shown().length}>
+                  <Empty icon="search" title={t("search.none")} description={t("search.noneHint")} />
+                </If>
+              </Card>
+            </View>
           </View>
-        </If>
-      </View>
-      <If when={!rows.error()} else={<ErrorState message={errorText(rows.error())} detail={errorDetail(rows.error())} onRetry={() => retry(rows)} />}>
-        <If when={rows()} else={<SkeletonList rows={8} rowClass="h-10" />}>
-          <Card bodyClass="p-1">
-            <PriceHeader />
-            <Each of={shown().map((row, rank) => ({ row, rank }))} key={(r: { row: MarketRow; rank: number }) => r.row.id}>
-              {(r) => <PriceRow row={r().row} rank={r().rank} divine={props.summary.divine} />}
-            </Each>
-            <If when={!shown().length}>
-              <Empty icon="search" title={t("search.none")} description={t("search.noneHint")} />
-            </If>
-          </Card>
-        </If>
+        )}
       </If>
-    </View>
+    </If>
   );
 }
 

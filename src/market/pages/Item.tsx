@@ -13,6 +13,7 @@ import { stack } from "../nav";
 import { askNotifications } from "../data/alerts";
 import { PriceChart, type PricePoint } from "../ui/Chart";
 import { baseUnit, hours, price, trim } from "../ui/format";
+import { Price, statPrice } from "../ui/Price";
 import { TagBadge } from "../ui/ItemRow";
 import { Page } from "../ui/Page";
 import { Change, Stat } from "../ui/Stat";
@@ -100,8 +101,14 @@ function Forecast(props: { detail: ItemDetail }) {
       {(f) => (
         <View class="gap-3">
           <View class="flex-row flex-wrap gap-8">
-            <Stat label={t("item.inDays", { days: f().days })} value={price(f().chaos, props.detail.divine)} tone={f().trend === "up" ? "up" : f().trend === "down" ? "down" : "foreground"} />
-            <Stat label={t("item.range")} value={`${price(f().low, props.detail.divine)} – ${price(f().high, props.detail.divine)}`} />
+            <Stat label={t("item.inDays", { days: f().days })} value={statPrice(f().chaos, props.detail.divine)} tone={f().trend === "up" ? "up" : f().trend === "down" ? "down" : "foreground"} />
+            <Stat label={t("item.range")} value={(cls) => (
+              <View class="flex-row items-center gap-2">
+                <Price chaos={f().low} divine={props.detail.divine} class={cls} size={22} />
+                <Text class={cls}>–</Text>
+                <Price chaos={f().high} divine={props.detail.divine} class={cls} size={22} />
+              </View>
+            )} />
             <Stat label={t("item.confidence")} value={`${Math.round(f().confidence * 100)}%`} hint={f().confidence < 0.4 ? t("item.lowConfidence") : undefined} />
           </View>
           <Text class="text-xs text-muted-foreground">{t("item.forecastHint")}</Text>
@@ -144,7 +151,7 @@ function Detail(props: { detail: ItemDetail; compare: string; onCompare: (league
     <>
       <View class="flex-row flex-wrap items-start gap-8">
         <ItemArt icon={row().icon} name={row().name} size={64} class="rounded-(--radius) border border-border bg-card" />
-        <Stat label={t("item.now")} value={price(row().chaos, props.detail.divine)} hint={row().chaos >= props.detail.divine ? price(row().chaos) : undefined} />
+        <Stat label={t("item.now")} value={statPrice(row().chaos, props.detail.divine)} hint={row().chaos >= props.detail.divine ? price(row().chaos) : undefined} />
         <View class="gap-1">
           <Text class="text-xs text-muted-foreground">{t("item.changes")}</Text>
           <View class="h-8 flex-row items-center gap-4">
@@ -155,7 +162,7 @@ function Detail(props: { detail: ItemDetail; compare: string; onCompare: (league
         </View>
         <Stat label={t("item.liquidity")} value={`${Math.round(row().liquidity * 100)}%`} hint={t(row().kind === "currency" || row().kind === "card" ? "item.dailyVolume" : "item.listings", { n: trim(row().depth) })} />
         <Stat label={t("item.sellTime")} value={hours(row().sellHours)} />
-        <Stat label={t("item.worth")} value={price(row().worth, props.detail.divine)} hint={t("item.worthHint")} />
+        <Stat label={t("item.worth")} value={statPrice(row().worth, props.detail.divine)} hint={t("item.worthHint")} />
       </View>
       <If when={row().tags.length}>
         <View class="flex-row flex-wrap gap-2">

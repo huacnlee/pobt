@@ -246,6 +246,9 @@ market:
   anomaliesHint: 价格偏离 7 日均价 20% 以上、成交量翻倍，或创 30 天新高新低的物品，按成交额排序。
 
 search:
+  allOf: "全部%{kind}"
+  unit: 计价通货
+  unitAuto: 自动
   placeholder: 搜索名称（中文或英文）
   label: 搜索
   item: 物品
@@ -377,6 +380,7 @@ ledger:
   saved: 已记入账本
 
 update:
+  rate: "%{league}：1 个神圣石的汇率，取自本机%{ago}保存的行情。点击打开市场"
   fetching: "更新行情中… %{done}/%{total}"
   computing: 计算行情中…
   status: "%{league} · %{ago}更新"

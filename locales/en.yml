@@ -246,6 +246,9 @@ market:
   anomaliesHint: Items more than 20% off their 7-day average, trading twice as much, or at a 30-day high or low, by what trades.
 
 search:
+  allOf: "All %{kind}"
+  unit: Prices in
+  unitAuto: Auto
   placeholder: Search by name
   label: Search
   item: Item
@@ -377,6 +380,7 @@ ledger:
   saved: Written in the ledger
 
 update:
+  rate: "%{league}: what a divine orb is worth, from the market kept %{ago}. Press to open the market"
   fetching: "Updating the market… %{done}/%{total}"
   computing: Computing the market…
   status: "%{league} · updated %{ago}"

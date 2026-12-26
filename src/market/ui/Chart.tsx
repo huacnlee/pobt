@@ -3,6 +3,7 @@ import { reduceMotion, signal, Text, token, View } from "nsh";
 import { t } from "../data/i18n";
 import { Area, Bar, Dot, Grid, Line, Plot, PlotAxis, PlotLabel } from "nsh/base/plot";
 import { baseUnit, day, percent, price as fmtPrice, trim } from "./format";
+import { Price } from "./Price";
 
 /** A row's last days, static: no axes, no motion, colored by its direction. */
 export function Sparkline(props: { values: number[] | undefined; class?: string }) {
@@ -73,9 +74,9 @@ export function PriceChart(props: {
   };
   return (
     <View class="gap-1">
-      <View class="flex-row items-baseline gap-3">
+      <View class="flex-row items-center gap-3">
         <Text class="text-sm text-muted-foreground">{shown() ? day(shown()!.day) : ""}</Text>
-        <Text class="text-xl font-semibold tabular-nums text-foreground">{shown() ? fmtPrice(shown()!.chaos, props.divine) : ""}</Text>
+        <If when={shown()}>{(p) => <Price chaos={p().chaos} divine={props.divine} size={22} class="text-xl font-semibold text-foreground" />}</If>
         <If when={change() !== undefined}>
           <Text class={`text-sm font-medium tabular-nums ${change()! >= 0 ? "text-up" : "text-down"}`}>
             {`${change()! >= 0 ? "▲" : "▼"} ${percent(change())}`}

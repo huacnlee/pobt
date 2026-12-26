@@ -3,7 +3,7 @@ import { Text, View } from "nsh";
 import { categoryLabel, itemName, t } from "../data/i18n";
 import { ItemArt } from "./ItemArt";
 import { Sparkline } from "./Chart";
-import { price } from "./format";
+import { Price } from "./Price";
 import { Change } from "./Stat";
 import { Row, Badge, type BadgeTone } from "../../ui";
 
@@ -51,7 +51,9 @@ export function ItemRow(props: { item: ItemRowData; divine: number; change: numb
         </View>
       </View>
       <Sparkline values={props.item.spark} />
-      <Text class="w-24 text-right text-sm tabular-nums text-foreground">{`${props.item.borrowed ? "~" : ""}${price(props.item.chaos, props.divine)}`}</Text>
+      <View class="w-24 items-end">
+        <Price chaos={props.item.chaos} divine={props.divine} prefix={props.item.borrowed ? "~" : ""} />
+      </View>
       <View class="w-20">
         <Change value={props.change} />
       </View>

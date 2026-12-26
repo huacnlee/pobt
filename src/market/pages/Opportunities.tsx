@@ -10,6 +10,7 @@ import type { Cycle, Opportunity, OpportunitiesFile, Risk } from "../data/types"
 import { openOpportunity } from "../nav";
 import { CycleRing } from "../ui/CycleRing";
 import { ago, hours, price, signedChaos } from "../ui/format";
+import { Price } from "../ui/Price";
 import { Page } from "../ui/Page";
 import { RiskBadge, where } from "../ui/Risk";
 import { Accordion, AccordionItem, Icon, Row, Empty, ErrorState, SkeletonList, Segmented } from "../../ui";
@@ -36,15 +37,15 @@ function OpportunityCard(props: { item: Opportunity; divine: number; index: numb
           </View>
           <View class="flex-row flex-wrap items-center gap-x-2 gap-y-1">
             <Text class="text-sm text-muted-foreground">{t("opp.buyAt", { where: where(props.item.buy.where) })}</Text>
-            <Text class="text-sm tabular-nums text-foreground">{price(props.item.buy.price, props.divine)}</Text>
+            <Price chaos={props.item.buy.price} divine={props.divine} />
             <Icon name="arrow-right" size="sm" tone="muted" />
             <Text class="text-sm text-muted-foreground">{t("opp.sellAt", { where: where(props.item.sell.where) })}</Text>
-            <Text class="text-sm tabular-nums text-foreground">{price(props.item.sell.price, props.divine)}</Text>
+            <Price chaos={props.item.sell.price} divine={props.divine} />
           </View>
           <Text class="text-xs text-muted-foreground line-clamp-1">{props.item.reasons.map((r) => phrase(r, props.divine)).join(" · ")}</Text>
         </View>
         <View class="w-44 items-end justify-center gap-1">
-          <Text class="text-xl font-semibold tabular-nums text-up">{signedChaos(props.item.profit)}</Text>
+          <Price chaos={props.item.profit} signed class="text-xl font-semibold text-up" size={22} />
           <Text class="text-xs tabular-nums text-muted-foreground">{t("opp.roiHours", { roi: (props.item.roi * 100).toFixed(0), hours: hours(props.item.sellHours) })}</Text>
         </View>
       </Row>
