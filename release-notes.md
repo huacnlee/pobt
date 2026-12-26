@@ -6,6 +6,26 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+- Support gem optimiser: a support that waits for something the configuration has off (Bleed IV while "Is the enemy
+  Bleeding?" is off) is no longer swapped out for adding +0%. It is kept unless you untick it, and shows what it adds
+  now and with the condition met. Supports Path of Building does not calculate say "value unknown". AI agents using
+  POBT's MCP server are told the same.
+- Items (Path of Exile 2), Runes: see what other runes and soul cores would do in the sockets of your equipped items,
+  one by one and together, each calculated on your whole build. Empty sockets come first; attributes, Spirit,
+  resistances and rune limits are kept; lower tiers that give the same and runes that wait for a condition are pointed
+  out. Apply with a click, undo in one step.
+- Passive tree, Respec: choose up to 20 points and a goal (more damage, more effective HP, or free points with nothing
+  lost), and POBT finds which passives to refund and what to take instead, in an order the game accepts, applied as one
+  change. Passives whose condition is off in the configuration are kept and listed. In Path of Exile 2 the other weapon
+  set is checked too.
+- Passive tree, Plan points: the plan keeps your attribute requirements, reservations, skill costs and resistances (Keep
+  requirements, on by default) and says which one stopped it. Path of Exile 2's attribute passives are taken as the
+  attribute you lack, or the one that helps most. Each step shows its effective HP, and the whole plan is calculated
+  once more on the finished tree.
+- Overview, review: says when the main skill deals no damage while another skill does, with a button to make that one the
+  main skill; in Path of Exile 2, also when the DPS counts Barrage's repeats in every use, and what it is without them.
+- Price check: with a build of the same game open in the editor, the window shows how much the item would change its DPS
+  and effective HP if equipped, and in which slot (English, Tencent's Chinese, and Path of Exile's Traditional Chinese).
 - Price check: an item is searched as it opens, by instant buyout listings; Quick and Exact search it again in one press.
   Settings › Price check turns searching as it opens off.
 - Price check: better first filters. A rare or magic item is searched by its type instead of its one base; a white base
