@@ -180,7 +180,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .group .n { position: relative; }
 .group.same .n img { filter: saturate(.35) brightness(.7); }
 .group.same .n, .group.same .role { color: var(--muted); }
-.lv { position: absolute; top: 46px; left: calc(50% + 12px); min-width: 24px; height: 22px; padding: 0 4px; border: 1px solid var(--trim-hi); background: #14120d; color: var(--gold-hi); font: 700 13px/20px var(--body); text-align: center; }
+.lv { position: absolute; top: 46px; left: calc(50% + 12px); min-width: 18px; color: #c9bfa8; font: 12px/18px var(--body); text-align: center; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 4px #000; }
 .group li:not(:first-child) .lv { top: 40px; left: calc(50% + 6px); }
 .group.same .lv { opacity: .6; }
 .given { display: block; width: max-content; margin: 4px auto 0; padding: 0 6px; border: 1px solid #7fa3c0; color: #cfe3f2 !important; font-size: 12px; line-height: 18px; }
