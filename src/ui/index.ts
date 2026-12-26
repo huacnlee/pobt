@@ -2,6 +2,7 @@
 // states, never colours (DESIGN.md "Components").
 export { Accordion, AccordionItem } from "./accordion";
 export { Backdrop, Framed, Jewel, Rule } from "./art";
+export { DragsWindow, windowDrag } from "./drag";
 export { Button, ButtonGroup, ButtonRow, type ButtonSize, type ButtonVariant, Hint, IconButton, TooltipBubble } from "./button";
 export { Checkbox, FIELD, Field, FieldRow, Input, NumberField, type Option, Select, Switch, TextArea } from "./fields";
 export { GAME_TIP_BOX, GameTip, type GameTipArt, type GameTipHeader, GameTipPanel } from "./gametip";

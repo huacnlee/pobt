@@ -1,0 +1,44 @@
+// The accounts' sites, stood in for inside the app: their calls answer at once, which a test's own stand-ins (promises)
+// cannot. One character, Exile, a level higher each time its account is read; made the builds folder's One.
+import { writeFile } from "fs/promises";
+import { homedir } from "os";
+import { Pob } from "pobt/native";
+
+/** What was asked of the sites, in order: a file, for the test to read. */
+export const ASKED = `${homedir().replace(/\\/g, "/")}/.pobt-test/asked.json`;
+const asked: string[] = [];
+
+const site = Pob as unknown as Record<string, unknown>;
+let kept: Record<string, unknown>[] = [];
+let level = 89;
+let last = "";
+
+const read = (account: Record<string, unknown>) => {
+  level += 1;
+  return { ...account, characters: [{ name: "Exile", class: "Shadow", level, league: "Standard" }] };
+};
+
+site.accounts = () => JSON.stringify(kept);
+site.saveAccounts = (json: string) => {
+  kept = JSON.parse(json);
+};
+site.priceSession = () => false;
+site.accountStart = (kind: string, json: string) => {
+  const { account, character } = JSON.parse(json);
+  asked.push(kind === "export" ? `export ${character.name} ${character.level}` : `characters ${account.name}`);
+  void writeFile(ASKED, JSON.stringify(asked));
+  let result: unknown;
+  if (kind === "export") result = { code: Pob.readBuildFile(`${homedir().replace(/\\/g, "/")}/.pobt-test/builds/One.xml`), untranslated: 0, missing: [] };
+  else {
+    kept = [read(account)];
+    result = kept[0];
+  }
+  last = JSON.stringify({ kind, state: "done", step: "", error: "", result });
+  return true;
+};
+site.accountProgress = () => last;
+
+/** An account kept already, its Exile at level 90. */
+export function keepAccount() {
+  kept = [read({ realm: "pc", name: "Me#1234", sessid: "" })];
+}

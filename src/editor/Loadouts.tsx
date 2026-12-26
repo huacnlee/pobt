@@ -4,9 +4,12 @@
 // as an update of the one in use. Read through service/loadouts.lua; each change
 // goes through POB and recalculates (session.ts `change`). Hidden on a POB without loadouts.
 import { resource, signal, View } from "nsh";
-import { Button, confirm, IconButton, Input, Modal, Row, Segmented, Select, Switch, Text, TextArea } from "../ui";
-import { language } from "./i18n";
-import { build, change, importIntoBuild, pob } from "./session";
+import { linkOf, loadLinks, sameCharacter } from "../characters/links";
+import { charactersOf, importCharacter, keyOf, linkTo, loadAccounts, reading, updateOpenBuild } from "../characters/store";
+import { ch } from "../characters/strings";
+import { Button, confirm, IconButton, Input, Modal, Row, Segmented, Select, Switch, Text, TextArea, toast } from "../ui";
+import { language, t, tr } from "./i18n";
+import { build, change, importIntoBuild, openBuilds, pob, service } from "./session";
 
 /** A loadout as POB lists it: `name` POB's (what it is found by), `title` without POB's link in braces. */
 type Loadout = { name: string; title: string };
@@ -15,7 +18,16 @@ type Loadouts = { available: boolean; loadouts: Loadout[]; active: string | null
 const changes = signal(0);
 const after = (p: Promise<void>) => p.then(() => changes.set(changes() + 1));
 
+/** The character the build open was made from. */
+const linked = () => linkOf(build.sidebar()?.summary.path, openBuilds().active);
+
 export function LoadoutSwitcher() {
+  void loadLinks();
+  loadAccounts();
+  const update = () => {
+    const link = linked();
+    if (link) void updateOpenBuild(link).then((done) => done && changes.set(changes() + 1), (e) => toast(String((e as Error).message ?? e), "error"));
+  };
   const data = resource(
     () => build.open() && `${build.revision()}:${changes()}`,
     () => pob<Loadouts>("loadouts.read"),
@@ -41,7 +53,11 @@ export function LoadoutSwitcher() {
         <IconButton icon="plus" label={ls("add")} onPress={() => adding.set(true)} />
         <IconButton icon="settings" label={ls("manage")} onPress={() => managing.set(true)} />
         {/* another build into this one: a new loadout of it, or an update of the one in use */}
-        <Button label={ls("importShort")} icon="download" size="sm" onPress={() => importing.set(true)} />
+        <Button label={ls("importShort")} icon="download" size="sm" onPress={() => importing.set(true)} testID="loadout-import" />
+        {/* made from a character: the loadout in use brought up to it with one press */}
+        <If when={linked()}>
+          {(link) => <Button label={reading()?.step || ch("updateOpen")} icon="refresh-cw" size="sm" busy={!!reading()} disabled={!!reading()} tooltip={ch("updateOpenHint", { name: link().character })} onPress={update} testID="update-character" />}
+        </If>
         <If when={importing()}>
           <ImportDialog onClose={() => importing.set(false)} />
         </If>
@@ -169,19 +185,28 @@ function ManageDialog(props: { list: Loadout[]; active: string | null; onClose: 
  * update from the character). Its configuration is the loadout's only when ticked: by default the one in use stays. */
 export function ImportDialog(props: { onClose: () => void }) {
   const text = signal("");
+  // a character of the accounts kept (the build's own first), or a code
+  const mine = () => charactersOf(service.game() ?? "poe1");
+  const from = signal<"character" | "code">(mine().length ? "character" : "code");
+  const own = linked();
+  const first = mine().find((o) => own && sameCharacter(linkTo(o), own)) ?? mine()[0];
+  const picked = signal<string | null>(first ? keyOf(first) : null);
+  const character = () => mine().find((o) => keyOf(o) === picked());
   // an update of the loadout in use by default (a character re-imported); a new loadout when chosen
   const mode = signal<"add" | "replace">("replace");
   const name = signal("");
   const config = signal(false);
   const busy = signal(false);
   const error = signal("");
-  const ready = () => !!text().trim() && (mode() === "replace" || !!name().trim());
+  const ready = () => (from() === "character" ? !!character() : !!text().trim()) && (mode() === "replace" || !!name().trim());
   const go = async () => {
     if (!ready() || busy()) return;
     busy.set(true);
     error.set("");
     try {
-      await importIntoBuild(text(), { mode: mode(), name: name().trim(), config: config() });
+      const how = { mode: mode(), name: name().trim(), config: config() };
+      if (from() === "character") await importCharacter(character()!, how);
+      else await importIntoBuild(text(), how);
       changes.set(changes() + 1);
       props.onClose();
     } catch (e) {
@@ -201,12 +226,34 @@ export function ImportDialog(props: { onClose: () => void }) {
       footer={
         <View class="flex-row justify-end gap-2">
           <Button label={ls("cancel")} onPress={props.onClose} />
-          <Button label={ls("importGo")} variant="primary" busy={busy()} disabled={!ready()} onPress={() => void go()} />
+          <Button testID="import-go" label={ls("importGo")} variant="primary" busy={busy()} disabled={!ready()} onPress={() => void go()} />
         </View>
       }
     >
       <View class="gap-3">
-        <TextArea value={text()} onChange={(v) => text.set(v)} placeholder={ls("importPlaceholder")} accessibilityLabel={ls("importPlaceholder")} autoFocus class="h-24" />
+        <If when={mine().length}>
+          <Segmented<"character" | "code">
+            label={ls("importTitle")}
+            value={from()}
+            onChange={(v) => from.set(v)}
+            items={[
+              { value: "character", label: ch("fromCharacter"), testID: "import-from-character" },
+              { value: "code", label: ch("fromCode"), testID: "import-from-code" },
+            ]}
+          />
+        </If>
+        <If
+          when={from() === "character"}
+          else={<TextArea value={text()} onChange={(v) => text.set(v)} placeholder={ls("importPlaceholder")} accessibilityLabel={ls("importPlaceholder")} autoFocus class="h-24" />}
+        >
+          <Select
+            label={ch("choose")}
+            value={picked()}
+            onChange={(v) => picked.set(v)}
+            searchable={mine().length > 8}
+            options={mine().map((o) => ({ value: keyOf(o), title: [o.character.name, tr(o.character.class ?? ""), `${t("level")} ${o.character.level}`, o.character.league].filter(Boolean).join(" · ") }))}
+          />
+        </If>
         <Segmented<"add" | "replace">
           label={ls("importAs")}
           value={mode()}
@@ -264,7 +311,7 @@ const EN = {
   importConfigOn: "Its configuration replaces the one in use.",
   importGo: "Import",
   importShort: "Import",
-  importBusy: "Characters are being read already (the Characters page): try again once it is done.",
+  importBusy: "Characters are being read already: try again once it is done.",
 };
 type Key = keyof typeof EN;
 const STRINGS: Record<string, Partial<Record<Key, string>>> = {
@@ -299,7 +346,7 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
     importConfigOn: "用导入构筑的配置替换当前配置。",
     importGo: "导入",
     importShort: "导入",
-    importBusy: "正在读取角色（角色导入页），完成后再试。",
+    importBusy: "正在读取角色，完成后再试。",
   },
   "zh-rTW": {
     version: "方案",
@@ -332,7 +379,7 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
     importConfigOn: "用匯入構築的設定取代目前設定。",
     importGo: "匯入",
     importShort: "匯入",
-    importBusy: "正在讀取角色（角色匯入頁），完成後再試。",
+    importBusy: "正在讀取角色，完成後再試。",
   },
   "ko-KR": {
     version: "로드아웃",
@@ -365,7 +412,7 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
     importConfigOn: "가져온 빌드의 설정으로 바꿉니다.",
     importGo: "가져오기",
     importShort: "가져오기",
-    importBusy: "캐릭터를 읽는 중입니다(캐릭터 가져오기). 끝난 뒤 다시 시도하세요.",
+    importBusy: "캐릭터를 읽는 중입니다. 끝난 뒤 다시 시도하세요.",
   },
 };
 

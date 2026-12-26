@@ -20,10 +20,14 @@ type Strings = {
   steps: string[];
   missing: string;
   expired: string;
-  kept: string;
   save: string;
   cancel: string;
   saved: string;
+  /** Signed in already: said on the realm, in the dialog (with the account's name once the site says it), and once done. */
+  signedIn: string;
+  signedInHint: string;
+  again: string;
+  done: string;
   /** Choosing the realm to sign in to. */
   choose: string;
   official: string;
@@ -52,10 +56,13 @@ const STRINGS: Record<string, Strings> = {
     ],
     missing: "Not set yet",
     expired: "Expired: Tencent's site no longer takes the one kept",
-    kept: "Set",
     save: "Check and save",
     cancel: "Cancel",
     saved: "POESESSID saved",
+    signedIn: "Signed in",
+    signedInHint: "Nothing more to do: prices, the stash and sales use this account.",
+    again: "Sign in again",
+    done: "Done",
     choose: "Choose your Path of Exile realm",
     official: "Official (international)",
     officialHint: "Opens your browser. For Path of Exile 2's characters",
@@ -79,10 +86,13 @@ const STRINGS: Record<string, Strings> = {
     ],
     missing: "尚未设置",
     expired: "已过期：腾讯服不再接受已保存的 POESESSID",
-    kept: "已设置",
     save: "验证并保存",
     cancel: "取消",
     saved: "POESESSID 已保存",
+    signedIn: "已登录",
+    signedInHint: "无需再次登录，查价、仓库和交易记录都会使用这个账号。",
+    again: "重新登录",
+    done: "完成",
     choose: "选择你的《流放之路》游戏区服",
     official: "官方（国际服）",
     officialHint: "在浏览器中登录，用于获取流放之路 2 角色",
@@ -106,10 +116,13 @@ const STRINGS: Record<string, Strings> = {
     ],
     missing: "尚未設定",
     expired: "已過期：騰訊服不再接受已儲存的 POESESSID",
-    kept: "已設定",
     save: "驗證並儲存",
     cancel: "取消",
     saved: "POESESSID 已儲存",
+    signedIn: "已登入",
+    signedInHint: "無需再次登入，查價、倉庫和交易紀錄都會使用這個帳號。",
+    again: "重新登入",
+    done: "完成",
     choose: "選擇你的《流亡黯道》遊戲區服",
     official: "官方（國際服）",
     officialHint: "在瀏覽器中登入，用於取得流亡黯道 2 角色",
@@ -133,10 +146,13 @@ const STRINGS: Record<string, Strings> = {
     ],
     missing: "아직 설정되지 않음",
     expired: "만료됨: 텐센트 서버가 저장된 POESESSID를 더 이상 받지 않습니다",
-    kept: "설정됨",
     save: "확인하고 저장",
     cancel: "취소",
     saved: "POESESSID를 저장했습니다",
+    signedIn: "로그인됨",
+    signedInHint: "다시 로그인할 필요가 없습니다. 시세, 보관함, 판매 기록에 이 계정을 씁니다.",
+    again: "다시 로그인",
+    done: "완료",
     choose: "패스 오브 엑자일 서버를 선택하세요",
     official: "공식 (글로벌)",
     officialHint: "브라우저에서 로그인합니다. 패스 오브 엑자일 2 캐릭터용",
@@ -193,7 +209,7 @@ export function keptSession(): string {
 const host = (site: string) => site.replace(/^https:\/\/|\/$/g, "");
 
 /** A realm to sign in to: its name, its site, and what signing in there does. */
-function RealmRow(props: { title: string; site: string; hint: string; onPress: () => void; testID: string }) {
+function RealmRow(props: { title: string; site: string; hint: string; signedIn?: boolean; onPress: () => void; testID: string }) {
   return (
     <View
       role="button"
@@ -204,7 +220,13 @@ function RealmRow(props: { title: string; site: string; hint: string; onPress: (
     >
       <Icon name="globe" tone="trim" />
       <View class="flex-1 gap-0.5">
-        <Text class="text-base text-foreground">{props.title}</Text>
+        <View class="flex-row items-center gap-2">
+          <Text class="text-base text-foreground">{props.title}</Text>
+          <If when={props.signedIn}>
+            <Icon name="circle-check" size="sm" tone="primary" />
+            <Text class="text-xs text-primary">{strings().signedIn}</Text>
+          </If>
+        </View>
         <Text class="text-xs text-primary">{host(props.site)}</Text>
         <Text class="text-xs text-muted-foreground">{props.hint}</Text>
       </View>
@@ -224,12 +246,32 @@ export function SessionDialogHost() {
   // The POESESSID entered by hand: chosen, or the only way here.
   const byHand = signal(false);
   const windowed = signal(false);
+  /** How Tencent's sign-in stands, and the account's name once its site says it. */
+  const status = signal<"none" | "in" | "expired">("none");
+  const account = signal("");
+  /** Asks Tencent's site whose session is kept: one it no longer takes is expired. */
+  const check = async () => {
+    const mine = shown();
+    let told: { name?: string; error?: string } = {};
+    try {
+      told = JSON.parse((await Pob.tradeProfile("tencent")) || "{}");
+    } catch {
+      // not known: the one kept stands
+    }
+    if (shown() !== mine) return;
+    account.set(told.name ?? "");
+    if (told.error === "needs-login") status.set("expired");
+  };
   effect(() => {
     if (!shown()) return;
     later(() => {
       value.set(keptSession());
       windowed.set(Pob.tencentSignInAvailable());
       byHand.set(!windowed());
+      const kept = Pob.priceSession("tencent");
+      status.set(shown()?.expired ? "expired" : kept ? "in" : "none");
+      account.set("");
+      if (kept && tencent() && !shown()?.expired) void check();
     });
   });
   const stopWaiting = () => {
@@ -245,12 +287,19 @@ export function SessionDialogHost() {
     error.set("");
   };
   const tencent = () => shown()?.step === "tencent";
-  const state = () => (shown()?.expired ? strings().expired : Pob.priceSession("tencent") ? strings().kept : strings().missing);
+  const state = () => (status() === "expired" ? strings().expired : status() === "none" ? strings().missing : account() ? `${strings().signedIn} · ${account()}` : strings().signedIn);
+  /** Signed in: the dialog has nothing to ask for. */
+  const settled = () => status() === "in" && !waiting() && !byHand();
+  const finish = () => {
+    const done = shown()?.done;
+    close();
+    done?.();
+  };
   const kept = () => {
     const done = shown()?.done;
     close();
     accountsWereChanged();
-    toast(strings().saved);
+    toast(byHand() ? strings().saved : `${strings().tencent}: ${strings().signedIn}`);
     done?.();
   };
   const save = async () => {
@@ -298,7 +347,7 @@ export function SessionDialogHost() {
       open={!!shown()}
       onOpenChange={(open) => open || close()}
       title={!tencent() ? strings().choose : byHand() ? strings().title : strings().windowTitle}
-      description={!tencent() ? undefined : byHand() ? strings().body : strings().windowBody}
+      description={!tencent() ? undefined : settled() ? strings().signedInHint : byHand() ? strings().body : strings().windowBody}
       footer={
         <>
           <If when={tencent() && byHand()}>
@@ -308,11 +357,20 @@ export function SessionDialogHost() {
             <Button variant="ghost" label={byHand() ? strings().byWindow : strings().byHand} disabled={busy()} onPress={() => toHand(!byHand())} testID="session-way" />
           </If>
           <View class="flex-1" />
-          <Button variant="ghost" label={strings().cancel} onPress={close} />
+          <If when={!(tencent() && settled())}>
+            <Button variant="ghost" label={strings().cancel} onPress={close} />
+          </If>
           <If when={tencent()}>
             <If
               when={byHand()}
-              else={<Button variant="primary" label={strings().signIn} busy={waiting()} onPress={() => void signIn()} testID="session-sign-in" />}
+              else={
+                <>
+                  <Button variant={settled() ? "outline" : "primary"} label={settled() ? strings().again : strings().signIn} busy={waiting()} onPress={() => void signIn()} testID="session-sign-in" />
+                  <If when={settled()}>
+                    <Button variant="primary" label={strings().done} onPress={finish} testID="session-done" />
+                  </If>
+                </>
+              }
             >
               <Button variant="primary" label={strings().save} disabled={!value().trim()} busy={busy()} onPress={() => void save()} />
             </If>
@@ -329,6 +387,7 @@ export function SessionDialogHost() {
               title={strings().tencent}
               site={TENCENT_SITE}
               hint={strings().tencentHint}
+              signedIn={Pob.priceSession("tencent")}
               onPress={() => shown.set({ ...shown()!, step: "tencent" })}
               testID="realm-tencent"
             />
@@ -336,8 +395,8 @@ export function SessionDialogHost() {
         }
       >
         <View class="flex-row items-center gap-1.5">
-          <Icon name={shown()?.expired ? "triangle-alert" : "lock"} size="sm" tone={shown()?.expired ? "warning" : "muted"} />
-          <Text class={`text-xs ${shown()?.expired ? "text-warning" : "text-muted-foreground"}`}>{state()}</Text>
+          <Icon name={status() === "expired" ? "triangle-alert" : status() === "in" ? "circle-check" : "lock"} size="sm" tone={status() === "expired" ? "warning" : status() === "in" ? "primary" : "muted"} />
+          <Text class={status() === "expired" ? "text-xs text-warning" : status() === "in" ? "text-sm text-primary" : "text-xs text-muted-foreground"}>{state()}</Text>
         </View>
         <If
           when={byHand()}

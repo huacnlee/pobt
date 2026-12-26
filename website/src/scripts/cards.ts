@@ -198,7 +198,7 @@ export function startCards(market: Market): Cards {
     }
   });
   addEventListener("scroll", () => pinned || hide(), { passive: true });
-  for (const b of all<HTMLButtonElement>("[data-merchant]"))
+  for (const b of all<HTMLButtonElement>("button[data-merchant]"))
     b.addEventListener("click", () => {
       const text = JSON.parse(b.dataset.merchant!) as { en: string; cn: string };
       void copy(b, market.realm() === "tencent" ? text.cn : text.en, words.copied);

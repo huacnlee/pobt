@@ -102,7 +102,7 @@ struct Entry {
     sha1: String,
 }
 
-struct Manifest {
+pub struct Manifest {
     version: String,
     platform: Option<String>,
     branch: Option<String>,
@@ -111,7 +111,20 @@ struct Manifest {
     files: BTreeMap<String, Entry>,
 }
 
-fn manifest(xml: &str) -> Option<Manifest> {
+impl Manifest {
+    /// The game it is for, by the program among its files; none when it names neither.
+    pub fn game(&self) -> Option<Game> {
+        let is = |game: Game| self.files.keys().any(|n| below(n).is_some_and(|n| n == game.exe()));
+        [Game::Poe1, Game::Poe2].into_iter().find(|g| is(*g))
+    }
+
+    /// Where its versions come from.
+    pub fn address(&self) -> Option<&str> {
+        self.sources.iter().find(|((part, _), _)| part == "default").map(|(_, url)| url.as_str())
+    }
+}
+
+pub fn manifest(xml: &str) -> Option<Manifest> {
     let doc = roxmltree::Document::parse(xml).ok()?;
     let root = doc.root_element();
     if root.tag_name().name() != "PoBVersion" {
@@ -189,7 +202,11 @@ fn download(dir: &Path, get: impl Fn(&str) -> Result<Vec<u8>, String> + Sync, se
         return Err("this Path of Building runs from its source: it has no updates".into());
     };
     set(&|p| p.version = local.version.clone());
-    let default = local.sources.iter().find(|((part, _), _)| part == "default").map(|(_, url)| url).ok_or("manifest.xml: no source")?;
+    // one an update of the other game went into: bringing it up to date would be the other game's again
+    if let Some(game) = local.game().filter(|g| !dir.join(g.exe()).is_file()) {
+        return Err(format!("the files in {} are those of {}: install Path of Building again", dir.display(), game.exe()));
+    }
+    let default = local.address().ok_or("manifest.xml: no source")?;
     let text = get(&format!("{}manifest.xml", default.replace("{branch}", branch)))?;
     let mut online = manifest(&String::from_utf8_lossy(&text)).ok_or("the manifest online is not Path of Building's")?;
     online.files.retain(|_, f| f.platform.as_ref().is_none_or(|p| p == platform));
@@ -303,6 +320,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("pobt-test-pob-update-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join("Data")).unwrap();
+        crate::settings::update_copy(&dir);
         let file = |name: &str, part: &str, data: &str| format!("<File name=\"{name}\" part=\"{part}\" sha1=\"{}\"/>", sha(data.as_bytes()));
         let head = |v: &str| {
             format!("<PoBVersion><Version number=\"{v}\" platform=\"win32\" branch=\"master\"/><Source part=\"default\" url=\"x:/{{branch}}/\"/><Source part=\"program\" url=\"x:/src/\"/><Source part=\"runtime\" platform=\"win32\" url=\"x:/rt/\"/>")

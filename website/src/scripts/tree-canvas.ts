@@ -1,7 +1,7 @@
 // The passive tree on a canvas, drawn and moved by the app's own code (src/editor/pages/tree: paint.ts, detail.ts, view.ts,
 // layout.ts). A drawing of the tree a little larger than the view is kept (the sheet) and moved with it, and made again
 // when the view goes past it or rests at another scale; under it, for what it has not, the whole tree small.
-import { type Detail, detailOf, type ImageUse, imageUses } from "../../../src/editor/pages/tree/detail";
+import { copyFor, type Detail, detailOf, type ImageUse, imageUses } from "../../../src/editor/pages/tree/detail";
 import { artNodes, type AscShift, connectorsOf, nodeAt, type PlacedNode, type TreeModel } from "../../../src/editor/pages/tree/layout";
 import { type Art, ART_SCALE, type Connector, drawHovered, type NodeSprites, type Paint, paintTree, shiftedFor, spriteExtent } from "../../../src/editor/pages/tree/paint";
 import { drawWeaponSets, edgePath, type WeaponSets } from "../../../src/editor/pages/tree/marks";
@@ -40,7 +40,7 @@ const GLOW = ["#ffb52e", "#ffe9a8"] as const;
 
 /** What is taken stands out however small the tree is: the least width of its lines and half widths of its passives, in
  * points; the way's colours before this chapter and in it. */
-const LEAST = { line: 2.6, normal: 2.2, notable: 7 };
+const LEAST = { line: 2.6, normal: 2.2, notable: 6 };
 /** How wide the tree's own lit lines are, in its units. */
 const LINE = 22;
 const WAY = ["#cdb27a", "#fff0c4"] as const;
@@ -251,8 +251,7 @@ export class TreeCanvas {
   /** Where a node is on the canvas, and how large, in points. */
   placeOf(n: PlacedNode): { x: number; y: number; r: number } {
     const { x, y, s } = this.view;
-    const taken = this.isLit(n.id);
-    return { x: x + n.x * s, y: y + n.y * s, r: Math.max(n.r * s, !taken ? 0 : n.kind === "normal" ? LEAST.normal : LEAST.notable) };
+    return { x: x + n.x * s, y: y + n.y * s, r: n.r * s * this.grown(n, s) };
   }
 
   // ---- the drawing
@@ -390,7 +389,7 @@ export class TreeCanvas {
       // over the glow of the lines beside them, what was there before
       put(cx, { nodes: nodes.filter((q) => this.lit.had.has(q.n.id)), connectors: [] });
     }
-    this.taken(cx, at, nodes, { ...this.art, detail, drawn });
+    this.taken(cx, at, nodes);
     if (this.lit.sets) {
       cx.setTransform(at.s, 0, 0, at.s, at.x, at.y);
       drawWeaponSets(cx, this.model, both, this.lit.sets, (screen, world) => (screen * this.ratio) / at.s + world);
@@ -415,33 +414,38 @@ export class TreeCanvas {
     cx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
+  /** How many times its size a passive taken is drawn, `point` screen points a tree unit: 1 where it is large enough. */
+  private grown(n: PlacedNode, point: number): number {
+    if (!this.isLit(n.id) || n.kind === "classStart" || n.kind === "ascStart") return 1;
+    return Math.max(1, (n.kind === "normal" ? LEAST.normal : LEAST.notable) / (n.r * point));
+  }
+
+  /** A node of the art `scale` pixels a tree unit, at (0, 0): from the copies of its images for that size. */
+  private drawNode(cx: CanvasRenderingContext2D, s: NodeSprites, on: boolean, scale: number): void {
+    const { data } = this.art;
+    const wanted: Detail = data.images.map((img, i) => copyFor(img.smaller?.length ?? 0, this.uses[i]!.unit, scale));
+    const detail = this.images.best(data.images, wanted);
+    const drawn = new Set<number>();
+    drawHovered(new Onto(cx, this.images.get), { ...this.art, detail, drawn }, s, on, 0, 0);
+    this.images.need(data.images, wanted, detail, drawn);
+  }
+
   /** The passives taken again, where they are smaller than can be seen: as large as that. */
-  private taken(cx: CanvasRenderingContext2D, at: Place, nodes: Placed[], art: Art): void {
-    const point = at.s / this.ratio;
-    const onto = new Onto(cx, this.images.get);
-    const small: PlacedNode[] = [];
-    for (const { n, s } of nodes) {
-      if (!this.isLit(n.id) || n.kind === "classStart" || n.kind === "ascStart") continue;
-      const large = n.kind !== "normal";
-      const k = (large ? LEAST.notable : LEAST.normal) / (n.r * point);
-      if (k <= 1) continue;
-      if (!large) {
-        small.push(n);
-        continue;
-      }
-      cx.setTransform(at.s * k, 0, 0, at.s * k, at.x + n.x * at.s, at.y + n.y * at.s);
-      drawHovered(onto, art, s, true, 0, 0);
+  private taken(cx: CanvasRenderingContext2D, at: Place, nodes: Placed[]): void {
+    const grown = nodes.map(({ n, s }) => ({ n, s, k: this.grown(n, at.s / this.ratio) })).filter(({ k }) => k > 1);
+    cx.setTransform(at.s, 0, 0, at.s, at.x, at.y);
+    cx.beginPath();
+    for (const { n, k } of grown) {
+      if (n.kind !== "normal") continue;
+      cx.moveTo(n.x + n.r * k, n.y);
+      cx.arc(n.x, n.y, n.r * k, 0, Math.PI * 2);
     }
-    if (small.length) {
-      cx.setTransform(at.s, 0, 0, at.s, at.x, at.y);
-      cx.beginPath();
-      const r = (LEAST.normal * this.ratio) / at.s;
-      for (const n of small) {
-        cx.moveTo(n.x + r, n.y);
-        cx.arc(n.x, n.y, r, 0, Math.PI * 2);
-      }
-      cx.fillStyle = WAY[1];
-      cx.fill();
+    cx.fillStyle = WAY[1];
+    cx.fill();
+    for (const { n, s, k } of grown) {
+      if (n.kind === "normal") continue;
+      cx.setTransform(at.s * k, 0, 0, at.s * k, at.x + n.x * at.s, at.y + n.y * at.s);
+      this.drawNode(cx, s, true, at.s * k);
     }
     cx.setTransform(1, 0, 0, 1, 0, 0);
   }
@@ -474,16 +478,12 @@ export class TreeCanvas {
     const n = this.model.byId.get(id);
     const s = n && this.art.byNode.get(id);
     if (!n || !s || n.kind === "classStart" || n.kind === "ascStart") return;
-    const { x, y, s: k } = this.view;
-    const data = this.art.data;
-    const wanted: Detail = detailOf(data, this.uses, { x, y, s: k, ...this.size, ratio: this.ratio });
-    const detail = this.images.best(data.images, wanted);
-    const drawn = new Set<number>();
+    const { x, y, s: view } = this.view;
+    const k = view * this.grown(n, view);
     cx.save();
-    cx.translate(x, y);
+    cx.translate(x + n.x * view, y + n.y * view);
     cx.scale(k, k);
-    drawHovered(new Onto(cx, this.images.get), { ...this.art, detail, drawn }, s, this.lit.had.has(id) || this.lit.now.has(id), n.x, n.y);
+    this.drawNode(cx, s, this.isLit(id), k * this.ratio);
     cx.restore();
-    this.images.need(data.images, wanted, detail, drawn);
   }
 }

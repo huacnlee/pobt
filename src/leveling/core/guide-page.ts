@@ -224,7 +224,7 @@ export const readyOf = (s: Stage) => (s.ready?.have.length || s.wrong?.some((w) 
 export const setsOf = (route: Route, s: Stage, v: Variant): [number[], number[]] => route.sets?.[v][s.id] ?? [[], []];
 
 /** `takenBy` with what only one weapon set has. */
-function withSets(b: Build, route: Route, s: Stage, v: Variant): { had: number[]; now: number[] } {
+export function withSets(b: Build, route: Route, s: Stage, v: Variant): { had: number[]; now: number[] } {
   const { had, now } = takenBy(b, route, s, v);
   const before = b.stages[b.stages.indexOf(s) - 1];
   const old = new Set(before ? setsOf(route, before, v).flat() : []);
@@ -369,7 +369,11 @@ export function pobCode(xml: string): string {
 }
 
 /** All a guide ever takes, in either variant. */
-export const wholeWay = (route: Route): { had: number[]; now: number[] } => ({ had: [route.start], now: [...new Set([...VARIANTS.flatMap((v) => Object.values(route.taken[v]).flat()), ...Object.values(route.ascended).flat()])] });
+export function wholeWay(route: Route): { had: number[]; now: number[]; sets: number[][] } {
+  const both = new Set([...VARIANTS.flatMap((v) => Object.values(route.taken[v]).flat()), ...Object.values(route.ascended).flat()]);
+  const sets = [0, 1].map((i) => [...new Set(VARIANTS.flatMap((v) => Object.values(route.sets?.[v] ?? {}).flatMap((of) => of[i]!)))].filter((id) => !both.has(id)));
+  return { had: [route.start], now: [...both, ...new Set(sets.flat())], sets };
+}
 
 /** What a picture of the tree was made of, to tell one that is behind its guide (scripts/guide-pictures.mjs). */
 export function treeKey(p: { had: number[]; now: number[]; sets?: number[][] }): string {

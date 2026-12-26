@@ -111,7 +111,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .n.support img, .n.support .mark, .n.passive img, .n.passive .mark { border-radius: 50%; }
 .n.unique { --edge: var(--unique); }
 .n .mark { background: radial-gradient(circle at 35% 30%, #fff8, transparent 30%), var(--edge); }
-.scripted .n:hover .name, .n[aria-expanded='true'] .name { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--gold); }
+.scripted .n:hover .name, .n[aria-expanded='true'] .name { color: #fff6e0; }
 .n:hover img, .n[aria-expanded='true'] img { box-shadow: 0 0 0 2px var(--gold); }
 .n.term { color: inherit; font-weight: inherit; white-space: normal; text-decoration: underline dotted var(--trim-hi); text-underline-offset: 4px; }
 .n.big { display: inline-flex; flex-direction: column; align-items: center; width: 104px; font-size: 14px; font-weight: 400; line-height: 1.35; text-align: center; vertical-align: top; }
@@ -157,10 +157,11 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .key { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--muted); }
 .key span::before { content: ''; display: inline-block; width: 24px; height: 4px; margin-right: 8px; vertical-align: middle; background: #ffe9a8; box-shadow: 0 0 8px 1px #ffb52e; }
 .key .had::before { background: #b9a370; box-shadow: none; }
-/* the weapon sets' colours are those of the pictures (scripts/guide-pictures.page.ts) */
-.s1 { --set: #ff4d3d; } .s2 { --set: #39e08a; }
+/* the weapon sets' colours are those of the tree (lib/guide-tree.ts) */
+.s1 { --set: #dd0022; } .s2 { --set: #33ff77; }
 .key .s1::before, .key .s2::before { background: var(--set); box-shadow: 0 0 8px 1px var(--set); }
-.of-set { margin-bottom: 6px !important; color: var(--set); font-size: 14px; }
+.of-set { margin-bottom: 6px !important; font-size: 14px; }
+.of-set::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--set); }
 
 /* ---- where to go, and before the boss */
 .route ol { counter-reset: n; }

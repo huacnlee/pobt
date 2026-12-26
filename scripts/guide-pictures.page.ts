@@ -2,6 +2,7 @@
 // (website/src/scripts/tree-canvas.ts): the page scripts/guide-pictures.mjs opens in a browser without a window.
 import { readTree, type TreeFile } from "../website/src/lib/tree-data";
 import { type Box, TreeCanvas } from "../website/src/scripts/tree-canvas";
+import { SET_COLOURS } from "../website/src/lib/guide-tree";
 import { TreeImages } from "../website/src/scripts/tree-images";
 
 export interface Job {
@@ -12,6 +13,7 @@ export interface Job {
   ascendancy: string;
   had: number[];
   now: number[];
+  sets: number[][];
   width: number;
   height: number;
   /** What it shows of the tree, at least. */
@@ -24,7 +26,7 @@ async function paint(job: Job): Promise<Blob> {
   const canvas = document.createElement("canvas");
   const view = new TreeCanvas(canvas, tree, job.classId, images);
   view.resize(job.width, job.height, 1);
-  view.light({ had: new Set(job.had), now: new Set(job.now) });
+  view.light({ had: new Set(job.had), now: new Set(job.now), sets: { colours: SET_COLOURS, of: new Map(job.sets.flatMap((ids, i) => ids.map((id) => [id, i + 1] as const))) } });
   view.setView(view.viewOf(job.box));
   // once to learn which images it takes, then with them
   view.paint();
