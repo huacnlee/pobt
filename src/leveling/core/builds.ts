@@ -512,7 +512,7 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
   const acts = campaign.acts.map((a) => a.act).filter((a) => !a.startsWith("I"));
   const covered = b.stages.flatMap((s) => s.acts);
   if (acts.some((a) => !covered.includes(a))) say("stages", `no stage of act ${acts.filter((a) => !covered.includes(a)).join(", ")}`);
-  if (b.stages.filter((s) => !s.acts.length).length < 2) say("stages", "early and later maps are two stages");
+  if (!b.stages.some((s) => !s.acts.length)) say("stages", "none for maps");
   if (new Set(b.stages.map((s) => s.id)).size !== b.stages.length) say("stages", "an id twice");
   if (b.stages[0]!.from !== 1) say("stages", "the first does not start at level 1");
   for (const [id, had] of Object.entries(refs.routes[b.id]!.ascended)) if (had.length > 8) say(id, `${had.length} ascendancy passives, a character has 8 points`);
