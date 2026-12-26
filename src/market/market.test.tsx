@@ -174,6 +174,8 @@ test("a setting chosen on the settings page is kept: after moving away and back,
   await app.press("How often alerts are checked");
   await app.press("30 minutes");
   await app.waitUntil(() => JSON.parse(app.storage()["market.settings"] ?? "{}").refreshMinutes === 30);
+  // the list folds away: until it has, a press elsewhere is its own
+  await app.waitUntil(() => !app.texts().includes("10 minutes"));
   await app.press("nav-watchlist");
   await app.waitFor("page-watchlist");
   await app.press("nav-settings");
