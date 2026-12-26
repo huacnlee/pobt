@@ -1,6 +1,6 @@
 # Build guides
 
-One JSON file per build, shown on the Leveling tab under **Build guide** and as a page of the website. A guide takes a new character from the first
+One JSON file per build, shown as a page of the website. A guide takes a new character from the first
 area to later maps. It follows one build of one author, as they played it: nothing of another's is blended in, and what
 the author does not say is left out.
 

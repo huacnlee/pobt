@@ -1,13 +1,14 @@
 import { expect, open, test } from "nsh/test";
 
-// The build guide of the Leveling tab: chosen, read with no log, kept, beside the campaign, and its trade links.
+// The build guide (not in the app yet: build-guide.fixture.tsx): chosen, read with no log, kept, beside the campaign,
+// and its trade links.
 const settings = (game: "Poe1" | "Poe2") => JSON.stringify({ poe1_dir: null, poe2_dir: null, game, language: null });
 const COAST = JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/poe1-coast.txt", tencent: false }]);
 const REALM = { "market.realm": JSON.stringify({ poe1: "pc", poe2: "poe2" }) };
 const LEAGUES = { body: { result: [{ id: "Umbra", text: "Umbra", realm: "pc" }, { id: "Standard", text: "Standard", realm: "pc" }] } };
 
 const start = (opts: { game?: "Poe1" | "Poe2"; logs?: string; locale?: string; storage?: Record<string, string>; chosen?: object } = {}) =>
-  open("./leveling.fixture.tsx", {
+  open("./build-guide.fixture.tsx", {
     locale: opts.locale ?? "en",
     storage: { ...REALM, ...opts.storage, ...(opts.chosen ? { "leveling.build": JSON.stringify({ view: "guide", brief: false, done: [], ...opts.chosen }) } : {}) },
     width: 1280,
@@ -32,9 +33,8 @@ const RANGER = { poe1: { build: "poe1-deadeye-one-arrow-three-links", variant: "
 const MERCENARY = { poe1: { build: null, variant: "start", stage: null }, poe2: { build: "poe2-mercenary-permafrost", variant: "start", stage: null } };
 
 test("with no log: a build is chosen, its stages read, a step ticked", async () => {
-  const app = await start();
-  await app.waitFor("id:view-guide", { timeout: 15000 });
-  await app.press("id:view-guide");
+  const app = await start({ chosen: {} });
+  await app.waitFor("Marauder", { timeout: 15000 });
   await app.press("Marauder");
   await app.waitFor("id:build-poe1-juggernaut-boneshatter", { timeout: 5000 });
   await app.press("id:build-poe1-juggernaut-boneshatter");
@@ -96,13 +96,10 @@ test("a guide that ends with the campaign leads to its author's next; one with n
   await deadeye.waitFor("id:build-no-passives", { timeout: 5000 });
 });
 
-test("beside the campaign: the player's stage, the steps of their area, and the guide opens there", async () => {
+test("beside the campaign: the player's stage, and the guide opens there", async () => {
   const app = await start({ logs: COAST, chosen: { ...RANGER, poe1: { ...RANGER.poe1, build: "poe1-juggernaut-boneshatter" }, view: "campaign" } });
   await app.waitFor("id:build-now", { timeout: 15000 });
   await app.waitFor("Boneshatter Juggernaut · Act 1", { timeout: 5000 });
-  // The Tidal Island's page has the guide's step there
-  await app.press("id:act-area-1_1_2a");
-  await app.waitFor("label:The Tidal Island: kill Hailrake for Chance to Bleed, then buy Volley.", { timeout: 5000 });
   await app.press("id:build-open");
   await app.waitFor("id:build-guide", { timeout: 5000 });
   expect(app.texts()).toContain("You are here");

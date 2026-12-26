@@ -53,31 +53,24 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   as CSV.
 - Leveling, My character: as you play, POBT looks at your character and says in a line what to improve, the most urgent
   first, with a button that takes you there: resistances now and after the act, a boss hit you would not survive, damage
-  behind your build guide or behind yourself an act ago, old gems, weapon and flasks, unspent passives, rewards left
+  behind yourself an act ago, old gems, weapon and flasks, unspent passives, rewards left
   behind. Details has the rest, the reasons and the numbers. The overlay says it too, once a stage, never at an act's
-  last boss; what is solved goes away by itself, with nothing to press. With a build guide chosen, what it asks for at
-  each stage is checked too.
+  last boss; what is solved goes away by itself, with nothing to press.
 - Leveling, My character: sign in to the character's account in POBT once, and it is read as you play (at a new act, a
   level, on leaving town; at most every 3 minutes, every 10 with a WeGame link). Before the first time, the page or the
   overlay says what will be read and lets you turn it off; the overlay never shows your account's name. A build code can be
   pasted instead. Advice from a character that is no longer up to date is withdrawn. Your open build is never changed.
 - Leveling: with the overlay open and GitHub out of reach, the area maps no longer ask again without end.
-- Leveling, Build guide: choose a class and a build and read one illustrated guide from the first area to maps, for a
-  league's start and, in some builds, a character with currency: linked sockets, the part of the passive tree each stage takes, the gear
-  on an equipment sheet and when to change it, which keys to press, what to have before each boss, what characters die
-  of, and an example character where its author shared one. Each guide names whose guides it is made from. It opens at
-  your character's stage with the one thing to do next, game words explain themselves as the pointer rests on them,
-  Whole setup shows a stage on one screen and copies it (as a Path of Building code, too), and gems and gear open on the
-  trade site of your realm. First builds: Three-Trigger Deadeye, Holy Flame Totem Hierophant, Boneshatter Juggernaut,
-  Poison Raging Spirits Necromancer and Cyclone Shockwave Slayer (Path of Exile); Ice Shot Deadeye, Permafrost
-  Mercenary, Frost Wall Sorceress, Concussive Trap Shadow and Cyclone Duelist (Path of Exile 2), with what to take in
-  each weapon set. They are pages of the website, too, in English and Chinese.
+- Website: build guides, in English and Chinese. Ten illustrated guides from the first area to maps, each after one
+  author's own build and linked to it: the gems of each stage as linked sockets, the passive tree, the gear, which keys
+  to press and what to have before going on. Rest on a name for what it is and does, press it to copy it, and search it
+  on the trade site of your realm. Three-Trigger Deadeye, Holy Flame Totem Hierophant, Boneshatter Juggernaut, Poison
+  Raging Spirits Necromancer and Cyclone Shockwave Slayer (Path of Exile); Ice Shot Deadeye, Permafrost Mercenary,
+  Frost Wall Sorceress, Concussive Trap Shadow and Cyclone Duelist (Path of Exile 2).
 - Tencent, Path of Exile 2: a trade search takes the mods of version 1.0, such as levels of trap skills, and their
   Chinese is Tencent's.
-- Build guides for Path of Exile 2 can be put in the game's own Build Planner: one press in POBT writes the guide where
-  the game reads it, or download it from the website. One file has the whole guide, its passives, gems and gear by
-  level; a stage whose author names no level is a file of its own. The website has each chapter alone too. POBT replaces
-  only files it wrote itself.
+- Website: a Path of Exile 2 build guide can be downloaded for the game's own Build Planner, its passives, gems and gear
+  by level, whole or a chapter alone. A stage whose author names no level is a file of its own.
 - Leveling (Path of Exile 2): the guide is updated to 1.0. Acts 1 to 4 have the new routes, and Acts 5 and 6 have full
   steps, layouts and tips. Quest items, bosses, areas and rewards have the names your client
   shows, in every language.

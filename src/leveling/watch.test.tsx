@@ -18,10 +18,10 @@ const lines = (n = 41) => [area(900, 1, "1_1_1"), level(890, 2), area(600, 41, "
 
 const low = { ...one, resists: one.resists.map((r) => ({ ...r, value: r.type === "Fire" ? -12 : 20, total: r.type === "Fire" ? -12 : 20 })), hits: [] };
 
-type Options = { storage?: Record<string, string>; locale?: string; log?: string[]; accounts?: object[]; front?: () => string; clock?: { time: number }; platform?: "windows" | "macos" };
+type Options = { storage?: Record<string, string>; locale?: string; log?: string[]; accounts?: object[]; front?: () => string; clock?: { time: number }; fixture?: string; platform?: "windows" | "macos" };
 const start = (answer: (request: any) => object, o: Options = {}) => {
   const log = o.log ?? lines();
-  return open("./leveling.fixture.tsx", {
+  return open(o.fixture ?? "./leveling.fixture.tsx", {
     locale: o.locale ?? "en",
     storage: { ...REALM, "leveling.watch.told": JSON.stringify(["a1"]), ...o.storage },
     width: 1280,
@@ -303,7 +303,7 @@ test("with a guide chosen: its stage is calculated too, what differs is said aga
     return { ...one, hits: [], guide: { stage: "act3", mains: [main] } };
   };
   const chosen = { build: "poe1-deadeye-one-arrow-three-links", variant: "start", stage: null };
-  const app = await start(guided, { storage: { "leveling.build": JSON.stringify({ view: "campaign", brief: false, done: [], poe1: chosen, poe2: { ...chosen, build: null } }) } });
+  const app = await start(guided, { fixture: "./build-guide.fixture.tsx", storage: { "leveling.build": JSON.stringify({ view: "campaign", brief: false, done: [], poe1: chosen, poe2: { ...chosen, build: null } }) } });
   await app.waitFor("id:watch-to-do", { timeout: 15000 });
   await app.press("id:watch-more");
   await app.waitFor("id:watch-damageGuide", { timeout: 3000 });
