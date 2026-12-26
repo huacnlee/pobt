@@ -48,7 +48,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Market: Sales lists what you sold on the trade site by day, with the income in the currency you choose, and exports it
   as CSV.
 - Leveling (Path of Exile 2): the guide is updated to 1.0. Acts 1 to 4 have the new routes, and Acts 5 and 6 have full
-  steps, layouts and tips. Quest items, bosses and areas have the names your client shows.
+  steps, layouts and tips. Quest items, bosses, areas and rewards have the names your client
+  shows, in every language.
 - Leveling: a new page that looks like the game and answers at a glance: where you are, what to do here, where to go
   next. Your area's boss, a level that does not fit and a permanent reward you missed show only when they matter. It all
   follows the game's log: there is nothing to tick.

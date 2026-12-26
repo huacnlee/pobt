@@ -99,13 +99,13 @@ test("where the player is on the way, and what is next", () => {
 
 test("what an act gives that stays with the character, each gift once", () => {
   const gifts = (act: string) => lastingIn(P2.facts, areasOf(P2, act)).map((l) => `${l.area} ${l.reward.text.en}`);
-  // Una's lute: the map's points and the quest's are the same two; respec points do not stay
+  // Una's lute: the map's points and the quest's are the same two
   expect(gifts("1")).toEqual([
     "G1_2 +10% to Cold Resistance",
-    "G1_11 Grants Two Weapon Set Passive Skill Points",
-    "G1_12 +30 to Spirit",
-    "G1_13_1 Grants Two Weapon Set Passive Skill Points",
-    "G1_15 +20 to maximum Life",
+    "G1_11 Two Weapon Set Passive Skill Points",
+    "G1_12 +30 to Maximum Spirit",
+    "G1_13_1 Two Weapon Set Passive Skill Points",
+    "G1_15 +20 to Maximum Life",
   ]);
   expect(gifts("5").filter((g) => g.startsWith("G5_6 "))).toHaveLength(1);
   expect(lastingIn(P1.facts, areasOf(P1, "1")).every((l) => l.reward.kind === "passive")).toBe(true);
@@ -138,7 +138,7 @@ test("what an area gives, by the kinds asked for", () => {
   const lute = questsIn(P2.facts, "G1_13_1")[0];
   expect(lute.name.en).toBe("The Lost Lute");
   expect(lute.optional).toBe(true);
-  expect(lute.rewards?.map((r) => r.text.en)).toEqual(["2 Passive Skill Points", "2 Passive Respec Points"]);
+  expect(lute.rewards?.map((r) => r.text.en)).toEqual(["Two Weapon Set Passive Skill Points"]);
   expect(marksOf(P2.facts, "G1_13_1", ALL)).toContain("passive");
   expect(marksOf(P2.facts, "G1_13_1", new Set())).toEqual([]);
   expect(rewardsIn(P2.facts, "G1_2", new Set(["bonus"])).map((r) => r.text.en)).toEqual(["+10% to Cold Resistance"]);

@@ -71,7 +71,7 @@ const GIFTS: [RegExp, string][] = [
   [/Fire Resistance/, "passive/fireresistnode"],
   [/Cold Resistance/, "passive/coldresistnode"],
   [/Lightning Resistance/, "passive/lightningresistnode"],
-  [/maximum Life/, "passive/increasedmaximumlifenode"],
+  [/maximum Life/i, "passive/increasedmaximumlifenode"],
   [/Maximum Mana/, "passive/maxmananode"],
   [/Spirit(?! Gem)/, "reward/SpiritDraught"],
   [/Support Gem/, "reward/SupportGem"],

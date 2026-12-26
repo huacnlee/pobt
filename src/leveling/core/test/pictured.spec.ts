@@ -49,10 +49,24 @@ test("a reward's picture is of what it gives, its item without its number or lev
   const r = (kind: Reward["kind"], en: string): Reward => ({ kind, text: { en } });
   expect(rewardArt(r("bonus", "+10% to Cold Resistance"))).toBe("passive/coldresistnode");
   expect(rewardArt(r("bonus", "+30 to Spirit"))).toBe("reward/SpiritDraught");
+  expect(rewardArt(r("bonus", "+20 to Maximum Life"))).toBe("passive/increasedmaximumlifenode");
   expect(rewardArt(r("gem", "Uncut Support Gem"))).toBe("reward/SupportGem");
   expect(rewardArt(r("passive", "2 Passive Skill Points"))).toBe("reward/Book");
   expect(rewardItem(r("gem", "Uncut Skill Gem (Level 1)"))).toBe("Uncut Skill Gem");
   expect(rewardItem(r("item", "Verisium x30"))).toBe("Verisium");
   expect(rewardItem(r("gold", "100 Gold"))).toBeUndefined();
   expect(pointArt("1", "UnaLute")).toEqual(["act/1UnaLute", "map/UnaLute"]);
+});
+
+test("every reward is said in every language, with no English left in a Chinese or Korean one", () => {
+  const rewards = [...Object.values(FACTS.areas).flatMap((a) => (a.points ?? []).flatMap((p) => p.gives)), ...Object.values(FACTS.quests).flatMap((q) => q.rewards ?? [])];
+  for (const { text } of rewards) for (const lang of ["zh-rCN", "zh-rTW", "ko-KR"] as const) expect(`${text.en}: ${text[lang] ?? "Not said"}`).not.toMatch(/: .*[A-Za-z]{3}/);
+});
+
+test("the guide calls what it names as the client does", () => {
+  const said = (lang: "zh-rCN" | "zh-rTW" | "ko-KR") => Object.entries(guide.texts).filter(([k]) => k.startsWith("poe2/")).map(([, t]) => (t as Record<string, string>)[lang] ?? "").join("\n");
+  expect(said("zh-rCN")).toContain("幻缈湿地");
+  expect(said("zh-rCN")).not.toMatch(/奇美拉湿地|贾曼拉|伦利|低阶工匠石|献祭之心/);
+  expect(said("zh-rTW")).not.toMatch(/奇美拉濕地|賈曼拉|艾爾瓦|次級工匠石|獻祭之心/);
+  expect(said("ko-KR")).not.toMatch(/키메랄 습지(?!대)|부활한 왕|보석 ?세공사/);
 });

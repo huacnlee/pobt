@@ -369,7 +369,7 @@ test("an area pressed on the act's map shows its page, its links the next one's"
   await app.waitFor("Guide · Ogham Farmlands", { timeout: 5000 });
   expect(app.texts()).toContain("The Lost Lute");
   expect(app.texts()).toContain("Optional");
-  expect(app.texts()).toContain("2 Passive Skill Points");
+  expect(app.texts()).toContain("Two Weapon Set Passive Skill Points");
   // a way on from it
   await app.press("label:Ogham Village");
   await app.waitFor("Guide · Ogham Village", { timeout: 5000 });
@@ -489,11 +489,11 @@ test("the kinds of reward left out show nowhere", async () => {
   const app = await start(TENCENT);
   await app.waitFor("id:act-map", { timeout: 15000 });
   await app.press("id:act-area-G2_town");
-  await app.waitUntil(() => app.texts().includes("2 Passive Skill Points"), { timeout: 5000 });
+  await app.waitUntil(() => app.texts().includes("Two Weapon Set Passive Skill Points"), { timeout: 5000 });
   await app.press("id:route-open");
   await app.press("id:leveling-rewards");
   await app.press("label:Passive points");
-  await app.waitUntil(() => !app.texts().includes("2 Passive Skill Points"), { timeout: 5000 });
+  await app.waitUntil(() => !app.texts().includes("Two Weapon Set Passive Skill Points"), { timeout: 5000 });
   expect(app.texts()).toContain("Tradition's Toll");
 });
 
