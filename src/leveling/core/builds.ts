@@ -119,7 +119,7 @@ export interface Credit {
   title: string;
   link: string;
   /** What is from it. */
-  note: Words;
+  note?: Words;
   /** When the source says it was last updated ("2026-12-22"); none: it does not say. */
   updated?: string;
 }
@@ -137,6 +137,21 @@ export interface MainSkill extends Only {
   boss?: string;
 }
 
+/** The passives a character has by a stage's end as the guide's author took them, every one by its id in the tree: not the
+ * class's start, nor the ascendancy's. The guide's way, what it refunds and its points are what differs from one stage to
+ * the next. A list alone: `nodes` with none of the rest (the build-guide skill's tree-of.mjs makes it of the author's files). */
+export type StageTree = number[] | {
+  /** Those of both weapon sets. */
+  nodes: number[];
+  /** Path of Exile 2: those each weapon set has alone. */
+  sets?: [number[], number[]];
+  /** Path of Exile 2: the attribute chosen in passives that give any. */
+  attributes?: Partial<Record<"str" | "dex" | "int", number[]>>;
+  /** Of `nodes` and `sets`, those a jewel or an item gives with no way to them. */
+  apart?: number[];
+};
+export const treeOf = (t: StageTree) => (Array.isArray(t) ? { nodes: t } : t);
+
 export interface Stage {
   id: string;
   name: Words;
@@ -150,6 +165,8 @@ export interface Stage {
   /** One for each variant at most; none where it cannot be told. */
   main?: MainSkill[];
   passives: PassiveGoal[];
+  /** Of every stage or none; a guide without them has a way of POBT's own, which `notesOf` says. */
+  tree?: StageTree;
   gear: Gear[];
   steps: Step[];
   /** What makes the character much stronger in this stage. */
@@ -195,9 +212,10 @@ export interface Build {
   mechanics: Words[];
   /** `stage`: the one by whose end they are taken; `drop`: what is refunded for them. */
   ascend: { names: string[]; when: Words; why: Words; stage: string; drop?: string[] }[];
-  variants: Record<Variant, Words>;
+  /** What each is for this build; `rich` only where the author gives one. */
+  variants: { start: Words; rich?: Words };
   /** The two variants side by side. */
-  compare: ({ what: Words } & Record<Variant, Words>)[];
+  compare?: ({ what: Words } & Record<Variant, Words>)[];
   /** What to get first, in order. */
   first: ({ text: Words } & Only)[];
   stages: Stage[];
@@ -250,7 +268,7 @@ export interface PassiveRef {
   stats: string[];
 }
 
-/** A guide's way through the passive tree: the shortest to what it names, stage by stage. */
+/** A guide's way through the passive tree, stage by stage: its author's (`Stage.tree`), else the shortest to what it names. */
 export interface Route {
   start: number;
   /** Where each passive taken is, by id. */
@@ -336,6 +354,12 @@ export function namedIn(text: string): NamedRef[] {
 /** A guide's words in `lang`: Traditional Chinese reads the Simplified, the others English. */
 export const wordsIn = (w: Words, lang: Lang): string => (lang === "zh-rCN" || lang === "zh-rTW" ? w["zh-rCN"] : w.en);
 
+/** The variants a guide has: a league's start alone where its author gives no other. */
+export const variantsOf = (b: Build): Variant[] => (b.variants.rich ? VARIANTS : ["start"]);
+
+/** `variant` where the guide has it, else the one it has. */
+export const variantIn = (b: Build, variant: Variant): Variant => (b.variants.rich ? variant : "start");
+
 /** What is shown of `list` in `variant`. */
 export const shownIn = <T extends Only>(list: T[], variant: Variant): T[] => list.filter((x) => !x.only || x.only === variant);
 
@@ -351,7 +375,7 @@ export function textsOf(b: Build): [string, Words][] {
     ["facts.cost", b.facts.cost],
     ["facts.online", b.facts.online],
     ...list("why", b.why.flatMap((w) => [w.what, w.because])),
-    ...list("compare", b.compare.flatMap((c) => [c.what, c.start, c.rich])),
+    ...list("compare", (b.compare ?? []).flatMap((c) => [c.what, c.start, c.rich])),
     ...list("first", b.first.map((f) => f.text)),
     ...list("strengths", b.strengths),
     ...list("weaknesses", b.weaknesses),
@@ -359,9 +383,9 @@ export function textsOf(b: Build): [string, Words][] {
     ...list("unverified", b.unverified),
     ...list("rotation", b.rotation.flatMap((r) => [r.when, r.how])),
     ...list("ascend", b.ascend.flatMap((a) => [a.when, a.why])),
-    ...list("credits", b.credits.map((c) => c.note)),
+    ...list("credits", b.credits.flatMap((c) => (c.note ? [c.note] : []))),
     ["variants.start", b.variants.start],
-    ["variants.rich", b.variants.rich],
+    ...(b.variants.rich ? [["variants.rich", b.variants.rich] as [string, Words]] : []),
     ...b.stages.flatMap((s): [string, Words][] => [
       [`${s.id}.name`, s.name],
       [`${s.id}.goal`, s.goal],
@@ -457,15 +481,15 @@ export const searchJson = (query: object): string => JSON.stringify({ query: { s
 // ---- its faults
 
 const KEYS: Record<string, string[]> = {
-  build: ["format", "id", "game", "patch", "checked", "credits", "class", "ascendancy", "icon", "name", "promise", "summary", "suits", "facts", "tags", "why", "strengths", "weaknesses", "rotation", "mechanics", "ascend", "variants", "compare", "first", "stages", "unverified"],
+  build: ["format", "id", "game", "patch", "checked", "credits", "class", "ascendancy", "icon", "name", "promise", "summary", "suits", "facts", "tags", "why", "strengths", "weaknesses", "rotation", "mechanics", "ascend", "variants", "first", "stages", "unverified"],
   stage: ["id", "name", "from", "to", "acts", "goal", "links", "passives", "gear", "steps", "spike", "ready", "wrong"],
 };
 /** The keys that may be left out. */
-const MAY = ["targets", "sample", "main", "ours"];
+const MAY = ["targets", "sample", "main", "ours", "compare", "tree"];
 /** Sockets a character has: a body armour's and a two handed weapon's six, four in each of the helmet, gloves, boots. */
 const SOCKETS = 24;
 /** The passive points a campaign's quests give in all, on top of one a level. */
-const QUEST_POINTS = { poe1: 24, poe2: 24 };
+export const QUEST_POINTS = { poe1: 24, poe2: 24 };
 /** The most points a character can spend in one weapon set alone; an ascendancy passive may turn more into them. */
 const SET_POINTS = 24;
 /** The most gems linked to one skill: six of Path of Exile's, a skill and five supports of Path of Exile 2's. */
@@ -492,7 +516,7 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
   if (!/^\d+\.\d+(\.\d+)?$/.test(b.patch)) say("patch", "not a version");
   if (!/^\d{4}-\d\d-\d\d$/.test(b.checked)) say("checked", "not a date");
   if (!b.credits.length) say("credits", "whose guides is it made from?");
-  for (const c of b.credits) if (!c.author?.trim() || !c.title?.trim() || !/^https:\/\/\S+$/.test(c.link ?? "") || !c.note) say("credits", `${c.author || "one"}: an author, a title, a link and a note`);
+  for (const c of b.credits) if (!c.author?.trim() || !c.title?.trim() || !/^https:\/\/\S+$/.test(c.link ?? "")) say("credits", `${c.author || "one"}: an author, a title and a link`);
   for (const c of b.credits) if (c.updated !== undefined && !/^\d{4}-\d\d-\d\d$/.test(c.updated)) say("credits", `${c.author}: "updated" is not a date`);
   for (const s of b.stages) keys(s.id ?? "a stage", s, KEYS.stage!);
   if (out.length) return out;
@@ -515,8 +539,15 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
   if (!refs.routes[b.id]) return [`${b.id}: no way through the tree (run scripts/leveling-builds.mjs)`];
 
   for (const s of b.stages) if (s.sample && !b.credits.some((c) => c.author === s.sample!.by)) say(s.id, `sample: ${s.sample.by} is not in the credits`);
-  for (const key of ["strengths", "weaknesses", "rotation", "mechanics", "ascend", "why", "compare", "stages"] as const) if (!b[key].length) say(key, "empty");
-  for (const v of VARIANTS) if (!shownIn(b.first, v).length) say("first", `none in the variant ${v}`);
+  for (const key of ["strengths", "weaknesses", "rotation", "mechanics", "ascend", "why", "stages"] as const) if (!b[key].length) say(key, "empty");
+  if (b.variants.rich && !b.compare?.length) say("compare", "empty");
+  if (!b.variants.rich) {
+    if (b.compare?.length) say("compare", 'no "rich" to compare with');
+    for (const [where, list] of [["first", b.first], ...b.stages.map((s) => [s.id, [...s.links, ...(s.main ?? []), ...s.passives, ...s.gear, ...s.steps, ...s.ready.have, ...s.wrong]])] as [string, Only[]][]) if (list.some((x) => x.only)) say(where, '"only" in a guide of one variant');
+  }
+  const trees = b.stages.filter((s) => s.tree);
+  if (trees.length && trees.length < b.stages.length) say("tree", `none of ${b.stages.filter((s) => !s.tree).map((s) => s.id).join(", ")}: every stage has its author's, or none has`);
+  for (const v of variantsOf(b)) if (!shownIn(b.first, v).length) say("first", `none in the variant ${v}`);
   for (const a of b.ascend) if (!b.stages.some((s) => s.id === a.stage)) say("ascend", `no stage ${a.stage}`);
   for (const a of b.ascend) for (const n of a.names) if (refs.passives[n]!.kind !== "ascendancy") say("ascend", `${n} is not of the ascendancy`);
   const acts = campaign.acts.map((a) => a.act).filter((a) => !a.startsWith("I"));
@@ -538,7 +569,19 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
       lastAct = Math.max(lastAct, acts.indexOf(a));
     }
     if (new Set(s.steps.map((x) => x.id)).size !== s.steps.length) say(s.id, "a step's id twice");
-    for (const v of VARIANTS) {
+    const route = refs.routes[b.id]!;
+    if (s.tree) {
+      const { nodes, sets } = treeOf(s.tree);
+      const had = new Set<number>();
+      for (const x of b.stages.slice(0, i + 1)) {
+        for (const id of route.refunded.start[x.id] ?? []) had.delete(id);
+        for (const id of route.taken.start[x.id]!) had.add(id);
+      }
+      const same = (a: Iterable<number>, z: Iterable<number>) => [...a].sort().join() === [...z].sort().join();
+      const spent = (route.masteries.start[s.id] ?? []).map((m) => m[0]);
+      if (!same([...had, ...spent], nodes) || !(route.sets?.start[s.id] ?? [[], []]).every((x, n) => same(x, sets?.[n] ?? []))) say(s.id, "another tree than builds-ref.json was made of (run scripts/leveling-builds.mjs)");
+    }
+    for (const v of variantsOf(b)) {
       const links = shownIn(s.links, v);
       const main = shownIn(s.main ?? [], v);
       if (main.length > 1) say(s.id, `${v}: more than one main skill`);
@@ -548,13 +591,16 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
       }
       if (main.length && !main.some((m) => [m.clear, m.boss].includes(links[0]!.gems[0]) || links.some((l) => l.gems[0] === m.clear))) say(s.id, `${v}: neither main skill leads a link`);
       if (!shownIn(s.ready.have, v).length) say(s.id, `ready: none in the variant ${v}`);
-      const route = refs.routes[b.id]!;
       const turned = b.ascend.filter((a) => b.stages.findIndex((x) => x.id === a.stage) <= i).flatMap((a) => a.names.flatMap((n) => refs.passives[n]!.stats));
       const most = SET_POINTS + turned.reduce((n, l) => n + Number(/^(\d+) Passive Skill Points become Weapon Set Skill Points$/.exec(l)?.[1] ?? 0), 0);
       const points = b.stages.slice(0, i + 1).reduce((n, x) => n + route.taken[v][x.id]!.length - (route.refunded[v][x.id]?.length ?? 0), route.masteries[v][s.id]?.length ?? 0) + Math.max(0, ...(route.sets?.[v][s.id] ?? []).map((x) => x.length));
       for (const [n, x] of (route.sets?.[v][s.id] ?? []).entries()) if (x.length > most) say(s.id, `${v}: ${x.length} passives of weapon set ${n + 1}, a character has ${most} points for each`);
-      if (points > s.to - 1 + QUEST_POINTS[b.game]) say(s.id, `${v}: ${points} passives to there, a character of level ${s.to} has ${s.to - 1 + QUEST_POINTS[b.game]} points`);
-      for (const part of ["links", "passives", "gear", "steps", "wrong"] as const) if (!shownIn(s[part] as Only[], v).length) say(s.id, `${part}: none in the variant ${v}`);
+      // some passives of the ascendancies give a point
+      const given = route.ascended[s.id]!.flatMap((id) => route.way[id]?.stats ?? Object.values(refs.passives).find((p) => p.node === id)?.stats ?? []).reduce((n, l) => n + Number(/^Grants (\d+) Passive Skill Points?$/.exec(l)?.[1] ?? 0), 0);
+      const all = s.to - 1 + QUEST_POINTS[b.game] + given;
+      if (points > all) say(s.id, `${v}: ${points} passives to there, a character of level ${s.to} has ${all} points`);
+      // with its author's tree a stage may have no notable to name
+      for (const part of ["links", ...(s.tree ? [] : ["passives" as const]), "gear", "steps", "wrong"] as const) if (!shownIn(s[part] as Only[], v).length) say(s.id, `${part}: none in the variant ${v}`);
       for (const l of links) {
         const [first, ...rest] = l.gems.map((g) => refs.gems[g]!);
         if (!first) {
@@ -592,4 +638,19 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
     }
   });
   return out;
+}
+
+/** What the reader of the checks should know that keeps no guide from shipping: where it is not its author's. */
+export function notesOf(b: Build, refs: GameRef): string[] {
+  if (!b.stages.some((s) => s.tree)) return [`${b.id}: the way through the passive tree is not the author's: no "tree"`];
+  const route = refs.routes[b.id];
+  if (!route) return [];
+  const named = new Set(b.stages.flatMap((s) => s.passives.flatMap((p) => p.names)));
+  return b.stages.flatMap((s) => {
+    const taken = new Set([...route.taken.start[s.id]!, ...(route.sets?.start[s.id] ?? []).flat()]);
+    const passed = [...taken].flatMap((id) => route.way[id]?.name ?? []).filter((n) => !named.has(n));
+    const said = s.passives.flatMap((p) => p.drop ?? []);
+    const gone = (route.refunded.start[s.id] ?? []).flatMap((id) => route.way[id]?.name ?? Object.entries(refs.passives).find(([, p]) => p.node === id)?.[0] ?? []).filter((n) => !said.includes(n));
+    return [...(passed.length ? [`${b.id}: ${s.id}: taken and not named in "passives": ${passed.join(", ")}`] : []), ...(gone.length ? [`${b.id}: ${s.id}: refunded and not named in "drop": ${gone.join(", ")}`] : [])];
+  });
 }

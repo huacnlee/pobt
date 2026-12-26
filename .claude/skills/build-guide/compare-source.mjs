@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { dataOf, guides } from "../../../scripts/leveling-builds.mjs";
 import { shownIn } from "../../../src/leveling/core/builds.ts";
-import { takenBy } from "../../../src/leveling/core/guide-page.ts";
+import { setsOf, takenBy } from "../../../src/leveling/core/guide-page.ts";
 import { readSource } from "./read-source.mjs";
 
 /** A guide's stages in the form read-source.mjs gives a source's; `passed`: notables only on the way to those it names. */
@@ -21,15 +21,19 @@ export function stagesOfGuide(b, variant, route, data) {
   return b.stages.map((s) => {
     for (const a of b.ascend.filter((x) => x.stage === s.id)) ascended = [...ascended.filter((n) => !a.drop?.includes(n)), ...a.names];
     for (const p of shownIn(s.passives, variant)) named = [...named.filter((n) => !p.drop?.includes(n)), ...(p.anoint ? [] : p.names)];
+    const sets = setsOf(route, s, variant);
     const { had, now } = takenBy(b, route, s, variant);
-    const way = [...had, ...now].map((id) => nodes.get(id)).filter((n) => n && (n.isNotable || n.isKeystone)).map((n) => n.name);
+    const way = [...had, ...now, ...sets.flat()].map((id) => nodes.get(id)).filter((n) => n && (n.isNotable || n.isKeystone)).map((n) => n.name);
+    // an author's tree says itself what is gone, and which set has what is there
+    if (s.tree) named = named.filter((n) => way.includes(n));
+    const setOf = (n) => sets.findIndex((ids) => ids.some((id) => nodes.get(id)?.name === n)) + 1;
     return {
       id: s.id,
       title: `${s.id} (${s.from}-${s.to}${s.acts.length ? `, act ${s.acts.join(", ")}` : ", maps"})`,
       span: { levels: [s.from, s.to], ...(s.acts.length ? { acts: s.acts.map(Number) } : {}) },
       maps: !s.acts.length,
       links: shownIn(s.links, variant).map((l) => ({ gems: l.gems, from: null, optional: l.optional })),
-      passives: { names: new Map([...named.map((n) => [n, { ascendancy: false }]), ...ascended.map((n) => [n, { ascendancy: true }])]), points: had.length + now.length },
+      passives: { names: new Map([...named.map((n) => [n, { ascendancy: false, ...(setOf(n) ? { set: setOf(n) } : {}) }]), ...ascended.map((n) => [n, { ascendancy: true }])]), points: had.length + now.length },
       passed: new Set(way),
       uniques: [...new Set(shownIn(s.gear, variant).flatMap((g) => g.uniques ?? []))],
       unknown: [],

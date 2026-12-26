@@ -3,9 +3,9 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Build, piecesOf, type Refs, shownIn, type Terms, VARIANTS, wordsIn } from "../builds";
+import { type Build, piecesOf, type Refs, shownIn, type Terms, variantsOf, wordsIn } from "../builds";
 import type { Campaign } from "../campaign";
-import { takenBy } from "../guide-page";
+import { setsOf, takenBy } from "../guide-page";
 import { chapterFile, type Entry, fnv, giverOf, levelsOf, type PlannerWords, wholeFile } from "../planner-file";
 
 const leveling = join(import.meta.dir, "../..");
@@ -39,13 +39,13 @@ interface Planner {
   inventory_slots: Entry[];
 }
 const LISTS = ["passives", "skills", "inventory_slots"] as const;
-const FIELDS: Record<string, string> = { id: "string", inventory_id: "string", slot_x: "number", slot_y: "number", level_interval: "object", unique_name: "string", additional_text: "string", support_skills: "object" };
+const FIELDS: Record<string, string> = { id: "string", weapon_set: "number", inventory_id: "string", slot_x: "number", slot_y: "number", level_interval: "object", unique_name: "string", additional_text: "string", support_skills: "object" };
 const SLOTS = ["Weapon1", "Offhand1", "Weapon2", "Offhand2", "Helm1", "Amulet1", "Ring1", "Ring2", "Gloves1", "Boots1", "Belt1", "BodyArmour1", "Flask1", "Charm1"];
 const shownAt = (p: Planner, level: number) => {
   const at = (list: Entry[]) => list.filter((e) => !e.level_interval || (e.level_interval[0] <= level && level <= e.level_interval[1])).map(({ level_interval: _, ...e }) => e);
   return { passives: at(p.passives), skills: at(p.skills), inventory_slots: at(p.inventory_slots) };
 };
-const all = guides.flatMap((b) => (["en", "zh-rCN"] as const).flatMap((lang) => VARIANTS.map((v) => ({ b, lang, v }))));
+const all = guides.flatMap((b) => (["en", "zh-rCN"] as const).flatMap((lang) => variantsOf(b).map((v) => ({ b, lang, v }))));
 
 test("the mark's sum is the app's", () => expect(fnv("冰喷 POBT")).toBe("9c32e365"));
 
@@ -80,7 +80,8 @@ describe("a guide's files", () => {
         const gems = new Map(Object.values(refs.gems).map((g) => [g.id, g]));
         for (const e of p.skills) {
           expect(gems.get(e.id!)!.support).toBe(false);
-          for (const s of e.support_skills ?? []) expect(gems.get(s.id)!.support).toBe(true);
+          // a meta gem holds skills
+          for (const s of e.support_skills ?? []) expect(gems.get(s.id)!.support || !!gems.get(e.id!)!.meta).toBe(true);
         }
         for (const e of p.inventory_slots) {
           expect(SLOTS).toContain(e.inventory_id!);
@@ -98,7 +99,9 @@ describe("a guide's files", () => {
         for (const level of [from, to]) for (const list of LISTS) expect(order(shownAt(p, level)[list])).toEqual(order(chapter[list]));
         const { had, now } = takenBy(b, refs.routes[b.id]!, s, v);
         const taken = [...had, ...now, ...refs.routes[b.id]!.ascended[s.id]!].map((id) => refs.keys![id]!);
-        expect(chapter.passives.map((e) => e.id!).sort()).toEqual([...new Set(taken)].sort());
+        const inSet = (n?: number) => chapter.passives.filter((e) => e.weapon_set === n).map((e) => e.id!).sort();
+        expect(inSet()).toEqual([...new Set(taken)].sort());
+        setsOf(refs.routes[b.id]!, s, v).forEach((ids, n) => expect(inSet(n + 1)).toEqual(ids.map((id) => refs.keys![id]!).sort()));
         const linked = Object.fromEntries(Object.entries(refs.gems).map(([n, g]) => [g.id, n]));
         expect(chapter.skills.map((e) => [e.id!, ...(e.support_skills ?? []).map((x) => x.id)].map((id) => linked[id]!))).toEqual(shownIn(s.links, v).map((l) => l.gems));
         // a skill of the ascendancy's is said to be one, and only once its passive is taken; a gem never is

@@ -2,8 +2,8 @@
 // whole guide in one file, each thing shown at the levels of its chapters (`level_interval`), or a file for each chapter.
 // The app writes them into the game's folder (ext/pobt-native/src/planner_files.rs), the website serves them. Path of
 // Building's own exporter is not used: it knows no levels and no words of a guide's. No NSH in it.
-import { type Build, type GameRef, type Gear, type LinkGroup, shownIn, type Slot, type Stage, type Variant, type Words } from "./builds";
-import { authorsOf, takenBy } from "./guide-page";
+import { type Build, type GameRef, type Gear, type LinkGroup, shownIn, type Slot, type Stage, treeOf, type Variant, type Words } from "./builds";
+import { authorsOf, setsOf, takenBy } from "./guide-page";
 
 /** Where the game reads its builds, in the player's Documents. */
 export const PLANNER_FOLDER = "My Games\\Path of Exile 2\\BuildPlanner";
@@ -25,8 +25,8 @@ export interface PlannerFile {
 
 const GUIDES = { en: "https://huacnlee.github.io/pobt/guides/", "zh-rCN": "https://huacnlee.github.io/pobt/zh-CN/guides/" };
 const SAY = {
-  en: { rich: " (currency)", set: (n: number) => `Weapon set ${n}. `, optional: "Optional. ", when: "Change: ", instead: "Without it: ", anoint: "Anoint: ", given: (n: string) => `Given by your ascendancy passive ${n}: there is no gem of it to find. `, colon: ": ", list: ", " },
-  "zh-rCN": { rich: "（有通货）", set: (n: number) => `武器组 ${n}。`, optional: "可选。", when: "何时换：", instead: "没有的话：", anoint: "涂油：", given: (n: string) => `升华天赋「${n}」给的技能，不用找宝石。`, colon: "：", list: "、" },
+  en: { rich: " (currency)", set: (n: number) => `Weapon set ${n}. `, optional: "Optional. ", when: "Change: ", instead: "Without it: ", anoint: "Anoint: ", str: "Choose Strength.", dex: "Choose Dexterity.", int: "Choose Intelligence.", given: (n: string) => `Given by your ascendancy passive ${n}: there is no gem of it to find. `, colon: ": ", list: ", " },
+  "zh-rCN": { rich: "（有通货）", set: (n: number) => `武器组 ${n}。`, optional: "可选。", when: "何时换：", instead: "没有的话：", anoint: "涂油：", str: "选力量。", dex: "选敏捷。", int: "选智慧。", given: (n: string) => `升华天赋「${n}」给的技能，不用找宝石。`, colon: "：", list: "、" },
 };
 
 /** The planner's slots of a place, as the game's own table of them names them (Path of Building's
@@ -76,6 +76,8 @@ function linkText(refs: GameRef, l: LinkGroup, w: PlannerWords): string {
 /** A thing of the planner's: a passive, a skill or a piece of gear, `level_interval` the levels it is shown at. */
 export interface Entry {
   id?: string;
+  /** Of a passive only this weapon set has. */
+  weapon_set?: number;
   inventory_id?: string;
   slot_x?: number;
   slot_y?: number;
@@ -99,7 +101,12 @@ function entriesOf(b: Build, refs: GameRef, v: Variant, s: Stage, w: PlannerWord
     if (!k) throw new Error(`${b.id}: the game's id of passive ${id} is not known (run scripts/leveling-builds.mjs)`);
     return k;
   };
-  const passives = [...had, ...now, ...route.ascended[s.id]!].map((id) => ({ id: key(id), ...(why.has(id) ? { additional_text: why.get(id) } : {}) }));
+  const chosen = new Map(Object.entries((s.tree && treeOf(s.tree).attributes) ?? {}).flatMap(([k, ids]) => ids.map((id) => [id, say[k as "str" | "dex" | "int"]] as const)));
+  const passive = (id: number, set?: number) => {
+    const text = why.get(id) ?? chosen.get(id);
+    return { id: key(id), ...(set ? { weapon_set: set } : {}), ...(text ? { additional_text: text } : {}) };
+  };
+  const passives = [...[...had, ...now, ...route.ascended[s.id]!].map((id) => passive(id)), ...setsOf(route, s, v).flatMap((ids, i) => ids.map((id) => passive(id, i + 1)))];
   const skills = shownIn(s.links, v).map((l) => ({
     id: refs.gems[l.gems[0]!]!.id,
     additional_text: linkText(refs, l, w),

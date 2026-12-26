@@ -5,7 +5,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import type { Build, Refs } from "../../src/leveling/core/builds";
+import { type Build, type Refs, variantsOf } from "../../src/leveling/core/builds";
 import type { Card } from "../src/lib/guides";
 import { LEAGUE_DAYS, LEAGUES, LEAGUES_CHECKED } from "../src/lib/leagues";
 import { inTencent, type TencentWords, tradeHref } from "../src/lib/trade";
@@ -78,7 +78,9 @@ describe("a guide's page", () => {
         expect(html).toContain(words(b.name));
         // every stage and both variants are read with no script
         for (const s of b.stages) expect(html).toContain(`id="${s.id}"`);
-        for (const v of ["start", "rich"]) expect(html).toContain(`data-only="${v}"`);
+        for (const v of variantsOf(b)) expect(html).toContain(`data-only="${v}"`);
+        // the choice of them, only where there is one
+        expect(html.includes('id="v-rich"')).toBe(!!b.variants.rich);
         const ld = all(html, /<script type="application\/ld\+json">([\s\S]+?)<\/script>/g).flatMap((x) => JSON.parse(x) as Record<string, unknown>[]);
         expect(ld.map((x) => x["@type"])).toEqual(["Article", "BreadcrumbList"]);
         // nothing said that nobody said
@@ -132,7 +134,7 @@ describe("a guide's page", () => {
         // the first chapter is all new, so nothing in it is marked as it
         expect(html.slice(html.indexOf(`id="${b.stages[0]!.id}"`), html.indexOf(`id="${b.stages[1]!.id}"`))).not.toContain('class="fresh"');
         const codes = all(html, /data-copy-text="(eNr[^"]+|eN[^"]+)"/g);
-        expect(codes).toHaveLength(2);
+        expect(codes).toHaveLength(variantsOf(b).length);
         for (const code of codes) expect(inflateSync(Buffer.from(code, "base64url")).toString("utf8")).toContain(`treeVersion="${refs[b.game].tree}"`);
       });
 });
@@ -202,7 +204,7 @@ describe("the vendor's search", () => {
 describe("the game's build planner", () => {
   const files = readdirSync(join(dist, "guides/planner")).sort();
   test("a file for each Path of Exile 2 guide, its variants and chapters, in both languages; none of Path of Exile's", () => {
-    const want = builds.filter((b) => b.game === "poe2").flatMap((b) => ["start", "rich"].flatMap((v) => [[], ...b.stages.map((s) => [s.id])].flatMap((s) => ["en", "zh-CN"].map((l) => `${[b.id, v, ...s, l].join(".")}.build`))));
+    const want = builds.filter((b) => b.game === "poe2").flatMap((b) => variantsOf(b).flatMap((v) => [[], ...b.stages.map((s) => [s.id])].flatMap((s) => ["en", "zh-CN"].map((l) => `${[b.id, v, ...s, l].join(".")}.build`))));
     expect(files).toEqual(want.sort());
     for (const f of files) {
       const p = JSON.parse(read(`guides/planner/${f}`)) as { name: string; passives: unknown[]; skills: unknown[] };

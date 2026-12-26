@@ -12,7 +12,7 @@ import { dataOf } from "../../../scripts/leveling-builds.mjs";
 
 /** The levels or acts a stage's title says it is for ("Lvl 23-46", "52+", "Act 3 to Act 6"); null: it does not say. */
 export function spanOf(title) {
-  const act = /\bacts?\s*(\d+)(?:\s*(?:-|–|to|&|and)\s*(?:act\s*)?(\d+))?/i.exec(title);
+  const act = /\bacts?\s*(\d+)(?:\s*(?:-|–|\+|to|&|and)\s*(?:act\s*)?(\d+))?/i.exec(title);
   if (act) return { acts: [Number(act[1]), Number(act[2] ?? act[1])] };
   const level = /\b(?:lvl|levels?|lv)\.?\s*(\d+)(?:\s*(?:-|–|to)\s*(\d+)|\s*(\+))?/i.exec(title);
   if (level) return { levels: [Number(level[1]), level[2] ? Number(level[2]) : level[3] ? 100 : Number(level[1])] };
@@ -53,6 +53,24 @@ function passivesOf(list, index, unknown) {
   return { names, points: main.size, sets: [sets[1].size, sets[2].size], ascendancy: ascendancy.size };
 }
 
+/** The passives of a .build file, without the list some exporters put after them: the attribute chosen in each passive that
+ * gives any, those not taken yet as well. It is known by its place, the plain attribute passives at the end that name no
+ * weapon set, after the ascendancy's; in a file with none of those, after the last one that comes again. */
+function takenOf(list, index) {
+  const at = list.map((p) => (typeof p === "string" ? { id: p } : p));
+  const plain = (p) => index.named.get(p.id)?.name === "Attribute" && !("weapon_set" in p) && !p.additional_text;
+  let first = at.length;
+  while (first && plain(at[first - 1])) first--;
+  if (!index.named.get(at[first - 1]?.id)?.ascendancyName) {
+    // the last of those taken run into it
+    const again = (i) => at.slice(i + 1).some((p) => p.id === at[i].id);
+    if (!at.slice(0, first).some((p) => at.slice(first).some((x) => x.id === p.id)) && !at.slice(first).some((_, i) => again(first + i))) return { taken: at, choices: [] };
+    while (first < at.length && again(first)) first++;
+  }
+  const taken = at.slice(0, first);
+  return { taken, choices: at.slice(first).filter((p) => !taken.some((x) => x.id === p.id)).map((p) => p.id) };
+}
+
 /** A stage of a .build file's text; `level`: only what the file shows a character of that level. */
 export function stageOfPlanner(text, index, title, level) {
   const b = JSON.parse(text);
@@ -69,12 +87,14 @@ export function stageOfPlanner(text, index, title, level) {
   const from = (x) => x.level_interval?.[0] ?? null;
   const links = (b.skills ?? []).map((s) => ({ gems: [s.id, ...(s.support_skills ?? []).map((x) => x.id)].map(gem), from: from(s) }));
   const gear = (b.inventory_slots ?? []).map((s) => ({ at: s.inventory_id, lines: String(s.additional_text ?? s.unique_name ?? "").split(/\r?\n/).map(strip).filter(Boolean), from: from(s) }));
-  return stage(b.name ?? title, links, (b.passives ?? []).map((p) => ({ id: p.id, set: p.weapon_set })), gear, index, unknown, b.ascendancy);
+  const { taken, choices } = takenOf(b.passives ?? [], index);
+  const out = stage(b.name ?? title, links, taken.map((p) => ({ id: p.id, set: p.weapon_set || undefined, attribute: /^Allocate (Str|Dex|Int)/.exec(p.additional_text ?? "")?.[1].toLowerCase() })), gear, index, unknown, b.ascendancy);
+  return { ...out, choices };
 }
 
 function stage(title, links, passives, gear, index, unknown, ascendancy) {
   const uniques = [...new Set(gear.flatMap((g) => g.lines.slice(0, 2)).filter((l) => index.unique.has(l)))];
-  return { title, span: spanOf(title), ascendancy, links, passives: passivesOf(passives, index, unknown), gear, uniques, unknown: [...new Set(unknown)] };
+  return { title, span: spanOf(title), ascendancy, links, passives: passivesOf(passives, index, unknown), taken: passives, gear, uniques, unknown: [...new Set(unknown)] };
 }
 
 const unescape = (s) => s.replace(/&(lt|gt|quot|apos|amp|#(\d+));/g, (_, k, n) => (n ? String.fromCodePoint(Number(n)) : { lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" }[k]));
@@ -101,6 +121,10 @@ export function stagesOfXml(xml, index) {
     for (const set of [1, 2]) {
       const nodes = new Set((elements(spec?.inner ?? "", `WeaponSet${set}`)[0]?.nodes ?? "").split(",").filter(Boolean).map(Number));
       for (const p of passives) if (nodes.has(p.id)) p.set = set;
+    }
+    // the attribute chosen in a passive that gives any
+    for (const o of elements(spec?.inner ?? "", "AttributeOverride")) {
+      for (const k of ["str", "dex", "int"]) for (const id of (o[`${k}Nodes`] ?? "").split(",").filter(Boolean)) for (const p of passives) if (p.id === Number(id)) p.attribute = k;
     }
     const links = elements(of(sets, title)?.inner ?? "", "Skill")
       .filter((s) => s.enabled !== "false")

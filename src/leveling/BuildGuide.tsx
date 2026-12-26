@@ -9,7 +9,7 @@ import { appGame, chooseAppGame } from "../app-settings";
 import { GameArt, needArt } from "../editor/art";
 import { tr } from "../editor/i18n";
 import { Badge, Button, Card, Checkbox, Empty, Framed, HoverCard, Icon, type IconName, Row, Rule, Segmented, Spinner, toast } from "../ui";
-import { baseSearch, type Build, type Gear, gearSearch, type LinkGroup, type Sample, shownIn, type Stage, stageAt, type Step, stepsIn, uniqueSearch, VARIANTS, type Words } from "./core/builds";
+import { baseSearch, type Build, type Gear, gearSearch, type LinkGroup, type Sample, shownIn, type Stage, stageAt, type Step, stepsIn, uniqueSearch, variantIn, VARIANTS, type Words } from "./core/builds";
 import type { Campaign } from "./core/campaign";
 import { ascendIn, authorsOf, goneGems, linksOf, linksText, mainLink, newGems, pobCode, pobXml, sheetOf, type TargetKey, targetsOf } from "./core/guide-page";
 import { askedStage, buildOf, builds, buy, choose, gameName, keep, kept, notCheckedFor, refs, stepKey, tick, tradeUrl, untickAll } from "./build-choice";
@@ -402,7 +402,7 @@ function Compare(props: { c: Context }) {
           {(v) => <Text class={`flex-1 text-sm font-semibold ${props.c.variant === v() ? "text-primary" : "text-muted-foreground"}`}>{variantName(v())}</Text>}
         </Each>
       </View>
-      <Each of={props.c.build.compare}>
+      <Each of={props.c.build.compare ?? []}>
         {(r) => (
           <View class="flex-row gap-3 border-t border-border py-2">
             <Text class="w-28 text-sm font-medium text-muted-foreground">{words(r().what)}</Text>
@@ -431,7 +431,7 @@ function Credits(props: { c: Context }) {
               <Text class="text-sm font-semibold text-foreground">{x().author}</Text>
               <Button label={x().title} icon="external-link" size="sm" variant="ghost" onPress={() => openUrl(x().link)} />
             </View>
-            <Rich c={props.c} text={x().note} class="text-sm text-muted-foreground" />
+            <If when={x().note}>{(n) => <Rich c={props.c} text={n()} class="text-sm text-muted-foreground" />}</If>
           </View>
         )}
       </Each>
@@ -446,9 +446,11 @@ function About(props: { c: Context }) {
       <Part title={t("leveling.build.rotation")}>
         <KeyBar c={props.c} />
       </Part>
-      <Part title={t("leveling.build.compare")}>
-        <Compare c={props.c} />
-      </Part>
+      <If when={b().variants.rich}>
+        <Part title={t("leveling.build.compare")}>
+          <Compare c={props.c} />
+        </Part>
+      </If>
       <Columns>
         <Column>
           <Part title={t("leveling.build.why")}>
@@ -653,7 +655,7 @@ function Next(props: { c: Context; stage: Stage; onStage: (id: string) => void }
 
 function Shown(props: { build: Build; w: Watched | undefined; campaign: Campaign; onArea?: (id: string) => void }) {
   const b = () => props.build;
-  const c = (): Context => ({ build: b(), data: refs()![b().game], campaign: props.campaign, variant: kept()[b().game].variant, onArea: props.onArea });
+  const c = (): Context => ({ build: b(), data: refs()![b().game], campaign: props.campaign, variant: variantIn(b(), kept()[b().game].variant), onArea: props.onArea });
   const here = computed(() => hereIn(b(), props.w, props.campaign)?.id ?? null);
   // the stage the player is at, until they choose another (or one was asked for as the page opened); going on to the
   // next shows that one
@@ -676,9 +678,11 @@ function Shown(props: { build: Build; w: Watched | undefined; campaign: Campaign
     <View class="gap-6" testID="build-guide" onLayout={(e) => width.set(Math.floor(e.bounds.size.width))}>
       <Head c={c()} />
       <View class="flex-row flex-wrap items-center gap-3">
-        <Segmented label={t("leveling.build.variant")} items={variantItems()} value={c().variant} onChange={(v) => choose(b().game, { variant: v })} />
+        <If when={b().variants.rich}>
+          <Segmented label={t("leveling.build.variant")} items={variantItems()} value={c().variant} onChange={(v) => choose(b().game, { variant: v })} />
+        </If>
         <View class="min-w-60 flex-1">
-          <Rich c={c()} text={b().variants[c().variant]} class="text-sm text-muted-foreground" />
+          <Rich c={c()} text={b().variants[c().variant] ?? b().variants.start} class="text-sm text-muted-foreground" />
         </View>
         <Button label={t("leveling.build.whole")} icon="maximize" size="sm" selected={kept().brief} testID="show-setup" onPress={() => keep({ brief: !kept().brief })} />
         <If when={ticked()}>
@@ -739,7 +743,7 @@ export function BuildNow(props: { w: Watched; campaign: Campaign; area: string |
         }
       >
         {(x) => {
-          const c = (): Context => ({ build: x(), data: refs()![x().game], campaign: props.campaign, variant: kept()[x().game].variant, onArea: props.onArea });
+          const c = (): Context => ({ build: x(), data: refs()![x().game], campaign: props.campaign, variant: variantIn(x(), kept()[x().game].variant), onArea: props.onArea });
           const stage = () => hereIn(x(), props.w, props.campaign) ?? x().stages[0]!;
           const actOf = () => (props.area ? props.campaign.areas[props.area]?.act : undefined);
           // the area shown may be another act's than the player's

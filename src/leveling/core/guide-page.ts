@@ -1,6 +1,6 @@
 // What a build guide's page is made of, for the app (../BuildGuide.tsx) and the website (website/src/pages/guides): what
 // is new in a stage, the part of the passive tree to draw, the texts to copy. No NSH in it.
-import { type Build, type GameRef, type Gear, type LinkGroup, namesOf, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Targets, type Variant, VARIANTS } from "./builds";
+import { type Build, type GameRef, type Gear, type LinkGroup, namesOf, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Targets, treeOf, type Variant, VARIANTS } from "./builds";
 
 export const linksOf = (s: Stage, v: Variant): LinkGroup[] => shownIn(s.links, v);
 
@@ -265,6 +265,12 @@ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
 /** The links of a stage a build holds: a skill an ascendancy passive gives comes with the tree, not as a gem. */
 export const pobLinks = (refs: GameRef, s: Stage, v: Variant): LinkGroup[] => linksOf(s, v).filter((l) => refs.gems[l.gems[0]!]!.tier !== 0);
 
+/** The attributes the author chose, as Path of Building keeps them. */
+const attributesOf = (s: Stage): string => {
+  const a = s.tree && treeOf(s.tree).attributes;
+  return a ? `<Overrides><AttributeOverride ${(["str", "dex", "int"] as const).map((k) => `${k}Nodes="${(a[k] ?? []).join(",")}"`).join(" ")}/></Overrides>` : "";
+};
+
 /** The guide as a Path of Building build: each stage a loadout (a tree and a skill set of the same title), `shown` the
  * one open. `title`: a stage's name. */
 export function pobXml(b: Build, refs: GameRef, v: Variant, shown: Stage, title: (s: Stage) => string): string {
@@ -281,7 +287,7 @@ export function pobXml(b: Build, refs: GameRef, v: Variant, shown: Stage, title:
     const effects = masteries.length ? ` masteryEffects="${masteries.map((m) => `{${m.join(",")}}`).join(",")}"` : "";
     const chosen = asc.length ? cls.ascendancy : 0;
     const id = b.game === "poe2" ? ` classInternalId="${cls.class}"${chosen ? ` ascendancyInternalId="${cls.id}"` : ""}` : "";
-    return `<Spec title="${escape(title(s))}" treeVersion="${refs.tree}" classId="${cls.class}" ascendClassId="${chosen}"${id} nodes="${nodes}"${effects}>${own.map((ids, i) => (ids.length ? `<WeaponSet${i + 1} nodes="${ids.join(",")}"/>` : "")).join("")}</Spec>`;
+    return `<Spec title="${escape(title(s))}" treeVersion="${refs.tree}" classId="${cls.class}" ascendClassId="${chosen}"${id} nodes="${nodes}"${effects}>${own.map((ids, i) => (ids.length ? `<WeaponSet${i + 1} nodes="${ids.join(",")}"/>` : "")).join("")}${attributesOf(s)}</Spec>`;
   });
   const sets = b.stages.map((s, i) => {
     const groups = pobLinks(refs, s, v).map((l) => {

@@ -123,7 +123,7 @@ export function findingsOf(b, was, now, terms) {
     // no route is tried while a name is missing: what is left here is not in the data
     if (gone.has(key)) continue;
     const to = m.why.startsWith("not in") ? renamed(m.kind, m.name, was.ref, now.data) : null;
-    if (m.kind === "passive" && /refunded in|no way to it/.test(m.why)) continue;
+    if (m.kind === "passive" && /(refunded|named) in|no way to it/.test(m.why)) continue;
     gone.add(key);
     if (to) names.set(key, to);
     if (m.kind === "ascendancy") say("head", 2, `ascendancy ${m.name} is gone`);
@@ -135,7 +135,7 @@ export function findingsOf(b, was, now, terms) {
   const rest = [];
   const ref = refOf(b.game, now.data, [c], (m) => rest.push(m));
   for (const m of rest) {
-    const stage = /refunded in (\S+?),/.exec(m.why)?.[1];
+    const stage = m.kind === "tree" ? m.name.split(":")[0] : /(?:refunded|named) in (\S+?),/.exec(m.why)?.[1];
     say(stage ?? at(m.kind === "mastery" ? "passive" : m.kind, m.kind === "mastery" ? m.name.split(":")[0] : m.name), 2, `${m.kind} "${m.name}": ${m.why}`);
   }
 

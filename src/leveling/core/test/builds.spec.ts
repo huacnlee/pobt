@@ -4,7 +4,7 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import { behind, type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, VARIANTS, wordsIn } from "../builds";
+import { behind, type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, notesOf, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, VARIANTS, wordsIn } from "../builds";
 import { authorsOf, BOARD, boardOf, gemLevel, goneGems, mainGems, merchantSearch, newGems, pobCode, pobXml, sheetOf, statLines, stepOf, takenBy, targetsOf, treePart } from "../guide-page";
 import type { Campaign } from "../campaign";
 
@@ -83,12 +83,83 @@ describe("a fault is found", () => {
   test("a guide that does not say whose it is made from, or an example that is nobody's", () => {
     expect(changed(deadeye, (b) => (b.credits = []))).toContain("whose guides is it made from?");
     expect(changed(deadeye, (b) => delete (b as Partial<Build>).credits)).toContain('no "credits"');
-    expect(changed(deadeye, (b) => (b.credits[0]!.link = "bilibili"))).toContain("an author, a title, a link and a note");
+    expect(changed(deadeye, (b) => (b.credits[0]!.link = "bilibili"))).toContain("an author, a title and a link");
     expect(changed(deadeye, (b) => (b.stages.find((s) => s.sample)!.sample!.by = "nobody"))).toContain("nobody is not in the credits");
+  });
+  test("a tree of some stages only; one the reference was not made of", () => {
+    expect(changed(permafrost, (b) => b.stages.forEach((s, i) => (i ? delete s.tree : (s.tree = [1]))))).toMatch(/tree: none of act2, .*: every stage has its author's, or none has/);
+    expect(changed(permafrost, (b) => b.stages.forEach((s) => (s.tree = [1])))).toContain("another tree than builds-ref.json was made of");
+  });
+  test("a comparison, or a thing of one variant, in a guide of one", () => {
+    expect(changed(permafrost, (b) => (delete b.variants.rich, (b.compare = [{ what: b.name, start: b.name, rich: b.name }])))).toContain('compare: no "rich" to compare with');
+    expect(changed(permafrost, (b) => (delete b.variants.rich, (b.stages[0]!.links[0]!.only = "start")))).toContain('act1: "only" in a guide of one variant');
+    expect(changed(permafrost, (b) => ((b.variants.rich = b.name), delete b.compare))).toContain("compare: empty");
   });
   test("a key the format does not have", () => {
     expect(changed(deadeye, (b) => ((b as unknown as Record<string, unknown>).video = "x"))).toContain('"video" is not of the format');
   });
+});
+
+test("a guide its author gives for one variant, and credits with nothing to say, are whole", () => {
+  expect(changed(deadeye, (b) => {
+    delete b.variants.rich;
+    delete b.compare;
+    for (const c of b.credits) delete c.note;
+    const start = <T extends { only?: string }>(list: T[]) => list.filter((x) => x.only !== "rich").map(({ only: _, ...x }) => x as T);
+    b.first = start(b.first);
+    for (const s of b.stages) {
+      [s.links, s.passives, s.gear, s.steps, s.wrong] = [start(s.links), start(s.passives), start(s.gear), start(s.steps), start(s.wrong)];
+      s.ready.have = start(s.ready.have);
+      if (s.main) s.main = start(s.main);
+    }
+  })).toBe("");
+});
+
+test("a way through the tree that is not the author's is said", () => {
+  expect(notesOf({ ...permafrost, stages: permafrost.stages.map(({ tree: _, ...s }) => s) }, refs.poe2).join()).toContain("not the author's");
+});
+
+describe.skipIf(!process.env.POB_DIR || !process.env.POB2_DIR)("an author's tree", () => {
+  // the shortest way of a guide as if an author had taken it: the same way has to come out
+  for (const [was, dir] of [[deadeye, process.env.POB_DIR!], [permafrost, process.env.POB2_DIR!]] as const)
+    test(was.game, async () => {
+      const { dataOf, refOf } = await import("../../../../scripts/leveling-builds.mjs");
+      const data = dataOf(was.game, dir);
+      const b = structuredClone(was);
+      delete b.variants.rich;
+      for (const s of b.stages) {
+        delete s.tree;
+        s.passives = shownIn(s.passives, "start").map(({ only: _, ...p }) => p);
+      }
+      const plain = refOf(b.game, data, [b]).routes[b.id];
+      const had = new Set<number>();
+      for (const s of b.stages) {
+        for (const id of plain.refunded.start[s.id] ?? []) had.delete(id);
+        for (const id of plain.taken.start[s.id]) had.add(id);
+        const nodes = [...had, ...(plain.masteries.start[s.id] ?? []).map((m: number[]) => m[0]!)];
+        const sets = plain.sets?.start[s.id];
+        s.tree = sets ? { nodes, sets } : nodes;
+      }
+      const sorted = (x: Record<string, number[]>) => Object.entries(x).filter(([, ids]) => ids.length).map(([k, ids]) => [k, [...ids].sort()]);
+      const { routes } = refOf(b.game, data, [b]);
+      for (const part of ["taken", "refunded"] as const) expect(sorted(routes[b.id][part].start)).toEqual(sorted(plain[part].start));
+      expect(routes[b.id].taken.rich).toEqual(routes[b.id].taken.start);
+
+      const wrong = (change: (nodes: number[], b: Build) => void) => {
+        const copy = structuredClone(b);
+        const t = copy.stages[0]!.tree!;
+        change(Array.isArray(t) ? t : t.nodes, copy);
+        const said: string[] = [];
+        refOf(b.game, data, [copy], (m: { kind: string; name: string; why: string }) => said.push(`${m.kind} ${m.name}: ${m.why}`));
+        return said.join("\n");
+      };
+      expect(wrong(() => {})).toBe("");
+      expect(wrong((nodes) => nodes.push(1))).toContain("no passive of the tree has this id");
+      expect(wrong((nodes) => nodes.push(plain.start))).toContain("a class's start");
+      expect(wrong((nodes) => nodes.shift())).toContain("nothing the character has leads to it");
+      const named = refOf(b.game, data, [b]).passives[b.stages.at(-1)!.passives.find((p) => !p.anoint && !p.set)!.names[0]!].node;
+      expect(wrong((_, x) => { const s = x.stages.at(-1)!; const t = s.tree!; const nodes = Array.isArray(t) ? t : t.nodes; nodes.splice(nodes.indexOf(named), 1); })).toContain("not in its tree");
+    });
 });
 
 test("a text's names", () => {

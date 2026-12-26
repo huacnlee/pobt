@@ -1,6 +1,6 @@
 // A Path of Exile 2 guide as files of the game's build planner, made as the site is built from the guide itself
 // (src/leveling/core/planner-file.ts): served by pages/guides/planner/[file].build.ts, offered by PlannerFiles.astro.
-import { type Stage, type Variant, VARIANTS } from "../../../src/leveling/core/builds";
+import { type Stage, type Variant, variantsOf } from "../../../src/leveling/core/builds";
 import { chapterFile, type PlannerFile, wholeFile } from "../../../src/leveling/core/planner-file";
 import { type Guide, guides, LANGUAGES } from "./guides";
 
@@ -19,4 +19,4 @@ export const plannerRoutes = (make: (id: string, language: (typeof LANGUAGES)[nu
   guides
     .filter((b) => b.game === "poe2")
     .flatMap((b) => LANGUAGES.map((l) => make(b.id, l)))
-    .flatMap((g) => VARIANTS.flatMap((v) => [undefined, ...g.b.stages].map((s) => ({ params: { file: slug(g, v, s) }, props: { text: plannerFile(g, v, s).text } }))));
+    .flatMap((g) => variantsOf(g.b).flatMap((v) => [undefined, ...g.b.stages].map((s) => ({ params: { file: slug(g, v, s) }, props: { text: plannerFile(g, v, s).text } }))));

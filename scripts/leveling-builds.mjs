@@ -1,12 +1,13 @@
 // What the game's data says of all the build guides name (src/leveling/builds/*.json): their gems, passives, uniques, bases
 // and the trade site's stats, read from Path of Building's own files into src/leveling/data/builds-ref.json. Run it when a
-// guide names something new, or when a league changes the data. It stops at a name the game does not have.
+// guide names something new, or when a league changes the data. It stops at a name the game does not have, and at an author's
+// tree (a stage's `tree`) that is not one: a passive that is not there, or that nothing leads to.
 //
 //   bun scripts/leveling-builds.mjs "<Path of Building Community>" "<Path of Building Community-PoE2>"
 //   … check   compares only, as the test does
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { faultsOf, namesOf, shownIn, SLOT_BASES, VARIANTS } from "../src/leveling/core/builds.ts";
+import { faultsOf, namesOf, notesOf, shownIn, SLOT_BASES, treeOf, VARIANTS } from "../src/leveling/core/builds.ts";
 import { luaTable } from "./lua-table.mjs";
 
 const root = join(import.meta.dir, "..");
@@ -100,8 +101,8 @@ const ANGLES = {
 };
 
 /** The tree as a map: each passive's place, kind and neighbours by id, and where each class starts; `ascendancy`: that
- * one's own passives in place of the tree's. */
-function mapOf(game, tree, ascendancy) {
+ * one's own passives in place of the tree's; `locked`: with those another passive has to unlock. */
+export function mapOf(game, tree, ascendancy, locked) {
   const { orbitRadii, skillsPerOrbit, orbitAnglesByOrbit } = tree.constants;
   const angle = (orbit, i) => (orbitAnglesByOrbit ? orbitAnglesByOrbit[orbit][i] : ((ANGLES[skillsPerOrbit[orbit]]?.[i] ?? (360 * i) / skillsPerOrbit[orbit]) * Math.PI) / 180);
   const nodes = new Map();
@@ -110,7 +111,7 @@ function mapOf(game, tree, ascendancy) {
   for (const n of Object.values(tree.nodes)) {
     // Path of Exile 2's groups are counted from 1
     const g = n && (game === "poe2" && Array.isArray(tree.groups) ? tree.groups[n.group - 1] : tree.groups[n.group]);
-    if (!g || n.skill == null || (n.ascendancyName || undefined) !== ascendancy || n.isMastery || n.isOnlyImage || n.isProxy || n.unlockConstraint) continue;
+    if (!g || n.skill == null || (n.ascendancyName || undefined) !== ascendancy || n.isMastery || n.isOnlyImage || n.isProxy || (n.unlockConstraint && !locked)) continue;
     const [r, a] = [orbitRadii[n.orbit], angle(n.orbit, n.orbitIndex)];
     const id = Number(n.skill);
     const first = n.classStartIndex != null ? [tree.classes[n.classStartIndex].name] : (n.classesStart ?? []);
@@ -153,8 +154,80 @@ function wayTo(nodes, had, goal) {
 /** How near a passive that is not taken is to the way, to be drawn beside it. */
 const NEAR = { poe1: 620, poe2: 900 };
 
-/** A guide's way through the tree: what each stage adds in each variant, in order; the places, and the ones around. */
-function routeOf(b, map, own, passives, masteryOf, miss) {
+/** A guide's way through the tree as its author took it (`Stage.tree`): what differs from each stage to the next. In both
+ * variants the same. */
+function takenIn(b, map, passives, masteryOf, isMastery, miss) {
+  const start = map.starts[b.class];
+  const [taken, refunded, masteries, sets] = [{}, {}, {}, {}];
+  let [last, lastSets, chosen] = [new Set(), [new Set(), new Set()], []];
+  const drawn = new Set([start]);
+  /** `ids` in an order that each is reached from `had` or one before it; last those that are not. */
+  const inOrder = (ids, had) => {
+    const [seen, left, out] = [new Set([start, ...had]), new Set(ids), []];
+    for (let more = true; more && left.size; ) {
+      more = false;
+      for (const id of [...left]) {
+        if (![...map.nodes.get(id).to].some((o) => seen.has(o))) continue;
+        seen.add(id);
+        left.delete(id);
+        out.push(id);
+        more = true;
+      }
+    }
+    return { list: [...out, ...left], left };
+  };
+  for (const s of b.stages) {
+    const t = treeOf(s.tree);
+    const lists = [t.nodes, ...(t.sets ?? [[], []])];
+    const known = lists.map((list) => list.filter((id) => {
+      if (isMastery(id)) return false;
+      const n = map.nodes.get(id);
+      if (!n) miss("tree", `${s.id}: ${id}`, "no passive of the tree has this id (the ascendancy's are left out)");
+      else if (n.start) miss("tree", `${s.id}: ${id}`, "a class's start: leave it out");
+      return n && !n.start;
+    }));
+    if (new Set(lists[0]).size !== lists[0].length) miss("tree", s.id, "a passive twice");
+    const nodes = new Set(known[0]);
+    const own = known.slice(1).map((list) => new Set(list.filter((id) => !nodes.has(id))));
+    if (own.some((x, i) => x.size !== known[i + 1].length)) miss("tree", s.id, "a passive of a weapon set is among those of both");
+    const apart = new Set(t.apart ?? []);
+    for (const id of [...Object.values(t.attributes ?? {}).flat(), ...apart]) if (!known.some((list) => list.includes(id))) miss("tree", `${s.id}: ${id}`, 'in "attributes" or "apart", not taken');
+    // the whole of it holds together; a jewel socket is both sets', by the way of one
+    const cut = new Set([...inOrder([...nodes, ...own[0], ...own[1]], []).left].filter((id) => nodes.has(id)));
+    for (const x of own) for (const id of inOrder(x, nodes).left) cut.add(id);
+    for (const id of cut) if (!apart.has(id)) miss("tree", `${s.id}: ${map.nodes.get(id).name} (${id})`, 'nothing the character has leads to it; one a jewel gives is listed in "apart"');
+    const gone = [...last].filter((id) => !nodes.has(id));
+    const now = inOrder([...nodes].filter((id) => !last.has(id)), [...last].filter((id) => nodes.has(id))).list;
+    const held = own.map((x) => inOrder(x, nodes).list);
+    for (const id of [...nodes, ...held.flat()]) drawn.add(id);
+    // what the guide says of it: the named are taken here, the refunded gone
+    for (const p of s.passives.filter((x) => !x.anoint)) {
+      const [has, was] = p.set ? [own[p.set - 1], lastSets[p.set - 1]] : [nodes, last];
+      for (const n of p.names) if (!has.has(passives[n].node)) miss("passive", n, `named in ${s.id}, not in its tree${p.set ? ` of weapon set ${p.set}` : ""}`);
+        else if (was.has(passives[n].node)) miss("passive", n, `named in ${s.id}, taken in a stage before`);
+      for (const n of p.drop ?? []) if (has.has(passives[n].node) || !was.has(passives[n].node)) miss("passive", n, `refunded in ${s.id}, not so in its tree`);
+      for (const m of p.masteries ?? []) {
+        const found = masteryOf(m.of, m.stat);
+        if (!found) miss("mastery", `${m.of}: ${m.stat}`, "not of its group");
+        else chosen.push(found);
+      }
+    }
+    // a mastery is said with its effect, which a passive's id does not tell
+    const spent = new Set(lists[0].filter(isMastery));
+    chosen = chosen.filter(([id]) => spent.has(id));
+    for (const id of spent) if (chosen.filter((c) => c[0] === id).length !== 1) miss("mastery", `${s.id}: ${id}`, 'in the tree, its effect not said once in "masteries"');
+    taken[s.id] = now;
+    if (gone.length) refunded[s.id] = gone;
+    if (held.some((h) => h.length)) sets[s.id] = held;
+    if (chosen.length) masteries[s.id] = [...chosen];
+    [last, lastSets] = [nodes, own];
+  }
+  const both = (x) => Object.fromEntries(VARIANTS.map((v) => [v, x]));
+  return { drawn, taken: both(taken), refunded: both(refunded), masteries: both(masteries), sets: both(sets) };
+}
+
+/** A guide's way through the tree with no author's: the shortest to what it names. What each stage adds in each variant, in order. */
+function shortestIn(b, map, passives, masteryOf, miss) {
   const start = map.starts[b.class];
   const [taken, refunded, masteries, sets] = [{}, {}, {}, {}];
   const drawn = new Set([start]);
@@ -226,6 +299,13 @@ function routeOf(b, map, own, passives, masteryOf, miss) {
       if (chosen.length) masteries[v][s.id] = chosen.map((c) => c.at);
     }
   }
+  return { drawn, taken, refunded, masteries, sets };
+}
+
+/** A guide's way through the tree and its ascendancy; the places of its passives, and the ones around. */
+function routeOf(b, map, own, passives, masteryOf, isMastery, miss) {
+  const start = map.starts[b.class];
+  const { drawn, taken, refunded, masteries, sets } = b.stages.every((s) => s.tree) ? takenIn(b, map, passives, masteryOf, isMastery, miss) : shortestIn(b, map, passives, masteryOf, miss);
   const at = (id) => map.nodes.get(id);
   const places = Object.fromEntries([...drawn].sort((x, y) => x - y).map((id) => [id, [at(id).x, at(id).y]]));
   const edges = [...drawn].flatMap((id) => [...at(id).to].filter((o) => o > id && drawn.has(o)).map((o) => [id, o]));
@@ -272,6 +352,9 @@ export function refOf(game, data, builds, collect) {
   const { pob, tree, treeData, gems, skills, uniques, bases, stats } = data;
   const nodes = Object.values(treeData.nodes);
   const map = mapOf(game, treeData);
+  // an author may have a passive another unlocks: no way of ours goes through one
+  const whole = mapOf(game, treeData, undefined, true);
+  const masteries = new Set(nodes.filter((n) => n?.isMastery).map((n) => Number(n.skill)));
 
   /** The mastery of the group a notable is in, with its effect of these stats: their ids. */
   const masteryOf = (name, stat) => {
@@ -311,12 +394,14 @@ export function refOf(game, data, builds, collect) {
       const from = game === "poe2" ? {} : { ...(offered(g) ? { offered: offered(g) } : {}), ...(TRANSFIGURED.test(g.variantId) ? { transfigured: true } : {}) };
       out.gems[n] = { id: g.gameId, ...from, color, support, level: level || 1, ...(game === "poe2" ? { tier: g.Tier, ...(g.tags.meta ? { meta: true } : {}), ...(g.tags.persistent && g.Tier ? { spirit: true } : {}) } : {}), levels: gemLevels(skill.levels), text: skill.text };
     }
+    const inTree = new Set(b.stages.flatMap((s) => (s.tree ? [treeOf(s.tree).nodes, ...(treeOf(s.tree).sets ?? [])].flat() : [])));
     for (const n of names.passive) {
       const all = nodes.map((x) => x && seenBy(x, b.class)).filter((x) => x?.name === n && (x.ascendancyName ? x.ascendancyName === b.ascendancy && x.isNotable : (x.isNotable || x.isKeystone) && x.group != null));
-      // of two of one name on the tree, the one fewer points from the class's start
+      // of two of one name on the tree, the author's, else the one fewer points from the class's start
       const far = new Map(all.map((x) => [x, all.length > 1 && !x.ascendancyName ? (wayTo(map.nodes, new Set([map.starts[b.class]]), Number(x.skill))?.length ?? Infinity) : 0]));
       const least = Math.min(...far.values());
-      const own = all.some((x) => x.ascendancyName) ? all : all.filter((x) => far.get(x) === least);
+      const theirs = all.filter((x) => inTree.has(Number(x.skill)));
+      const own = all.some((x) => x.ascendancyName) ? all : theirs.length ? theirs : all.filter((x) => far.get(x) === least);
       if (own.length !== 1) {
         miss("passive", n, own.length ? "more than one has this name" : undefined);
         continue;
@@ -344,7 +429,7 @@ export function refOf(game, data, builds, collect) {
     const asc = ascendancies.findIndex((a) => a.name === b.ascendancy);
     if (asc < 0) miss("ascendancy", b.ascendancy);
     else out.classes[b.ascendancy] = { class: treeData.classes[cls].integerId ?? cls, ascendancy: asc + 1, id: ascendancies[asc].internalId ?? ascendancies[asc].id };
-    if (missing.length === before) out.routes[b.id] = routeOf(b, map, mapOf(game, treeData, b.ascendancy), out.passives, masteryOf, miss);
+    if (missing.length === before) out.routes[b.id] = routeOf(b, inTree.size ? whole : map, mapOf(game, treeData, b.ascendancy), out.passives, masteryOf, (id) => masteries.has(id), miss);
   }
   // what the passives on the way give
   for (const b of builds) {
@@ -359,7 +444,7 @@ export function refOf(game, data, builds, collect) {
   }
   if (game === "poe2") {
     const own = new Map(nodes.filter((n) => n?.stringId).map((n) => [Number(n.skill), n.stringId]));
-    const taken = Object.values(out.routes).flatMap((r) => [...VARIANTS.flatMap((v) => Object.values(r.taken[v])), ...Object.values(r.ascended)].flat());
+    const taken = Object.values(out.routes).flatMap((r) => [...VARIANTS.flatMap((v) => [...Object.values(r.taken[v]), ...Object.values(r.sets?.[v] ?? {}).flat()]), ...Object.values(r.ascended)].flat());
     out.keys = Object.fromEntries([...new Set(taken)].sort((a, b) => a - b).map((id) => [id, own.get(id)]));
   }
   if (missing.length && !collect) throw new Error(missing.join("\n"));
@@ -392,6 +477,7 @@ if (import.meta.main) {
   } else writeFileSync(OUT, json);
   const terms = JSON.parse(readFileSync(join(root, "src/leveling/data/terms.json"), "utf8"));
   let bad = 0;
+  for (const { build } of guides()) for (const n of notesOf(build, refs[build.game])) console.error(`note: ${n}`);
   for (const { build } of guides()) {
     const campaign = JSON.parse(readFileSync(join(root, `src/leveling/data/${build.game}.json`), "utf8"));
     for (const f of faultsOf(build, refs[build.game], campaign, terms)) {

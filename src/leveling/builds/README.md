@@ -1,7 +1,8 @@
 # Build guides
 
 One JSON file per build, shown on the Leveling tab under **Build guide**. A guide takes a new character from the first
-area to later maps, for a league's start and for a character with currency to spend.
+area to later maps. It follows one build of one author, as they played it: nothing of another's is blended in, and what
+the author does not say is left out.
 
 How to choose a build, read its source, and bring the guides up to date each league is
 [the build-guide skill](../../../.claude/skills/build-guide/SKILL.md), for Claude Code or to follow by hand.
@@ -13,7 +14,8 @@ installed: some tests start it, and it applies a waiting update to the folder it
 
 1. Copy the guide nearest to yours to `<game>-<class or ascendancy>-<skill>.json`; the name without `.json` is its `id`.
 2. Write it in your own words, in English and Simplified Chinese. Copy no article's text or pictures. Say in `credits`
-   whose guides it is made from: the page shows them at its head, and a guide without credits does not pass.
+   whose guide it is: the page shows it at its head, and a guide without credits does not pass. The passives of each
+   stage (`tree`) come from the author's own file or Path of Building code: `bun .claude/skills/build-guide/tree-of.mjs`.
 3. List it in `src/leveling/build-choice.ts` (an import and an entry of `URLS`).
 4. Run `bun scripts/leveling-builds.mjs "<Path of Building Community>" "<Path of Building Community-PoE2>"`: it looks up
    everything the guide names in Path of Building's data, writes `src/leveling/data/builds-ref.json` and lists what is
@@ -44,7 +46,7 @@ game's data, and with `POB2_DIR` set reads each file back and compares it with t
 | --- | --- |
 | `format`, `id`, `game` | `1`, the file's name, `poe1` or `poe2` |
 | `patch`, `checked` | The game version it was checked for, and the day |
-| `credits` | Required. Whose guides it is made from, the one it follows most first: `author`, `title`, `link`, and a `note` of what is from it; `updated`, if the source says when. A page that only settled an odd fact need not be listed |
+| `credits` | Required. Whose guide it is: `author`, `title`, `link`; optional, a `note` of what is from it, and `updated`, if the source says when. A page that only settled an odd fact need not be listed |
 | `class`, `ascendancy`, `icon` | In English; `icon` is the gem that stands for the build |
 | `name`, `promise`, `summary`, `suits` | What it is called, the build in one line, how it works in two sentences, who it is for |
 | `facts` | A sentence each: `difficulty`, `cost`, `online` (when it comes together) |
@@ -55,8 +57,8 @@ game's data, and with `POB2_DIR` set reads each file back and compares it with t
 | `rotation` | What is pressed: `when`, `gems`, `how` |
 | `mechanics` | How the skills work together: what one forgets between leagues |
 | `ascend` | Ascendancy passives in order: `names`, `when`, `why`, the `stage` by whose end they are taken, what is refunded for them (`drop`) |
-| `variants` | What `start` (a league's start) and `rich` (with currency) mean for this build |
-| `compare` | The two variants side by side: `what`, `start`, `rich` |
+| `variants` | What `start` (a league's start) means for this build, and `rich` (with currency) only where the author gives one. Without `rich` the page has no choice of them, and nothing takes `only` |
+| `compare` | With `rich` only: the two variants side by side, `what`, `start`, `rich` |
 | `first` | What to get first, in order |
 | `stages` | See below |
 | `unverified` | What you could not check, said to the reader |
@@ -66,7 +68,8 @@ A stage has an `id`, a `name`, the levels it runs `from` and `to`, its `acts` (n
 | Field | What it holds |
 | --- | --- |
 | `links` | `gems` linked together (the skill first, or in Path of Exile a trigger support), their `role`; `why` these supports and how to use it; `set`: Path of Exile 2's weapon set; `optional` |
-| `passives` | `names` of notables and keystones to head for, and `why`; `set`: only in this weapon set of Path of Exile 2 (its `drop` is of that set too); `anoint` for one an amulet is anointed with; `drop`: those taken before and refunded now; `masteries`: Path of Exile's, each `of` a notable of its group, with the effect's `stat` as the tree words it and a `text`. The way to them through the tree, and its picture, are made from the names. A name is the one the guide's class sees; of two passives of one name the nearer to its start is meant |
+| `passives` | `names` of notables and keystones to head for, and `why`; `set`: only in this weapon set of Path of Exile 2 (its `drop` is of that set too); `anoint` for one an amulet is anointed with; `drop`: those taken before and refunded now; `masteries`: Path of Exile's, each `of` a notable of its group, with the effect's `stat` as the tree words it and a `text`. With a `tree` each is taken in this very stage, and the list may be empty. A name is the one the guide's class sees; of two passives of one name the one in the author's `tree` is meant, else the nearer to its start |
+| `tree` | Every passive the author has by the stage's end, by its id in the tree: all of them, not what is new; not the class's start, nor the ascendancy's. The way, what is refunded, the points and the picture come from what differs between a stage and the next. A list of ids, or `nodes` with `sets` (Path of Exile 2: what each of the two weapon sets has alone), `attributes` (`str`, `dex`, `int`: the passives that attribute was chosen in) and `apart` (those of `nodes` and `sets` a jewel or an item gives with no way to them). Path of Exile's masteries are in it, their effect in `masteries`. Every stage has one or none has: a guide without is given the shortest way to its `names`, and step 4 says that it is not the author's |
 | `gear` | In the order to get it: the page numbers the pieces so. Where it is worn (`at`, places of the equipment: `weapon`, `body`…), a `slot`'s name, what to `want`; `why` it is worth getting; `set`: only in this weapon set; `when` to change it; `instead`: what to do without it, always with a unique; `uniques` and `bases` by name; `search`: a trade category, `stats` as `type\|text` of the trade site's list, and how many of them at least |
 | `steps` | What to do, each with an `id` that stays the same (the reader's ticks are kept by it) |
 | `spike` | What makes the character much stronger in this stage |
@@ -76,7 +79,8 @@ A stage has an `id`, a `name`, the levels it runs `from` and `to`, its `acts` (n
 | `sample` | A character its author shared, as Path of Building reckons it: `by` (an author of the credits), `link`, `level`, `life`, `dps`, and a `note`. An example, not a target |
 | `wrong` | A common `problem` and its `fix`; `kills` for what characters die of |
 
-An entry of these takes `"only": "start"` or `"only": "rich"` when it is one variant's; else it shows in both.
+Where the guide has a `rich`, an entry of these takes `"only": "start"` or `"only": "rich"` when it is one variant's; else it
+shows in both.
 
 A text is `{ "en": …, "zh-rCN": … }`. In it, name things as `{gem:Ice Shot}`, `{passive:Multishot}`,
 `{unique:Goldrim}`, `{base:Spine Bow}` or `{area:1_1_2}` (an id of `data/<game>.json`): they show in the game's own
@@ -91,9 +95,14 @@ words with their picture, an area as a way to its page. A word a new player does
 - No gem, unique or base before its level. At a league's start, no Path of Exile gem before the act in which a quest gives
   it to the class or a vendor sells it.
 - A link has at most six gems, none twice, and one skill; a Path of Exile character has 24 sockets.
-- The way to the passives takes no more points than a character of the stage has.
+- The passives take no more points than a character of the stage has, those of a weapon set no more than it can have.
+- An author's `tree` is one: every passive is in the game's, each is reached from the start (or is in `apart`), the `names`
+  are taken in that stage and the `drop`s gone, and every mastery in it has its effect said.
 - A unique says what to do without it.
-- Each stage has links, passives, gear, steps and common problems in both variants.
+- Each stage has links, passives (a stage with a `tree` need not), gear, steps and common problems, in each variant.
+
+Step 4 also prints notes, which stop nothing: a guide with no `tree`, and what a `tree` takes or refunds that the text does
+not name. Name it, or leave it if the author gives no reason; never make one up.
 
 The test cannot tell whether a build is good. Leave out what you do not know, and put what you judged yourself under
 `unverified`.

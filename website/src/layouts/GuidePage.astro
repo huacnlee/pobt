@@ -13,7 +13,7 @@ import GuideBar from '../components/GuideBar.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import TreeView from '../components/TreeView.astro';
-import { type Build, shownIn, type Stage, type Variant, VARIANTS } from '../../../src/leveling/core/builds';
+import { type Build, shownIn, type Stage, type Variant, variantsOf } from '../../../src/leveling/core/builds';
 import { ascendIn, boardOf, linksOf, newGems, setsOf, stepOf, takenBy, targetsOf } from '../../../src/leveling/core/guide-page';
 import type { Language } from '../lib/copy';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
@@ -41,8 +41,8 @@ const authors = b.credits.filter((c, i) => b.credits.findIndex((x) => x.author =
 
 /** What `make` gives in each variant: once when both are the same, else each marked as its variant's. */
 function perVariant<T>(make: (v: Variant) => T, same: (value: T) => unknown = (x) => x): { only?: Variant; v: Variant; value: T }[] {
-  const all = VARIANTS.map((v) => ({ only: v, v, value: make(v) }));
-  return JSON.stringify(same(all[0]!.value)) === JSON.stringify(same(all[1]!.value)) ? [{ v: 'start', value: all[0]!.value }] : all;
+  const all = variantsOf(b).map((v) => ({ only: v, v, value: make(v) }));
+  return !all[1] || JSON.stringify(same(all[0]!.value)) === JSON.stringify(same(all[1].value)) ? [{ v: 'start', value: all[0]!.value }] : all;
 }
 const route = g.refs.routes[b.id]!;
 const chapters = b.stages.map((s, i) => ({
@@ -60,7 +60,7 @@ const chapters = b.stages.map((s, i) => ({
   gear: perVariant((v) => shownIn(s.gear, v)),
 }));
 // the board's cards: it is written after the list of them is
-for (const s of b.stages) for (const v of VARIANTS) for (const set of [1, 2] as const) for (const c of boardOf(b, g.refs, s, v, set)) if (c.gear) g.gearCell(c, s);
+for (const s of b.stages) for (const v of variantsOf(b)) for (const set of [1, 2] as const) for (const c of boardOf(b, g.refs, s, v, set)) if (c.gear) g.gearCell(c, s);
 const gearNames = (x: Stage['gear'][number]) => [...(x.uniques ?? []).map((n) => ({ kind: 'unique' as const, name: n })), ...(x.bases ?? []).map((n) => ({ kind: 'base' as const, name: n }))];
 const ld = [
   {
@@ -99,7 +99,7 @@ const ld = [
   <body class="guide" data-guide={b.id} data-game={b.game}>
     <a class="skip" href="#main">{language === 'en' ? 'Skip to content' : '跳到正文'}</a>
     <Header language={language} otherHref={guidePath(language === 'en' ? 'zh-CN' : 'en', b.id)} />
-    <GuideBar language={language} game={b.game} />
+    <GuideBar language={language} game={b.game} one={!b.variants.rich} />
     <main id="main">
       <div class="head">
         {art && <img class="head-art" src={art.src} width={art.w} height={art.h} alt="" />}
@@ -126,7 +126,7 @@ const ld = [
               </section>
             ))}
             <p class="copies js">
-              {VARIANTS.map((v) => (
+              {variantsOf(b).map((v) => (
                 <Fragment>
                   <button class="plaque dark small" type="button" data-only={v} data-copy-text={g.code(v)} data-copied={t.copied}><span>{t.copyCode}</span></button>
                   <button class="plaque dark small" type="button" data-only={v} data-copy-text={g.linksText(v)} data-copied={t.copied}><span>{t.copyLinks}</span></button>
@@ -283,13 +283,13 @@ const ld = [
           <div>
             <p set:html={rich(b.summary)} />
             <h2>{t.first}</h2>
-            {VARIANTS.map((v) => <ol data-only={v}>{shownIn(b.first, v).map((f) => <li set:html={rich(f.text)} />)}</ol>)}
+            {variantsOf(b).map((v) => <ol data-only={v}>{shownIn(b.first, v).map((f) => <li set:html={rich(f.text)} />)}</ol>)}
             <h2>{t.why}</h2>
             <dl class="pairs">{b.why.map((w) => <div><dt set:html={rich(w.what)} /><dd set:html={rich(w.because)} /></div>)}</dl>
             <h2>{t.mechanics}</h2>
             <ul>{b.mechanics.map((m) => <li set:html={rich(m)} />)}</ul>
-            <h2>{t.compare}</h2>
-            <dl class="pairs">{b.compare.map((c) => <div><dt>{words(c.what)}</dt><dd><p><b>{t.start}</b> <span set:html={rich(c.start)} /></p><p><b>{t.rich}</b> <span set:html={rich(c.rich)} /></p></dd></div>)}</dl>
+            {b.compare && <h2>{t.compare}</h2>}
+            <dl class="pairs">{b.compare?.map((c) => <div><dt>{words(c.what)}</dt><dd><p><b>{t.start}</b> <span set:html={rich(c.start)} /></p><p><b>{t.rich}</b> <span set:html={rich(c.rich)} /></p></dd></div>)}</dl>
             <h2>{t.ups}</h2>
             <p set:html={rich(b.suits)} />
             <ul class="ups">{b.strengths.map((x) => <li class="up" set:html={rich(x)} />)}{b.weaknesses.map((x) => <li class="down" set:html={rich(x)} />)}</ul>
@@ -298,7 +298,7 @@ const ld = [
 
         <div class="colophon">
           <p>{t.checked(b.patch, b.checked)} {b.unverified.map((x) => <span set:html={rich(x)} />)}</p>
-          <ul>{b.credits.map((c) => <li><a href={c.link} target="_blank" rel="noopener">{c.author}{language === 'en' ? ': ' : '：'}{c.title}</a> <span set:html={rich(c.note)} /></li>)}</ul>
+          <ul>{b.credits.map((c) => <li><a href={c.link} target="_blank" rel="noopener">{c.author}{language === 'en' ? ': ' : '：'}{c.title}</a> {c.note && <span set:html={rich(c.note)} />}</li>)}</ul>
           <p>{t.other}{language === 'en' ? ': ' : '：'}{others.map((x, i) => <Fragment>{i > 0 && t.sep}<a href={guidePath(language, x.id)}>{new Guide(x, language).words(x.name)}</a></Fragment>)}{t.sep}<a href={indexPath(language)}>{t.all}</a></p>
           <p><a href={homePath(language)}>{t.app}{language === 'en' ? ': ' : '：'}{t.appButton}</a></p>
         </div>

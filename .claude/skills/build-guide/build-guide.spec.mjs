@@ -6,6 +6,7 @@ import { deflateSync } from "node:zlib";
 import { findingsOf, sayFindings, triageOf } from "./check-league.mjs";
 import { pairsOf, stageChanges } from "./compare-source.mjs";
 import { textOf } from "./page-text.mjs";
+import { treeOfStage, treesFor } from "./tree-of.mjs";
 import { indexOf, sayStage, spanOf, stageOfPlanner, stagesOfXml, xmlOfCode } from "./read-source.mjs";
 
 const node = (skill, name, more = {}) => ({ skill, name, stringId: `n${skill}`, ...more });
@@ -28,6 +29,7 @@ test("the levels or acts a title is for", () => {
   expect(spanOf("Lvl 23-46 - x")).toEqual({ levels: [23, 46] });
   expect(spanOf("lvl  52+ - x")).toEqual({ levels: [52, 100] });
   expect(spanOf("Act 3 to Act 6")).toEqual({ acts: [3, 6] });
+  expect(spanOf("Act 5+6 - x")).toEqual({ acts: [5, 6] });
   expect(spanOf("Act 1")).toEqual({ acts: [1, 1] });
   expect(spanOf("Early maps")).toEqual({ early: true });
   expect(spanOf("Endgame")).toBeNull();
@@ -42,6 +44,46 @@ test("a planner's file: names for ids, a passive listed twice counted once, weap
   expect(s.uniques).toEqual(["Old Boots"]);
   expect(sayStage(s)).toContain("- weapon set 1 only: Deep Cold");
   expect(stageOfPlanner(planner({ skills: [{ id: "Metadata/z" }] }), index, "").unknown).toEqual(["gem Metadata/z"]);
+});
+
+// Start - Damage - Big Storm - Deep Cold in weapon set 1; Attribute nodes 6 (from Damage) and 7 (far off), Far 8 alone
+const treeData = { nodes: [...data.treeData.nodes, node(6, "Attribute"), node(7, "Attribute"), node(8, "Far")] };
+const treeIndex = indexOf({ ...data, treeData });
+const links = [[1, 2], [2, 3], [3, 4], [2, 6], [7, 8]];
+const map = { starts: { Witch: 1 }, nodes: new Map([1, 2, 3, 4, 6, 7, 8].map((id) => [id, { to: new Set(links.flatMap(([a, z]) => (a === id ? [z] : z === id ? [a] : []))) }])) };
+const treeOfFile = (passives) => treeOfStage(stageOfPlanner(JSON.stringify({ name: "x", passives }), treeIndex, ""), treeIndex, map);
+
+test("a stage's tree from a planner's file: no start and no ascendancy, sets apart, the choices of attributes kept", () => {
+  const { tree, said } = treeOfFile([{ id: "n2" }, { id: "n3" }, { id: "n6", additional_text: "Allocate Strength" }, { id: "n4", weapon_set: 1 }, { id: "n5" }]);
+  expect(tree).toEqual({ nodes: [2, 3, 6], sets: [[4], []], attributes: { str: [6] } });
+  expect(said).toEqual(['ascendancy, for "ascend": Own Way']);
+  // a plain one is a list; what nothing leads to is named, not mended
+  expect(treeOfFile([{ id: "n2" }]).tree).toEqual([2]);
+  const cut = treeOfFile([{ id: "n2" }, { id: "n8" }]);
+  expect(cut.tree).toEqual({ nodes: [2, 8], apart: [8] });
+  expect(cut.said.join()).toContain("Far (8)");
+});
+
+test("the list of attributes chosen after a file's passives is not of them", () => {
+  // 6 taken, 7 only chosen
+  const after = treeOfFile([{ id: "n6" }, { id: "n2" }, { id: "n5" }, { id: "n6" }, { id: "n7" }]);
+  expect(after.tree).toEqual([2, 6]);
+  expect(after.said.join()).toContain("1 attribute passives left out");
+  // with no such list, an attribute passive at the end is taken as any
+  expect(treeOfFile([{ id: "n2" }, { id: "n6" }]).tree).toEqual([2, 6]);
+});
+
+test("a build code's trees, by the stages of a guide", () => {
+  const xml = `<PathOfBuilding2><Tree><Spec title="Act 1" nodes="1,2,5"/><Spec title="Act 2" nodes="1,2,3,4,6"><WeaponSet1 nodes="4"/><Overrides><AttributeOverride strNodes="" dexNodes="6" intNodes=""/></Overrides></Spec></Tree></PathOfBuilding2>`;
+  const stages = stagesOfXml(xml, treeIndex).filter((s) => s.taken.length);
+  const trees = stages.map((s) => treeOfStage(s, treeIndex, map));
+  // a point of set 1 on top of the two of both
+  expect(trees.map((t) => t.points)).toEqual([1, 4]);
+  expect(trees.map((t) => t.tree)).toEqual([[2], { nodes: [2, 3, 6], sets: [[4], []], attributes: { dex: [6] } }]);
+  const b = { stages: [{ id: "act1", to: 15, acts: ["1"] }, { id: "act2", to: 30, acts: ["2"] }, { id: "act3", to: 45, acts: ["3"] }] };
+  expect(treesFor(b, stages, {}, trees)).toEqual({ out: { act1: [2], act2: trees[1].tree }, none: ["act3"] });
+  expect(treesFor(b, stages, { act3: "act 1" }, trees).out.act3).toEqual([2]);
+  expect(() => treesFor(b, stages, { act3: "act 9" }, trees)).toThrow('no stage of the source has "act 9"');
 });
 
 test("a build code: a stage for each title", () => {
