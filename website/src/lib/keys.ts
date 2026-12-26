@@ -56,3 +56,37 @@ export function keysOf(g: Guide, s: Stage): Key[] {
     })
     .sort((a, b) => Number(!!b.drawing) - Number(!!a.drawing));
 }
+
+/** Whether `when` (English) says it is of a chapter, by the levels, the acts or the part of the game it names; undefined
+ * when it names none. */
+function saidOf(when: string, s: Stage): boolean | undefined {
+  const level = (from: number, to: number) => s.from <= to && s.to > from;
+  const act = (from: number, to: number) => (s.acts.length ? s.acts.some((a) => Number(a) >= from && Number(a) <= to) : to === Infinity);
+  for (const [word, of] of [["level", level], ["act", act]] as const) {
+    const m = new RegExp(`(?:\\b(from|up to|to|until|before)\\s+)?\\b${word}s?\\s+(\\d+)(?:\\s*(?:to|-|–)\\s*(\\d+))?`, "i").exec(when);
+    if (!m) continue;
+    const n = Number(m[2]);
+    const how = m[1]?.toLowerCase();
+    if (m[3]) return of(n, Number(m[3]));
+    return how === "from" ? of(n, Infinity) : how === "before" ? of(1, n - 1) : how ? of(1, n) : of(n, n);
+  }
+  if (/\b(?:in|from) maps\b|^maps\b/i.test(when)) return !s.acts.length;
+  if (/\bin the campaign\b|^leveling\b/i.test(when)) return s.acts.length > 0;
+  return undefined;
+}
+
+/** The guide's `rotation` in a chapter: not what it says is of other levels or acts, nor what takes a skill the reader
+ * gets only later or none they have. What tells neither is in every chapter. */
+export function playOf(g: Guide, s: Stage): Guide["b"]["rotation"] {
+  const linked = g.b.stages.map((x) => new Set(x.links.flatMap((l) => l.gems)));
+  const now = g.b.stages.indexOf(s);
+  return g.b.rotation.filter((r) => {
+    if (saidOf(r.when.en, s) === false) return false;
+    // "Before <skill>": no longer in the chapters after the one that brings it
+    const before = /\bbefore ([^,:]+)/i.exec(r.when.en)?.[1]?.trim();
+    const brings = before ? linked.findIndex((x) => x.has(before)) : -1;
+    if (brings >= 0 && now > brings) return false;
+    const first = r.gems.map((n) => linked.findIndex((x) => x.has(n))).filter((i) => i >= 0);
+    return !first.length || (first.every((i) => i <= now) && r.gems.some((n) => linked[now]!.has(n)));
+  });
+}

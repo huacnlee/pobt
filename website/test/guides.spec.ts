@@ -8,7 +8,7 @@ import { inflateSync } from "node:zlib";
 import { type Build, type Refs, saysPassives, variantsOf } from "../../src/leveling/core/builds";
 import type { Card } from "../src/lib/guides";
 import type { Guide } from "../src/lib/guides";
-import { keysOf } from "../src/lib/keys";
+import { keysOf, playOf } from "../src/lib/keys";
 import { LEAGUE_DAYS, LEAGUES, LEAGUES_CHECKED } from "../src/lib/leagues";
 import { inTencent, type TencentWords, tradeHref } from "../src/lib/trade";
 
@@ -266,4 +266,33 @@ describe("the game's build planner", () => {
       if (saysPassives(builds.find((b) => f.startsWith(`${b.id}.`))!)) expect(p.passives.length).toBeGreaterThan(0);
     }
   });
+});
+
+test("a chapter has only the ways to play that are its own", () => {
+  const stage = (from: number, to: number, acts: number[], ...gems: string[]) => ({ from, to, acts, links: [{ gems }] });
+  const stages = [stage(1, 15, [1], "Contagion", "Dash"), stage(15, 31, [2], "Ice Nova", "Dash"), stage(31, 65, [3, 4], "Ice Nova", "Frost Wall"), stage(65, 80, [], "Frost Wall", "Dash")];
+  const shown = (when: string, ...gems: string[]) => {
+    const g = { b: { stages, rotation: [{ when: { en: when }, gems, how: { en: "" } }] } } as unknown as Guide;
+    return stages.map((s) => playOf(g, s as never).length).join("");
+  };
+  expect(shown("Packs, act 1")).toBe("1000");
+  expect(shown("Packs, from act 2")).toBe("0111");
+  expect(shown("Bosses, level 14 to 30")).toBe("1100");
+  expect(shown("Bosses, levels 15 to 30")).toBe("0100");
+  expect(shown("Bosses, up to level 21")).toBe("1100");
+  expect(shown("Bosses, to level 14")).toBe("1000");
+  expect(shown("Before a boss appears, from level 42")).toBe("0011");
+  expect(shown("Packs, from maps on")).toBe("0001");
+  expect(shown("Bosses in the campaign", "Dash")).toBe("1100");
+  // by the skills: not before all are had, nor once none is
+  expect(shown("Packs", "Ice Nova")).toBe("0110");
+  expect(shown("Bosses", "Dash", "Frost Wall")).toBe("0011");
+  expect(shown("Leveling: everything", "Dash")).toBe("1100");
+  expect(shown("Before Frost Wall, harder hits", "Dash")).toBe("1100");
+  expect(shown("Before Ice Nova", "Dash")).toBe("1100");
+  // one given up later leaves the rest
+  expect(shown("Rares", "Ice Nova", "Dash")).toBe("0111");
+  // nothing to tell by: everywhere
+  expect(shown("Bosses", "Some Item's Skill")).toBe("1111");
+  expect(shown("Packs")).toBe("1111");
 });
