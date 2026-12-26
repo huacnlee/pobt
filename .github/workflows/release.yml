@@ -213,6 +213,18 @@ jobs:
               cp -r trs "$out/POBT.app/Contents/Resources/trs"
               [ ! -d "$pro" ] || cp -r "$pro" "$out/POBT.app/Contents/Resources/pro"
               [ ! -d "$browser" ] || cp -r "$browser" "$out/POBT.app/Contents/Resources/browser"
+              # The signature seals each file by the bytes of its name. macOS's tar and Archive Utility write a name
+              # that is not ASCII (the Korean translations') decomposed (NFD) whatever the archive has, the updater as
+              # the archive has it: decomposed before it is signed, it is the same everywhere. Composed (NFC), the
+              # signature did not hold once unpacked, and macOS called a POBT downloaded in a browser damaged.
+              python3 - "$out/POBT.app" <<'PY'
+          import os, sys, unicodedata
+          for folder, dirs, files in os.walk(sys.argv[1], topdown=False):
+              for name in dirs + files:
+                  decomposed = unicodedata.normalize("NFD", name)
+                  if decomposed != name:
+                      os.rename(os.path.join(folder, name), os.path.join(folder, decomposed))
+          PY
               # Adding files breaks the bundle's ad hoc signature: sign it again.
               codesign --force --sign - --timestamp=none "$out/POBT.app"
               test "$(lipo -archs "$out/POBT.app/Contents/MacOS/POBT")" = arm64
@@ -263,6 +275,18 @@ jobs:
           grep -q '/trs/languages.json$' "$RUNNER_TEMP/listing"
           [ ! -d "$RUNNER_TEMP/pro" ] || grep -q '/pro/latest.json$' "$RUNNER_TEMP/listing"
           grep -qx "${{ matrix.platform == 'macos' && 'POBT.app/Contents/MacOS/POBT' || 'POBT/POBT' }}" "$RUNNER_TEMP/listing"
+
+      # Unpacked as a user unpacks it (macOS's tar names files as Archive Utility does) and as the updater does, which
+      # takes no update whose signature does not hold: Python's tarfile, like it, keeps the archive's own names.
+      - name: Check the signature of the unpacked app
+        if: matrix.platform == 'macos'
+        run: |
+          mkdir "$RUNNER_TEMP/by-tar" "$RUNNER_TEMP/by-name"
+          /usr/bin/tar -xzf "dist/$ASSET" -C "$RUNNER_TEMP/by-tar"
+          python3 -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2])' "dist/$ASSET" "$RUNNER_TEMP/by-name"
+          for app in "$RUNNER_TEMP"/by-*/POBT.app; do
+            codesign --verify --deep --strict --verbose=2 "$app"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
