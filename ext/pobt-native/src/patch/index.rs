@@ -72,7 +72,7 @@ struct Reader<'a> {
 
 impl Reader<'_> {
     fn take(&mut self, n: usize) -> io::Result<&[u8]> {
-        let s = self.b.get(self.at..self.at + n).ok_or_else(|| bad("truncated"))?;
+        let s = self.b.get(self.at..self.at.saturating_add(n)).ok_or_else(|| bad("truncated"))?;
         self.at += n;
         Ok(s)
     }
@@ -90,14 +90,14 @@ impl Index {
         let data = bundle::decode(file)?;
         let mut r = Reader { b: &data, at: 0 };
         let n = r.u32()? as usize;
-        let mut bundles = Vec::with_capacity(n);
+        let mut bundles = Vec::with_capacity(n.min(data.len() / 8));
         for _ in 0..n {
             let len = r.u32()? as usize;
             let name = String::from_utf8(r.take(len)?.to_vec()).map_err(|_| bad("bundle name"))?;
             bundles.push((name, r.u32()?));
         }
         let n = r.u32()? as usize;
-        let mut files = Vec::with_capacity(n);
+        let mut files = Vec::with_capacity(n.min(data.len() / 20));
         for _ in 0..n {
             files.push(Entry { hash: r.u64()?, bundle: r.u32()?, offset: r.u32()?, size: r.u32()? });
         }

@@ -126,14 +126,16 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   Act 8.
 - **Map**: the layouts an area may have (the game picks one): what the map looks like at the start, to tell your layout
   by, then the whole layout with its exits and waypoint. Press one to see it big.
+- **At a glance**: where you are, what to do here, whether your level is right for it, the boss with what it deals, resists
+  and is weak to, and where to go next.
 - **Act map**: the way through the act as the story goes, in rows that fit the window: where you are, have been and go
-  next, what you passed by, and under the area it is entered from, what may be skipped. Each area shows its level (marked
-  when too high for you), a waypoint, its bosses and the kinds of reward you choose to see (passive points, gems,
-  permanent bonuses, ascendancy trials, crafting recipes…); rest on one for its bosses, quests and rewards. A whole line
-  is walked, a broken one starts from an earlier area or a waypoint. The league's missions of Path of Exile 2 are apart,
-  under it. With a Path of Exile 2 client on the computer, its own icons and paintings are shown, read from its files and
-  never changed. Press an
-  area, or choose it by name, for its page.
+  next, what you missed, and under the area it is entered from, what may be skipped. Each area shows its level (marked
+  when too high for you), a waypoint, its boss and the rewards you choose to see (passive points, gems, permanent
+  bonuses, ascendancy trials, crafting recipes…); rest on one for its bosses, quests and rewards. A whole line is walked,
+  a broken one starts from an earlier area or a waypoint. What the act gives for good (passive points, resistances, life,
+  Spirit) stands above it, with the area of each. The league's missions of Path of Exile 2 are apart, under it. With a
+  Path of Exile 2 client on the computer the page shows the game's own pictures, read from its files and never changed.
+  Press an area, or choose it by name, for its page.
 - **An area's page**: the guide above, for any area; what to do there later, under what comes before it ("After going
   into The Submerged Passage", "On visit 2"); its quests, the optional ones tagged, with what each gives; its bosses,
   the points of Path of Exile 2's world map, its crafting recipe, and where it leads. The names of areas are ways to
@@ -171,9 +173,10 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   (midnight UTC). Please support poelab: keep its site open while you run the lab, with your ad blocker off.
 
 Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in every client and language, so
-Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). It only
-reads, on this computer: the log, and the act map's pictures from a Path of Exile 2 client. It never changes the game's
-files, never touches the running game or its memory, and sends nothing anywhere. The areas come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and the game's own files (Path of
+Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). This tab
+only reads, on this computer: the log, and its pictures from a Path of Exile 2 client. It opens the client's files to
+read only, waits a minute after the client last changed (an update), and never writes to the campaign's or any other
+file of the game. It never touches the running game or its memory, and sends nothing anywhere. The areas come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and the game's own files (Path of
 Exile 2), Path of Exile's names in each language from [poedb](https://poedb.tw); the quests, rewards, bosses and ways between
 areas from poedb and [poe2db](https://poe2db.tw) (`scripts/leveling-facts.mjs`).
 

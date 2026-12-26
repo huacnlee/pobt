@@ -481,11 +481,20 @@ pub fn restore(root: &Path) -> io::Result<bool> {
 /// When the client in `root` last changed: the size and time of the file its index is in (`base_names`' answer holds
 /// until then).
 pub fn stamp(root: &Path) -> Option<String> {
-    let ggpk = root.join("Content.ggpk");
-    let file = if ggpk.is_file() { ggpk } else { root.join("Bundles2").join("_.index.bin") };
-    let meta = std::fs::metadata(file).ok()?;
+    let meta = index_meta(root)?;
     let time = meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?;
     Some(format!("{}-{}", meta.len(), time.as_nanos()))
+}
+
+/// The time of `stamp`'s.
+pub fn changed(root: &Path) -> Option<std::time::SystemTime> {
+    index_meta(root)?.modified().ok()
+}
+
+fn index_meta(root: &Path) -> Option<std::fs::Metadata> {
+    let ggpk = root.join("Content.ggpk");
+    let file = if ggpk.is_file() { ggpk } else { root.join("Bundles2").join("_.index.bin") };
+    std::fs::metadata(file).ok()
 }
 
 /// The game of the client in `root` and the English name of every base item it has, as shipped.

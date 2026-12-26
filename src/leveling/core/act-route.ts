@@ -2,7 +2,7 @@
 // under the area they are entered from, and where each stands in a width: rows that turn at the card's edge. All of it
 // from the campaign's data (the ways between areas, the areas the story has steps in). No NSH in it.
 import { type Campaign, FINISH, START } from "./campaign";
-import type { Facts } from "./facts";
+import { type Facts, missedBefore, questsIn, type Reward } from "./facts";
 
 /** An area that may be skipped, by how many such areas are before it on its way from the story's. */
 export interface Side {
@@ -85,12 +85,12 @@ export interface RouteLayout {
   height: number;
 }
 
-/** A station's own height, an area's at its side, and the room under a row. */
-export const STATION = { width: 128, height: 104, side: 26, gap: 14 };
+/** The least room a station takes across, an area's height at its side, and the room under a row. */
+export const STATION = { width: 156, side: 48, gap: 20 };
 
 /** The stations laid in `width`: as many to a row as have room, each row going on from under the end of the one before
- * it (the first to the right, the next back to the left), as tall as its tallest. */
-export function layRoute(stations: Station[], width: number): RouteLayout {
+ * it (the first to the right, the next back to the left), as tall as its tallest: `tall` says a station's own height. */
+export function layRoute(stations: Station[], width: number, tall: (id: string) => number): RouteLayout {
   const cols = Math.max(1, Math.min(stations.length, Math.floor(width / STATION.width)));
   const spots: Spot[] = [];
   let top = 0;
@@ -98,7 +98,7 @@ export function layRoute(stations: Station[], width: number): RouteLayout {
     const row = i / cols;
     const line = stations.slice(i, i + cols);
     for (const [k, s] of line.entries()) spots.push({ ...s, row, col: row % 2 ? cols - 1 - k : k, top });
-    top += STATION.height + Math.max(...line.map((s) => s.sides.length)) * STATION.side + STATION.gap;
+    top += Math.max(...line.map((s) => tall(s.id) + s.sides.length * STATION.side)) + STATION.gap;
   }
   return { spots, cols, cell: Math.floor(width / cols), height: Math.max(0, top - STATION.gap) };
 }
@@ -111,3 +111,49 @@ export const nextOf = (stations: Station[], here: string | undefined, visited: R
   const at = stationOf(stations, here);
   return at < 0 ? undefined : stations.slice(at + 1).find((s) => s.story && !visited.has(s.id))?.id;
 };
+
+/** What stays with the character once taken, and the area it is taken in. */
+export interface Lasting {
+  area: string;
+  reward: Reward;
+}
+
+/** What `areas` give that stays with the character: passive points, resistances, Spirit, life. The world map and the
+ * quest of a place each name the same gift in their words: the world map's is the one said. */
+export function lastingIn(facts: Facts, areas: string[]): Lasting[] {
+  const stays = (r: Reward) => (r.kind === "passive" && !/Respec/.test(r.text.en ?? "")) || r.kind === "bonus";
+  return areas.flatMap((area) => {
+    const points = (facts.areas[area]?.points ?? []).flatMap((p) => p.gives).filter(stays);
+    const quests = questsIn(facts, area).flatMap((q) => q.rewards ?? []).filter((r) => stays(r) && !points.some((p) => p.kind === r.kind));
+    return [...points, ...quests].map((reward) => ({ area, reward }));
+  });
+}
+
+/** An act for a player: its way, where they are on it, where to go next, what they passed by (it is on the way to where
+ * they are, or gives what stays), and all it gives that stays. */
+export interface ActPlan {
+  act: string;
+  areas: string[];
+  route: Station[] | null;
+  at: number;
+  next: string | undefined;
+  missed: ReadonlySet<string>;
+  lasting: Lasting[];
+  /** Whether the log has their way from the first area on; else nothing is known to be passed by. */
+  followed: boolean;
+}
+
+export function planAct(campaign: Campaign, facts: Facts, act: string, here: string | undefined, visited: ReadonlySet<string>, followed = true): ActPlan {
+  const areas = campaign.acts.find((a) => a.act === act)?.areas ?? [];
+  const route = actRoute(campaign, facts, act);
+  const at = stationOf(route ?? [], here);
+  const lasting = lastingIn(facts, areas);
+  const missed = new Set<string>();
+  if (at >= 0 && followed) {
+    for (const id of missedBefore(campaign, facts, areas, here!, new Set([...visited, here!]))) missed.add(id);
+    const gives = new Set(lasting.map((l) => l.area));
+    // what is entered from where they are is not passed by yet
+    for (const s of route!.slice(0, at)) for (const { id } of [s, ...s.sides]) if (id !== here && !visited.has(id) && gives.has(id)) missed.add(id);
+  }
+  return { act, areas, route, at, followed, next: nextOf(route ?? [], here, visited), missed, lasting };
+}

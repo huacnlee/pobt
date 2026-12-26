@@ -2,13 +2,13 @@
 // there later, and the player's own note: an area's page, opened from the act's map (ActMap.tsx).
 import { computed, Text, View } from "nsh";
 import { t } from "nsh/i18n";
-import { Badge, type IconName, TextArea } from "../ui";
+import { Badge, TextArea } from "../ui";
 import { language } from "../editor/i18n";
-import { tx } from "../market/data/i18n";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
-import { type AreaMark, areaLinks, type Facts, missedBefore, questsIn, questsOfAct, type Reward, rewardsIn } from "./core/facts";
+import { areaLinks, type Facts, missedBefore, questsIn, questsOfAct, type Reward, rewardsIn } from "./core/facts";
 import { type GuideFile, laterGuides, textIn } from "./core/guide";
 import { GuideText } from "./GuideText";
+import { BossPanel, hasLast, Medallion, PointPicture, RewardLine } from "./pictures";
 import { noteOn, presetUsed, setNote } from "./presets";
 import { levelingSettings } from "./settings";
 
@@ -16,22 +16,6 @@ const lang = (): Lang => (language() ?? "en") as Lang;
 
 /** An act's name: "Act 3". */
 export const actName = (act: string) => t("leveling.act", { act });
-
-/** POBT's icon of each mark. */
-export const MARK_ICON: Record<AreaMark, IconName> = {
-  boss: "skull",
-  treasure: "diamond",
-  passive: "star",
-  gem: "gem",
-  bonus: "sparkles",
-  trial: "crown",
-  unlock: "lock",
-  item: "shield",
-  currency: "scale",
-  gold: "wallet",
-  recipe: "hammer",
-};
-export const markName = (m: AreaMark) => tx(`leveling.marks.${m}`);
 
 /** The kinds of reward the player asks for. */
 export const rewardKinds = () => new Set<string>(levelingSettings().rewards);
@@ -45,12 +29,19 @@ export function AreaLink(props: { campaign: Campaign; id: string; onArea: (id: s
   );
 }
 
-/** What something gives, each a tag, of the kinds the player asks for. */
-export function RewardTags(props: { rewards: Reward[] }) {
+/** What something gives, each with its picture, of the kinds the player asks for. */
+export function RewardTags(props: { game: Campaign["game"]; rewards: Reward[]; size?: number }) {
+  return <Each of={props.rewards.filter((r) => rewardKinds().has(r.kind))}>{(r) => <RewardLine game={props.game} reward={r()} size={props.size} class="text-gold" />}</Each>;
+}
+
+/** An area as a way to go: its medallion, its name. */
+export function AreaWay(props: { campaign: Campaign; facts: Facts; id: string; onArea: (id: string) => void }) {
+  const name = () => nameIn(props.campaign.areas[props.id].name, lang());
   return (
-    <Each of={props.rewards.filter((r) => rewardKinds().has(r.kind))}>
-      {(r) => <Badge label={nameIn(r().text, lang())} icon={MARK_ICON[r().kind]} tone="up" />}
-    </Each>
+    <View role="link" onPress={() => props.onArea(props.id)} accessibilityLabel={name()} class="cursor-pointer flex-row items-center gap-2 rounded-sm border border-border bg-muted py-1 pl-1 pr-3 hover:border-trim-hi focus-visible:ring-2 focus-visible:ring-ring">
+      <Medallion campaign={props.campaign} facts={props.facts} id={props.id} size={32} />
+      <Text class="text-sm text-primary">{name()}</Text>
+    </View>
   );
 }
 
@@ -69,10 +60,10 @@ export function NotBeen(props: { campaign: Campaign; facts: Facts; id: string; v
   );
 }
 
-const Heading = (props: { text: string }) => <Text class="text-xs font-semibold text-primary">{props.text}</Text>;
+export const Heading = (props: { text: string }) => <Text class="text-sm font-semibold text-primary">{props.text}</Text>;
 
 /** What the guide says to do in an area later, each part headed by what comes before it. */
-export function LaterSteps(props: { campaign: Campaign; file: GuideFile; id: string; now: string; onArea: (id: string) => void }) {
+export function LaterSteps(props: { campaign: Campaign; facts: Facts | undefined; file: GuideFile; id: string; now: string; onArea: (id: string) => void }) {
   const act = () => props.campaign.areas[props.id]?.act;
   const links = computed(() => areaLinks(props.campaign, act()));
   const list = () => laterGuides(props.file, props.id, act(), act() ? presetUsed(props.campaign.game).routes[act()!] : undefined).filter((l) => textIn(l.text, lang()) !== props.now);
@@ -88,7 +79,7 @@ export function LaterSteps(props: { campaign: Campaign; file: GuideFile; id: str
               {(id) => <AreaLink campaign={props.campaign} id={id()} onArea={props.onArea} />}
             </Each>
           </View>
-          <GuideText text={textIn(l().text, lang())} link={links()} onArea={props.onArea} />
+          <GuideText text={textIn(l().text, lang())} link={links()} onArea={props.onArea} campaign={props.campaign} facts={props.facts} />
         </View>
       )}
     </Each>
@@ -113,7 +104,7 @@ export function AreaFactsList(props: { campaign: Campaign; facts: Facts; id: str
           <Heading text={area().town ? t("leveling.actQuests") : t("leveling.quests")} />
           <Each of={quests()} key={(q) => q.key}>
             {(q) => (
-              <View class="flex-row flex-wrap items-center gap-x-2 gap-y-1">
+              <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1">
                 <Text class="text-sm text-foreground">{nameIn(q().name, lang())}</Text>
                 <Each of={q().areas} key={(id) => id}>
                   {(id) => <AreaLink campaign={props.campaign} id={id()} onArea={props.onArea} />}
@@ -121,16 +112,18 @@ export function AreaFactsList(props: { campaign: Campaign; facts: Facts; id: str
                 <If when={q().optional}>
                   <Badge label={t("leveling.optional")} />
                 </If>
-                <RewardTags rewards={q().rewards ?? []} />
+                <RewardTags game={props.campaign.game} rewards={q().rewards ?? []} />
               </View>
             )}
           </Each>
         </View>
       </If>
       <If when={f()?.bosses?.length}>
-        <View class="gap-1">
+        <View class="gap-2">
           <Heading text={t("leveling.bosses")} />
-          <Text class="text-sm text-foreground">{f()!.bosses!.map((b) => nameIn(b, lang())).join(" · ")}</Text>
+          <Each of={f()!.bosses!}>
+            {(b) => <BossPanel game={props.campaign.game} name={b()} last={hasLast(props.facts, props.id) && b() === f()!.bosses!.at(-1)} size={64} />}
+          </Each>
         </View>
       </If>
       <If when={points().length}>
@@ -140,8 +133,9 @@ export function AreaFactsList(props: { campaign: Campaign; facts: Facts; id: str
             <Each of={points()}>
               {(p) => (
                 <View class="flex-row flex-wrap items-center gap-2">
+                  <PointPicture act={area().act} point={p()} size={32} />
                   <Text class="text-sm text-foreground">{nameIn(p().name, lang())}</Text>
-                  <RewardTags rewards={p().gives} />
+                  <RewardTags game={props.campaign.game} rewards={p().gives} />
                 </View>
               )}
             </Each>
@@ -152,16 +146,16 @@ export function AreaFactsList(props: { campaign: Campaign; facts: Facts; id: str
         <View class="gap-1.5">
           <Heading text={t("leveling.recipe")} />
           <View class="flex-row flex-wrap gap-2">
-            <RewardTags rewards={rewardsIn(props.facts, props.id, new Set(["recipe"]))} />
+            <RewardTags game={props.campaign.game} rewards={rewardsIn(props.facts, props.id, new Set(["recipe"]))} />
           </View>
         </View>
       </If>
       <If when={f()?.to.length}>
-        <View class="gap-1">
+        <View class="gap-1.5">
           <Heading text={t("leveling.leadsTo")} />
-          <View class="flex-row flex-wrap gap-x-4 gap-y-1">
+          <View class="flex-row flex-wrap gap-2">
             <Each of={f()!.to} key={(id) => id}>
-              {(id) => <AreaLink campaign={props.campaign} id={id()} onArea={props.onArea} />}
+              {(id) => <AreaWay campaign={props.campaign} facts={props.facts} id={id()} onArea={props.onArea} />}
             </Each>
           </View>
         </View>
