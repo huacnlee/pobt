@@ -1,0 +1,406 @@
+---
+// A build guide as one page: the build at its head, the whole of it in one table, then each stage from the first area to
+// maps, the reasons, and everything named with where it is had. Both variants are in the page; two radio buttons show
+// one of them with no script. The script adds the rest (scripts/guide.ts): the reader's ticks and what is next, the
+// trade site and league, the copies, and what a name is as the pointer rests on it.
+import '@fontsource/cinzel/600.css';
+import '@fontsource/cinzel/700.css';
+import '../styles/global.css';
+import '../styles/guide.css';
+import Footer from '../components/Footer.astro';
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+import Links from '../components/Links.astro';
+import Slot from '../components/Slot.astro';
+import Tree from '../components/Tree.astro';
+import { type Build, shownIn, type Stage, type Variant, VARIANTS } from '../../../src/leveling/core/builds';
+import { ascendIn, goneGems, newGems, sheetOf, type SheetPlace } from '../../../src/leveling/core/guide-page';
+import type { Language } from '../lib/copy';
+import { anchor, Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
+import { LEAGUES } from '../lib/leagues';
+
+interface Props {
+  build: Build;
+  language: Language;
+}
+const { build: b, language } = Astro.props;
+const g = new Guide(b, language);
+const { t, rich, words } = g;
+const base = import.meta.env.BASE_URL;
+const name = words(b.name);
+const cls = `${g.cls(b.class)} · ${g.cls(b.ascendancy)}`;
+const title = t.title(name, t.game[b.game], b.patch);
+const description = t.description(name, words(b.promise), cls, b.stages.length);
+const paths = { en: guidePath('en', b.id), 'zh-CN': guidePath('zh-CN', b.id) };
+const abs = (path: string) => new URL(path, Astro.site).href;
+const picture = `${base}guides/${b.id}.png`;
+const weapon = b.stages.some((s) => s.gear.some((x) => x.search?.category === 'weapon.crossbow')) ? ('crossbow' as const) : ('bow' as const);
+const named = g.named();
+const skills = [...new Set(b.rotation.flatMap((r) => r.gems))];
+
+/** What `make` gives in each variant: once when both are the same, else each marked as its variant's. */
+function perVariant<T>(make: (v: Variant) => T): { only?: Variant; value: T }[] {
+  const all = VARIANTS.map((v) => ({ only: v, value: make(v) }));
+  return JSON.stringify(all[0]!.value) === JSON.stringify(all[1]!.value) ? [{ value: all[0]!.value }] : all;
+}
+const stages = b.stages.map((s) => ({
+  s,
+  tree: perVariant((v) => ({ shapes: g.tree(s, v, 720, 460), names: shownIn(s.passives, v).filter((p) => !p.anoint).flatMap((p) => p.names) })),
+  sheet: perVariant((v) => sheetOf(b, g.refs, s, v)),
+  gone: perVariant((v) => goneGems(b, s, v)),
+  ascend: ascendIn(b, s),
+}));
+const fresh = (s: Stage, only?: Variant) => newGems(b, s, only ?? 'start').filter((n) => only || newGems(b, s, 'rich').includes(n));
+const number = (names: string[], n: string) => names.indexOf(n) + 1;
+const first = b.stages[0]!;
+const contents = [
+  { id: 'sheet', text: t.sheet },
+  { id: 'first', text: t.first },
+  { id: 'press', text: t.press },
+  ...b.stages.map((s) => ({ id: s.id, text: words(s.name), stage: true })),
+  { id: 'why', text: t.why },
+  { id: 'compare', text: t.compare },
+  { id: 'judge', text: t.judge },
+  { id: 'unverified', text: t.unverified },
+  { id: 'reference', text: t.reference },
+];
+const others = guides.filter((x) => x.id !== b.id).slice(0, 6);
+const wholeAlt = t.whole;
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    inLanguage: language,
+    url: abs(paths[language]),
+    mainEntityOfPage: abs(paths[language]),
+    image: abs(picture),
+    dateModified: b.checked,
+    about: { '@type': 'VideoGame', name: t.game[b.game] },
+    publisher: { '@type': 'Organization', name: 'POBT', url: abs(base), logo: abs(`${base}favicon.png`) },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.home, item: abs(homePath(language)) },
+      { '@type': 'ListItem', position: 2, name: t.guides, item: abs(indexPath(language)) },
+      { '@type': 'ListItem', position: 3, name, item: abs(paths[language]) },
+    ],
+  },
+];
+const small = (p: SheetPlace) => p.gear !== null;
+---
+<!doctype html>
+<html lang={language}>
+  <head>
+    <Head language={language} title={title} description={description} paths={paths} type="article" image={{ src: picture, width: 1200, height: 630, alt: wholeAlt }}>
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
+      <noscript><style is:inline>.js { display: none !important; }</style></noscript>
+    </Head>
+  </head>
+  <body class="guide" data-guide={b.id} data-game={b.game} data-realm={g.realm}>
+    <a class="skip" href="#main">{language === 'en' ? 'Skip to content' : '跳到正文'}</a>
+    <Header language={language} otherHref={guidePath(language === 'en' ? 'zh-CN' : 'en', b.id)} />
+    <main id="main">
+      <div class="shell guide-head">
+        <nav class="crumbs" aria-label={t.crumbs}>
+          <ol>
+            <li><a href={homePath(language)}>{t.home}</a></li>
+            <li><a href={indexPath(language)}>{t.guides}</a></li>
+            <li><a href={`${indexPath(language)}#${b.game}`}>{t.game[b.game]}</a></li>
+          </ol>
+        </nav>
+        <div class="head-art"><Tree shapes={g.tree(null, 'start', 760, 520)} alt={wholeAlt} /></div>
+        <div class="head-text">
+          <p class="kicker">{cls} · {t.game[b.game]}</p>
+          <h1>{name}</h1>
+          <p class="promise">{words(b.promise)}</p>
+          <p class="lead" set:html={rich(b.summary)} />
+          <p class="checked">{t.checked(b.patch, b.checked)}</p>
+        </div>
+        <dl class="facts">
+          <div><dt>{t.difficulty}</dt><dd set:html={rich(b.facts.difficulty)} /></div>
+          <div><dt>{t.cost}</dt><dd set:html={rich(b.facts.cost)} /></div>
+          <div><dt>{t.online}</dt><dd set:html={rich(b.facts.online)} /></div>
+        </dl>
+      </div>
+
+      <div class="shell guide-body">
+        <aside>
+          <details class="toc" open>
+            <summary>{t.contents}</summary>
+            <ol>
+              {contents.map((c) => <li class:list={{ 'of-stage': 'stage' in c }}><a href={`#${c.id}`}>{c.text}</a></li>)}
+            </ol>
+          </details>
+        </aside>
+
+        <div class="guide-main">
+          <div class="choices">
+            <fieldset class="variants">
+              <legend>{t.variant}</legend>
+              {VARIANTS.map((v) => (
+                <label><input type="radio" name="variant" id={`v-${v}`} value={v} checked={v === 'start'} /><span>{v === 'start' ? t.start : t.rich}</span></label>
+              ))}
+            </fieldset>
+            <label class="js">{t.realm}
+              <select id="realm">
+                <option value="official" selected={g.realm === 'official'}>{t.official}</option>
+                <option value="tencent" selected={g.realm === 'tencent'}>{t.tencent}</option>
+              </select>
+            </label>
+            <label class="js">{t.league}<input id="league" type="text" value={LEAGUES[g.realm][b.game]} title={t.leagueHint} autocomplete="off" spellcheck="false" /></label>
+          </div>
+          {VARIANTS.map((v) => <p class="variant-text" data-only={v} set:html={rich(b.variants[v])} />)}
+
+          <div class="next" id="next" data-done={t.allDone}>
+            <p class="next-title">{t.next}</p>
+            <p id="next-text"><a href={`#${first.id}`}>{words(first.name)}</a> <span set:html={rich(first.steps[0]!.text)} /></p>
+          </div>
+
+          <section id="sheet">
+            <h2>{t.sheet}</h2>
+            <p class="hint">{t.sheetIntro}</p>
+            <div class="copies js">
+              {VARIANTS.map((v) => (
+                <Fragment>
+                  <button class="plaque brass small" type="button" data-only={v} data-copy-text={g.code(v)} data-copied={t.copied}><span>{t.copyCode}</span></button>
+                  <button class="plaque dark small" type="button" data-only={v} data-copy-text={g.linksText(v)} data-copied={t.copied}><span>{t.copyLinks}</span></button>
+                </Fragment>
+              ))}
+              <p class="hint">{t.copyHint}</p>
+            </div>
+            <table class="cheat">
+              <thead><tr><th scope="col">{t.stage}</th><th scope="col">{t.mainLinks}</th><th scope="col">{t.passives}</th><th scope="col">{t.gear}</th></tr></thead>
+              <tbody>
+                {b.stages.map((s) => (
+                  <tr>
+                    <th scope="row"><a href={`#${s.id}`}>{words(s.name)}</a><small>{t.levels(s.from, s.to)}</small></th>
+                    <td data-label={t.mainLinks}>
+                      <ul>{s.links.map((l) => <li data-only={l.only}>{l.set && <b class="set" title={t.set(l.set)}>{l.set}</b>}<Fragment set:html={l.gems.map(g.gemChip).join(' <i>–</i> ')} /></li>)}</ul>
+                    </td>
+                    <td data-label={t.passives}>
+                      <ul>
+                        {s.passives.flatMap((p) => p.names.map((n) => <li data-only={p.only} set:html={g.chip({ kind: 'passive', name: n })} />))}
+                        {ascendIn(b, s).flatMap((a) => a.names).map((n) => <li><Fragment set:html={g.chip({ kind: 'passive', name: n })} /> <small>{t.ascend}</small></li>)}
+                      </ul>
+                    </td>
+                    <td data-label={t.gear}>
+                      <ul>
+                        {s.gear.map((x) => (
+                          <li data-only={x.only}>{words(x.slot)}{(x.uniques ?? x.bases ?? []).length > 0 && ': '}<Fragment set:html={[...(x.uniques ?? []).map((n) => g.chip({ kind: 'unique', name: n })), ...(x.bases ?? []).map((n) => g.chip({ kind: 'base', name: n }))].join(t.sep)} />{x.search && <a class="trade" {...g.buyGear(x.search, s)} aria-label={`${t.search}: ${words(x.slot)}`}>{t.buy}</a>}</li>
+                        ))}
+                      </ul>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+
+          <section id="first">
+            <h2>{t.first}</h2>
+            {VARIANTS.map((v) => <ol class="order" data-only={v}>{shownIn(b.first, v).map((f) => <li set:html={rich(f.text)} />)}</ol>)}
+          </section>
+
+          <section id="press">
+            <h2>{t.press}</h2>
+            <dl class="keys">
+              {b.rotation.map((r) => (
+                <div>
+                  <dt>{words(r.when)}</dt>
+                  <dd>
+                    <ol>{r.gems.map((n) => <li class={g.refs.gems[n]!.color}><kbd aria-hidden="true">{skills.indexOf(n) + 1}</kbd><Fragment set:html={g.gemChip(n)} /></li>)}</ol>
+                    <p set:html={rich(r.how)} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          {stages.map(({ s, tree, sheet, gone, ascend }) => (
+            <section class="stage" id={s.id}>
+              <h2>{words(s.name)} <small>{t.levels(s.from, s.to)}</small></h2>
+              <p class="stage-goal" set:html={rich(s.goal)} />
+              <p class="spike"><b>{t.spike}</b> <span set:html={rich(s.spike)} /></p>
+
+              <h3 id={`${s.id}-steps`}>{t.steps}</h3>
+              <ul class="ticks">
+                {s.steps.map((x) => (
+                  <li data-only={x.only}><input type="checkbox" class="js" id={`${s.id}-step-${x.id}`} data-step={`${s.id}/${x.id}`} /><label for={`${s.id}-step-${x.id}`} set:html={rich(x.text)} /></li>
+                ))}
+              </ul>
+
+              <h3 id={`${s.id}-links`}>{t.links}</h3>
+              <div class="links">
+              {s.links.map((l) => (
+                <div class="link" data-only={l.only}>
+                  <p class="role">{l.set && <b class="set-name">{t.set(l.set)}</b>} <span set:html={rich(l.role)} />{l.optional && <small> ({t.optional})</small>}</p>
+                  <Links g={g} gems={l.gems} fresh={fresh(s, l.only)} />
+                </div>
+              ))}
+              </div>
+              {gone.map(({ only, value }) => value.length > 0 && <p class="hint" data-only={only}>{t.gone(value.map(g.gem).join(t.sep))}</p>)}
+
+              <h3 id={`${s.id}-tree`}>{t.tree}</h3>
+              <div class="tree-part">
+              <div>
+              {tree.map(({ only, value }) => (
+                <figure class="tree-figure" data-only={only}>
+                  <Tree shapes={value.shapes} numbers={value.names} alt={t.treeAlt(value.names.map(g.passive).join(t.sep))} />
+                  <figcaption><span class="k now">{t.treeKey[0]}</span><span class="k had">{t.treeKey[1]}</span><span class="k later">{t.treeKey[2]}</span></figcaption>
+                </figure>
+              ))}
+              </div>
+              <ul class="wants">
+                {s.passives.map((p) => (
+                  <li data-only={p.only}>
+                    <p class="names">
+                      {p.names.map((n) => (
+                        <span>{!p.anoint && <b class="num">{number((tree.find((x) => !x.only || x.only === (p.only ?? 'start')) ?? tree[0]!).value.names, n)}</b>}<Fragment set:html={g.chip({ kind: 'passive', name: n })} /></span>
+                      ))}
+                    </p>
+                    <p>{p.anoint && <b>{t.anoint}. </b>}<Fragment set:html={rich(p.why)} /></p>
+                  </li>
+                ))}
+                {ascend.map((a) => (
+                  <li class="ascend">
+                    <p class="names"><b>{t.ascend}</b>{a.names.map((n) => <span set:html={g.chip({ kind: 'passive', name: n })} />)}</p>
+                    {a.drop && <p>{t.drop(a.drop.map(g.passive).join(t.sep))}</p>}
+                    <p><Fragment set:html={rich(a.when)} />{language === 'en' ? '. ' : '。'}<Fragment set:html={rich(a.why)} /></p>
+                  </li>
+                ))}
+              </ul>
+              </div>
+
+              <h3 id={`${s.id}-gear`}>{t.gear}</h3>
+              <div class="gear">
+                {sheet.map(({ only, value }) => (
+                  <div class="equip" data-only={only} aria-hidden="true">
+                    {value.map((row) => <div>{row.map((p) => <span class:list={['place', { on: small(p) }]}><Slot at={p.at} weapon={weapon} />{t.slot[p.at]}</span>)}</div>)}
+                  </div>
+                ))}
+                <ul class="wants">
+                  {s.gear.map((x) => (
+                    <li data-only={x.only}>
+                      <p class="names"><b>{words(x.slot)}</b>{x.search && <a class="trade" {...g.buyGear(x.search, s)}>{t.search}</a>}</p>
+                      <p set:html={rich(x.want)} />
+                      {[...(x.uniques ?? []), ...(x.bases ?? [])].length > 0 && (
+                        <ul class="buy">
+                          {(x.uniques ?? []).map((n) => <li><Fragment set:html={g.chip({ kind: 'unique', name: n })} /> <small>{t.level(g.level(n))}</small> <a class="trade" {...g.buyItem(n)} aria-label={`${t.buy}: ${g.item(n)}`}>{t.buy}</a></li>)}
+                          {(x.bases ?? []).map((n) => <li><Fragment set:html={g.chip({ kind: 'base', name: n })} /> <small>{t.level(g.level(n))}</small> <a class="trade" {...g.buyItem(n)} aria-label={`${t.buy}: ${g.item(n)}`}>{t.buy}</a></li>)}
+                        </ul>
+                      )}
+                      {x.instead && <p class="instead"><b>{t.instead}</b> <span set:html={rich(x.instead)} /></p>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="gate-check">
+                <h3 id={`${s.id}-ready`}>{t.ready}</h3>
+                <p class="before" set:html={rich(s.ready.before)} />
+                <ul class="ticks">
+                  {s.ready.have.map((h, i) => <li data-only={h.only}><input type="checkbox" class="js" id={`${s.id}-ready-${i}`} data-ready={`${s.id}/${i}`} /><label for={`${s.id}-ready-${i}`} set:html={rich(h.text)} /></li>)}
+                </ul>
+                {s.targets?.resist && (
+                  <p class="targets">
+                    {(['fire', 'cold', 'lightning', 'chaos'] as const).filter((k) => s.targets!.resist![k] !== undefined).map((k) => <span class={k}>{t.resist[k]} {s.targets!.resist![k]}%</span>)}
+                    <small set:html={rich(s.targets.source)} />
+                  </p>
+                )}
+              </div>
+
+              <h3 id={`${s.id}-wrong`}>{t.wrong}</h3>
+              <dl class="wrong">
+                {s.wrong.map((w) => <div data-only={w.only}><dt set:html={rich(w.problem)} /><dd set:html={rich(w.fix)} /></div>)}
+              </dl>
+            </section>
+          ))}
+
+          <section id="why">
+            <h2>{t.why}</h2>
+            <dl class="reasons">{b.why.map((w) => <div><dt set:html={rich(w.what)} /><dd set:html={rich(w.because)} /></div>)}</dl>
+            <h3 id="mechanics">{t.mechanics}</h3>
+            <ul class="plain">{b.mechanics.map((m) => <li set:html={rich(m)} />)}</ul>
+          </section>
+
+          <section id="compare">
+            <h2>{t.compare}</h2>
+            <table class="compare">
+              <thead><tr><td /><th scope="col">{t.start}</th><th scope="col">{t.rich}</th></tr></thead>
+              <tbody>{b.compare.map((c) => <tr><th scope="row">{words(c.what)}</th><td data-label={t.start} set:html={rich(c.start)} /><td data-label={t.rich} set:html={rich(c.rich)} /></tr>)}</tbody>
+            </table>
+          </section>
+
+          <section id="judge">
+            <h2>{t.judge}</h2>
+            <p set:html={rich(b.suits)} />
+            <ul class="judge">
+              {b.strengths.map((x) => <li class="up" set:html={rich(x)} />)}
+              {b.weaknesses.map((x) => <li class="down" set:html={rich(x)} />)}
+            </ul>
+          </section>
+
+          <section id="unverified">
+            <h2>{t.unverified}</h2>
+            <ul class="plain">{b.unverified.map((x) => <li set:html={rich(x)} />)}</ul>
+          </section>
+
+          <section class="app card">
+            <h2>{t.app}</h2>
+            <p>{t.appText}</p>
+            <a class="plaque red" href={homePath(language)}><span>{t.appButton}</span></a>
+          </section>
+
+          <section id="reference">
+            <h2>{t.reference}</h2>
+            <h3 id="terms">{t.terms}</h3>
+            <dl class="refs">{named.terms.map((k) => <div id={anchor('term', k)}><dt>{g.term(k)}</dt><dd>{g.termText(k)}</dd></div>)}</dl>
+            <h3 id="gems">{t.gems}</h3>
+            <dl class="refs">
+              {named.gems.map((n) => {
+                const buy = g.buyGem(n);
+                const ref = g.refs.gems[n]!;
+                return (
+                  <div id={anchor('gem', n)}>
+                    <dt class:list={['n', 'gem', ref.color, { support: ref.support }]}>{g.gem(n)}{language !== 'en' && <small lang="en">{n}</small>}</dt>
+                    <dd>{g.gemNote(n)}<small>{t.color[ref.color]} {ref.support ? t.support : t.skill}{ref.level > 1 && `${t.sep}${t.level(ref.level)}`}. {g.source(n)}</small>{buy && <a class="trade" {...buy} aria-label={`${t.buy}: ${g.gem(n)}`}>{t.buy}</a>}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+            <h3 id="passives">{t.passives}</h3>
+            <dl class="refs">{named.passives.map((n) => <div id={anchor('passive', n)}><dt class="n passive">{g.passive(n)}{language !== 'en' && <small lang="en">{n}</small>}</dt><dd>{g.stats(n).map((x) => <span class="stat">{x}</span>)}</dd></div>)}</dl>
+            <h3 id="items">{t.items}</h3>
+            <dl class="refs">
+              {named.items.map((n) => (
+                <div id={anchor('unique', n)}>
+                  <dt class:list={['n', n in g.refs.uniques ? 'unique' : 'base']}>{g.item(n)}{language !== 'en' && <small lang="en">{n}</small>}</dt>
+                  <dd><small>{t.slot[g.slotOf(n)]}{t.sep}{t.level(g.level(n))}</small><a class="trade" {...g.buyItem(n)} aria-label={`${t.buy}: ${g.item(n)}`}>{t.buy}</a></dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section id="others">
+            <h2>{t.other}</h2>
+            <ul class="plain">
+              {others.map((x) => { const o = new Guide(x, language); return <li><a href={guidePath(language, x.id)}>{o.words(x.name)}</a> ({t.game[x.game]}, {o.cls(x.ascendancy)}): {o.words(x.promise)}</li>; })}
+              <li><a href={indexPath(language)}>{t.all}</a></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+      <div id="tip" role="tooltip" hidden></div>
+      <script is:inline type="application/json" id="trade-data" set:html={JSON.stringify({ tencent: g.tencent, leagues: { official: LEAGUES.official[b.game], tencent: LEAGUES.tencent[b.game] } }).replace(/</g, '\\u003c')} />
+    </main>
+    <Footer language={language} />
+    <script>
+      import { startGuide } from '../scripts/guide';
+      startGuide();
+    </script>
+  </body>
+</html>

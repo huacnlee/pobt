@@ -1,0 +1,894 @@
+{
+  "classes": {
+    "Deadeye": "锐眼",
+    "Mercenary": "佣兵",
+    "Ranger": "游侠",
+    "Tactician": "战术家"
+  },
+  "poe1": {
+    "bases": {
+      "Composite Bow": "合成弓",
+      "Compound Bow": "复合弓",
+      "Diamond Flask": "宝钻药剂",
+      "Imperial Bow": "帝国之弓",
+      "Ivory Bow": "象牙弓",
+      "Jade Amulet": "翠玉护身符",
+      "Jade Flask": "翠玉药剂",
+      "Leather Belt": "皮革腰带",
+      "Leather Cap": "皮帽",
+      "Long Bow": "长弓",
+      "Quicksilver Flask": "水银药剂",
+      "Rawhide Boots": "生皮短靴",
+      "Rawhide Gloves": "生皮手套",
+      "Recurve Bow": "反曲弓",
+      "Reflex Bow": "反射弓",
+      "Royal Bow": "皇家猎弓",
+      "Serrated Arrow Quiver": "锯齿箭袋",
+      "Shabby Jerkin": "破旧外套",
+      "Short Bow": "短弓",
+      "Silver Flask": "真银药剂",
+      "Spine Bow": "脊弓",
+      "Thicket Bow": "林野猎弓",
+      "Topaz Ring": "黄玉戒指"
+    },
+    "gems": {
+      "Added Cold Damage": {
+        "name": "附加冰霜伤害",
+        "text": "辅助任何击中敌人的技能。"
+      },
+      "Anger": {
+        "name": "愤怒",
+        "text": "施放一个光环，使你与友军的攻击和法术附加火焰伤害。"
+      },
+      "Blast Rain": {
+        "name": "爆裂箭雨",
+        "text": "向空中射出箭矢，箭矢会落在一个区域内。每支箭矢在落点周围造成范围伤害，并且都会在目标位置重叠。"
+      },
+      "Blink Arrow": {
+        "name": "闪现射击",
+        "text": "向目标位置射出一支箭矢。箭矢落地时，你会被传送至该处，并在你原来的位置召唤一个分身。分身是一个使用你的弓和箭袋的召唤生物。"
+      },
+      "Burning Arrow": {
+        "name": "燃烧箭矢",
+        "text": "射出一支燃烧箭矢，造成火焰伤害，并有几率点燃敌人。"
+      },
+      "Cast when Damage Taken": {
+        "name": "受伤时施放",
+        "text": "每个被辅助的法术技能会追踪你受到的伤害，并在受到的伤害总量达到阈值时被触发。无法辅助图腾、陷阱或地雷使用的技能。瓦尔技能、吟唱技能和有保留效果的技能无法被触发。"
+      },
+      "Dash": {
+        "name": "冲刺",
+        "text": "朝目标位置进行一连串快速传送。若使用“原地攻击”选项，则方向反转。与其他闪现技能共享冷却时间。"
+      },
+      "Elemental Damage with Attacks": {
+        "name": "武器元素伤害",
+        "text": "辅助攻击技能。"
+      },
+      "Ensnaring Arrow": {
+        "name": "诱捕之箭",
+        "text": "射出一支箭矢，箭矢会留在其最终目标身后的地面上，并将该敌人束缚于此。被诱捕的敌人试图突破圈套时移动速度总降。若敌人离开效果区域，圈套将被突破。"
+      },
+      "Frenzy": {
+        "name": "狂怒",
+        "text": "使用远程武器进行一次攻击，若击中则使角色获得一个狂怒球。狂怒球可提高你的攻击速度。"
+      },
+      "Galvanic Arrow": {
+        "name": "电光箭",
+        "text": null
+      },
+      "Grace": {
+        "name": "优雅",
+        "text": "施放一个光环，使你与受光环影响友军获得额外的闪避。"
+      },
+      "Herald of Ice": {
+        "name": "寒冰之捷",
+        "text": null
+      },
+      "Ice Shot": {
+        "name": "冰霜射击",
+        "text": "射出一支箭矢，将对其目标造成的部分物理伤害转化为冰霜伤害，并将该目标身后锥形区域内的全部物理伤害转化为冰霜伤害。"
+      },
+      "Immortal Call": {
+        "name": "不朽怒嚎",
+        "text": null
+      },
+      "Increased Critical Damage": {
+        "name": "提高暴击伤害",
+        "text": "辅助任何击中敌人的技能。"
+      },
+      "Inspiration": {
+        "name": "启迪",
+        "text": "辅助任何技能。召唤生物、图腾、陷阱和地雷无法获得启迪球。"
+      },
+      "Lightning Arrow": {
+        "name": "闪电箭矢",
+        "text": "射出一支充能箭矢，被击中的敌人会遭到闪电轰击，闪电同时会伤害周围的若干敌人。"
+      },
+      "Manaforged Arrows": {
+        "name": "法铸箭矢",
+        "text": "辅助弓类攻击技能，当你在其他弓类攻击上累计消耗足够的魔力时触发它们。无法改变召唤生物的技能。无法辅助图腾、陷阱、地雷、瓦尔技能或引导技能"
+      },
+      "Mark On Hit": {
+        "name": "击中时施加印记",
+        "text": null
+      },
+      "Mirage Archer": {
+        "name": "幻影射手",
+        "text": "辅助可使用弓的攻击技能。被辅助技能只能用弓使用。无法辅助瓦尔技能、召唤生物技能、位移技能，或图腾、陷阱、地雷使用的技能。"
+      },
+      "Momentum": {
+        "name": "动量",
+        "text": "辅助非触发的攻击技能。"
+      },
+      "Multiple Projectiles": {
+        "name": "多重投射",
+        "text": "辅助投射物技能。"
+      },
+      "Power Charge On Critical": {
+        "name": "暴击获得暴击球",
+        "text": "辅助任何击中敌人的技能。"
+      },
+      "Precision": {
+        "name": "精准",
+        "text": "施放一个光环，使你与受光环影响友军获得额外的命中值和暴击率。"
+      },
+      "Rain of Arrows": {
+        "name": "箭雨",
+        "text": "向空中射出多支箭矢，延迟后依次落下，从目标位置开始向四周扩散。每支箭矢对其周围区域造成伤害。若范围内有目标，一半的箭矢会直接落在目标身上。"
+      },
+      "Returning Projectiles": {
+        "name": "投射物归返",
+        "text": "辅助投射物技能。"
+      },
+      "Shrapnel Ballista": {
+        "name": "散射弩炮",
+        "text": null
+      },
+      "Sniper's Mark": {
+        "name": "狙击印记",
+        "text": "诅咒单个敌人，使其受到的投射物伤害提高，并使击中它的投射物分裂，击中其周围的其他目标。你同一时间只能有一个印记。"
+      },
+      "Storm Rain": {
+        "name": "暴雨箭",
+        "text": "向空中射出一支箭矢，落在目标位置并造成范围伤害。箭矢落地后会插在地上，并周期性地向附近的另一支箭矢发射闪电光束，对两者之间造成范围伤害。"
+      },
+      "Trinity": {
+        "name": "三位一体",
+        "text": "辅助会击中敌人的技能，使其在你拥有全部三种元素的共鸣时获得加成，并在击中时给予除最高伤害元素外其他元素的共鸣。每种元素最多 50 层共鸣。无法辅助触发技能、瞬发技能、法球技能、烙印、有保留的技能，或图腾、陷阱、地雷使用的技能。无法改变召唤生物的技能。"
+      },
+      "Vaal Ice Shot": {
+        "name": "瓦尔：冰霜射击",
+        "text": null
+      }
+    },
+    "passives": {
+      "Acuity": {
+        "name": "心眼",
+        "stats": [
+          "攻击速度加快 6%",
+          "+100 命中值",
+          "命中值提高 20%"
+        ]
+      },
+      "Ballistics": {
+        "name": "弹道学",
+        "stats": [
+          "投射物速度加快 20%",
+          "投射物伤害提高 20%",
+          "+20 敏捷"
+        ]
+      },
+      "Blood Drinker": {
+        "name": "汲血者",
+        "stats": [
+          "生命上限提高 10%",
+          "生命在击败敌人时恢复 2%"
+        ]
+      },
+      "Charisma": {
+        "name": "魅力",
+        "stats": [
+          "技能的魔力保留效能提高 16%",
+          "你技能的非诅咒类光环效果提高 6%"
+        ]
+      },
+      "Endless Munitions": {
+        "name": "无限弹药",
+        "stats": [
+          "技能会发射 2 枚额外投射物"
+        ]
+      },
+      "Fervour": {
+        "name": "激情",
+        "stats": [
+          "狂怒球数量上限 +1"
+        ]
+      },
+      "Focal Point": {
+        "name": "聚焦点",
+        "stats": [
+          "你的印记技能的效果提高 75%",
+          "被标记敌人的周围敌人对你造成的伤害总降 25%",
+          "当被标记的敌人死亡时，你的印记会转移到附近 3 米范围内的另一个敌人身上"
+        ]
+      },
+      "Frenetic": {
+        "name": "狂热",
+        "stats": [
+          "狂怒球数量上限 +1"
+        ]
+      },
+      "Gathering Winds": {
+        "name": "聚风",
+        "stats": [
+          "你使用技能时获得 1 个飓风之力\r",
+          "每个飓风之力使你身上的提速尾流效果提高 10%",
+          "你和周围友军具有提速尾流效果"
+        ]
+      },
+      "Heart of Oak": {
+        "name": "橡木之心",
+        "stats": [
+          "生命上限提高 8%",
+          "20% 几率避免被晕眩",
+          "过去 10 秒内使用生命药剂使你每秒再生 2% 生命"
+        ]
+      },
+      "Heartseeker": {
+        "name": "寻心者",
+        "stats": [
+          "+30% 攻击和法术暴击伤害加成"
+        ]
+      },
+      "Herbalism": {
+        "name": "药草学",
+        "stats": [
+          "生命上限提高 10%",
+          "药剂的回复速度加快 30%"
+        ]
+      },
+      "King of the Hill": {
+        "name": "强弩之弦",
+        "stats": [
+          "弓类攻击的暴击率提高 100%"
+        ]
+      },
+      "Lethality": {
+        "name": "致命锋芒",
+        "stats": [
+          "投射物攻击技能的暴击率提高 50%",
+          "投射物攻击技能的暴击伤害加成 +30%"
+        ]
+      },
+      "Longshot": {
+        "name": "远射",
+        "stats": [
+          "投射物速度加快 30%",
+          "投射物的伤害随着飞行距离提升，\r",
+          "击中目标时最多提高 60%"
+        ]
+      },
+      "Master Fletcher": {
+        "name": "飞矢宗师",
+        "stats": [
+          "弓类攻击发射一支额外箭矢"
+        ]
+      },
+      "Multishot": {
+        "name": "多重射击",
+        "stats": [
+          "攻击可以额外发射 1 个投射物"
+        ]
+      },
+      "Quickstep": {
+        "name": "疾步",
+        "stats": [
+          "法术伤害压制率 +10%",
+          "移动速度加快 6%"
+        ]
+      },
+      "Revenge of the Hunted": {
+        "name": "死亡通缉",
+        "stats": [
+          "闪避值提高 18%",
+          "生命上限提高 10%",
+          "法术伤害压制率在满血时 +10%"
+        ]
+      },
+      "Ricochet": {
+        "name": "弹射",
+        "stats": [
+          "技能可以连锁弹射 +1 次",
+          "投射物击中地形有 30% 的几率产生连锁效果"
+        ]
+      },
+      "Thick Skin": {
+        "name": "强化之肤",
+        "stats": [
+          "生命上限提高 10%",
+          "8% 几率避免元素异常状态"
+        ]
+      },
+      "Thrill of Battle": {
+        "name": "激战热血",
+        "stats": [
+          "攻击每击中一名敌人获得2点魔力",
+          "攻击的消耗效能提高 25%"
+        ]
+      }
+    },
+    "tencent": {
+      "status": "securable",
+      "types": {
+        "Added Cold Damage Support": "附加冰霜伤害（辅）",
+        "Anger": "愤怒",
+        "Blast Rain": "爆裂箭雨",
+        "Blink Arrow": "闪现射击",
+        "Burning Arrow": "燃烧箭矢",
+        "Cast when Damage Taken Support": "受伤时施放（辅）",
+        "Composite Bow": "合成弓",
+        "Compound Bow": "复合弓",
+        "Crude Bow": "粗制弓",
+        "Dash": "冲刺",
+        "Diamond Flask": "宝钻药剂",
+        "Elemental Damage with Attacks Support": "武器元素伤害（辅）",
+        "Ensnaring Arrow": "诱捕之箭",
+        "Frenzy": "狂怒",
+        "Galvanic Arrow": "电光箭",
+        "Grace": "优雅",
+        "Herald of Ice": "寒冰之捷",
+        "Ice Shot": "冰霜射击",
+        "Immortal Call": "不朽怒嚎",
+        "Imperial Bow": "帝国之弓",
+        "Increased Critical Damage Support": "提高暴击伤害（辅）",
+        "Inspiration Support": "启迪（辅）",
+        "Ivory Bow": "象牙弓",
+        "Jade Amulet": "翠玉护身符",
+        "Jade Flask": "翠玉药剂",
+        "Lacquered Helmet": "漆彩之盔",
+        "Leather Belt": "皮革腰带",
+        "Leather Cap": "皮帽",
+        "Lightning Arrow": "闪电箭矢",
+        "Long Bow": "长弓",
+        "Manaforged Arrows Support": "法铸箭矢（辅）",
+        "Mark On Hit Support": "击中时施加印记（辅）",
+        "Mirage Archer Support": "幻影射手（辅）",
+        "Momentum Support": "动量（辅）",
+        "Multiple Projectiles Support": "多重投射（辅）",
+        "Onyx Amulet": "黑曜护身符",
+        "Power Charge On Critical Support": "暴击获得暴击球（辅）",
+        "Precision": "精准",
+        "Quicksilver Flask": "水银药剂",
+        "Rain of Arrows": "箭雨",
+        "Rawhide Boots": "生皮短靴",
+        "Rawhide Gloves": "生皮手套",
+        "Recurve Bow": "反曲弓",
+        "Reflex Bow": "反射弓",
+        "Returning Projectiles Support": "投射物归返（辅）",
+        "Royal Bow": "皇家猎弓",
+        "Serrated Arrow Quiver": "锯齿箭袋",
+        "Shabby Jerkin": "破旧外套",
+        "Short Bow": "短弓",
+        "Shrapnel Ballista": "散射弩炮",
+        "Silver Flask": "真银药剂",
+        "Simple Robe": "简易之袍",
+        "Sniper's Mark": "狙击印记",
+        "Spine Bow": "脊弓",
+        "Storm Rain": "暴雨箭",
+        "Thicket Bow": "林野猎弓",
+        "Topaz Ring": "黄玉戒指",
+        "Trinity Support": "三位一体（辅）",
+        "Vaal Ice Shot": "瓦尔：冰霜射击",
+        "Wool Shoes": "羊毛之鞋",
+        "Zodiac Leather": "星辰皮甲"
+      },
+      "unlisted": []
+    },
+    "uniques": {
+      "Black Sun Crest": "黑阳之冠",
+      "Crystallised Omniscience": "结晶全知",
+      "Goldrim": "金缕帽",
+      "Hyrri's Ire": "西里的战衣",
+      "Karui Ward": "卡鲁的战徽",
+      "Quill Rain": "骤雨之弦",
+      "Silverbranch": "幻银之弦",
+      "Storm Cloud": "暴雨之弦",
+      "Tabula Rasa": "无尽之衣",
+      "Wanderlust": "苦行之履"
+    }
+  },
+  "poe2": {
+    "bases": {
+      "Engraved Crossbow": "雕饰战弩",
+      "Jade Amulet": "翠玉项链",
+      "Leather Vest": "皮革背心",
+      "Rawhide Belt": "生皮腰带",
+      "Rawhide Boots": "生皮短靴",
+      "Shabby Hood": "破旧兜帽",
+      "Suede Bracers": "绒皮护腕",
+      "Tense Crossbow": "紧弦战弩",
+      "Thawing Charm": "融冰咒符",
+      "Topaz Ring": "黄玉戒指",
+      "Varnished Crossbow": "浸漆战弩"
+    },
+    "gems": {
+      "Berserk": {
+        "name": "盛怒",
+        "text": null
+      },
+      "Bidding I": {
+        "name": "奉命 I",
+        "text": null
+      },
+      "Bidding II": {
+        "name": "奉命 II",
+        "text": null
+      },
+      "Brutality I": {
+        "name": "野性残暴 I",
+        "text": null
+      },
+      "Brutality II": {
+        "name": "野性残暴 II",
+        "text": null
+      },
+      "Cannibalism II": {
+        "name": "吞灵 II",
+        "text": "辅助持续增益技能，该技能生效期间，你击败敌人时回复生命。"
+      },
+      "Charged Mark": {
+        "name": "充能印记",
+        "text": "辅助印记技能，使其在激活时触发充能印记。充能印记会在目标所在位置创造感电地面。"
+      },
+      "Clarity II": {
+        "name": "清晰 II",
+        "text": "辅助持续增益技能，该技能生效期间，你的魔力再生速度提高。"
+      },
+      "Close Combat II": {
+        "name": "近战 II",
+        "text": null
+      },
+      "Cold Attunement": {
+        "name": "冰霜协调",
+        "text": null
+      },
+      "Cold Exposure": {
+        "name": "冰霜曝露",
+        "text": null
+      },
+      "Concentrated Area": {
+        "name": "范围集中",
+        "text": "辅助任意有范围效果的技能，使其效果区域缩小，但造成的范围伤害提高。"
+      },
+      "Deliberation": {
+        "name": "从容不迫",
+        "text": "辅助可在移动时使用的技能，使你在使用这些技能时移动速度减慢，但造成更多伤害。"
+      },
+      "Efficiency II": {
+        "name": "效能 II",
+        "text": null
+      },
+      "Elemental Armament I": {
+        "name": "元素军械 I",
+        "text": null
+      },
+      "Elemental Armament II": {
+        "name": "元素军械 II",
+        "text": null
+      },
+      "Elemental Confluence": {
+        "name": "元素汇流",
+        "text": null
+      },
+      "Elemental Focus": {
+        "name": "元素集中",
+        "text": null
+      },
+      "Elemental Penetration": {
+        "name": "元素穿透",
+        "text": null
+      },
+      "Eternal Mark": {
+        "name": "永恒印记",
+        "text": "辅助印记技能，使其在第一次激活时不会被消耗。"
+      },
+      "Eternal Rage": {
+        "name": "永恒狂怒",
+        "text": null
+      },
+      "Explosive Grenade": {
+        "name": "高爆榴弹",
+        "text": null
+      },
+      "Fire Mastery": {
+        "name": "火焰专精",
+        "text": null
+      },
+      "Fragmentation Rounds": {
+        "name": "碎裂弹药",
+        "text": null
+      },
+      "Freeze": {
+        "name": "冻结",
+        "text": null
+      },
+      "Freezing Mark": {
+        "name": "冰冻印记",
+        "text": "标记一个目标，使其更容易被冻结。被标记的目标被冻结时，印记会激活并被消耗，使你获得一个提供额外冰霜伤害的增益效果。拥有该增益效果时标记另一个目标会移除该增益效果。"
+      },
+      "Herald of Ash": {
+        "name": "灰烬之捷",
+        "text": null
+      },
+      "Herald of Ice": {
+        "name": "寒冰之捷",
+        "text": "生效期间，使用非捷类攻击击中并粉碎敌人时会引发冰霜爆炸，对周围敌人造成攻击伤害。"
+      },
+      "Ice Bite I": {
+        "name": "霜咬 I",
+        "text": null
+      },
+      "Ice Bite II": {
+        "name": "霜咬 II",
+        "text": null
+      },
+      "Longshot II": {
+        "name": "远射 II",
+        "text": null
+      },
+      "Magnified Area I": {
+        "name": "范围扩大 I",
+        "text": "辅助任何有范围效果的技能，使其范围变大。"
+      },
+      "Magnified Area II": {
+        "name": "范围扩大 II",
+        "text": "辅助任何有范围效果的技能，使其范围变大。"
+      },
+      "Maim": {
+        "name": "瘫痪",
+        "text": null
+      },
+      "Multishot I": {
+        "name": "多重射击 I",
+        "text": "辅助投射物技能，使其发射额外的投射物。同时降低被辅助技能的攻击和施法速度，并降低其伤害。"
+      },
+      "Multishot II": {
+        "name": "多重射击 II",
+        "text": "辅助投射物技能，使其发射额外的投射物。同时降低被辅助技能的攻击和施法速度，并降低其伤害。"
+      },
+      "Oil Grenade": {
+        "name": "黏油榴弹",
+        "text": null
+      },
+      "Permafrost Bolts": {
+        "name": "永冻弩箭",
+        "text": null
+      },
+      "Potent Exposure": {
+        "name": "强力曝露",
+        "text": null
+      },
+      "Precision II": {
+        "name": "精准 II",
+        "text": "辅助持续增益技能，该技能生效期间，你的命中值提高。"
+      },
+      "Prolonged Duration II": {
+        "name": "持续时间延长 II",
+        "text": null
+      },
+      "Rageforged II": {
+        "name": "怒火锤炼 II",
+        "text": null
+      },
+      "Ricochet II": {
+        "name": "弹射 II",
+        "text": "辅助任何会产生投射物的技能，使这些投射物击中地形时有几率连锁。"
+      },
+      "Searing Flame I": {
+        "name": "焚躯烈焰 I",
+        "text": null
+      },
+      "Searing Flame II": {
+        "name": "焚躯烈焰 II",
+        "text": null
+      },
+      "Shard Scavenger": {
+        "name": "碎片回收",
+        "text": null
+      },
+      "Short Fuse I": {
+        "name": "短暂引信 I",
+        "text": null
+      },
+      "Supporting Fire": {
+        "name": "支援火力",
+        "text": null
+      },
+      "Vitality II": {
+        "name": "活力 II",
+        "text": "辅助持续增益技能，该技能生效期间，你获得生命再生。"
+      },
+      "Wind Dancer": {
+        "name": "风舞者",
+        "text": null
+      }
+    },
+    "passives": {
+      "A Solid Plan": {
+        "name": "可靠的计划",
+        "stats": [
+          "永久性增益状态的保留总降 50%"
+        ]
+      },
+      "Acceleration": {
+        "name": "加速",
+        "stats": [
+          "移动速度提高 3%",
+          "技能速度提高 6%"
+        ]
+      },
+      "Afterimage": {
+        "name": "残影",
+        "stats": [
+          "若你近期内击中过敌人，则闪避值提高 60%",
+          "移动时使用技能的移动速度惩罚降低 5%"
+        ]
+      },
+      "Battle Trance": {
+        "name": "战斗迷神",
+        "stats": [
+          "+8 最大怒火"
+        ]
+      },
+      "Blurred Motion": {
+        "name": "飞身残影",
+        "stats": [
+          "攻击速度加快 5%",
+          "命中值提高 10%",
+          "移动时闪避值提高 30%"
+        ]
+      },
+      "Defiance": {
+        "name": "抗争",
+        "stats": [
+          "护甲和闪避值提高 20%",
+          "低血时，护甲和闪避值提高 80%"
+        ]
+      },
+      "Efficient Loading": {
+        "name": "高效装填",
+        "stats": [
+          "装填战弩时有 30% 的几率立即完成"
+        ]
+      },
+      "Emboldened Avatar": {
+        "name": "刚胆化身",
+        "stats": [
+          "易燃强度提高 50%",
+          "冻结积蓄值提高 25%",
+          "感电几率提高 25%",
+          "电殛积蓄提高 25%"
+        ]
+      },
+      "Enduring Deflection": {
+        "name": "持久偏转",
+        "stats": [
+          "闪避值提高 20%",
+          "抵御偏斜击中的+3%伤害"
+        ]
+      },
+      "Forces of Nature": {
+        "name": "自然之力",
+        "stats": [
+          "攻击伤害穿透敌人 15% 的元素抗性"
+        ]
+      },
+      "Frantic Fighter": {
+        "name": "狂热战士",
+        "stats": [
+          "被包围时命中值降低 30%",
+          "被包围时攻击伤害提高 100%"
+        ]
+      },
+      "Full Salvo": {
+        "name": "全弹发射",
+        "stats": [
+          "过去 10 秒内每发射过一种类型的弹药，战弩的伤害提高 25%"
+        ]
+      },
+      "Overwhelm": {
+        "name": "摧垮",
+        "stats": [
+          "[晕眩]积蓄值提高 15%",
+          "双手武器的攻击伤害提高 25%"
+        ]
+      },
+      "Polish That Gear": {
+        "name": "抛光装备",
+        "stats": [
+          "获得相当于护甲 20% 的偏转值",
+          "获得 100% 闪避值的额外异常状态抗性"
+        ]
+      },
+      "Remorseless": {
+        "name": "无情冷面",
+        "stats": [
+          "投射物伤害提高 15%",
+          "对 2 米内的敌人的晕眩积蓄值提高 30%",
+          "+5 力量和敏捷"
+        ]
+      },
+      "Reusable Ammunition": {
+        "name": "复用式弹药",
+        "stats": [
+          "若你近期内装填过弹药则获得",
+          "战弩攻击有 {0}% 几率不消耗弹药"
+        ]
+      },
+      "Rhythm of Ice": {
+        "name": "冰霜节奏",
+        "stats": [
+          "冰霜伤害提高 20%",
+          "怪物每有1强度，你施加的冰冻即有5%满溢机率+1可消耗次数"
+        ]
+      },
+      "Ricochet": {
+        "name": "弹射",
+        "stats": [
+          "投射物伤害提高 15%",
+          "投射物击中地形时有 10% 的几率额外连锁一次"
+        ]
+      },
+      "Right Where We Want Them": {
+        "name": "正中下怀",
+        "stats": [
+          "投射物伤害产生定身积蓄",
+          "被定身的敌人无法做出行动"
+        ]
+      },
+      "Run and Gun": {
+        "name": "炮轰战术",
+        "stats": [
+          "移动时使用技能的移动速度惩罚降低 5%",
+          "移动时，投射物攻击有 12% 的几率额外发射两个投射物"
+        ]
+      },
+      "Spray and Pray": {
+        "name": "枪林弹雨",
+        "stats": [
+          "移动时命中值降低 20%",
+          "移动时攻击伤害提高 50%",
+          "移动时使用技能的移动速度惩罚降低 5%"
+        ]
+      },
+      "Stay Light, Use Cover": {
+        "name": "轻装与掩蔽",
+        "stats": [
+          "以 200% 的护甲防御",
+          "敌人根据与你的距离受到命中惩罚",
+          "闪避几率上限为 50%",
+          "物理伤害上限减免为 50%"
+        ]
+      },
+      "Suppressing Fire": {
+        "name": "火力压制",
+        "stats": [
+          "不可移动积蓄总增 40%"
+        ]
+      },
+      "The Spring Hare": {
+        "name": "春日野兔",
+        "stats": [
+          "敌人击中你的伤害有 20% 的几率特别不幸",
+          "有 20% 的几率使击中伤害具有特别幸运效果"
+        ]
+      },
+      "The Wild Cat": {
+        "name": "荒野之豹",
+        "stats": [
+          "获得相当于闪避值 12% 的偏转值",
+          "移动时闪避值提高 40%",
+          "+10 敏捷"
+        ]
+      },
+      "Thrill of Battle": {
+        "name": "激战热血",
+        "stats": [
+          "被包围时攻击速度提高 20%"
+        ]
+      },
+      "Unleash Hell!": {
+        "name": "倾泻火力！",
+        "stats": [
+          "获得技能: 支援火力"
+        ]
+      }
+    },
+    "tencent": {
+      "status": "securable",
+      "types": {
+        "Berserk": "盛怒",
+        "Bidding I": "奉命 I",
+        "Bidding II": "奉命 II",
+        "Bloodstone Amulet": "血岩项链",
+        "Brutality I": "野性残暴 I",
+        "Brutality II": "野性残暴 II",
+        "Cannibalism II": "吞灵 II",
+        "Charged Mark": "充能印记",
+        "Clarity II": "清晰 II",
+        "Close Combat II": "近战 II",
+        "Cold Attunement": "冰霜协调",
+        "Cold Exposure": "冰霜曝露",
+        "Concentrated Area": "范围集中",
+        "Deliberation": "从容不迫",
+        "Efficiency II": "效能 II",
+        "Elemental Armament I": "元素军械 I",
+        "Elemental Armament II": "元素军械 II",
+        "Elemental Confluence": "元素汇流",
+        "Elemental Focus": "元素集中",
+        "Elemental Penetration": "元素穿透",
+        "Engraved Crossbow": "雕饰战弩",
+        "Eternal Mark": "永恒印记",
+        "Eternal Rage": "永恒狂怒",
+        "Explosive Grenade": "高爆榴弹",
+        "Felt Cap": "毛毡帽",
+        "Fire Mastery": "火焰专精",
+        "Firm Bracers": "牢固护腕",
+        "Fragmentation Rounds": "碎裂弹药",
+        "Freeze": "冻结",
+        "Freezing Mark": "冰冻印记",
+        "Herald of Ash": "灰烬之捷",
+        "Herald of Ice": "寒冰之捷",
+        "Ice Bite I": "霜咬 I",
+        "Ice Bite II": "霜咬 II",
+        "Jade Amulet": "翠玉项链",
+        "Lapis Amulet": "海玉项链",
+        "Leather Vest": "皮革背心",
+        "Longshot II": "远射 II",
+        "Magnified Area I": "范围扩大 I",
+        "Magnified Area II": "范围扩大 II",
+        "Maim": "瘫痪",
+        "Makeshift Crossbow": "拼凑战弩",
+        "Multishot I": "多重射击 I",
+        "Multishot II": "多重射击 II",
+        "Oil Grenade": "黏油榴弹",
+        "Permafrost Bolts": "永冻弩箭",
+        "Potent Exposure": "强力曝露",
+        "Precision II": "精准 II",
+        "Prolonged Duration II": "持续时间延长 II",
+        "Rageforged II": "怒火锤炼 II",
+        "Rawhide Belt": "生皮腰带",
+        "Rawhide Boots": "生皮短靴",
+        "Ricochet II": "弹射 II",
+        "Searing Flame I": "焚躯烈焰 I",
+        "Searing Flame II": "焚躯烈焰 II",
+        "Shabby Hood": "破旧兜帽",
+        "Shard Scavenger": "碎片回收",
+        "Short Fuse I": "短暂引信 I",
+        "Suede Bracers": "绒皮护腕",
+        "Supporting Fire": "支援火力",
+        "Tense Crossbow": "紧弦战弩",
+        "Thawing Charm": "融冰咒符",
+        "Topaz Ring": "黄玉戒指",
+        "Varnished Crossbow": "浸漆战弩",
+        "Velvet Cap": "丝绒帽",
+        "Viper Cap": "毒蝰帽",
+        "Vitality II": "活力 II",
+        "Wind Dancer": "风舞者",
+        "Wrapped Sandals": "裹布鞋履"
+      },
+      "unlisted": []
+    },
+    "uniques": {
+      "Constricting Command": "收缩指令",
+      "Goldrim": "金缕帽",
+      "Grip of Winter": "凛冬之握",
+      "Heatshiver": "寒焰",
+      "Mist Whisper": "迷雾低语者",
+      "Rampart Raptor": "要塞的猛禽",
+      "The Pandemonius": "群魔殿",
+      "Wanderlust": "苦行之履",
+      "Yoke of Suffering": "苦难羁绊"
+    }
+  }
+}

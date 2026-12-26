@@ -49,7 +49,7 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   character's stage with the one thing to do next, game words explain themselves as the pointer rests on them, Whole
   setup shows a stage on one screen and copies it (as a Path of Building code, too), and gems and gear open on the trade
   site of your realm. First builds: Ice Shot Deadeye (Path of
-  Exile) and Permafrost Mercenary (Path of Exile 2).
+  Exile) and Permafrost Mercenary (Path of Exile 2). They are pages of the website, too, in English and Chinese.
 - Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
   Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to

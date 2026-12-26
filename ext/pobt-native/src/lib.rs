@@ -11,6 +11,8 @@ pub mod ai;
 pub mod bridge;
 pub mod dds;
 pub mod frame;
+#[cfg(test)]
+mod guide_words;
 pub mod host;
 pub mod images;
 pub mod install;

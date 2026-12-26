@@ -79,10 +79,10 @@ export interface TreePart {
 }
 
 /** The part of the passive tree a stage is about, drawn `width` wide and at most `tall` high: the way it adds and what is
- * near, with what was taken before and comes later where it shows. */
-export function treePart(b: Build, refs: GameRef, s: Stage, v: Variant, width: number, tall: number): TreePart {
+ * near, with what was taken before and comes later where it shows. With no stage, the whole way of the guide. */
+export function treePart(b: Build, refs: GameRef, s: Stage | null, v: Variant, width: number, tall: number): TreePart {
   const route = refs.routes[b.id]!;
-  const { had, now } = takenBy(b, route, s, v);
+  const { had, now } = s ? takenBy(b, route, s, v) : { had: [], now: Object.values(route.taken[v]).flat() };
   const all = new Set(Object.values(route.taken[v]).flat());
   const state = (id: number): "had" | "now" | "later" => (id === route.start || had.includes(id) ? "had" : now.includes(id) ? "now" : "later");
   const shown = now.length ? now : had.length ? had : [route.start];

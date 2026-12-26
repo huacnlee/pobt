@@ -11,10 +11,16 @@ area to later maps, for a league's start and for a character with currency to sp
 4. Run `bun scripts/leveling-builds.mjs "<Path of Building Community>" "<Path of Building Community-PoE2>"`: it looks up
    everything the guide names in Path of Building's data, writes `src/leveling/data/builds-ref.json` and lists what is
    wrong.
-5. Run `bun test src/leveling/core` and `nsh test src/leveling/build-guide.test.tsx`.
+5. Run `BLESS=1 cargo test --lib guide_words` in `ext/pobt-native`: it writes the names in Simplified Chinese the website
+   shows (`src/leveling/data/builds-words.json`) from the app's dictionary.
+6. Run `bun test src/leveling/core` and `nsh test src/leveling/build-guide.test.tsx`.
 
 Pictures, colours, gem levels, where each gem comes from, passives' stats, localized names and trade links are made from
 the names: do not write them down. The types, each field described, are in `src/leveling/core/builds.ts`.
+
+The website makes the guide's page in both languages, its preview picture, its entry in the index and in the sitemap from
+the same file, with nothing to add there: `bun run test` in `website/` builds it and checks it. When a league starts, the
+league its trade links open is `website/src/lib/leagues.ts`.
 
 ## Fields
 

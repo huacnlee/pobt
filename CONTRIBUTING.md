@@ -116,7 +116,9 @@ fails with the report: fix what is POBT's, then accept on that POB (fetched with
 updated), and CI fetches it from then on. The fetched POB has no timeless jewels' seeds, so a build with a timeless
 jewel is left out of the corpus.
 
-The website is in `website/` (Astro, Bun): `bun install && bun run dev`.
+The website is in `website/` (Astro, Bun): `bun install && bun run dev`; `bun run test` builds it and checks the pages.
+Its build guides (`/guides/`) are made from the app's own files in `src/leveling` (`website/src/lib/guides.ts`), so a guide
+added there is a page more.
 
 The market's Chinese item names (`src/market/data/names.zh-CN.json`) are Tencent's, made by
 `bun scripts/tencent-names.ts`. Tencent's Path of Exile items, mods and gems (`trs/zh-rCN/tencent/game.csv`) are made

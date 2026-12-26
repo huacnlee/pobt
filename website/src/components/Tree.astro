@@ -1,0 +1,37 @@
+---
+// A part of the passive tree, drawn from where its passives are: what to take now in bright gold, what was taken before
+// dimmer, the rest dark; the passives a stage names are numbered as in the list beside it.
+import type { TreeShapes } from '../lib/guides';
+
+interface Props {
+  shapes: TreeShapes;
+  alt: string;
+  /** The numbers of the named passives, by name. */
+  numbers?: string[];
+  class?: string;
+}
+const { shapes: s, alt, numbers, class: cls } = Astro.props;
+---
+<svg class:list={['tree', cls]} viewBox={`0 0 ${s.width} ${s.height}`} width={s.width} height={s.height} role="img" aria-label={alt}>
+  <path class="t-around" d={s.around} />
+  <path class="t-around big" d={s.aroundBig} />
+  <path class="t-later" d={s.later} />
+  <path class="t-later dot" d={s.laterDots} />
+  <path class="t-had" d={s.had} />
+  <path class="t-had dot" d={s.hadDots} />
+  <path class="t-now" d={s.now} />
+  <path class="t-now dot" d={s.nowDots} />
+  <circle class="t-start" cx={s.start.x} cy={s.start.y} r="8" />
+  {
+    s.named.map((n) =>
+      numbers ? (
+        <g class="t-named">
+          <circle cx={n.x} cy={n.y} r="14" />
+          <text x={n.x} y={n.y + 5}>{numbers.indexOf(n.name) + 1}</text>
+        </g>
+      ) : (
+        <circle class="t-notable" cx={n.x} cy={n.y} r="9" />
+      ),
+    )
+  }
+</svg>
