@@ -767,7 +767,7 @@ leveling:
     online: When it comes together
     linksHint: A dot marks a gem that is new here. Press a gem to find it on the trade site.
     passivesHint: What to take in this stage is gold.
-    noPassives: The author's guide does not say which passives to take.
+    noPassives: The passive tree is in the author's own guide.
     after: "%{author} goes on with"
     gone: "No longer needed: %{names}"
     optional: When a socket is free

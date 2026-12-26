@@ -92,7 +92,8 @@ test("a guide that ends with the campaign leads to its author's next; one with n
   await shadow.waitUntil(() => shadow.openedUrls().length > 0, { timeout: 5000 });
   expect(shadow.openedUrls()[0]!.startsWith("https://")).toBe(true);
   const deadeye = await poe2("poe2-deadeye-ice-shot", "act1");
-  await deadeye.waitFor("The author's guide does not say which passives to take.", { timeout: 15000 });
+  await deadeye.waitFor("The passive tree is in the author's own guide.", { timeout: 15000 });
+  await deadeye.waitFor("id:build-no-passives", { timeout: 5000 });
 });
 
 test("beside the campaign: the player's stage, the steps of their area, and the guide opens there", async () => {

@@ -174,10 +174,12 @@ function write(b: Build, refs: GameRef, w: PlannerWords, tag: string, title: str
 
 const nameOf = (b: Build, v: Variant, w: PlannerWords) => `POBT ${w.plain(b.name)}${v === "rich" ? SAY[w.lang].rich : ""}`;
 
-/** The levels each chapter is shown at: to the one before the next starts. */
-export const levelsOf = (b: Build, s: Stage): [number, number] => {
+/** The levels each chapter is shown at: to the one before the next starts. None of a chapter its author gives no levels
+ * for (`when`): the game would show it at made-up ones only, so it is in a file of its own and the one before it stays. */
+export const levelsOf = (b: Build, s: Stage): [number, number] | null => {
+  if (s.when) return null;
   const next = b.stages[b.stages.indexOf(s) + 1];
-  return [s.from, next ? next.from - 1 : 100];
+  return [s.from, next && !next.when ? next.from - 1 : 100];
 };
 
 /** The file of one chapter: all a character has at its end, shown at any level. */
@@ -187,12 +189,17 @@ export function chapterFile(b: Build, refs: GameRef, v: Variant, w: PlannerWords
   return write(b, refs, w, `${b.id}/${v}/${s.id}`, `${nameOf(b, v, w)} ${n} ${w.lang === "en" ? stage : stage.replaceAll(" ", "")}`, entriesOf(b, refs, v, s, w));
 }
 
+/** What a player puts in the game: the whole guide, and each chapter that is in none of its levels. */
+export const filesOf = (b: Build, refs: GameRef, v: Variant, w: PlannerWords): PlannerFile[] => [wholeFile(b, refs, v, w), ...b.stages.filter((s) => !levelsOf(b, s)).map((s) => chapterFile(b, refs, v, w, s))];
+
 /** The whole guide in one file: what stays the same from one chapter to the next is one entry over both. */
 export function wholeFile(b: Build, refs: GameRef, v: Variant, w: PlannerWords): PlannerFile {
   const out = { passives: [] as Entry[], skills: [] as Entry[], inventory_slots: [] as Entry[] };
   const open = { passives: new Map<string, Entry>(), skills: new Map<string, Entry>(), inventory_slots: new Map<string, Entry>() };
   for (const s of b.stages) {
-    const [from, to] = levelsOf(b, s);
+    const levels = levelsOf(b, s);
+    if (!levels) continue;
+    const [from, to] = levels;
     const now = entriesOf(b, refs, v, s, w);
     for (const part of ["passives", "skills", "inventory_slots"] as const) {
       const still = new Map<string, Entry>();

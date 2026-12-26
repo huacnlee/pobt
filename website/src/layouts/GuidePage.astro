@@ -15,7 +15,7 @@ import Header from '../components/Header.astro';
 import Keys from '../components/Keys.astro';
 import PlannerFiles from '../components/PlannerFiles.astro';
 import TreeView from '../components/TreeView.astro';
-import { type Build, saysPassives, shownIn, type Stage, treeOf, type Variant, variantsOf } from '../../../src/leveling/core/builds';
+import { type Build, saysLevels, saysPassives, shownIn, type Stage, treeOf, type Variant, variantsOf } from '../../../src/leveling/core/builds';
 import { ascendIn, boardOf, goalsOf, linksOf, newGems, pointsOf, readyOf, setsOf, stepOf, takenBy, targetsOf, turnsOf } from '../../../src/leveling/core/guide-page';
 import type { Language } from '../lib/copy';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
@@ -154,7 +154,7 @@ const ld = [
 
       <nav class="chapters" id="chapters" aria-label={t.chapters}>
         <div class="shell">
-          <div class="tabs">{b.stages.map((s, i) => <a href={`#${s.id}`} aria-current={i === 0 ? 'true' : undefined}>{words(s.name)} <small>{s.from}–{s.to}</small></a>)}</div>
+          <div class="tabs">{b.stages.map((s, i) => <a href={`#${s.id}`} aria-current={i === 0 ? 'true' : undefined}>{words(s.name)}{saysLevels(s) ? <small> {s.from}–{s.to}</small> : s.when && <small> {words(s.when)}</small>}</a>)}</div>
           <div class="steps js"><button type="button" data-step="-1" aria-label={t.before} title={t.before} disabled>‹</button><button type="button" data-step="1" aria-label={t.after} title={t.after}>›</button></div>
         </div>
       </nav>
@@ -163,7 +163,7 @@ const ld = [
         {chapters.map(({ s, i, next, links, tree, ascend, gear, treeNote, noTree, ready, wrong }) => (
           <article class:list={['chapter', { on: i === 0 }]} id={s.id}>
             <div class="goal">
-              <h2>{words(s.name)} <small>{t.levels(s.from, s.to)}</small></h2>
+              <h2>{words(s.name)}{(saysLevels(s) || s.when) && <small> {g.when(s)}</small>}</h2>
               <p set:html={rich(s.goal)} />
               <p class="spike" set:html={rich(s.spike)} />
             </div>
@@ -202,7 +202,7 @@ const ld = [
                 <div data-only={only}>
                   <h3>{t.passives} <small>{!passives ? '' : value.points ? t.points(value.points) : noTree ? t.noTree : !treeNote && t.noPoints}{value.more.some((x) => x.length) && `${t.sep}${t.setPoints(Math.max(...value.more.map((x) => x.length)))}`}</small></h3>
                   {treeNote && <p class="quiet" set:html={rich(treeNote)} />}
-                  {!passives && <p class="quiet">{t.noPassives}</p>}
+                  {!passives && <p class="quiet">{t.noPassives[0]}<a href={b.credits[0]!.link} target="_blank" rel="noopener">{t.noPassives[1]}</a>{t.noPassives[2]}</p>}
                   <div class="tree-row">
                     {passives && <div class="tree-slot" data-stage={s.id} data-variant={v}>{i === 0 && v === 'start' && <TreeView g={g} />}</div>}
                     {passives && <p class="key"><span class="now">{t.treeKey[0]}</span>{i > 0 && <span class="had">{t.treeKey[1]}</span>}{value.sets.map((x, n) => x.length > 0 && <span class={`s${n + 1}`}>{t.set(n + 1)}</span>)}</p>}

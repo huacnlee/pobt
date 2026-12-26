@@ -23,18 +23,18 @@
    },
    "Ancestral Cry": {
     "file": "poe1/gems/ancestral-cry.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Anger": {
     "file": "poe1/gems/anger.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Animate Guardian": {
     "file": "poe1/gems/animate-guardian.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Arcane Surge": {
     "file": "poe1/gems/arcane-surge.webp",
@@ -43,33 +43,33 @@
    },
    "Arcanist Brand": {
     "file": "poe1/gems/arcanist-brand.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Arctic Armour": {
     "file": "poe1/gems/arctic-armour.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Artillery Ballista": {
     "file": "poe1/gems/artillery-ballista.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Assassin's Mark": {
     "file": "poe1/gems/assassin-s-mark.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Autoexertion": {
     "file": "poe1/gems/autoexertion.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Automation": {
     "file": "poe1/gems/automation.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Barrage Support": {
     "file": "poe1/gems/barrage-support.webp",
@@ -78,18 +78,18 @@
    },
    "Barrage of Volley Fire": {
     "file": "poe1/gems/barrage-of-volley-fire.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Battlemage's Cry": {
     "file": "poe1/gems/battlemage-s-cry.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Blast Rain": {
     "file": "poe1/gems/blast-rain.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Blastchain Mine": {
     "file": "poe1/gems/blastchain-mine.webp",
@@ -98,23 +98,23 @@
    },
    "Blink Arrow": {
     "file": "poe1/gems/blink-arrow.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Blood Rage": {
     "file": "poe1/gems/blood-rage.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Blood and Sand": {
     "file": "poe1/gems/blood-and-sand.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Boneshatter of Complex Trauma": {
     "file": "poe1/gems/boneshatter-of-complex-trauma.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Brutality": {
     "file": "poe1/gems/brutality.webp",
@@ -123,8 +123,8 @@
    },
    "Burning Arrow": {
     "file": "poe1/gems/burning-arrow.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Cast On Critical Strike": {
     "file": "poe1/gems/cast-on-critical-strike.webp",
@@ -153,8 +153,8 @@
    },
    "Clarity": {
     "file": "poe1/gems/clarity.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Combustion": {
     "file": "poe1/gems/combustion.webp",
@@ -163,38 +163,38 @@
    },
    "Convocation": {
     "file": "poe1/gems/convocation.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Cyclone": {
     "file": "poe1/gems/cyclone.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Cyclone of Tumult": {
     "file": "poe1/gems/cyclone-of-tumult.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Decoy Totem": {
     "file": "poe1/gems/decoy-totem.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Desecrate": {
     "file": "poe1/gems/desecrate.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Despair": {
     "file": "poe1/gems/despair.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Determination": {
     "file": "poe1/gems/determination.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Elemental Damage with Attacks": {
     "file": "poe1/gems/elemental-damage-with-attacks.webp",
@@ -208,13 +208,13 @@
    },
    "Elemental Hit of the Spectrum": {
     "file": "poe1/gems/elemental-hit-of-the-spectrum.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Elemental Weakness": {
     "file": "poe1/gems/elemental-weakness.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Empower": {
     "file": "poe1/gems/empower.webp",
@@ -228,8 +228,8 @@
    },
    "Ensnaring Arrow": {
     "file": "poe1/gems/ensnaring-arrow.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Faster Attacks": {
     "file": "poe1/gems/faster-attacks.webp",
@@ -248,28 +248,28 @@
    },
    "Flame Dash": {
     "file": "poe1/gems/flame-dash.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Flame Wall": {
     "file": "poe1/gems/flame-wall.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Flammability": {
     "file": "poe1/gems/flammability.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Flesh Offering": {
     "file": "poe1/gems/flesh-offering.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Flesh and Stone": {
     "file": "poe1/gems/flesh-and-stone.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Focused Ballista": {
     "file": "poe1/gems/focused-ballista.webp",
@@ -278,78 +278,78 @@
    },
    "Forbidden Rite": {
     "file": "poe1/gems/forbidden-rite.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Freezing Pulse": {
     "file": "poe1/gems/freezing-pulse.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Frenzy": {
     "file": "poe1/gems/frenzy.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Frostblink": {
     "file": "poe1/gems/frostblink.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Frostblink of Wintry Blast": {
     "file": "poe1/gems/frostblink-of-wintry-blast.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Galvanic Arrow": {
     "file": "poe1/gems/galvanic-arrow.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "General's Cry": {
     "file": "poe1/gems/general-s-cry.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Grace": {
     "file": "poe1/gems/grace.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Ground Slam": {
     "file": "poe1/gems/ground-slam.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Herald of Ash": {
     "file": "poe1/gems/herald-of-ash.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Herald of Ice": {
     "file": "poe1/gems/herald-of-ice.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Herald of Purity": {
     "file": "poe1/gems/herald-of-purity.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Herald of Thunder": {
     "file": "poe1/gems/herald-of-thunder.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Holy Flame Totem": {
     "file": "poe1/gems/holy-flame-totem.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Hydrosphere": {
     "file": "poe1/gems/hydrosphere.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Hypothermia": {
     "file": "poe1/gems/hypothermia.webp",
@@ -383,8 +383,8 @@
    },
    "Intimidating Cry": {
     "file": "poe1/gems/intimidating-cry.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Invert the Rules": {
     "file": "poe1/gems/invert-the-rules.webp",
@@ -393,8 +393,8 @@
    },
    "Leap Slam": {
     "file": "poe1/gems/leap-slam.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Lifetap": {
     "file": "poe1/gems/lifetap.webp",
@@ -403,8 +403,8 @@
    },
    "Lightning Arrow": {
     "file": "poe1/gems/lightning-arrow.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Manaforged Arrows": {
     "file": "poe1/gems/manaforged-arrows.webp",
@@ -448,8 +448,8 @@
    },
    "Molten Shell": {
     "file": "poe1/gems/molten-shell.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Momentum": {
     "file": "poe1/gems/momentum.webp",
@@ -493,13 +493,13 @@
    },
    "Precision": {
     "file": "poe1/gems/precision.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Pride": {
     "file": "poe1/gems/pride.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Pulverise": {
     "file": "poe1/gems/pulverise.webp",
@@ -508,33 +508,33 @@
    },
    "Purifying Flame": {
     "file": "poe1/gems/purifying-flame.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Purity of Elements": {
     "file": "poe1/gems/purity-of-elements.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Pyroclast Mine of Sabotage": {
     "file": "poe1/gems/pyroclast-mine-of-sabotage.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Rain of Arrows": {
     "file": "poe1/gems/rain-of-arrows.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Raise Spectre": {
     "file": "poe1/gems/raise-spectre.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Raise Zombie": {
     "file": "poe1/gems/raise-zombie.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Returning Projectiles": {
     "file": "poe1/gems/returning-projectiles.webp",
@@ -543,13 +543,13 @@
    },
    "Righteous Fire of Arcane Devotion": {
     "file": "poe1/gems/righteous-fire-of-arcane-devotion.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Rolling Magma": {
     "file": "poe1/gems/rolling-magma.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Ruthless": {
     "file": "poe1/gems/ruthless.webp",
@@ -558,18 +558,18 @@
    },
    "Searing Bond": {
     "file": "poe1/gems/searing-bond.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Seismic Cry": {
     "file": "poe1/gems/seismic-cry.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Shield Charge": {
     "file": "poe1/gems/shield-charge.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Shockwave": {
     "file": "poe1/gems/shockwave.webp",
@@ -578,38 +578,38 @@
    },
    "Shrapnel Ballista": {
     "file": "poe1/gems/shrapnel-ballista.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Sniper's Mark": {
     "file": "poe1/gems/sniper-s-mark.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Spectral Throw": {
     "file": "poe1/gems/spectral-throw.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Split Arrow": {
     "file": "poe1/gems/split-arrow.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Steelskin": {
     "file": "poe1/gems/steelskin.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Storm Rain": {
     "file": "poe1/gems/storm-rain.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Summon Carrion Golem": {
     "file": "poe1/gems/summon-carrion-golem.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Summon Phantasm": {
     "file": "poe1/gems/summon-phantasm.webp",
@@ -618,43 +618,43 @@
    },
    "Summon Raging Spirit": {
     "file": "poe1/gems/summon-raging-spirit.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Summon Skitterbots": {
     "file": "poe1/gems/summon-skitterbots.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Summon Stone Golem": {
     "file": "poe1/gems/summon-stone-golem.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Sunder": {
     "file": "poe1/gems/sunder.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Tempest Shield": {
     "file": "poe1/gems/tempest-shield.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Temporal Chains": {
     "file": "poe1/gems/temporal-chains.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Tornado": {
     "file": "poe1/gems/tornado.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Tornado Shot": {
     "file": "poe1/gems/tornado-shot.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Trinity": {
     "file": "poe1/gems/trinity.webp",
@@ -673,28 +673,28 @@
    },
    "Vaal Discipline": {
     "file": "poe1/gems/vaal-discipline.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Vaal Grace": {
     "file": "poe1/gems/vaal-grace.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Vaal Haste": {
     "file": "poe1/gems/vaal-haste.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Vaal Molten Shell": {
     "file": "poe1/gems/vaal-molten-shell.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Vitality": {
     "file": "poe1/gems/vitality.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Void Manipulation": {
     "file": "poe1/gems/void-manipulation.webp",
@@ -713,18 +713,18 @@
    },
    "Vulnerability": {
     "file": "poe1/gems/vulnerability.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "War Banner": {
     "file": "poe1/gems/war-banner.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    },
    "Wave of Conviction": {
     "file": "poe1/gems/wave-of-conviction.webp",
-    "w": 78,
-    "h": 78
+    "w": 64,
+    "h": 64
    }
   },
   "items": {
@@ -3113,6 +3113,16 @@
     "w": 108,
     "h": 108
    },
+   "Searing Flame II": {
+    "file": "poe2/gems/searing-flame-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Searing Flame III": {
+    "file": "poe2/gems/searing-flame-iii.webp",
+    "w": 108,
+    "h": 108
+   },
    "Sevira's Devotion": {
     "file": "poe2/gems/sevira-s-devotion.webp",
     "w": 108,
@@ -3719,6 +3729,21 @@
     "file": "poe2/items/ultimate-mana-flask.webp",
     "w": 105,
     "h": 212
+   },
+   "Uncut Skill Gem": {
+    "file": "poe2/items/uncut-skill-gem.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Uncut Spirit Gem": {
+    "file": "poe2/items/uncut-spirit-gem.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Uncut Support Gem": {
+    "file": "poe2/items/uncut-support-gem.webp",
+    "w": 108,
+    "h": 108
    },
    "Unset Ring": {
     "file": "poe2/items/unset-ring.webp",

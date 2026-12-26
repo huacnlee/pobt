@@ -95,6 +95,33 @@
   "rotation": [
     {
       "when": {
+        "en": "Packs, before level 12",
+        "zh-rCN": "清小怪，12 级前"
+      },
+      "gems": [
+        "Galvanic Arrow"
+      ],
+      "how": {
+        "en": "Shoot {gem:Galvanic Arrow}.",
+        "zh-rCN": "射 {gem:Galvanic Arrow}。"
+      }
+    },
+    {
+      "when": {
+        "en": "Rares and bosses, before level 12",
+        "zh-rCN": "精英和首领，12 级前"
+      },
+      "gems": [
+        "Shrapnel Ballista",
+        "Sniper's Mark"
+      ],
+      "how": {
+        "en": "Place {gem:Shrapnel Ballista} three times and cast {gem:Sniper's Mark} once.",
+        "zh-rCN": "放 3 次 {gem:Shrapnel Ballista}，再放 1 次 {gem:Sniper's Mark}。"
+      }
+    },
+    {
+      "when": {
         "en": "Packs",
         "zh-rCN": "清小怪"
       },

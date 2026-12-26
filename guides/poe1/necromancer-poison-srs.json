@@ -102,6 +102,21 @@
   ],
   "rotation": [
     {
+      "when": { "en": "To level 4", "zh-rCN": "4 级前" },
+      "gems": ["Rolling Magma"],
+      "how": { "en": "Cast it near your feet: it bounces several times, for more damage.", "zh-rCN": "往脚边放，会弹跳好几次，伤害更高。" }
+    },
+    {
+      "when": { "en": "Act 1", "zh-rCN": "第 1 章" },
+      "gems": ["Summon Raging Spirit", "Holy Flame Totem", "Flame Wall"],
+      "how": { "en": "Cast spirits at every enemy. {gem:Holy Flame Totem} and {gem:Flame Wall} on them add damage.", "zh-rCN": "见怪就召狂灵。再把 {gem:Holy Flame Totem} 和 {gem:Flame Wall} 放在怪身上补伤害。" }
+    },
+    {
+      "when": { "en": "Act 2", "zh-rCN": "第 2 章" },
+      "gems": ["Summon Raging Spirit", "Holy Flame Totem", "Flesh Offering"],
+      "how": { "en": "Cast spirits at every enemy. {gem:Holy Flame Totem} helps until {gem:Summon Skitterbots} takes its place; {gem:Flesh Offering} makes the minions stronger.", "zh-rCN": "见怪就召狂灵。换上 {gem:Summon Skitterbots} 之前，用 {gem:Holy Flame Totem} 补伤害；{gem:Flesh Offering} 强化召唤物。" }
+    },
+    {
       "when": {
         "en": "Packs",
         "zh-rCN": "清小怪"

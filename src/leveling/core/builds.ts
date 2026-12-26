@@ -164,6 +164,9 @@ export interface Stage {
   /** The character's level as the stage starts and as it ends. */
   from: number;
   to: number;
+  /** When to change over to it, of a stage its author gives no levels for: said in place of them, and `from` and `to` then
+   * only keep the stages in order. */
+  when?: Words;
   /** The acts it covers; none: maps. */
   acts: string[];
   goal: Words;
@@ -403,6 +406,7 @@ export function textsOf(b: Build): [string, Words][] {
     ...(b.variants.rich ? [["variants.rich", b.variants.rich] as [string, Words]] : []),
     ...b.stages.flatMap((s): [string, Words][] => [
       [`${s.id}.name`, s.name],
+      ...(s.when ? [[`${s.id}.when`, s.when] as [string, Words]] : []),
       [`${s.id}.goal`, s.goal],
       ...list(`${s.id}.links`, s.links.flatMap((l) => [l.role, ...(l.why ? [l.why] : [])])),
       ...list(`${s.id}.passives`, s.passives.flatMap((p) => [p.why, ...(p.masteries ?? []).map((m) => m.text)])),
@@ -457,13 +461,16 @@ export function gemAct(campaign: Campaign, id: string | undefined, cls: string):
   return acts.length ? campaign.acts[Math.min(...acts)]!.act : null;
 }
 
+/** Whether a stage's levels are said beside its name: not when the name says them, nor when its author gives none. */
+export const saysLevels = (s: Stage) => !s.when && !/\blevels?\b/i.test(s.name.en);
+
 // ---- where the player is in it
 
 /** The stage a character is at: that of the act they are in (its last whose level they reached, of an act in several), or
- * by their level past the campaign or with no act known. */
+ * by their level past the campaign or with no act known. No level tells a stage with a `when`. */
 export function stageAt(b: Build, level: number | null, act: string | undefined): Stage {
   const inAct = act ? b.stages.filter((s) => s.acts.includes(act)) : [];
-  const list = inAct.length ? inAct : b.stages;
+  const list = inAct.length ? inAct : b.stages.filter((s) => !s.when);
   return list.filter((s) => s.from <= (level ?? 1)).at(-1) ?? list[0]!;
 }
 
@@ -504,7 +511,7 @@ const KEYS: Record<string, string[]> = {
   stage: ["id", "name", "from", "to", "acts", "goal", "links", "passives", "gear", "steps", "spike"],
 };
 /** The keys that may be left out. */
-const MAY = ["targets", "sample", "main", "ours", "compare", "tree", "ready", "wrong", "gearUnordered", "next"];
+const MAY = ["targets", "sample", "main", "ours", "compare", "tree", "ready", "wrong", "gearUnordered", "next", "when"];
 /** Sockets a character has: a body armour's and a two handed weapon's six, four in each of the helmet, gloves, boots; a
  * ring's and other pieces' that have some come on top (`socketsIn`). */
 const SOCKETS = 24;
@@ -593,6 +600,7 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
   if (!theirs && !b.stages.some((s) => !s.acts.length)) say("stages", "none for maps");
   if (new Set(b.stages.map((s) => s.id)).size !== b.stages.length) say("stages", "an id twice");
   if (b.stages[0]!.from !== 1) say("stages", "the first does not start at level 1");
+  if (b.stages.some((s, i) => (s.when && (!i || s.acts.length)) || (!s.when && b.stages[i - 1]?.when))) say("stages", "one with a \"when\" is of maps, after all that have levels");
   for (const [id, had] of Object.entries(refs.routes[b.id]!.ascended)) if (had.length > 8) say(id, `${had.length} ascendancy passives, a character has 8 points`);
   let lastAct = -1;
   b.stages.forEach((s, i) => {
@@ -689,7 +697,7 @@ function earlyGems(b: Build, refs: GameRef, campaign: Campaign): string[] {
 /** What the reader of the checks should know that keeps no guide from shipping: where it is not its author's. */
 export function notesOf(b: Build, refs: GameRef, campaign: Campaign): string[] {
   const early = b.game === "poe1" ? earlyGems(b, refs, campaign) : [];
-  if (!saysPassives(b)) return [`${b.id}: no passives: its author does not say which`, ...early];
+  if (!saysPassives(b)) return [`${b.id}: no passives: the page sends the reader to its author's`, ...early];
   if (!b.stages.some((s) => s.tree)) return [`${b.id}: the way through the passive tree is not the author's: no "tree"`, ...early];
   const route = refs.routes[b.id];
   if (!route) return early;

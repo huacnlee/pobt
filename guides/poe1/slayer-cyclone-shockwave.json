@@ -88,6 +88,21 @@
   ],
   "rotation": [
     {
+      "when": { "en": "To level 12", "zh-rCN": "12 级前" },
+      "gems": ["Spectral Throw"],
+      "how": { "en": "Stand so that it turns back inside the monster: it hits up to 4 times, not 2.", "zh-rCN": "站好位置，让它在怪身体里折返，最多打 4 次，平时只有 2 次。" }
+    },
+    {
+      "when": { "en": "Level 12 to 28", "zh-rCN": "12 到 28 级" },
+      "gems": ["Sunder"],
+      "how": { "en": "{gem:Sunder} for everything, until {gem:Cyclone} at 28.", "zh-rCN": "全程用 {gem:Sunder}，到 28 级换 {gem:Cyclone}。" }
+    },
+    {
+      "when": { "en": "Tough monsters, before level 28", "zh-rCN": "难打的怪，28 级前" },
+      "gems": ["Decoy Totem", "Steelskin"],
+      "how": { "en": "Either of them makes the fight safer.", "zh-rCN": "用其中一个，打起来更安全。" }
+    },
+    {
       "when": {
         "en": "Packs",
         "zh-rCN": "清怪"
