@@ -89,7 +89,7 @@ jobs:
           test -f "$POB_DIR/lua51.dll" && test -f "$POB_DIR/Classes/EditControl.lua"
           # The dependencies unoptimized (Cargo.toml's -O2 is for running the app): they build in a fraction of the
           # time, and the tests take a second either way.
-          cargo test --lib --test update_folder --test app_starts --manifest-path ext/pobt-native/Cargo.toml --config 'profile.dev.package."*".opt-level=0'
+          cargo test --lib --test update_folder --test app_starts --test native_modules --manifest-path ext/pobt-native/Cargo.toml --config 'profile.dev.package."*".opt-level=0'
 
   # The golden builds (ext/pobt-native/tests/golden.rs): each game's corpus opened through the service on the Path of
   # Building version its baseline was made with, so only a change of POBT's moves a number here. A newer POB is the
