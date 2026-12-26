@@ -144,7 +144,7 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   links, or the whole guide as a Path of Building code. Gems and gear open on the trade site of the realm in the title
   bar. Its head says whose guides it is made from and opens them. Three builds so far: a Three-Trigger Deadeye (Path of
   Exile), an Ice Shot Deadeye and a Permafrost Mercenary (Path of Exile 2). [How to add
-  one](src/leveling/builds/README.md).
+  one](guides/README.md).
 - **Your note** on an area, shown in the overlay too, and **Route presets**: each keeps your notes and the routes
   chosen, copied as text to share, and added from one pasted.
 - **Route**: each act's areas in the order you meet them, where you are and have been, and their levels.

@@ -138,13 +138,13 @@ test("a guide's stage goes with the source's that is most about it", () => {
 // the shipped guide against its own data with things changed in it, as a league would
 const root = join(import.meta.dir, "../../../src/leveling");
 const json = (f) => JSON.parse(readFileSync(join(root, f), "utf8"));
-const guide = json("builds/poe2-deadeye-ice-shot.json");
+const guide = json("../../guides/poe2/deadeye-ice-shot.json");
 const now = () => ({ campaign: json("data/poe2.json"), facts: json("data/facts-poe2.json"), ref: json("data/builds-ref.json").poe2 });
 const { POB2_DIR } = process.env;
 
 test.skipIf(!POB2_DIR)("what a league changed is found, stage by stage", async () => {
   const { dataOf } = await import("../../../scripts/leveling-builds.mjs");
-  const terms = json("data/terms.json");
+  const terms = json("../../guides/terms.json");
   const same = { ...now(), data: dataOf("poe2", POB2_DIR) };
   expect(findingsOf(guide, now(), same, terms)).toEqual([]);
 
@@ -172,7 +172,7 @@ test.skipIf(!POB2_DIR)("an area's level and rewards that changed are found", asy
   const unique = guide.stages.flatMap((s) => s.gear.flatMap((g) => g.uniques ?? []))[0];
   next.data.uniques[unique].mods = ["Other than before"];
   next.facts.areas.G1_2.points[0].gives[0].text.en = "+5% to Cold Resistance";
-  const said = sayFindings(guide, findingsOf(guide, now(), next, json("data/terms.json"))).join("\n");
+  const said = sayFindings(guide, findingsOf(guide, now(), next, json("../../guides/terms.json"))).join("\n");
   expect(said).toMatch(/act1 .*: level \d+ -> \d+/);
   expect(said).toMatch(new RegExp(`unique "${unique}": mods: .* -> Other than before`));
   expect(said).toContain("gives now: Beira of the Rotten Pack: +5% to Cold Resistance");

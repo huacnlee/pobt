@@ -1,21 +1,23 @@
-// The build guides shipped (src/leveling/builds/*.json) against what the game's data says (data/builds-ref.json) and the
+// The build guides shipped (guides/poe1, guides/poe2) against what the game's data says (data/builds-ref.json) and the
 // campaign; with POB_DIR and POB2_DIR set, that data against the installed Path of Building.
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import { behind, type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, notesOf, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, treeOf, CLUSTER, VARIANTS, wordsIn } from "../builds";
+import { behind, type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, notesOf, piecesOf, type Refs, saysPassives, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, treeOf, CLUSTER, VARIANTS, wordsIn } from "../builds";
 import { authorsOf, BOARD, boardOf, gemLevel, goneGems, mainGems, merchantSearch, newGems, pobCode, pobXml, readyOf, sheetOf, statLines, stepOf, takenBy, targetsOf, treePart, turnsOf } from "../guide-page";
 import type { Campaign } from "../campaign";
 
 const leveling = join(import.meta.dir, "../..");
 const json = <T>(file: string) => JSON.parse(readFileSync(join(leveling, file), "utf8")) as T;
-const files = readdirSync(join(leveling, "builds")).filter((f) => f.endsWith(".json"));
+const root = join(leveling, "../..");
+const files = ["poe1", "poe2"].flatMap((game) => readdirSync(join(root, "guides", game)).map((f) => `${game}/${f}`));
+const own = <T>(file: string) => json<T>(join("../../guides", file));
 const refs = json<Refs>("data/builds-ref.json");
 const campaigns = { poe1: json<Campaign>("data/poe1.json"), poe2: json<Campaign>("data/poe2.json") };
-const terms = json<Terms>("data/terms.json");
+const terms = own<Terms>("terms.json");
 const words = json<Record<"poe1" | "poe2", { passives: Record<string, { name: string; stats: (string | null)[] }> }>>("data/builds-words.json");
-const guides = files.map((f) => ({ f, b: json<Build>(`builds/${f}`) }));
+const guides = files.map((f) => ({ f, b: own<Build>(f) }));
 const deadeye = guides.find((g) => g.b.id === "poe1-deadeye-one-arrow-three-links")!.b;
 const permafrost = guides.find((g) => g.b.id === "poe2-mercenary-permafrost")!.b;
 const faults = (b: Build) => faultsOf(b, refs[b.game], campaigns[b.game], terms).join("\n");
@@ -29,10 +31,11 @@ const changed = (b: Build, change: (b: Build) => void) => {
 describe("every guide shipped", () => {
   for (const { f, b } of guides) {
     test(f, () => {
-      expect(`${b.id}.json`).toBe(f);
+      expect(`${b.id}.json`).toBe(f.replace("/", "-"));
+      expect(f).toStartWith(`${b.game}/`);
       expect(faults(b)).toBe("");
       // listed, so the app loads it
-      expect(readFileSync(join(leveling, "build-choice.ts"), "utf8")).toContain(`"./builds/${f}?url"`);
+      expect(readFileSync(join(leveling, "build-choice.ts"), "utf8")).toContain(`"../../guides/${f}?url"`);
     });
   }
 
@@ -43,7 +46,7 @@ describe("every guide shipped", () => {
 });
 
 test("every gem of a guide is said in plain words, in both languages; every term is", () => {
-  const notes = json<GemNotes>("data/gem-notes.json");
+  const notes: GemNotes = { poe1: own("gem-notes/poe1.json"), poe2: own("gem-notes/poe2.json") };
   for (const game of ["poe1", "poe2"] as const) for (const g of Object.keys(refs[game].gems)) expect(notes[game][g]?.en && notes[game][g]?.["zh-rCN"], `${game} ${g}`).toBeTruthy();
   for (const [k, w] of Object.entries(terms)) expect(w.name.en && w.name["zh-rCN"] && w.text.en && w.text["zh-rCN"], k).toBeTruthy();
 });
@@ -64,20 +67,22 @@ describe("a fault is found", () => {
   });
   test("stages that leave a gap, an act or a variant out", () => {
     expect(changed(deadeye, (b) => (b.stages[1]!.from = 14))).toContain("the one before ends at 12");
-    expect(changed(deadeye, (b) => b.stages[4]!.acts.pop())).toContain("no stage of act 10");
-    expect(changed(deadeye, (b) => b.stages[0]!.gear.forEach((g) => (g.only = "start")))).toContain("gear: none in the variant rich");
+    expect(changed(deadeye, (b) => b.stages[2]!.acts.pop())).toContain("no stage of act 10");
+    expect(changed(deadeye, (b) => b.stages[0]!.links.forEach((l) => (l.only = "rich")))).toContain("links: none in the variant start");
   });
   test("a text of one language, or that names another thing in it", () => {
     expect(changed(deadeye, (b) => (b.summary["zh-rCN"] = ""))).toContain("no zh-rCN text");
     expect(changed(deadeye, (b) => (b.stages[0]!.goal["zh-rCN"] = "拿到 {gem:Pierce}"))).toContain("in Chinese");
     expect(changed(deadeye, (b) => (b.promise = { en: "{gem:Pierce}", "zh-rCN": "{gem:Pierce}" }))).toContain("a title names nothing");
-    expect(changed(deadeye, (b) => (b.stages[0]!.steps[0]!.text = { en: "{area:9_9_9}", "zh-rCN": "{area:9_9_9}" }))).toContain("area: 9_9_9");
+    expect(changed(deadeye, (b) => (b.stages.find((s) => s.steps.length)!.steps[0]!.text = { en: "{area:9_9_9}", "zh-rCN": "{area:9_9_9}" }))).toContain("area: 9_9_9");
   });
   test("a unique with nothing in its place, a place that is none, a stage with nothing to check", () => {
-    expect(changed(permafrost, (b) => delete b.stages[0]!.gear.find((g) => g.uniques)!.instead)).toContain('no "instead"');
+    // asked of a guide whose way through the tree is not its author's
+    const ours = (b: Build) => b.stages.forEach((s) => delete s.tree);
+    expect(changed(permafrost, (b) => (ours(b), b.stages.forEach((s) => s.gear.forEach((g) => delete g.instead))))).toContain('no "instead"');
     expect(changed(permafrost, (b) => (b.stages[0]!.gear[0]!.at = []))).toContain('"at" is not a place');
-    expect(changed(permafrost, (b) => (b.stages[0]!.ready!.have = []))).toContain("ready: none in the variant start");
-    expect(changed(permafrost, (b) => (b.first = b.first.filter((f) => f.only === "rich")))).toMatch(/^$|first: none in the variant start/);
+    expect(changed(permafrost, (b) => (ours(b), (b.stages[0]!.ready = { have: [] })))).toContain("ready: none in the variant start");
+    expect(changed(permafrost, (b) => (ours(b), (b.first = [])))).toContain("first: none in the variant start");
     expect(changed(permafrost, (b) => (b.ascend[0]!.stage = "act9"))).toContain("no stage act9");
   });
   test("a guide that does not say whose it is made from, or an example that is nobody's", () => {
@@ -100,19 +105,18 @@ describe("a fault is found", () => {
   });
 });
 
-test("a guide its author gives for one variant, and credits with nothing to say, are whole", () => {
-  expect(changed(deadeye, (b) => {
-    delete b.variants.rich;
-    delete b.compare;
-    for (const c of b.credits) delete c.note;
-    const start = <T extends { only?: string }>(list: T[]) => list.filter((x) => x.only !== "rich").map(({ only: _, ...x }) => x as T);
-    b.first = start(b.first);
-    for (const s of b.stages) {
-      [s.links, s.passives, s.gear, s.steps, s.wrong] = [start(s.links), start(s.passives), start(s.gear), start(s.steps), start(s.wrong!)];
-      s.ready!.have = start(s.ready!.have);
-      if (s.main) s.main = start(s.main);
-    }
-  })).toBe("");
+test("credits with nothing to say are whole; a guide to go on with needs its author, title and link", () => {
+  expect(changed(deadeye, (b) => b.credits.forEach((c) => delete c.note))).toBe("");
+  const next = { author: "A", title: "B", link: "https://example.com/b" };
+  expect(changed(deadeye, (b) => (b.next = next))).toBe("");
+  expect(changed(deadeye, (b) => (b.next = { ...next, link: "b" }))).toContain("next: an author, a title and a link");
+});
+
+test("a guide whose author does not say which passives to take, and ends with the campaign, is whole", () => {
+  const b = guides.find((g) => !saysPassives(g.b))!.b;
+  expect(b.stages.at(-1)!.acts.length).toBeGreaterThan(0);
+  expect(faults(b)).toBe("");
+  expect(notesOf(b, refs[b.game], campaigns[b.game]).join()).toContain("does not say which");
 });
 
 test("what an author's guide does not say is no fault, and is not shown", () => {
@@ -149,7 +153,8 @@ test("a way through the tree that is not the author's is said", () => {
 
 describe.skipIf(!process.env.POB_DIR || !process.env.POB2_DIR)("an author's tree", () => {
   // the shortest way of a guide as if an author had taken it: the same way has to come out
-  for (const [was, dir] of [[deadeye, process.env.POB_DIR!], [permafrost, process.env.POB2_DIR!]] as const)
+  for (const [id, dir] of [["poe1-juggernaut-boneshatter", process.env.POB_DIR!], ["poe2-sorceress-frost-wall", process.env.POB2_DIR!]] as const) {
+    const was = guides.find((g) => g.b.id === id)!.b;
     test(was.game, async () => {
       const { dataOf, refOf } = await import("../../../../scripts/leveling-builds.mjs");
       const data = dataOf(was.game, dir);
@@ -190,6 +195,7 @@ describe.skipIf(!process.env.POB_DIR || !process.env.POB2_DIR)("an author's tree
       const named = refOf(b.game, data, [b]).passives[b.stages.at(-1)!.passives.find((p) => !p.anoint && !p.set)!.names[0]!].node;
       expect(wrong((_, x) => { const s = x.stages.at(-1)!; const t = s.tree!; const nodes = Array.isArray(t) ? t : t.nodes; nodes.splice(nodes.indexOf(named), 1); })).toContain("not in its tree");
     }, 60000);
+  }
 });
 
 test("a text's names", () => {
@@ -203,8 +209,8 @@ test("the stage a character is at", () => {
   expect(stageAt(deadeye, 1, "1").id).toBe("act1");
   // behind in levels, the act says; past the campaign, the level
   expect(stageAt(deadeye, 20, "3").id).toBe("act3");
-  expect(stageAt(deadeye, 60, "8").id).toBe("act6");
-  expect(stageAt(deadeye, 72, undefined).id).toBe("t1");
+  expect(stageAt(deadeye, 60, "8").id).toBe("act3");
+  expect(stageAt(deadeye, 72, undefined).id).toBe("maps");
   expect(stageAt(deadeye, 97, undefined).id).toBe("mid");
   expect(stageAt(deadeye, null, undefined).id).toBe("act1");
   // an act the guide does not cover: the level says
@@ -212,8 +218,8 @@ test("the stage a character is at", () => {
 });
 
 test("a stage's steps in an area", () => {
-  expect(stepsIn(deadeye.stages[0]!, "start", "1_1_2a").map((s) => s.id)).toEqual(["tidal"]);
-  expect(stepsIn(deadeye.stages[0]!, "start", "1_1_2")).toEqual([]);
+  expect(stepsIn(deadeye.stages[1]!, "start", "1_2_9").map((s) => s.id)).toEqual(["alira"]);
+  expect(stepsIn(deadeye.stages[1]!, "start", "1_1_2")).toEqual([]);
 });
 
 test("what is searched on the trade site", () => {
@@ -272,24 +278,20 @@ test("what a stage refunds is gone from it on, with its mastery's place kept to 
     const { had, now } = takenBy(deadeye, route, deadeye.stages.find((s) => s.id === stage)!, "start");
     return [...had, ...now];
   };
-  expect(by("t6")).toContain(id("Precise Technique"));
-  for (const stage of ["crit", "mid"]) {
-    for (const n of ["Precise Technique", "Point Blank", "Graceful Assault"]) expect(by(stage)).not.toContain(id(n));
-    expect(by(stage)).toContain(id("King of the Hill"));
-  }
+  expect(by("maps")).toContain(id("Precise Technique"));
+  for (const stage of ["crit", "mid"]) for (const n of ["Precise Technique", "Point Blank"]) expect(by(stage)).not.toContain(id(n));
   expect(new Set(by("mid")).size).toBe(by("mid").length);
-  expect(route.masteries.start.act3).toBeUndefined();
-  expect(route.masteries.start.act4).toHaveLength(1);
-  expect(pobXml(deadeye, refs.poe1, "start", deadeye.stages[0]!, (s) => s.id)).toMatch(/title="act4"[^>]* masteryEffects="\{\d+,\d+\}"/);
+  expect(route.masteries.start.act2).toBeUndefined();
+  expect(route.masteries.start.act3).toHaveLength(5);
+  expect(pobXml(deadeye, refs.poe1, "start", deadeye.stages[0]!, (s) => s.id)).toMatch(/title="act3"[^>]* masteryEffects="\{\d+,\d+\}/);
 });
 
 test("a stage's main skills, in the sockets they are pressed from", () => {
   const at = (id: string) => deadeye.stages.find((s) => s.id === id)!;
-  const rest = ["Mirage Archer", "Trinity", "Elemental Damage with Attacks", "Added Cold Damage"];
+  const rest = ["Mirage Archer", "Trinity", "Elemental Damage with Attacks", "Added Cold Damage", "Returning Projectiles"];
   // the one that leads no link takes the first link's place
-  expect(mainGems(at("t6"), "start")).toEqual({ clear: ["Lightning Arrow", ...rest, "Hypothermia"], boss: ["Tornado Shot", ...rest, "Hypothermia"] });
-  expect(mainGems(at("t6"), "rich")).toEqual({ clear: ["Elemental Hit of the Spectrum", ...rest, "Returning Projectiles"], boss: ["Barrage of Volley Fire", ...rest, "Returning Projectiles"] });
-  expect(mainGems(at("act2"), "start")!.boss).toBeNull();
+  expect(mainGems(at("maps"), "start")).toEqual({ clear: ["Elemental Hit of the Spectrum", ...rest], boss: ["Tornado Shot", ...rest] });
+  expect(mainGems(at("mid"), "start")!.boss).toBeNull();
   for (const { b } of guides) for (const s of b.stages) for (const v of ["start", "rich"] as const) expect(mainGems(s, v), `${b.id} ${s.id} ${v}`).not.toBeNull();
   const support = structuredClone(deadeye);
   support.stages[0]!.main = [{ clear: "Pierce" }];

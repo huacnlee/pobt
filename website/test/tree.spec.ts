@@ -93,7 +93,10 @@ for (const g of existsSync(game) ? ["poe1", "poe2"] : []) {
       for (const id of readdirSync(join(dist, dir)).filter((d) => d.startsWith(g) && !d.includes(".")))
         test(`${dir}/${id}`, () => {
           const html = readFileSync(join(dist, dir, id, "index.html"), "utf8");
-          const guide = JSON.parse(/id="tree-data">(.*?)<\/script>/s.exec(html)![1]!) as TreeOfGuide;
+          const data = /id="tree-data">(.*?)<\/script>/s.exec(html);
+          // a guide whose author does not say which passives to take says so in place of the tree
+          if (!data) return void expect(html).toMatch(/does not say which passives|没写点哪些天赋/);
+          const guide = JSON.parse(data[1]!) as TreeOfGuide;
           const tree = readTree(file, "", guide.ascendancy);
           const has = (ids: number[]) => expect(ids.filter((n) => !tree.art.byNode.has(n))).toEqual([]);
           // the other ascendancies are not on the page

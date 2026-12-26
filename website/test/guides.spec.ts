@@ -5,7 +5,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import { type Build, type Refs, variantsOf } from "../../src/leveling/core/builds";
+import { type Build, type Refs, saysPassives, variantsOf } from "../../src/leveling/core/builds";
 import type { Card } from "../src/lib/guides";
 import type { Guide } from "../src/lib/guides";
 import { keysOf, playOf } from "../src/lib/keys";
@@ -17,9 +17,8 @@ const dist = join(root, "dist");
 const leveling = process.env.LEVELING_DIR ?? join(root, "../src/leveling");
 const base = process.env.BASE_PATH ?? "/pobt";
 const read = (path: string) => readFileSync(join(dist, path), "utf8");
-const builds = readdirSync(join(leveling, "builds"))
-  .filter((f) => f.endsWith(".json"))
-  .map((f) => JSON.parse(readFileSync(join(leveling, "builds", f), "utf8")) as Build);
+const guides = process.env.GUIDES_DIR ?? join(root, "../guides");
+const builds = ["poe1", "poe2"].flatMap((game) => readdirSync(join(guides, game)).map((f) => JSON.parse(readFileSync(join(guides, game, f), "utf8")) as Build));
 const refs = JSON.parse(readFileSync(join(leveling, "data/builds-ref.json"), "utf8")) as Refs;
 const decode = (s: string) => s.replace(/&quot;|&#34;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#38;|&amp;/g, "&");
 const all = (html: string, re: RegExp) => [...html.matchAll(re)].map((m) => decode(m[1]!));
@@ -263,7 +262,8 @@ describe("the game's build planner", () => {
       const p = JSON.parse(read(`guides/planner/${f}`)) as { name: string; passives: unknown[]; skills: unknown[] };
       expect(p.name).toStartWith("POBT ");
       expect(/[\u4e00-\u9fff]/.test(p.name), f).toBe(f.includes(".zh-CN."));
-      expect(p.passives.length && p.skills.length).toBeGreaterThan(0);
+      expect(p.skills.length).toBeGreaterThan(0);
+      if (saysPassives(builds.find((b) => f.startsWith(`${b.id}.`))!)) expect(p.passives.length).toBeGreaterThan(0);
     }
   });
 });

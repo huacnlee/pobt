@@ -1,4 +1,4 @@
-// The build guides (src/leveling/builds/<id>.json, described in src/leveling/builds/README.md): one build from its first
+// The build guides (guides/<game>/<name>.json, described in guides/README.md): one build from its first
 // area to later maps, in stages, for a league's start and for a character with currency. What the game's data says of the
 // gems, passives, items and stats a guide names is data/builds-ref.json, by scripts/leveling-builds.mjs. No NSH in it.
 import type { Campaign, Lang, Offer } from "./campaign";
@@ -189,7 +189,7 @@ export interface Stage {
 
 export interface Build {
   format: 1;
-  /** The file's name. */
+  /** Its file: `poe1-juggernaut-boneshatter` is guides/poe1/juggernaut-boneshatter.json. */
   id: string;
   game: "poe1" | "poe2";
   /** The game version it was checked for, and when. */
@@ -197,6 +197,8 @@ export interface Build {
   checked: string;
   /** Whose guides it is made from, the first the one it follows most. */
   credits: Credit[];
+  /** The guide its author sends the reader to after this one. */
+  next?: Pick<Credit, "author" | "title" | "link">;
   class: string;
   ascendancy: string;
   /** The gem whose picture stands for the build. */
@@ -322,14 +324,14 @@ export interface GameRef {
   routes: Record<string, Route>;
 }
 
-/** What a word of the game means, for who does not know it (data/terms.json). */
+/** What a word of the game means, for who does not know it (guides/terms.json). */
 export interface Term {
   name: Words;
   text: Words;
 }
 export type Terms = Record<string, Term>;
 
-/** What each gem does in plain words (data/gem-notes.json), by game and name. */
+/** What each gem does in plain words (guides/gem-notes), by game and name. */
 export type GemNotes = Record<"poe1" | "poe2", Record<string, Words>>;
 
 export type Refs = Record<"poe1" | "poe2", GameRef>;
@@ -492,6 +494,9 @@ export function gearSearch(ref: GameRef, s: GearSearch, level: number | null) {
 /** The whole search, by instant buyout, the cheapest first. */
 export const searchJson = (query: object): string => JSON.stringify({ query: { status: { option: "securable" }, stats: [{ type: "and", filters: [] }], ...query }, sort: { price: "asc" } });
 
+/** Whether the guide says which passives to take at all: its author may not. */
+export const saysPassives = (b: Build): boolean => b.stages.some((s) => s.tree || s.passives.length);
+
 // ---- its faults
 
 const KEYS: Record<string, string[]> = {
@@ -499,7 +504,7 @@ const KEYS: Record<string, string[]> = {
   stage: ["id", "name", "from", "to", "acts", "goal", "links", "passives", "gear", "steps", "spike"],
 };
 /** The keys that may be left out. */
-const MAY = ["targets", "sample", "main", "ours", "compare", "tree", "ready", "wrong", "gearUnordered"];
+const MAY = ["targets", "sample", "main", "ours", "compare", "tree", "ready", "wrong", "gearUnordered", "next"];
 /** Sockets a character has: a body armour's and a two handed weapon's six, four in each of the helmet, gloves, boots; a
  * ring's and other pieces' that have some come on top (`socketsIn`). */
 const SOCKETS = 24;
@@ -546,6 +551,7 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
   if (!/^\d{4}-\d\d-\d\d$/.test(b.checked)) say("checked", "not a date");
   if (!b.credits.length) say("credits", "whose guides is it made from?");
   for (const c of b.credits) if (!c.author?.trim() || !c.title?.trim() || !/^https:\/\/\S+$/.test(c.link ?? "")) say("credits", `${c.author || "one"}: an author, a title and a link`);
+  if (b.next && (!b.next.author?.trim() || !b.next.title?.trim() || !/^https:\/\/\S+$/.test(b.next.link ?? ""))) say("next", "an author, a title and a link");
   for (const c of b.credits) if (c.updated !== undefined && !/^\d{4}-\d\d-\d\d$/.test(c.updated)) say("credits", `${c.author}: "updated" is not a date`);
   for (const s of b.stages) keys(s.id ?? "a stage", s, KEYS.stage!);
   if (out.length) return out;
@@ -568,8 +574,8 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
   if (!refs.routes[b.id]) return [`${b.id}: no way through the tree (run scripts/leveling-builds.mjs)`];
 
   for (const s of b.stages) if (s.sample && !b.credits.some((c) => c.author === s.sample!.by)) say(s.id, `sample: ${s.sample.by} is not in the credits`);
-  // a guide with its author's tree has what the author says, and no more is asked of it
-  const theirs = b.stages.some((s) => s.tree);
+  // a guide with its author's tree, or whose author gives no passives, has what the author says: no more is asked of it
+  const theirs = b.stages.some((s) => s.tree) || !saysPassives(b);
   for (const key of theirs ? (["rotation", "ascend", "stages"] as const) : (["strengths", "weaknesses", "rotation", "mechanics", "ascend", "why", "stages"] as const)) if (!b[key].length) say(key, "empty");
   if (b.variants.rich && !b.compare?.length) say("compare", "empty");
   if (!b.variants.rich) {
@@ -584,7 +590,7 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
   const acts = campaign.acts.map((a) => a.act).filter((a) => !a.startsWith("I"));
   const covered = b.stages.flatMap((s) => s.acts);
   if (acts.some((a) => !covered.includes(a))) say("stages", `no stage of act ${acts.filter((a) => !covered.includes(a)).join(", ")}`);
-  if (!b.stages.some((s) => !s.acts.length)) say("stages", "none for maps");
+  if (!theirs && !b.stages.some((s) => !s.acts.length)) say("stages", "none for maps");
   if (new Set(b.stages.map((s) => s.id)).size !== b.stages.length) say("stages", "an id twice");
   if (b.stages[0]!.from !== 1) say("stages", "the first does not start at level 1");
   for (const [id, had] of Object.entries(refs.routes[b.id]!.ascended)) if (had.length > 8) say(id, `${had.length} ascendancy passives, a character has 8 points`);
@@ -620,7 +626,7 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
         if (refs.gems[n]!.support) say(s.id, `${n} is the main skill and a support`);
         else if (refs.gems[n]!.level > s.to) say(s.id, `${n} asks for level ${refs.gems[n]!.level}, the stage ends at ${s.to}`);
       }
-      if (main.length && !main.some((m) => [m.clear, m.boss].includes(links[0]!.gems[0]) || links.some((l) => l.gems[0] === m.clear))) say(s.id, `${v}: neither main skill leads a link`);
+      if (links.length && main.length && !main.some((m) => [m.clear, m.boss].includes(links[0]!.gems[0]) || links.some((l) => l.gems[0] === m.clear))) say(s.id, `${v}: neither main skill leads a link`);
       if (!theirs && !shownIn(s.ready?.have ?? [], v).length) say(s.id, `ready: none in the variant ${v}`);
       const turned = b.ascend.filter((a) => b.stages.findIndex((x) => x.id === a.stage) <= i).flatMap((a) => a.names.flatMap((n) => refs.passives[n]!.stats));
       const most = SET_POINTS + turned.reduce((n, l) => n + Number(/^(\d+) Passive Skill Points become Weapon Set Skill Points$/.exec(l)?.[1] ?? 0), 0);
@@ -683,6 +689,7 @@ function earlyGems(b: Build, refs: GameRef, campaign: Campaign): string[] {
 /** What the reader of the checks should know that keeps no guide from shipping: where it is not its author's. */
 export function notesOf(b: Build, refs: GameRef, campaign: Campaign): string[] {
   const early = b.game === "poe1" ? earlyGems(b, refs, campaign) : [];
+  if (!saysPassives(b)) return [`${b.id}: no passives: its author does not say which`, ...early];
   if (!b.stages.some((s) => s.tree)) return [`${b.id}: the way through the passive tree is not the author's: no "tree"`, ...early];
   const route = refs.routes[b.id];
   if (!route) return early;

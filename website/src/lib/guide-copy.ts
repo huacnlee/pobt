@@ -9,8 +9,9 @@ export interface GuideCopy {
   indexTitle: string;
   indexDescription: string;
   /** The page's title and description, of its build. */
-  title: (name: string, game: string, patch: string) => string;
-  description: (name: string, promise: string, cls: string, stages: number) => string;
+  /** `maps`: it goes on to maps, not only through the campaign. */
+  title: (name: string, game: string, patch: string, maps: boolean) => string;
+  description: (name: string, promise: string, cls: string, stages: number, has: { maps: boolean; passives: boolean; rich: boolean }) => string;
   home: string;
   crumbs: string;
   all: string;
@@ -56,6 +57,9 @@ export interface GuideCopy {
   points: (n: number) => string;
   noPoints: string;
   noTree: string;
+  noPassives: string;
+  /** The author's own guide to go on with. */
+  goesOn: (author: string) => string;
   ascend: string;
   anoint: string;
   refund: string;
@@ -159,8 +163,9 @@ export const guideCopy: Record<Language, GuideCopy> = {
     game: { poe1: "Path of Exile", poe2: "Path of Exile 2" },
     indexTitle: "Pick a build, follow it from the first area to maps",
     indexDescription: "Build guides for Path of Exile and Path of Exile 2 that go from the first area to maps, stage by stage: gem links, passive tree, gear and what to do next, for a league start or with currency.",
-    title: (name, game, patch) => `${name}: ${game} ${patch} leveling and maps guide`,
-    description: (name, promise, cls, stages) => `${promise} ${name} (${cls}) from level 1 to maps in ${stages} stages: gem links, passive tree, gear, bosses and common mistakes, for a league start or with currency.`,
+    title: (name, game, patch, maps) => `${name}: ${game} ${patch} leveling ${maps ? "and maps " : ""}guide`,
+    description: (name, promise, cls, stages, has) =>
+      `${promise} ${name} (${cls}) from level 1 to ${has.maps ? "maps" : "the end of the campaign"} in ${stages} stages: gem links, ${has.passives ? "passive tree, " : ""}gear and bosses, for a league start${has.rich ? " or with currency" : ""}.`,
     home: "Home",
     crumbs: "Where this page is",
     all: "All build guides",
@@ -203,6 +208,8 @@ export const guideCopy: Record<Language, GuideCopy> = {
     points: (n) => `${n} points in this chapter`,
     noPoints: "No points in this chapter: refund and swap only",
     noTree: "The author lists none for this chapter",
+    noPassives: "The author's guide does not say which passives to take, so there is no tree here.",
+    goesOn: (author) => `${author} goes on with`,
     ascend: "Ascendancy",
     anoint: "Anoint your amulet with it",
     refund: "Refund",
@@ -296,8 +303,9 @@ export const guideCopy: Record<Language, GuideCopy> = {
     game: { poe1: "流放之路", poe2: "流放之路 2" },
     indexTitle: "选一个流派，从第一个区域跟到异界",
     indexDescription: "流放之路与流放之路 2 的流派攻略，从第一个区域一直讲到异界：每个阶段的宝石连线、天赋树、装备和下一步该做什么，分赛季开荒和有通货两种。",
-    title: (name, game, patch) => `${name}攻略：${game} ${patch} 开荒到异界`,
-    description: (name, promise, cls, stages) => `${promise}${name}（${cls}）从 1 级到异界，分 ${stages} 个阶段：宝石连线、天赋树、装备、首领和常见问题，赛季开荒和有通货都有。`,
+    title: (name, game, patch, maps) => `${name}攻略：${game} ${patch} ${maps ? "开荒到异界" : "剧情开荒"}`,
+    description: (name, promise, cls, stages, has) =>
+      `${promise}${name}（${cls}）从 1 级到${has.maps ? "异界" : "剧情结束"}，分 ${stages} 个阶段：宝石连线、${has.passives ? "天赋树、" : ""}装备和首领，${has.rich ? "赛季开荒和有通货都有" : "按赛季开荒写"}。`,
     home: "首页",
     crumbs: "当前位置",
     all: "全部流派攻略",
@@ -340,6 +348,8 @@ export const guideCopy: Record<Language, GuideCopy> = {
     points: (n) => `这一章点 ${n} 点`,
     noPoints: "这一章不加新点，只洗点换点",
     noTree: "作者没写这一章点哪些",
+    noPassives: "作者的攻略没写点哪些天赋，所以这里没有天赋树。",
+    goesOn: (author) => `${author} 的后续攻略`,
     ascend: "升华",
     anoint: "用项链涂油获得",
     refund: "洗掉",

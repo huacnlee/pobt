@@ -15,7 +15,7 @@ import Header from '../components/Header.astro';
 import Keys from '../components/Keys.astro';
 import PlannerFiles from '../components/PlannerFiles.astro';
 import TreeView from '../components/TreeView.astro';
-import { type Build, shownIn, type Stage, treeOf, type Variant, variantsOf } from '../../../src/leveling/core/builds';
+import { type Build, saysPassives, shownIn, type Stage, treeOf, type Variant, variantsOf } from '../../../src/leveling/core/builds';
 import { ascendIn, boardOf, goalsOf, linksOf, newGems, pointsOf, readyOf, setsOf, stepOf, takenBy, targetsOf, turnsOf } from '../../../src/leveling/core/guide-page';
 import type { Language } from '../lib/copy';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
@@ -33,8 +33,10 @@ const { t, rich, words } = g;
 const base = import.meta.env.BASE_URL;
 const name = words(b.name);
 const cls = g.cls(b.ascendancy);
-const title = t.title(name, t.game[b.game], b.patch);
-const description = t.description(name, words(b.promise), `${g.cls(b.class)} · ${cls}`, b.stages.length);
+const maps = b.stages.some((s) => !s.acts.length);
+const passives = saysPassives(b);
+const title = t.title(name, t.game[b.game], b.patch, maps);
+const description = t.description(name, words(b.promise), `${g.cls(b.class)} · ${cls}`, b.stages.length, { maps, passives, rich: !!b.variants.rich });
 const paths = { en: guidePath('en', b.id), 'zh-CN': guidePath('zh-CN', b.id) };
 const abs = (path: string) => new URL(path, Astro.site).href;
 const og = `${base}guides/${b.id}.png`;
@@ -198,11 +200,12 @@ const ld = [
             <section class="passives">
               {tree.map(({ only, v, value }) => (
                 <div data-only={only}>
-                  <h3>{t.passives} <small>{value.points ? t.points(value.points) : noTree ? t.noTree : !treeNote && t.noPoints}{value.more.some((x) => x.length) && `${t.sep}${t.setPoints(Math.max(...value.more.map((x) => x.length)))}`}</small></h3>
+                  <h3>{t.passives} <small>{!passives ? '' : value.points ? t.points(value.points) : noTree ? t.noTree : !treeNote && t.noPoints}{value.more.some((x) => x.length) && `${t.sep}${t.setPoints(Math.max(...value.more.map((x) => x.length)))}`}</small></h3>
                   {treeNote && <p class="quiet" set:html={rich(treeNote)} />}
+                  {!passives && <p class="quiet">{t.noPassives}</p>}
                   <div class="tree-row">
-                    <div class="tree-slot" data-stage={s.id} data-variant={v}>{i === 0 && v === 'start' && <TreeView g={g} />}</div>
-                    <p class="key"><span class="now">{t.treeKey[0]}</span>{i > 0 && <span class="had">{t.treeKey[1]}</span>}{value.sets.map((x, n) => x.length > 0 && <span class={`s${n + 1}`}>{t.set(n + 1)}</span>)}</p>
+                    {passives && <div class="tree-slot" data-stage={s.id} data-variant={v}>{i === 0 && v === 'start' && <TreeView g={g} />}</div>}
+                    {passives && <p class="key"><span class="now">{t.treeKey[0]}</span>{i > 0 && <span class="had">{t.treeKey[1]}</span>}{value.sets.map((x, n) => x.length > 0 && <span class={`s${n + 1}`}>{t.set(n + 1)}</span>)}</p>}
                     <div class="points">
                       <ol class="named">
                         {value.goals.map((p) => (
@@ -289,6 +292,7 @@ const ld = [
             </section>}
             </div>
             <PlannerFiles g={g} s={s} />
+            {!next && b.next && <p class="after">{t.goesOn(b.next.author)}{language === 'en' ? ': ' : '：'}<a href={b.next.link} target="_blank" rel="noopener">{b.next.title}</a></p>}
             {next && <p class="onward js"><a class="plaque brass" href={`#${next.id}`}><span>{t.nextStage(words(next.name))}</span></a></p>}
           </article>
         ))}

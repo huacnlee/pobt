@@ -10,10 +10,10 @@ import { chapterFile, type Entry, fnv, giverOf, levelsOf, type PlannerWords, who
 
 const leveling = join(import.meta.dir, "../..");
 const json = <T>(file: string) => JSON.parse(readFileSync(join(leveling, file), "utf8")) as T;
-const guides = readdirSync(join(leveling, "builds")).filter((f) => f.endsWith(".json")).map((f) => json<Build>(`builds/${f}`)).filter((b) => b.game === "poe2");
+const guides = readdirSync(join(leveling, "../../guides/poe2")).map((f) => json<Build>(`../../guides/poe2/${f}`));
 const refs = json<Refs>("data/builds-ref.json").poe2;
 const own = json<{ poe2: { gems: Record<string, { name: string }>; passives: Record<string, { name: string }>; uniques: Record<string, string>; bases: Record<string, string> } }>("data/builds-words.json").poe2;
-const terms = json<Terms>("data/terms.json");
+const terms = json<Terms>("../../guides/terms.json");
 const campaign = json<Campaign>("data/poe2.json");
 
 function words(lang: "en" | "zh-rCN"): PlannerWords {

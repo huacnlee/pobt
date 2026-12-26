@@ -1,5 +1,5 @@
-// The build guides as the site's pages take them: read from the app's own files (src/leveling: a file added to builds/ is
-// a page more), with the game's words of the page's language and the links to buy. What a page shows of a stage is
+// The build guides as the site's pages take them: read from guides/ (a file added there is a page more) and the
+// app's own data (src/leveling), with the game's words of the page's language and the links to buy. What a page shows of a stage is
 // the app's own code (src/leveling/core/guide-page.ts).
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,7 +16,9 @@ import type { TencentWords } from "./trade";
 
 /** The app's Leveling folder; another one's for a test of many guides. */
 const ROOT = process.env.LEVELING_DIR ?? join(process.cwd(), "../src/leveling");
-const json = <T>(file: string) => JSON.parse(readFileSync(join(ROOT, file), "utf8")) as T;
+/** The guides themselves and the words written for them (guides/). */
+const GUIDES = process.env.GUIDES_DIR ?? join(process.cwd(), "../guides");
+const json = <T>(file: string, from = ROOT) => JSON.parse(readFileSync(join(from, file), "utf8")) as T;
 
 interface GameWords {
   gems: Record<string, { name: string; text: string | null }>;
@@ -35,15 +37,14 @@ type AllWords = Record<"poe1" | "poe2", GameWords> & { classes: Record<string, s
 
 const refs = json<Refs>("data/builds-ref.json");
 const words = json<AllWords>("data/builds-words.json");
-const terms = json<Terms>("data/terms.json");
-const notes = json<GemNotes>("data/gem-notes.json");
+const terms = json<Terms>("terms.json", GUIDES);
+const notes = { poe1: json("gem-notes/poe1.json", GUIDES), poe2: json("gem-notes/poe2.json", GUIDES) } as GemNotes;
 const now = json<Now>("data/now.json");
 const campaigns = { poe1: json<Campaign>("data/poe1.json"), poe2: json<Campaign>("data/poe2.json") };
 
 /** Every guide, the first game's first, by class and name. */
-export const guides: Build[] = readdirSync(join(ROOT, "builds"))
-  .filter((f) => f.endsWith(".json"))
-  .map((f) => json<Build>(`builds/${f}`))
+export const guides: Build[] = ["poe1", "poe2"]
+  .flatMap((game) => readdirSync(join(GUIDES, game)).map((f) => json<Build>(`${game}/${f}`, GUIDES)))
   .sort((a, b) => a.game.localeCompare(b.game) || a.class.localeCompare(b.class) || a.id.localeCompare(b.id));
 
 export const LANGUAGES: Language[] = ["en", "zh-CN"];

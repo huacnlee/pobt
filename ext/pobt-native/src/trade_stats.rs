@@ -24,12 +24,12 @@ fn read(folder: &str) -> HashMap<String, Vec<String>> {
             if record.len() < 2 {
                 continue;
             }
-            let en = record[0].trim_start_matches('\u{feff}').trim();
-            let zh = record[1].trim();
+            // a text over two lines has a checkout's line ends
+            let [en, zh] = [&record[0], &record[1]].map(|t| t.trim_start_matches('\u{feff}').trim().replace("\r\n", "\n"));
             if !en.is_empty() && !zh.is_empty() {
-                let list: &mut Vec<String> = texts.entry(en.to_string()).or_default();
-                if !list.iter().any(|z| z == zh) {
-                    list.push(zh.to_string());
+                let list: &mut Vec<String> = texts.entry(en).or_default();
+                if !list.contains(&zh) {
+                    list.push(zh);
                 }
             }
         }

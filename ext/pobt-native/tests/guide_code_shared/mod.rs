@@ -31,15 +31,17 @@ const { readdirSync, readFileSync } = await import("node:fs");
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const refs = json("src/leveling/data/builds-ref.json");
 const out = [];
-for (const f of readdirSync("src/leveling/builds").filter((f) => f.startsWith(process.env.GAME) && f.endsWith(".json"))) {
-  const b = json("src/leveling/builds/" + f);
+for (const f of readdirSync("guides/" + process.env.GAME)) {
+  const b = json("guides/" + process.env.GAME + "/" + f);
   for (const v of ["start", "rich"]) {
     const r = refs[b.game];
     const stages = b.stages.map((s) => {
       const { had, now } = takenBy(b, r.routes[b.id], s, v);
       const [one, two] = setsOf(r.routes[b.id], s, v);
       const sets = { set1: one.filter((n) => !two.includes(n)).length, set2: two.filter((n) => !one.includes(n)).length };
-      return { title: s.name.en, ...sets, used: had.length + now.length + new Set([...one, ...two]).size + (r.routes[b.id].masteries[v][s.id]?.length ?? 0), asc: r.routes[b.id].ascended[s.id].length, gems: pobLinks(r, s, v).flatMap((l) => l.gems).length };
+      // Path of Building takes none that nothing leads to: a jewel's, with no jewel in the code
+      const apart = s.tree?.apart?.length ?? 0;
+      return { title: s.name.en, ...sets, used: had.length + now.length + new Set([...one, ...two]).size + (r.routes[b.id].masteries[v][s.id]?.length ?? 0) - apart, asc: r.routes[b.id].ascended[s.id].length, gems: pobLinks(r, s, v).flatMap((l) => l.gems).length };
     });
     out.push({ id: b.id, variant: v, class: b.class, ascendancy: b.ascendancy, stages, code: pobCode(pobXml(b, r, v, b.stages.at(-1), (s) => s.name.en)) });
   }

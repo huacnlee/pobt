@@ -9,7 +9,7 @@ import { appGame, chooseAppGame } from "../app-settings";
 import { GameArt, needArt } from "../editor/art";
 import { tr } from "../editor/i18n";
 import { Badge, Button, Card, Checkbox, Empty, Framed, HoverCard, Icon, type IconName, Row, Rule, Segmented, Spinner, toast } from "../ui";
-import { baseSearch, type Build, type Gear, gearSearch, type LinkGroup, type Sample, shownIn, type Stage, stageAt, type Step, stepsIn, uniqueSearch, treeOf, variantIn, VARIANTS, type Words } from "./core/builds";
+import { baseSearch, type Build, type Gear, gearSearch, type LinkGroup, type Sample, saysPassives, shownIn, type Stage, stageAt, type Step, stepsIn, uniqueSearch, treeOf, variantIn, VARIANTS, type Words } from "./core/builds";
 import type { Campaign } from "./core/campaign";
 import { ascendIn, authorsOf, goalsOf, goneGems, linksOf, linksText, mainLink, newGems, pobCode, pobXml, readyOf, sheetOf, type TargetKey, targetsOf } from "./core/guide-page";
 import { askedStage, buildOf, builds, buy, choose, gameName, keep, kept, notCheckedFor, refs, stepKey, tick, tradeUrl, untickAll } from "./build-choice";
@@ -210,7 +210,9 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
   const targets = () => targetsOf(s().targets);
   return (
     <View class="gap-7">
-      <TreePicture c={props.c} stage={s()} width={Math.max(320, props.width)} tall={340} />
+      <If when={saysPassives(props.c.build)}>
+        <TreePicture c={props.c} stage={s()} width={Math.max(320, props.width)} tall={340} />
+      </If>
       <View class="flex-row items-center gap-3 border-l-2 border-primary pl-4">
         <Icon name="trending-up" tone="primary" />
         <View class="flex-1 gap-0.5">
@@ -241,7 +243,10 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
               <Each of={shownIn(s().gear, v())}>{(g) => <GearRow c={props.c} gear={g()} level={s().acts.length ? s().to : null} />}</Each>
             </View>
           </Part>
-          <Part title={t("leveling.build.passives")} hint={t("leveling.build.passivesHint")} testID="build-passives">
+          <Part title={t("leveling.build.passives")} hint={saysPassives(props.c.build) ? t("leveling.build.passivesHint") : undefined} testID="build-passives">
+            <If when={!saysPassives(props.c.build)}>
+              <Text class="text-sm text-muted-foreground">{t("leveling.build.noPassives")}</Text>
+            </If>
             <If when={note()}>{(n) => <Rich c={props.c} text={n()} class="text-sm text-muted-foreground" />}</If>
             <Each of={passives()}>
               {(p) => (
@@ -318,6 +323,14 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
           </If>
         </Column>
       </Columns>
+      <If when={s() === props.c.build.stages.at(-1) ? props.c.build.next : undefined}>
+        {(n) => (
+          <View class="flex-row flex-wrap items-center gap-1" testID="build-after">
+            <Text class="text-sm text-muted-foreground">{t("leveling.build.after", { author: n().author })}</Text>
+            <Button label={n().title} icon="external-link" size="sm" variant="ghost" onPress={() => openUrl(n().link)} />
+          </View>
+        )}
+      </If>
     </View>
   );
 }

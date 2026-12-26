@@ -1,0 +1,1861 @@
+{
+  "format": 1,
+  "id": "poe2-deadeye-ice-shot",
+  "game": "poe2",
+  "patch": "1.0.1",
+  "checked": "2026-12-26",
+  "credits": [
+    {
+      "author": "Fubgun",
+      "title": "[1.0] Ice Shot Deadeye Leveling Guide",
+      "link": "https://mobalytics.gg/poe-2/builds/ice-shot-deadeye-leveling-guide"
+    }
+  ],
+  "class": "Ranger",
+  "ascendancy": "Deadeye",
+  "icon": "Ice Shot",
+  "name": {
+    "en": "Ice Shot Deadeye",
+    "zh-rCN": "锐眼冰射"
+  },
+  "promise": {
+    "en": "Freeze the pack, then break the frozen boss with one well-timed shot.",
+    "zh-rCN": "冻住怪群，再用一发掐准时机的箭打碎冻住的首领。"
+  },
+  "summary": {
+    "en": "A leveling build for the campaign. {gem:Ice Shot} clears and {term:freeze}s; on a frozen boss, {gem:Barrage} and one well-timed {gem:Snipe}. You start with {gem:Lightning Arrow} and swap at level 14.",
+    "zh-rCN": "一套打剧情的升级构筑。{gem:Ice Shot} 清怪加{term:freeze}；首领冻住后，{gem:Barrage} 接一发掐准时机的 {gem:Snipe}。开局用 {gem:Lightning Arrow}，14 级换。"
+  },
+  "suits": {
+    "en": "Bow players who do not mind learning one timing.",
+    "zh-rCN": "喜欢用弓、愿意练一个时机的人。"
+  },
+  "facts": {
+    "difficulty": {
+      "en": "Packs are easy. Bosses depend on {gem:Snipe}: frozen target, right moment.",
+      "zh-rCN": "清怪简单。打首领全看 {gem:Snipe}：目标要冻住，时机要准。"
+    },
+    "cost": {
+      "en": "You make your own bows, with orbs saved for levels 16, 33 and 46.",
+      "zh-rCN": "弓自己做，通货攒到 16、33、46 级用。"
+    },
+    "online": {
+      "en": "{gem:Ice Shot} at level 14. It feels good from level 31.",
+      "zh-rCN": "14 级有 {gem:Ice Shot}，31 级起顺手。"
+    }
+  },
+  "tags": {
+    "difficulty": "medium",
+    "cost": "low",
+    "keys": 4
+  },
+  "why": [
+    {
+      "what": {
+        "en": "Why start with lightning",
+        "zh-rCN": "为什么开局用闪电"
+      },
+      "because": {
+        "en": "{gem:Ice Shot} needs level 14.",
+        "zh-rCN": "{gem:Ice Shot} 要 14 级。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why % physical damage on the bow",
+        "zh-rCN": "弓为什么要 % 物理"
+      },
+      "because": {
+        "en": "It is the best mod a bow can have when it rolls high, and {gem:Ice Shot} turns 80% of physical damage into cold.",
+        "zh-rCN": "数值高的时候，它是弓上最好的词缀，而且 {gem:Ice Shot} 会把 80% 的物理转成冰霜。"
+      }
+    }
+  ],
+  "strengths": [
+    {
+      "en": "With good gear one {gem:Snipe} kills a boss, otherwise two freezes do.",
+      "zh-rCN": "装备好时一发 {gem:Snipe} 打死首领，不然冻两轮也够。"
+    },
+    {
+      "en": "{gem:Ice Shot} clears and freezes with one button.",
+      "zh-rCN": "{gem:Ice Shot} 一个键清怪加冰冻。"
+    }
+  ],
+  "weaknesses": [
+    {
+      "en": "A {gem:Snipe} at the wrong moment, or on a target not frozen, does very little.",
+      "zh-rCN": "{gem:Snipe} 没掐准，或者目标没冻住，伤害就很低。"
+    },
+    {
+      "en": "Many buttons for a boss.",
+      "zh-rCN": "打首领要按的键多。"
+    }
+  ],
+  "rotation": [
+    {
+      "when": {
+        "en": "Packs",
+        "zh-rCN": "清怪"
+      },
+      "gems": [
+        "Ice Shot"
+      ],
+      "how": {
+        "en": "{gem:Ice Shot}. From level 31 {gem:Ice-Tipped Arrows} first, for rares and big packs.",
+        "zh-rCN": "射 {gem:Ice Shot}。31 级起，遇到精英和大群怪先开 {gem:Ice-Tipped Arrows}。"
+      }
+    },
+    {
+      "when": {
+        "en": "Bosses",
+        "zh-rCN": "首领"
+      },
+      "gems": [
+        "Freezing Mark",
+        "Ice Shot",
+        "Barrage",
+        "Snipe"
+      ],
+      "how": {
+        "en": "{gem:Freezing Mark}, {gem:Ice Shot} until it freezes, {gem:Barrage}, one well-timed {gem:Snipe}.",
+        "zh-rCN": "{gem:Freezing Mark}，用 {gem:Ice Shot} 射到冻住，{gem:Barrage}，再一发掐准时机的 {gem:Snipe}。"
+      }
+    },
+    {
+      "when": {
+        "en": "Before a boss spawns",
+        "zh-rCN": "首领出现之前"
+      },
+      "gems": [
+        "Tornado Shot",
+        "Ice-Tipped Arrows"
+      ],
+      "how": {
+        "en": "{gem:Ice-Tipped Arrows} from level 31, and {gem:Tornado Shot} on its spot once you have it.",
+        "zh-rCN": "31 级起开 {gem:Ice-Tipped Arrows}；有了 {gem:Tornado Shot}，就放在它要出现的位置。"
+      }
+    }
+  ],
+  "mechanics": [
+    {
+      "en": "{gem:Snipe}, the timing: hold it, wait for the flash, let go at once. {gem:Window of Opportunity I} makes a well-timed shot do 35% more damage, {gem:Window of Opportunity II} 45% more, but both make the moment 35% shorter. The target must be frozen.",
+      "zh-rCN": "{gem:Snipe} 的时机：按住，等闪光，马上松手。{gem:Window of Opportunity I} 让掐准的一箭伤害总增 35%，{gem:Window of Opportunity II} 总增 45%，但两个都会让时机缩短 35%。目标必须先冻住。"
+    },
+    {
+      "en": "{gem:Tornado Shot}, the copies: shoot {gem:Ice Shot} and {gem:Snipe} into the tornado. It spits several projectiles out, which raises the damage, so place it in front of the boss or the monsters. For a boss, put it down where the boss will stand before it spawns, and keep one there. Each arrow comes out as 3 copies in a ring; a copy cannot be copied again.",
+      "zh-rCN": "{gem:Tornado Shot} 的复制：把 {gem:Ice Shot} 和 {gem:Snipe} 射进龙卷风，它会吐出多个投射物，伤害就提高了，所以要把龙卷风放在首领或怪物前面。打首领时，在它出现之前就放到它的位置，之后一直保持。每支箭变成一圈 3 支复制品，复制品不能再被复制。"
+    },
+    {
+      "en": "From level 31 {gem:Freezing Mark} is alone in weapon set 2; every other skill is in set 1.",
+      "zh-rCN": "31 级起，武器组二只放 {gem:Freezing Mark}，其他技能都在组一。"
+    },
+    {
+      "en": "75% resistance is not needed in the campaign. Do not wear bad gear for it.",
+      "zh-rCN": "剧情里抗性不用到 75%，别为它穿差装备。"
+    }
+  ],
+  "ascend": [
+    {
+      "names": [
+        "Projectile Proximity Specialisation"
+      ],
+      "when": {
+        "en": "First trial, act 2",
+        "zh-rCN": "第一次试炼，第 2 章"
+      },
+      "why": {
+        "en": "Choose Point Blank.",
+        "zh-rCN": "选零点射击。"
+      },
+      "stage": "act2b"
+    },
+    {
+      "names": [
+        "Endless Munitions"
+      ],
+      "when": {
+        "en": "Second trial, act 3",
+        "zh-rCN": "第二次试炼，第 3 章"
+      },
+      "why": {
+        "en": "One more projectile.",
+        "zh-rCN": "多一支投射物。"
+      },
+      "stage": "act3"
+    },
+    {
+      "names": [
+        "Gathering Winds"
+      ],
+      "when": {
+        "en": "Third trial",
+        "zh-rCN": "第三次试炼"
+      },
+      "why": {
+        "en": "Tailwind as you use skills.",
+        "zh-rCN": "用技能就叠提速尾流。"
+      },
+      "stage": "act5"
+    }
+  ],
+  "variants": {
+    "start": {
+      "en": "From level 1 to the end of the campaign.",
+      "zh-rCN": "从 1 级到剧情结束。"
+    }
+  },
+  "first": [
+    {
+      "text": {
+        "en": "Added damage on gloves, rings and quiver, from act 1.",
+        "zh-rCN": "第 1 章起，手套、戒指、箭袋都找附加伤害。"
+      }
+    },
+    {
+      "text": {
+        "en": "Boots with movement speed.",
+        "zh-rCN": "带移速的鞋子。"
+      }
+    },
+    {
+      "text": {
+        "en": "Good orbs saved for the bow of level 16.",
+        "zh-rCN": "好通货攒着，留给 16 级的弓。"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "act1",
+      "name": {
+        "en": "Level 1 to 14",
+        "zh-rCN": "1 到 14 级"
+      },
+      "from": 1,
+      "to": 14,
+      "acts": [
+        "1"
+      ],
+      "goal": {
+        "en": "{gem:Ice Shot} comes at level 14. Until then {gem:Lightning Arrow}, and {gem:Lightning Rod} for bosses.",
+        "zh-rCN": "{gem:Ice Shot} 要 14 级。之前用 {gem:Lightning Arrow}，打首领加 {gem:Lightning Rod}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Lightning Arrow",
+            "Innervate",
+            "Elemental Armament I"
+          ],
+          "role": {
+            "en": "Main attack.",
+            "zh-rCN": "主要攻击。"
+          },
+          "why": {
+            "en": "With only one {gem:Elemental Armament I}, move it to {gem:Lightning Rod} for bosses.",
+            "zh-rCN": "只有一颗 {gem:Elemental Armament I} 时，打首领挪给 {gem:Lightning Rod}。"
+          }
+        },
+        {
+          "gems": [
+            "Lightning Rod",
+            "Concentrated Area",
+            "Elemental Armament I"
+          ],
+          "role": {
+            "en": "For bosses.",
+            "zh-rCN": "打首领。"
+          },
+          "why": {
+            "en": "Place 3 or 4 rods, then keep shooting {gem:Lightning Arrow}: it chains from the boss to the rods.",
+            "zh-rCN": "先插 3、4 根，再一直射 {gem:Lightning Arrow}，闪电会从首领跳到杖上。"
+          }
+        },
+        {
+          "gems": [
+            "Frost Bomb"
+          ],
+          "role": {
+            "en": "Lowers the enemy's elemental resistance by 20%.",
+            "zh-rCN": "敌人的元素抗性降 20%。"
+          },
+          "why": {
+            "en": "Once every 8 seconds. Take it to level 3 when you have the intelligence.",
+            "zh-rCN": "8 秒按一次。智力够了就升到 3 级。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Thunder",
+            "Concentrated Area"
+          ],
+          "role": {
+            "en": "Always on. 30 {term:spirit}.",
+            "zh-rCN": "常开，占 30 {term:spirit}。"
+          }
+        },
+        {
+          "gems": [
+            "Electrocuting Arrow"
+          ],
+          "role": {
+            "en": "From level 14. {gem:Lightning Arrow} then builds up electrocution on the target.",
+            "zh-rCN": "14 级起。打中的目标之后会被 {gem:Lightning Arrow} 攒出电殛。"
+          }
+        },
+        {
+          "gems": [
+            "Pounce"
+          ],
+          "role": {
+            "en": "For moving. Needs a talisman in weapon set 2.",
+            "zh-rCN": "赶路用。武器组二要拿一把魔符。"
+          },
+          "why": {
+            "en": "Drop it in act 2 or 3 when you run out of skill slots.",
+            "zh-rCN": "第 2、3 章技能栏不够时去掉。"
+          },
+          "set": 2,
+          "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Lightning Arrow",
+          "boss": "Lightning Rod"
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "The highest damage per second. % physical first, then added damage, attack speed, projectile levels.",
+            "zh-rCN": "秒伤最高的那把。先看 % 物理，其次附加伤害、攻速、投射物等级。"
+          },
+          "why": {
+            "en": "Critical hits do nothing for you in the campaign.",
+            "zh-rCN": "剧情里暴击没用。"
+          },
+          "when": {
+            "en": "{base:Shortbow} at 5, {base:Warden Bow} at 11. Spend no good orbs on them: keep those for level 16.",
+            "zh-rCN": "5 级 {base:Shortbow}，11 级 {base:Warden Bow}。别在它们身上花好通货，留到 16 级。"
+          },
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|Adds # to # Fire Damage",
+              "explicit|Adds # to # Lightning Damage",
+              "explicit|#% increased Attack Speed (Local)",
+              "explicit|# to Level of all Projectile Skills"
+            ],
+            "atLeast": 1
+          },
+          "bases": [
+            "Shortbow",
+            "Warden Bow"
+          ]
+        },
+        {
+          "at": [
+            "gloves",
+            "ring"
+          ],
+          "slot": {
+            "en": "Gloves and rings",
+            "zh-rCN": "手套与戒指"
+          },
+          "want": {
+            "en": "Added damage to attacks, of any kind. Then attack speed (gloves), life, resistances.",
+            "zh-rCN": "攻击附加伤害，哪种都行。其次攻速（手套）、生命、抗性。"
+          },
+          "why": {
+            "en": "Every bit of added damage counts for a lot in acts 1 and 2. Ignore leech: it needs physical damage.",
+            "zh-rCN": "前两章每一点附加伤害都很值。偷取不用看，它只算物理伤害。"
+          },
+          "when": {
+            "en": "Look at the vendor every level or two.",
+            "zh-rCN": "每升一两级看一次商人。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "explicit|Adds # to # Cold damage to Attacks",
+              "explicit|Adds # to # Fire damage to Attacks",
+              "explicit|Adds # to # Lightning damage to Attacks",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed, always. Magic boots with it beat rare ones without.",
+            "zh-rCN": "一定要移速。带移速的蓝鞋好过没移速的黄鞋。"
+          },
+          "when": {
+            "en": "Check the vendor each time you are in town until you have a pair.",
+            "zh-rCN": "没有之前，每次回城都看一眼商人。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "offhand"
+          ],
+          "slot": {
+            "en": "Quiver",
+            "zh-rCN": "箭袋"
+          },
+          "want": {
+            "en": "The one that raises your damage most: projectile levels, added damage, attack speed, damage with bows.",
+            "zh-rCN": "哪个让面板伤害涨得多就用哪个：投射物等级、附加伤害、攻速、弓类伤害。"
+          },
+          "search": {
+            "category": "armour.quiver",
+            "stats": [
+              "explicit|# to Level of all Projectile Skills",
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "explicit|Adds # to # Cold damage to Attacks",
+              "explicit|Adds # to # Fire damage to Attacks",
+              "explicit|Adds # to # Lightning damage to Attacks",
+              "explicit|#% increased Attack Speed",
+              "explicit|#% increased Damage with Bow Skills"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "belt"
+          ],
+          "slot": {
+            "en": "Helmet, body armour and belt",
+            "zh-rCN": "头盔、胸甲与腰带"
+          },
+          "want": {
+            "en": "High life, then resistances. Strength on the belt. Evasion bases if you can choose.",
+            "zh-rCN": "高生命，其次抗性。腰带可以要力量。能挑就选闪避底子。"
+          },
+          "search": {
+            "category": "armour.helmet",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Attributes, life, resistances, {term:spirit}.",
+            "zh-rCN": "属性、生命、抗性、{term:spirit}。"
+          },
+          "why": {
+            "en": "Good ones are rare in the campaign: do not count on one.",
+            "zh-rCN": "剧情里很难遇到好的，别指望它。"
+          },
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "pseudo|+# total to all Attributes",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Life: part of the recovery instant. Mana: more recovery, or charges per second.",
+            "zh-rCN": "生命药剂要部分瞬间回复，魔力药剂要更多回复量或每秒得充能。"
+          },
+          "why": {
+            "en": "All your recovery in the campaign comes from them.",
+            "zh-rCN": "剧情里的回复全靠它。"
+          },
+          "when": {
+            "en": "At level 10, from the vendor.",
+            "zh-rCN": "10 级找商人换。"
+          },
+          "bases": [
+            "Medium Life Flask",
+            "Medium Mana Flask",
+            "Greater Life Flask",
+            "Greater Mana Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "camp",
+          "text": {
+            "en": "{area:G1_2}: the chest at the small camp by the waypoint always holds a skill gem. {gem:Lightning Rod} first, then {gem:Frost Bomb}.",
+            "zh-rCN": "{area:G1_2}：传送点旁小营地的箱子必给一颗技能宝石。先做 {gem:Lightning Rod}，再做 {gem:Frost Bomb}。"
+          }
+        },
+        {
+          "id": "burrow",
+          "text": {
+            "en": "{area:G1_3}: kill the Devourer for a support gem, {gem:Innervate}. You may skip it if you know the game well.",
+            "zh-rCN": "{area:G1_3}：打暴噬虫拿一颗辅助宝石，做 {gem:Innervate}。很熟的话可以跳过。"
+          }
+        },
+        {
+          "id": "beira",
+          "text": {
+            "en": "{area:G1_2}: kill Beira.",
+            "zh-rCN": "{area:G1_2}：击败贝拉。"
+          }
+        },
+        {
+          "id": "witch",
+          "text": {
+            "en": "{area:G1_4}: kill Areagne in the hut: she always drops a support gem. {gem:Elemental Armament I}. Do not skip her.",
+            "zh-rCN": "{area:G1_4}：击败小屋里的阿莉格涅，必掉一颗辅助宝石，做 {gem:Elemental Armament I}。别跳过。"
+          }
+        },
+        {
+          "id": "vale",
+          "text": {
+            "en": "{area:G1_5}: reach level 5 and take a {base:Shortbow} before the Rust King. Next supports: {gem:Concentrated Area}, then another {gem:Elemental Armament I}.",
+            "zh-rCN": "{area:G1_5}：先到 5 级、换上 {base:Shortbow}，再打锈污之王。接下来的辅助：{gem:Concentrated Area}，再一颗 {gem:Elemental Armament I}。"
+          }
+        },
+        {
+          "id": "king",
+          "text": {
+            "en": "{area:G1_12}: the King in the Mists gives 30 {term:spirit}. Make {gem:Herald of Thunder}.",
+            "zh-rCN": "{area:G1_12}：击败迷雾之王得 30 {term:spirit}，做 {gem:Herald of Thunder}。"
+          }
+        },
+        {
+          "id": "salvage",
+          "text": {
+            "en": "Always salvage weapons with quality, for whetstones. Sell rares for gold and gamble with it in act 3 or 4.",
+            "zh-rCN": "带品质的武器一定拆掉换磨刀石。黄装卖金币，留到第 3、4 章赌装备。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "Added damage on gloves, rings and quiver.",
+        "zh-rCN": "手套、戒指、箭袋上的附加伤害。"
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Bosses take too long.",
+            "zh-rCN": "打首领太慢。"
+          },
+          "fix": {
+            "en": "Look for more added damage, and give {gem:Lightning Rod} the {gem:Elemental Armament I}.",
+            "zh-rCN": "再找附加伤害，并把 {gem:Elemental Armament I} 给 {gem:Lightning Rod}。"
+          }
+        }
+      ],
+      "passives": [],
+      "gearUnordered": true
+    },
+    {
+      "id": "act2",
+      "name": {
+        "en": "Level 14 to 21",
+        "zh-rCN": "14 到 21 级"
+      },
+      "from": 14,
+      "to": 22,
+      "acts": [
+        "2"
+      ],
+      "goal": {
+        "en": "Swap to {gem:Ice Shot} and {gem:Snipe}, and put everything you saved into a {base:Recurve Bow}.",
+        "zh-rCN": "换成 {gem:Ice Shot} 和 {gem:Snipe}，把攒下的通货全砸进一把 {base:Recurve Bow}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Ice Shot",
+            "Ice Bite I",
+            "Elemental Armament I"
+          ],
+          "role": {
+            "en": "Clears and freezes.",
+            "zh-rCN": "清怪和冰冻。"
+          }
+        },
+        {
+          "gems": [
+            "Snipe",
+            "Concentrated Area",
+            "Elemental Armament I",
+            "Window of Opportunity I"
+          ],
+          "role": {
+            "en": "For frozen bosses.",
+            "zh-rCN": "打冻住的首领。"
+          },
+          "why": {
+            "en": "Hold, wait for the flash, let go at once, and only on a frozen target. Always the highest level you can make.",
+            "zh-rCN": "按住，等闪光，马上松手，而且只打冻住的目标。这颗宝石始终保持能做到的最高等级。"
+          }
+        },
+        {
+          "gems": [
+            "Frost Bomb"
+          ],
+          "role": {
+            "en": "Lowers the enemy's elemental resistance by 20%.",
+            "zh-rCN": "敌人的元素抗性降 20%。"
+          },
+          "why": {
+            "en": "Drop it from the middle of act 2, when you lack the intelligence for its next level.",
+            "zh-rCN": "第 2 章中段起，智力跟不上升级就去掉。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament I"
+          ],
+          "role": {
+            "en": "Always on. 30 {term:spirit}.",
+            "zh-rCN": "常开，占 30 {term:spirit}。"
+          }
+        },
+        {
+          "gems": [
+            "Barrage"
+          ],
+          "role": {
+            "en": "Right before {gem:Snipe}.",
+            "zh-rCN": "放 {gem:Snipe} 之前按。"
+          },
+          "why": {
+            "en": "It copies the well-timed {gem:Snipe}.",
+            "zh-rCN": "它会把掐准时机的 {gem:Snipe} 也重复出来。"
+          }
+        },
+        {
+          "gems": [
+            "Freezing Salvo",
+            "Concentrated Area",
+            "Freeze"
+          ],
+          "role": {
+            "en": "Freezes a boss faster.",
+            "zh-rCN": "更快冻住首领。"
+          },
+          "why": {
+            "en": "Drop it if you want fewer buttons.",
+            "zh-rCN": "嫌键多可以不带。"
+          },
+          "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe"
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "A rare {base:Recurve Bow} with 6 mods and 2 sockets.",
+            "zh-rCN": "一把 6 条词缀、2 个孔的 {base:Recurve Bow}。"
+          },
+          "why": {
+            "en": "It lasts until level 33, so spend all you have.",
+            "zh-rCN": "它要用到 33 级，有多少花多少。"
+          },
+          "when": {
+            "en": "Level 16. Try several bases with transmutation and augmentation. On a high % physical or added damage: a regal orb or an essence, then exalted orbs.",
+            "zh-rCN": "16 级。多拿几把底子用蜕变石和增幅石试，出了高的 % 物理或附加伤害，就上富豪石或精华，再用崇高石补满。"
+          },
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|Adds # to # Fire Damage",
+              "explicit|Adds # to # Lightning Damage",
+              "explicit|#% increased Attack Speed (Local)",
+              "explicit|# to Level of all Projectile Skills"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Recurve Bow"
+          ]
+        },
+        {
+          "at": [
+            "gloves",
+            "ring"
+          ],
+          "slot": {
+            "en": "Gloves and rings",
+            "zh-rCN": "手套与戒指"
+          },
+          "want": {
+            "en": "Added damage to attacks, of any kind. Then attack speed (gloves), life, resistances.",
+            "zh-rCN": "攻击附加伤害，哪种都行。其次攻速（手套）、生命、抗性。"
+          },
+          "why": {
+            "en": "Every bit of added damage counts for a lot in acts 1 and 2. Ignore leech: it needs physical damage.",
+            "zh-rCN": "前两章每一点附加伤害都很值。偷取不用看，它只算物理伤害。"
+          },
+          "when": {
+            "en": "Look at the vendor every level or two.",
+            "zh-rCN": "每升一两级看一次商人。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "explicit|Adds # to # Cold damage to Attacks",
+              "explicit|Adds # to # Fire damage to Attacks",
+              "explicit|Adds # to # Lightning damage to Attacks",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed, always. Magic boots with it beat rare ones without.",
+            "zh-rCN": "一定要移速。带移速的蓝鞋好过没移速的黄鞋。"
+          },
+          "when": {
+            "en": "Check the vendor each time you are in town until you have a pair.",
+            "zh-rCN": "没有之前，每次回城都看一眼商人。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Life: part of the recovery instant. Mana: more recovery, or charges per second.",
+            "zh-rCN": "生命药剂要部分瞬间回复，魔力药剂要更多回复量或每秒得充能。"
+          },
+          "why": {
+            "en": "All your recovery in the campaign comes from them.",
+            "zh-rCN": "剧情里的回复全靠它。"
+          },
+          "when": {
+            "en": "At level 16.",
+            "zh-rCN": "16 级。"
+          },
+          "bases": [
+            "Grand Life Flask",
+            "Grand Mana Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "swap",
+          "text": {
+            "en": "Level 14: {gem:Ice Shot}, {gem:Snipe}, and {gem:Herald of Ice} instead of {gem:Herald of Thunder}.",
+            "zh-rCN": "14 级：做 {gem:Ice Shot} 和 {gem:Snipe}，{gem:Herald of Thunder} 换成 {gem:Herald of Ice}。"
+          }
+        },
+        {
+          "id": "orbs",
+          "text": {
+            "en": "Lesser jeweller's orbs: {gem:Snipe}, {gem:Ice Shot}, {gem:Freezing Mark}, {gem:Herald of Ice}, in this order.",
+            "zh-rCN": "低等工匠石依次给 {gem:Snipe}、{gem:Ice Shot}、{gem:Freezing Mark}、{gem:Herald of Ice}。"
+          }
+        },
+        {
+          "id": "runes",
+          "text": {
+            "en": "Keep runes for the bows of 16, 33 and 46 and for armour you will not replace. Iron or elemental runes on the bow, resistance or life on armour.",
+            "zh-rCN": "符文留给 16、33、46 级的弓和不会再换的防具。弓放钢铁或元素符文，防具放抗性或生命。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "The {base:Recurve Bow} of level 16.",
+        "zh-rCN": "16 级的 {base:Recurve Bow}。"
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "{gem:Snipe} does little damage.",
+            "zh-rCN": "{gem:Snipe} 伤害很低。"
+          },
+          "fix": {
+            "en": "The target was not frozen, or you let go before or after the flash.",
+            "zh-rCN": "目标没冻住，或者松手早了、晚了。"
+          }
+        },
+        {
+          "problem": {
+            "en": "{gem:Frost Bomb} does nothing.",
+            "zh-rCN": "{gem:Frost Bomb} 没效果。"
+          },
+          "fix": {
+            "en": "The enemy's level is too high for it. Level 3 works up to enemies of level 25, level 4 up to 29, level 5 up to 32.",
+            "zh-rCN": "敌人等级太高。3 级宝石管到 25 级的敌人，4 级到 29，5 级到 32。"
+          }
+        }
+      ],
+      "passives": [],
+      "gearUnordered": true
+    },
+    {
+      "id": "act2b",
+      "name": {
+        "en": "Level 22 to 30",
+        "zh-rCN": "22 到 30 级"
+      },
+      "from": 22,
+      "to": 31,
+      "acts": [
+        "2"
+      ],
+      "goal": {
+        "en": "Add {gem:Freezing Mark}. Freeze the boss, then {gem:Barrage} into a well-timed {gem:Snipe}.",
+        "zh-rCN": "加上 {gem:Freezing Mark}。先冻住首领，再 {gem:Barrage} 接一发掐准时机的 {gem:Snipe}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Ice Shot",
+            "Ice Bite I",
+            "Elemental Armament I"
+          ],
+          "role": {
+            "en": "Clears and freezes.",
+            "zh-rCN": "清怪和冰冻。"
+          }
+        },
+        {
+          "gems": [
+            "Snipe",
+            "Concentrated Area",
+            "Window of Opportunity I",
+            "Elemental Armament II"
+          ],
+          "role": {
+            "en": "For frozen bosses.",
+            "zh-rCN": "打冻住的首领。"
+          },
+          "why": {
+            "en": "Hold, wait for the flash, let go at once, and only on a frozen target. Always the highest level you can make.",
+            "zh-rCN": "按住，等闪光，马上松手，而且只打冻住的目标。这颗宝石始终保持能做到的最高等级。"
+          }
+        },
+        {
+          "gems": [
+            "Freezing Mark",
+            "Prolonged Duration I"
+          ],
+          "role": {
+            "en": "On a boss at all times.",
+            "zh-rCN": "首领身上要一直挂着。"
+          },
+          "why": {
+            "en": "Faster to freeze, and more damage for you once it is.",
+            "zh-rCN": "更快冻住，冻住后你的伤害也更高。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ice",
+            "Concentrated Area",
+            "Elemental Armament I"
+          ],
+          "role": {
+            "en": "Always on. 30 {term:spirit}.",
+            "zh-rCN": "常开，占 30 {term:spirit}。"
+          }
+        },
+        {
+          "gems": [
+            "Barrage",
+            "Cooldown Recovery I"
+          ],
+          "role": {
+            "en": "Right before {gem:Snipe}.",
+            "zh-rCN": "放 {gem:Snipe} 之前按。"
+          },
+          "why": {
+            "en": "It copies the well-timed {gem:Snipe}.",
+            "zh-rCN": "它会把掐准时机的 {gem:Snipe} 也重复出来。"
+          }
+        },
+        {
+          "gems": [
+            "Freezing Salvo",
+            "Freeze",
+            "Concentrated Area"
+          ],
+          "role": {
+            "en": "Freezes a boss faster.",
+            "zh-rCN": "更快冻住首领。"
+          },
+          "why": {
+            "en": "Drop it if you want fewer buttons.",
+            "zh-rCN": "嫌键多可以不带。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Frost Bomb"
+          ],
+          "role": {
+            "en": "Lowers the enemy's elemental resistance by 20%.",
+            "zh-rCN": "敌人的元素抗性降 20%。"
+          },
+          "why": {
+            "en": "Drop it by the start of act 3.",
+            "zh-rCN": "最晚第 3 章开头去掉。"
+          },
+          "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe"
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "Keep the {base:Recurve Bow} of level 16.",
+            "zh-rCN": "继续用 16 级的 {base:Recurve Bow}。"
+          },
+          "when": {
+            "en": "The next bow comes at level 33.",
+            "zh-rCN": "下一把等 33 级。"
+          },
+          "bases": [
+            "Recurve Bow"
+          ]
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Life: part of the recovery instant. Mana: more recovery, or charges per second.",
+            "zh-rCN": "生命药剂要部分瞬间回复，魔力药剂要更多回复量或每秒得充能。"
+          },
+          "why": {
+            "en": "All your recovery in the campaign comes from them.",
+            "zh-rCN": "剧情里的回复全靠它。"
+          },
+          "when": {
+            "en": "At levels 23 and 30.",
+            "zh-rCN": "23 级和 30 级。"
+          },
+          "bases": [
+            "Giant Life Flask",
+            "Giant Mana Flask",
+            "Colossal Life Flask",
+            "Colossal Mana Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "mark",
+          "text": {
+            "en": "Level 22: make {gem:Freezing Mark}.",
+            "zh-rCN": "22 级：做 {gem:Freezing Mark}。"
+          }
+        },
+        {
+          "id": "trial",
+          "text": {
+            "en": "First trial: {passive:Projectile Proximity Specialisation}, and choose Point Blank.",
+            "zh-rCN": "第一次试炼：点 {passive:Projectile Proximity Specialisation}，选零点射击。"
+          }
+        },
+        {
+          "id": "quality",
+          "text": {
+            "en": "Quality goes to {gem:Freezing Mark}, then {gem:Herald of Ice}, then {gem:Snipe}.",
+            "zh-rCN": "品质依次给 {gem:Freezing Mark}、{gem:Herald of Ice}、{gem:Snipe}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{gem:Freezing Mark}: bosses freeze sooner.",
+        "zh-rCN": "{gem:Freezing Mark}：首领冻得更快。"
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You keep missing the moment of {gem:Snipe}.",
+            "zh-rCN": "{gem:Snipe} 总掐不准。"
+          },
+          "fix": {
+            "en": "Swap {gem:Window of Opportunity I} for {gem:Elemental Focus}: the moment is longer.",
+            "zh-rCN": "把 {gem:Window of Opportunity I} 换成 {gem:Elemental Focus}，时机更宽。"
+          }
+        }
+      ],
+      "passives": [],
+      "gearUnordered": true
+    },
+    {
+      "id": "act3",
+      "name": {
+        "en": "Level 31 to 41",
+        "zh-rCN": "31 到 41 级"
+      },
+      "from": 31,
+      "to": 42,
+      "acts": [
+        "3"
+      ],
+      "goal": {
+        "en": "The build starts to feel good here. {gem:Ice-Tipped Arrows} at 31, a new bow at 33, and {gem:Freezing Mark} moves to weapon set 2.",
+        "zh-rCN": "从这里开始顺手。31 级 {gem:Ice-Tipped Arrows}，33 级换弓，{gem:Freezing Mark} 挪到武器组二。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Ice Shot",
+            "Rapid Attacks II",
+            "Elemental Armament II",
+            "Ice Bite I"
+          ],
+          "role": {
+            "en": "Clears and freezes.",
+            "zh-rCN": "清怪和冰冻。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Snipe",
+            "Concentrated Area",
+            "Window of Opportunity I",
+            "Elemental Armament II"
+          ],
+          "role": {
+            "en": "For frozen bosses.",
+            "zh-rCN": "打冻住的首领。"
+          },
+          "why": {
+            "en": "Hold, wait for the flash, let go at once, and only on a frozen target. Always the highest level you can make.",
+            "zh-rCN": "按住，等闪光，马上松手，而且只打冻住的目标。这颗宝石始终保持能做到的最高等级。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Freezing Mark",
+            "Prolonged Duration I",
+            "Eternal Mark"
+          ],
+          "role": {
+            "en": "On a boss at all times. The only skill in weapon set 2.",
+            "zh-rCN": "首领身上要一直挂着。武器组二只放它。"
+          },
+          "set": 2
+        },
+        {
+          "gems": [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament II",
+            "Elemental Focus"
+          ],
+          "role": {
+            "en": "Always on. 30 {term:spirit}.",
+            "zh-rCN": "常开，占 30 {term:spirit}。"
+          }
+        },
+        {
+          "gems": [
+            "Barrage",
+            "Cooldown Recovery I"
+          ],
+          "role": {
+            "en": "Right before {gem:Snipe}.",
+            "zh-rCN": "放 {gem:Snipe} 之前按。"
+          },
+          "why": {
+            "en": "It copies the well-timed {gem:Snipe}.",
+            "zh-rCN": "它会把掐准时机的 {gem:Snipe} 也重复出来。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Ice-Tipped Arrows",
+            "Magnified Area I",
+            "Elemental Armament II"
+          ],
+          "role": {
+            "en": "For bosses, rares and big packs.",
+            "zh-rCN": "打首领、精英和大群怪时用。"
+          },
+          "why": {
+            "en": "On a boss, use it before the boss spawns.",
+            "zh-rCN": "打首领时，在它出现之前就开。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Freezing Salvo",
+            "Freeze",
+            "Concentrated Area"
+          ],
+          "role": {
+            "en": "Freezes a boss faster.",
+            "zh-rCN": "更快冻住首领。"
+          },
+          "why": {
+            "en": "Drop it if you want fewer buttons.",
+            "zh-rCN": "嫌键多可以不带。"
+          },
+          "set": 1,
+          "optional": true
+        },
+        {
+          "gems": [
+            "Combat Frenzy",
+            "Lunar Bombardment"
+          ],
+          "role": {
+            "en": "Always on. 30 {term:spirit}.",
+            "zh-rCN": "常开，占 30 {term:spirit}。"
+          },
+          "why": {
+            "en": "A frenzy charge when you freeze: more from {gem:Barrage}.",
+            "zh-rCN": "冻住敌人就得狂怒球，{gem:Barrage} 更强。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe"
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "A 6 mod {base:Cultist Bow} or {base:Dualstring Bow}, with % physical or added damage.",
+            "zh-rCN": "一把 6 条词缀的 {base:Cultist Bow} 或 {base:Dualstring Bow}，要 % 物理或附加伤害。"
+          },
+          "why": {
+            "en": "It lasts until level 46. {base:Zealot Bow} at 39 is too long to wait for.",
+            "zh-rCN": "用到 46 级。{base:Zealot Bow} 要 39 级，等太久。"
+          },
+          "when": {
+            "en": "Level 33, on an item of item level 33 or more: hold Alt to see it. Make it as you made the last one, but keep one iron rune for level 46.",
+            "zh-rCN": "33 级，物品等级也要 33 以上，按住 Alt 可以看。做法和上一把一样，留一颗钢铁符文给 46 级。"
+          },
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|Adds # to # Fire Damage",
+              "explicit|Adds # to # Lightning Damage",
+              "explicit|#% increased Attack Speed (Local)",
+              "explicit|# to Level of all Projectile Skills"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Cultist Bow",
+            "Dualstring Bow"
+          ]
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "High evasion, if it gives you 30% chance to evade or more. Otherwise life and resistances.",
+            "zh-rCN": "能让闪避率到 30% 以上的高闪避胸甲。没有就要生命和抗性。"
+          },
+          "when": {
+            "en": "From level 30 to 40.",
+            "zh-rCN": "30 到 40 级之间。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "explicit|#% increased Evasion Rating (Local)",
+              "explicit|# to Evasion Rating (Local)",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Life: part of the recovery instant. Mana: more recovery, or charges per second.",
+            "zh-rCN": "生命药剂要部分瞬间回复，魔力药剂要更多回复量或每秒得充能。"
+          },
+          "why": {
+            "en": "All your recovery in the campaign comes from them.",
+            "zh-rCN": "剧情里的回复全靠它。"
+          },
+          "when": {
+            "en": "At level 40.",
+            "zh-rCN": "40 级。"
+          },
+          "bases": [
+            "Gargantuan Life Flask",
+            "Gargantuan Mana Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "ruins",
+          "text": {
+            "en": "{area:G3_3}: kill Mighty Silverfist. You should now have 10 weapon set points.",
+            "zh-rCN": "{area:G3_3}：击败威猛银拳。这时应该有 10 点武器组天赋。"
+          }
+        },
+        {
+          "id": "sets",
+          "text": {
+            "en": "In the skill details tie {gem:Freezing Mark} to {term:weaponset} 2 and every other skill to set 1. Spend set 2's points on the mark passives at the bottom of the tree.",
+            "zh-rCN": "在技能详情里把 {gem:Freezing Mark} 绑到{term:weaponset}二，其他技能都绑组一。组二的点数去点天赋树最下面的印记天赋。"
+          }
+        },
+        {
+          "id": "bog",
+          "text": {
+            "en": "{area:G3_7}: the Bog Witch gives 30 {term:spirit}. Make {gem:Combat Frenzy}.",
+            "zh-rCN": "{area:G3_7}：击败沼泽女巫得 30 {term:spirit}，做 {gem:Combat Frenzy}。"
+          }
+        },
+        {
+          "id": "chaos",
+          "text": {
+            "en": "Second trial: {passive:Endless Munitions}.",
+            "zh-rCN": "第二次试炼：点 {passive:Endless Munitions}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "The bow of level 33.",
+        "zh-rCN": "33 级的弓。"
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You keep missing the moment of {gem:Snipe}.",
+            "zh-rCN": "{gem:Snipe} 总掐不准。"
+          },
+          "fix": {
+            "en": "Swap {gem:Window of Opportunity I} for {gem:Hourglass} or {gem:Elemental Focus}.",
+            "zh-rCN": "把 {gem:Window of Opportunity I} 换成 {gem:Hourglass} 或 {gem:Elemental Focus}。"
+          }
+        }
+      ],
+      "passives": [],
+      "gearUnordered": true
+    },
+    {
+      "id": "act4",
+      "name": {
+        "en": "Level 42 to 59",
+        "zh-rCN": "42 到 59 级"
+      },
+      "from": 42,
+      "to": 60,
+      "acts": [
+        "3",
+        "4",
+        "5"
+      ],
+      "goal": {
+        "en": "Two things: {gem:Tornado Shot} on every boss, and the last bow, {base:Artillery Bow}, at level 46.",
+        "zh-rCN": "两件事：每个首领都放 {gem:Tornado Shot}；46 级换最后一把弓 {base:Artillery Bow}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Ice Shot",
+            "Rapid Attacks II",
+            "Elemental Armament II",
+            "Ice Bite II",
+            "Fork"
+          ],
+          "role": {
+            "en": "Clears and freezes.",
+            "zh-rCN": "清怪和冰冻。"
+          },
+          "why": {
+            "en": "{gem:Fork} needs your second greater jeweller's orb.",
+            "zh-rCN": "{gem:Fork} 要等第二颗高等工匠石。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Snipe",
+            "Concentrated Area",
+            "Window of Opportunity II",
+            "Elemental Armament II",
+            "Elemental Focus"
+          ],
+          "role": {
+            "en": "For frozen bosses.",
+            "zh-rCN": "打冻住的首领。"
+          },
+          "why": {
+            "en": "Hold, flash, let go at once, on a frozen target. Your first greater jeweller's orb goes here.",
+            "zh-rCN": "按住，闪光，马上松手，目标要先冻住。第一颗高等工匠石给它。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Freezing Mark",
+            "Charged Mark",
+            "Prolonged Duration II",
+            "Eternal Mark"
+          ],
+          "role": {
+            "en": "On a boss at all times. The only skill in weapon set 2.",
+            "zh-rCN": "首领身上要一直挂着。武器组二只放它。"
+          },
+          "why": {
+            "en": "{gem:Charged Mark} is the first level 5 support to make: it shocks bosses.",
+            "zh-rCN": "第一颗 5 级辅助就做 {gem:Charged Mark}，能让首领感电。"
+          },
+          "set": 2
+        },
+        {
+          "gems": [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament II",
+            "Elemental Focus"
+          ],
+          "role": {
+            "en": "Always on. 30 {term:spirit}.",
+            "zh-rCN": "常开，占 30 {term:spirit}。"
+          }
+        },
+        {
+          "gems": [
+            "Barrage",
+            "Cooldown Recovery I",
+            "Rapid Casting II"
+          ],
+          "role": {
+            "en": "Right before {gem:Snipe}.",
+            "zh-rCN": "放 {gem:Snipe} 之前按。"
+          },
+          "why": {
+            "en": "It copies the well-timed {gem:Snipe}.",
+            "zh-rCN": "它会把掐准时机的 {gem:Snipe} 也重复出来。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Ice-Tipped Arrows",
+            "Short Fuse I",
+            "Elemental Armament II",
+            "Magnified Area I"
+          ],
+          "role": {
+            "en": "For bosses, rares and big packs.",
+            "zh-rCN": "打首领、精英和大群怪时用。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Combat Frenzy",
+            "Charge Profusion I",
+            "Lunar Bombardment"
+          ],
+          "role": {
+            "en": "Always on. 30 {term:spirit}.",
+            "zh-rCN": "常开，占 30 {term:spirit}。"
+          },
+          "why": {
+            "en": "A frenzy charge when you freeze: more from {gem:Barrage}.",
+            "zh-rCN": "冻住敌人就得狂怒球，{gem:Barrage} 更强。"
+          }
+        },
+        {
+          "gems": [
+            "Wind Dancer",
+            "Knockback"
+          ],
+          "role": {
+            "en": "Always on. 30 {term:spirit}.",
+            "zh-rCN": "常开，占 30 {term:spirit}。"
+          }
+        },
+        {
+          "gems": [
+            "Tornado Shot",
+            "Prolonged Duration II",
+            "Overabundance II",
+            "Rapid Attacks II"
+          ],
+          "role": {
+            "en": "Copies your arrows, from level 41.",
+            "zh-rCN": "复制你射出的箭，41 级起。"
+          },
+          "why": {
+            "en": "Put it on top of the boss before it spawns and keep one there. For packs, put it in front of them. Then shoot into it.",
+            "zh-rCN": "首领出现前就放在它的位置，之后一直保持。清怪就放在怪前面。然后朝龙卷风里射。"
+          },
+          "set": 1
+        }
+      ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe"
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "{base:Artillery Bow} with high % physical damage; if you find none, high added damage.",
+            "zh-rCN": "带高 % 物理的 {base:Artillery Bow}，没有就要高附加伤害。"
+          },
+          "why": {
+            "en": "Its own physical damage is high, so % physical beats every other mod. Any other bow with high damage works too.",
+            "zh-rCN": "它本身物理就高，% 物理比什么词缀都强。其他秒伤高的弓也能用。"
+          },
+          "when": {
+            "en": "Level 46, on an item of item level 46 or more.",
+            "zh-rCN": "46 级，物品等级也要 46 以上。"
+          },
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|Adds # to # Cold Damage",
+              "explicit|Adds # to # Fire Damage",
+              "explicit|Adds # to # Lightning Damage"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Artillery Bow"
+          ]
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Life: part of the recovery instant. Mana: more recovery, or charges per second.",
+            "zh-rCN": "生命药剂要部分瞬间回复，魔力药剂要更多回复量或每秒得充能。"
+          },
+          "why": {
+            "en": "All your recovery in the campaign comes from them.",
+            "zh-rCN": "剧情里的回复全靠它。"
+          },
+          "when": {
+            "en": "At level 50.",
+            "zh-rCN": "50 级。"
+          },
+          "bases": [
+            "Transcendent Life Flask",
+            "Transcendent Mana Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "charged",
+          "text": {
+            "en": "First level 5 support: {gem:Charged Mark}.",
+            "zh-rCN": "第一颗 5 级辅助：{gem:Charged Mark}。"
+          }
+        },
+        {
+          "id": "socket4",
+          "text": {
+            "en": "Greater jeweller's orbs: the first on {gem:Snipe}, a second on {gem:Ice Shot} for {gem:Fork}.",
+            "zh-rCN": "高等工匠石：第一颗给 {gem:Snipe}，第二颗给 {gem:Ice Shot} 连 {gem:Fork}。"
+          }
+        },
+        {
+          "id": "blight",
+          "text": {
+            "en": "{area:G5_8_2}: the Heart of the Blight gives 40 {term:spirit}: enough for {gem:Wind Dancer}.",
+            "zh-rCN": "{area:G5_8_2}：击败菌潮之心得 40 {term:spirit}，够开 {gem:Wind Dancer}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{base:Artillery Bow} and {gem:Tornado Shot}.",
+        "zh-rCN": "{base:Artillery Bow} 和 {gem:Tornado Shot}。"
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "A boss with one kind of damage keeps killing you.",
+            "zh-rCN": "总被只有一种伤害的首领打死。"
+          },
+          "fix": {
+            "en": "Keep rings of each resistance and put on the right ones for that fight.",
+            "zh-rCN": "各种抗性的戒指都留着，打它之前换上对应的。"
+          }
+        }
+      ],
+      "passives": [],
+      "gearUnordered": true
+    },
+    {
+      "id": "act5",
+      "name": {
+        "en": "Level 60 and up",
+        "zh-rCN": "60 级以后"
+      },
+      "from": 60,
+      "to": 65,
+      "acts": [
+        "6"
+      ],
+      "goal": {
+        "en": "The same links to the end of the campaign. This guide stops there.",
+        "zh-rCN": "连线不变，打完剧情为止。这篇攻略也到此为止。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Ice Shot",
+            "Rapid Attacks II",
+            "Elemental Armament II",
+            "Ice Bite II",
+            "Fork"
+          ],
+          "role": {
+            "en": "Clears and freezes.",
+            "zh-rCN": "清怪和冰冻。"
+          },
+          "why": {
+            "en": "{gem:Fork} needs your second greater jeweller's orb.",
+            "zh-rCN": "{gem:Fork} 要等第二颗高等工匠石。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Snipe",
+            "Concentrated Area",
+            "Window of Opportunity II",
+            "Elemental Armament II",
+            "Elemental Focus"
+          ],
+          "role": {
+            "en": "For frozen bosses.",
+            "zh-rCN": "打冻住的首领。"
+          },
+          "why": {
+            "en": "Hold, flash, let go at once, on a frozen target. Your first greater jeweller's orb goes here.",
+            "zh-rCN": "按住，闪光，马上松手，目标要先冻住。第一颗高等工匠石给它。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Freezing Mark",
+            "Charged Mark",
+            "Prolonged Duration II",
+            "Eternal Mark"
+          ],
+          "role": {
+            "en": "On a boss at all times. The only skill in weapon set 2.",
+            "zh-rCN": "首领身上要一直挂着。武器组二只放它。"
+          },
+          "why": {
+            "en": "{gem:Charged Mark} is the first level 5 support to make: it shocks bosses.",
+            "zh-rCN": "第一颗 5 级辅助就做 {gem:Charged Mark}，能让首领感电。"
+          },
+          "set": 2
+        },
+        {
+          "gems": [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament II",
+            "Elemental Focus"
+          ],
+          "role": {
+            "en": "Always on. 30 {term:spirit}.",
+            "zh-rCN": "常开，占 30 {term:spirit}。"
+          }
+        },
+        {
+          "gems": [
+            "Barrage",
+            "Cooldown Recovery I",
+            "Rapid Casting II"
+          ],
+          "role": {
+            "en": "Right before {gem:Snipe}.",
+            "zh-rCN": "放 {gem:Snipe} 之前按。"
+          },
+          "why": {
+            "en": "It copies the well-timed {gem:Snipe}.",
+            "zh-rCN": "它会把掐准时机的 {gem:Snipe} 也重复出来。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Ice-Tipped Arrows",
+            "Short Fuse I",
+            "Elemental Armament II",
+            "Magnified Area I"
+          ],
+          "role": {
+            "en": "For bosses, rares and big packs.",
+            "zh-rCN": "打首领、精英和大群怪时用。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Combat Frenzy",
+            "Charge Profusion I",
+            "Lunar Bombardment"
+          ],
+          "role": {
+            "en": "Always on. 30 {term:spirit}.",
+            "zh-rCN": "常开，占 30 {term:spirit}。"
+          },
+          "why": {
+            "en": "A frenzy charge when you freeze: more from {gem:Barrage}.",
+            "zh-rCN": "冻住敌人就得狂怒球，{gem:Barrage} 更强。"
+          }
+        },
+        {
+          "gems": [
+            "Wind Dancer",
+            "Knockback"
+          ],
+          "role": {
+            "en": "Always on. 30 {term:spirit}.",
+            "zh-rCN": "常开，占 30 {term:spirit}。"
+          }
+        },
+        {
+          "gems": [
+            "Tornado Shot",
+            "Prolonged Duration II",
+            "Overabundance II",
+            "Rapid Attacks II"
+          ],
+          "role": {
+            "en": "Copies your arrows, from level 41.",
+            "zh-rCN": "复制你射出的箭，41 级起。"
+          },
+          "why": {
+            "en": "Put it on top of the boss before it spawns and keep one there. For packs, put it in front of them. Then shoot into it.",
+            "zh-rCN": "首领出现前就放在它的位置，之后一直保持。清怪就放在怪前面。然后朝龙卷风里射。"
+          },
+          "set": 1
+        }
+      ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe"
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "Keep the {base:Artillery Bow}.",
+            "zh-rCN": "继续用 {base:Artillery Bow}。"
+          },
+          "bases": [
+            "Artillery Bow"
+          ]
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Life: part of the recovery instant. Mana: more recovery, or charges per second.",
+            "zh-rCN": "生命药剂要部分瞬间回复，魔力药剂要更多回复量或每秒得充能。"
+          },
+          "why": {
+            "en": "All your recovery in the campaign comes from them.",
+            "zh-rCN": "剧情里的回复全靠它。"
+          },
+          "when": {
+            "en": "At level 60.",
+            "zh-rCN": "60 级。"
+          },
+          "bases": [
+            "Ultimate Life Flask",
+            "Ultimate Mana Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "winds",
+          "text": {
+            "en": "Third trial: {passive:Gathering Winds}.",
+            "zh-rCN": "第三次试炼：点 {passive:Gathering Winds}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{passive:Gathering Winds}, for Tailwind.",
+        "zh-rCN": "{passive:Gathering Winds}，给提速尾流。"
+      },
+      "passives": [],
+      "gearUnordered": true
+    }
+  ],
+  "ours": [
+    "mechanics, Tornado Shot: 'shoot Ice Shot and Snipe into it, it spits several projectiles out, place it in front of the boss or monsters' is the maintainer's tip; on top of the boss and before it spawns is the source's; 3 copies in a ring, not copied again, is the game's data.",
+    "mechanics, Snipe: 35%, 45% and the 35% shorter window are the game's data (Window of Opportunity I and II).",
+    "Acts of each stage, where Spirit is had, which trial is in which act, flask and base names by level: the game's data."
+  ],
+  "unverified": [
+    {
+      "en": "Which passives to take: the guide's text does not say, so this page shows no tree.",
+      "zh-rCN": "点哪些天赋：攻略文字没有写，所以这里没有天赋树。"
+    }
+  ]
+}
