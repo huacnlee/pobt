@@ -447,6 +447,15 @@ function WholePicture(props: { game: LayoutGame; file: string; width: number; la
     () => props.file,
     () => fitLayoutPicture(props.game, props.file),
   );
+  /** The picture from where it came, once its file would not show. */
+  const fallback = signal<{ file: string; picture: FitPicture } | null>(null);
+  const shown = () => (fallback()?.file === props.file ? fallback()!.picture : fit());
+  const failed = () => {
+    const file = props.file;
+    if (fallback()?.file === file) return;
+    dropLayoutPicture(props.game, file);
+    void fitLayoutPicture(props.game, file).then((picture) => fallback.set({ file, picture }));
+  };
   const box = (p: FitPicture) => {
     const aside = (props.turn?.r ?? 0) % 2 === 1;
     const [w, h] = aside ? [p.height, p.width] : [p.width, p.height];
@@ -454,11 +463,11 @@ function WholePicture(props: { game: LayoutGame; file: string; width: number; la
     return { width: Math.round(w * by), height: Math.round(h * by), across: Math.round(p.width * by), tall: Math.round(p.height * by) };
   };
   return (
-    <If when={fit()} else={<Spinner size="sm" />}>
+    <If when={shown()} else={<Spinner size="sm" />}>
       {(p) => (
         <View class="gap-1">
           <View class="items-center justify-center overflow-hidden rounded-sm border border-border bg-black" style={{ width: box(p()).width + 2, height: box(p()).height + 2 }}>
-            <Image src={p().src} class={`shrink-0 ${turnClass(props.turn) ?? ""}`} style={{ width: box(p()).across, height: box(p()).tall }} accessibilityLabel={props.label} onError={() => dropLayoutPicture(props.game, props.file)} />
+            <Image src={p().src} class={`shrink-0 ${turnClass(props.turn) ?? ""}`} style={{ width: box(p()).across, height: box(p()).tall }} accessibilityLabel={props.label} onError={failed} />
           </View>
           <If when={p().rough}>
             <Text class="text-xs text-muted-foreground">{t("leveling.mapRough")}</Text>
