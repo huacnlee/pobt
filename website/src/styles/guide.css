@@ -118,11 +118,14 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .chapter { padding: 30px 0 60px; }
 .goal h2 { font-size: 30px; color: var(--gold-hi); }
 .goal h2 small { font-size: 15px; margin-left: 6px; }
-.goal p { text-wrap: pretty; margin-top: 4px; font-size: 20px; line-height: 1.6; color: var(--bright); }
+.goal p { text-wrap: pretty; margin-top: 4px; font-size: 20px; color: var(--bright); }
 .goal .spike { font-size: 17px; color: var(--text); }
 .chapter > section { margin-top: 34px; }
 .guide h3 { margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 20px; color: var(--gold); }
 .guide h3 small { margin-left: 8px; font-size: 15px; color: var(--text); }
+
+/* what is read in lines: room between them for the pictures of the names */
+:where(.chapter, .more) :is(p, li, dt, dd):not(.from, .key, .quiet, .of-set) { line-height: 2; }
 
 /* ---- a name: its picture, then its word; the border says what kind it is */
 .n { --edge: var(--trim); color: var(--bright); font-weight: 600; white-space: nowrap; }
@@ -163,8 +166,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .press { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; }
 .press > div { padding: 12px 18px; border: 1px solid var(--line); border-top: 2px solid var(--trim-hi); background: #0c0d11; }
 .press dt { font-weight: 700; color: var(--gold-hi); }
-.press dd { line-height: 2; }
-.press p { margin-top: 4px; line-height: 1.7; }
+.press p { margin-top: 4px; }
 .press i { font-style: normal; color: var(--trim-hi); }
 .group .role { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 18px; font-weight: 700; color: var(--bright); }
 .pairs p { padding: 0; color: inherit; max-width: none; }
@@ -239,13 +241,13 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 /* ---- where to go, and before the boss */
 .route ol { counter-reset: n; }
 @media (min-width: 1200px) { .route ol { columns: 2; column-gap: 48px; } .route li { break-inside: avoid; } }
-.route li { counter-increment: n; position: relative; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 9px 0 9px 44px; font-size: 17px; line-height: 1.7; }
-.route li::before { content: counter(n); position: absolute; left: 0; top: 11px; width: 26px; height: 26px; border: 1px solid var(--trim-hi); border-radius: 50%; font-size: 14px; line-height: 24px; text-align: center; color: var(--gold); background: var(--bg); z-index: 1; }
-.route li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 37px; bottom: -11px; width: 1px; background: var(--trim); }
+.route li { counter-increment: n; position: relative; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 9px 0 9px 44px; font-size: 17px; }
+.route li::before { content: counter(n); position: absolute; left: 0; top: 13px; width: 26px; height: 26px; border: 1px solid var(--trim-hi); border-radius: 50%; font-size: 14px; line-height: 24px; text-align: center; color: var(--gold); background: var(--bg); z-index: 1; }
+.route li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 39px; bottom: -13px; width: 1px; background: var(--trim); }
 .route li > span:only-child { grid-column: 1 / -1; }
-.ready > ul { font-size: 18px; line-height: 1.7; }
+.ready > ul { font-size: 18px; }
 .ready li { position: relative; padding: 4px 0 4px 24px; }
-.ready li::before { content: ''; position: absolute; left: 4px; top: 16px; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+.ready li::before { content: ''; position: absolute; left: 4px; top: 18px; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
 .ready li.kills::before { background: var(--str); }
 .targets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px !important; }
 .targets span { padding: 0 12px; border: 1px solid currentColor; font-size: 15px; line-height: 30px; }
