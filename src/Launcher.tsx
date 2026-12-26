@@ -51,7 +51,7 @@ import {
 import { type BuildEntry } from "./analysis";
 import { PANEL, SmallButton } from "./AnalysisView";
 import { trCheckStrings } from "./trcheck";
-import { openSessionDialog, SessionDialogHost } from "./SessionDialog";
+import { keptSession, openSessionDialog, openSignIn, SessionDialogHost } from "./SessionDialog";
 import { McpDialogHost, openMcp, startMcp } from "./McpDialog";
 import { openReleaseNotes, ReleaseNotesHost } from "./ReleaseNotes";
 import { TranslationCheck } from "./TranslationCheck";
@@ -185,7 +185,7 @@ const UI: Record<string, Strings> = {
     home: "Home",
     entryHints: { characters: "Builds from an account's characters", market: "Prices, movers and trades", patch: "Prices in the game's item names", atlas: "Plan the Atlas passive tree", leveling: "Your way through the campaign, with maps" },
     pob: "POB",
-    tencentSession: "Tencent POESESSID…",
+    tencentSession: "Sign in to Tencent…",
     classicStart: "Start the classic Path of Building",
     classicQuit: "Quit the classic Path of Building",
     back: "Launcher",
@@ -227,7 +227,7 @@ const UI: Record<string, Strings> = {
     home: "首页",
     entryHints: { characters: "从账号角色导入构筑", market: "价格、涨跌与交易机会", patch: "把价格写进游戏物品名", atlas: "规划异界天赋树", leveling: "剧情进度、攻略与地图" },
     pob: "POB",
-    tencentSession: "设置腾讯服 POESESSID…",
+    tencentSession: "登录腾讯服…",
     classicStart: "启动经典版 PoB",
     classicQuit: "退出经典版 PoB",
     back: "返回主界面",
@@ -269,7 +269,7 @@ const UI: Record<string, Strings> = {
     home: "首頁",
     entryHints: { characters: "從帳號角色匯入構築", market: "價格、漲跌與交易機會", patch: "把價格寫進遊戲物品名", atlas: "規劃異界天賦樹", leveling: "劇情進度、攻略與地圖" },
     pob: "POB",
-    tencentSession: "設定騰訊服 POESESSID…",
+    tencentSession: "登入騰訊服…",
     classicStart: "啟動經典版 PoB",
     classicQuit: "退出經典版 PoB",
     back: "返回主介面",
@@ -311,7 +311,7 @@ const UI: Record<string, Strings> = {
     home: "홈",
     entryHints: { characters: "계정 캐릭터에서 빌드 가져오기", market: "시세, 등락과 거래 기회", patch: "게임 아이템 이름에 시세 표시", atlas: "아틀라스 패시브 트리 계획", leveling: "캠페인 진행, 공략과 지도" },
     pob: "POB",
-    tencentSession: "텐센트 POESESSID 설정…",
+    tencentSession: "텐센트 서버 로그인…",
     classicStart: "클래식 PoB 시작",
     classicQuit: "클래식 PoB 종료",
     back: "처음 화면",
@@ -1073,7 +1073,7 @@ function TitleBar(props: {
             value={marketRealm(appGame()).id}
             items={realmItems()}
             onChoose={(id) => chooseMarketRealm(appGame(), id)}
-            // Tencent's POESESSID, with Tencent's realm chosen only: the other realms need none
+            // Tencent's sign-in, with Tencent's realm chosen only: the other realms need none
             actions={isTencent(marketRealm(appGame())) ? [{ label: props.t().tencentSession, onSelect: () => openSessionDialog(), testID: "bar-tencent-session" }] : []}
             testID="bar-realm"
           />
@@ -1646,6 +1646,25 @@ function Characters(props: { t: () => Strings }) {
     });
   };
 
+  // Signing in, the realm chosen first: the official site's gives Path of Exile 2's characters, Tencent's Path of Exile's.
+  const signIn = () =>
+    openSignIn({
+      official: () => {
+        chooseAppGame("poe2");
+        poe2Realm.set("poe2");
+        // once the page shows the game's last account, as another game chosen does
+        later(() => fetchCharacters());
+      },
+      tencent: () => {
+        realm.set("tencent");
+        sessid.set(keptSession());
+        fetchCharacters();
+      },
+    });
+
+  // The accounts as kept, when another part of the app keeps one.
+  onAccountsChanged(() => accounts.set(JSON.parse(Pob.accounts() || "[]")));
+
   const forget = (acc: Account) => {
     accounts.set(accounts().filter((x) => !sameAccount(x, acc)));
     Pob.saveAccounts(JSON.stringify(accounts()));
@@ -1724,7 +1743,7 @@ function Characters(props: { t: () => Strings }) {
             <Field label={a().sessid} hint={a().sessidHint(realm())} link={{ label: a().guide.link, onPress: () => guide.set(true) }} secret={[a().show, a().hide]} value={sessid} onChange={sessid.set} onSubmit={fetchCharacters} />
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <Button label={a().fetch} onPress={fetchCharacters} />
-              <SmallButton label={a().signIn} onPress={() => Pob.openUrl(realm() === "tencent" ? TENCENT_SITE : PC_SITE)} />
+              <SmallButton label={a().signInAccount} onPress={signIn} />
             </View>
           </View>
           </If>

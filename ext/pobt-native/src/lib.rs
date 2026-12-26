@@ -31,6 +31,7 @@ pub mod prices;
 pub mod proxy;
 pub mod reverse;
 pub mod settings;
+pub mod signin;
 pub mod tencent_query;
 pub mod text;
 pub mod trade_stats;
@@ -420,6 +421,27 @@ impl Pob {
             let _ = tx.send(account::keep_tencent_session(&sessid).err().unwrap_or_default());
         });
         rx.await.unwrap_or_else(|_| "network: stopped".into())
+    }
+
+    /// Whether Tencent's site can be signed in to in a window of POBT's (`signin.rs`): on Windows with WebView2.
+    pub fn tencent_sign_in_available() -> bool {
+        signin::available()
+    }
+
+    /// Opens Tencent's sign-in in a window titled `title`, and keeps the POESESSID it ends with once the site takes it:
+    /// "" when kept, `cancelled` when the user closed it, `busy` when it is open already (now in front), `unavailable`,
+    /// or as `keep_tencent_session`. The POESESSID itself is not told.
+    pub async fn tencent_sign_in(title: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(signin::sign_in(&title).err().unwrap_or_default());
+        });
+        rx.await.unwrap_or_else(|_| "unavailable".into())
+    }
+
+    /// Closes the sign-in window, if it is open.
+    pub fn tencent_sign_in_cancel() {
+        signin::cancel();
     }
 
     /// Starts the official Path of Building of `game` (`"poe1"` or `"poe2"`) with no window, for POBT's own build

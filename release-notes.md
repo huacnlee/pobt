@@ -22,6 +22,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - The title bar shows what a Divine Orb is worth, and warns when that price is old.
 - POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
   and a listing's mods on hover.
+- Sign in to Tencent in POBT, with no POESESSID to copy: choose the realm on the Characters page (or the Tencent sign-in
+  in the realm menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
+  once you are in. POBT reads only that site's sign-in, keeps it on your computer and sends it to that site alone.
+  Entering the POESESSID by hand still works, and is the way on macOS and Linux.
 
 ## 0.15.10 — 2026-12-25
 

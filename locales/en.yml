@@ -903,7 +903,7 @@ price:
     transmute: "Orb of Transmutation"
     aug: "Orb of Augmentation"
   failed: "No price: %{error}"
-  needsLogin: "Tencent's trade site answers only a signed-in account: add your POESESSID on the Characters page."
+  needsLogin: "Tencent's trade site answers only a signed-in account: sign in to Tencent on the Characters page."
   unsupported: This realm has no trade site POBT can search
   rateLimited: "The trade site asks to wait %{seconds} s before searching again"
   unknownName: "%{site} does not know this item's name"

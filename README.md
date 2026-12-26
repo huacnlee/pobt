@@ -48,7 +48,7 @@ Open the **Import characters** tab, list an account's characters, and copy
 a character's build code or save it among Path of Building's builds.
 
 - **Path of Exile**: the official site's realms (PC, Xbox, PlayStation): the account name, and its POESESSID for a
-  private profile. Tencent's realm: its POESESSID. Tencent's Chinese items go back to English first.
+  private profile. Tencent's realm: signed in to by QQ or WeChat in a window of POBT's (Windows), or its POESESSID. Tencent's Chinese items go back to English first.
 - **Path of Exile 2**: the official site's characters once signed in to pathofexile.com in the browser, as Path of
   Building 2 does. Tencent's, by a WeGame share link: in WeGame's Path of Exile 2 helper, open the character's data and
   press Share (一键分享).
@@ -85,7 +85,8 @@ Tencent's Simplified Chinese, Traditional Chinese and Korean.
   its level and quality, a rare by its type and its mods (read as the site's stats, at nine tenths of their rolls),
   with links, item level and corrupted as filters. The window lists them to tick, untick and change, and searches again;
   it shows the cheapest listings, each in its own currency with how many ask it, and opens the search on the site.
-  Currency and cards are priced by the site's bulk exchange. Tencent's site needs the POESESSID the Characters page keeps.
+  Currency and cards are priced by the site's bulk exchange. Tencent's site needs you signed in to it, as the
+  Characters page does.
 - An item is searched as it opens, by the filters it opens with (instant buyout listings first); Quick and Exact search
   it again at once, and searching as it opens can be turned off.
 - Tencent's client runs as administrator, and Windows keeps a program's keys from a program above it: so on Windows an

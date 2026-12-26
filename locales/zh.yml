@@ -903,7 +903,7 @@ price:
     transmute: "蜕变石"
     aug: "增幅石"
   failed: "没有价格：%{error}"
-  needsLogin: 腾讯服的交易网站只回应已登录的账号：请在角色页添加 POESESSID。
+  needsLogin: 腾讯服的交易网站只回应已登录的账号：请先在「角色导入」页登录腾讯服。
   unsupported: 这个服务器没有 POBT 能搜索的交易网站
   rateLimited: "交易网站要求等待 %{seconds} 秒后再搜索"
   unknownName: "%{site} 不认识这个物品的名称"
