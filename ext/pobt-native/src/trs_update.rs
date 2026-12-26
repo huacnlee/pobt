@@ -40,6 +40,9 @@ struct Entry {
 /// Keeps the languages `in_use` gives up to date while the program runs: each is checked when first seen, then every
 /// six hours. Call it once.
 pub fn start(in_use: impl Fn() -> Vec<String> + Send + 'static) {
+    if !crate::settings::is_app() {
+        return;
+    }
     std::thread::spawn(move || {
         let mut next: HashMap<String, Instant> = HashMap::new();
         loop {

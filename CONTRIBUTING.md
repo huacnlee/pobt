@@ -96,7 +96,8 @@ POBT_DEMO=1 nsh run
 
 Only POBT itself, started as an app, finds your Path of Building, updates it and saves your settings. Any other process
 (`cargo test`, `nsh test`, a script running a test's program) runs on the Path of Building `POB_DIR` and `POB2_DIR`
-name and on no other, and never checks for its update nor puts one in (`settings.rs`). Name a copy:
+name and on no other, and never checks for its update nor puts one in (`settings.rs`). What POBT keeps of yours (accounts,
+reports, downloaded translations) it does not see either: it has an empty folder of its own. Name a copy:
 Path of Building writes its own files where it runs. A test of updates makes its own copy in the temporary folder
 (`settings::update_copy`, `ext/pobt-native/tests/update_folder.rs`). `nsh run` does not update Path of Building either,
 unless `POBT_POB_UPDATES` is set.

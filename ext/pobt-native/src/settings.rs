@@ -103,8 +103,23 @@ pub fn app_starts() {
     APP.store(!screen_test(), Ordering::SeqCst);
 }
 
-fn is_app() -> bool {
+pub fn is_app() -> bool {
     APP.load(Ordering::SeqCst)
+}
+
+/// The folder POBT keeps its own files in (accounts, reports, translations, ...): `pobt` beside the user's other apps'
+/// settings; for a test, an empty one of its process in the temporary folder.
+pub fn own_dir() -> Option<PathBuf> {
+    if is_app() {
+        return Some(dirs::config_dir()?.join("pobt"));
+    }
+    static TEST: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    let dir = TEST.get_or_init(|| {
+        let dir = std::env::temp_dir().join(format!("pobt-test-own-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        dir
+    });
+    Some(dir.clone())
 }
 
 /// The copies a test of updates made (`update_copy`).
