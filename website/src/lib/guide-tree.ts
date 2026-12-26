@@ -1,7 +1,7 @@
 // What a guide's page tells its passive tree (components/TreeView.astro, scripts/tree.ts): each chapter's passives in
 // each variant, which of them it names and why, and the part of the tree it is about.
 import { shownIn, type Stage, type Variant, VARIANTS } from "../../../src/leveling/core/builds";
-import { ascendIn, takenBy } from "../../../src/leveling/core/guide-page";
+import { ascendIn, takenBy, turnsOf } from "../../../src/leveling/core/guide-page";
 import type { Guide } from "./guides";
 
 /** A passive a chapter names. */
@@ -43,7 +43,7 @@ function chapter(g: Guide, s: Stage, v: Variant): ChapterTree {
   const [masteries, masteriesHad] = [chosen(s), chosen(before)];
   const ascended = (x: Stage | undefined) => (x ? route.ascended[x.id]! : []);
   const goals = shownIn(s.passives, v);
-  const names = goals.filter((p) => !p.anoint).flatMap((p) => p.names);
+  const turns = turnsOf(b, refs, s, v);
   const own = ascendIn(b, s).flatMap((a) => a.names);
   const node = (name: string) => refs.passives[name]!.node;
   // a chapter's masteries come last, in the order it names them
@@ -54,7 +54,7 @@ function chapter(g: Guide, s: Stage, v: Variant): ChapterTree {
     ascHad: ascended(s).filter((id) => ascended(before).includes(id)),
     ascNow: ascended(s).filter((id) => !ascended(before).includes(id)),
     named: [
-      ...goals.flatMap((p) => p.names.map((n) => ({ id: node(n), ...(p.anoint ? {} : { n: names.indexOf(n) + 1 }), why: [`${p.anoint ? `${t.anoint}: ` : ""}${g.plain(p.why)}`] }))),
+      ...goals.flatMap((p) => p.names.map((n) => ({ id: node(n), ...(!p.anoint && turns.has(n) ? { n: turns.get(n)! } : {}), why: [`${p.anoint ? `${t.anoint}: ` : ""}${g.plain(p.why)}`] }))),
       ...ascendIn(b, s).flatMap((a) => a.names.map((n) => ({ id: node(n), n: own.indexOf(n) + 1, own: true, why: [g.plain(a.when), g.plain(a.why)] }))),
       ...effects.map((m, i) => ({ id: masteries[masteries.length - effects.length + i]!, why: [g.plain(m.text)] })),
     ],

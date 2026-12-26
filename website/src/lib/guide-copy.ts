@@ -22,6 +22,8 @@ export interface GuideCopy {
   setPoints: (n: number) => string;
   example: string;
   priority: string;
+  /** The same where the author does not say what first. */
+  wear: string;
   way: string;
   byLevel: (list: [number, string][]) => string;
   merchant: string;
@@ -49,6 +51,7 @@ export interface GuideCopy {
   passives: string;
   points: (n: number) => string;
   noPoints: string;
+  noTree: string;
   ascend: string;
   anoint: string;
   refund: string;
@@ -121,6 +124,7 @@ export interface GuideCopy {
   sampleAt: (level: number, life: string, dps: string, pob: string) => string;
   uncut: (n: number, kind: "skill" | "support" | "spirit") => string;
   fromAscendancy: string;
+  fromItem: string;
   act: (act: string) => string;
   slot: Record<Slot, string>;
   app: string;
@@ -153,6 +157,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     merchantStage: "Copy the vendor search of this chapter",
     behind: (p) => `Not checked for ${p} yet.`,
     priority: "What to change first, and why",
+    wear: "What to wear, and why",
     before: "The chapter before",
     after: "The next chapter",
     todo: "What to do in this chapter",
@@ -174,6 +179,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     passives: "Passives",
     points: (n) => `${n} points in this chapter`,
     noPoints: "No points in this chapter: refund and swap only",
+    noTree: "The author lists none for this chapter",
     ascend: "Ascendancy",
     anoint: "Anoint your amulet with it",
     refund: "Refund",
@@ -243,6 +249,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     sampleAt: (level, life, dps, pob) => `Level ${level}, ${life} life, ${dps} damage per second by Path of Building ${pob}`,
     uncut: (n, kind) => `Uncut ${kind === "spirit" ? "Spirit" : kind} gem of level ${n} or more`,
     fromAscendancy: "Given by the ascendancy",
+    fromItem: "Given by an item",
     act: (act) => `Act ${act}`,
     slot: { weapon: "Weapon", helmet: "Helmet", offhand: "Off hand", amulet: "Amulet", body: "Body", ring: "Rings", gloves: "Gloves", belt: "Belt", boots: "Boots", flask: "Flasks", charm: "Charms", jewel: "Jewels" },
     app: "Follow it as you play",
@@ -273,6 +280,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     merchantStage: "复制这一章的商人搜索",
     behind: (p) => `尚未按 ${p} 核对。`,
     priority: "先换哪件，为什么",
+    wear: "穿什么，为什么",
     before: "上一章",
     after: "下一章",
     todo: "这章要做的",
@@ -294,6 +302,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     passives: "天赋",
     points: (n) => `这一章点 ${n} 点`,
     noPoints: "这一章不加新点，只洗点换点",
+    noTree: "作者没写这一章点哪些",
     ascend: "升华",
     anoint: "用项链涂油获得",
     refund: "洗掉",
@@ -363,6 +372,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     sampleAt: (level, life, dps, pob) => `${level} 级，${life} 生命，每秒伤害 ${dps}（Path of Building ${pob} 计算）`,
     uncut: (n, kind) => `${n} 级或以上未切割的${kind === "spirit" ? "精魂" : kind === "support" ? "辅助" : "技能"}宝石`,
     fromAscendancy: "升华天赋给予",
+    fromItem: "装备给予",
     act: (act) => `第 ${act} 章`,
     slot: { weapon: "武器", helmet: "头盔", offhand: "副手", amulet: "项链", body: "胸甲", ring: "戒指", gloves: "手套", belt: "腰带", boots: "鞋子", flask: "药剂", charm: "护符", jewel: "珠宝" },
     app: "边玩边看",

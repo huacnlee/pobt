@@ -55,22 +55,22 @@ const treeOfFile = (passives) => treeOfStage(stageOfPlanner(JSON.stringify({ nam
 
 test("a stage's tree from a planner's file: no start and no ascendancy, sets apart, the choices of attributes kept", () => {
   const { tree, said } = treeOfFile([{ id: "n2" }, { id: "n3" }, { id: "n6", additional_text: "Allocate Strength" }, { id: "n4", weapon_set: 1 }, { id: "n5" }]);
-  expect(tree).toEqual({ nodes: [2, 3, 6], sets: [[4], []], attributes: { str: [6] } });
+  expect(tree).toEqual({ nodes: [2, 3, 6], unordered: true, sets: [[4], []], attributes: { str: [6] } });
   expect(said).toEqual(['ascendancy, for "ascend": Own Way']);
-  // a plain one is a list; what nothing leads to is named, not mended
-  expect(treeOfFile([{ id: "n2" }]).tree).toEqual([2]);
+  // what nothing leads to is named, not mended
+  expect(treeOfFile([{ id: "n2" }]).tree).toEqual({ nodes: [2], unordered: true });
   const cut = treeOfFile([{ id: "n2" }, { id: "n8" }]);
-  expect(cut.tree).toEqual({ nodes: [2, 8], apart: [8] });
+  expect(cut.tree).toEqual({ nodes: [2, 8], unordered: true, apart: [8] });
   expect(cut.said.join()).toContain("Far (8)");
 });
 
 test("the list of attributes chosen after a file's passives is not of them", () => {
   // 6 taken, 7 only chosen
   const after = treeOfFile([{ id: "n6" }, { id: "n2" }, { id: "n5" }, { id: "n6" }, { id: "n7" }]);
-  expect(after.tree).toEqual([2, 6]);
+  expect(after.tree).toEqual({ nodes: [2, 6], unordered: true });
   expect(after.said.join()).toContain("1 attribute passives left out");
   // with no such list, an attribute passive at the end is taken as any
-  expect(treeOfFile([{ id: "n2" }, { id: "n6" }]).tree).toEqual([2, 6]);
+  expect(treeOfFile([{ id: "n2" }, { id: "n6" }]).tree).toEqual({ nodes: [2, 6], unordered: true });
 });
 
 test("a build code's trees, by the stages of a guide", () => {
@@ -79,10 +79,10 @@ test("a build code's trees, by the stages of a guide", () => {
   const trees = stages.map((s) => treeOfStage(s, treeIndex, map));
   // a point of set 1 on top of the two of both
   expect(trees.map((t) => t.points)).toEqual([1, 4]);
-  expect(trees.map((t) => t.tree)).toEqual([[2], { nodes: [2, 3, 6], sets: [[4], []], attributes: { dex: [6] } }]);
+  expect(trees.map((t) => t.tree)).toEqual([{ nodes: [2], unordered: true }, { nodes: [2, 3, 6], unordered: true, sets: [[4], []], attributes: { dex: [6] } }]);
   const b = { stages: [{ id: "act1", to: 15, acts: ["1"] }, { id: "act2", to: 30, acts: ["2"] }, { id: "act3", to: 45, acts: ["3"] }] };
-  expect(treesFor(b, stages, {}, trees)).toEqual({ out: { act1: [2], act2: trees[1].tree }, none: ["act3"] });
-  expect(treesFor(b, stages, { act3: "act 1" }, trees).out.act3).toEqual([2]);
+  expect(treesFor(b, stages, {}, trees)).toEqual({ out: { act1: trees[0].tree, act2: trees[1].tree }, none: ["act3"] });
+  expect(treesFor(b, stages, { act3: "act 1" }, trees).out.act3).toEqual(trees[0].tree);
   expect(() => treesFor(b, stages, { act3: "act 9" }, trees)).toThrow('no stage of the source has "act 9"');
 });
 

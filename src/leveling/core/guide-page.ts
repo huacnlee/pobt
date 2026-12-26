@@ -1,6 +1,6 @@
 // What a build guide's page is made of, for the app (../BuildGuide.tsx) and the website (website/src/pages/guides): what
 // is new in a stage, the part of the passive tree to draw, the texts to copy. No NSH in it.
-import { type Build, type GameRef, type Gear, type LinkGroup, namesOf, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Targets, treeOf, type Variant, VARIANTS } from "./builds";
+import { type Build, type GameRef, type Gear, type LinkGroup, namesOf, type PassiveGoal, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Targets, treeOf, type Variant, VARIANTS } from "./builds";
 
 export const linksOf = (s: Stage, v: Variant): LinkGroup[] => shownIn(s.links, v);
 
@@ -187,6 +187,38 @@ export function takenBy(b: Build, route: Route, s: Stage, v: Variant): { had: nu
   }
   return { had, now: route.taken[v][s.id]! };
 }
+
+/** How many points a stage spends on both weapon sets' passives: a mastery is one too. */
+export function pointsOf(b: Build, route: Route, s: Stage, v: Variant): number {
+  const last = before(b, s).at(-1);
+  const had = new Set((last ? (route.masteries[v][last.id] ?? []) : []).map(([node]) => node));
+  return route.taken[v][s.id]!.length + (route.masteries[v][s.id] ?? []).filter(([node]) => !had.has(node)).length;
+}
+
+/** The number of each passive a stage names in the order they are taken, which is the author's where the guide has the
+ * author's tree. One the character had before has none, and none has where the author gives no order. */
+export function turnsOf(b: Build, refs: GameRef, s: Stage, v: Variant): Map<string, number> {
+  let names = [...new Set(shownIn(s.passives, v).filter((p) => !p.anoint).flatMap((p) => p.names))];
+  if (s.tree) {
+    if (treeOf(s.tree).unordered) return new Map();
+    const { now } = withSets(b, refs.routes[b.id]!, s, v);
+    const at = (n: string) => now.indexOf(refs.passives[n]!.node);
+    names = names.filter((n) => at(n) >= 0).sort((x, z) => at(x) - at(z));
+  }
+  return new Map(names.map((n, i) => [n, i + 1]));
+}
+
+/** What a stage says of its passives, in the order they are taken; what has no number comes last. */
+export function goalsOf(b: Build, refs: GameRef, s: Stage, v: Variant): PassiveGoal[] {
+  const turns = turnsOf(b, refs, s, v);
+  const at = (n: string) => turns.get(n) ?? 999;
+  return shownIn(s.passives, v)
+    .map((p) => (p.anoint ? p : { ...p, names: [...p.names].sort((x, z) => at(x) - at(z)) }))
+    .sort((x, z) => (x.anoint ? 999 : at(x.names[0]!)) - (z.anoint ? 999 : at(z.names[0]!)));
+}
+
+/** What a stage tells to have before going on; null where the author gives nothing. */
+export const readyOf = (s: Stage) => (s.ready?.have.length || s.wrong?.some((w) => w.kills) || s.targets ? (s.ready ?? { have: [] }) : null);
 
 /** What each weapon set alone has by a stage's end; empty lists where the build has none. */
 export const setsOf = (route: Route, s: Stage, v: Variant): [number[], number[]] => route.sets?.[v][s.id] ?? [[], []];

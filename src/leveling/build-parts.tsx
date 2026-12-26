@@ -45,7 +45,7 @@ export const plain = (c: Context, w: Words) => piecesOf(words(w)).map((p) => (ty
 export function sourceOf(c: Context, name: string): string {
   const g = c.data.gems[name]!;
   if (g.tier !== undefined) {
-    if (g.tier === 0) return t("leveling.build.fromAscendancy");
+    if (g.tier === 0) return t(g.worn ? "leveling.build.fromItem" : "leveling.build.fromAscendancy");
     return t(g.support ? "leveling.build.uncutSupport" : g.spirit ? "leveling.build.uncutSpirit" : "leveling.build.uncutSkill", { n: g.tier });
   }
   const { given, sold } = gemOffers(c.campaign, g.offered, c.build.class, isTencent(marketRealm("poe1")));

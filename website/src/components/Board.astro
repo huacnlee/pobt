@@ -29,7 +29,7 @@ const pct = (n: number, of: number) => `${Math.round((n / of) * 10000) / 100}%`;
               <Fragment>
                 <span class="item" data-ref={cell.key}>{cell.picture ? <img src={cell.picture.src} width={cell.picture.w} height={cell.picture.h} alt="" loading="lazy" decoding="async" /> : <i class="mark" aria-hidden="true" />}<span class="name">{cell.title}</span></span>
                 {cell.searched && <a class="scale js" data-search={cell.key} aria-label={`${t.search}: ${cell.title}`} title={t.search}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v17M7 21h10M5 6h14M5 6l-3 8h6zM19 6l-3 8h6zM2 14a3 3 0 0 0 6 0M16 14a3 3 0 0 0 6 0" /></svg></a>}
-                <b class="turn" aria-hidden="true">{c.order}</b>
+                {!s.gearUnordered && <b class="turn" aria-hidden="true">{c.order}</b>}
               </Fragment>
             )}
           </div>

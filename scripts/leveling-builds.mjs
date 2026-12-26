@@ -7,7 +7,7 @@
 //   … check   compares only, as the test does
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { faultsOf, namesOf, notesOf, shownIn, SLOT_BASES, treeOf, VARIANTS } from "../src/leveling/core/builds.ts";
+import { CLUSTER, faultsOf, namesOf, notesOf, shownIn, SLOT_BASES, treeOf, VARIANTS } from "../src/leveling/core/builds.ts";
 import { luaTable } from "./lua-table.mjs";
 
 const root = join(import.meta.dir, "..");
@@ -47,15 +47,20 @@ const gemLevels = (levels) => {
 
 /** What a unique's text says of it besides its lines of stats. */
 const ABOUT = /^(Variant|Version|League|Requires|Implicits|Source|Sockets|LevelReq|Limited to|Radius|Has Alt Variant.*|Selected.*|Upgrade|Quality|Rarity|Unreleased|Catalyst|Has Variants?)\b.*/;
-/** The stats of a unique as it drops now: those of its last variant. */
-function modsOf(rows) {
+/** Whether a line of a unique is of it as it drops now: of its last variant. */
+function isNow(rows) {
   const nowOf = (kind) => {
     const all = rows.filter((l) => l.startsWith(`${kind}:`));
     return String(all.findIndex((l) => l === `${kind}: Current`) + 1 || all.length);
   };
   const now = { variant: nowOf("Variant"), version: nowOf("Version") };
+  return (l) => [...l.matchAll(/\{(variant|version):([\d,]+)\}/g)].every(([, kind, of]) => of.split(",").includes(now[kind]));
+}
+/** The stats of a unique as it drops now. */
+function modsOf(rows) {
   return rows
-    .filter((l) => !ABOUT.test(l) && [...l.matchAll(/\{(variant|version):([\d,]+)\}/g)].every(([, kind, of]) => of.split(",").includes(now[kind])))
+    .filter((l) => !ABOUT.test(l))
+    .filter(isNow(rows))
     .map((l) => l.replace(/\{[^}]*\}/g, "").trim())
     .filter(Boolean)
     // a stat written on two lines goes on in small letters
@@ -68,7 +73,11 @@ function uniquesOf(dir) {
   for (const f of readdirSync(join(dir, "Data/Uniques"), { recursive: true })) {
     if (!String(f).endsWith(".lua")) continue;
     for (const block of readFileSync(join(dir, "Data/Uniques", String(f)), "utf8").replaceAll("\r", "").split("[[").slice(1)) {
-      const [name, base, ...rest] = block.split("]]")[0].trim().split("\n");
+      const [name, ...about] = block.split("]]")[0].trim().split("\n").map((l) => l.trim());
+      // one made on another base since: each base says of which variant
+      const many = /^\{(variant|version):/.test(about[0] ?? "") ? about.findIndex((l) => !/^\{(variant|version):/.test(l)) : 0;
+      const base = many > 0 ? about.slice(0, many).find(isNow(about))?.replace(/\{[^}]*\}/g, "") : about[0];
+      const rest = about.slice(Math.max(many, 1));
       const level = rest.map((l) => /^Requires Level (\d+)/.exec(l)?.[1]).find(Boolean);
       if (name && base) out[name] = { base, level: level ? Number(level) : null, mods: modsOf(rest) };
     }
@@ -86,7 +95,7 @@ function basesOf(dir) {
     if (!f.endsWith(".lua")) continue;
     for (const block of readFileSync(join(dir, "Data/Bases", f), "utf8").replaceAll("\r", "").split('\nitemBases["').slice(1)) {
       const name = /^\tname = "([^"]+)"/m.exec(block)?.[1] ?? block.slice(0, block.indexOf('"'));
-      out[name] ??= { level: Number(/\breq = \{[^}]*?\blevel = (\d+)/.exec(block)?.[1] ?? 1), at: PLACE[/^\ttype = "([^"]+)"/m.exec(block)?.[1]] ?? "weapon", grants: [...block.matchAll(/Grants Skill: (?:Level \S+ )?([^"\\]+)/g)].map((m) => m[1]) };
+      out[name] ??= { level: Number(/\breq = \{[^}]*?\blevel = (\d+)/.exec(block)?.[1] ?? 1), at: PLACE[/^\ttype = "([^"]+)"/m.exec(block)?.[1]] ?? "weapon", grants: [...block.matchAll(/Grants Skill: (?:Level \S+ )?([^"\\]+)/g)].map((m) => m[1]), implicit: (/^\timplicit = "([^"]*)"/m.exec(block)?.[1] ?? "").split("\\n") };
     }
   }
   return out;
@@ -156,31 +165,33 @@ const NEAR = { poe1: 620, poe2: 900 };
 
 /** A guide's way through the tree as its author took it (`Stage.tree`): what differs from each stage to the next. In both
  * variants the same. */
-function takenIn(b, map, passives, masteryOf, isMastery, miss) {
+function takenIn(b, map, passives, masteryOf, { isMastery, isCluster }, miss) {
   const start = map.starts[b.class];
   const [taken, refunded, masteries, sets] = [{}, {}, {}, {}];
-  let [last, lastSets, chosen] = [new Set(), [new Set(), new Set()], []];
+  const clusters = {};
+  /** The effect each mastery has now. */
+  const chosen = new Map();
+  let [last, lastSets] = [new Set(), [new Set(), new Set()]];
   const drawn = new Set([start]);
-  /** `ids` in an order that each is reached from `had` or one before it; last those that are not. */
-  const inOrder = (ids, had) => {
-    const [seen, left, out] = [new Set([start, ...had]), new Set(ids), []];
+  /** Those of `ids` nothing leads to from `had`, whatever the order they are in: a refund may leave one before its neighbour. */
+  const cutOff = (ids, had) => {
+    const [seen, left] = [new Set([start, ...had]), new Set(ids)];
     for (let more = true; more && left.size; ) {
       more = false;
       for (const id of [...left]) {
         if (![...map.nodes.get(id).to].some((o) => seen.has(o))) continue;
         seen.add(id);
         left.delete(id);
-        out.push(id);
         more = true;
       }
     }
-    return { list: [...out, ...left], left };
+    return [...left];
   };
   for (const s of b.stages) {
     const t = treeOf(s.tree);
     const lists = [t.nodes, ...(t.sets ?? [[], []])];
     const known = lists.map((list) => list.filter((id) => {
-      if (isMastery(id)) return false;
+      if (isMastery(id) || isCluster(id)) return false;
       const n = map.nodes.get(id);
       if (!n) miss("tree", `${s.id}: ${id}`, "no passive of the tree has this id (the ascendancy's are left out)");
       else if (n.start) miss("tree", `${s.id}: ${id}`, "a class's start: leave it out");
@@ -193,37 +204,49 @@ function takenIn(b, map, passives, masteryOf, isMastery, miss) {
     const apart = new Set(t.apart ?? []);
     for (const id of [...Object.values(t.attributes ?? {}).flat(), ...apart]) if (!known.some((list) => list.includes(id))) miss("tree", `${s.id}: ${id}`, 'in "attributes" or "apart", not taken');
     // the whole of it holds together; a jewel socket is both sets', by the way of one
-    const cut = new Set([...inOrder([...nodes, ...own[0], ...own[1]], []).left].filter((id) => nodes.has(id)));
-    for (const x of own) for (const id of inOrder(x, nodes).left) cut.add(id);
+    const cut = new Set(cutOff([...nodes, ...own[0], ...own[1]], []).filter((id) => nodes.has(id)));
+    for (const x of own) for (const id of cutOff(x, nodes)) cut.add(id);
     for (const id of cut) if (!apart.has(id)) miss("tree", `${s.id}: ${map.nodes.get(id).name} (${id})`, 'nothing the character has leads to it; one a jewel gives is listed in "apart"');
     const gone = [...last].filter((id) => !nodes.has(id));
-    const now = inOrder([...nodes].filter((id) => !last.has(id)), [...last].filter((id) => nodes.has(id))).list;
-    const held = own.map((x) => inOrder(x, nodes).list);
+    // in the author's own order
+    const now = [...nodes].filter((id) => !last.has(id));
+    const held = own.map((x) => [...x]);
     for (const id of [...nodes, ...held.flat()]) drawn.add(id);
     // what the guide says of it: the named are taken here, the refunded gone
-    for (const p of s.passives.filter((x) => !x.anoint)) {
+    const spent = new Set(lists[0].filter(isMastery));
+    const freed = [...chosen.keys()].some((id) => !spent.has(id));
+    const said = new Set();
+    for (const p of s.passives) {
       const [has, was] = p.set ? [own[p.set - 1], lastSets[p.set - 1]] : [nodes, last];
-      for (const n of p.names) if (!has.has(passives[n].node)) miss("passive", n, `named in ${s.id}, not in its tree${p.set ? ` of weapon set ${p.set}` : ""}`);
-        else if (was.has(passives[n].node)) miss("passive", n, `named in ${s.id}, taken in a stage before`);
+      for (const n of p.anoint ? [] : p.names) if (!has.has(passives[n].node)) miss("passive", n, `named in ${s.id}, not in its tree${p.set ? ` of weapon set ${p.set}` : ""}`);
+        // one kept is named again for its mastery, taken, changed or refunded
+        else if (was.has(passives[n].node) && !p.masteries?.length && !freed) miss("passive", n, `named in ${s.id}, taken in a stage before`);
       for (const n of p.drop ?? []) if (has.has(passives[n].node) || !was.has(passives[n].node)) miss("passive", n, `refunded in ${s.id}, not so in its tree`);
       for (const m of p.masteries ?? []) {
         const found = masteryOf(m.of, m.stat);
         if (!found) miss("mastery", `${m.of}: ${m.stat}`, "not of its group");
-        else chosen.push(found);
+        else {
+          if (said.has(found[0])) miss("mastery", `${m.of}: ${m.stat}`, `its mastery has another effect in ${s.id}`);
+          said.add(found[0]);
+          // another effect in place of the one it had, or none before; last, so the stage's own are the last
+          chosen.delete(found[0]);
+          chosen.set(...found);
+        }
       }
     }
     // a mastery is said with its effect, which a passive's id does not tell
-    const spent = new Set(lists[0].filter(isMastery));
-    chosen = chosen.filter(([id]) => spent.has(id));
-    for (const id of spent) if (chosen.filter((c) => c[0] === id).length !== 1) miss("mastery", `${s.id}: ${id}`, 'in the tree, its effect not said once in "masteries"');
+    for (const id of said) if (!spent.has(id)) miss("mastery", `${s.id}: ${id}`, 'said in "masteries", not in the tree');
+    for (const id of [...chosen.keys()]) if (!spent.has(id)) chosen.delete(id);
+    for (const id of spent) if (!chosen.has(id)) miss("mastery", `${s.id}: ${id}`, 'in the tree, its effect not said in "masteries"');
+    if (lists[0].some(isCluster)) clusters[s.id] = lists[0].filter(isCluster);
     taken[s.id] = now;
     if (gone.length) refunded[s.id] = gone;
     if (held.some((h) => h.length)) sets[s.id] = held;
-    if (chosen.length) masteries[s.id] = [...chosen];
+    if (chosen.size) masteries[s.id] = [...chosen];
     [last, lastSets] = [nodes, own];
   }
   const both = (x) => Object.fromEntries(VARIANTS.map((v) => [v, x]));
-  return { drawn, taken: both(taken), refunded: both(refunded), masteries: both(masteries), sets: both(sets) };
+  return { drawn, taken: both(taken), refunded: both(refunded), masteries: both(masteries), sets: both(sets), clusters };
 }
 
 /** A guide's way through the tree with no author's: the shortest to what it names. What each stage adds in each variant, in order. */
@@ -303,9 +326,9 @@ function shortestIn(b, map, passives, masteryOf, miss) {
 }
 
 /** A guide's way through the tree and its ascendancy; the places of its passives, and the ones around. */
-function routeOf(b, map, own, passives, masteryOf, isMastery, miss) {
+function routeOf(b, map, own, passives, masteryOf, kinds, miss) {
   const start = map.starts[b.class];
-  const { drawn, taken, refunded, masteries, sets } = b.stages.every((s) => s.tree) ? takenIn(b, map, passives, masteryOf, isMastery, miss) : shortestIn(b, map, passives, masteryOf, miss);
+  const { drawn, taken, refunded, masteries, sets, clusters = {} } = b.stages.every((s) => s.tree) ? takenIn(b, map, passives, masteryOf, kinds, miss) : shortestIn(b, map, passives, masteryOf, miss);
   const at = (id) => map.nodes.get(id);
   const places = Object.fromEntries([...drawn].sort((x, y) => x - y).map((id) => [id, [at(id).x, at(id).y]]));
   const edges = [...drawn].flatMap((id) => [...at(id).to].filter((o) => o > id && drawn.has(o)).map((o) => [id, o]));
@@ -325,7 +348,7 @@ function routeOf(b, map, own, passives, masteryOf, isMastery, miss) {
     }
     ascended[s.id] = [...had].slice(1);
   }
-  return { start, places, edges, around, taken, refunded, masteries, ascended, ...(VARIANTS.some((v) => Object.keys(sets[v]).length) ? { sets } : {}) };
+  return { start, places, edges, around, taken, refunded, masteries, ascended, ...(VARIANTS.some((v) => Object.keys(sets[v]).length) ? { sets } : {}), ...(Object.keys(clusters).length ? { clusters } : {}) };
 }
 
 /** What Path of Building's files in `dir` hold of all a guide can name. */
@@ -355,6 +378,8 @@ export function refOf(game, data, builds, collect) {
   // an author may have a passive another unlocks: no way of ours goes through one
   const whole = mapOf(game, treeData, undefined, true);
   const masteries = new Set(nodes.filter((n) => n?.isMastery).map((n) => Number(n.skill)));
+  // what a cluster jewel adds, and the sockets in one: on no way of the tree
+  const clusters = new Set(nodes.filter((n) => n && !n.isMastery && !n.ascendancyName && (n.isProxy || n.expansionJewel?.parent)).map((n) => Number(n.skill)));
 
   /** The mastery of the group a notable is in, with its effect of these stats: their ids. */
   const masteryOf = (name, stat) => {
@@ -371,6 +396,11 @@ export function refOf(game, data, builds, collect) {
   /** A Path of Exile gem's id in the campaign's offers, which keep the id a gem had before it was made anew. */
   const offered = (g) => (!TRANSFIGURED.test(g.variantId) ? [g.gameId, g.gameId.replace("/SkillGemNew", "/SkillGem")].find((id) => campaign.gems?.[id]) : undefined);
 
+  /** The sockets of a piece of jewellery, where others have none. */
+  const socketsOf = (at, mods) => {
+    const n = ["ring", "amulet", "belt"].includes(at) && Number(mods.map((m) => /^Has (\d+) Sockets?$/.exec(m)?.[1]).find(Boolean));
+    return n ? { sockets: n } : {};
+  };
   // a weapon's own attack, or one a base or a unique gives
   const ofItem = (g) => !g.Tier && (/PlayerDefault/.test(g.gameId) || Object.values(bases).some((x) => x.grants.includes(g.name)) || Object.values(uniques).some((x) => x.mods.some((m) => /^Grants Skill: /.test(m) && m.endsWith(` ${g.name}`))));
   const out = { pob, tree, gems: {}, passives: {}, uniques: {}, bases: {}, stats: {}, classes: {}, routes: {} };
@@ -415,11 +445,11 @@ export function refOf(game, data, builds, collect) {
     for (const n of names.unique) {
       const u = uniques[n];
       if (!u || !bases[u.base]) miss("unique", n);
-      else out.uniques[n] = { base: u.base, level: Math.max(u.level ?? 1, bases[u.base].level), at: bases[u.base].at, mods: u.mods };
+      else out.uniques[n] = { base: u.base, level: Math.max(u.level ?? 1, bases[u.base].level), at: bases[u.base].at, mods: u.mods, ...socketsOf(bases[u.base].at, [...u.mods, ...bases[u.base].implicit]) };
     }
     for (const n of [...names.base, ...Object.values(SLOT_BASES[game])]) {
       if (!bases[n]) miss("base", n);
-      else out.bases[n] = { level: bases[n].level, at: bases[n].at };
+      else out.bases[n] = { level: bases[n].level, at: bases[n].at, ...socketsOf(bases[n].at, bases[n].implicit) };
     }
     for (const n of names.stat) {
       const ids = stats.get(n) ?? [];
@@ -431,7 +461,7 @@ export function refOf(game, data, builds, collect) {
     const asc = ascendancies.findIndex((a) => a.name === b.ascendancy);
     if (asc < 0) miss("ascendancy", b.ascendancy);
     else out.classes[b.ascendancy] = { class: treeData.classes[cls].integerId ?? cls, ascendancy: asc + 1, id: ascendancies[asc].internalId ?? ascendancies[asc].id };
-    if (missing.length === before) out.routes[b.id] = routeOf(b, inTree.size ? whole : map, mapOf(game, treeData, b.ascendancy), out.passives, masteryOf, (id) => masteries.has(id), miss);
+    if (missing.length === before) out.routes[b.id] = routeOf(b, inTree.size ? whole : map, mapOf(game, treeData, b.ascendancy), out.passives, masteryOf, { isMastery: (id) => masteries.has(id), isCluster: (id) => id >= CLUSTER || clusters.has(id) }, miss);
   }
   // what the passives on the way give
   for (const b of builds) {
@@ -479,7 +509,7 @@ if (import.meta.main) {
   } else writeFileSync(OUT, json);
   const terms = JSON.parse(readFileSync(join(root, "src/leveling/data/terms.json"), "utf8"));
   let bad = 0;
-  for (const { build } of guides()) for (const n of notesOf(build, refs[build.game])) console.error(`note: ${n}`);
+  for (const { build } of guides()) for (const n of notesOf(build, refs[build.game], JSON.parse(readFileSync(join(root, `src/leveling/data/${build.game}.json`), "utf8")))) console.error(`note: ${n}`);
   for (const { build } of guides()) {
     const campaign = JSON.parse(readFileSync(join(root, `src/leveling/data/${build.game}.json`), "utf8"));
     for (const f of faultsOf(build, refs[build.game], campaign, terms)) {

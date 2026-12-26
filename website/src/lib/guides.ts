@@ -258,7 +258,7 @@ export class Guide {
   source = (name: string): string => {
     const { t, refs: r, campaign: c } = this;
     const g = r.gems[name]!;
-    if (g.tier !== undefined) return g.tier === 0 ? t.fromAscendancy : t.uncut(g.tier, g.support ? "support" : g.spirit ? "spirit" : "skill");
+    if (g.tier !== undefined) return g.worn ? t.fromItem : g.tier === 0 ? t.fromAscendancy : t.uncut(g.tier, g.support ? "support" : g.spirit ? "spirit" : "skill");
     const { given, sold } = gemOffers(c, g.offered, this.b.class, this.realm === "tencent");
     const of = (o: NonNullable<typeof given>) => [nameIn(c.quests![o.quest]!.name, this.lang), t.act(c.quests![o.quest]!.act)] as const;
     if (given) return t.given(...of(given));

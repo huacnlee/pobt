@@ -739,6 +739,7 @@ leveling:
     uncutSpirit: "uncut Spirit gem of level %{n} or more"
     uncutSupport: "uncut support gem of level %{n} or more"
     fromAscendancy: given by the ascendancy
+    fromItem: given by an item
     next: Do this next
     done: Done
     stageDone: "Everything in this stage is done."

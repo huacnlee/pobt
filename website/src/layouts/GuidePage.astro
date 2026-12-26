@@ -13,8 +13,8 @@ import GuideBar from '../components/GuideBar.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import TreeView from '../components/TreeView.astro';
-import { type Build, shownIn, type Stage, type Variant, variantsOf } from '../../../src/leveling/core/builds';
-import { ascendIn, boardOf, linksOf, newGems, setsOf, stepOf, takenBy, targetsOf } from '../../../src/leveling/core/guide-page';
+import { type Build, shownIn, type Stage, treeOf, type Variant, variantsOf } from '../../../src/leveling/core/builds';
+import { ascendIn, boardOf, goalsOf, linksOf, newGems, pointsOf, readyOf, setsOf, stepOf, takenBy, targetsOf, turnsOf } from '../../../src/leveling/core/guide-page';
 import type { Language } from '../lib/copy';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
 import { picture } from '../lib/pictures';
@@ -55,8 +55,12 @@ const chapters = b.stages.map((s, i) => ({
     const last = i ? linksOf(b.stages[i - 1]!, v).map((l) => l.gems.join()) : [];
     return linksOf(s, v).map((l) => ({ l, fresh: l.gems.filter((n) => fresh.includes(n)), same: last.includes(l.gems.join()) }));
   }),
-  tree: perVariant((v) => ({ goals: shownIn(s.passives, v), names: shownIn(s.passives, v).filter((p) => !p.anoint).flatMap((p) => p.names), taken: takenBy(b, route, s, v), sets: setsOf(route, s, v), more: setsOf(route, s, v).map((x, n) => x.filter((id) => !b.stages[i - 1] || !setsOf(route, b.stages[i - 1]!, v)[n]!.includes(id))) })),
+  tree: perVariant((v) => ({ goals: goalsOf(b, g.refs, s, v), turns: Object.fromEntries(turnsOf(b, g.refs, s, v)), taken: takenBy(b, route, s, v), points: pointsOf(b, route, s, v), sets: setsOf(route, s, v), more: setsOf(route, s, v).map((x, n) => x.filter((id) => !b.stages[i - 1] || !setsOf(route, b.stages[i - 1]!, v)[n]!.includes(id))) })),
   ascend: ascendIn(b, s),
+  treeNote: s.tree && treeOf(s.tree).note,
+  noTree: !!s.tree && !treeOf(s.tree).nodes.length,
+  ready: readyOf(s),
+  wrong: s.wrong ?? [],
   gear: perVariant((v) => shownIn(s.gear, v)),
 }));
 // the board's cards: it is written after the list of them is
@@ -145,7 +149,7 @@ const ld = [
       </nav>
 
       <div class="shell">
-        {chapters.map(({ s, i, next, links, tree, ascend, gear }) => (
+        {chapters.map(({ s, i, next, links, tree, ascend, gear, treeNote, noTree, ready, wrong }) => (
           <article class:list={['chapter', { on: i === 0 }]} id={s.id}>
             <div class="goal">
               <h2>{words(s.name)} <small>{t.levels(s.from, s.to)}</small></h2>
@@ -153,7 +157,7 @@ const ld = [
               <p class="spike" set:html={rich(s.spike)} />
             </div>
 
-            <section class="route">
+            {s.steps.length > 0 && <section class="route">
               <h3>{t.todo}</h3>
               <ol>
                 {s.steps.map((x) => {
@@ -161,7 +165,7 @@ const ld = [
                   return <li data-only={x.only} data-area={area}>{area && <b class="area">{g.area(area)}</b>}<span set:html={g.richText(text)} /></li>;
                 })}
               </ol>
-            </section>
+            </section>}
 
             <section class="skills">
               <h3>{t.skills}</h3>
@@ -187,7 +191,8 @@ const ld = [
             <section class="passives">
               {tree.map(({ only, v, value }) => (
                 <div data-only={only}>
-                  <h3>{t.passives} <small>{value.taken.now.length ? t.points(value.taken.now.length) : t.noPoints}{value.more.some((x) => x.length) && `${t.sep}${t.setPoints(Math.max(...value.more.map((x) => x.length)))}`}</small></h3>
+                  <h3>{t.passives} <small>{value.points ? t.points(value.points) : noTree ? t.noTree : !treeNote && t.noPoints}{value.more.some((x) => x.length) && `${t.sep}${t.setPoints(Math.max(...value.more.map((x) => x.length)))}`}</small></h3>
+                  {treeNote && <p class="quiet" set:html={rich(treeNote)} />}
                   <div class="tree-row">
                     <div class="tree-slot" data-stage={s.id} data-variant={v}>{i === 0 && v === 'start' && <TreeView g={g} />}</div>
                     <div class="points">
@@ -195,7 +200,7 @@ const ld = [
                         {value.goals.map((p) => (
                           <li>
                             {p.set && <p class={`of-set s${p.set}`}>{t.set(p.set)}</p>}
-                            {p.names.map((n) => <p class="point">{!p.anoint && <b class="num">{value.names.indexOf(n) + 1}</b>}<Fragment set:html={g.chip({ kind: 'passive', name: n }, 'big')} /></p>)}
+                            {p.names.map((n) => <p class="point">{!p.anoint && value.turns[n] && <b class="num">{value.turns[n]}</b>}<Fragment set:html={g.chip({ kind: 'passive', name: n }, 'big')} /></p>)}
                             <p>{p.anoint && <b>{t.anoint} </b>}<Fragment set:html={rich(p.why)} /></p>
                             {p.masteries?.map((m) => <p><b>{t.mastery}</b> <span set:html={rich(m.text)} /></p>)}
                             {p.drop && <p><b>{t.refund}</b> <span set:html={p.drop.map((n) => g.chip({ kind: 'passive', name: n })).join(t.sep)} /></p>}
@@ -229,18 +234,18 @@ const ld = [
               ))}
             </section>
 
-            <section class="gear">
+            {s.gear.length > 0 && <section class="gear">
               <h3>{t.gear}</h3>
               {gear.map(({ only, v, value }) => (
                 <div data-only={only}>
                   <Board g={g} s={s} v={v} />
                   {g.merchant(value) && <p class="vendor js"><button type="button" title={t.merchantHint} data-merchant={JSON.stringify(g.merchant(value))}><span>{t.merchantStage}</span></button></p>}
                   <details class="fold">
-                    <summary>{t.priority} <span class="turns">{value.map((x) => words(x.slot)).join(' › ')}</span></summary>
+                    <summary>{s.gearUnordered ? t.wear : t.priority} <span class="turns">{value.map((x) => words(x.slot)).join(s.gearUnordered ? t.sep : ' › ')}</span></summary>
                     <ol class="turn-list">
                       {value.map((x, n) => (
                         <li>
-                          <b class="num">{n + 1}</b>
+                          {!s.gearUnordered && <b class="num">{n + 1}</b>}
                           <div>
                             <p class="what"><Fragment set:html={g.gearChip(x, s)} />{gearNames(x).length > 0 && <Fragment set:html={gearNames(x).map((r) => g.chip(r)).join(t.sep)} />}</p>
                             <p set:html={rich(x.want)} />
@@ -254,23 +259,23 @@ const ld = [
                   </details>
                 </div>
               ))}
-            </section>
+            </section>}
 
-            <section class="ready">
-              <h3>{t.ready} <small set:html={rich(s.ready.before)} /></h3>
+            {ready && <section class="ready">
+              <h3>{t.ready} {ready.before && <small set:html={rich(ready.before)} />}</h3>
               <ul>
-                {s.ready.have.map((h) => <li data-only={h.only} set:html={rich(h.text)} />)}
-                {s.wrong.filter((w) => w.kills).map((w) => <li class="kills" data-only={w.only}><span set:html={rich(w.fix)} /></li>)}
+                {ready.have.map((h) => <li data-only={h.only} set:html={rich(h.text)} />)}
+                {wrong.filter((w) => w.kills).map((w) => <li class="kills" data-only={w.only}><span set:html={rich(w.fix)} /></li>)}
               </ul>
               {s.targets && <p class="targets">{targetsOf(s.targets).map((x) => <span class={x.key}>{x.key in t.resist ? t.resist[x.key as keyof typeof t.resist] : t.targets[x.key as keyof typeof t.targets]} {x.value}</span>)}</p>}
-            </section>
+            </section>}
 
-            <section class="wrong">
-              <h3>{t.wrong}</h3>
-              <dl class="pairs">{s.wrong.map((w) => <div data-only={w.only}><dt set:html={rich(w.problem)} /><dd set:html={rich(w.fix)} /></div>)}</dl>
+            {(wrong.length > 0 || s.targets || s.sample) && <section class="wrong">
+              {wrong.length > 0 && <h3>{t.wrong}</h3>}
+              <dl class="pairs">{wrong.map((w) => <div data-only={w.only}><dt set:html={rich(w.problem)} /><dd set:html={rich(w.fix)} /></div>)}</dl>
               {s.targets && <p class="quiet" set:html={rich(s.targets.source)} />}
               {s.sample && <p class="quiet">{t.sample}{language === 'en' ? ': ' : '：'}<a href={s.sample.link} target="_blank" rel="noopener">{s.sample.by}</a>, {t.sampleAt(s.sample.level, s.sample.life.toLocaleString('en-US'), s.sample.dps.value.toLocaleString('en-US'), s.sample.dps.pob)}. <span set:html={rich(s.sample.note)} /></p>}
-            </section>
+            </section>}
             {next && <p class="onward js"><a class="plaque brass" href={`#${next.id}`}><span>{t.nextStage(words(next.name))}</span></a></p>}
           </article>
         ))}
@@ -279,11 +284,11 @@ const ld = [
           <summary>{t.moreBuild}</summary>
           <div>
             <p set:html={rich(b.summary)} />
-            <h2>{t.first}</h2>
+            {b.first.length > 0 && <h2>{t.first}</h2>}
             {variantsOf(b).map((v) => <ol data-only={v}>{shownIn(b.first, v).map((f) => <li set:html={rich(f.text)} />)}</ol>)}
-            <h2>{t.why}</h2>
+            {b.why.length > 0 && <h2>{t.why}</h2>}
             <dl class="pairs">{b.why.map((w) => <div><dt set:html={rich(w.what)} /><dd set:html={rich(w.because)} /></div>)}</dl>
-            <h2>{t.mechanics}</h2>
+            {b.mechanics.length > 0 && <h2>{t.mechanics}</h2>}
             <ul>{b.mechanics.map((m) => <li set:html={rich(m)} />)}</ul>
             {b.compare && <h2>{t.compare}</h2>}
             <dl class="pairs">{b.compare?.map((c) => <div><dt>{words(c.what)}</dt><dd><p><b>{t.start}</b> <span set:html={rich(c.start)} /></p><p><b>{t.rich}</b> <span set:html={rich(c.rich)} /></p></dd></div>)}</dl>

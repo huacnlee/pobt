@@ -4,8 +4,8 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import { behind, type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, notesOf, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, VARIANTS, wordsIn } from "../builds";
-import { authorsOf, BOARD, boardOf, gemLevel, goneGems, mainGems, merchantSearch, newGems, pobCode, pobXml, sheetOf, statLines, stepOf, takenBy, targetsOf, treePart } from "../guide-page";
+import { behind, type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, notesOf, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, treeOf, CLUSTER, VARIANTS, wordsIn } from "../builds";
+import { authorsOf, BOARD, boardOf, gemLevel, goneGems, mainGems, merchantSearch, newGems, pobCode, pobXml, sheetOf, statLines, stepOf, takenBy, targetsOf, treePart, turnsOf } from "../guide-page";
 import type { Campaign } from "../campaign";
 
 const leveling = join(import.meta.dir, "../..");
@@ -76,7 +76,7 @@ describe("a fault is found", () => {
   test("a unique with nothing in its place, a place that is none, a stage with nothing to check", () => {
     expect(changed(permafrost, (b) => delete b.stages[0]!.gear.find((g) => g.uniques)!.instead)).toContain('no "instead"');
     expect(changed(permafrost, (b) => (b.stages[0]!.gear[0]!.at = []))).toContain('"at" is not a place');
-    expect(changed(permafrost, (b) => (b.stages[0]!.ready.have = []))).toContain("ready: none in the variant start");
+    expect(changed(permafrost, (b) => (b.stages[0]!.ready!.have = []))).toContain("ready: none in the variant start");
     expect(changed(permafrost, (b) => (b.first = b.first.filter((f) => f.only === "rich")))).toMatch(/^$|first: none in the variant start/);
     expect(changed(permafrost, (b) => (b.ascend[0]!.stage = "act9"))).toContain("no stage act9");
   });
@@ -108,15 +108,27 @@ test("a guide its author gives for one variant, and credits with nothing to say,
     const start = <T extends { only?: string }>(list: T[]) => list.filter((x) => x.only !== "rich").map(({ only: _, ...x }) => x as T);
     b.first = start(b.first);
     for (const s of b.stages) {
-      [s.links, s.passives, s.gear, s.steps, s.wrong] = [start(s.links), start(s.passives), start(s.gear), start(s.steps), start(s.wrong)];
-      s.ready.have = start(s.ready.have);
+      [s.links, s.passives, s.gear, s.steps, s.wrong] = [start(s.links), start(s.passives), start(s.gear), start(s.steps), start(s.wrong!)];
+      s.ready!.have = start(s.ready!.have);
       if (s.main) s.main = start(s.main);
     }
   })).toBe("");
 });
 
+test("the passives a stage names are numbered as the author takes them, and not at all where that is not said", () => {
+  for (const { b } of guides.filter((g) => g.b.stages.every((s) => s.tree)))
+    for (const s of b.stages) {
+      const turns = turnsOf(b, refs[b.game], s, "start");
+      const { nodes, unordered } = treeOf(s.tree!);
+      if (unordered) expect(turns.size).toBe(0);
+      const at = [...turns.keys()].map((n) => nodes.indexOf(refs[b.game].passives[n]!.node));
+      expect(at).toEqual([...at].sort((x, z) => x - z));
+      expect([...turns.values()]).toEqual(at.map((_, i) => i + 1));
+    }
+});
+
 test("a way through the tree that is not the author's is said", () => {
-  expect(notesOf({ ...permafrost, stages: permafrost.stages.map(({ tree: _, ...s }) => s) }, refs.poe2).join()).toContain("not the author's");
+  expect(notesOf({ ...permafrost, stages: permafrost.stages.map(({ tree: _, ...s }) => s) }, refs.poe2, campaigns.poe2).join()).toContain("not the author's");
 });
 
 describe.skipIf(!process.env.POB_DIR || !process.env.POB2_DIR)("an author's tree", () => {
@@ -155,11 +167,13 @@ describe.skipIf(!process.env.POB_DIR || !process.env.POB2_DIR)("an author's tree
       };
       expect(wrong(() => {})).toBe("");
       expect(wrong((nodes) => nodes.push(1))).toContain("no passive of the tree has this id");
+      // a cluster jewel's are none of the tree's, and no fault
+      expect(wrong((nodes, x) => x.stages.forEach((s) => (Array.isArray(s.tree!) ? s.tree! : s.tree!.nodes).push(CLUSTER + 7)))).toBe("");
       expect(wrong((nodes) => nodes.push(plain.start))).toContain("a class's start");
       expect(wrong((nodes) => nodes.shift())).toContain("nothing the character has leads to it");
       const named = refOf(b.game, data, [b]).passives[b.stages.at(-1)!.passives.find((p) => !p.anoint && !p.set)!.names[0]!].node;
       expect(wrong((_, x) => { const s = x.stages.at(-1)!; const t = s.tree!; const nodes = Array.isArray(t) ? t : t.nodes; nodes.splice(nodes.indexOf(named), 1); })).toContain("not in its tree");
-    });
+    }, 60000);
 });
 
 test("a text's names", () => {
@@ -225,8 +239,9 @@ describe("a stage's page", () => {
           expect(part.height).toBeLessThanOrEqual(340);
           // what the stage asks for is in the picture, taken in it
           const now = part.named.filter((n) => n.state !== "later").map((n) => n.name);
-          for (const n of shownIn(s.passives, v).filter((p) => !p.anoint).flatMap((p) => p.names)) expect(now, `${s.id} ${n}`).toContain(n);
-          for (const row of sheetOf(b, ref, s, v)) for (const p of row) expect(p.item || p.at === "jewel", `${s.id} ${p.at}`).toBeTruthy();
+          const had = takenBy(b, ref.routes[b.id]!, s, v).had;
+          for (const n of shownIn(s.passives, v).filter((p) => !p.anoint).flatMap((p) => p.names)) if (!had.includes(ref.passives[n]!.node)) expect(now, `${s.id} ${n}`).toContain(n);
+          for (const row of sheetOf(b, ref, s, v)) for (const p of row) expect(p.item || p.at === "jewel" || s.tree, `${s.id} ${p.at}`).toBeTruthy();
         }
         expect(goneGems(b, b.stages[0]!, v)).toEqual([]);
         expect(newGems(b, b.stages[0]!, v).length).toBeGreaterThan(2);

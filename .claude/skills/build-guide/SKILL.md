@@ -86,6 +86,8 @@ Reading an open page with a script:
 - The author in `credits` with the page's link.
 - End the stages where the author's do. `tree-of.mjs --guide` names those the source has no tree for: join them with the
   next, or pair one the author means for it with `--stage maps="Early Endgame"`. Give a tree to every stage.
+- The order passives and gear are had in is the author's too. `tree-of.mjs` marks its trees `unordered`: the mark goes only
+  where the author shows the order, and the list then follows it. Gear with no order given has `gearUnordered`.
 - Name in `passives` what the tree takes in that very stage and the author speaks of; `leveling-builds.mjs` prints the rest.
 - Credits are the only place for the site: elsewhere it is "the guide's page".
 - Record what the next league needs: see [What a guide must record](#what-a-guide-must-record).
