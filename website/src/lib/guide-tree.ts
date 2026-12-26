@@ -77,6 +77,6 @@ export const treeOf = (g: Guide, root: string): TreeOfGuide => ({
   ascendancy: g.b.ascendancy,
   start: g.refs.routes[g.b.id]!.start,
   colours: SET_COLOURS,
-  named: [...namesOf(g.b).passive].map((name) => [name, g.refs.passives[name]!.node]),
+  named: [...new Set(namesOf(g.b).passive)].map((name) => [name, g.refs.passives[name]!.node]),
   chapters: Object.fromEntries(g.b.stages.map((s) => [s.id, Object.fromEntries(VARIANTS.map((v) => [v, chapter(g, s, v)])) as Record<Variant, ChapterTree>])),
 });

@@ -48,12 +48,13 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Market: Sales lists what you sold on the trade site by day, with the income in the currency you choose, and exports it
   as CSV.
 - Leveling, Build guide: choose a class and a build and read one illustrated guide from the first area to maps, for a
-  league's start or a character with currency: linked sockets, the part of the passive tree each stage takes, the gear
+  league's start and, in some builds, a character with currency: linked sockets, the part of the passive tree each stage takes, the gear
   on an equipment sheet and when to change it, which keys to press, what to have before each boss, what characters die
   of, and an example character where its author shared one. Each guide names whose guides it is made from. It opens at
   your character's stage with the one thing to do next, game words explain themselves as the pointer rests on them,
   Whole setup shows a stage on one screen and copies it (as a Path of Building code, too), and gems and gear open on the
-  trade site of your realm. First builds: Three-Trigger Deadeye (Path of Exile); Ice Shot Deadeye, Permafrost
+  trade site of your realm. First builds: Three-Trigger Deadeye, Holy Flame Totem Hierophant, Boneshatter Juggernaut,
+  Poison Raging Spirits Necromancer and Cyclone Shockwave Slayer (Path of Exile); Ice Shot Deadeye, Permafrost
   Mercenary, Frost Wall Sorceress, Concussive Trap Shadow and Cyclone Duelist (Path of Exile 2), with what to take in
   each weapon set. They are pages of the website, too, in English and Chinese.
 - Tencent, Path of Exile 2: a trade search takes the mods of version 1.0, such as levels of trap skills, and their

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import { baseSearch, behind, type Build, type GameRef, type Gear, gearSearch, type GemNotes, gemOffers, gemSearch, type NamedRef, type Now, piecesOf, type Refs, searchJson, type Slot, type Stage, type Terms, uniqueSearch, type Variant, type Words, wordsIn } from "../../../src/leveling/core/builds";
 import { type Campaign, nameIn } from "../../../src/leveling/core/campaign";
-import { type BoardCell, linksText, merchantSearch, onTheWay, pobXml, sheetOf, statLines, treePart } from "../../../src/leveling/core/guide-page";
+import { type BoardCell, linksText, merchantSearch, MOST, onTheWay, pobXml, sheetOf, statLines, treePart } from "../../../src/leveling/core/guide-page";
 import type { Language } from "./copy";
 import { guideCopy } from "./guide-copy";
 import type { RealmId } from "./leagues";
@@ -126,7 +126,9 @@ export class Guide {
   merchant = (gear: Gear[]) => {
     const parts = gear.flatMap((x) => x.search?.stats ?? []).map((k) => this.own.merchant[k]!);
     if (!parts.length) return undefined;
-    return { en: merchantSearch(parts.map((p) => p.en)), cn: merchantSearch(parts.map((p) => p.cn)) };
+    const own = { en: merchantSearch(parts.map((p) => p.en)), cn: merchantSearch(parts.map((p) => p.cn)) };
+    // more stats than the box takes, as a whole chapter may ask for: each piece has its own
+    return own.en.length <= MOST && own.cn.length <= MOST ? own : undefined;
   };
   words = (w: Words) => wordsIn(w, this.lang);
   cls = (name: string) => (this.language === "en" ? name : (words.classes[name] ?? name));

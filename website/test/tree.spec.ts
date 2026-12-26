@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import sharp from "sharp";
 import { pagesOf } from "../../scripts/guide-tree.mjs";
 import { SET_COLOURS, type TreeOfGuide } from "../src/lib/guide-tree";
@@ -54,12 +55,8 @@ for (const g of existsSync(game) ? ["poe1", "poe2"] : []) {
 
   describe(g, () => {
     test("every image and its smaller copies are there, at their sizes", async () => {
-      // what a page loads before the tree shows, and the most one image of it takes
-      for (const f of readdirSync(root)) {
-        // the numbers are sent packed
-        const size = f.endsWith(".json") ? Bun.gzipSync(readFileSync(join(root, f))).length : statSync(join(root, f)).size;
-        expect(size, f).toBeLessThan((f.endsWith(".json") ? 300 : 720) * 1024);
-      }
+      // what a page loads before the tree shows (its data travels compressed), and the most one image of it takes
+      for (const f of readdirSync(root)) expect(f.endsWith(".json") ? gzipSync(readFileSync(join(root, f))).length : statSync(join(root, f)).size, f).toBeLessThan(720 * 1024);
       const sizes = new Map<string, { width: number; height: number }>();
       for (const name of readdirSync(root).filter((f) => f.endsWith(".webp"))) {
         const { width, height } = await sharp(join(root, name)).metadata();

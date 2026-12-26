@@ -1,0 +1,3280 @@
+{
+  "format": 1,
+  "id": "poe1-hierophant-holy-flame-totem",
+  "game": "poe1",
+  "patch": "3.30",
+  "checked": "2026-12-26",
+  "credits": [
+    {
+      "author": "aer0",
+      "title": "Holy Flame Totem Hierophant League Starter",
+      "link": "https://maxroll.gg/poe/build-guides/holy-flame-totem-hierophant-league-starter",
+      "updated": "2026-11-16"
+    }
+  ],
+  "class": "Templar",
+  "ascendancy": "Hierophant",
+  "icon": "Holy Flame Totem",
+  "name": {
+    "en": "Holy Flame Totem Hierophant",
+    "zh-rCN": "圣焰图腾圣宗"
+  },
+  "promise": {
+    "en": "Place totems, keep moving, and let them burn everything.",
+    "zh-rCN": "放下图腾就走位，剩下的交给它们烧。"
+  },
+  "summary": {
+    "en": "Hierophant, in this order: {passive:Pursuit of Faith}, {passive:Ritual of Awakening}, {passive:Arcane Blessing}, {passive:Conviction of Power}. {gem:Holy Flame Totem} is your skill from level 4 to the end. The more totems stand, the more damage and recovery you have.",
+    "zh-rCN": "升华走圣宗，顺序是 {passive:Pursuit of Faith}、{passive:Ritual of Awakening}、{passive:Arcane Blessing}、{passive:Conviction of Power}。{gem:Holy Flame Totem} 从 4 级一直用到最后，场上图腾越多，伤害和回复越高。"
+  },
+  "suits": {
+    "en": "For who wants a safe league start on a budget. Not for who dislikes totems or wants to stand still and take the hits.",
+    "zh-rCN": "适合预算不多、想稳稳开荒的人。不喜欢图腾，或者想站着硬抗的人别选。"
+  },
+  "facts": {
+    "difficulty": {
+      "en": "Safe and comfortable, but you cannot stand still and tank.",
+      "zh-rCN": "安全、舒服，但不能站着硬抗。"
+    },
+    "cost": {
+      "en": "Made to work on a budget. The author's first buy is {unique:Anathema}, on entering tier 16 maps.",
+      "zh-rCN": "低预算就能玩。原作者推荐买的第一件是 {unique:Anathema}，进 T16 时买。"
+    },
+    "online": {
+      "en": "{gem:Holy Flame Totem} from level 4; {term:crit} from early maps.",
+      "zh-rCN": "4 级就有 {gem:Holy Flame Totem}，前期异界转{term:crit}。"
+    }
+  },
+  "tags": {
+    "difficulty": "easy",
+    "cost": "later",
+    "keys": 4
+  },
+  "why": [
+    {
+      "what": {
+        "en": "Why {passive:Ancestral Bond}",
+        "zh-rCN": "为什么点 {passive:Ancestral Bond}"
+      },
+      "because": {
+        "en": "One more totem. You deal no damage yourself any more, but totems and mines still do.",
+        "zh-rCN": "多一个图腾。你自己不再有伤害，但图腾和地雷还有。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why minion passives",
+        "zh-rCN": "为什么点召唤物天赋"
+      },
+      "because": {
+        "en": "{passive:Spiritual Aid} turns minion damage into yours, and {passive:Spiritual Command} makes {gem:Shield Charge} much faster. They can go later.",
+        "zh-rCN": "{passive:Spiritual Aid} 让召唤物伤害也加到你身上，{passive:Spiritual Command} 让 {gem:Shield Charge} 快很多。后期可以洗掉。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why place {gem:Searing Bond}",
+        "zh-rCN": "为什么还要放 {gem:Searing Bond}"
+      },
+      "because": {
+        "en": "{passive:Ritual of Awakening} counts every totem. {gem:Searing Bond} fills the places left over.",
+        "zh-rCN": "{passive:Ritual of Awakening} 按图腾总数给加成，剩下的名额就用 {gem:Searing Bond} 补满。"
+      }
+    }
+  ],
+  "strengths": [
+    {
+      "en": "Clears whole packs and still kills bosses well.",
+      "zh-rCN": "清怪范围大，打首领也不弱。"
+    },
+    {
+      "en": "Block, and strong life and mana recovery.",
+      "zh-rCN": "有格挡，生命和魔力回得快。"
+    },
+    {
+      "en": "The totems work while you dodge.",
+      "zh-rCN": "你躲技能的时候图腾照样输出。"
+    }
+  ],
+  "weaknesses": [
+    {
+      "en": "Cannot stand still and tank.",
+      "zh-rCN": "不能站着硬抗。"
+    },
+    {
+      "en": "The totem playstyle is not for everyone.",
+      "zh-rCN": "图腾玩法不是人人都喜欢。"
+    },
+    {
+      "en": "Too many {gem:Searing Bond} push out your damage totems.",
+      "zh-rCN": "{gem:Searing Bond} 放多了会把输出图腾顶掉。"
+    }
+  ],
+  "rotation": [
+    {
+      "when": {
+        "en": "Packs",
+        "zh-rCN": "清小怪"
+      },
+      "gems": [
+        "Holy Flame Totem"
+      ],
+      "how": {
+        "en": "Run, and place totems as you go.",
+        "zh-rCN": "边跑边放图腾。"
+      }
+    },
+    {
+      "when": {
+        "en": "Packs, from maps on",
+        "zh-rCN": "异界清怪"
+      },
+      "gems": [
+        "Holy Flame Totem",
+        "Searing Bond"
+      ],
+      "how": {
+        "en": "The same, and drop {gem:Searing Bond} on the way so that you always stand at the totem limit.",
+        "zh-rCN": "一样边跑边放，路上补 {gem:Searing Bond}，让图腾数量一直是满的。"
+      }
+    },
+    {
+      "when": {
+        "en": "Bosses in the campaign",
+        "zh-rCN": "剧情首领"
+      },
+      "gems": [
+        "Holy Flame Totem",
+        "Wave of Conviction",
+        "Flammability"
+      ],
+      "how": {
+        "en": "All totems first, then the mine, then the curse. Then only dodge. Do not detonate while the boss is immune.",
+        "zh-rCN": "先放满图腾，再放地雷，然后上诅咒，之后专心躲。首领无敌时别引爆。"
+      }
+    },
+    {
+      "when": {
+        "en": "Bosses in maps",
+        "zh-rCN": "异界首领"
+      },
+      "gems": [
+        "Holy Flame Totem",
+        "Searing Bond",
+        "Pyroclast Mine of Sabotage",
+        "Flammability"
+      ],
+      "how": {
+        "en": "Totems to the limit, a mine near the boss, curses. Detonate a mine from time to time.",
+        "zh-rCN": "图腾放满，首领旁边放地雷，上诅咒。隔一会儿引爆一颗。"
+      }
+    }
+  ],
+  "mechanics": [
+    {
+      "en": "In the endgame the limit is 4 {gem:Holy Flame Totem}, plus some {gem:Searing Bond} by its {term:quality}. Learn your number and watch the icon at the top left.",
+      "zh-rCN": "后期上限是 4 个 {gem:Holy Flame Totem}，再加几个 {gem:Searing Bond}，具体看它的{term:quality}。记住自己的数字，盯着左上角的图标。"
+    },
+    {
+      "en": "A new totem over the limit removes an old one, and that can be a {gem:Holy Flame Totem}.",
+      "zh-rCN": "超过上限时，新图腾会顶掉旧的，顶掉的可能就是 {gem:Holy Flame Totem}。"
+    },
+    {
+      "en": "{gem:Holy Flame Totem} and {gem:Purifying Flame} both leave Consecrated Ground. Stand on it: it regenerates a lot of life.",
+      "zh-rCN": "{gem:Holy Flame Totem} 和 {gem:Purifying Flame} 都会留下奉献地面，站上去能回很多生命。"
+    },
+    {
+      "en": "{gem:Holy Flame Totem} gains projectiles as it levels, so its cone gets wider.",
+      "zh-rCN": "{gem:Holy Flame Totem} 升级会增加投射物，火焰扇面越来越宽。"
+    }
+  ],
+  "ascend": [
+    {
+      "names": [
+        "Pursuit of Faith"
+      ],
+      "when": {
+        "en": "First, by level 39",
+        "zh-rCN": "第一个，39 级前"
+      },
+      "why": {
+        "en": "One more totem, and they are placed much faster.",
+        "zh-rCN": "多一个图腾，放置也快很多。"
+      },
+      "stage": "act3"
+    },
+    {
+      "names": [
+        "Ritual of Awakening"
+      ],
+      "when": {
+        "en": "Second, by level 56",
+        "zh-rCN": "第二个，56 级前"
+      },
+      "why": {
+        "en": "Damage, mana and life for each totem you have out.",
+        "zh-rCN": "每有一个图腾，都加伤害、回魔和回血。"
+      },
+      "stage": "act5"
+    },
+    {
+      "names": [
+        "Arcane Blessing"
+      ],
+      "when": {
+        "en": "Third, by level 67",
+        "zh-rCN": "第三个，67 级前"
+      },
+      "why": {
+        "en": "Totem hits give you {gem:Arcane Surge}, and it does much more: damage, cast speed, mana.",
+        "zh-rCN": "图腾命中就给你 {gem:Arcane Surge}，效果也更强：伤害、施法速度、回魔。"
+      },
+      "stage": "act8"
+    },
+    {
+      "names": [
+        "Conviction of Power"
+      ],
+      "when": {
+        "en": "Last",
+        "zh-rCN": "最后一个"
+      },
+      "why": {
+        "en": "Permanent power and endurance charges: {term:crit} chance and toughness.",
+        "zh-rCN": "常驻暴击球和耐力球：加{term:crit}率，也更硬。"
+      },
+      "stage": "endgame"
+    }
+  ],
+  "variants": {
+    "start": {
+      "en": "The author's one build, from level 1 to the endgame.",
+      "zh-rCN": "原作者的一套构筑，从 1 级到后期。"
+    }
+  },
+  "first": [
+    {
+      "text": {
+        "en": "{unique:Anathema}, when you enter tier 16 maps.",
+        "zh-rCN": "进 T16 后先买 {unique:Anathema}。"
+      }
+    },
+    {
+      "text": {
+        "en": "Then {unique:Cloak of Flame}.",
+        "zh-rCN": "然后是 {unique:Cloak of Flame}。"
+      }
+    },
+    {
+      "text": {
+        "en": "Then an amulet: Replica Dragonfang's Flight, later {unique:Ashes of the Stars}.",
+        "zh-rCN": "然后换项链：先用“龙牙之翔【仿品】”，之后换 {unique:Ashes of the Stars}。"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "start",
+      "name": {
+        "en": "Level 1 to 4",
+        "zh-rCN": "1 到 4 级"
+      },
+      "from": 1,
+      "to": 4,
+      "acts": [
+        "1"
+      ],
+      "goal": {
+        "en": "Reach level 4 and take {gem:Holy Flame Totem}.",
+        "zh-rCN": "升到 4 级，拿 {gem:Holy Flame Totem}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Holy Flame Totem",
+            "Summon Phantasm"
+          ],
+          "role": {
+            "en": "Your skill from here to the end.",
+            "zh-rCN": "从这里一直用到最后。"
+          },
+          "why": {
+            "en": "Both ask for level 4.",
+            "zh-rCN": "两颗都要 4 级。"
+          }
+        },
+        {
+          "gems": [
+            "Purifying Flame",
+            "Arcane Surge"
+          ],
+          "role": {
+            "en": "Cast it yourself.",
+            "zh-rCN": "自己放。"
+          },
+          "why": {
+            "en": "Both can be used from level 1.",
+            "zh-rCN": "两颗 1 级就能用。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Wall"
+          ],
+          "role": {
+            "en": "Extra fire damage for the totems.",
+            "zh-rCN": "给图腾加火焰伤害。"
+          },
+          "why": {
+            "en": "Asks for level 4. Put it between the totems and the enemy.",
+            "zh-rCN": "要 4 级。放在图腾和敌人中间。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Holy Flame Totem"
+        }
+      ],
+      "passives": [],
+      "tree": [],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Wand",
+            "zh-rCN": "法杖"
+          },
+          "want": {
+            "en": "+1 to level of fire spell gems, or a lot of damage added to spells: fire first, cold and lightning will do.",
+            "zh-rCN": "火焰法术宝石等级 +1，或者高额的法术附加伤害：火焰最好，冰霜、闪电也行。"
+          },
+          "why": {
+            "en": "Most of your damage comes from it.",
+            "zh-rCN": "大部分伤害都靠它。"
+          },
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Fire Spell Skill Gems",
+              "explicit|Adds # to # Fire Damage to Spells",
+              "explicit|Adds # to # Cold Damage to Spells",
+              "explicit|Adds # to # Lightning Damage to Spells"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "boots",
+            "belt",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Armour, belt and shield",
+            "zh-rCN": "防具、腰带和盾牌"
+          },
+          "want": {
+            "en": "Linked sockets for your gems before all, then life and resistances.",
+            "zh-rCN": "先保证宝石连得上，再看生命和抗性。"
+          },
+          "search": {
+            "category": "armour",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|+#% to Fire Resistance",
+              "explicit|+#% to Cold Resistance",
+              "explicit|+#% to Lightning Resistance"
+            ],
+            "atLeast": 4
+          }
+        }
+      ],
+      "gearUnordered": true,
+      "steps": [
+        {
+          "id": "purify",
+          "text": {
+            "en": "{area:1_1_1}: {gem:Purifying Flame} is a reward of the quest here.",
+            "zh-rCN": "{area:1_1_1}：这里的任务奖励可以选 {gem:Purifying Flame}。"
+          }
+        },
+        {
+          "id": "phantasm",
+          "text": {
+            "en": "{area:1_1_2a}: the quest here gives {gem:Arcane Surge}; after it Nessa sells {gem:Summon Phantasm}.",
+            "zh-rCN": "{area:1_1_2a}：这里的任务奖励可以选 {gem:Arcane Surge}，之后奈莎会卖 {gem:Summon Phantasm}。"
+          }
+        },
+        {
+          "id": "totem",
+          "text": {
+            "en": "{area:1_1_3}: the quest with the eggs gives {gem:Holy Flame Totem}; after it Nessa sells {gem:Flame Wall}.",
+            "zh-rCN": "{area:1_1_3}：“打破鸟蛋”的奖励可以选 {gem:Holy Flame Totem}，之后奈莎会卖 {gem:Flame Wall}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{gem:Holy Flame Totem} at level 4: already the skill you end with.",
+        "zh-rCN": "4 级的 {gem:Holy Flame Totem}：从现在用到最后。"
+      }
+    },
+    {
+      "id": "act1",
+      "name": {
+        "en": "Level 4 to 12",
+        "zh-rCN": "4 到 12 级"
+      },
+      "from": 4,
+      "to": 12,
+      "acts": [
+        "1"
+      ],
+      "goal": {
+        "en": "{gem:Holy Flame Totem}, helped by your own {gem:Purifying Flame}.",
+        "zh-rCN": "主用 {gem:Holy Flame Totem}，自己放 {gem:Purifying Flame} 补伤害。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Holy Flame Totem",
+            "Infused Channelling",
+            "Combustion"
+          ],
+          "role": {
+            "en": "Your main skill.",
+            "zh-rCN": "主技能。"
+          },
+          "why": {
+            "en": "{gem:Combustion} asks for level 8.",
+            "zh-rCN": "{gem:Combustion} 要 8 级。"
+          }
+        },
+        {
+          "gems": [
+            "Purifying Flame",
+            "Added Fire Damage",
+            "Arcane Surge"
+          ],
+          "role": {
+            "en": "Cast it yourself.",
+            "zh-rCN": "自己放。"
+          },
+          "why": {
+            "en": "The totems need its damage this early. Both skills leave Consecrated Ground: stand on it. {gem:Added Fire Damage} asks for level 8.",
+            "zh-rCN": "这时图腾还需要它补伤害。两个技能都会留下奉献地面，站在上面打。{gem:Added Fire Damage} 要 8 级。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Wall"
+          ],
+          "role": {
+            "en": "Extra fire damage for the totems.",
+            "zh-rCN": "给图腾加火焰伤害。"
+          },
+          "why": {
+            "en": "Put it between the totems and the enemy: what they shoot through it hits harder.",
+            "zh-rCN": "放在图腾和敌人中间，穿过火墙的火焰伤害更高。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Momentum"
+          ],
+          "role": {
+            "en": "Movement. Needs a shield.",
+            "zh-rCN": "位移，必须装备盾牌。"
+          },
+          "why": {
+            "en": "No quest gives {gem:Momentum}. Siosa is the first to sell it, in act 3.",
+            "zh-rCN": "没有任务会给 {gem:Momentum}，最早是第 3 章的萨欧赛开始卖。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink"
+          ],
+          "role": {
+            "en": "A short teleport.",
+            "zh-rCN": "短距离闪现。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Holy Flame Totem"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Retribution"
+          ],
+          "why": {
+            "en": "Damage and cast speed.",
+            "zh-rCN": "伤害和施法速度。"
+          }
+        },
+        {
+          "names": [
+            "Discipline and Training"
+          ],
+          "why": {
+            "en": "Life.",
+            "zh-rCN": "生命。"
+          }
+        },
+        {
+          "names": [
+            "Light of Divinity",
+            "Holy Dominion"
+          ],
+          "why": {
+            "en": "Spell and elemental damage, and resistances.",
+            "zh-rCN": "法术伤害、元素伤害，还有抗性。"
+          }
+        }
+      ],
+      "tree": [63965, 35724, 4568, 9294, 420, 49254, 1203, 41472, 44799, 54694, 33435],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Wand",
+            "zh-rCN": "法杖"
+          },
+          "want": {
+            "en": "+1 to level of fire spell gems, or a lot of damage added to spells: fire first, cold and lightning will do.",
+            "zh-rCN": "火焰法术宝石等级 +1，或者高额的法术附加伤害：火焰最好，冰霜、闪电也行。"
+          },
+          "why": {
+            "en": "Most of your damage comes from it.",
+            "zh-rCN": "大部分伤害都靠它。"
+          },
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Fire Spell Skill Gems",
+              "explicit|Adds # to # Fire Damage to Spells",
+              "explicit|Adds # to # Cold Damage to Spells",
+              "explicit|Adds # to # Lightning Damage to Spells"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "boots",
+            "belt",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Armour, belt and shield",
+            "zh-rCN": "防具、腰带和盾牌"
+          },
+          "want": {
+            "en": "Linked sockets for your gems before all, then life and resistances.",
+            "zh-rCN": "先保证宝石连得上，再看生命和抗性。"
+          },
+          "search": {
+            "category": "armour",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|+#% to Fire Resistance",
+              "explicit|+#% to Cold Resistance",
+              "explicit|+#% to Lightning Resistance"
+            ],
+            "atLeast": 4
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Ring",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Cold resistance for Merveil.",
+            "zh-rCN": "打莫薇儿用的冰霜抗性。"
+          },
+          "bases": [
+            "Sapphire Ring"
+          ],
+          "why": {
+            "en": "A vendor gives you one for a {base:Iron Ring} with a blue gem.",
+            "zh-rCN": "把 {base:Iron Ring} 和一颗蓝色宝石一起卖给商人就能换到。"
+          },
+          "when": {
+            "en": "Before Merveil.",
+            "zh-rCN": "打莫薇儿之前。"
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Strength, to meet what gems and gear ask for.",
+            "zh-rCN": "补力量，满足宝石和装备的需求。"
+          },
+          "bases": [
+            "Amber Amulet"
+          ]
+        }
+      ],
+      "gearUnordered": true,
+      "steps": [
+        {
+          "id": "ring",
+          "text": {
+            "en": "{area:1_1_11_2}: wear a {base:Sapphire Ring} against Merveil.",
+            "zh-rCN": "{area:1_1_11_2}：打莫薇儿前戴上 {base:Sapphire Ring}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{gem:Holy Flame Totem} gains projectiles as it levels.",
+        "zh-rCN": "{gem:Holy Flame Totem} 升级会增加投射物。"
+      },
+      "ready": {
+        "before": {
+          "en": "Merveil",
+          "zh-rCN": "莫薇儿"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "A {base:Sapphire Ring}",
+              "zh-rCN": "一枚 {base:Sapphire Ring}"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You lack Strength or Dexterity for a gem or an item.",
+            "zh-rCN": "力量或敏捷不够，用不了宝石或装备。"
+          },
+          "fix": {
+            "en": "Craft the attribute at the bench for an Orb of Augmentation; for Strength an {base:Amber Amulet} helps too.",
+            "zh-rCN": "用 1 个增幅石在工艺台上做属性，缺力量还可以戴 {base:Amber Amulet}。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act2",
+      "name": {
+        "en": "Level 12 to 18",
+        "zh-rCN": "12 到 18 级"
+      },
+      "from": 12,
+      "to": 18,
+      "acts": [
+        "2"
+      ],
+      "goal": {
+        "en": "At level 16 swap {gem:Purifying Flame} for mines with {gem:Wave of Conviction}.",
+        "zh-rCN": "16 级把 {gem:Purifying Flame} 换成 {gem:Wave of Conviction} 地雷。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Holy Flame Totem",
+            "Infused Channelling",
+            "Added Fire Damage",
+            "Elemental Focus"
+          ],
+          "role": {
+            "en": "Your damage.",
+            "zh-rCN": "主要输出。"
+          },
+          "why": {
+            "en": "{gem:Elemental Focus} asks for level 18.",
+            "zh-rCN": "{gem:Elemental Focus} 要 18 级才能用。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Wall",
+            "Arcane Surge"
+          ],
+          "role": {
+            "en": "Extra fire damage for the totems.",
+            "zh-rCN": "给图腾加火焰伤害。"
+          },
+          "why": {
+            "en": "Put it between the totems and the enemy: what they shoot through it hits harder.",
+            "zh-rCN": "放在图腾和敌人中间，穿过火墙的火焰伤害更高。"
+          }
+        },
+        {
+          "gems": [
+            "Wave of Conviction",
+            "Blastchain Mine",
+            "Combustion"
+          ],
+          "role": {
+            "en": "A mine for bosses: {term:exposure} and the debuff of {gem:Combustion}.",
+            "zh-rCN": "打首领用的地雷：上{term:exposure}和 {gem:Combustion} 的减益。"
+          },
+          "why": {
+            "en": "Why a mine: with {passive:Ancestral Bond} your own skills deal no damage, mines still do.",
+            "zh-rCN": "为什么用地雷：点了 {passive:Ancestral Bond} 后你自己的技能没有伤害，地雷还有。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Momentum"
+          ],
+          "role": {
+            "en": "Movement. Needs a shield.",
+            "zh-rCN": "位移，必须装备盾牌。"
+          },
+          "why": {
+            "en": "No quest gives {gem:Momentum}. Siosa is the first to sell it, in act 3.",
+            "zh-rCN": "没有任务会给 {gem:Momentum}，最早是第 3 章的萨欧赛开始卖。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink"
+          ],
+          "role": {
+            "en": "A short teleport.",
+            "zh-rCN": "短距离闪现。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Purity"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Clarity"
+          ],
+          "role": {
+            "en": "Mana. Stop levelling it at level 5.",
+            "zh-rCN": "回魔，升到 5 级就停。"
+          },
+          "why": {
+            "en": "Higher levels reserve too much of your mana.",
+            "zh-rCN": "等级再高，保留的魔力就太多了。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Holy Flame Totem"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Explosive Impact"
+          ],
+          "why": {
+            "en": "Fire damage and a larger area.",
+            "zh-rCN": "火焰伤害和范围。"
+          },
+          "masteries": [
+            {
+              "of": "Explosive Impact",
+              "stat": "40% of Physical Damage Converted to Fire Damage",
+              "text": {
+                "en": "Turns part of your physical damage into fire.",
+                "zh-rCN": "把一部分物理伤害转成火焰。"
+              }
+            }
+          ]
+        }
+      ],
+      "tree": [63965, 35724, 4568, 9294, 420, 49254, 1203, 41472, 44799, 54694, 33435, 17735, 58402, 6764, 40366, 885, 37163, 24324, 63268],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Wand",
+            "zh-rCN": "法杖"
+          },
+          "want": {
+            "en": "+1 to level of fire spell gems, or a lot of damage added to spells: fire first, cold and lightning will do.",
+            "zh-rCN": "火焰法术宝石等级 +1，或者高额的法术附加伤害：火焰最好，冰霜、闪电也行。"
+          },
+          "why": {
+            "en": "Most of your damage comes from it.",
+            "zh-rCN": "大部分伤害都靠它。"
+          },
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Fire Spell Skill Gems",
+              "explicit|Adds # to # Fire Damage to Spells",
+              "explicit|Adds # to # Cold Damage to Spells",
+              "explicit|Adds # to # Lightning Damage to Spells"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "boots",
+            "belt",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Armour, belt and shield",
+            "zh-rCN": "防具、腰带和盾牌"
+          },
+          "want": {
+            "en": "Linked sockets for your gems before all, then life and resistances.",
+            "zh-rCN": "先保证宝石连得上，再看生命和抗性。"
+          },
+          "search": {
+            "category": "armour",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|+#% to Fire Resistance",
+              "explicit|+#% to Cold Resistance",
+              "explicit|+#% to Lightning Resistance"
+            ],
+            "atLeast": 4
+          }
+        }
+      ],
+      "gearUnordered": true,
+      "steps": [
+        {
+          "id": "woc",
+          "text": {
+            "en": "{area:1_2_6_2}: the quest here opens {gem:Wave of Conviction}, {gem:Herald of Ash} and {gem:Herald of Purity}. Take one, buy the others from Yeena.",
+            "zh-rCN": "{area:1_2_6_2}：这里的任务解锁 {gem:Wave of Conviction}、{gem:Herald of Ash} 和 {gem:Herald of Purity}。选一颗，其余找伊娜买。"
+          }
+        },
+        {
+          "id": "alira",
+          "text": {
+            "en": "{area:1_2_9}: help Alira.",
+            "zh-rCN": "{area:1_2_9}：帮助阿莉亚。"
+          }
+        },
+        {
+          "id": "focus",
+          "text": {
+            "en": "{area:1_2_10}: kill the Weaver for {gem:Elemental Focus}.",
+            "zh-rCN": "{area:1_2_10}：击败巨蛛之母，拿 {gem:Elemental Focus}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{gem:Wave of Conviction} mines at level 16: extra damage, and {term:exposure}.",
+        "zh-rCN": "16 级的 {gem:Wave of Conviction} 地雷：补伤害，还上{term:exposure}。"
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You run out of mana.",
+            "zh-rCN": "魔力不够用。"
+          },
+          "fix": {
+            "en": "Keep {gem:Clarity} at level 5.",
+            "zh-rCN": "{gem:Clarity} 停在 5 级。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act3",
+      "name": {
+        "en": "Level 18 to 39",
+        "zh-rCN": "18 到 39 级"
+      },
+      "from": 18,
+      "to": 39,
+      "acts": [
+        "2",
+        "3",
+        "4"
+      ],
+      "goal": {
+        "en": "{passive:Ancestral Bond}, the first ascendancy, and a fifth link for the totem.",
+        "zh-rCN": "点出 {passive:Ancestral Bond}，拿第一次升华，图腾用到五连。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Holy Flame Totem",
+            "Infused Channelling",
+            "Added Fire Damage",
+            "Elemental Focus",
+            "Inspiration"
+          ],
+          "role": {
+            "en": "Your damage.",
+            "zh-rCN": "主要输出。"
+          },
+          "why": {
+            "en": "{gem:Inspiration} is new here. It asks for level 31.",
+            "zh-rCN": "这一阶段新加 {gem:Inspiration}，31 级才能用。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Wall",
+            "Arcane Surge"
+          ],
+          "role": {
+            "en": "Extra fire damage for the totems.",
+            "zh-rCN": "给图腾加火焰伤害。"
+          },
+          "why": {
+            "en": "Put it between the totems and the enemy: what they shoot through it hits harder.",
+            "zh-rCN": "放在图腾和敌人中间，穿过火墙的火焰伤害更高。"
+          }
+        },
+        {
+          "gems": [
+            "Wave of Conviction",
+            "Blastchain Mine",
+            "Combustion"
+          ],
+          "role": {
+            "en": "A mine for bosses: {term:exposure} and the debuff of {gem:Combustion}.",
+            "zh-rCN": "打首领用的地雷：上{term:exposure}和 {gem:Combustion} 的减益。"
+          },
+          "why": {
+            "en": "Why a mine: with {passive:Ancestral Bond} your own skills deal no damage, mines still do.",
+            "zh-rCN": "为什么用地雷：点了 {passive:Ancestral Bond} 后你自己的技能没有伤害，地雷还有。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Momentum"
+          ],
+          "role": {
+            "en": "Movement. Needs a shield.",
+            "zh-rCN": "位移，必须装备盾牌。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink"
+          ],
+          "role": {
+            "en": "A short teleport.",
+            "zh-rCN": "短距离闪现。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Purity"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Clarity"
+          ],
+          "role": {
+            "en": "Mana. Stop levelling it at level 5.",
+            "zh-rCN": "回魔，升到 5 级就停。"
+          },
+          "why": {
+            "en": "Higher levels reserve too much of your mana.",
+            "zh-rCN": "等级再高，保留的魔力就太多了。"
+          }
+        },
+        {
+          "gems": [
+            "Flammability"
+          ],
+          "role": {
+            "en": "The curse for bosses.",
+            "zh-rCN": "打首领的诅咒。"
+          },
+          "why": {
+            "en": "It asks for level 24.",
+            "zh-rCN": "24 级才能用。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Holy Flame Totem"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Ancestral Bond"
+          ],
+          "why": {
+            "en": "One more totem. Your own skills deal no damage any more; totems and mines still do.",
+            "zh-rCN": "多一个图腾。你自己的技能不再有伤害，图腾和地雷还有。"
+          }
+        },
+        {
+          "names": [
+            "Elemental Overload"
+          ],
+          "why": {
+            "en": "40% more elemental damage after a {term:crit}, but crits deal no extra damage. Refund it when you turn to crit.",
+            "zh-rCN": "打出{term:crit}后元素伤害总增 40%，但暴击没有额外伤害。转暴击时要洗掉。"
+          }
+        },
+        {
+          "names": [
+            "Redemption",
+            "Spiritual Aid",
+            "Righteous Army"
+          ],
+          "why": {
+            "en": "{passive:Spiritual Aid} makes minion damage count for you.",
+            "zh-rCN": "{passive:Spiritual Aid} 让召唤物伤害也算到你身上。"
+          }
+        },
+        {
+          "names": [
+            "Purity of Flesh"
+          ],
+          "why": {
+            "en": "Life and chaos resistance.",
+            "zh-rCN": "生命和混沌抗性。"
+          }
+        },
+        {
+          "names": [
+            "Spiritual Command"
+          ],
+          "why": {
+            "en": "Minion attack speed counts for you: a much faster {gem:Shield Charge}.",
+            "zh-rCN": "召唤物攻速也加给你，{gem:Shield Charge} 快很多。"
+          }
+        },
+        {
+          "names": [
+            "Primal Manifestation"
+          ],
+          "why": {
+            "en": "Totem damage, life and duration.",
+            "zh-rCN": "图腾伤害、生命和持续时间。"
+          },
+          "masteries": [
+            {
+              "of": "Primal Manifestation",
+              "stat": "Totems Taunt Enemies around them for 1 second when Summoned",
+              "text": {
+                "en": "New totems taunt the enemies around them for a second.",
+                "zh-rCN": "新图腾会嘲讽周围敌人 1 秒。"
+              }
+            }
+          ]
+        }
+      ],
+      "tree": [63965, 35724, 4568, 9294, 420, 49254, 1203, 41472, 44799, 54694, 33435, 17735, 58402, 6764, 40366, 885, 37163, 24324, 63268, 14057, 9386, 5743, 64210, 41970, 42760, 55332, 22088, 26270, 25332, 29106, 15046, 38989, 4177, 35260, 19103, 58218, 24824, 9505, 53677, 43689, 4300, 65159, 31520, 63635, 34487],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Wand",
+            "zh-rCN": "法杖"
+          },
+          "want": {
+            "en": "+1 to level of fire spell gems, or a lot of damage added to spells: fire first, cold and lightning will do.",
+            "zh-rCN": "火焰法术宝石等级 +1，或者高额的法术附加伤害：火焰最好，冰霜、闪电也行。"
+          },
+          "why": {
+            "en": "Most of your damage comes from it.",
+            "zh-rCN": "大部分伤害都靠它。"
+          },
+          "when": {
+            "en": "In act 3, with the recipe below.",
+            "zh-rCN": "第 3 章，用下面的配方。"
+          },
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Fire Spell Skill Gems",
+              "explicit|Adds # to # Fire Damage to Spells",
+              "explicit|Adds # to # Cold Damage to Spells",
+              "explicit|Adds # to # Lightning Damage to Spells"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "boots",
+            "belt",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Armour, belt and shield",
+            "zh-rCN": "防具、腰带和盾牌"
+          },
+          "want": {
+            "en": "Linked sockets for your gems before all, then life and resistances.",
+            "zh-rCN": "先保证宝石连得上，再看生命和抗性。"
+          },
+          "search": {
+            "category": "armour",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|+#% to Fire Resistance",
+              "explicit|+#% to Cold Resistance",
+              "explicit|+#% to Lightning Resistance"
+            ],
+            "atLeast": 4
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Fire, cold and lightning resistance, as near 75% as you can.",
+            "zh-rCN": "火、冰、电抗性，尽量接近 75%。"
+          },
+          "bases": [
+            "Two-Stone Ring"
+          ],
+          "when": {
+            "en": "From level 20.",
+            "zh-rCN": "20 级起。"
+          }
+        }
+      ],
+      "gearUnordered": true,
+      "steps": [
+        {
+          "id": "curse",
+          "text": {
+            "en": "{area:1_3_3_1}: the quest here opens {gem:Flammability}.",
+            "zh-rCN": "{area:1_3_3_1}：这里的任务解锁 {gem:Flammability}。"
+          }
+        },
+        {
+          "id": "recipe",
+          "text": {
+            "en": "{area:1_3_8_2}: beside Lady Dialla, on the left, lies a crafting recipe for fire damage added to spells. Put it on your wand.",
+            "zh-rCN": "{area:1_3_8_2}：达拉夫人旁边靠左有一个工艺配方，给法术附加火焰伤害，做到法杖上。"
+          }
+        },
+        {
+          "id": "siosa",
+          "text": {
+            "en": "{area:1_3_17_1}: after his quest Siosa sells {gem:Inspiration} and {gem:Momentum}.",
+            "zh-rCN": "{area:1_3_17_1}：做完萨欧赛的任务，他会卖 {gem:Inspiration} 和 {gem:Momentum}。"
+          }
+        },
+        {
+          "id": "lab1",
+          "text": {
+            "en": "{area:Labyrinth_Airlock}: do the first {term:lab} for {passive:Pursuit of Faith}.",
+            "zh-rCN": "{area:Labyrinth_Airlock}：打第一次{term:lab}，拿 {passive:Pursuit of Faith}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "The recipe for added fire damage on your wand, then {passive:Pursuit of Faith}.",
+        "zh-rCN": "法杖做上附加火焰伤害，然后是 {passive:Pursuit of Faith}。"
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Your own spells do nothing.",
+            "zh-rCN": "自己放的法术没伤害。"
+          },
+          "fix": {
+            "en": "That is {passive:Ancestral Bond}: use totems and mines.",
+            "zh-rCN": "这是 {passive:Ancestral Bond} 的效果，用图腾和地雷打。"
+          }
+        },
+        {
+          "problem": {
+            "en": "You run out of mana.",
+            "zh-rCN": "魔力不够用。"
+          },
+          "fix": {
+            "en": "Do not level {gem:Clarity} past 5. Take {passive:Deep Thoughts} early with its mastery of 5 mana per second.",
+            "zh-rCN": "{gem:Clarity} 别超过 5 级。提前点 {passive:Deep Thoughts}，专精选每秒回 5 魔力。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act5",
+      "name": {
+        "en": "Level 39 to 56",
+        "zh-rCN": "39 到 56 级"
+      },
+      "from": 39,
+      "to": 56,
+      "acts": [
+        "5",
+        "6",
+        "7"
+      ],
+      "goal": {
+        "en": "The same links. Mana, life and fire damage on the tree, and {passive:Ritual of Awakening}.",
+        "zh-rCN": "连线不变。天赋补魔力、生命和火焰伤害，拿到 {passive:Ritual of Awakening}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Holy Flame Totem",
+            "Infused Channelling",
+            "Added Fire Damage",
+            "Elemental Focus",
+            "Inspiration"
+          ],
+          "role": {
+            "en": "Your damage.",
+            "zh-rCN": "主要输出。"
+          },
+          "why": {
+            "en": "{gem:Inspiration} is new here. It asks for level 31.",
+            "zh-rCN": "这一阶段新加 {gem:Inspiration}，31 级才能用。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Wall",
+            "Arcane Surge"
+          ],
+          "role": {
+            "en": "Extra fire damage for the totems.",
+            "zh-rCN": "给图腾加火焰伤害。"
+          },
+          "why": {
+            "en": "Put it between the totems and the enemy: what they shoot through it hits harder.",
+            "zh-rCN": "放在图腾和敌人中间，穿过火墙的火焰伤害更高。"
+          }
+        },
+        {
+          "gems": [
+            "Wave of Conviction",
+            "Blastchain Mine",
+            "Combustion"
+          ],
+          "role": {
+            "en": "A mine for bosses: {term:exposure} and the debuff of {gem:Combustion}.",
+            "zh-rCN": "打首领用的地雷：上{term:exposure}和 {gem:Combustion} 的减益。"
+          },
+          "why": {
+            "en": "Why a mine: with {passive:Ancestral Bond} your own skills deal no damage, mines still do.",
+            "zh-rCN": "为什么用地雷：点了 {passive:Ancestral Bond} 后你自己的技能没有伤害，地雷还有。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Momentum"
+          ],
+          "role": {
+            "en": "Movement. Needs a shield.",
+            "zh-rCN": "位移，必须装备盾牌。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink"
+          ],
+          "role": {
+            "en": "A short teleport.",
+            "zh-rCN": "短距离闪现。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Purity"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Clarity"
+          ],
+          "role": {
+            "en": "Mana. Stop levelling it at level 5.",
+            "zh-rCN": "回魔，升到 5 级就停。"
+          },
+          "why": {
+            "en": "Higher levels reserve too much of your mana.",
+            "zh-rCN": "等级再高，保留的魔力就太多了。"
+          }
+        },
+        {
+          "gems": [
+            "Flammability"
+          ],
+          "role": {
+            "en": "The curse for bosses.",
+            "zh-rCN": "打首领的诅咒。"
+          },
+          "why": {
+            "en": "It asks for level 24.",
+            "zh-rCN": "24 级才能用。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Holy Flame Totem"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Cruel Preparation"
+          ],
+          "why": {
+            "en": "Life and resistances.",
+            "zh-rCN": "生命和抗性。"
+          }
+        },
+        {
+          "names": [
+            "Heart of Flame"
+          ],
+          "why": {
+            "en": "Fire damage that goes through resistance.",
+            "zh-rCN": "火焰伤害，还能穿透抗性。"
+          },
+          "masteries": [
+            {
+              "of": "Heart of Flame",
+              "stat": "40% of Physical Damage Converted to Fire Damage",
+              "text": {
+                "en": "The same effect as before, now on this mastery.",
+                "zh-rCN": "效果和之前一样，改点在这个专精上。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Explosive Impact"
+          ],
+          "why": {
+            "en": "You keep it; only its mastery changes.",
+            "zh-rCN": "天赋保留，只换专精。"
+          },
+          "masteries": [
+            {
+              "of": "Explosive Impact",
+              "stat": "Critical Strikes do not inherently Ignite / 100% increased Damage with Hits against Ignited Enemies",
+              "text": {
+                "en": "Much more damage against ignited enemies; crits no longer ignite by themselves.",
+                "zh-rCN": "对被点燃的敌人伤害大增，但暴击不再必定点燃。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Deep Thoughts"
+          ],
+          "why": {
+            "en": "Mana. Take it early if you run dry.",
+            "zh-rCN": "魔力。不够用就早点点它。"
+          },
+          "masteries": [
+            {
+              "of": "Deep Thoughts",
+              "stat": "Regenerate 5 Mana per second",
+              "text": {
+                "en": "5 mana per second.",
+                "zh-rCN": "每秒回 5 魔力。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Arcane Capacitor"
+          ],
+          "why": {
+            "en": "Mana, and a stronger {gem:Arcane Surge}.",
+            "zh-rCN": "魔力，{gem:Arcane Surge} 效果更强。"
+          },
+          "masteries": [
+            {
+              "of": "Arcane Capacitor",
+              "stat": "12% increased Mana Reservation Efficiency of Skills",
+              "text": {
+                "en": "Heralds and auras hold back less mana.",
+                "zh-rCN": "捷和光环少占魔力。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Arcanist's Dominion"
+          ],
+          "why": {
+            "en": "Spell damage and cast speed.",
+            "zh-rCN": "法术伤害和施法速度。"
+          }
+        },
+        {
+          "names": [
+            "Fire Walker"
+          ],
+          "why": {
+            "en": "Fire damage, cast speed and fire resistance.",
+            "zh-rCN": "火焰伤害、施法速度和火抗。"
+          }
+        },
+        {
+          "names": [
+            "Heart and Soul"
+          ],
+          "why": {
+            "en": "Life and mana.",
+            "zh-rCN": "生命和魔力。"
+          }
+        }
+      ],
+      "tree": [63965, 35724, 4568, 9294, 420, 49254, 1203, 41472, 44799, 54694, 33435, 17735, 58402, 6764, 40366, 885, 37163, 24324, 63268, 14057, 9386, 5743, 64210, 41970, 42760, 55332, 22088, 26270, 25332, 29106, 15046, 38989, 4177, 35260, 19103, 58218, 24824, 9505, 53677, 43689, 4300, 65159, 31520, 63635, 34487, 14021, 7938, 1031, 33755, 21958, 14936, 44184, 61804, 14040, 18715, 10893, 60501, 34927, 29781, 24362, 53188, 22472, 57167, 51108, 44948, 4397, 11420, 4184, 34661, 48362, 27203],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Wand",
+            "zh-rCN": "法杖"
+          },
+          "want": {
+            "en": "+1 to level of fire spell gems, or a lot of damage added to spells: fire first, cold and lightning will do.",
+            "zh-rCN": "火焰法术宝石等级 +1，或者高额的法术附加伤害：火焰最好，冰霜、闪电也行。"
+          },
+          "why": {
+            "en": "Most of your damage comes from it.",
+            "zh-rCN": "大部分伤害都靠它。"
+          },
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Fire Spell Skill Gems",
+              "explicit|Adds # to # Fire Damage to Spells",
+              "explicit|Adds # to # Cold Damage to Spells",
+              "explicit|Adds # to # Lightning Damage to Spells"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "boots",
+            "belt",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Armour, belt and shield",
+            "zh-rCN": "防具、腰带和盾牌"
+          },
+          "want": {
+            "en": "Linked sockets for your gems before all, then life and resistances.",
+            "zh-rCN": "先保证宝石连得上，再看生命和抗性。"
+          },
+          "search": {
+            "category": "armour",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|+#% to Fire Resistance",
+              "explicit|+#% to Cold Resistance",
+              "explicit|+#% to Lightning Resistance"
+            ],
+            "atLeast": 4
+          }
+        }
+      ],
+      "gearUnordered": true,
+      "steps": [
+        {
+          "id": "lab2",
+          "text": {
+            "en": "Do the second {term:lab} for {passive:Ritual of Awakening}.",
+            "zh-rCN": "打第二次{term:lab}，拿 {passive:Ritual of Awakening}。"
+          }
+        },
+        {
+          "id": "cap",
+          "text": {
+            "en": "The more totems you place, the more this passive gives.",
+            "zh-rCN": "图腾放得越多，这个天赋给得越多。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{passive:Ritual of Awakening}: every totem adds damage, mana and life.",
+        "zh-rCN": "{passive:Ritual of Awakening}：每个图腾都加伤害、回魔和回血。"
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Your damage feels low.",
+            "zh-rCN": "感觉伤害低。"
+          },
+          "fix": {
+            "en": "Make sure you always stand at the totem limit.",
+            "zh-rCN": "确认图腾一直是满的。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act8",
+      "name": {
+        "en": "Level 56 to 67",
+        "zh-rCN": "56 到 67 级"
+      },
+      "from": 56,
+      "to": 67,
+      "acts": [
+        "8",
+        "9",
+        "10"
+      ],
+      "goal": {
+        "en": "Still the same links. {passive:Arcane Blessing}, and resistances for maps.",
+        "zh-rCN": "连线还是不变。拿 {passive:Arcane Blessing}，把抗性补好准备进异界。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Holy Flame Totem",
+            "Infused Channelling",
+            "Added Fire Damage",
+            "Elemental Focus",
+            "Inspiration"
+          ],
+          "role": {
+            "en": "Your damage.",
+            "zh-rCN": "主要输出。"
+          },
+          "why": {
+            "en": "{gem:Inspiration} is new here. It asks for level 31.",
+            "zh-rCN": "这一阶段新加 {gem:Inspiration}，31 级才能用。"
+          }
+        },
+        {
+          "gems": [
+            "Flame Wall",
+            "Arcane Surge"
+          ],
+          "role": {
+            "en": "Extra fire damage for the totems.",
+            "zh-rCN": "给图腾加火焰伤害。"
+          },
+          "why": {
+            "en": "Put it between the totems and the enemy: what they shoot through it hits harder.",
+            "zh-rCN": "放在图腾和敌人中间，穿过火墙的火焰伤害更高。"
+          }
+        },
+        {
+          "gems": [
+            "Wave of Conviction",
+            "Blastchain Mine",
+            "Combustion"
+          ],
+          "role": {
+            "en": "A mine for bosses: {term:exposure} and the debuff of {gem:Combustion}.",
+            "zh-rCN": "打首领用的地雷：上{term:exposure}和 {gem:Combustion} 的减益。"
+          },
+          "why": {
+            "en": "Why a mine: with {passive:Ancestral Bond} your own skills deal no damage, mines still do.",
+            "zh-rCN": "为什么用地雷：点了 {passive:Ancestral Bond} 后你自己的技能没有伤害，地雷还有。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Momentum"
+          ],
+          "role": {
+            "en": "Movement. Needs a shield.",
+            "zh-rCN": "位移，必须装备盾牌。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink"
+          ],
+          "role": {
+            "en": "A short teleport.",
+            "zh-rCN": "短距离闪现。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Purity"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Clarity"
+          ],
+          "role": {
+            "en": "Mana. Stop levelling it at level 5.",
+            "zh-rCN": "回魔，升到 5 级就停。"
+          },
+          "why": {
+            "en": "Higher levels reserve too much of your mana.",
+            "zh-rCN": "等级再高，保留的魔力就太多了。"
+          }
+        },
+        {
+          "gems": [
+            "Flammability"
+          ],
+          "role": {
+            "en": "The curse for bosses.",
+            "zh-rCN": "打首领的诅咒。"
+          },
+          "why": {
+            "en": "It asks for level 24.",
+            "zh-rCN": "24 级才能用。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Holy Flame Totem"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Devotion"
+          ],
+          "why": {
+            "en": "Life, and a better Consecrated Ground.",
+            "zh-rCN": "生命，奉献地面效果更好。"
+          },
+          "masteries": [
+            {
+              "of": "Devotion",
+              "stat": "Skills Cost Life instead of 15% of Mana Cost",
+              "text": {
+                "en": "Part of each cost is paid with life.",
+                "zh-rCN": "一部分消耗改用生命付。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Shamanistic Fury"
+          ],
+          "why": {
+            "en": "Totem damage, placed faster.",
+            "zh-rCN": "图腾伤害，放得更快。"
+          },
+          "masteries": [
+            {
+              "of": "Shamanistic Fury",
+              "stat": "5% of Damage from Hits is taken from your nearest Totem's Life before you",
+              "text": {
+                "en": "The nearest totem takes a part of each hit for you.",
+                "zh-rCN": "最近的图腾替你分担一部分伤害。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Divine Judgement"
+          ],
+          "why": {
+            "en": "Elemental damage.",
+            "zh-rCN": "元素伤害。"
+          }
+        },
+        {
+          "names": [
+            "Divine Fury"
+          ],
+          "why": {
+            "en": "Extra fire damage, and it goes through resistance.",
+            "zh-rCN": "附加火焰伤害，还能穿透抗性。"
+          }
+        }
+      ],
+      "tree": [63965, 35724, 4568, 9294, 420, 49254, 1203, 41472, 44799, 54694, 33435, 17735, 58402, 6764, 40366, 885, 37163, 24324, 63268, 14057, 9386, 5743, 64210, 41970, 42760, 55332, 22088, 26270, 25332, 29106, 15046, 38989, 4177, 35260, 19103, 58218, 24824, 9505, 53677, 43689, 4300, 65159, 31520, 63635, 34487, 14021, 7938, 1031, 33755, 21958, 14936, 44184, 61804, 14040, 18715, 10893, 60501, 34927, 29781, 24362, 53188, 22472, 57167, 51108, 44948, 4397, 11420, 4184, 34661, 48362, 27203, 60472, 23027, 6712, 36949, 44202, 29353, 11431, 24157, 53757, 38377, 29061, 55993, 8198, 13164, 31153, 44347, 41415],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Wand",
+            "zh-rCN": "法杖"
+          },
+          "want": {
+            "en": "+1 to level of fire spell gems, or a lot of damage added to spells: fire first, cold and lightning will do.",
+            "zh-rCN": "火焰法术宝石等级 +1，或者高额的法术附加伤害：火焰最好，冰霜、闪电也行。"
+          },
+          "why": {
+            "en": "Most of your damage comes from it.",
+            "zh-rCN": "大部分伤害都靠它。"
+          },
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Fire Spell Skill Gems",
+              "explicit|Adds # to # Fire Damage to Spells",
+              "explicit|Adds # to # Cold Damage to Spells",
+              "explicit|Adds # to # Lightning Damage to Spells"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "boots",
+            "belt",
+            "offhand",
+            "ring",
+            "amulet"
+          ],
+          "slot": {
+            "en": "Everything else",
+            "zh-rCN": "其余部位"
+          },
+          "want": {
+            "en": "Life, and fire, cold and lightning resistance.",
+            "zh-rCN": "生命，以及火、冰、电抗性。"
+          },
+          "search": {
+            "category": "armour",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|+#% to Fire Resistance",
+              "explicit|+#% to Cold Resistance",
+              "explicit|+#% to Lightning Resistance"
+            ],
+            "atLeast": 4
+          }
+        }
+      ],
+      "gearUnordered": true,
+      "steps": [
+        {
+          "id": "lab3",
+          "text": {
+            "en": "Do the third {term:lab} for {passive:Arcane Blessing}.",
+            "zh-rCN": "打第三次{term:lab}，拿 {passive:Arcane Blessing}。"
+          }
+        },
+        {
+          "id": "resist",
+          "text": {
+            "en": "Craft missing resistances at the bench, an Orb of Transmutation each.",
+            "zh-rCN": "缺的抗性在工艺台补，每条 1 个蜕变石。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{passive:Arcane Blessing}: more damage, cast speed and mana from {gem:Arcane Surge}.",
+        "zh-rCN": "{passive:Arcane Blessing}：{gem:Arcane Surge} 给更多伤害、施法速度和魔力。"
+      },
+      "ready": {
+        "before": {
+          "en": "Maps",
+          "zh-rCN": "进异界之前"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Fire, cold and lightning {term:resist} as near 75% as you can",
+              "zh-rCN": "火、冰、电{term:resist}尽量接近 75%"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You need to refund passives.",
+            "zh-rCN": "需要洗天赋点。"
+          },
+          "fix": {
+            "en": "Faustus does it for gold, and in the campaign that is cheap.",
+            "zh-rCN": "找浮士德用金币洗，剧情期间很划算。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "maps",
+      "name": {
+        "en": "Early maps: turn to crit",
+        "zh-rCN": "前期异界：转暴击"
+      },
+      "from": 67,
+      "to": 95,
+      "acts": [],
+      "goal": {
+        "en": "Turn to {term:crit}: tree and supports together. Start filling the totem limit with {gem:Searing Bond}.",
+        "zh-rCN": "转{term:crit}，天赋和辅助一起换。开始用 {gem:Searing Bond} 补满图腾数量。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Holy Flame Totem",
+            "Increased Critical Damage",
+            "Increased Critical Strikes",
+            "Inspiration",
+            "Added Fire Damage",
+            "Elemental Focus"
+          ],
+          "role": {
+            "en": "Your damage, in the body armour.",
+            "zh-rCN": "主要输出，放在胸甲里。"
+          },
+          "why": {
+            "en": "Much of the {term:crit} chance comes from these supports, so change them together with the tree. {term:quality} on {gem:Holy Flame Totem} makes its fire fly farther.",
+            "zh-rCN": "很大一部分{term:crit}率来自这几颗辅助，要和天赋一起换。{gem:Holy Flame Totem} 的{term:quality}让火焰飞得更远。"
+          }
+        },
+        {
+          "gems": [
+            "Pyroclast Mine of Sabotage",
+            "Charged Mines",
+            "Combustion"
+          ],
+          "role": {
+            "en": "The boss mine. It replaces {gem:Wave of Conviction}.",
+            "zh-rCN": "打首领的地雷，替换 {gem:Wave of Conviction}。"
+          },
+          "why": {
+            "en": "Lying on the ground it already gives {term:exposure}. Detonate one now and then for {gem:Combustion} and for power and frenzy charges.",
+            "zh-rCN": "放在地上就有{term:exposure}。偶尔引爆一颗，触发 {gem:Combustion}，还能拿暴击球和狂怒球。"
+          }
+        },
+        {
+          "gems": [
+            "Searing Bond",
+            "Multiple Totems"
+          ],
+          "role": {
+            "en": "Fills up the totem count.",
+            "zh-rCN": "用来补满图腾数量。"
+          },
+          "why": {
+            "en": "They deal next to no damage. They are there for {passive:Ritual of Awakening}, which counts totems.",
+            "zh-rCN": "它们几乎没伤害，是给 {passive:Ritual of Awakening} 凑数的，它按图腾数量给加成。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Movement. Needs a shield.",
+            "zh-rCN": "位移，必须装备盾牌。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink"
+          ],
+          "role": {
+            "en": "A short teleport.",
+            "zh-rCN": "短距离闪现。"
+          }
+        },
+        {
+          "gems": [
+            "Cast when Damage Taken",
+            "Molten Shell"
+          ],
+          "role": {
+            "en": "Casts itself when you are hit.",
+            "zh-rCN": "挨打时自动施放。"
+          },
+          "why": {
+            "en": "The author keeps {gem:Cast when Damage Taken} at level 5 and {gem:Molten Shell} at 10.",
+            "zh-rCN": "原作者把 {gem:Cast when Damage Taken} 停在 5 级，{gem:Molten Shell} 停在 10 级。"
+          }
+        },
+        {
+          "gems": [
+            "Flammability"
+          ],
+          "role": {
+            "en": "Curse, in the helmet.",
+            "zh-rCN": "诅咒，放在头盔里。"
+          },
+          "why": {
+            "en": "With {unique:Anathema} your curse limit equals your maximum power charges.",
+            "zh-rCN": "有 {unique:Anathema} 后，诅咒上限等于暴击球上限。"
+          }
+        },
+        {
+          "gems": [
+            "Elemental Weakness"
+          ],
+          "role": {
+            "en": "Curse, in the helmet.",
+            "zh-rCN": "诅咒，放在头盔里。"
+          }
+        },
+        {
+          "gems": [
+            "Assassin's Mark"
+          ],
+          "role": {
+            "en": "Curse for one enemy, in the helmet.",
+            "zh-rCN": "单体诅咒，放在头盔里。"
+          }
+        },
+        {
+          "gems": [
+            "Determination"
+          ],
+          "role": {
+            "en": "Aura: armour.",
+            "zh-rCN": "光环：加护甲。"
+          }
+        },
+        {
+          "gems": [
+            "Tempest Shield"
+          ],
+          "role": {
+            "en": "Lightning strikes attackers when you block. Needs a shield.",
+            "zh-rCN": "格挡时用闪电反击，必须装备盾牌。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Purity"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Holy Flame Totem"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Shaman's Dominion"
+          ],
+          "why": {
+            "en": "Crit for totems. Take some {term:crit} before you refund {passive:Elemental Overload}.",
+            "zh-rCN": "图腾的暴击。先点一些{term:crit}，再洗 {passive:Elemental Overload}。"
+          },
+          "masteries": [
+            {
+              "of": "Shaman's Dominion",
+              "stat": "40% increased Critical Strike Chance if you've Summoned a Totem Recently",
+              "text": {
+                "en": "More crit chance after you placed a totem.",
+                "zh-rCN": "刚放过图腾时暴击率更高。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Sovereignty"
+          ],
+          "why": {
+            "en": "Skills hold back less mana, and your auras are stronger.",
+            "zh-rCN": "技能少占魔力，光环效果更强。"
+          },
+          "drop": [
+            "Elemental Overload"
+          ]
+        },
+        {
+          "names": [
+            "Arcane Potency"
+          ],
+          "why": {
+            "en": "Spell crit chance and multiplier.",
+            "zh-rCN": "法术暴击率和倍率。"
+          },
+          "masteries": [
+            {
+              "of": "Arcane Potency",
+              "stat": "+25% to Critical Strike Multiplier against Unique Enemies",
+              "text": {
+                "en": "Crits hit unique enemies harder.",
+                "zh-rCN": "暴击打传奇敌人更疼。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Disciple of the Forbidden",
+            "Instability"
+          ],
+          "why": {
+            "en": "Power charges, one more at most, and damage for each.",
+            "zh-rCN": "暴击球：上限多一颗，每颗都加伤害。"
+          },
+          "masteries": [
+            {
+              "of": "Disciple of the Forbidden",
+              "stat": "3% increased Damage per Endurance, Frenzy or Power Charge",
+              "text": {
+                "en": "Damage for each charge you hold.",
+                "zh-rCN": "身上每有一颗球就加伤害。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Annihilation"
+          ],
+          "why": {
+            "en": "Spell crit chance and multiplier.",
+            "zh-rCN": "法术暴击率和倍率。"
+          }
+        },
+        {
+          "names": [
+            "Safeguard"
+          ],
+          "why": {
+            "en": "Spell block. Needs a shield or a staff.",
+            "zh-rCN": "法术格挡，需要盾牌或长杖。"
+          },
+          "masteries": [
+            {
+              "of": "Safeguard",
+              "stat": "+1% Chance to Block Spell Damage per 5% Chance to Block Attack Damage",
+              "text": {
+                "en": "Attack block adds to spell block.",
+                "zh-rCN": "攻击格挡越高，法术格挡也越高。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Arcane Capacitor"
+          ],
+          "why": {
+            "en": "You keep it; its mastery is refunded.",
+            "zh-rCN": "天赋保留，专精洗掉。"
+          }
+        },
+        {
+          "names": [
+            "Wood, Stone, and Spell"
+          ],
+          "why": {
+            "en": "Anoint your amulet with it.",
+            "zh-rCN": "给项链涂这个油。"
+          },
+          "anoint": true
+        }
+      ],
+      "tree": [63965, 35724, 4568, 9294, 420, 49254, 1203, 41472, 44799, 54694, 33435, 17735, 58402, 6764, 40366, 885, 37163, 24324, 63268, 14057, 9386, 5743, 64210, 41970, 26270, 25332, 29106, 15046, 38989, 4177, 35260, 19103, 58218, 24824, 9505, 53677, 43689, 4300, 65159, 31520, 63635, 34487, 7938, 1031, 33755, 21958, 14936, 44184, 61804, 14040, 18715, 10893, 60501, 34927, 29781, 24362, 53188, 22472, 57167, 51108, 4397, 11420, 4184, 34661, 48362, 27203, 60472, 23027, 6712, 36949, 44202, 29353, 11431, 24157, 53757, 38377, 29061, 55993, 8198, 13164, 31153, 44347, 41415, 33779, 20142, 45366, 44562, 26608, 7444, 36678, 39841, 63447, 5935, 25831, 21974, 32932, 63398, 36452, 46842, 16123, 12888, 16954, 12783, 9261, 4367, 56158, 20528, 34723, 1346, 16790, 53493, 19919, 62767, 63138, 6967, 38921],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Wand",
+            "zh-rCN": "法杖"
+          },
+          "want": {
+            "en": "+1 to level of fire spell gems, cast speed, spell damage.",
+            "zh-rCN": "火焰法术宝石等级 +1、施法速度、法术伤害。"
+          },
+          "bases": [
+            "Profane Wand"
+          ],
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Fire Spell Skill Gems",
+              "explicit|#% increased Cast Speed",
+              "explicit|#% increased Spell Damage"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "offhand"
+          ],
+          "slot": {
+            "en": "Shield",
+            "zh-rCN": "盾牌"
+          },
+          "want": {
+            "en": "Chance to block and life.",
+            "zh-rCN": "格挡率和生命。"
+          },
+          "bases": [
+            "Crested Tower Shield"
+          ],
+          "search": {
+            "category": "armour.shield",
+            "stats": [
+              "explicit|#% increased Chance to Block",
+              "explicit|+# to maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Six linked sockets, life, life regeneration, armour.",
+            "zh-rCN": "六连、生命、生命再生、护甲。"
+          },
+          "bases": [
+            "Astral Plate"
+          ],
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|Regenerate # Life per second",
+              "explicit|#% increased Armour (Local)"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "+1 to level of fire gems and Strength. {term:anoint} {passive:Wood, Stone, and Spell}.",
+            "zh-rCN": "火焰宝石等级 +1、力量。{term:anoint}选 {passive:Wood, Stone, and Spell}。"
+          },
+          "bases": [
+            "Onyx Amulet"
+          ],
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "explicit|+# to Level of all Fire Skill Gems",
+              "explicit|+# to Strength"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "helmet"
+          ],
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "Life, life regeneration, armour.",
+            "zh-rCN": "生命、生命再生、护甲。"
+          },
+          "bases": [
+            "Ezomyte Burgonet"
+          ],
+          "search": {
+            "category": "armour.helmet",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|Regenerate # Life per second",
+              "explicit|#% increased Armour (Local)"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "gloves"
+          ],
+          "slot": {
+            "en": "Gloves",
+            "zh-rCN": "手套"
+          },
+          "want": {
+            "en": "Life, life regeneration rate, armour.",
+            "zh-rCN": "生命、生命再生率、护甲。"
+          },
+          "bases": [
+            "Titan Gauntlets"
+          ],
+          "search": {
+            "category": "armour.gloves",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|#% increased Life Regeneration rate",
+              "explicit|#% increased Armour (Local)"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "30% movement speed, life, life regeneration rate.",
+            "zh-rCN": "30% 移动速度、生命、生命再生率。"
+          },
+          "bases": [
+            "Titan Greaves"
+          ],
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "explicit|+# to maximum Life",
+              "explicit|#% increased Life Regeneration rate"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Life and cast speed.",
+            "zh-rCN": "生命和施法速度。"
+          },
+          "bases": [
+            "Amethyst Ring"
+          ],
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|#% increased Cast Speed"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "Life and Strength.",
+            "zh-rCN": "生命和力量。"
+          },
+          "bases": [
+            "Heavy Belt"
+          ],
+          "search": {
+            "category": "accessory.belt",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|+# to Strength"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Two life flasks: cure bleeding, more recovery on low life. The other three gain charges when you are hit; Quicksilver also has movement speed, Granite armour.",
+            "zh-rCN": "两瓶生命药剂：免疫流血、低血时恢复更多。另外三瓶带被击中时获得充能，水银再带移动速度，坚岩再带护甲。"
+          },
+          "bases": [
+            "Quicksilver Flask",
+            "Granite Flask",
+            "Sulphur Flask",
+            "Divine Life Flask"
+          ]
+        }
+      ],
+      "gearUnordered": true,
+      "steps": [
+        {
+          "id": "crit",
+          "text": {
+            "en": "Take some {term:crit} passives first. Then refund {passive:Elemental Overload} and swap the supports at the same time.",
+            "zh-rCN": "先点一部分{term:crit}天赋，再洗掉 {passive:Elemental Overload}，同时换好辅助。"
+          }
+        },
+        {
+          "id": "god",
+          "text": {
+            "en": "Set the {term:pantheon} to the Brine King and Ralakesh.",
+            "zh-rCN": "{term:pantheon}主神选惊海之王索亚格斯，次神选万面之主拉克斯。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "The {term:crit} tree and the crit supports, changed together.",
+        "zh-rCN": "{term:crit}天赋和暴击辅助一起换上。"
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Damage drops in the middle of a fight.",
+            "zh-rCN": "打着打着伤害掉了。"
+          },
+          "fix": {
+            "en": "{gem:Searing Bond} may have replaced a {gem:Holy Flame Totem}. Always have the most of those up.",
+            "zh-rCN": "可能是 {gem:Searing Bond} 顶掉了 {gem:Holy Flame Totem}，后者要一直保持最多。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Your crits do no extra damage.",
+            "zh-rCN": "暴击没有额外伤害。"
+          },
+          "fix": {
+            "en": "You still have {passive:Elemental Overload}. Refund it.",
+            "zh-rCN": "{passive:Elemental Overload} 还没洗，洗掉它。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Your recovery stops in some maps.",
+            "zh-rCN": "有的图里不回血。"
+          },
+          "fix": {
+            "en": "Skip maps where players cannot regenerate, or recover life 60% slower.",
+            "zh-rCN": "跳过“玩家无法再生”和“玩家回复速度总降 60%”的地图。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "endgame",
+      "name": {
+        "en": "Endgame",
+        "zh-rCN": "后期异界"
+      },
+      "from": 95,
+      "to": 98,
+      "acts": [],
+      "goal": {
+        "en": "{unique:Anathema} first. With the cluster jewels in hand, drop the minion passives.",
+        "zh-rCN": "先拿 {unique:Anathema}。星团珠宝备齐后，洗掉召唤物天赋。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Holy Flame Totem",
+            "Increased Critical Damage",
+            "Increased Critical Strikes",
+            "Inspiration",
+            "Added Fire Damage",
+            "Elemental Focus"
+          ],
+          "role": {
+            "en": "Your damage, in the body armour.",
+            "zh-rCN": "主要输出，放在胸甲里。"
+          },
+          "why": {
+            "en": "The same links as before; {gem:Holy Flame Totem} goes to level 21 with 20% {term:quality}.",
+            "zh-rCN": "连线不变，{gem:Holy Flame Totem} 换成 21 级、20% {term:quality}。"
+          }
+        },
+        {
+          "gems": [
+            "Pyroclast Mine of Sabotage",
+            "Charged Mines",
+            "Combustion"
+          ],
+          "role": {
+            "en": "The boss mine. It replaces {gem:Wave of Conviction}.",
+            "zh-rCN": "打首领的地雷，替换 {gem:Wave of Conviction}。"
+          },
+          "why": {
+            "en": "Lying on the ground it already gives {term:exposure}. Detonate one now and then for {gem:Combustion} and for power and frenzy charges.",
+            "zh-rCN": "放在地上就有{term:exposure}。偶尔引爆一颗，触发 {gem:Combustion}，还能拿暴击球和狂怒球。"
+          }
+        },
+        {
+          "gems": [
+            "Searing Bond",
+            "Multiple Totems"
+          ],
+          "role": {
+            "en": "Fills up the totem count.",
+            "zh-rCN": "用来补满图腾数量。"
+          },
+          "why": {
+            "en": "They deal next to no damage. They are there for {passive:Ritual of Awakening}, which counts totems.",
+            "zh-rCN": "它们几乎没伤害，是给 {passive:Ritual of Awakening} 凑数的，它按图腾数量给加成。"
+          }
+        },
+        {
+          "gems": [
+            "Shield Charge",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Movement. Needs a shield.",
+            "zh-rCN": "位移，必须装备盾牌。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink of Wintry Blast"
+          ],
+          "role": {
+            "en": "A short teleport.",
+            "zh-rCN": "短距离闪现。"
+          }
+        },
+        {
+          "gems": [
+            "Cast when Damage Taken",
+            "Molten Shell"
+          ],
+          "role": {
+            "en": "Casts itself when you are hit.",
+            "zh-rCN": "挨打时自动施放。"
+          },
+          "why": {
+            "en": "The author keeps {gem:Cast when Damage Taken} at level 5 and {gem:Molten Shell} at 10.",
+            "zh-rCN": "原作者把 {gem:Cast when Damage Taken} 停在 5 级，{gem:Molten Shell} 停在 10 级。"
+          }
+        },
+        {
+          "gems": [
+            "Flammability"
+          ],
+          "role": {
+            "en": "Curse, in the helmet.",
+            "zh-rCN": "诅咒，放在头盔里。"
+          },
+          "why": {
+            "en": "With {unique:Anathema} your curse limit equals your maximum power charges.",
+            "zh-rCN": "有 {unique:Anathema} 后，诅咒上限等于暴击球上限。"
+          }
+        },
+        {
+          "gems": [
+            "Elemental Weakness"
+          ],
+          "role": {
+            "en": "Curse, in the helmet.",
+            "zh-rCN": "诅咒，放在头盔里。"
+          }
+        },
+        {
+          "gems": [
+            "Assassin's Mark"
+          ],
+          "role": {
+            "en": "Curse for one enemy, in the helmet.",
+            "zh-rCN": "单体诅咒，放在头盔里。"
+          }
+        },
+        {
+          "gems": [
+            "Righteous Fire of Arcane Devotion"
+          ],
+          "role": {
+            "en": "Cast speed, in the helmet. It burns your own life.",
+            "zh-rCN": "加施法速度，放在头盔里。会烧自己的生命。"
+          }
+        },
+        {
+          "gems": [
+            "Determination"
+          ],
+          "role": {
+            "en": "Aura: armour.",
+            "zh-rCN": "光环：加护甲。"
+          }
+        },
+        {
+          "gems": [
+            "Tempest Shield"
+          ],
+          "role": {
+            "en": "Lightning strikes attackers when you block. Needs a shield.",
+            "zh-rCN": "格挡时用闪电反击，必须装备盾牌。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Purity"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Holy Flame Totem"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Primal Manifestation",
+            "Shaman's Dominion",
+            "Shamanistic Fury",
+            "Disciple of the Forbidden",
+            "Arcane Capacitor"
+          ],
+          "why": {
+            "en": "You keep these; only their masteries change.",
+            "zh-rCN": "这些天赋保留，只换专精。"
+          },
+          "drop": [
+            "Spiritual Aid",
+            "Spiritual Command",
+            "Righteous Army",
+            "Redemption",
+            "Explosive Impact",
+            "Divine Judgement",
+            "Divine Fury",
+            "Deep Thoughts",
+            "Instability",
+            "Safeguard"
+          ],
+          "masteries": [
+            {
+              "of": "Primal Manifestation",
+              "stat": "40% increased Critical Strike Chance if you've Summoned a Totem Recently",
+              "text": {
+                "en": "More crit chance after you placed a totem.",
+                "zh-rCN": "刚放过图腾时暴击率更高。"
+              }
+            },
+            {
+              "of": "Shaman's Dominion",
+              "stat": "Totems Taunt Enemies around them for 1 second when Summoned",
+              "text": {
+                "en": "New totems taunt the enemies around them for a second.",
+                "zh-rCN": "新图腾会嘲讽周围敌人 1 秒。"
+              }
+            },
+            {
+              "of": "Shamanistic Fury",
+              "stat": "Skills that Summon a Totem have 30% chance to Summon two Totems instead of one",
+              "text": {
+                "en": "Sometimes two totems for one cast.",
+                "zh-rCN": "有几率一次放出两个图腾。"
+              }
+            },
+            {
+              "of": "Disciple of the Forbidden",
+              "stat": "Cannot be Shocked while at maximum Power Charges",
+              "text": {
+                "en": "No shock while your power charges are full.",
+                "zh-rCN": "暴击球满时不会被感电。"
+              }
+            },
+            {
+              "of": "Arcane Capacitor",
+              "stat": "12% increased Mana Reservation Efficiency of Skills",
+              "text": {
+                "en": "Heralds and auras hold back less mana.",
+                "zh-rCN": "捷和光环少占魔力。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Sanctum of Thought"
+          ],
+          "why": {
+            "en": "You take less extra damage from crits.",
+            "zh-rCN": "少受暴击的额外伤害。"
+          },
+          "masteries": [
+            {
+              "of": "Sanctum of Thought",
+              "stat": "You take 20% reduced Extra Damage from Critical Strikes",
+              "text": {
+                "en": "Even less from crits.",
+                "zh-rCN": "进一步减少暴击伤害。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Arcane Guarding"
+          ],
+          "why": {
+            "en": "Spell block. Needs a shield.",
+            "zh-rCN": "法术格挡，需要盾牌。"
+          },
+          "masteries": [
+            {
+              "of": "Arcane Guarding",
+              "stat": "+1% Chance to Block Attack Damage per 5% Chance to Block on Equipped Shield",
+              "text": {
+                "en": "More block from a good shield.",
+                "zh-rCN": "盾牌格挡越高，攻击格挡越高。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Cruel Preparation"
+          ],
+          "why": {
+            "en": "You have it already; add its mastery.",
+            "zh-rCN": "之前已经点了，现在加专精。"
+          },
+          "masteries": [
+            {
+              "of": "Cruel Preparation",
+              "stat": "15% increased maximum Life if there are no Life Modifiers on Equipped Body Armour",
+              "text": {
+                "en": "More life while your body armour has no life on it.",
+                "zh-rCN": "胸甲上没有生命词缀时，最大生命更高。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Overcharge"
+          ],
+          "why": {
+            "en": "One more power charge.",
+            "zh-rCN": "暴击球上限 +1。"
+          }
+        },
+        {
+          "names": [
+            "Sanctity"
+          ],
+          "why": {
+            "en": "Armour and life regeneration.",
+            "zh-rCN": "护甲和生命再生。"
+          }
+        },
+        {
+          "names": [
+            "Arcane Sanctuary"
+          ],
+          "why": {
+            "en": "Spell block and spell damage. Needs a shield.",
+            "zh-rCN": "法术格挡和法术伤害，需要盾牌。"
+          }
+        }
+      ],
+      "tree": [49254, 1203, 41472, 44799, 54694, 33435, 5743, 64210, 41970, 26270, 58218, 4300, 65159, 31520, 63635, 34487, 7938, 1031, 33755, 21958, 14936, 44184, 61804, 14040, 18715, 10893, 60501, 34927, 22472, 57167, 51108, 4397, 11420, 4184, 34661, 48362, 27203, 60472, 23027, 6712, 36949, 44202, 29353, 11431, 24157, 53757, 38377, 41415, 33779, 20142, 45366, 44562, 26608, 7444, 36678, 39841, 63447, 5935, 25831, 21974, 32932, 63398, 36452, 46842, 16123, 12888, 16954, 12783, 9261, 4367, 34723, 1346, 16790, 53493, 20228, 39916, 35556, 44908, 31931, 15064, 10031, 21929, 38836, 27137, 37641, 44948, 20987, 52502, 7960, 12246, 43061, 27323, 6770, 45558, 15117, 61419, 12125, 34171, 26196, 37999, 34173, 26866, 61471, 58210, 19008, 11689, 46904],
+      "gear": [
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Ring",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Your curse limit becomes your maximum power charges: up to 5 curses.",
+            "zh-rCN": "诅咒上限等于暴击球上限，最多 5 个诅咒。"
+          },
+          "uniques": [
+            "Anathema"
+          ],
+          "why": {
+            "en": "The first thing to buy for tier 16 maps: a large gain in damage.",
+            "zh-rCN": "进 T16 后第一个买它，伤害提升很大。"
+          },
+          "instead": {
+            "en": "Two {base:Amethyst Ring} with life and cast speed.",
+            "zh-rCN": "两枚带生命和施法速度的 {base:Amethyst Ring}。"
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Second ring",
+            "zh-rCN": "第二枚戒指"
+          },
+          "want": {
+            "en": "Life, cast speed, mana, and less mana cost of skills.",
+            "zh-rCN": "生命、施法速度、魔力，还有降低技能魔力消耗。"
+          },
+          "bases": [
+            "Amethyst Ring"
+          ],
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|#% increased Cast Speed"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Physical hits taken partly as fire. With +2 to socketed projectile or area gems if you can get it.",
+            "zh-rCN": "受到的物理伤害一部分变成火焰。能买到插槽投射物或范围宝石 +2 的更好。"
+          },
+          "uniques": [
+            "Cloak of Flame"
+          ],
+          "instead": {
+            "en": "{base:Astral Plate} with life, regeneration and armour.",
+            "zh-rCN": "带生命、再生和护甲的 {base:Astral Plate}。"
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Replica Dragonfang's Flight with +3 to {gem:Holy Flame Totem}. {term:anoint} {passive:Wood, Stone, and Spell}.",
+            "zh-rCN": "“龙牙之翔【仿品】”，要 {gem:Holy Flame Totem} +3。{term:anoint}选 {passive:Wood, Stone, and Spell}。"
+          },
+          "bases": [
+            "Onyx Amulet"
+          ],
+          "when": {
+            "en": "Until you can pay for {unique:Ashes of the Stars}.",
+            "zh-rCN": "用到买得起 {unique:Ashes of the Stars} 为止。"
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Levels and {term:quality} for every gem. {term:anoint} {passive:Wood, Stone, and Spell}.",
+            "zh-rCN": "所有宝石加等级和{term:quality}。{term:anoint}选 {passive:Wood, Stone, and Spell}。"
+          },
+          "uniques": [
+            "Ashes of the Stars"
+          ],
+          "why": {
+            "en": "The {term:quality} gives {gem:Holy Flame Totem} projectile speed, {gem:Searing Bond} more totems and {gem:Shield Charge} speed.",
+            "zh-rCN": "{term:quality}让 {gem:Holy Flame Totem} 飞得更远、{gem:Searing Bond} 多几个图腾、{gem:Shield Charge} 更快。"
+          },
+          "instead": {
+            "en": "Replica Dragonfang's Flight with +3 to {gem:Holy Flame Totem}.",
+            "zh-rCN": "{gem:Holy Flame Totem} +3 的“龙牙之翔【仿品】”。"
+          }
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Cluster jewels",
+            "zh-rCN": "星团珠宝"
+          },
+          "want": {
+            "en": "Large, 8 passives, spell damage: Mage Hunter, Essence Rush, Arcane Heroism. Medium, 4 passives: totem damage with Sleepless Sentries and Ancestral Reach, and projectile damage with Repeater and Eye to Eye.",
+            "zh-rCN": "大型，8 个天赋，法术伤害：法师猎人、精华疾攻、奥术英姿。中型，4 个天赋：图腾伤害带不眠哨卫和先祖降临，投射物伤害带连发和以眼还眼。"
+          },
+          "bases": [
+            "Large Cluster Jewel",
+            "Medium Cluster Jewel"
+          ],
+          "why": {
+            "en": "The author changes to the endgame tree once these are there.",
+            "zh-rCN": "原作者拿到这些才换后期天赋。"
+          }
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Rare jewel",
+            "zh-rCN": "稀有珠宝"
+          },
+          "want": {
+            "en": "Increased maximum life, crit multiplier with elemental skills, and chance to block with a shield.",
+            "zh-rCN": "最大生命提高、元素技能暴击伤害加成、持盾牌时攻击格挡率。"
+          },
+          "bases": [
+            "Crimson Jewel"
+          ],
+          "search": {
+            "category": "jewel.base",
+            "stats": [
+              "explicit|#% increased maximum Life",
+              "explicit|+#% to Critical Strike Multiplier with Elemental Skills",
+              "explicit|+#% Chance to Block Attack Damage while holding a Shield"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Other jewels",
+            "zh-rCN": "其他珠宝"
+          },
+          "want": {
+            "en": "{unique:Lethal Pride}: look for 5% chance to deal double damage first, then 4% life. {unique:Replica Reckless Defence} for block, and {unique:Unnatural Instinct}.",
+            "zh-rCN": "{unique:Lethal Pride} 先看 5% 双倍伤害，再看 4% 生命。{unique:Replica Reckless Defence} 加格挡，还有 {unique:Unnatural Instinct}。"
+          },
+          "uniques": [
+            "Lethal Pride",
+            "Replica Reckless Defence",
+            "Unnatural Instinct"
+          ],
+          "instead": {
+            "en": "Rare jewels with the resistances or attributes you lack.",
+            "zh-rCN": "稀有珠宝，补缺的抗性或属性。"
+          }
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Wand",
+            "zh-rCN": "法杖"
+          },
+          "want": {
+            "en": "+1 to level of fire spell gems, spell damage, cast speed, spell crit chance, crit multiplier.",
+            "zh-rCN": "火焰法术宝石等级 +1、法术伤害、施法速度、法术暴击率、暴击倍率。"
+          },
+          "bases": [
+            "Prophecy Wand"
+          ],
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|+# to Level of all Fire Spell Skill Gems",
+              "explicit|#% increased Spell Damage",
+              "explicit|#% increased Cast Speed",
+              "explicit|#% increased Spell Critical Strike Chance",
+              "explicit|+#% to Global Critical Strike Multiplier"
+            ],
+            "atLeast": 5
+          }
+        },
+        {
+          "at": [
+            "offhand"
+          ],
+          "slot": {
+            "en": "Shield",
+            "zh-rCN": "盾牌"
+          },
+          "want": {
+            "en": "A Shaper shield with +1 to maximum summoned totems, chance to block and life.",
+            "zh-rCN": "塑界者盾牌：召唤图腾上限 +1、格挡率、生命。"
+          },
+          "bases": [
+            "Colossal Tower Shield"
+          ],
+          "search": {
+            "category": "armour.shield",
+            "stats": [
+              "explicit|+# to maximum number of Summoned Totems",
+              "explicit|#% increased Chance to Block",
+              "explicit|+# to maximum Life"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "helmet"
+          ],
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "Craft: trigger socketed spells when you Focus. Then life, life regeneration rate, armour. Eldritch implicits: cast speed, and physical damage from hits taken as fire.",
+            "zh-rCN": "做上“专注时触发插入的法术”，再要生命、生命再生率、护甲。古灵基底词缀：施法速度、受到击中物理伤害视作火焰伤害。"
+          },
+          "bases": [
+            "General's Helmet"
+          ],
+          "why": {
+            "en": "It casts all the curses in the helmet for you.",
+            "zh-rCN": "自动放出头盔里的所有诅咒。"
+          },
+          "search": {
+            "category": "armour.helmet",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|#% increased Life Regeneration rate",
+              "explicit|#% increased Armour (Local)"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "gloves"
+          ],
+          "slot": {
+            "en": "Gloves",
+            "zh-rCN": "手套"
+          },
+          "want": {
+            "en": "Life, life regeneration rate, armour, Dexterity. Eldritch implicits: chance to unnerve on hit, and physical damage converted to fire.",
+            "zh-rCN": "生命、生命再生率、护甲、敏捷。古灵基底词缀：击中时几率恐惧敌人、物理伤害转换为火焰伤害。"
+          },
+          "bases": [
+            "Precursor Gauntlets"
+          ],
+          "search": {
+            "category": "armour.gloves",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|#% increased Life Regeneration rate",
+              "explicit|#% increased Armour (Local)",
+              "explicit|+# to Dexterity"
+            ],
+            "atLeast": 4
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "35% movement speed, life, life regeneration rate, armour. Eldritch implicits: sapped ground while moving, and physical damage as extra fire.",
+            "zh-rCN": "35% 移动速度、生命、生命再生率、护甲。古灵基底词缀：移动时留下精疲力尽地面、获得物理伤害的额外火焰伤害。"
+          },
+          "bases": [
+            "Precursor Greaves"
+          ],
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "explicit|+# to maximum Life",
+              "explicit|#% increased Life Regeneration rate",
+              "explicit|#% increased Armour (Local)"
+            ],
+            "atLeast": 4
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "Life and life regeneration, with an abyss jewel for crit multiplier and life.",
+            "zh-rCN": "生命和生命再生，插一颗带暴击倍率和生命的深渊珠宝。"
+          },
+          "bases": [
+            "Stygian Vise"
+          ],
+          "search": {
+            "category": "accessory.belt",
+            "stats": [
+              "explicit|+# to maximum Life",
+              "explicit|Regenerate # Life per second"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "{unique:Rumi's Concoction} and {base:Diamond Flask} come in. {base:Granite Flask} and one life flask go. {base:Diamond Flask} has charges when hit and crit chance, {base:Sulphur Flask} now armour too.",
+            "zh-rCN": "换上 {unique:Rumi's Concoction} 和 {base:Diamond Flask}，去掉 {base:Granite Flask} 和一瓶生命药剂。{base:Diamond Flask} 带被击中时获得充能和暴击率，{base:Sulphur Flask} 再加护甲。"
+          },
+          "uniques": [
+            "Rumi's Concoction"
+          ],
+          "bases": [
+            "Quicksilver Flask",
+            "Sulphur Flask",
+            "Diamond Flask",
+            "Divine Life Flask"
+          ],
+          "instead": {
+            "en": "Keep the flasks from early maps.",
+            "zh-rCN": "继续用前期异界的药剂。"
+          }
+        }
+      ],
+      "gearUnordered": true,
+      "steps": [
+        {
+          "id": "anathema",
+          "text": {
+            "en": "Buy {unique:Anathema} when you enter tier 16 maps. Use {gem:Arcanist Brand} to cast the curses until your helmet does it.",
+            "zh-rCN": "进 T16 就买 {unique:Anathema}。头盔做好之前，用 {gem:Arcanist Brand} 来放诅咒。"
+          }
+        },
+        {
+          "id": "lab4",
+          "text": {
+            "en": "Do the last {term:lab} for {passive:Conviction of Power}.",
+            "zh-rCN": "打最后一次{term:lab}，拿 {passive:Conviction of Power}。"
+          }
+        },
+        {
+          "id": "cloak",
+          "text": {
+            "en": "Then {unique:Cloak of Flame}.",
+            "zh-rCN": "然后买 {unique:Cloak of Flame}。"
+          }
+        },
+        {
+          "id": "cluster",
+          "text": {
+            "en": "Change to this tree once you have the large and the medium cluster jewels.",
+            "zh-rCN": "大型和中型星团珠宝都到手后，换成这套天赋。"
+          }
+        },
+        {
+          "id": "eldritch",
+          "text": {
+            "en": "Add the two Eldritch implicits to gloves and boots, from altars in maps. Do not spend much on rerolling.",
+            "zh-rCN": "给手套和鞋子加上两条古灵基底词缀，通货来自地图里的祭坛。别花太多去洗。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{unique:Anathema}: several curses on every boss.",
+        "zh-rCN": "{unique:Anathema}：首领身上能同时挂好几个诅咒。"
+      },
+      "ready": {
+        "before": {
+          "en": "Changing to the endgame tree",
+          "zh-rCN": "换后期天赋之前"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "The large and both medium cluster jewels",
+              "zh-rCN": "一颗大型和两颗中型星团珠宝"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Your life regeneration seems low.",
+            "zh-rCN": "感觉回血慢。"
+          },
+          "fix": {
+            "en": "Put a Runegraft of Resurgence on a mastery you do not use.",
+            "zh-rCN": "在一个没用的专精上装“复苏之符文嵌板”。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Your damage feels low.",
+            "zh-rCN": "感觉伤害低。"
+          },
+          "fix": {
+            "en": "Check that 4 {gem:Holy Flame Totem} stand and that {gem:Searing Bond} did not replace one.",
+            "zh-rCN": "看看 4 个 {gem:Holy Flame Totem} 是不是都在，有没有被 {gem:Searing Bond} 顶掉。"
+          }
+        }
+      ]
+    }
+  ],
+  "unverified": [
+    {
+      "en": "We have not played this build ourselves.",
+      "zh-rCN": "这套构筑我们没有亲自玩过。"
+    },
+    {
+      "en": "The tree pictures cannot show cluster jewels or jewel sockets. What to put in them is under gear.",
+      "zh-rCN": "天赋图画不出星团珠宝和珠宝插槽，要放什么写在装备里。"
+    }
+  ],
+  "ours": [
+    "Which acts a stage covers: from the monster levels of the acts' areas against the levels of the author's sets.",
+    "Early maps end at level 95: the author's tree for them has 116 points, 94 from levels and 22 from quests with Alira helped. The same count fits the author's Level 67 tree exactly (88 points).",
+    "Which quests and vendors give the gems, and the level each asks for: the game's data. No quest gives Momentum; Siosa sells it from act 3.",
+    "The three words on the card (easy, cheap at first, 4 keys) are read from the author's description.",
+    "Which Labyrinth each ascendancy step is from: from the number of points.",
+    "The Eternal Laboratory with the wand recipe is in the Solaris Temple Level 2: the campaign guide's data."
+  ]
+}

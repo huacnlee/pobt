@@ -158,7 +158,7 @@ export function merchantSearch(parts: string[]): string {
   return exact.length <= MOST ? exact : searchOf(parts.flatMap((p) => p.split("|")).map((p) => p.replace(SAID, "").replace(/ damage to Attacks$/, " Damage")));
 }
 /** The letters the box takes. */
-const MOST = 250;
+export const MOST = 250;
 const SAID = /^(?:increased |to |Adds\.\*to\.\*|Gain\.\*of Damage as Extra |of )(?=[A-Z]|maximum |all |Level )/;
 
 function searchOf(parts: string[]): string {

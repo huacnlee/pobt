@@ -201,7 +201,8 @@ const ld = [
                           <li>
                             {p.set && <p class={`of-set s${p.set}`}>{t.set(p.set)}</p>}
                             {p.names.map((n) => <p class="point">{!p.anoint && value.turns[n] && <b class="num">{value.turns[n]}</b>}<Fragment set:html={g.chip({ kind: 'passive', name: n }, 'big')} /></p>)}
-                            <p>{p.anoint && <b>{t.anoint} </b>}<Fragment set:html={rich(p.why)} /></p>
+                            {p.anoint && <p><b>{t.anoint}</b></p>}
+                            <p set:html={rich(p.why)} />
                             {p.masteries?.map((m) => <p><b>{t.mastery}</b> <span set:html={rich(m.text)} /></p>)}
                             {p.drop && <p><b>{t.refund}</b> <span set:html={p.drop.map((n) => g.chip({ kind: 'passive', name: n })).join(t.sep)} /></p>}
                           </li>

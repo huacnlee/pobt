@@ -80,13 +80,26 @@ fn line_of(game: &str, line: &str, tr: impl Fn(&str) -> Option<String>) -> Optio
         }
     }
     let own = crate::trade_stats::tencent_texts(game, &shape).into_iter().filter(|t| t.matches('#').count() == rolls.len()).next_back();
-    own.map(|t| rolls.iter().fold(t, |t, r| t.replacen('#', r, 1))).or_else(|| tr(&line))
+    // a wording may have the roll's sign itself
+    own.map(|t| rolls.iter().fold(t, |t, r| t.replacen('#', r, 1)).replace("++", "+")).or_else(|| tr(&line))
 }
 
 /// What finds a line in a vendor's window, whatever it rolled: its words, `.*` where the rolls are.
 fn pattern(line: &str) -> String {
     let words: Vec<&str> = line.split('#').map(|w| w.trim_matches(|c: char| " +-%()~至到".contains(c))).filter(|w| !w.is_empty()).collect();
     words.join(".*")
+}
+
+/// Tencent's wordings of a line; of an attribute its site lists the sum only, which is worded as the line is.
+fn tencent_of(game: &str, line: &str) -> Vec<String> {
+    if line.ends_with(" Enem") {
+        return crate::trade_stats::tencent_texts(game, &format!("{line}ies"));
+    }
+    let own = crate::trade_stats::tencent_texts(game, line);
+    match line.trim_start_matches('+').strip_prefix("# to ") {
+        Some(what) if own.is_empty() => crate::trade_stats::tencent_texts(game, &format!("+# total to {what}")),
+        _ => own,
+    }
 }
 
 /// The same of a stat of the trade site's list, in English and in each wording Tencent has of it.
@@ -96,12 +109,14 @@ fn merchant(game: &str, stat: &str) -> Value {
     let lines: Vec<String> = match text {
         "+# total maximum Life" => vec!["# to maximum Life".into()],
         "+#% total Elemental Resistance" => ["Fire", "Cold", "Lightning"].iter().map(|e| format!("#% to {e} Resistance")).collect(),
+        // "1 additional nearby Enemy", "2 additional nearby Enemies"
+        one if one.ends_with(" Enemy") => vec![one.trim_end_matches('y').into()],
         "+# total maximum Energy Shield" => vec!["# to maximum Energy Shield".into()],
         // "+# total to Strength", "+#% total to Cold Resistance"
         own => vec![own.strip_prefix('+').and_then(|o| o.split_once(" total ")).map_or_else(|| own.into(), |(roll, stat)| format!("{roll} {stat}"))],
     };
     assert!(!lines.iter().any(|l| l.contains("total")), "{stat} is a sum of the trade site's: say of which lines");
-    let mut own: Vec<String> = lines.iter().flat_map(|l| crate::trade_stats::tencent_texts(game, l)).map(|t| pattern(&t)).collect();
+    let mut own: Vec<String> = lines.iter().flat_map(|l| tencent_of(game, l)).map(|t| pattern(&t)).collect();
     own.sort();
     own.dedup();
     assert!(!own.is_empty(), "Tencent has no words for {stat} ({game})");

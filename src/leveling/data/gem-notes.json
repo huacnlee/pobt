@@ -1,12 +1,40 @@
 {
  "poe1": {
+  "Added Chaos Damage": {
+   "en": "Adds chaos damage to every hit.",
+   "zh-rCN": "每次击中附加混沌伤害。"
+  },
   "Added Cold Damage": {
    "en": "Adds cold damage to every hit.",
    "zh-rCN": "每次击中附加冰霜伤害。"
   },
+  "Added Fire Damage": {
+   "en": "Hits deal extra fire damage based on their physical damage.",
+   "zh-rCN": "按物理伤害的一部分附加火焰伤害。"
+  },
+  "Added Lightning Damage": {
+   "en": "Adds lightning damage to every hit.",
+   "zh-rCN": "每次击中附加闪电伤害。"
+  },
+  "Ancestral Cry": {
+   "en": "A warcry that strengthens strikes and gives resistances.",
+   "zh-rCN": "战吼，强化打击技能，还加元素抗性。"
+  },
   "Anger": {
    "en": "An aura that adds fire damage to your attacks.",
    "zh-rCN": "光环，给攻击附加火焰伤害。"
+  },
+  "Animate Guardian": {
+   "en": "Brings the armour and weapon you drop to life as one guardian.",
+   "zh-rCN": "把你丢在地上的武器和防具变成一个守卫。"
+  },
+  "Arcane Surge": {
+   "en": "Spend enough mana on the linked spell and you get a buff to spells for a while.",
+   "zh-rCN": "相连的法术花够魔力后，短时间强化你的法术。"
+  },
+  "Arcanist Brand": {
+   "en": "A brand that sticks to an enemy and casts the linked spells at it.",
+   "zh-rCN": "贴在敌人身上的烙印，会自动施放相连的法术。"
   },
   "Arctic Armour": {
    "en": "You take less while you stand still, and cannot be frozen.",
@@ -15,6 +43,14 @@
   "Artillery Ballista": {
    "en": "A ballista that rains fiery arrows in a line.",
    "zh-rCN": "放一座弩炮，朝一条线上连射火箭。"
+  },
+  "Assassin's Mark": {
+   "en": "Marks one enemy: critical strikes work better on it, and its death gives a power charge.",
+   "zh-rCN": "标记一个敌人，更容易被暴击，击杀后给一颗暴击球。"
+  },
+  "Autoexertion": {
+   "en": "Reserves mana and uses the linked warcries for you.",
+   "zh-rCN": "保留一部分魔力，自动放连着的战吼。"
   },
   "Automation": {
    "en": "Casts the linked skill for you, again and again.",
@@ -28,9 +64,33 @@
    "en": "Many shots in a row: the best against one enemy.",
    "zh-rCN": "一口气连射很多箭，打单个目标最强。"
   },
+  "Battlemage's Cry": {
+   "en": "A warcry; attacks after it cast the linked spell.",
+   "zh-rCN": "战吼，之后的攻击会放出连着的法术。"
+  },
   "Blast Rain": {
    "en": "Arrows fall on one spot several times over.",
    "zh-rCN": "箭雨反复落在同一个点上。"
+  },
+  "Blastchain Mine": {
+   "en": "Turns the linked spell into a mine you throw and then detonate.",
+   "zh-rCN": "把相连的法术变成地雷，扔出去再引爆。"
+  },
+  "Blood Rage": {
+   "en": "Faster attacks and leech, but you slowly lose life.",
+   "zh-rCN": "攻速和偷取提高，但自己会慢慢掉血。"
+  },
+  "Blood and Sand": {
+   "en": "A stance: blood for damage, sand for area.",
+   "zh-rCN": "姿态技能：血姿态加伤害，沙姿态加范围。"
+  },
+  "Boneshatter of Complex Trauma": {
+   "en": "Each hit makes the next stronger, but hurts you too.",
+   "zh-rCN": "越打越疼，但也会伤到自己。"
+  },
+  "Brutality": {
+   "en": "Much more physical damage, but no other type.",
+   "zh-rCN": "物理伤害大增，但打不出其他伤害。"
   },
   "Burning Arrow": {
    "en": "A cheap fire arrow that can set enemies alight.",
@@ -40,21 +100,125 @@
    "en": "Your critical hits cast the linked spells.",
    "zh-rCN": "打出暴击时自动施放相连的法术。"
   },
+  "Cast when Damage Taken": {
+   "en": "Casts the linked spells by itself once you have taken enough damage.",
+   "zh-rCN": "受到的伤害累计够了，自动施放相连的法术。"
+  },
+  "Chance to Bleed": {
+   "en": "Attacks can make enemies bleed.",
+   "zh-rCN": "攻击有几率让敌人流血。"
+  },
+  "Chance to Poison": {
+   "en": "Gives hits a chance to poison.",
+   "zh-rCN": "让击中有几率使敌人中毒。"
+  },
+  "Charged Mines": {
+   "en": "Detonating the linked mines can give you power and frenzy charges.",
+   "zh-rCN": "引爆相连的地雷，有几率获得暴击球和狂怒球。"
+  },
+  "Clarity": {
+   "en": "An aura that regenerates mana.",
+   "zh-rCN": "光环，持续回魔。"
+  },
+  "Combustion": {
+   "en": "Hits ignite more often, and burning enemies resist fire less.",
+   "zh-rCN": "更容易点燃，被点燃的敌人火抗降低。"
+  },
+  "Convocation": {
+   "en": "Calls all your minions to you and heals them.",
+   "zh-rCN": "把召唤物全拉到身边，并给它们回血。"
+  },
+  "Cyclone": {
+   "en": "Hold to spin and move, hitting all around you.",
+   "zh-rCN": "按住就边转边走，打中周围所有敌人。"
+  },
+  "Cyclone of Tumult": {
+   "en": "Cyclone that grows stronger as you spin, but slower.",
+   "zh-rCN": "转得越久越强，但走得更慢的旋风斩。"
+  },
+  "Decoy Totem": {
+   "en": "A totem that makes monsters attack it instead of you.",
+   "zh-rCN": "放一个图腾，让怪去打它。"
+  },
+  "Desecrate": {
+   "en": "Makes corpses on the ground.",
+   "zh-rCN": "在地上造出尸体。"
+  },
+  "Despair": {
+   "en": "A curse: enemies take more chaos damage.",
+   "zh-rCN": "诅咒，让敌人受到更多混沌伤害。"
+  },
+  "Determination": {
+   "en": "An aura that gives a lot of armour.",
+   "zh-rCN": "光环，加大量护甲。"
+  },
   "Elemental Damage with Attacks": {
    "en": "More fire, cold and lightning damage for attacks.",
    "zh-rCN": "提高攻击的火、冰、电伤害。"
+  },
+  "Elemental Focus": {
+   "en": "More elemental damage, but the skill cannot ignite, chill or shock.",
+   "zh-rCN": "元素伤害更高，但不能再点燃、冰缓或感电。"
   },
   "Elemental Hit of the Spectrum": {
    "en": "An arrow of fire, cold and lightning at once, with a blast around what it hits.",
    "zh-rCN": "一箭同时带火、冰、电三种伤害，命中还会炸一圈。"
   },
+  "Elemental Weakness": {
+   "en": "A curse that lowers fire, cold and lightning resistance in an area.",
+   "zh-rCN": "范围诅咒，降低火、冰、电抗性。"
+  },
+  "Empower": {
+   "en": "From level 2, raises the level of the linked skill gem.",
+   "zh-rCN": "2 级起，提高相连技能宝石的等级。"
+  },
+  "Endurance Charge on Melee Stun": {
+   "en": "Stunning an enemy can give you an endurance charge.",
+   "zh-rCN": "晕眩敌人时有几率得到耐力球。"
+  },
+  "Faster Attacks": {
+   "en": "The linked attack is used faster.",
+   "zh-rCN": "相连的攻击技能出手更快。"
+  },
+  "Feeding Frenzy": {
+   "en": "Makes minions attack on their own, and hit harder.",
+   "zh-rCN": "让召唤物主动进攻，伤害更高。"
+  },
+  "Fist of War": {
+   "en": "Every few seconds one slam is much stronger.",
+   "zh-rCN": "每隔几秒，有一次猛击特别强。"
+  },
   "Flame Dash": {
    "en": "Teleports you and leaves burning ground.",
    "zh-rCN": "瞬移，原地留下火。"
   },
+  "Flame Wall": {
+   "en": "A wall of fire. Projectiles shot through it deal extra fire damage.",
+   "zh-rCN": "一道火墙，穿过它的投射物会附加火焰伤害。"
+  },
+  "Flammability": {
+   "en": "A curse that lowers fire resistance in an area.",
+   "zh-rCN": "范围诅咒，降低火焰抗性。"
+  },
+  "Flesh Offering": {
+   "en": "Uses up a corpse to make your minions faster.",
+   "zh-rCN": "吃掉一具尸体，让召唤物变快。"
+  },
+  "Flesh and Stone": {
+   "en": "Always on: one stance weakens enemies near you, one protects you from those far away.",
+   "zh-rCN": "常开：一种姿态削弱身边敌人，一种让你少受远处敌人的伤害。"
+  },
   "Focused Ballista": {
    "en": "The ballista shoots only as you attack, much harder.",
    "zh-rCN": "弩炮只在你攻击时跟着射，伤害更高。"
+  },
+  "Forbidden Rite": {
+   "en": "A chaos spell that also damages you.",
+   "zh-rCN": "混沌法术，放的时候会伤到自己。"
+  },
+  "Freezing Pulse": {
+   "en": "A piercing bolt of ice, strongest up close.",
+   "zh-rCN": "穿透的冰弹，离得越近越强。"
   },
   "Frenzy": {
    "en": "An attack that gives a frenzy charge each time it hits.",
@@ -64,21 +228,45 @@
    "en": "Teleports you and chills what is at both ends.",
    "zh-rCN": "瞬移，起点和落点都会冰缓敌人。"
   },
+  "Frostblink of Wintry Blast": {
+   "en": "A short teleport that hits chilled enemies harder and takes the chill away.",
+   "zh-rCN": "短距离闪现，对被冰缓的敌人伤害更高，并消除冰缓。"
+  },
   "Galvanic Arrow": {
    "en": "A short burst of lightning in front of you, strong at close range.",
    "zh-rCN": "身前一片闪电，近处很强。"
+  },
+  "General's Cry": {
+   "en": "A shout that raises clones from corpses; each uses the linked attack once.",
+   "zh-rCN": "吼一声，从尸体里召出分身，每个用一次相连的攻击。"
   },
   "Grace": {
    "en": "An aura that gives a lot of evasion.",
    "zh-rCN": "光环，大量提高闪避。"
   },
+  "Ground Slam": {
+   "en": "Slams the ground in front; close enemies take more.",
+   "zh-rCN": "砸地打出一道波，越近伤害越高。"
+  },
+  "Herald of Ash": {
+   "en": "Adds fire damage, and kills burn the enemies nearby.",
+   "zh-rCN": "附加火焰伤害，击杀时烧到周围的敌人。"
+  },
   "Herald of Ice": {
    "en": "Always on: adds cold damage, and shattered enemies burst.",
    "zh-rCN": "常开：附加冰霜伤害，打碎的怪会炸开。"
   },
+  "Herald of Purity": {
+   "en": "Adds physical damage, and kills call a fighter to your side.",
+   "zh-rCN": "附加物理伤害，击杀时召唤纯净哨兵助战。"
+  },
   "Herald of Thunder": {
    "en": "Adds lightning damage; a shocked enemy that dies calls lightning down.",
    "zh-rCN": "附加闪电伤害；感电的敌人死后会召来落雷。"
+  },
+  "Holy Flame Totem": {
+   "en": "A totem that sprays fire at enemies and leaves healing ground around it.",
+   "zh-rCN": "图腾向敌人喷火，脚下还有能回血的奉献地面。"
   },
   "Hydrosphere": {
    "en": "A ball of water that makes it easier to chill and shock.",
@@ -91,6 +279,30 @@
   "Increased Critical Damage": {
    "en": "Your crits hit harder.",
    "zh-rCN": "提高暴击伤害。"
+  },
+  "Increased Critical Strikes": {
+   "en": "The linked skill crits more often.",
+   "zh-rCN": "相连的技能更容易暴击。"
+  },
+  "Infernal Legion": {
+   "en": "Your minions burn the enemies around them.",
+   "zh-rCN": "召唤物会灼烧身边的敌人。"
+  },
+  "Infused Channelling": {
+   "en": "A channelling skill deals more damage, and its user takes less while it channels.",
+   "zh-rCN": "持续吟唱的技能伤害更高，吟唱时受到的伤害更少。"
+  },
+  "Inspiration": {
+   "en": "The linked skill costs less mana and deals more elemental damage.",
+   "zh-rCN": "相连的技能耗魔更少，元素伤害更高。"
+  },
+  "Intimidating Cry": {
+   "en": "A warcry; your next two attacks deal double damage.",
+   "zh-rCN": "战吼，之后两次攻击伤害翻倍。"
+  },
+  "Leap Slam": {
+   "en": "Jump and slam where you land.",
+   "zh-rCN": "跳过去，落地砸一下。"
   },
   "Lifetap": {
    "en": "The skill costs life in place of mana.",
@@ -108,13 +320,53 @@
    "en": "Puts the mark on whatever you hit, so you need not press it.",
    "zh-rCN": "打中谁就给谁上印记，不用手动按。"
   },
+  "Meat Shield": {
+   "en": "Minions are harder to kill and stay close to you.",
+   "zh-rCN": "召唤物更硬，并且守在你身边。"
+  },
+  "Melee Physical Damage": {
+   "en": "More physical damage for melee attacks.",
+   "zh-rCN": "近战攻击的物理伤害更高。"
+  },
+  "Melee Splash": {
+   "en": "Melee strikes also hit what stands around the target.",
+   "zh-rCN": "近战打击会溅到目标周围的敌人。"
+  },
+  "Minion Damage": {
+   "en": "Minions deal more damage.",
+   "zh-rCN": "召唤物伤害更高。"
+  },
+  "Minion Life": {
+   "en": "Minions have more life.",
+   "zh-rCN": "召唤物生命更高。"
+  },
   "Mirage Archer": {
    "en": "A ghost above you goes on shooting the skill for a while.",
    "zh-rCN": "头顶出现一个幻影，继续帮你射一会儿。"
   },
+  "Molten Shell": {
+   "en": "A shell that adds armour and takes part of the hits for a short time.",
+   "zh-rCN": "短时间加护甲，并替你吸收一部分伤害。"
+  },
+  "Momentum": {
+   "en": "The linked attack gets faster as you keep using it.",
+   "zh-rCN": "相连的攻击技能越用越快。"
+  },
+  "More Duration": {
+   "en": "The linked skill lasts longer.",
+   "zh-rCN": "连着的技能持续更久。"
+  },
   "Multiple Projectiles": {
    "en": "Fires more arrows, each a little weaker.",
    "zh-rCN": "多射几支箭，单支伤害略低。"
+  },
+  "Multiple Totems": {
+   "en": "You can have more totems of the linked skill.",
+   "zh-rCN": "相连的图腾技能可以多放几个图腾。"
+  },
+  "Multistrike": {
+   "en": "Each melee attack repeats two more times.",
+   "zh-rCN": "每次近战攻击再重复两次。"
   },
   "Pierce": {
    "en": "Projectiles go through enemies.",
@@ -128,17 +380,69 @@
    "en": "An aura for accuracy and crit chance; its level decides the mana it takes.",
    "zh-rCN": "光环，提高命中和暴击率，等级越高占的魔力越多。"
   },
+  "Pride": {
+   "en": "An aura: enemies near you take more physical damage.",
+   "zh-rCN": "光环，身边的敌人受到更多物理伤害。"
+  },
+  "Pulverise": {
+   "en": "A larger area for melee attacks, a little slower.",
+   "zh-rCN": "近战攻击范围更大，攻速稍慢。"
+  },
+  "Purifying Flame": {
+   "en": "A line of fire that leaves healing ground where it lands.",
+   "zh-rCN": "放出一道火焰，落点留下能回血的奉献地面。"
+  },
   "Purity of Elements": {
    "en": "Resistances to fire, cold and lightning for you.",
    "zh-rCN": "给你加火、冰、电抗性。"
+  },
+  "Pyroclast Mine of Sabotage": {
+   "en": "A mine that lowers fire resistance around it while it lies there, and rains fire when detonated.",
+   "zh-rCN": "放在地上就降低周围敌人的火抗，引爆后降下火雨。"
   },
   "Rain of Arrows": {
    "en": "Arrows rain on an area and look for targets.",
    "zh-rCN": "箭雨覆盖一片区域，会自己找目标。"
   },
+  "Raise Spectre": {
+   "en": "Raises a slain monster to fight for you.",
+   "zh-rCN": "把死去的怪物变成灵体，替你战斗。"
+  },
+  "Raise Zombie": {
+   "en": "Raises a zombie from a corpse.",
+   "zh-rCN": "用尸体召出一只魔卫。"
+  },
   "Returning Projectiles": {
    "en": "Arrows come back and hit again.",
    "zh-rCN": "箭会飞回来，再打一次。"
+  },
+  "Righteous Fire of Arcane Devotion": {
+   "en": "Sets you on fire: you cast much faster, but lose life all the time.",
+   "zh-rCN": "让自己着火，施法快很多，但会一直掉血。"
+  },
+  "Rolling Magma": {
+   "en": "A ball of fire that bounces forward.",
+   "zh-rCN": "向前弹跳的火球。"
+  },
+  "Ruthless": {
+   "en": "Every third attack hits much harder.",
+   "zh-rCN": "每第三次攻击特别重。"
+  },
+  "Searing Bond": {
+   "en": "Totems joined by beams of fire that burn what stands in them.",
+   "zh-rCN": "图腾之间连着火线，烧到碰上的敌人。"
+  },
+  "Seismic Cry": {
+   "en": "A warcry that strengthens your next slams and your armour.",
+   "zh-rCN": "战吼，强化之后的猛击，也加护甲。"
+  },
+  "Shield Charge": {
+   "en": "Rush forward with your shield: a fast way to move.",
+   "zh-rCN": "举着盾牌向前冲，赶路很快。"
+  },
+  "Shockwave": {
+   "en": "Melee hits set off a blast around them. Mace, sceptre or staff only.",
+   "zh-rCN": "近战击中时炸出一圈冲击波。只能用锤、短杖或长杖。"
   },
   "Shrapnel Ballista": {
    "en": "A turret with your bow that hits hard up close.",
@@ -147,6 +451,10 @@
   "Sniper's Mark": {
    "en": "The marked enemy takes more damage from arrows, and they split off it.",
    "zh-rCN": "被标记的敌人受到的箭矢伤害更高，箭还会分裂。"
+  },
+  "Spectral Throw": {
+   "en": "Throws a copy of your weapon that flies out and back.",
+   "zh-rCN": "扔出武器的幻影，飞出去再飞回来。"
   },
   "Split Arrow": {
    "en": "Several arrows, each at another target.",
@@ -160,6 +468,38 @@
    "en": "Arrows stick in the ground and send beams between them.",
    "zh-rCN": "箭插在地上，彼此之间放出闪电束。"
   },
+  "Summon Carrion Golem": {
+   "en": "A golem that adds physical damage to your other minions.",
+   "zh-rCN": "魔像，给其他召唤物附加物理伤害。"
+  },
+  "Summon Phantasm": {
+   "en": "Kills can call a phantasm that shoots piercing shots for you.",
+   "zh-rCN": "击杀时有几率召唤一只幻影，替你射出穿透的投射物。"
+  },
+  "Summon Raging Spirit": {
+   "en": "A flaming skull that rushes at enemies by itself, for a short time.",
+   "zh-rCN": "召出火焰骷髅头，自己冲向敌人，存在时间很短。"
+  },
+  "Summon Skitterbots": {
+   "en": "Two small robots that chill and shock enemies near them.",
+   "zh-rCN": "两个小机器人，让附近敌人冰缓和感电。"
+  },
+  "Summon Stone Golem": {
+   "en": "A golem that gives you life regeneration.",
+   "zh-rCN": "魔像，给你生命回复。"
+  },
+  "Sunder": {
+   "en": "A slam that runs along the ground and reaches far.",
+   "zh-rCN": "砸地的震波一路往前，打得很远。"
+  },
+  "Tempest Shield": {
+   "en": "Your shield strikes back with lightning when you block.",
+   "zh-rCN": "格挡时盾牌放出闪电反击。"
+  },
+  "Temporal Chains": {
+   "en": "A curse: enemies are slower, and effects on them last longer.",
+   "zh-rCN": "诅咒，敌人变慢，身上的效果持续更久。"
+  },
   "Tornado": {
    "en": "A whirlwind your arrows can hit, passing the damage on.",
    "zh-rCN": "一股旋风，你的箭打中它，伤害会传给周围敌人。"
@@ -172,9 +512,53 @@
    "en": "Stronger while you deal two or three elements in similar amounts.",
    "zh-rCN": "几种元素伤害接近时，伤害大幅提高。"
   },
+  "Unbound Ailments": {
+   "en": "Ailments such as poison are stronger and last longer.",
+   "zh-rCN": "中毒等异常状态更强、更久。"
+  },
+  "Unleash": {
+   "en": "Spells build up while you wait, then come out several at once.",
+   "zh-rCN": "不施法时积攒次数，下次一口气多放几个。"
+  },
+  "Vaal Discipline": {
+   "en": "An aura; its Vaal skill keeps energy shield recharging while you are hit.",
+   "zh-rCN": "光环，它的瓦尔技能让你挨打时能量护盾也继续充能。"
+  },
   "Vaal Grace": {
    "en": "Evasion for you; the Vaal skill gives more for a short time.",
    "zh-rCN": "提高闪避；瓦尔技能能短时间再提高一截。"
+  },
+  "Vaal Molten Shell": {
+   "en": "Extra armour that soaks up part of the hits.",
+   "zh-rCN": "加护甲，再替你挡掉一部分伤害。"
+  },
+  "Vitality": {
+   "en": "An aura: you regenerate life.",
+   "zh-rCN": "光环，持续回血。"
+  },
+  "Void Manipulation": {
+   "en": "More chaos damage, no elemental damage.",
+   "zh-rCN": "混沌伤害更高，但不能造成元素伤害。"
+  },
+  "Volatility": {
+   "en": "Higher top damage, lower bottom damage.",
+   "zh-rCN": "最大伤害更高，最小伤害更低。"
+  },
+  "Volley": {
+   "en": "Fires more projectiles, side by side.",
+   "zh-rCN": "多射几个投射物，并排飞出。"
+  },
+  "Vulnerability": {
+   "en": "A curse: more physical damage taken, and easier to bleed.",
+   "zh-rCN": "诅咒，敌人受到的物理伤害更高，也更容易流血。"
+  },
+  "War Banner": {
+   "en": "Fight to charge it, then place a banner that helps you there.",
+   "zh-rCN": "先近战攒够，再插旗，站在旗子范围内有加成。"
+  },
+  "Wave of Conviction": {
+   "en": "A wave that lowers the resistance of the enemies it hits.",
+   "zh-rCN": "向前推出一道波，被打中的敌人抗性降低。"
   }
  },
  "poe2": {

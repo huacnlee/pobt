@@ -180,7 +180,7 @@
 "10% increased Effect of Arcane Surge on you","你身上的秘术增强效果提高 10%"
 "10% increased Mana Regeneration Rate","魔力再生率提高 10%"
 "15% increased maximum Mana","魔力上限提高 15%"
-"10% increased Effect of Arcane Surge on you per","最近你每消耗 200 点魔力"
+"10% increased Effect of Arcane Surge on you per","你身上的秘术增强效果提高 10%："
 "10% chance to gain Arcane Surge when you Kill an Enemy","你击败敌人时有 10% 的几率获得【秘术增强】"
 "5% increased maximum Life","生命上限提高 5%"
 "15% increased Physical Damage with Swords","剑类攻击的物理伤害提高 15%"
@@ -1478,7 +1478,7 @@
 "+40 to Dexterity","+40 敏捷"
 "10% increased Effect of your Curses","你所施放诅咒的效果提高 10%"
 "Regenerate 1.5% of Energy Shield per second","每秒再生 1.5% 能量护盾"
-"Auras from your Skills grant 2% increased Attack and Cast",你技能的光环可使你和周围友军的攻击和施法
+"Auras from your Skills grant 2% increased Attack and Cast","你技能的光环可使你和周围友军获得 2% 的"
 "10% chance to Fortify on Melee hit","近战击中时有 10% 几率获得护体效果"
 "Enemies Taunted by you take 10% increased Damage","被你嘲讽的敌人受到的伤害提高 10%"
 "25% chance to Taunt on Hit","击中时有 25% 几率嘲讽敌人"

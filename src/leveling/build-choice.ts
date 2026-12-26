@@ -14,6 +14,10 @@ import termsUrl from "./data/terms.json?url";
 import notesUrl from "./data/gem-notes.json?url";
 import nowUrl from "./data/now.json?url";
 import tripleUrl from "./builds/poe1-deadeye-one-arrow-three-links.json?url";
+import hierophantUrl from "./builds/poe1-hierophant-holy-flame-totem.json?url";
+import juggernautUrl from "./builds/poe1-juggernaut-boneshatter.json?url";
+import necromancerUrl from "./builds/poe1-necromancer-poison-srs.json?url";
+import slayerUrl from "./builds/poe1-slayer-cyclone-shockwave.json?url";
 import iceShotUrl from "./builds/poe2-deadeye-ice-shot.json?url";
 import permafrostUrl from "./builds/poe2-mercenary-permafrost.json?url";
 import sorceressUrl from "./builds/poe2-sorceress-frost-wall.json?url";
@@ -21,7 +25,7 @@ import shadowUrl from "./builds/poe2-shadow-concussive-trap.json?url";
 import duelistUrl from "./builds/poe2-duelist-cyclone.json?url";
 
 /** Every guide shipped, in the order they are listed. */
-const URLS = [tripleUrl, permafrostUrl, iceShotUrl, sorceressUrl, shadowUrl, duelistUrl];
+const URLS = [tripleUrl, slayerUrl, juggernautUrl, hierophantUrl, necromancerUrl, permafrostUrl, iceShotUrl, sorceressUrl, shadowUrl, duelistUrl];
 
 export const builds = signal<Build[] | null>(null);
 export const refs = signal<Refs | null>(null);

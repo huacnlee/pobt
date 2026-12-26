@@ -93,7 +93,8 @@ pub fn tencent_texts(game: &str, english: &str) -> Vec<String> {
     let texts = table(game);
     let plain = english.strip_prefix('+').unwrap_or(english);
     let unlocal = plain.strip_suffix(" (Local)").unwrap_or(plain);
-    [english, plain, unlocal].into_iter().find_map(|en| texts.get(en).cloned()).unwrap_or_default()
+    let within = unlocal.replace("+#", "#");
+    [english, plain, unlocal, &within].into_iter().find_map(|en| texts.get(en).cloned()).unwrap_or_default()
 }
 
 static TRADITIONAL: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();

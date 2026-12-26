@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import { behind, type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, notesOf, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, treeOf, CLUSTER, VARIANTS, wordsIn } from "../builds";
-import { authorsOf, BOARD, boardOf, gemLevel, goneGems, mainGems, merchantSearch, newGems, pobCode, pobXml, sheetOf, statLines, stepOf, takenBy, targetsOf, treePart, turnsOf } from "../guide-page";
+import { authorsOf, BOARD, boardOf, gemLevel, goneGems, mainGems, merchantSearch, newGems, pobCode, pobXml, readyOf, sheetOf, statLines, stepOf, takenBy, targetsOf, treePart, turnsOf } from "../guide-page";
 import type { Campaign } from "../campaign";
 
 const leveling = join(import.meta.dir, "../..");
@@ -113,6 +113,22 @@ test("a guide its author gives for one variant, and credits with nothing to say,
       if (s.main) s.main = start(s.main);
     }
   })).toBe("");
+});
+
+test("what an author's guide does not say is no fault, and is not shown", () => {
+  const theirs = guides.find(({ b }) => b.stages.some((s) => s.tree && treeOf(s.tree).unordered))!.b;
+  expect(changed(theirs, (b) => {
+    for (const s of b.stages) {
+      delete s.ready;
+      delete s.wrong;
+      s.steps = [];
+      s.gear = s.gear.map(({ instead: _, ...g }) => g);
+    }
+    [b.first, b.why, b.mechanics] = [[], [], []];
+  })).toBe("");
+  const s = structuredClone(theirs.stages[0]!);
+  expect(readyOf({ ...s, ready: { before: s.goal, have: [] }, wrong: [] })).toBeNull();
+  expect(readyOf({ ...s, ready: { have: [{ text: s.goal }] } })).not.toBeNull();
 });
 
 test("the passives a stage names are numbered as the author takes them, and not at all where that is not said", () => {

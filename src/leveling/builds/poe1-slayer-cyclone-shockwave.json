@@ -1,0 +1,3010 @@
+{
+  "format": 1,
+  "id": "poe1-slayer-cyclone-shockwave",
+  "game": "poe1",
+  "patch": "3.30",
+  "checked": "2026-12-26",
+  "credits": [
+    {
+      "author": "Cptn Garbage",
+      "title": "Cyclone Shockwave Slayer League Starter",
+      "link": "https://maxroll.gg/poe/build-guides/cyclone-shockwave-slayer-league-starter",
+      "updated": "2026-11-13"
+    }
+  ],
+  "class": "Duelist",
+  "ascendancy": "Slayer",
+  "icon": "Cyclone",
+  "name": {
+    "en": "Cyclone Shockwave Slayer",
+    "zh-rCN": "旋风斩震波处刑者"
+  },
+  "promise": {
+    "en": "Hold one button and spin through the pack.",
+    "zh-rCN": "按住一个键，转着穿过怪堆。"
+  },
+  "summary": {
+    "en": "{gem:Cyclone} hits what you walk through, and {gem:Shockwave} adds a large blast around it. {gem:General's Cry} sends out clones that spin too. Slayer, in this order: {passive:Impact}, {passive:Bane of Legends}, {passive:Brutal Fervour}, {passive:Headsman}.",
+    "zh-rCN": "{gem:Cyclone} 打中你走过的敌人，{gem:Shockwave} 再在周围炸一大圈，{gem:General's Cry} 还会派出跟着转的分身。升华处刑者，顺序：{passive:Impact}、{passive:Bane of Legends}、{passive:Brutal Fervour}、{passive:Headsman}。"
+  },
+  "suits": {
+    "en": "For a league start, always on the move.",
+    "zh-rCN": "适合开荒，全程边走边打。"
+  },
+  "facts": {
+    "difficulty": {
+      "en": "One button to hold; a boss asks for {gem:Desecrate} first.",
+      "zh-rCN": "主要按住一个键，打首领前先放一次 {gem:Desecrate}。"
+    },
+    "cost": {
+      "en": "No unique is required. The weapon matters most.",
+      "zh-rCN": "不强求任何传奇装备，武器最重要。"
+    },
+    "online": {
+      "en": "{gem:Cyclone} at level 28.",
+      "zh-rCN": "28 级用上 {gem:Cyclone}。"
+    }
+  },
+  "tags": {
+    "difficulty": "easy",
+    "cost": "low",
+    "keys": 2
+  },
+  "why": [
+    {
+      "what": {
+        "en": "Why not {gem:Cyclone of Tumult}",
+        "zh-rCN": "为什么不用 {gem:Cyclone of Tumult}"
+      },
+      "because": {
+        "en": "It has more base damage, but it is slower and takes time to build up. The author prefers to move.",
+        "zh-rCN": "它基础伤害更高，但走得慢，还要时间叠层。作者更看重移动。"
+      }
+    }
+  ],
+  "strengths": [
+    {
+      "en": "You clear while you walk.",
+      "zh-rCN": "边走边清怪。"
+    },
+    {
+      "en": "Leech goes on at full life, so one hit now and then heals you quickly.",
+      "zh-rCN": "满血也继续偷取，隔一会儿打中一下，掉血就能很快回来。"
+    },
+    {
+      "en": "{passive:Bane of Legends} lets you run maps that reflect physical damage.",
+      "zh-rCN": "有 {passive:Bane of Legends}，反射物理伤害的地图也能打。"
+    }
+  ],
+  "weaknesses": [
+    {
+      "en": "Maps where monsters cannot be leeched from are out.",
+      "zh-rCN": "怪物无法被偷取的地图打不了。"
+    },
+    {
+      "en": "{passive:Precise Technique} stops when accuracy falls below life.",
+      "zh-rCN": "命中一旦低于生命，{passive:Precise Technique} 就失效。"
+    }
+  ],
+  "rotation": [
+    {
+      "when": {
+        "en": "Packs",
+        "zh-rCN": "清怪"
+      },
+      "gems": [
+        "Cyclone"
+      ],
+      "how": {
+        "en": "Spin through and keep moving. {gem:General's Cry} goes off by itself while there are corpses.",
+        "zh-rCN": "转着穿过去，别停。只要有尸体，{gem:General's Cry} 会自己放。"
+      }
+    },
+    {
+      "when": {
+        "en": "Bosses",
+        "zh-rCN": "首领"
+      },
+      "gems": [
+        "Desecrate",
+        "Cyclone"
+      ],
+      "how": {
+        "en": "{gem:Desecrate} once for the corpses, then spin on the boss.",
+        "zh-rCN": "先放一次 {gem:Desecrate} 造尸体，然后贴着首领转。"
+      }
+    }
+  ],
+  "mechanics": [
+    {
+      "en": "{gem:Shockwave} works with a mace or a staff only, not with an axe or a sword.",
+      "zh-rCN": "{gem:Shockwave} 只对锤和长杖有效，斧和剑不行。"
+    },
+    {
+      "en": "Compare your main hand accuracy with your life in the character panel every now and then: {passive:Precise Technique} wants accuracy the higher.",
+      "zh-rCN": "不时打开角色面板，看主手命中是不是高于生命：{passive:Precise Technique} 要命中更高。"
+    },
+    {
+      "en": "From {passive:Thick Skin} on, wear a body armour with no life and no life regeneration on it: the Life Mastery there gives 15% increased life.",
+      "zh-rCN": "点了 {passive:Thick Skin} 之后，胸甲上不要有生命，也不要有生命回复：那里的生命专精会让最大生命提高 15%。"
+    }
+  ],
+  "ascend": [
+    {
+      "names": [
+        "Impact"
+      ],
+      "when": {
+        "en": "By level 27",
+        "zh-rCN": "27 级前"
+      },
+      "why": {
+        "en": "50% increased accuracy helps {passive:Precise Technique}; reach, area and up to 15% more melee damage.",
+        "zh-rCN": "命中提高 50%，帮你满足 {passive:Precise Technique}；还有打击距离、范围和最多 15% 更多近战伤害。"
+      },
+      "stage": "sunder"
+    },
+    {
+      "names": [
+        "Bane of Legends"
+      ],
+      "when": {
+        "en": "By level 55",
+        "zh-rCN": "55 级前"
+      },
+      "why": {
+        "en": "More damage, and no reflected physical damage.",
+        "zh-rCN": "伤害更高，并且不受反射的物理伤害。"
+      },
+      "stage": "cyclone"
+    },
+    {
+      "names": [
+        "Brutal Fervour"
+      ],
+      "when": {
+        "en": "By level 70",
+        "zh-rCN": "70 级前"
+      },
+      "why": {
+        "en": "Leech does not end at full life, and you take 10% less while leeching.",
+        "zh-rCN": "满血时偷取不会停，偷取期间受到的伤害降低 10%。"
+      },
+      "stage": "campaign-end"
+    },
+    {
+      "names": [
+        "Headsman"
+      ],
+      "when": {
+        "en": "In the first maps",
+        "zh-rCN": "刚进异界地图时"
+      },
+      "why": {
+        "en": "What falls to 20% life dies at once.",
+        "zh-rCN": "生命降到 20% 的敌人直接死。"
+      },
+      "stage": "maps"
+    }
+  ],
+  "variants": {
+    "start": {
+      "en": "No unique is required; those the author names as optional say so.",
+      "zh-rCN": "不强求传奇装备，作者说可选的都标了可选。"
+    }
+  },
+  "first": [
+    {
+      "text": {
+        "en": "A better weapon base, at every stage.",
+        "zh-rCN": "每个阶段都先换更好的武器底子。"
+      }
+    },
+    {
+      "text": {
+        "en": "A mace or a staff for level 28.",
+        "zh-rCN": "28 级前备好锤或长杖。"
+      }
+    },
+    {
+      "text": {
+        "en": "Fire, cold and lightning {term:resist} at 75% as maps begin.",
+        "zh-rCN": "进异界地图时，火、冰、电 {term:resist} 到 75%。"
+      }
+    },
+    {
+      "text": {
+        "en": "A body armour with six linked sockets, high armour and no life on it.",
+        "zh-rCN": "六连、高护甲、没有生命词缀的胸甲。"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "act1",
+      "name": {
+        "en": "Spectral Throw",
+        "zh-rCN": "灵体投掷"
+      },
+      "from": 1,
+      "to": 12,
+      "acts": [
+        "1"
+      ],
+      "goal": {
+        "en": "Throw {gem:Spectral Throw} at everything until {gem:Sunder}.",
+        "zh-rCN": "用 {gem:Spectral Throw} 打一切，直到换 {gem:Sunder}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Spectral Throw",
+            "Chance to Bleed",
+            "Volley"
+          ],
+          "role": {
+            "en": "Your button. It needs a melee weapon.",
+            "zh-rCN": "主按的键，要拿近战武器。"
+          },
+          "why": {
+            "en": "Stand so that the weapon turns back inside the monster: it can hit up to four times, not two.",
+            "zh-rCN": "站好位置，让武器在怪物身体里折返：最多打四下，而不是两下。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink",
+            "Leap Slam",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Movement. {gem:Leap Slam} needs an axe, mace, sceptre, sword or staff.",
+            "zh-rCN": "位移。{gem:Leap Slam} 要拿斧、锤、短杖、剑或长杖。"
+          }
+        },
+        {
+          "gems": [
+            "Precision"
+          ],
+          "role": {
+            "en": "Always on, for accuracy.",
+            "zh-rCN": "常开，加命中。"
+          }
+        },
+        {
+          "gems": [
+            "Decoy Totem"
+          ],
+          "role": {
+            "en": "Draws tough monsters off you.",
+            "zh-rCN": "吸引难打的怪。"
+          }
+        },
+        {
+          "gems": [
+            "Steelskin"
+          ],
+          "role": {
+            "en": "A shield, for dangerous rares.",
+            "zh-rCN": "护盾，遇到危险的稀有怪时开。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Spectral Throw"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Master of the Arena"
+          ],
+          "why": {
+            "en": "Life regeneration, melee damage, reach and strength.",
+            "zh-rCN": "生命回复、近战伤害、打击距离和力量。"
+          }
+        },
+        {
+          "names": [
+            "Mana Flows"
+          ],
+          "why": {
+            "en": "20 intelligence for {gem:Frostblink}. A {base:Lapis Amulet} does the same: then skip it.",
+            "zh-rCN": "20 点智慧，好用 {gem:Frostblink}。戴 {base:Lapis Amulet} 也够，那就不用点。"
+          }
+        },
+        {
+          "names": [
+            "Destroyer"
+          ],
+          "why": {
+            "en": "Damage and attack speed with two-handed melee weapons.",
+            "zh-rCN": "双手近战武器的伤害和攻速。"
+          }
+        },
+        {
+          "names": [
+            "Bravery"
+          ],
+          "why": {
+            "en": "Life, armour and evasion.",
+            "zh-rCN": "生命、护甲和闪避。"
+          }
+        }
+      ],
+      "tree": [47389, 5612, 39211, 48513, 51856, 34009, 50360, 54776, 43412, 34666, 18302, 48438, 25933],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Weapon",
+            "zh-rCN": "武器"
+          },
+          "want": {
+            "en": "The highest base you can wear, with physical damage.",
+            "zh-rCN": "能装备的最高底子，带物理伤害。"
+          },
+          "why": {
+            "en": "It counts for more than any other piece.",
+            "zh-rCN": "它比其他任何一件都重要。"
+          },
+          "when": {
+            "en": "Look at the vendors often, and gamble for bases with gold.",
+            "zh-rCN": "常看商人的货，也可以用金币赌底子。"
+          },
+          "instead": {
+            "en": "Sell a white weapon with a Blacksmith's Whetstone and a {base:Rustic Sash}: you get it back with physical damage. A magic or rare sash gives more.",
+            "zh-rCN": "把白色武器、磨刀石和 {base:Rustic Sash} 一起卖给商人，换回带物理伤害的武器。腰带是魔法或稀有的，给得更多。"
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Ring",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Cold resistance for Merveil.",
+            "zh-rCN": "冰霜抗性，打莫薇儿用。"
+          },
+          "bases": [
+            "Sapphire Ring"
+          ],
+          "when": {
+            "en": "Sell an {base:Iron Ring} with a blue gem to get one.",
+            "zh-rCN": "把 {base:Iron Ring} 和一颗蓝色宝石一起卖给商人就能换到。"
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "The attribute you lack: strength or intelligence.",
+            "zh-rCN": "缺什么属性补什么：力量或智慧。"
+          },
+          "bases": [
+            "Amber Amulet",
+            "Lapis Amulet"
+          ],
+          "when": {
+            "en": "White, from the vendor in {area:1_1_town}.",
+            "zh-rCN": "在 {area:1_1_town} 的商人那里买白色的。"
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "boots"
+          ],
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "Linked sockets for your gems, then life and resistances.",
+            "zh-rCN": "先看宝石要的连线，再看生命和抗性。"
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "Physical damage, life and lightning resistance.",
+            "zh-rCN": "物理伤害、生命和闪电抗性。"
+          },
+          "bases": [
+            "Rustic Sash"
+          ],
+          "search": {
+            "category": "accessory.belt",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flask",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Movement speed, for longer.",
+            "zh-rCN": "移动速度，持续更久。"
+          },
+          "bases": [
+            "Quicksilver Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "gem1",
+          "text": {
+            "en": "{area:1_1_1}: after Hillock, buy {gem:Spectral Throw} and {gem:Chance to Bleed} in town.",
+            "zh-rCN": "{area:1_1_1}：打完西拉克，回城买 {gem:Spectral Throw} 和 {gem:Chance to Bleed}。"
+          }
+        },
+        {
+          "id": "tidal",
+          "text": {
+            "en": "{area:1_1_2a}: kill Hailrake for {gem:Volley}.",
+            "zh-rCN": "{area:1_1_2a}：杀严寒之使，拿 {gem:Volley}。"
+          }
+        },
+        {
+          "id": "eggs",
+          "text": {
+            "en": "{area:1_1_3}: the egg quest opens {gem:Frostblink}, {gem:Steelskin} and {gem:Decoy Totem}.",
+            "zh-rCN": "{area:1_1_3}：做完鸟蛋任务，就有 {gem:Frostblink}、{gem:Steelskin} 和 {gem:Decoy Totem}。"
+          }
+        },
+        {
+          "id": "prison",
+          "text": {
+            "en": "{area:1_1_7_1}: its quest opens {gem:Leap Slam}, {gem:Faster Attacks} and {gem:Precision}.",
+            "zh-rCN": "{area:1_1_7_1}：这里的任务开放 {gem:Leap Slam}、{gem:Faster Attacks} 和 {gem:Precision}。"
+          }
+        },
+        {
+          "id": "merveil",
+          "text": {
+            "en": "{area:1_1_11_2}: wear the {base:Sapphire Ring}. After Merveil, buy {gem:Sunder}.",
+            "zh-rCN": "{area:1_1_11_2}：戴上 {base:Sapphire Ring}。打完莫薇儿，买 {gem:Sunder}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "A higher weapon base from a vendor.",
+        "zh-rCN": "从商人那里换到更高的武器底子。"
+      },
+      "ready": {
+        "before": {
+          "en": "Merveil",
+          "zh-rCN": "莫薇儿"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "A {base:Sapphire Ring}",
+              "zh-rCN": "一枚 {base:Sapphire Ring}"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Not enough intelligence for {gem:Frostblink}.",
+            "zh-rCN": "智慧不够，用不了 {gem:Frostblink}。"
+          },
+          "fix": {
+            "en": "Take {passive:Mana Flows} or wear a {base:Lapis Amulet}.",
+            "zh-rCN": "点 {passive:Mana Flows}，或者戴 {base:Lapis Amulet}。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sunder",
+      "name": {
+        "en": "Sunder",
+        "zh-rCN": "大地震击"
+      },
+      "from": 12,
+      "to": 28,
+      "acts": [
+        "2",
+        "3"
+      ],
+      "goal": {
+        "en": "{gem:Sunder} until {gem:Cyclone} at 28, and {passive:Precise Technique} on the tree.",
+        "zh-rCN": "用 {gem:Sunder} 撑到 28 级换 {gem:Cyclone}，天赋点到 {passive:Precise Technique}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Sunder",
+            "Chance to Bleed",
+            "Ruthless",
+            "Melee Physical Damage"
+          ],
+          "role": {
+            "en": "Your button. It needs a mace, sceptre, axe or staff.",
+            "zh-rCN": "主按的键，要拿锤、短杖、斧或长杖。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink",
+            "Leap Slam",
+            "Faster Attacks",
+            "Momentum"
+          ],
+          "role": {
+            "en": "Movement. {gem:Leap Slam} needs an axe, mace, sceptre, sword or staff.",
+            "zh-rCN": "位移。{gem:Leap Slam} 要拿斧、锤、短杖、剑或长杖。"
+          }
+        },
+        {
+          "gems": [
+            "Precision",
+            "Blood and Sand",
+            "Herald of Ash",
+            "War Banner"
+          ],
+          "role": {
+            "en": "The first three are always on, {gem:Blood and Sand} in Blood Stance. {gem:War Banner} is placed in a fight: melee combat charges it first.",
+            "zh-rCN": "前三个常开，{gem:Blood and Sand} 用血姿态。{gem:War Banner} 打起来再插：要先靠近战攒够。"
+          },
+          "why": {
+            "en": "{gem:Herald of Ash} adds the fire that sets enemies alight, which the Fire Mastery at {passive:Burning Brutality} needs.",
+            "zh-rCN": "{gem:Herald of Ash} 带来火焰伤害，能点燃敌人，{passive:Burning Brutality} 旁边的火焰专精才有用。"
+          }
+        },
+        {
+          "gems": [
+            "Intimidating Cry",
+            "Autoexertion"
+          ],
+          "role": {
+            "en": "A war cry that goes off by itself.",
+            "zh-rCN": "自动放的战吼。"
+          },
+          "why": {
+            "en": "{gem:Autoexertion} comes with act 3.",
+            "zh-rCN": "{gem:Autoexertion} 要到第三章才有。"
+          }
+        },
+        {
+          "gems": [
+            "Steelskin",
+            "Vulnerability"
+          ],
+          "role": {
+            "en": "A shield for dangerous rares, and a curse: enemies take more physical damage.",
+            "zh-rCN": "遇到危险的稀有怪时开的护盾，和让敌人受到更多物理伤害的诅咒。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Sunder"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Art of the Gladiator"
+          ],
+          "why": {
+            "en": "Attack speed, accuracy and dexterity.",
+            "zh-rCN": "攻速、命中和敏捷。"
+          }
+        },
+        {
+          "names": [
+            "Precise Technique"
+          ],
+          "why": {
+            "en": "40% more attack damage while accuracy is above life. You never crit.",
+            "zh-rCN": "命中高于生命时，攻击伤害增加 40%。你不会再暴击。"
+          }
+        },
+        {
+          "names": [
+            "Burning Brutality"
+          ],
+          "why": {
+            "en": "Attack speed, and the mastery beside it.",
+            "zh-rCN": "攻速，以及旁边的专精。"
+          },
+          "masteries": [
+            {
+              "of": "Burning Brutality",
+              "stat": "Critical Strikes do not inherently Ignite / 100% increased Damage with Hits against Ignited Enemies",
+              "text": {
+                "en": "100% increased damage against ignited enemies: keep {gem:Herald of Ash} on.",
+                "zh-rCN": "对被点燃的敌人伤害提高 100%：要一直开着 {gem:Herald of Ash}。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Weathered Hunter"
+          ],
+          "why": {
+            "en": "Accuracy and resistances.",
+            "zh-rCN": "命中和抗性。"
+          },
+          "masteries": [
+            {
+              "of": "Weathered Hunter",
+              "stat": "+500 to Accuracy Rating / -2 to Accuracy Rating per Level",
+              "text": {
+                "en": "+500 accuracy, 2 less for each level you have.",
+                "zh-rCN": "命中 +500，你每有一级减 2。"
+              }
+            }
+          ]
+        }
+      ],
+      "tree": [47389, 5612, 39211, 48513, 51856, 34009, 50360, 54776, 43412, 34666, 18302, 48438, 25933, 48807, 6580, 19711, 20010, 23471, 3469, 63620, 56589, 26365, 42161, 12415, 36736, 19749, 43787, 29379, 52230, 42533, 36704],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Weapon",
+            "zh-rCN": "武器"
+          },
+          "want": {
+            "en": "Physical damage on a higher base. A mace or a staff by level 28.",
+            "zh-rCN": "更高的底子加物理伤害。28 级前要有锤或长杖。"
+          },
+          "why": {
+            "en": "{gem:Shockwave} works with those two only.",
+            "zh-rCN": "{gem:Shockwave} 只认这两种。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Resistances.",
+            "zh-rCN": "抗性。"
+          },
+          "bases": [
+            "Two-Stone Ring"
+          ],
+          "when": {
+            "en": "After level 20.",
+            "zh-rCN": "20 级以后。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Life and fire resistance.",
+            "zh-rCN": "生命和火焰抗性。"
+          },
+          "bases": [
+            "Agate Amulet"
+          ],
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "gloves"
+          ],
+          "slot": {
+            "en": "Gloves",
+            "zh-rCN": "手套"
+          },
+          "want": {
+            "en": "Life and cold resistance.",
+            "zh-rCN": "生命和冰霜抗性。"
+          },
+          "bases": [
+            "Bronze Gauntlets"
+          ],
+          "search": {
+            "category": "armour.gloves",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "Physical damage, life and lightning resistance.",
+            "zh-rCN": "物理伤害、生命和闪电抗性。"
+          },
+          "bases": [
+            "Rustic Sash"
+          ],
+          "search": {
+            "category": "accessory.belt",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flask",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Movement speed, for longer.",
+            "zh-rCN": "移动速度，持续更久。"
+          },
+          "bases": [
+            "Quicksilver Flask"
+          ]
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "boots"
+          ],
+          "slot": {
+            "en": "Everything else",
+            "zh-rCN": "其他部位"
+          },
+          "want": {
+            "en": "Linked sockets, life and resistances.",
+            "zh-rCN": "连线、生命和抗性。"
+          },
+          "when": {
+            "en": "The crafting bench adds a missing resistance for one Orb of Transmutation, on white items too.",
+            "zh-rCN": "缺的抗性用工艺桌补，一颗蜕变石，白装也能做。"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "herald",
+          "text": {
+            "en": "{area:1_2_6_2}: its quest gives {gem:Herald of Ash}. Turn it on at level 16.",
+            "zh-rCN": "{area:1_2_6_2}：任务给 {gem:Herald of Ash}，16 级开。"
+          }
+        },
+        {
+          "id": "weaver",
+          "text": {
+            "en": "{area:1_2_10}: its quest gives {gem:Melee Physical Damage}, and {gem:Shockwave} goes on sale.",
+            "zh-rCN": "{area:1_2_10}：任务给 {gem:Melee Physical Damage}，商人也开始卖 {gem:Shockwave}。"
+          }
+        },
+        {
+          "id": "bandits",
+          "text": {
+            "en": "{area:1_2_town}: kill all three {term:bandits} and hand in to Eramir.",
+            "zh-rCN": "{area:1_2_town}：三个 {term:bandits} 全杀，找艾米尔交任务。"
+          }
+        },
+        {
+          "id": "crem",
+          "text": {
+            "en": "{area:1_3_3_1}: its quest puts {gem:Vulnerability}, {gem:Autoexertion} and {gem:General's Cry} on sale. All need level 24.",
+            "zh-rCN": "{area:1_3_3_1}：做完任务，商人开始卖 {gem:Vulnerability}、{gem:Autoexertion} 和 {gem:General's Cry}，都要 24 级。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{passive:Precise Technique}: 40% more attack damage for one point.",
+        "zh-rCN": "{passive:Precise Technique}：一点换 40% 更多攻击伤害。"
+      },
+      "ready": {
+        "before": {
+          "en": "Turning to {gem:Cyclone}",
+          "zh-rCN": "换 {gem:Cyclone}"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Level 28",
+              "zh-rCN": "28 级"
+            }
+          },
+          {
+            "text": {
+              "en": "A mace or a staff",
+              "zh-rCN": "一把锤或长杖"
+            }
+          }
+        ]
+      },
+      "targets": {
+        "accuracyOverLife": true,
+        "source": {
+          "en": "The author asks for it from {passive:Precise Technique} on.",
+          "zh-rCN": "作者要求，从点出 {passive:Precise Technique} 开始。"
+        }
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Damage drops after new gear or a few levels.",
+            "zh-rCN": "换了装备或升了几级后，伤害变低。"
+          },
+          "fix": {
+            "en": "Life went above accuracy and {passive:Precise Technique} is off. Get accuracy.",
+            "zh-rCN": "生命超过了命中，{passive:Precise Technique} 失效了。补命中。"
+          }
+        },
+        {
+          "problem": {
+            "en": "The Fire Mastery does nothing.",
+            "zh-rCN": "火焰专精没效果。"
+          },
+          "fix": {
+            "en": "Enemies must be ignited, which takes fire damage. Turn {gem:Herald of Ash} on.",
+            "zh-rCN": "敌人要先被点燃，得有火焰伤害。把 {gem:Herald of Ash} 打开。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cyclone",
+      "name": {
+        "en": "Cyclone",
+        "zh-rCN": "旋风斩"
+      },
+      "from": 28,
+      "to": 55,
+      "acts": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "goal": {
+        "en": "Turn to {gem:Cyclone} with {gem:Shockwave} and let {gem:General's Cry} run by itself.",
+        "zh-rCN": "换成 {gem:Cyclone} 加 {gem:Shockwave}，让 {gem:General's Cry} 自己放。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Cyclone",
+            "Shockwave",
+            "Infused Channelling",
+            "Pulverise",
+            "Melee Physical Damage"
+          ],
+          "role": {
+            "en": "Your button for everything. {gem:Shockwave} needs a mace or a staff.",
+            "zh-rCN": "全程主按的键。{gem:Shockwave} 必须拿锤或长杖。"
+          },
+          "why": {
+            "en": "Hold it and keep moving through the pack. {gem:Shockwave} builds up to four charges and spends them as you hit. With a far better axe or sword, put another support in its place until you find a mace or a staff.",
+            "zh-rCN": "按住，在怪堆里一直走。{gem:Shockwave} 最多攒四层，打中时放出来。捡到好得多的斧或剑，就先换成别的辅助，等有了锤或长杖再换回来。"
+          }
+        },
+        {
+          "gems": [
+            "General's Cry",
+            "Autoexertion",
+            "Cyclone",
+            "Pulverise"
+          ],
+          "role": {
+            "en": "Clones of you that spin at the nearest enemy.",
+            "zh-rCN": "召出你的分身，去转最近的敌人。"
+          },
+          "why": {
+            "en": "Runs by itself: {gem:Autoexertion} holds back mana and shouts for you. The clones come from corpses and spin with {gem:Cyclone}.",
+            "zh-rCN": "自动运转：{gem:Autoexertion} 占一部分魔力替你喊。分身从尸体里出来，跟着用 {gem:Cyclone} 转。"
+          }
+        },
+        {
+          "gems": [
+            "Desecrate"
+          ],
+          "role": {
+            "en": "Once at the start of a boss: {gem:General's Cry} needs corpses.",
+            "zh-rCN": "打首领开场放一次：{gem:General's Cry} 要有尸体。"
+          },
+          "why": {
+            "en": "The corpses are not used up. Cast it again only when the fight has moved away from them.",
+            "zh-rCN": "尸体不会被用掉，离尸堆太远了再放一次就行。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink",
+            "Leap Slam",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Movement. {gem:Leap Slam} needs an axe, mace, sceptre, sword or staff.",
+            "zh-rCN": "位移。{gem:Leap Slam} 要拿斧、锤、短杖、剑或长杖。"
+          }
+        },
+        {
+          "gems": [
+            "Vulnerability"
+          ],
+          "role": {
+            "en": "Curse: enemies take more physical damage.",
+            "zh-rCN": "诅咒：让敌人受到更多物理伤害。"
+          }
+        },
+        {
+          "gems": [
+            "Steelskin"
+          ],
+          "role": {
+            "en": "A shield, for dangerous rares.",
+            "zh-rCN": "护盾，遇到危险的稀有怪时开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash",
+            "Blood and Sand",
+            "Precision"
+          ],
+          "role": {
+            "en": "Always on. Keep {gem:Blood and Sand} in Blood Stance.",
+            "zh-rCN": "常开。{gem:Blood and Sand} 一直用血姿态。"
+          },
+          "why": {
+            "en": "{gem:Herald of Ash} adds the fire that sets enemies alight, which the Fire Mastery at {passive:Burning Brutality} needs.",
+            "zh-rCN": "{gem:Herald of Ash} 带来火焰伤害，能点燃敌人，{passive:Burning Brutality} 旁边的火焰专精才有用。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Cyclone"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Graceful Assault"
+          ],
+          "why": {
+            "en": "A chance for Onslaught on kill, which is speed.",
+            "zh-rCN": "击杀有几率获得猛攻，跑得快也打得快。"
+          }
+        },
+        {
+          "names": [
+            "Spirit of War"
+          ],
+          "why": {
+            "en": "Mana leech, and attacks cost less. {passive:Mana Flows} is given back here.",
+            "zh-rCN": "偷取魔力，攻击耗魔更少。{passive:Mana Flows} 在这里退掉。"
+          },
+          "drop": [
+            "Mana Flows"
+          ],
+          "masteries": [
+            {
+              "of": "Spirit of War",
+              "stat": "15% increased Mana Cost Efficiency",
+              "text": {
+                "en": "Skills cost less mana.",
+                "zh-rCN": "技能耗魔更少。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Martial Experience"
+          ],
+          "why": {
+            "en": "Two-handed damage and faster leech.",
+            "zh-rCN": "双手武器伤害，偷取回得更快。"
+          },
+          "masteries": [
+            {
+              "of": "Martial Experience",
+              "stat": "40% increased Damage with Hits against Rare and Unique Enemies",
+              "text": {
+                "en": "40% increased damage against rares and bosses.",
+                "zh-rCN": "对稀有和传奇敌人伤害提高 40%。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Unwavering Stance"
+          ],
+          "why": {
+            "en": "You cannot be stunned, and cannot evade.",
+            "zh-rCN": "你不会被眩晕，但也不能闪避。"
+          }
+        },
+        {
+          "names": [
+            "Thick Skin"
+          ],
+          "why": {
+            "en": "Life.",
+            "zh-rCN": "生命。"
+          },
+          "masteries": [
+            {
+              "of": "Thick Skin",
+              "stat": "15% increased maximum Life if there are no Life Modifiers on Equipped Body Armour",
+              "text": {
+                "en": "15% increased maximum life while your body armour has no life on it.",
+                "zh-rCN": "胸甲上没有生命词缀时，最大生命提高 15%。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Bastion Breaker"
+          ],
+          "why": {
+            "en": "Physical damage that ignores armour half the time.",
+            "zh-rCN": "物理伤害，一半几率无视敌人减伤。"
+          },
+          "masteries": [
+            {
+              "of": "Bastion Breaker",
+              "stat": "Hits have 50% chance to ignore Enemy Physical Damage Reduction",
+              "text": {
+                "en": "Another 50% chance to ignore physical damage reduction.",
+                "zh-rCN": "再加 50% 几率无视物理减伤。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Wrecking Ball"
+          ],
+          "why": {
+            "en": "Two-handed damage and attack speed.",
+            "zh-rCN": "双手武器伤害和攻速。"
+          },
+          "masteries": [
+            {
+              "of": "Wrecking Ball",
+              "stat": "3% chance to deal Triple Damage",
+              "text": {
+                "en": "3% chance to deal triple damage.",
+                "zh-rCN": "3% 几率造成三倍伤害。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Savage Intensity"
+          ],
+          "why": {
+            "en": "Attacks cost less.",
+            "zh-rCN": "攻击耗魔更少。"
+          },
+          "masteries": [
+            {
+              "of": "Savage Intensity",
+              "stat": "Enemies within 6 metres are Intimidated while you have Rage",
+              "text": {
+                "en": "Enemies near you are intimidated while you have rage.",
+                "zh-rCN": "有怒火时，身边的敌人被威吓。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Steadfast"
+          ],
+          "why": {
+            "en": "Fortification: you take less from hits.",
+            "zh-rCN": "护体：被击中时少受伤害。"
+          },
+          "masteries": [
+            {
+              "of": "Steadfast",
+              "stat": "Melee Hits Fortify / -3 to maximum Fortification",
+              "text": {
+                "en": "Your melee hits give you fortification.",
+                "zh-rCN": "近战击中就给你护体。"
+              }
+            }
+          ]
+        }
+      ],
+      "tree": [47389, 5612, 39211, 48513, 51856, 34009, 43412, 34666, 18302, 48438, 25933, 48807, 6580, 19711, 20010, 23471, 3469, 63620, 56589, 26365, 42161, 12415, 36736, 19749, 43787, 29379, 52230, 42533, 36704, 53002, 4944, 18703, 476, 30691, 42086, 27422, 65395, 43374, 64816, 27140, 27301, 6912, 40907, 34678, 19069, 3042, 22703, 14056, 34400, 24914, 16860, 60153, 65107, 12169, 8533, 56381, 1909, 49318, 487, 1354, 18202, 22706, 40698, 35118, 14930, 25781, 14767, 62530, 13922, 59335],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Weapon: mace or staff",
+            "zh-rCN": "武器：锤或长杖"
+          },
+          "want": {
+            "en": "Physical damage, then added physical damage and attack speed.",
+            "zh-rCN": "先看物理伤害提高，再看附加物理伤害和攻速。"
+          },
+          "bases": [
+            "Vile Staff"
+          ],
+          "when": {
+            "en": "Keep changing it for higher bases.",
+            "zh-rCN": "一路换更高的底子。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Armour and resistances, no life on it once {passive:Thick Skin} is taken.",
+            "zh-rCN": "护甲和抗性；点了 {passive:Thick Skin} 后不要带生命。"
+          },
+          "bases": [
+            "Arena Plate"
+          ],
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|#% increased Armour (Local)"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "gloves"
+          ],
+          "slot": {
+            "en": "Helmet and gloves",
+            "zh-rCN": "头盔和手套"
+          },
+          "want": {
+            "en": "Resistances and life, then accuracy.",
+            "zh-rCN": "抗性和生命，再看命中。"
+          },
+          "bases": [
+            "Siege Helmet",
+            "Bronze Gauntlets"
+          ],
+          "search": {
+            "category": "armour",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life",
+              "explicit|+# to Accuracy Rating"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "20% movement speed and resistances.",
+            "zh-rCN": "20% 移动速度和抗性。"
+          },
+          "bases": [
+            "Reinforced Greaves"
+          ],
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Resistances.",
+            "zh-rCN": "抗性。"
+          },
+          "bases": [
+            "Two-Stone Ring"
+          ],
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Resistances, life and accuracy.",
+            "zh-rCN": "抗性、生命和命中。"
+          },
+          "bases": [
+            "Agate Amulet"
+          ],
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life",
+              "explicit|+# to Accuracy Rating"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "Physical damage, life and resistances.",
+            "zh-rCN": "物理伤害、生命和抗性。"
+          },
+          "bases": [
+            "Rustic Sash"
+          ],
+          "search": {
+            "category": "accessory.belt",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Speed for longer, and a life flask that heals half of it at once.",
+            "zh-rCN": "持续更久的加速，和一瓶能瞬间回一半的生命药剂。"
+          },
+          "bases": [
+            "Quicksilver Flask",
+            "Colossal Life Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "cyclone",
+          "text": {
+            "en": "{area:1_3_13}: its quest gives {gem:Cyclone}.",
+            "zh-rCN": "{area:1_3_13}：任务给 {gem:Cyclone}。"
+          }
+        },
+        {
+          "id": "library",
+          "text": {
+            "en": "{area:1_3_17_1}: finish Siosa's quest and he sells {gem:Infused Channelling}, {gem:Pulverise} and {gem:Desecrate}. {gem:Pulverise} needs level 31.",
+            "zh-rCN": "{area:1_3_17_1}：做完萨欧赛的任务，他会卖 {gem:Infused Channelling}、{gem:Pulverise} 和 {gem:Desecrate}。{gem:Pulverise} 要 31 级。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{gem:Cyclone} with {gem:Shockwave}: more area and more burst.",
+        "zh-rCN": "{gem:Cyclone} 连上 {gem:Shockwave}：范围和爆发都上来了。"
+      },
+      "ready": {
+        "before": {
+          "en": "Level 55",
+          "zh-rCN": "55 级"
+        },
+        "have": []
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "{gem:Shockwave} does nothing.",
+            "zh-rCN": "{gem:Shockwave} 没反应。"
+          },
+          "fix": {
+            "en": "You hold an axe or a sword. Take a mace or a staff.",
+            "zh-rCN": "你拿的是斧或剑。换锤或长杖。"
+          }
+        },
+        {
+          "problem": {
+            "en": "No clones at a boss.",
+            "zh-rCN": "打首领没有分身。"
+          },
+          "fix": {
+            "en": "There are no corpses. Cast {gem:Desecrate} once.",
+            "zh-rCN": "没有尸体。放一次 {gem:Desecrate}。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "campaign-end",
+      "name": {
+        "en": "Cyclone, to maps",
+        "zh-rCN": "旋风斩，到进图"
+      },
+      "from": 55,
+      "to": 70,
+      "acts": [
+        "8",
+        "9",
+        "10"
+      ],
+      "goal": {
+        "en": "The same skills. The points go to life, leech and rage.",
+        "zh-rCN": "技能不变，天赋点给生命、偷取和怒火。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Cyclone",
+            "Shockwave",
+            "Infused Channelling",
+            "Pulverise",
+            "Melee Physical Damage"
+          ],
+          "role": {
+            "en": "Your button for everything. {gem:Shockwave} needs a mace or a staff.",
+            "zh-rCN": "全程主按的键。{gem:Shockwave} 必须拿锤或长杖。"
+          },
+          "why": {
+            "en": "Hold it and keep moving through the pack. {gem:Shockwave} builds up to four charges and spends them as you hit. With a far better axe or sword, put another support in its place until you find a mace or a staff.",
+            "zh-rCN": "按住，在怪堆里一直走。{gem:Shockwave} 最多攒四层，打中时放出来。捡到好得多的斧或剑，就先换成别的辅助，等有了锤或长杖再换回来。"
+          }
+        },
+        {
+          "gems": [
+            "General's Cry",
+            "Autoexertion",
+            "Cyclone",
+            "Pulverise"
+          ],
+          "role": {
+            "en": "Clones of you that spin at the nearest enemy.",
+            "zh-rCN": "召出你的分身，去转最近的敌人。"
+          },
+          "why": {
+            "en": "Runs by itself: {gem:Autoexertion} holds back mana and shouts for you. The clones come from corpses and spin with {gem:Cyclone}.",
+            "zh-rCN": "自动运转：{gem:Autoexertion} 占一部分魔力替你喊。分身从尸体里出来，跟着用 {gem:Cyclone} 转。"
+          }
+        },
+        {
+          "gems": [
+            "Desecrate"
+          ],
+          "role": {
+            "en": "Once at the start of a boss: {gem:General's Cry} needs corpses.",
+            "zh-rCN": "打首领开场放一次：{gem:General's Cry} 要有尸体。"
+          },
+          "why": {
+            "en": "The corpses are not used up. Cast it again only when the fight has moved away from them.",
+            "zh-rCN": "尸体不会被用掉，离尸堆太远了再放一次就行。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink",
+            "Leap Slam",
+            "Faster Attacks"
+          ],
+          "role": {
+            "en": "Movement. {gem:Leap Slam} needs an axe, mace, sceptre, sword or staff.",
+            "zh-rCN": "位移。{gem:Leap Slam} 要拿斧、锤、短杖、剑或长杖。"
+          }
+        },
+        {
+          "gems": [
+            "Vulnerability"
+          ],
+          "role": {
+            "en": "Curse: enemies take more physical damage.",
+            "zh-rCN": "诅咒：让敌人受到更多物理伤害。"
+          }
+        },
+        {
+          "gems": [
+            "Steelskin"
+          ],
+          "role": {
+            "en": "A shield, for dangerous rares.",
+            "zh-rCN": "护盾，遇到危险的稀有怪时开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash",
+            "Blood and Sand",
+            "Precision"
+          ],
+          "role": {
+            "en": "Always on. Keep {gem:Blood and Sand} in Blood Stance.",
+            "zh-rCN": "常开。{gem:Blood and Sand} 一直用血姿态。"
+          },
+          "why": {
+            "en": "{gem:Herald of Ash} adds the fire that sets enemies alight, which the Fire Mastery at {passive:Burning Brutality} needs.",
+            "zh-rCN": "{gem:Herald of Ash} 带来火焰伤害，能点燃敌人，{passive:Burning Brutality} 旁边的火焰专精才有用。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Cyclone"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Bloodless"
+          ],
+          "why": {
+            "en": "Life.",
+            "zh-rCN": "生命。"
+          }
+        },
+        {
+          "names": [
+            "Gladiator's Perseverance"
+          ],
+          "why": {
+            "en": "Life leech, attack speed at full life, damage while leeching.",
+            "zh-rCN": "偷取生命，满血时加攻速，偷取时加伤害。"
+          },
+          "masteries": [
+            {
+              "of": "Gladiator's Perseverance",
+              "stat": "5% increased Attack Speed per Enemy in Close Range",
+              "text": {
+                "en": "5% attack speed for each enemy close to you.",
+                "zh-rCN": "身边每有一个敌人，攻速提高 5%。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Cannibalistic Rite"
+          ],
+          "why": {
+            "en": "Attacks cost less mana and a little life.",
+            "zh-rCN": "攻击耗魔更少，改付一点生命。"
+          }
+        },
+        {
+          "names": [
+            "Juggernaut"
+          ],
+          "why": {
+            "en": "Armour and life.",
+            "zh-rCN": "护甲和生命。"
+          }
+        },
+        {
+          "names": [
+            "Barbarism"
+          ],
+          "why": {
+            "en": "Life and fire resistance, with 1% more at the cap.",
+            "zh-rCN": "生命和火焰抗性，火抗上限 +1%。"
+          }
+        },
+        {
+          "names": [
+            "Battle Trance"
+          ],
+          "why": {
+            "en": "10 more maximum rage. {passive:Savage Intensity} is given back.",
+            "zh-rCN": "怒火上限 +10。{passive:Savage Intensity} 退掉。"
+          },
+          "drop": [
+            "Savage Intensity"
+          ],
+          "masteries": [
+            {
+              "of": "Battle Trance",
+              "stat": "Enemies within 6 metres are Intimidated while you have Rage",
+              "text": {
+                "en": "Enemies near you are intimidated while you have rage.",
+                "zh-rCN": "有怒火时，身边的敌人被威吓。"
+              }
+            }
+          ]
+        }
+      ],
+      "tree": [47389, 5612, 39211, 48513, 51856, 34009, 43412, 34666, 18302, 48438, 25933, 48807, 6580, 19711, 20010, 23471, 3469, 63620, 56589, 26365, 42161, 12415, 36736, 19749, 43787, 29379, 52230, 42533, 36704, 53002, 4944, 18703, 476, 30691, 42086, 27422, 65395, 43374, 64816, 27140, 27301, 6912, 40907, 34678, 19069, 3042, 22703, 14056, 34400, 24914, 16860, 60153, 65107, 12169, 8533, 56381, 1909, 49318, 35118, 14930, 25781, 14767, 62530, 13922, 59335, 48287, 6289, 5408, 29359, 37887, 63727, 55348, 3644, 5233, 7285, 56359, 55676, 33287, 63723, 59928, 30380, 53118, 63282, 34590, 48199, 24716, 9471],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Weapon: mace or staff",
+            "zh-rCN": "武器：锤或长杖"
+          },
+          "want": {
+            "en": "Physical damage, then added physical damage and attack speed.",
+            "zh-rCN": "先看物理伤害提高，再看附加物理伤害和攻速。"
+          },
+          "bases": [
+            "Vile Staff"
+          ],
+          "when": {
+            "en": "Keep changing it for higher bases.",
+            "zh-rCN": "一路换更高的底子。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Armour and resistances, no life on it once {passive:Thick Skin} is taken.",
+            "zh-rCN": "护甲和抗性；点了 {passive:Thick Skin} 后不要带生命。"
+          },
+          "bases": [
+            "Arena Plate"
+          ],
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|#% increased Armour (Local)"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "gloves"
+          ],
+          "slot": {
+            "en": "Helmet and gloves",
+            "zh-rCN": "头盔和手套"
+          },
+          "want": {
+            "en": "Resistances and life, then accuracy.",
+            "zh-rCN": "抗性和生命，再看命中。"
+          },
+          "bases": [
+            "Siege Helmet",
+            "Bronze Gauntlets"
+          ],
+          "search": {
+            "category": "armour",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life",
+              "explicit|+# to Accuracy Rating"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "20% movement speed and resistances.",
+            "zh-rCN": "20% 移动速度和抗性。"
+          },
+          "bases": [
+            "Reinforced Greaves"
+          ],
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Resistances.",
+            "zh-rCN": "抗性。"
+          },
+          "bases": [
+            "Two-Stone Ring"
+          ],
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Resistances, life and accuracy.",
+            "zh-rCN": "抗性、生命和命中。"
+          },
+          "bases": [
+            "Agate Amulet"
+          ],
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life",
+              "explicit|+# to Accuracy Rating"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "Physical damage, life and resistances.",
+            "zh-rCN": "物理伤害、生命和抗性。"
+          },
+          "bases": [
+            "Rustic Sash"
+          ],
+          "search": {
+            "category": "accessory.belt",
+            "stats": [
+              "pseudo|+#% total Elemental Resistance",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Speed for longer, and a life flask that heals half of it at once.",
+            "zh-rCN": "持续更久的加速，和一瓶能瞬间回一半的生命药剂。"
+          },
+          "bases": [
+            "Quicksilver Flask",
+            "Colossal Life Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "solaris",
+          "text": {
+            "en": "{area:2_8_13}: kill Solaris, the author's major {term:pantheon} power.",
+            "zh-rCN": "{area:2_8_13}：杀日耀女神，作者选的主要 {term:pantheon} 之力。"
+          }
+        },
+        {
+          "id": "garukhan",
+          "text": {
+            "en": "{area:2_9_8}: kill Garukhan, the author's minor {term:pantheon} power.",
+            "zh-rCN": "{area:2_9_8}：杀风暴女神格鲁坎，作者选的次要 {term:pantheon} 之力。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{passive:Brutal Fervour}: leech goes on at full life.",
+        "zh-rCN": "{passive:Brutal Fervour}：满血也继续偷取。"
+      },
+      "ready": {
+        "before": {
+          "en": "Maps",
+          "zh-rCN": "异界地图"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Fire, cold and lightning {term:resist} near 75%",
+              "zh-rCN": "火、冰、电 {term:resist} 接近 75%"
+            }
+          },
+          {
+            "text": {
+              "en": "The attributes your gems and gear ask for",
+              "zh-rCN": "宝石和装备要求的属性都够"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "maps",
+      "name": {
+        "en": "Early maps",
+        "zh-rCN": "前期地图"
+      },
+      "from": 70,
+      "to": 90,
+      "acts": [],
+      "goal": {
+        "en": "Cap resistances, then a good staff and six links on the body armour.",
+        "zh-rCN": "先把抗性补满，再弄一根好长杖和六连胸甲。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Cyclone",
+            "Shockwave",
+            "Infused Channelling",
+            "Pulverise",
+            "Brutality"
+          ],
+          "role": {
+            "en": "Your button for everything. {gem:Shockwave} needs a mace or a staff.",
+            "zh-rCN": "全程主按的键。{gem:Shockwave} 必须拿锤或长杖。"
+          },
+          "why": {
+            "en": "In the body armour. {gem:Brutality} allows physical damage only.",
+            "zh-rCN": "放在胸甲里。{gem:Brutality} 只能造成物理伤害。"
+          }
+        },
+        {
+          "gems": [
+            "General's Cry",
+            "Autoexertion",
+            "Cyclone",
+            "Pulverise",
+            "Brutality"
+          ],
+          "role": {
+            "en": "The clones, in the staff.",
+            "zh-rCN": "分身，放在长杖里。"
+          },
+          "why": {
+            "en": "Runs by itself: {gem:Autoexertion} holds back mana and shouts for you. The clones come from corpses and spin with {gem:Cyclone}.",
+            "zh-rCN": "自动运转：{gem:Autoexertion} 占一部分魔力替你喊。分身从尸体里出来，跟着用 {gem:Cyclone} 转。"
+          }
+        },
+        {
+          "gems": [
+            "Desecrate",
+            "Frostblink"
+          ],
+          "role": {
+            "en": "{gem:Desecrate} once at the start of a boss: {gem:General's Cry} needs corpses. {gem:Frostblink} is movement.",
+            "zh-rCN": "{gem:Desecrate} 打首领开场放一次：{gem:General's Cry} 要有尸体。{gem:Frostblink} 是位移。"
+          },
+          "why": {
+            "en": "The corpses are not used up. Cast it again only when the fight has moved away from them.",
+            "zh-rCN": "尸体不会被用掉，离尸堆太远了再放一次就行。"
+          }
+        },
+        {
+          "gems": [
+            "Cast when Damage Taken",
+            "Molten Shell"
+          ],
+          "role": {
+            "en": "A shield that goes up by itself when you are hurt.",
+            "zh-rCN": "受伤后自动套上的护盾。"
+          },
+          "why": {
+            "en": "The author has both at level 1.",
+            "zh-rCN": "作者两颗都是 1 级。"
+          }
+        },
+        {
+          "gems": [
+            "Leap Slam",
+            "Faster Attacks",
+            "Lifetap",
+            "Vulnerability"
+          ],
+          "role": {
+            "en": "Movement and a curse, both paid with life. {gem:Leap Slam} needs an axe, mace, sceptre, sword or staff.",
+            "zh-rCN": "位移和诅咒，都用生命施放。{gem:Leap Slam} 要拿斧、锤、短杖、剑或长杖。"
+          }
+        },
+        {
+          "gems": [
+            "Blood and Sand",
+            "Precision",
+            "Pride",
+            "Blood Rage"
+          ],
+          "role": {
+            "en": "The first three are always on. {gem:Pride} makes enemies near you take more physical damage. {gem:Blood Rage} gives attack speed and leech, and costs you life while it runs.",
+            "zh-rCN": "前三个常开。{gem:Pride} 让身边敌人受到更多物理伤害。{gem:Blood Rage} 加攻速和偷取，持续期间会掉血。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Cyclone"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Hematophagy"
+          ],
+          "why": {
+            "en": "Leech heals faster and more per second.",
+            "zh-rCN": "偷取回得更快，每秒上限更高。"
+          },
+          "masteries": [
+            {
+              "of": "Hematophagy",
+              "stat": "5% of Leech is Instant",
+              "text": {
+                "en": "5% of leech comes at once.",
+                "zh-rCN": "5% 的偷取瞬间生效。"
+              }
+            },
+            {
+              "of": "Cannibalistic Rite",
+              "stat": "12% increased Mana Reservation Efficiency of Skills",
+              "text": {
+                "en": "Auras hold back less mana.",
+                "zh-rCN": "光环占用的魔力更少。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Whirling Barrier"
+          ],
+          "why": {
+            "en": "Block, with a staff only.",
+            "zh-rCN": "格挡，只对长杖有效。"
+          },
+          "masteries": [
+            {
+              "of": "Whirling Barrier",
+              "stat": "12% increased maximum Life and Mana if your equipped Staff has a Red and Blue Socket",
+              "text": {
+                "en": "12% increased life and mana with a red and a blue socket on the staff.",
+                "zh-rCN": "长杖上有一个红孔和一个蓝孔时，生命和魔力提高 12%。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Devotion"
+          ],
+          "why": {
+            "en": "Life.",
+            "zh-rCN": "生命。"
+          }
+        },
+        {
+          "names": [
+            "Steelwood Stance"
+          ],
+          "why": {
+            "en": "Block and damage, with a staff only.",
+            "zh-rCN": "格挡和伤害，只对长杖有效。"
+          },
+          "masteries": [
+            {
+              "of": "Steelwood Stance",
+              "stat": "Recover 2% of Energy Shield when you Block Spell Damage while wielding a Staff / Recover 2% of Life when you Block Attack Damage while wielding a Staff",
+              "text": {
+                "en": "2% life back when you block an attack.",
+                "zh-rCN": "格挡攻击时回复 2% 生命。"
+              }
+            }
+          ]
+        }
+      ],
+      "tree": [34009, 43412, 34666, 18302, 48438, 25933, 48807, 6580, 19711, 20010, 23471, 3469, 63620, 56589, 26365, 42161, 12415, 36736, 19749, 43787, 29379, 52230, 42533, 53002, 4944, 18703, 476, 30691, 42086, 27422, 65395, 43374, 64816, 27140, 27301, 6912, 40907, 34678, 19069, 3042, 22703, 14056, 34400, 24914, 16860, 60153, 65107, 12169, 8533, 56381, 1909, 49318, 35118, 14930, 25781, 14767, 62530, 13922, 59335, 48287, 6289, 5408, 29359, 37887, 63727, 55348, 3644, 5233, 7285, 56359, 55676, 33287, 63723, 59928, 30380, 53118, 63282, 34590, 48199, 24716, 9471, 53324, 61262, 37800, 4378, 29547, 22356, 35859, 39725, 24377, 35568, 50306, 45227, 2841, 29353, 44202, 23027, 54667, 16113, 18990, 42917, 62416, 6712, 36949, 10031, 15064, 31931, 15631, 41599, 55926, 49698, 36859, 6968],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Increased and added physical damage, attack speed.",
+            "zh-rCN": "物理伤害提高、附加物理伤害、攻速。"
+          },
+          "why": {
+            "en": "Your largest source of damage: check it first.",
+            "zh-rCN": "伤害主要靠它，先看它够不够。"
+          },
+          "bases": [
+            "Judgement Staff"
+          ],
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Six linked sockets, high armour, resistances. No life and no life regeneration.",
+            "zh-rCN": "六连、高护甲、抗性。不要生命，也不要生命回复。"
+          },
+          "why": {
+            "en": "The Life Mastery wants none on it.",
+            "zh-rCN": "生命专精要求胸甲上没有生命词缀。"
+          },
+          "bases": [
+            "Titan Plate"
+          ],
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "explicit|#% increased Armour (Local)",
+              "explicit|+# to Armour (Local)",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Life, resistances, 30% movement speed.",
+            "zh-rCN": "生命、抗性、30% 移动速度。"
+          },
+          "bases": [
+            "Titan Greaves"
+          ],
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "helmet"
+          ],
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "Life, armour, accuracy and chaos resistance.",
+            "zh-rCN": "生命、护甲、命中和混沌抗性。"
+          },
+          "bases": [
+            "General's Helmet"
+          ],
+          "search": {
+            "category": "armour.helmet",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|+# to Accuracy Rating"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "gloves"
+          ],
+          "slot": {
+            "en": "Gloves",
+            "zh-rCN": "手套"
+          },
+          "want": {
+            "en": "Life and resistances, then accuracy and attack speed.",
+            "zh-rCN": "生命和抗性，再看命中和攻速。"
+          },
+          "bases": [
+            "Spiked Gloves"
+          ],
+          "search": {
+            "category": "armour.gloves",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|+# to Accuracy Rating",
+              "explicit|#% increased Attack Speed"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Life, resistances and intelligence; on one, craft less mana cost for channelling skills.",
+            "zh-rCN": "生命、抗性和智慧；其中一枚用工艺桌做上减少引导技能耗魔。"
+          },
+          "bases": [
+            "Amethyst Ring"
+          ],
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Ring, optional",
+            "zh-rCN": "戒指（可选）"
+          },
+          "want": {
+            "en": "Damage, movement speed and less damage taken after a kill.",
+            "zh-rCN": "击杀后加伤害、加移速、少受伤。"
+          },
+          "uniques": [
+            "Death Rush"
+          ],
+          "instead": {
+            "en": "The {base:Amethyst Ring} above.",
+            "zh-rCN": "上面的 {base:Amethyst Ring}。"
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "Life and resistances.",
+            "zh-rCN": "生命和抗性。"
+          },
+          "bases": [
+            "Heavy Belt"
+          ],
+          "search": {
+            "category": "accessory.belt",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt, optional",
+            "zh-rCN": "腰带（可选）"
+          },
+          "want": {
+            "en": "{unique:The Magnate} only with 400 strength; {unique:Ryslatha's Coil} is the other belt for damage.",
+            "zh-rCN": "力量到 400 才戴 {unique:The Magnate}；另一条伤害腰带是 {unique:Ryslatha's Coil}。"
+          },
+          "uniques": [
+            "The Magnate",
+            "Ryslatha's Coil"
+          ],
+          "instead": {
+            "en": "A {base:Heavy Belt} with life and resistances.",
+            "zh-rCN": "带生命和抗性的 {base:Heavy Belt}。"
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet, optional",
+            "zh-rCN": "项链（可选）"
+          },
+          "want": {
+            "en": "Attributes, resistances and damage in one.",
+            "zh-rCN": "一件里有属性、抗性和伤害。"
+          },
+          "uniques": [
+            "Carnage Heart"
+          ],
+          "instead": {
+            "en": "An amulet good enough to {term:anoint} {passive:Enigmatic Defence} on.",
+            "zh-rCN": "一条值得 {term:anoint} {passive:Enigmatic Defence} 的项链。"
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Speed, armour, chaos resistance, and two {base:Divine Life Flask}: one stops bleeding and Corrupted Blood and heals more on low life, the other is plain.",
+            "zh-rCN": "加速、护甲、混沌抗性，和两瓶 {base:Divine Life Flask}：一瓶能止流血、免疫腐化之血、低血时回得更多，另一瓶是白的。"
+          },
+          "bases": [
+            "Quicksilver Flask",
+            "Granite Flask",
+            "Divine Life Flask",
+            "Amethyst Flask"
+          ]
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Block flask",
+            "zh-rCN": "格挡药剂"
+          },
+          "want": {
+            "en": "More block. Pick it up early.",
+            "zh-rCN": "提高格挡，尽早买。"
+          },
+          "uniques": [
+            "Rumi's Concoction"
+          ],
+          "instead": {
+            "en": "The flasks above: the author's first set for maps goes without it.",
+            "zh-rCN": "先用上面几瓶，作者刚进图的那套也没有它。"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "cap",
+          "text": {
+            "en": "Cap resistances and meet the attributes before anything else.",
+            "zh-rCN": "先把抗性补满，属性够用，再管别的。"
+          }
+        },
+        {
+          "id": "mods",
+          "text": {
+            "en": "Before you open a map, read it: skip \"cannot be leeched from\".",
+            "zh-rCN": "开图前看词缀：有“无法被偷取”的不打。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "A good staff, and {passive:Headsman}.",
+        "zh-rCN": "一根好长杖，还有 {passive:Headsman}。"
+      },
+      "ready": {
+        "before": {
+          "en": "Turning to crit",
+          "zh-rCN": "转暴击"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Level 90",
+              "zh-rCN": "90 级"
+            }
+          },
+          {
+            "text": {
+              "en": "A staff with high physical damage and increased critical strike chance",
+              "zh-rCN": "一根物理伤害高、带暴击率提高的长杖"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Assassin's Mark} linked to {gem:Mark On Hit} and {gem:Lifetap}",
+              "zh-rCN": "{gem:Assassin's Mark} 连上 {gem:Mark On Hit} 和 {gem:Lifetap}"
+            }
+          },
+          {
+            "text": {
+              "en": "A {base:Diamond Flask}, and increased critical strike chance during effect on any flask",
+              "zh-rCN": "一瓶 {base:Diamond Flask}，并且任意一瓶药剂带“生效期间暴击率提高”"
+            }
+          }
+        ]
+      },
+      "targets": {
+        "resist": {
+          "fire": 75,
+          "cold": 75,
+          "lightning": 75
+        },
+        "accuracyOverLife": true,
+        "source": {
+          "en": "The author's first goals in maps.",
+          "zh-rCN": "作者给进图后的首要目标。"
+        }
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You die in a map that lowers maximum resistances.",
+            "zh-rCN": "在降低抗性上限的地图里死掉。"
+          },
+          "fix": {
+            "en": "The author calls these very dangerous. Skip them if you mind dying.",
+            "zh-rCN": "作者说这种图很危险，怕死就别打。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "The 40% from {passive:Precise Technique} is gone.",
+            "zh-rCN": "{passive:Precise Technique} 的 40% 没了。"
+          },
+          "fix": {
+            "en": "Accuracy must be above life at all times.",
+            "zh-rCN": "命中要一直高于生命。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "crit",
+      "name": {
+        "en": "Crit",
+        "zh-rCN": "转暴击"
+      },
+      "from": 90,
+      "to": 98,
+      "acts": [],
+      "goal": {
+        "en": "Give up {passive:Precise Technique} and the right side of the tree, and take the crit passives.",
+        "zh-rCN": "放弃 {passive:Precise Technique} 和天赋树右侧，改点暴击。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Cyclone",
+            "Shockwave",
+            "Infused Channelling",
+            "Pulverise",
+            "Melee Physical Damage",
+            "Brutality"
+          ],
+          "role": {
+            "en": "Your button for everything. {gem:Shockwave} needs a mace or a staff.",
+            "zh-rCN": "全程主按的键。{gem:Shockwave} 必须拿锤或长杖。"
+          },
+          "why": {
+            "en": "In the body armour. {gem:Brutality} allows physical damage only.",
+            "zh-rCN": "放在胸甲里。{gem:Brutality} 只能造成物理伤害。"
+          }
+        },
+        {
+          "gems": [
+            "General's Cry",
+            "Autoexertion",
+            "Cyclone",
+            "Pulverise",
+            "Brutality",
+            "Melee Physical Damage"
+          ],
+          "role": {
+            "en": "The clones, in the staff.",
+            "zh-rCN": "分身，放在长杖里。"
+          },
+          "why": {
+            "en": "Runs by itself: {gem:Autoexertion} holds back mana and shouts for you. The clones come from corpses and spin with {gem:Cyclone}.",
+            "zh-rCN": "自动运转：{gem:Autoexertion} 占一部分魔力替你喊。分身从尸体里出来，跟着用 {gem:Cyclone} 转。"
+          }
+        },
+        {
+          "gems": [
+            "Mark On Hit",
+            "Assassin's Mark",
+            "Lifetap",
+            "Desecrate"
+          ],
+          "role": {
+            "en": "Marks what you hit, by itself: more crit against it. {gem:Desecrate} once at the start of a boss, for {gem:General's Cry}.",
+            "zh-rCN": "打中谁就自动标记谁，对它更容易暴击。{gem:Desecrate} 打首领开场放一次，给 {gem:General's Cry} 用。"
+          },
+          "why": {
+            "en": "The corpses are not used up. Cast it again only when the fight has moved away from them.",
+            "zh-rCN": "尸体不会被用掉，离尸堆太远了再放一次就行。"
+          }
+        },
+        {
+          "gems": [
+            "Frostblink",
+            "Leap Slam",
+            "Faster Attacks",
+            "Blood Rage"
+          ],
+          "role": {
+            "en": "Movement, and {gem:Blood Rage} for attack speed and leech, which costs you life while it runs. {gem:Leap Slam} needs an axe, mace, sceptre, sword or staff.",
+            "zh-rCN": "位移，外加 {gem:Blood Rage} 提高攻速和偷取，持续期间会掉血。{gem:Leap Slam} 要拿斧、锤、短杖、剑或长杖。"
+          }
+        },
+        {
+          "gems": [
+            "Blood and Sand",
+            "Precision",
+            "Pride",
+            "Flesh and Stone"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "Raise {gem:Precision} only as far as your mana allows.",
+            "zh-rCN": "{gem:Precision} 的等级看魔力够不够再升。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Cyclone"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Proficiency"
+          ],
+          "why": {
+            "en": "30 dexterity.",
+            "zh-rCN": "30 点敏捷。"
+          },
+          "drop": [
+            "Precise Technique",
+            "Thick Skin",
+            "Graceful Assault",
+            "Burning Brutality",
+            "Weathered Hunter",
+            "Gladiator's Perseverance",
+            "Destroyer"
+          ],
+          "masteries": [
+            {
+              "of": "Bloodless",
+              "stat": "15% increased maximum Life if there are no Life Modifiers on Equipped Body Armour",
+              "text": {
+                "en": "15% increased maximum life while your body armour has no life on it.",
+                "zh-rCN": "胸甲上没有生命词缀时，最大生命提高 15%。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Eagle Eye"
+          ],
+          "why": {
+            "en": "Accuracy and crit chance.",
+            "zh-rCN": "命中和暴击率。"
+          },
+          "masteries": [
+            {
+              "of": "Eagle Eye",
+              "stat": "+500 to Accuracy Rating / -2 to Accuracy Rating per Level",
+              "text": {
+                "en": "+500 accuracy, 2 less for each level you have.",
+                "zh-rCN": "命中 +500，你每有一级减 2。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Disemboweling"
+          ],
+          "why": {
+            "en": "Melee crit chance and multiplier.",
+            "zh-rCN": "近战暴击率和暴击伤害。"
+          }
+        },
+        {
+          "names": [
+            "Counterweight",
+            "Smashing Strikes"
+          ],
+          "why": {
+            "en": "Staff crit, and an endurance charge now and then.",
+            "zh-rCN": "长杖暴击，偶尔给一个耐力球。"
+          }
+        },
+        {
+          "names": [
+            "Versatile Combatant"
+          ],
+          "why": {
+            "en": "Block against attacks above the cap turns into spell block. Both caps go down by 10%.",
+            "zh-rCN": "超过上限的攻击格挡转成法术格挡，两个上限都降 10%。"
+          }
+        },
+        {
+          "names": [
+            "Golem's Blood"
+          ],
+          "why": {
+            "en": "Life and regeneration.",
+            "zh-rCN": "生命和生命回复。"
+          }
+        },
+        {
+          "names": [
+            "Dismembering"
+          ],
+          "why": {
+            "en": "More melee crit.",
+            "zh-rCN": "更多近战暴击。"
+          },
+          "masteries": [
+            {
+              "of": "Dismembering",
+              "stat": "You take 30% reduced Extra Damage from Critical Strikes",
+              "text": {
+                "en": "You take 30% less extra damage from crits.",
+                "zh-rCN": "受到暴击的额外伤害降低 30%。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Sovereignty"
+          ],
+          "why": {
+            "en": "Auras hold back less mana and do more.",
+            "zh-rCN": "光环占用更少魔力，效果更强。"
+          }
+        },
+        {
+          "names": [
+            "Purity of Flesh"
+          ],
+          "why": {
+            "en": "Life and chaos resistance.",
+            "zh-rCN": "生命和混沌抗性。"
+          }
+        },
+        {
+          "names": [
+            "Brinkmanship"
+          ],
+          "why": {
+            "en": "Larger melee area.",
+            "zh-rCN": "近战范围更大。"
+          },
+          "masteries": [
+            {
+              "of": "Brinkmanship",
+              "stat": "5% increased Attack Speed per Enemy in Close Range",
+              "text": {
+                "en": "5% attack speed for each enemy close to you.",
+                "zh-rCN": "身边每有一个敌人，攻速提高 5%。"
+              }
+            }
+          ]
+        },
+        {
+          "names": [
+            "Harpooner"
+          ],
+          "why": {
+            "en": "Impale: part of each hit lands again later.",
+            "zh-rCN": "穿刺：每次击中的一部分伤害会在之后再打一遍。"
+          }
+        },
+        {
+          "names": [
+            "Enigmatic Defence"
+          ],
+          "why": {
+            "en": "Block, with a staff only.",
+            "zh-rCN": "格挡，只对长杖有效。"
+          },
+          "anoint": true
+        }
+      ],
+      "tree": [34009, 18302, 48438, 25933, 48807, 476, 30691, 42086, 27422, 43374, 64816, 27140, 27301, 6912, 40907, 22703, 14056, 34400, 24914, 16860, 60153, 65107, 12169, 8533, 56381, 1909, 49318, 35118, 14930, 25781, 14767, 62530, 13922, 59335, 48287, 6289, 3644, 5233, 7285, 56359, 55676, 33287, 63723, 59928, 30380, 53118, 63282, 34590, 48199, 24716, 9471, 61262, 37800, 4378, 29547, 22356, 35859, 2841, 29353, 44202, 23027, 54667, 16113, 18990, 42917, 62416, 6712, 36949, 10031, 15064, 31931, 15631, 41599, 55926, 49698, 36859, 6968, 40867, 42911, 47389, 34601, 25011, 16380, 59494, 2225, 35221, 37501, 56355, 39023, 58831, 16754, 39761, 48282, 51559, 24083, 50679, 31471, 1325, 38664, 61636, 37647, 51583, 60472, 26270, 64210, 5935, 25831, 21974, 32932, 5743, 58218, 11700, 50969, 20835, 8556, 62429, 26725, 61388, 864, 24858],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "High physical damage with increased critical strike chance, then attack speed and accuracy.",
+            "zh-rCN": "物理伤害高，带暴击率提高，再看攻速和命中。"
+          },
+          "why": {
+            "en": "On the author's list of what to have before the change.",
+            "zh-rCN": "作者列的转暴击前必备。"
+          },
+          "bases": [
+            "Judgement Staff"
+          ],
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)",
+              "explicit|#% increased Critical Strike Chance"
+            ],
+            "atLeast": 4
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Crit chance, armour, longer speed, and a life flask that heals half of it at once and stops bleeding and Corrupted Blood. One flask with increased critical strike chance during effect.",
+            "zh-rCN": "暴击、护甲、持续更久的加速，和一瓶能瞬间回一半、止流血、免疫腐化之血的生命药剂。其中一瓶带“生效期间暴击率提高”。"
+          },
+          "uniques": [
+            "Rumi's Concoction"
+          ],
+          "bases": [
+            "Diamond Flask",
+            "Silver Flask",
+            "Quicksilver Flask",
+            "Divine Life Flask"
+          ],
+          "instead": {
+            "en": "The {base:Granite Flask} of early maps.",
+            "zh-rCN": "继续用前期地图的 {base:Granite Flask}。"
+          }
+        },
+        {
+          "at": [
+            "helmet"
+          ],
+          "slot": {
+            "en": "Helmet, optional",
+            "zh-rCN": "头盔（可选）"
+          },
+          "want": {
+            "en": "A great deal of damage, and you take more physical damage.",
+            "zh-rCN": "伤害高很多，但你受到的物理伤害也更高。"
+          },
+          "uniques": [
+            "Abyssus"
+          ],
+          "instead": {
+            "en": "A rare helmet: better if you want to live longer, or once damage is enough.",
+            "zh-rCN": "稀有头盔：想活得久，或者伤害够了，就用它。"
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "The other ring: life, resistances, intelligence and less mana cost for channelling skills.",
+            "zh-rCN": "另一枚：生命、抗性、智慧、减少引导技能耗魔。"
+          },
+          "uniques": [
+            "Death Rush"
+          ],
+          "bases": [
+            "Amethyst Ring"
+          ],
+          "instead": {
+            "en": "The {base:Amethyst Ring} of early maps.",
+            "zh-rCN": "继续戴前期地图的 {base:Amethyst Ring}。"
+          }
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "Damage, with 400 strength.",
+            "zh-rCN": "加伤害，要 400 力量。"
+          },
+          "uniques": [
+            "The Magnate"
+          ],
+          "instead": {
+            "en": "The {base:Heavy Belt} of early maps.",
+            "zh-rCN": "继续戴前期地图的 {base:Heavy Belt}。"
+          }
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Jewel",
+            "zh-rCN": "珠宝"
+          },
+          "want": {
+            "en": "Much strength, which helps with gear. Look for useful stats on your notables. It goes in the jewel socket of this stage's tree.",
+            "zh-rCN": "给很多力量，配装更轻松。看看核心天赋上有没有用得上的词缀。放进这个阶段天赋树上的珠宝插槽。"
+          },
+          "uniques": [
+            "Lethal Pride"
+          ],
+          "instead": {
+            "en": "The author says not to spend much on it yet.",
+            "zh-rCN": "作者说这时先别为它花太多钱。"
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Accuracy, life, resistances and less mana cost for channelling skills; {term:anoint} {passive:Enigmatic Defence}.",
+            "zh-rCN": "命中、生命、抗性、减少引导技能耗魔；{term:anoint} {passive:Enigmatic Defence}。"
+          },
+          "bases": [
+            "Agate Amulet"
+          ],
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "explicit|+# to Accuracy Rating",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Six linked sockets, high armour, resistances with chaos, no life. Eldritch stats: more aura effect, and part of physical damage taken as fire.",
+            "zh-rCN": "六连、高护甲、抗性（含混沌），不要生命。古灵词缀：光环效果提高，部分物理伤害转为火焰伤害承受。"
+          },
+          "bases": [
+            "Royal Plate"
+          ],
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "explicit|#% increased Armour (Local)",
+              "explicit|+# to Armour (Local)",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "gloves"
+          ],
+          "slot": {
+            "en": "Gloves",
+            "zh-rCN": "手套"
+          },
+          "want": {
+            "en": "Attack speed, life, resistances and damage while leeching. Eldritch stat: a chance to impale on hit.",
+            "zh-rCN": "攻速、生命、抗性和偷取时伤害提高。古灵词缀：击中有几率穿刺。"
+          },
+          "bases": [
+            "Leviathan Gauntlets"
+          ],
+          "search": {
+            "category": "armour.gloves",
+            "stats": [
+              "explicit|#% increased Attack Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "30% movement speed, life and resistances with chaos. Eldritch stat: action speed.",
+            "zh-rCN": "30% 移动速度、生命和抗性（含混沌）。古灵词缀：动作速度提高。"
+          },
+          "bases": [
+            "Leviathan Greaves"
+          ],
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 3
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "swap",
+          "text": {
+            "en": "Go through the list of early maps before you change.",
+            "zh-rCN": "转之前，先把前期地图那张清单对一遍。"
+          }
+        },
+        {
+          "id": "mastery",
+          "text": {
+            "en": "Refund the Mana Mastery at {passive:Spirit of War}: the author's crit tree no longer has it.",
+            "zh-rCN": "把 {passive:Spirit of War} 旁的魔力专精退掉，作者的暴击天赋里没有它。"
+          }
+        },
+        {
+          "id": "eldritch",
+          "text": {
+            "en": "Use your Eldritch Embers and Ichors on the rare gear until you get decent stats.",
+            "zh-rCN": "把手上的古灵余烬和古灵溶液用在稀有装备上，出到能用的词缀为止。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "The staff with crit chance; {unique:Abyssus} if you accept the risk.",
+        "zh-rCN": "带暴击率的长杖；敢冒险就戴 {unique:Abyssus}。"
+      },
+      "ready": {
+        "before": {
+          "en": "The basic flasks of this stage",
+          "zh-rCN": "这个阶段药剂的基本词缀"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Flasks with armour, crit chance and movement speed",
+              "zh-rCN": "药剂上有护甲、暴击率和移动速度"
+            }
+          },
+          {
+            "text": {
+              "en": "A life flask that stops Corrupted Blood",
+              "zh-rCN": "能免疫腐化之血的生命药剂"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Physical hits kill you with {unique:Abyssus} on.",
+            "zh-rCN": "戴着 {unique:Abyssus} 被物理伤害打死。"
+          },
+          "fix": {
+            "en": "Change it for a rare helmet.",
+            "zh-rCN": "换成稀有头盔。"
+          },
+          "kills": true
+        }
+      ]
+    }
+  ],
+  "unverified": [
+    {
+      "en": "The author's page says both 85 and 90 for the turn to crit. We took 90.",
+      "zh-rCN": "作者网页上转暴击写了 85 和 90 两个等级，这里按 90。"
+    },
+    {
+      "en": "The author's later sets with cluster jewels are not shown here: see the author's page, linked in the credit.",
+      "zh-rCN": "作者后面还有星团珠宝的配装，这里没有收录，请看致谢里链接的作者网页。"
+    }
+  ],
+  "ours": [
+    "Acts of each stage: from the levels of the areas; the author gives levels only.",
+    "Which quest gives or sells each gem, gem levels, and the areas of Solaris and Garukhan: the game's data.",
+    "Weapon types of Spectral Throw, Sunder and Leap Slam, and what gems, passives and uniques do where the author does not say: the game's text.",
+    "Amulets of act 1: the author names Lily as the seller; the game's data has other vendors in act 1.",
+    "Stages 28-55 and 55-70 end where the author's page tree matches the set of that level best: the page does not mark levels in its order of points.",
+    "tags (easy, low, 2 keys), facts, each spike: the format asks for them; made from the author's words, who rates nothing."
+  ]
+}
