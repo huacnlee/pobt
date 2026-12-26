@@ -1,10 +1,10 @@
 // The passive tree's art (service/tree.lua `art`) on Path of Building for PoE2's latest tree: skipped without
 // POB2_DIR. PoE2's trees came as texture arrays (`ddsCoords`) until 1_0, which comes as sprite sheets
-// (`spriteCoords`, WebP) and no `ddsCoords`: its art is still PoE2's, the class's background, each node's icon
-// and frame, the connectors, the unallocated icons dimmed as POB dims them (halfGray).
+// (`spriteCoords`, WebP) and no `ddsCoords`, and as texture arrays again in 0.28.1: its art is still PoE2's, the class's background, each node's icon
+// and frame, the connectors, the unallocated icons dimmed as POB dims them (its dimmed copies, or halfGray).
 use pobt_native::host::service::{request, start, status};
 use serde_json::{Value, json};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 fn block<F: std::future::Future>(f: F) -> F::Output {
     tokio::runtime::Builder::new_current_thread().build().unwrap().block_on(f)
@@ -17,9 +17,8 @@ fn call(op: &str, args: Value) -> Value {
     v["ok"].clone()
 }
 
-/// Whether the art of the tree in `dir` (`TreeData/<version>`) has a picture named `name`.
-fn has_picture(dir: &Path, name: &str) -> bool {
-    let tree: Value = serde_json::from_slice(&std::fs::read(dir.join("tree.json")).unwrap()).unwrap();
+/// Whether the art of `tree` (`TreeData/<version>/tree.json`) has a picture named `name`.
+fn has_picture(tree: &Value, name: &str) -> bool {
     let sheets = ["ddsCoords", "spriteCoords"].iter().filter_map(|k| tree[k].as_object()).flat_map(|s| s.values());
     tree["assets"].get(name).is_some() || sheets.into_iter().any(|s| s.get(name).is_some())
 }
@@ -45,7 +44,8 @@ fn tree_art_poe2_latest() {
     assert!(art["artScale"].as_f64().is_some(), "artScale: {}", art["artScale"]);
     // (the official 1_0 has no picture of the background, its earlier trees do)
     let version = art["key"].as_str().unwrap().split(':').next().unwrap();
-    let has = has_picture(&dir.join("TreeData").join(version), "Background2");
+    let tree: Value = serde_json::from_slice(&std::fs::read(dir.join("TreeData").join(version).join("tree.json")).unwrap()).unwrap();
+    let has = has_picture(&tree, "Background2");
     assert_eq!(art["background"].as_u64().unwrap() > 0, has, "the background");
     assert!(!art["classArt"].as_array().unwrap().is_empty(), "no class art");
     for i in images {
@@ -64,13 +64,20 @@ fn tree_art_poe2_latest() {
     assert!(on * 10 > ids.len() * 8, "{on} icons of {}", ids.len());
     assert!(frame * 10 > ids.len() * 8, "{frame} frames of {}", ids.len());
     let dim = |s: &Value| sprites[s.as_u64().unwrap() as usize - 1].get(7).and_then(Value::as_u64) == Some(1);
+    let image = |s: &Value| sprites[s.as_u64().unwrap() as usize - 1][0].as_u64().unwrap();
+    // the tree's own dimmed copies of its icons, where it has them, else the icon marked to be drawn dimmed
+    let dimmed_copies = tree["ddsCoords"].as_object().is_some_and(|c| c.keys().any(|f| f.starts_with("skills-disabled")));
     // (a socket's art is its frame's, one for each state, not dimmed)
     let col = |c: &str| nodes[c].as_array().unwrap().clone();
     let (base_on, base_off, frame_off) = (col("baseOn"), col("baseOff"), col("frameOff"));
     let icons = (0..ids.len()).filter(|&i| base_on[i].as_u64().unwrap() > 0 && frame_off[i].as_u64().unwrap() > 0);
     for (a, b) in icons.map(|i| (&base_on[i], &base_off[i])) {
         assert!(!dim(a), "an allocated icon dimmed");
-        assert!(dim(b), "an unallocated icon not dimmed");
+        if dimmed_copies {
+            assert!(!dim(b) && image(a) != image(b), "an unallocated icon not of the dimmed copies");
+        } else {
+            assert!(dim(b), "an unallocated icon not dimmed");
+        }
     }
 
     // connectors, each with its art
