@@ -38,8 +38,9 @@ export interface Offer {
 
 export interface Campaign {
   game: "poe1" | "poe2";
-  /** Each act's areas in the order a player meets them, its town first; `missions` aside. */
-  acts: { act: string; areas: string[]; missions?: string[] }[];
+  /** Each act's areas in the order a player meets them, its town first; `missions` aside; `about`: what the game says
+   * of the act as it is come into. */
+  acts: { act: string; about?: Names; areas: string[]; missions?: string[] }[];
   areas: Record<string, Area>;
   quests?: Record<string, { act: string; name: Names }>;
   npcs?: Record<string, Names>;

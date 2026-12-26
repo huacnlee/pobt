@@ -311,11 +311,14 @@ for (const game of [only]) {
   const areas = {};
   const byAct = {};
   const later = [];
+  const campaign = json(new URL(GAMES[game].campaign, DATA));
   for (const [zone, entry] of Object.entries(guide)) {
-    const shaped = texts(entry, `${game}/${zone}`, strings);
     const at = ids[zone];
-    if (!at) continue;
-    for (const id of at.ids) {
+    // an area the campaign no longer has (Path of Exile 2's interludes) needs no guide
+    const own = at?.ids.filter((id) => !campaign.areas[id]?.gone) ?? [];
+    if (!own.length) continue;
+    const shaped = texts(entry, `${game}/${zone}`, strings);
+    for (const id of own) {
       if (at.act) ((byAct[at.act] ??= {})[id] = shaped), later.push([id, shaped]);
       else areas[id] = shaped;
     }
