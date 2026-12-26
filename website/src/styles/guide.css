@@ -113,11 +113,12 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .guide .steps button { width: 36px; height: 36px; padding: 0 0 4px; border: 1px solid var(--trim); background: #1b1812; font-size: 24px; line-height: 1; color: var(--gold-hi); }
 .guide .steps button:disabled { opacity: .35; cursor: default; }
 .guide :is([id], .chapter > section) { scroll-margin-top: 112px; }
+.guide .chapter { scroll-margin-top: 103px; }
 .scripted .chapter:not(.on) { display: none; }
 .chapter { padding: 30px 0 60px; }
 .goal h2 { font-size: 30px; color: var(--gold-hi); }
 .goal h2 small { font-size: 15px; margin-left: 6px; }
-.goal p { margin-top: 4px; font-size: 20px; line-height: 1.6; color: var(--bright); }
+.goal p { text-wrap: pretty; margin-top: 4px; font-size: 20px; line-height: 1.6; color: var(--bright); }
 .goal .spike { font-size: 17px; color: var(--text); }
 .chapter > section { margin-top: 34px; }
 .guide h3 { margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 20px; color: var(--gold); }
@@ -131,6 +132,9 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .n.str { --edge: var(--str); } .n.dex { --edge: var(--dex); } .n.int { --edge: var(--int); } .n.white { --edge: var(--white); }
 .n.support img, .n.support .mark, .n.passive img, .n.passive .mark { border-radius: 50%; }
 .n.unique { --edge: var(--unique); }
+/* dark and tall as the game draws them: on a lighter ground, as tall as the place is */
+.n:is(.base, .unique, .gear) img { background: #1f1d19; filter: brightness(1.8); }
+.n:is(.base, .unique, .gear):not(.big, .bare) img { width: auto; min-width: 1.1em; max-width: 2.2em; height: 2em; vertical-align: -.6em; }
 .n .mark { background: radial-gradient(circle at 35% 30%, #fff8, transparent 30%), var(--edge); }
 .scripted .n:hover .name, .n[aria-expanded='true'] .name { color: #fff6e0; }
 .n:hover img, .n[aria-expanded='true'] img { box-shadow: 0 0 0 2px var(--gold); }
@@ -142,13 +146,19 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .area { color: var(--gold-hi); font-weight: 700; }
 
 /* ---- the skills */
-.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(560px, 100%), 1fr)); gap: 12px; }
-.group { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: 8px 28px; align-items: center; padding: 16px 20px 14px 8px; background: #101114; border: 1px solid var(--line); }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 12px; }
+.group { padding: 14px 18px 16px; background: #101114; border: 1px solid var(--line); }
+.group ol { margin: 14px 0 0 -14px; }
+.group .why { margin-top: 10px; }
+.guide .chapter h4 { margin: 24px 0 12px; font-size: 17px; color: var(--gold); }
+.press { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.press > div { padding: 12px 18px; border: 1px solid var(--line); border-top: 2px solid var(--trim-hi); background: #0c0d11; }
+.press dt { font-weight: 700; color: var(--gold-hi); }
+.press dd { line-height: 2; }
+.press p { margin-top: 4px; line-height: 1.7; }
+.press i { font-style: normal; color: var(--trim-hi); }
 .group .role { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 18px; font-weight: 700; color: var(--bright); }
-.fold { margin-top: 14px; }
-.guide .fold > summary { padding: 10px 0; font: 700 16px var(--body); letter-spacing: 0; text-transform: none; color: var(--gold); cursor: pointer; }
-.fold p, .pairs p { padding: 0; color: inherit; max-width: none; }
-.fold i { font-style: normal; color: var(--trim-hi); }
+.pairs p { padding: 0; color: inherit; max-width: none; }
 .role b { font-size: 13px; font-weight: 400; color: var(--muted); }
 .group ol { display: flex; flex-wrap: wrap; row-gap: 12px; }
 .group li { position: relative; width: 104px; }
@@ -163,6 +173,10 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 /* ---- the passives */
 .tree-row > .key { margin: 12px 0 22px; max-width: none; }
 .points :is(.named, .ascendancy ol) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 6px 32px; }
+.points { display: flex; flex-wrap: wrap; gap: 0 48px; }
+.points > .named { flex: 1 0 100%; }
+.points > :is(.way, .ascendancy) { flex: 1 1 440px; min-width: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.guide .points h4 { margin-top: 0; }
 .points li { padding: 0 0 18px; }
 .points h4 { margin-bottom: 14px; font-size: 17px; color: var(--gold); }
 .point { display: flex; align-items: center; gap: 12px; margin-bottom: 8px !important; }
@@ -170,7 +184,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .point .n.big img, .point .n.big .mark { width: 52px; height: 52px; margin: 0; }
 .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: var(--ink); font-size: 16px; line-height: 28px; text-align: center; }
 .way ul { display: flex; flex-wrap: wrap; gap: 0 28px; }
-.way { margin-bottom: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; }
+.way { margin-bottom: 18px; font-size: 15px; }
 .guide .way li { padding: 0 0 6px; color: var(--muted); }
 .way b { color: var(--gold); }
 .way strong { color: var(--bright); }
@@ -188,7 +202,8 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 
 /* ---- where to go, and before the boss */
 .route ol { counter-reset: n; }
-.route li { counter-increment: n; position: relative; display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; padding: 9px 0 9px 44px; font-size: 17px; line-height: 1.7; }
+@media (min-width: 1200px) { .route ol { columns: 2; column-gap: 48px; } .route li { break-inside: avoid; } }
+.route li { counter-increment: n; position: relative; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 9px 0 9px 44px; font-size: 17px; line-height: 1.7; }
 .route li::before { content: counter(n); position: absolute; left: 0; top: 11px; width: 26px; height: 26px; border: 1px solid var(--trim-hi); border-radius: 50%; font-size: 14px; line-height: 24px; text-align: center; color: var(--gold); background: var(--bg); z-index: 1; }
 .route li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 37px; bottom: -11px; width: 1px; background: var(--trim); }
 .route li > span:only-child { grid-column: 1 / -1; }
@@ -201,6 +216,9 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .fire { color: #ef7d5b; } .cold { color: #7fb4e8; } .lightning { color: #e6cf62; } .chaos { color: #c98adb; }
 
 /* ---- the equipment, as the game's own screen has it */
+.wear { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 20px 48px; align-items: start; }
+.guide .chapter .wear h4 { margin-top: 0; }
+.before { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 0 48px; margin-top: 34px; }
 .board-of { max-width: 640px; margin-inline: auto; }
 .board { position: relative; }
 .cell { position: absolute; border: 1px solid var(--line); background: #0a0b0e; }
@@ -220,8 +238,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .sets button { padding: 0 20px; background: #0f1013; border: 1px solid var(--trim); line-height: 36px; }
 .sets button[aria-pressed='true'] { background: var(--gold); color: var(--ink); font-weight: 700; }
 .board-of .quiet { text-align: center; }
-.guide .turns { margin-left: 10px; font-weight: 400; color: var(--muted); }
-.turn-list li { display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.turn-list li { display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
 .turn-list .what { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 4px; font-size: 17px; }
 .turn-list p b { color: var(--gold); font-weight: 400; }
 
@@ -237,6 +254,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .more li { padding: 4px 0; }
 .ups li::before { content: '+ '; color: var(--dex); font-weight: 700; } .ups .down::before { content: '− '; color: var(--str); }
 .quiet { margin-top: 12px !important; font-size: 14px; color: var(--muted); }
+.guide main .onward { max-width: none; }
 .onward { margin-top: 28px !important; text-align: right; }
 .guide .onward a { color: var(--ink); }
 .build-more { margin-top: 0; }
@@ -265,6 +283,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .card-names button { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--trim); }
 
 @media (min-width: 1400px) { .builds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .wear { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 960px) {
   .builds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .whole-rows section { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -284,17 +303,16 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
   .seg input + span { padding: 0 8px; font-size: 14px; }
   #realm { padding: 0; font-size: 13px; }
   .chapters { top: 48px; }
+  .guide .chapter { scroll-margin-top: 94px; }
   .guide .tabs a { margin-top: 1px; padding: 0 12px 2px; font-size: 15px; }
   .tabs { gap: 0; }
   .steps { gap: 4px; padding-left: 8px; }
-  .group { grid-template-columns: minmax(0, 1fr); padding: 14px 12px; }
-  .group > div { grid-row: 1; }
+  .group { padding: 12px; }
   .cell .turn, .guide .cell .scale { width: 18px; height: 18px; font-size: 12px; }
   .scale svg { width: 13px; height: 13px; }
   /* a square is too small for both: its card has the way there */
   .guide .cell:is(.ring, .amulet, .belt, .charm) .scale { display: none; }
   .cell.weapon .turn, .guide .cell.weapon .scale { width: 24px; height: 24px; }
-  .guide .turns { display: block; margin: 0; }
   .choose { padding-top: 14px; }
   .games { gap: 10px; margin: 10px 0 16px; }
   .games button { padding: 10px 6px; }

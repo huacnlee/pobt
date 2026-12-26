@@ -12,6 +12,7 @@ import Footer from '../components/Footer.astro';
 import GuideBar from '../components/GuideBar.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
+import PlannerFiles from '../components/PlannerFiles.astro';
 import TreeView from '../components/TreeView.astro';
 import { type Build, shownIn, type Stage, treeOf, type Variant, variantsOf } from '../../../src/leveling/core/builds';
 import { ascendIn, boardOf, goalsOf, linksOf, newGems, pointsOf, readyOf, setsOf, stepOf, takenBy, targetsOf, turnsOf } from '../../../src/leveling/core/guide-page';
@@ -118,6 +119,7 @@ const ld = [
             <p class="credit">{t.credit} {authors.map((c, i) => <Fragment>{i > 0 && t.sep}<a href={c.link} target="_blank" rel="noopener">{c.author}</a></Fragment>)}</p>
           </div>
         </div>
+        <div class="shell"><PlannerFiles g={g} /></div>
         <details class="shell whole">
           <summary>{t.whole}</summary>
           <div class="whole-rows">
@@ -174,19 +176,15 @@ const ld = [
                 <div class="groups" data-only={only}>
                   {value.map(({ l, fresh, same }) => (
                     <div class:list={['group', { same }]}>
+                      <p class="role"><span set:html={g.richText(words(l.role).replace(/[.。]$/, ''))} />{l.set && <b>{t.set(l.set)}</b>}{l.optional && <b>{t.optional}</b>}</p>
                       <ol>{l.gems.map((n) => <li class:list={{ fresh: fresh.includes(n) }}><Fragment set:html={g.chip({ kind: 'gem', name: n }, 'big')} />{fresh.includes(n) && <em>{t.newGem}</em>}</li>)}</ol>
-                      <div>
-                        <p class="role"><span set:html={g.richText(words(l.role).replace(/[.。]$/, ''))} />{l.set && <b>{t.set(l.set)}</b>}{l.optional && <b>{t.optional}</b>}</p>
-                        {l.why && <p set:html={rich(l.why)} />}
-                      </div>
+                      {l.why && <p class="why" set:html={rich(l.why)} />}
                     </div>
                   ))}
                 </div>
               ))}
-              <details class="fold" open={i === 0}>
-                <summary>{t.press}</summary>
-                <dl class="pairs">{b.rotation.map((r) => <div><dt>{words(r.when)}</dt><dd><Fragment set:html={r.gems.map((n) => g.chip({ kind: 'gem', name: n })).join(' <i>›</i> ')} /><p set:html={rich(r.how)} /></dd></div>)}</dl>
-              </details>
+              <h4>{t.press}</h4>
+              <dl class="press">{b.rotation.map((r) => <div><dt>{words(r.when)}</dt><dd><Fragment set:html={r.gems.map((n) => g.chip({ kind: 'gem', name: n })).join(' <i>›</i> ')} /><p set:html={rich(r.how)} /></dd></div>)}</dl>
             </section>
 
             <section class="passives">
@@ -238,11 +236,13 @@ const ld = [
             {s.gear.length > 0 && <section class="gear">
               <h3>{t.gear}</h3>
               {gear.map(({ only, v, value }) => (
-                <div data-only={only}>
+                <div class="wear" data-only={only}>
+                  <div>
                   <Board g={g} s={s} v={v} />
                   {g.merchant(value) && <p class="vendor js"><button type="button" title={t.merchantHint} data-merchant={JSON.stringify(g.merchant(value))}><span>{t.merchantStage}</span></button></p>}
-                  <details class="fold">
-                    <summary>{s.gearUnordered ? t.wear : t.priority} <span class="turns">{value.map((x) => words(x.slot)).join(s.gearUnordered ? t.sep : ' › ')}</span></summary>
+                  </div>
+                  <div>
+                    <h4>{s.gearUnordered ? t.wear : t.priority}</h4>
                     <ol class="turn-list">
                       {value.map((x, n) => (
                         <li>
@@ -257,11 +257,12 @@ const ld = [
                         </li>
                       ))}
                     </ol>
-                  </details>
+                  </div>
                 </div>
               ))}
             </section>}
 
+            <div class="before">
             {ready && <section class="ready">
               <h3>{t.ready} {ready.before && <small set:html={rich(ready.before)} />}</h3>
               <ul>
@@ -277,6 +278,7 @@ const ld = [
               {s.targets && <p class="quiet" set:html={rich(s.targets.source)} />}
               {s.sample && <p class="quiet">{t.sample}{language === 'en' ? ': ' : '：'}<a href={s.sample.link} target="_blank" rel="noopener">{s.sample.by}</a>, {t.sampleAt(s.sample.level, s.sample.life.toLocaleString('en-US'), s.sample.dps.value.toLocaleString('en-US'), s.sample.dps.pob)}. <span set:html={rich(s.sample.note)} /></p>}
             </section>}
+            </div>
             {next && <p class="onward js"><a class="plaque brass" href={`#${next.id}`}><span>{t.nextStage(words(next.name))}</span></a></p>}
           </article>
         ))}
@@ -300,8 +302,7 @@ const ld = [
         </details>
 
         <div class="colophon">
-          <p>{t.checked(b.patch, b.checked)} {t.league} <span data-league>{LEAGUES[language === 'en' ? 'official' : 'tencent'][b.game][0]}</span>{language === 'en' ? '.' : '。'} {b.unverified.map((x) => <span set:html={rich(x)} />)}</p>
-          <ul>{b.credits.map((c) => <li><a href={c.link} target="_blank" rel="noopener">{c.author}{language === 'en' ? ': ' : '：'}{c.title}</a> {c.note && <span set:html={rich(c.note)} />}</li>)}</ul>
+          <p>{t.checked(b.patch, b.checked)} {t.league} <span data-league>{LEAGUES[language === 'en' ? 'official' : 'tencent'][b.game][0]}</span>{language === 'en' ? '.' : '。'}</p>
           <p>{t.other}{language === 'en' ? ': ' : '：'}{others.map((x, i) => <Fragment>{i > 0 && t.sep}<a href={guidePath(language, x.id)}>{new Guide(x, language).words(x.name)}</a></Fragment>)}{t.sep}<a href={indexPath(language)}>{t.all}</a></p>
           <p><a href={homePath(language)}>{t.app}{language === 'en' ? ': ' : '：'}{t.appButton}</a></p>
         </div>

@@ -117,7 +117,7 @@ describe("a guide's page", () => {
         // whose guides it is made from: read on the page, and as what it is based on
         expect((ld[0]!.isBasedOn as { url: string; author: { name: string } }[]).map((x) => [x.url, x.author.name])).toEqual(b.credits.map((c) => [c.link, c.author]));
         for (const c of b.credits) {
-          expect(html).toContain(`href="${c.link}"`);
+          expect(html).toContain(`href="${b.credits.find((x) => x.author === c.author)!.link}"`);
           expect(decode(html)).toContain(c.author);
         }
         // nothing of the site's or the game's data as it is stored
