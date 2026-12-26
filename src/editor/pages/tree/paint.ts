@@ -1,14 +1,25 @@
 // The passive tree drawn from Path of Building's own art, in its order (PassiveTreeView:Draw, DrawAsset, renderConnector):
-// the editor's tree (TreeView.tsx) and the build guides' pictures (scripts/guide-pictures.mjs) draw with it. It only
-// needs a 2D canvas: no NSH and no Path of Building running.
-import type { CanvasRenderingContext2D } from "nsh";
+// the editor's tree (TreeView.tsx) and the build guides' on the website (website/src/scripts/tree.ts) draw with it. It
+// only needs a 2D canvas: no NSH and no Path of Building running.
 import type { Detail } from "./detail";
 
 /** What it draws on, of a 2D canvas: NSH's, or a browser's given images by their address. */
-export type Paint = Pick<
-  CanvasRenderingContext2D,
-  "globalAlpha" | "save" | "restore" | "translate" | "scale" | "rotate" | "transform" | "beginPath" | "moveTo" | "lineTo" | "closePath" | "clip" | "drawImage"
->;
+export interface Paint {
+  /** Only set, with a number. */
+  globalAlpha: unknown;
+  save(): void;
+  restore(): void;
+  translate(x: number, y: number): void;
+  scale(x: number, y: number): void;
+  rotate(angle: number): void;
+  transform(a: number, b: number, c: number, d: number, e: number, f: number): void;
+  beginPath(): void;
+  moveTo(x: number, y: number): void;
+  lineTo(x: number, y: number): void;
+  closePath(): void;
+  clip(): void;
+  drawImage(image: string, sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, dw: number, dh: number): void;
+}
 
 /** Two nodes' connection, whichever comes first. */
 export const edgeKey = (a: number, b: number) => `${Math.min(a, b)}:${Math.max(a, b)}`;
@@ -340,4 +351,23 @@ export function paintTree(cx: Paint, art: Art, scene: Scene): void {
     const over = scene.over?.(n.id);
     if (over) drawSprite(cx, art, over, n.x, n.y);
   }
+}
+
+/** Draws something of the ascendancy `asc` shifted where `shift` shows it, when it is the one shifted (PoE2's build's own,
+ * which POB lays out beside the tree). */
+export function shiftedFor(cx: Paint, shift: { id: string; dx: number; dy: number } | undefined, asc: string | undefined, draw: () => void): void {
+  if (!shift || !asc || asc !== shift.id) {
+    draw();
+    return;
+  }
+  cx.save();
+  cx.translate(shift.dx, shift.dy);
+  draw();
+  cx.restore();
+}
+
+/** Draws the node under the pointer over the tree: lit, and in its "can allocate" art where it is not allocated. */
+export function drawHovered(cx: Paint, art: Art, s: NodeSprites, on: boolean, x: number, y: number): void {
+  drawSprite(cx, art, on ? s.baseOn : s.baseHover, x, y);
+  drawSprite(cx, art, s.frameOn, x, y);
 }

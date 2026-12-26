@@ -2,8 +2,8 @@
 // an eighth of their size (images.rs `smaller`), and a canvas keeps every image it draws decoded whole, so the whole
 // tree at full size took some 900 MB. An image is drawn from the smallest copy that still has a pixel for each of the
 // screen's; one outside the view from a small one, until the view comes to it.
-import type { ArtData } from "./art";
-import type { AscShift, TreeModel } from "./model";
+import type { AscShift, TreeModel } from "./layout";
+import type { ArtData } from "./paint";
 
 /** For each image (from 0), how many times it is halved: 0 its full size, 1 to 3 the copies of `smaller`. */
 export type Detail = number[];

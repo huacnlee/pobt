@@ -189,7 +189,7 @@ const ld = [
                 <div data-only={only}>
                   <h3>{t.passives} <small>{value.taken.now.length ? t.points(value.taken.now.length) : t.noPoints}{value.more.some((x) => x.length) && `${t.sep}${t.setPoints(Math.max(...value.more.map((x) => x.length)))}`}</small></h3>
                   <div class="tree-row">
-                    <TreeView g={g} s={s} v={v} names={value.names} />
+                    <div class="tree-slot" data-stage={s.id} data-variant={v}>{i === 0 && v === 'start' && <TreeView g={g} />}</div>
                     <div class="points">
                       <ol>
                         {value.goals.map((p) => (
@@ -208,26 +208,23 @@ const ld = [
                           <ul>{g.way(value.taken.now).map((w) => <li>{w.count > 1 && <b>{w.count}×</b>} {w.name && <strong>{w.name}</strong>} {w.stats.join(t.sep)}</li>)}</ul>
                         </div>
                       )}
+                      {ascend.length > 0 && (
+                        <div class="ascendancy">
+                          <h4>{t.ascend}: {cls}</h4>
+                          <ol>
+                            {ascend.map((a) => (
+                              <li>
+                                {a.names.map((n) => <p class="point"><b class="num own">{ascend.flatMap((x) => x.names).indexOf(n) + 1}</b><Fragment set:html={g.chip({ kind: 'passive', name: n }, 'big')} /></p>)}
+                                <p set:html={rich(a.when)} />
+                                <p set:html={rich(a.why)} />
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
                       <p class="key"><span class="now">{t.treeKey[0]}</span>{i > 0 && <span class="had">{t.treeKey[1]}</span>}{value.sets.map((x, n) => x.length > 0 && <span class={`s${n + 1}`}>{t.set(n + 1)}</span>)}</p>
                     </div>
                   </div>
-                  {ascend.length > 0 && (
-                    <div class="tree-row ascendancy">
-                      <TreeView g={g} s={s} v={v} names={ascend.flatMap((a) => a.names)} ascend />
-                      <div class="points">
-                        <h4>{t.ascend}: {cls}</h4>
-                        <ol>
-                          {ascend.map((a) => (
-                            <li>
-                              {a.names.map((n) => <p class="point"><b class="num">{ascend.flatMap((x) => x.names).indexOf(n) + 1}</b><Fragment set:html={g.chip({ kind: 'passive', name: n }, 'big')} /></p>)}
-                              <p set:html={rich(a.when)} />
-                              <p set:html={rich(a.why)} />
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    </div>
-                  )}
                 </div>
               ))}
             </section>
@@ -312,11 +309,10 @@ const ld = [
       import { startBoards } from '../scripts/board';
       import { startCards } from '../scripts/cards';
       import { startGuide } from '../scripts/guide';
-      import { startTrees } from '../scripts/tree';
+      import { startTree } from '../scripts/tree';
       const market = startBar();
-      startCards(market);
+      startTree(startCards(market));
       startGuide();
-      startTrees();
       startBoards();
     </script>
   </body>

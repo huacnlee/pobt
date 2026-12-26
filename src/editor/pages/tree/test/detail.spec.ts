@@ -1,8 +1,8 @@
 // Which copy of the art's images a view of the tree is drawn with: run with `bun test src/editor/pages/tree/test`.
 import { describe, expect, test } from "bun:test";
-import type { ArtData } from "../art";
+import type { ArtData } from "../paint";
 import { detailOf, imageUses, type View } from "../detail";
-import type { TreeModel } from "../model";
+import type { TreeModel } from "../layout";
 
 const smaller = (name: string) => [1, 2, 3].map((n) => `${name}-s${n}`);
 const none = { id: [], baseOn: [], basePath: [], baseOff: [], baseHover: [], frameOn: [], framePath: [], frameOff: [], effect: [], under: [] };
