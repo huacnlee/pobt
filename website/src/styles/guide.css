@@ -98,8 +98,9 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .whole-tree, .whole-gear { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
 .guide .whole-rows .n img { width: 26px; height: 26px; }
 .copies { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 14px; }
-.planner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.planner p { flex: 1 1 320px; margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.planner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 28px; }
+.planner .plaque { --h: 56px; font-size: 18px; }
+.planner p { flex: 1 1 320px; margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 
 /* ---- the chapters */
 .chapters { position: sticky; top: 52px; z-index: 50; display: block; background: #0f1013; border-bottom: 1px solid var(--trim); letter-spacing: 0; text-transform: none; font: 16px var(--body); }
@@ -364,6 +365,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
   .head .promise { font-size: 17px; margin-bottom: 10px; }
   .tags > * { padding: 0 9px; font-size: 13px; line-height: 26px; }
   .chapter { padding-top: 20px; }
+  .planner .plaque { --h: 48px; width: 100%; font-size: 16px; }
   .goal h2 { font-size: 26px; }
   .goal p { font-size: 18px; }
   .chapter > section { margin-top: 26px; }

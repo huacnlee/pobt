@@ -255,8 +255,8 @@ describe("the vendor's search", () => {
 
 describe("the game's build planner", () => {
   const files = readdirSync(join(dist, "guides/planner")).sort();
-  test("a file for each Path of Exile 2 guide, its variants and chapters, in both languages; none of Path of Exile's", () => {
-    const want = builds.filter((b) => b.game === "poe2").flatMap((b) => variantsOf(b).flatMap((v) => [[], ...b.stages.map((s) => [s.id])].flatMap((s) => ["en", "zh-CN"].map((l) => `${[b.id, v, ...s, l].join(".")}.build`))));
+  test("a file for each chapter of a Path of Exile 2 guide and its variants, in both languages; none of Path of Exile's", () => {
+    const want = builds.filter((b) => b.game === "poe2").flatMap((b) => variantsOf(b).flatMap((v) => b.stages.flatMap((s) => ["en", "zh-CN"].map((l) => `${[b.id, v, s.id, l].join(".")}.build`))));
     expect(files).toEqual(want.sort());
     for (const f of files) {
       const p = JSON.parse(read(`guides/planner/${f}`)) as { name: string; passives: unknown[]; skills: unknown[] };

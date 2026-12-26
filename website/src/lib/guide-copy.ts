@@ -106,11 +106,8 @@ export interface GuideCopy {
   league: string;
   copyCode: string;
   copyLinks: string;
-  plannerWhole: string;
-  plannerChapter: string;
+  planner: string;
   plannerWhere: (folder: string) => string;
-  /** The chapters, by name, that the whole guide's file is without. */
-  plannerWithout: (chapters: string[]) => string;
   copied: string;
   levels: (from: number, to: number) => string;
   spike: string;
@@ -254,10 +251,8 @@ export const guideCopy: Record<Language, GuideCopy> = {
     league: "Trade links are for",
     copyCode: "Copy Path of Building code",
     copyLinks: "Copy gem links",
-    plannerWhole: "Download for the in-game Build Planner",
-    plannerChapter: "This chapter for the in-game Build Planner",
-    plannerWhere: (folder) => `One file for the guide, by level. Put it in Documents\\${folder} and restart the game, then open the passive tree (P) and choose it in the Build Planner at the top left.`,
-    plannerWithout: (chapters) => `Not in it, as the author gives no level for them: ${chapters.join(", ")}. Each has a file of its own at its end.`,
+    planner: "Download for Build Planner",
+    plannerWhere: (folder) => `This chapter's skills, passives and gear, for the build planner in the game. Put the file in Documents\\${folder} and restart the game, then open the passive tree (P) and choose it in the Build Planner at the top left.`,
     copied: "Copied",
     levels: (from, to) => `Level ${from} to ${to}`,
     spike: "Where you get stronger",
@@ -395,10 +390,8 @@ export const guideCopy: Record<Language, GuideCopy> = {
     league: "交易链接对应",
     copyCode: "复制 Path of Building 代码",
     copyLinks: "复制宝石连线",
-    plannerWhole: "下载到游戏内 BuildPlanner",
-    plannerChapter: "只下载这一章的 BuildPlanner 文件",
-    plannerWhere: (folder) => `一个文件，按等级显示各章。放进「文档」\\${folder}，重启游戏，再打开天赋树（P 键），在左上角的 BuildPlanner 里选它。`,
-    plannerWithout: (chapters) => `作者没写等级的章节不在这个文件里：${chapters.join("、")}。请到各章末尾单独下载。`,
+    planner: "下载到游戏内 BuildPlanner",
+    plannerWhere: (folder) => `这一章的技能、天赋和装备。把文件放进「文档」\\${folder}，重启游戏，再打开天赋树（P 键），在左上角的 BuildPlanner 里选它。`,
     copied: "已复制",
     levels: (from, to) => `${from} 到 ${to} 级`,
     spike: "这个阶段强在哪",

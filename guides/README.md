@@ -43,8 +43,8 @@ run `bun scripts/guide-leagues.mjs` for the leagues its trade links open, and pu
 `src/leveling/data/now.json`: a guide whose `patch` is older then says that it is not checked for it, on the site and in the app.
 
 Path of Exile 2's own build planner reads builds from files (`.build`), and the app and the website give each guide of that
-game as such files: the whole guide in one, everything in it with the levels it is shown at, and on the website each
-chapter alone too. They are made from the guide's JSON (`src/leveling/core/planner-file.ts`), so there is nothing to write
+game as such files: the app the whole guide in one, everything in it with the levels it is shown at, the website a file
+for each chapter. They are made from the guide's JSON (`src/leveling/core/planner-file.ts`), so there is nothing to write
 or update for them; the game's ids of the passives come with step 4 (`keys` in `builds-ref.json`). The app writes them into
 the player's `Documents\My Games\Path of Exile 2\BuildPlanner` and replaces only files it wrote, known by the mark in their
 description. The game refuses a whole file for one id it does not know: `bun test src/leveling/core` checks each against the

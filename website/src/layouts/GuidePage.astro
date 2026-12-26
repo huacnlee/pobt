@@ -127,7 +127,6 @@ const ld = [
             <p class="credit">{t.credit} {authors.map((c, i) => <Fragment>{i > 0 && t.sep}<a href={c.link} target="_blank" rel="noopener">{c.author}</a></Fragment>)}</p>
           </div>
         </div>
-        <div class="shell"><PlannerFiles g={g} /></div>
         <details class="shell whole">
           <summary>{t.whole}</summary>
           <div class="whole-rows">
@@ -162,6 +161,7 @@ const ld = [
       <div class="shell">
         {chapters.map(({ s, i, next, links, tree, ascend, gear, treeNote, noTree, ready, wrong }) => (
           <article class:list={['chapter', { on: i === 0 }]} id={s.id}>
+            <PlannerFiles g={g} s={s} />
             <div class="goal">
               <h2>{words(s.name)}{(saysLevels(s) || s.when) && <small> {g.when(s)}</small>}</h2>
               <p set:html={rich(s.goal)} />
@@ -291,7 +291,6 @@ const ld = [
               {s.sample && <p class="quiet">{t.sample}{language === 'en' ? ': ' : '：'}<a href={s.sample.link} target="_blank" rel="noopener">{s.sample.by}</a>, {t.sampleAt(s.sample.level, s.sample.life.toLocaleString('en-US'), s.sample.dps.value.toLocaleString('en-US'), s.sample.dps.pob)}. <span set:html={rich(s.sample.note)} /></p>}
             </section>}
             </div>
-            <PlannerFiles g={g} s={s} />
             {!next && b.next && <p class="after">{t.goesOn(b.next.author)}{language === 'en' ? ': ' : '：'}<a href={b.next.link} target="_blank" rel="noopener">{b.next.title}</a></p>}
             {next && <p class="onward js"><a class="plaque brass" href={`#${next.id}`}><span>{t.nextStage(words(next.name))}</span></a></p>}
           </article>

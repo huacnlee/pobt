@@ -8,6 +8,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 - Fixed (macOS): a POBT downloaded in a browser was called damaged and did not open. macOS now asks about it as
   about any app that is not notarized: allow it in System Settings, Privacy & Security.
+- Website: a Path of Exile 2 build guide is downloaded for the game's Build Planner chapter by chapter, by a larger button
+  at the top of each chapter. The one file for the whole guide is gone: the game showed only the part for your level.
 
 ## 0.16.0 — 2026-12-26
 
