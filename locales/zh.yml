@@ -802,12 +802,11 @@ leveling:
   waypoint: 传送点
   acts: 章节
   act: "第 %{act} 章"
-  interlude: "间章 %{n}"
   route: 流程
   routeHint: 本章的区域，按遇到的顺序排列，附区域等级。
   visited: 已到过
   here: 你在这里
-  notes: "区域等级来自游戏自身的数据（exile-leveling 的整理，以及腾讯客户端）。"
+  notes: "区域等级来自游戏自身的数据（流放之路取自 exile-leveling 的整理）。"
   lab:
     title: 帝王试炼
     map: 帝王试炼地图

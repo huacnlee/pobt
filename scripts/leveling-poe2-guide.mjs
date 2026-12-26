@@ -1,5 +1,5 @@
 // Adds to src/leveling/data/guide-poe2.json the guide to the areas of Path of Exile 2's acts poenavi's guide does not
-// have yet (1.0's Acts 5 and 6: leveling-poe2-acts.mjs adds their areas to poe2.json), made of poe2db's data
+// have yet (1.0's Acts 5 and 6), made of poe2db's data
 // (https://poe2db.tw) in each language of POBT: an area's bosses, the quests' steps there and their rewards, its
 // points of interest on the world map and what each gives once done, and the areas it connects to. Its texts are
 // POBT's own (`pobt/poe2/<area>/…`, no Japanese), in the language of each poe2db (Simplified Chinese: poe2db's cn; the

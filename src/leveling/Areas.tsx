@@ -15,8 +15,8 @@ import { changeLevelingSettings, levelingSettings } from "./settings";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
 
-/** An act's name: "Act 3", Path of Exile 2's interludes "Interlude 1". */
-export const actName = (act: string) => (act.startsWith("I") ? t("leveling.interlude", { n: act.slice(1) }) : t("leveling.act", { act }));
+/** An act's name: "Act 3". */
+export const actName = (act: string) => t("leveling.act", { act });
 
 const MARK_ICON: Record<AreaMark, IconName> = {
   boss: "skull",
@@ -85,7 +85,7 @@ export function ActCard(props: {
   acts: string[];
   here: string | undefined;
   shown: string | undefined;
-  visited: string[];
+  visited: ReadonlySet<string>;
   onAct: (act: string) => void;
   onArea: (id: string) => void;
 }) {
@@ -97,7 +97,7 @@ export function ActCard(props: {
   return (
     <Card title={t("leveling.actMap")} bodyClass="p-4 gap-3" testID="leveling-act" actions={<RewardChoice />}>
       <View class="flex-row flex-wrap items-center gap-3">
-        <Segmented label={t("leveling.acts")} items={props.acts.map((a) => ({ value: a, label: a.startsWith("I") ? actName(a) : a }))} value={props.act} onChange={props.onAct} />
+        <Segmented label={t("leveling.acts")} items={props.acts.map((a) => ({ value: a, label: a }))} value={props.act} onChange={props.onAct} />
         <View class="w-64">
           <Select
             label={t("leveling.area")}
@@ -120,7 +120,7 @@ export function ActCard(props: {
                     cx.lineWidth = 2;
                     for (const [a, b] of m().edges) {
                       const [from, to] = [at.get(a)!, at.get(b)!];
-                      const been = props.visited.includes(a) && props.visited.includes(b);
+                      const been = props.visited.has(a) && props.visited.has(b);
                       cx.strokeStyle = been ? token("primary") : token("border");
                       cx.beginPath();
                       cx.moveTo(from.x, from.y);
@@ -142,7 +142,7 @@ export function ActCard(props: {
                   }}
                 />
                 <Each of={m().nodes} key={(n) => n.id}>
-                  {(n) => <MapArea node={n()} width={wide()} name={name(n().id)} campaign={props.campaign} facts={props.facts!} here={props.here === n().id} shown={props.shown === n().id} visited={props.visited.includes(n().id)} onPress={() => props.onArea(n().id)} />}
+                  {(n) => <MapArea node={n()} width={wide()} name={name(n().id)} campaign={props.campaign} facts={props.facts!} here={props.here === n().id} shown={props.shown === n().id} visited={props.visited.has(n().id)} onPress={() => props.onArea(n().id)} />}
                 </Each>
               </View>
             </Scroll>
@@ -205,7 +205,7 @@ function MapArea(props: { node: Node; width: number; name: string; campaign: Cam
 }
 
 /** The areas before `id` the player has not been to, each a way to it. */
-export function NotBeen(props: { campaign: Campaign; facts: Facts; id: string; visited: string[]; onArea: (id: string) => void }) {
+export function NotBeen(props: { campaign: Campaign; facts: Facts; id: string; visited: ReadonlySet<string>; onArea: (id: string) => void }) {
   const missed = () => missedBefore(props.campaign, props.facts, props.campaign.acts.find((a) => a.areas.includes(props.id))?.areas ?? [], props.id, new Set([...props.visited, props.id]));
   return (
     <If when={missed().length}>

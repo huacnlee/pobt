@@ -31,10 +31,7 @@ const start = (logs: string, locale = "en", storage: Record<string, string> = TE
     modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": POE2 } },
   });
 
-// Path of Exile 2's 1.0, on the official realm: Act 5's areas known (poe2db's, scripts/leveling-poe2-acts.mjs), the
-// route's acts 1.0's (the interludes, gone from 1.0, not among them); Tencent's client, not on 1.0, keeps its
-// interludes and has no Acts 5 and 6.
-test("1.0's Act 5 on the official realm; the interludes only Tencent's", async () => {
+test("Path of Exile 2's six acts, on the official realm and Tencent's", async () => {
   const official = JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/poe2-act5.txt", tencent: false }]);
   const app = await start(official, "en", { "market.realm": JSON.stringify({ poe1: "pc", poe2: "poe2" }) });
   await app.waitFor("Oriath Harbour", { timeout: 15000 });
@@ -45,11 +42,12 @@ test("1.0's Act 5 on the official realm; the interludes only Tencent's", async (
   await app.waitUntil(() => app.texts().some((s) => s.includes("Kill the boss “Odyg, the Watch Sergeant”")), { timeout: 15000 });
   expect(app.texts().some((s) => s.includes("The Siege of Oriath"))).toBe(true);
   expect(app.texts().some((s) => s.startsWith("poenavi's guide has no word on this area yet"))).toBe(true);
-  expect(app.texts().some((s) => s.startsWith("Interlude"))).toBe(false);
+  const acts = (texts: string[]) => texts.slice(texts.indexOf("Act map") + 1).slice(0, 7);
+  expect(acts(app.texts()).slice(0, 6)).toEqual(["1", "2", "3", "4", "5", "6"]);
+  expect(acts(app.texts())[6]).not.toBe("7");
   const tencent = await start(TENCENT);
   await tencent.waitFor("Vastiri Outskirts", { timeout: 15000 });
-  expect(tencent.texts()).toContain("Interlude 1");
-  expect(tencent.shows("label:6")).toBe(false);
+  expect(acts(tencent.texts()).slice(0, 6)).toEqual(["1", "2", "3", "4", "5", "6"]);
 });
 
 test("follows a log: the area, its guide and map, the act's route", async () => {

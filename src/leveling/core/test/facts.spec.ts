@@ -18,9 +18,9 @@ const [P1, P2] = GAMES;
 const ALL = new Set<string>(REWARDS);
 const areasOf = (g: (typeof GAMES)[number], act: string) => g.campaign.acts.find((a) => a.act === act)!.areas;
 
-test("every area of both campaigns but the interludes has its facts, each name in the four languages", () => {
+test("every place of both campaigns has its facts, each name in the four languages", () => {
   for (const { campaign, facts } of GAMES) {
-    const wanted = Object.keys(campaign.areas).filter((id) => !campaign.areas[id].act.startsWith("I"));
+    const wanted = Object.keys(campaign.areas).filter((id) => !campaign.areas[id].gone && !campaign.areas[id].of);
     expect(Object.keys(facts.areas).sort()).toEqual(wanted.sort());
     const names = [
       ...Object.values(facts.quests).flatMap((q) => [q.name, ...(q.rewards ?? []).map((r) => r.text)]),
@@ -37,12 +37,8 @@ test("every area of both campaigns but the interludes has its facts, each name i
 
 test("an act's map: every area once, none on another, the way on a step at a time", () => {
   for (const { campaign, facts } of GAMES)
-    for (const { act, areas } of campaign.acts) {
+    for (const { areas } of campaign.acts) {
       const map = actMap(facts, areas);
-      if (act.startsWith("I")) {
-        expect(map).toBeNull();
-        continue;
-      }
       expect(map!.nodes.map((n) => n.id)).toEqual(areas);
       expect(new Set(map!.nodes.map((n) => `${n.col}:${n.row}`)).size).toBe(areas.length);
       expect(map!.cols).toBeGreaterThanOrEqual(map!.rows);
@@ -103,6 +99,9 @@ test("a preset shared and read back; what is none, or the other game's, told", (
   expect(readPreset(writePreset("poe1", preset), P2.campaign)).toBe("game");
   expect(readPreset("hello", P1.campaign)).toBe("format");
   expect(readPreset("{}", P1.campaign)).toBe("format");
+  // a note on an area gone from the campaign is kept
+  const old = { name: "", routes: {}, notes: { P1_1: "north first" } };
+  expect(readPreset(writePreset("poe2", old), P2.campaign)).toEqual(old);
   const odd = JSON.stringify({ format: "pobt-leveling-route", version: 1, game: "poe1", name: 3, routes: { "3": "no", "9": "x" }, notes: { nowhere: "x", constructor: "y", "1_1_2": "a".repeat(5000), "1_1_3": 4 } });
   expect(readPreset(odd, P1.campaign)).toEqual({ name: "", routes: {}, notes: { "1_1_2": "a".repeat(NOTE_MAX) } });
 });

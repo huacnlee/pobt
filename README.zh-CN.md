@@ -132,9 +132,9 @@ Path of Building 的构筑列表。
 
 区域按 ID 识别（`Generating level 12 area "1_1_7_1"`），各客户端、各语言都一样，所以腾讯服和其他客户端一样能用；
 名字以你的语言显示（简体中文用腾讯服的译名）。它只在本机读取日志，不碰游戏、内存或游戏文件，也不发送任何东西。区域
-数据来自 [exile-leveling](https://github.com/HeartofPhos/exile-leveling)（流放之路）和腾讯服客户端（流放之路 2），
-各语言的名字来自 [poedb](https://poedb.tw)；任务、奖励、首领和区域相连来自 poedb 和 [poe2db](https://poe2db.tw)
-（`scripts/leveling-facts.mjs`）。流放之路 2 的间章只有腾讯服客户端还有，poe2db 已经没有它们的数据，所以有流程和攻略，没有地图。
+数据来自 [exile-leveling](https://github.com/HeartofPhos/exile-leveling)（流放之路）和游戏自身的文件（流放之路 2），
+流放之路各语言的名字来自 [poedb](https://poedb.tw)；任务、奖励、首领和区域相连来自 poedb 和 [poe2db](https://poe2db.tw)
+（`scripts/leveling-facts.mjs`）。
 
 ## 构筑编辑器
 

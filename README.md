@@ -159,10 +159,9 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
 Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in every client and language, so
 Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). It reads the
 log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas
-come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and Tencent's client (Path of
-Exile 2), their names in each language from [poedb](https://poedb.tw); the quests, rewards, bosses and ways between
-areas from poedb and [poe2db](https://poe2db.tw) (`scripts/leveling-facts.mjs`). Path of Exile 2's interludes, which
-only Tencent's client still has, have a route and a guide but no map: poe2db no longer has them.
+come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and the game's own files (Path of
+Exile 2), Path of Exile's names in each language from [poedb](https://poedb.tw); the quests, rewards, bosses and ways between
+areas from poedb and [poe2db](https://poe2db.tw) (`scripts/leveling-facts.mjs`).
 
 ## The build editor
 

@@ -5,9 +5,9 @@
 // - poedb (https://poedb.tw) and poe2db (https://poe2db.tw), of the game's files: each act's quests, each area's page.
 // - Path of Exile 1's connections by id, and which recipes are where: exile-leveling
 //   (https://github.com/HeartofPhos/exile-leveling, MIT); the recipes' names, poedb's crafting bench.
-// Path of Exile 2's interludes, gone from the game with 1.0, are not on poe2db: they have no facts.
-// Run after leveling-data.mjs and leveling-poe2-acts.mjs when a league changes the campaign:
-//   bun scripts/leveling-facts.mjs [folder to keep the pages read in, for another run]
+// Path of Exile 2's connections are the game's own (poe2.json's `to`); an area gone from the campaign has no facts.
+// Run after leveling-data.mjs when a league changes the campaign:
+//   bun scripts/leveling-facts.mjs poe1|poe2 [folder to keep the pages read in, for another run]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 
@@ -16,7 +16,11 @@ const EXILE_LEVELING = "https://raw.githubusercontent.com/HeartofPhos/exile-leve
 const DATA = new URL("../src/leveling/data/", import.meta.url);
 const SITES = { en: "us", "zh-rCN": "cn", "zh-rTW": "tw", "ko-KR": "kr" };
 const LANGS = Object.keys(SITES);
-const KEEP = process.argv[2];
+const [only, KEEP] = process.argv.slice(2);
+if (!["poe1", "poe2"].includes(only)) {
+  console.error("usage: bun scripts/leveling-facts.mjs poe1|poe2 [folder to keep the pages in]");
+  process.exit(2);
+}
 if (KEEP) mkdirSync(KEEP, { recursive: true });
 
 /** A page's text; null when the site has none by that name. */
@@ -168,11 +172,12 @@ function pointsOf(html) {
     });
 }
 
-async function facts(game, site, acts, connected, recipes) {
+async function facts(game, site, connected, recipes) {
   const campaign = JSON.parse(readFileSync(new URL(`${game}.json`, DATA), "utf8"));
   const guide = JSON.parse(readFileSync(new URL(`guide-${game}.json`, DATA), "utf8"));
   const out = { areas: {}, quests: {} };
-  const ids = Object.keys(campaign.areas).filter((id) => acts.includes(campaign.areas[id].act));
+  const acts = campaign.acts.map((a) => a.act);
+  const ids = Object.keys(campaign.areas).filter((id) => !campaign.areas[id].gone);
   // an area by its name: of the act asked for, else of the act nearest it
   const idOf = (name, act) => {
     const same = ids.filter((id) => slug(campaign.areas[id].name.en) === slug(name));
@@ -194,7 +199,7 @@ async function facts(game, site, acts, connected, recipes) {
         continue;
       }
       const act = campaign.areas[id].act;
-      const to = connected?.[id] ?? own.to.map((c) => idOf(decodeURIComponent(c.page).replace(/_/g, " "), act)).filter(Boolean);
+      const to = campaign.areas[id].to ?? connected?.[id] ?? own.to.map((c) => idOf(decodeURIComponent(c.page).replace(/_/g, " "), act)).filter(Boolean);
       const seen = new Set();
       const bosses = own.bosses.filter((b) => !seen.has(b.name) && seen.add(b.name)).map((b) => names((l) => by[l][id]?.bosses.find((x) => x.page === b.page)?.name));
       // a language whose page of the area has not the boss: the boss's own page there
@@ -226,6 +231,18 @@ async function facts(game, site, acts, connected, recipes) {
   // what a point gives, where a language's page of it does not say: as another point's says the same
   const gives = Object.values(out.areas).flatMap((a) => a.points ?? []).flatMap((p) => p.gives);
   for (const g of gives) for (const lang of LANGS) g.text[lang] ??= gives.find((x) => x.text.en === g.text.en && x.text[lang])?.text[lang];
+  // an area made again as the story moves on (`of`) is one place with the first: what is in either is in it, but a form
+  // no way leads to (a trial's floors) is only that place's name
+  const place = (id) => campaign.areas[id].of ?? id;
+  const words = (list) => list.filter((x, i) => list.findIndex((y) => (y.name ?? y).en === (x.name ?? x).en && y.icon === x.icon) === i);
+  for (const id of ids.filter((x) => campaign.areas[x].of)) {
+    const [a, b] = [out.areas[place(id)], out.areas[id]];
+    delete out.areas[id];
+    if (!a || !b?.to.length) continue;
+    a.to.push(...b.to);
+    for (const k of ["bosses", "points"]) if (b[k]) a[k] = words([...(a[k] ?? []), ...b[k]]);
+  }
+  for (const [id, a] of Object.entries(out.areas)) a.to = [...new Set(a.to.map(place))].filter((x) => x !== id);
   // a way out is one both ways
   for (const [id, a] of Object.entries(out.areas)) for (const x of a.to) if (out.areas[x] && !out.areas[x].to.includes(id)) out.areas[x].to.push(id);
 
@@ -236,7 +253,7 @@ async function facts(game, site, acts, connected, recipes) {
       const html = await get(`https://${site}/us/${page}`);
       const steps = html ? stepAreas(html) : [];
       // where it is finished: the last of its steps' areas that is no town (the reward is then had in town)
-      const played = steps.map((s) => s.map((n) => idOf(n, act)).filter((id) => id && campaign.areas[id].act === act && !campaign.areas[id].town)).filter((s) => s.length);
+      const played = steps.map((s) => s.map((n) => idOf(n, act)).filter((id) => id && campaign.areas[id].act === act && !campaign.areas[id].town).map(place)).filter((s) => s.length);
       const last = played.at(-1);
       if (!last) return;
       const rewards = quest.reward
@@ -272,7 +289,7 @@ async function facts(game, site, acts, connected, recipes) {
   console.log(
     `facts-${game}.json: ${all.length} of ${ids.length} areas, ${Object.keys(out.quests).length} quests, ${all.filter((a) => a.bosses).length} areas with bosses, ${all.flatMap((a) => a.points ?? []).length} points, ${all.filter((a) => a.trial).length} trials`,
   );
-  for (const [id, a] of Object.entries(out.areas)) if (!a.to.length) console.log(`  ${id} ${campaign.areas[id].name.en} leads nowhere`);
+  for (const [id, a] of Object.entries(out.areas)) if (!a.to.length && !campaign.areas[id].mission) console.log(`  ${id} ${campaign.areas[id].name.en} leads nowhere`);
 }
 
 /** The crafting bench's recipes in each language, by their English names: the bench's rows are the same in each. */
@@ -285,19 +302,20 @@ async function recipeNames() {
   return new Map(rows.en.map((r, i) => [r.name, names((l) => bare(rows[l][i].name))]));
 }
 
-const exile = JSON.parse(await get(`${EXILE_LEVELING}/areas.json`));
-const RECIPES = await recipeNames();
-const recipesOf = (a) =>
-  a.crafting_recipes.map((r) => {
-    const known = RECIPES.get(r);
-    if (!known) throw new Error(`the recipe ${r} is not on poedb's crafting bench`);
-    return known;
-  });
-await facts(
-  "poe1",
-  "poedb.tw",
-  Array.from({ length: 10 }, (_, i) => String(i + 1)),
-  Object.fromEntries(Object.values(exile).map((a) => [a.id, a.connection_ids])),
-  Object.fromEntries(Object.values(exile).map((a) => [a.id, recipesOf(a)])),
-);
-await facts("poe2", "poe2db.tw", ["1", "2", "3", "4", "5", "6"]);
+if (only === "poe2") await facts("poe2", "poe2db.tw");
+else {
+  const exile = JSON.parse(await get(`${EXILE_LEVELING}/areas.json`));
+  const RECIPES = await recipeNames();
+  const recipesOf = (a) =>
+    a.crafting_recipes.map((r) => {
+      const known = RECIPES.get(r);
+      if (!known) throw new Error(`the recipe ${r} is not on poedb's crafting bench`);
+      return known;
+    });
+  await facts(
+    "poe1",
+    "poedb.tw",
+    Object.fromEntries(Object.values(exile).map((a) => [a.id, a.connection_ids])),
+    Object.fromEntries(Object.values(exile).map((a) => [a.id, recipesOf(a)])),
+  );
+}

@@ -802,12 +802,11 @@ leveling:
   waypoint: Waypoint
   acts: Acts
   act: "Act %{act}"
-  interlude: "Interlude %{n}"
   route: Route
   routeHint: The act's areas in the order you meet them, with their levels.
   visited: Visited
   here: You are here
-  notes: "Area levels come from the game's own data (exile-leveling's, and Tencent's client)."
+  notes: "Area levels come from the game's own data (exile-leveling's for Path of Exile)."
   lab:
     title: Labyrinth
     map: Labyrinth map

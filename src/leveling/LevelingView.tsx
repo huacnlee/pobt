@@ -9,7 +9,7 @@ import { isTencent, marketRealm } from "../editor/market-realm";
 import { Page } from "../market/ui/Page";
 import { appGame } from "../app-settings";
 import { language } from "../editor/i18n";
-import { type Campaign, type Lang, nameIn } from "./core/campaign";
+import { type Campaign, type Lang, nameIn, placeOf, placesOf } from "./core/campaign";
 import { type Run } from "./core/progress";
 import { addLog, campaigns, facts, guides, searched, startLeveling, type Watched, watched } from "./store";
 import { followVoice, GuideCard, hereOf, LevelingSwitches, MapCard, Overlay } from "./Guide";
@@ -46,7 +46,7 @@ function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undefined })
           </Text>
         </View>
         <View class="flex-row flex-wrap items-center gap-1.5">
-          <If when={known()}>{(a) => <Badge label={actName(a().act)} tone="primary" />}</If>
+          <If when={known()?.gone ? undefined : known()}>{(a) => <Badge label={actName(a().act)} tone="primary" />}</If>
           <If when={area()}>{(a) => <Badge label={t("leveling.areaLevel", { level: a().level })} />}</If>
           <If when={visit() > 1}>
             <Badge label={t("leveling.visitN", { n: visit() })} tone="warning" />
@@ -65,7 +65,7 @@ function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undefined })
 
 /** The act chosen's areas in the order the player meets them: where they are, where they went, each one's level; one
  * pressed shows its page. */
-function RouteCard(props: { campaign: Campaign; run: Run | undefined; act: string; here: string | undefined; shown: string | undefined; onArea: (id: string) => void }) {
+function RouteCard(props: { campaign: Campaign; visited: ReadonlySet<string>; act: string; here: string | undefined; shown: string | undefined; onArea: (id: string) => void }) {
   const areas = () => props.campaign.acts.find((a) => a.act === props.act)?.areas ?? [];
   return (
     <Card title={`${t("leveling.route")} · ${actName(props.act)}`} bodyClass="p-4 gap-3" testID="leveling-route">
@@ -75,7 +75,7 @@ function RouteCard(props: { campaign: Campaign; run: Run | undefined; act: strin
           {(id) => {
             const area = () => props.campaign.areas[id()];
             const isHere = () => props.here === id();
-            const visited = () => props.run?.visited.includes(id()) ?? false;
+            const visited = () => props.visited.has(id());
             return (
               <Row selected={props.shown === id()} onPress={() => props.onArea(id())} class="gap-3 px-2" testID={`route-${id()}`}>
                 <View class="w-4 items-center">
@@ -107,10 +107,15 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
   // in its plaza, under the route elsewhere
   const lab = () => props.campaign.game === "poe1";
   const inside = () => lab() && inLab(props.w.progress.area?.id);
-  const here = () => props.w.progress.area?.id;
+  // places: an area the story makes again under another id is the one the map has
+  const here = () => {
+    const id = props.w.progress.area?.id;
+    return id && placeOf(props.campaign, id);
+  };
+  const visited = computed(() => placesOf(props.campaign, run()?.visited ?? []));
   const currentAct = () => {
-    const id = here();
-    return (id && props.campaign.areas[id]?.act) || run()?.splits.at(-1)?.act || props.campaign.acts[0].act;
+    const area = props.campaign.areas[here() ?? ""];
+    return (area && !area.gone && area.act) || run()?.splits.at(-1)?.act || props.campaign.acts[0].act;
   };
   // the area whose page shows and the act whose map does, where the player is until they choose; going into another
   // area shows that one
@@ -127,12 +132,7 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
     entered();
     untracked(() => go(null));
   });
-  // Path of Exile 2's 1.0 made Acts 5 and 6 of what were the interludes: Tencent's client, not on 1.0 yet, has the
-  // interludes still and the others Acts 5 and 6 only. The act the player is in always shows.
-  const acts = () =>
-    props.campaign.acts
-      .map((a) => a.act)
-      .filter((a) => props.campaign.game !== "poe2" || a === currentAct() || (props.w.tencent ? !["5", "6"].includes(a) : !a.startsWith("I")));
+  const acts = () => props.campaign.acts.map((a) => a.act);
   const known = () => facts()?.[props.campaign.game];
   const shown = () => area() ?? here();
   return (
@@ -140,7 +140,7 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
       <If when={props.w.error}>{(e) => <Text class="text-sm text-destructive">{e()}</Text>}</If>
       <If when={props.w.ready} else={<View class="flex-row items-center gap-2"><Spinner size="sm" /><Text class="text-sm text-muted-foreground">{t("leveling.reading")}</Text></View>}>
         <NowBar w={props.w} campaign={props.campaign} run={run()} />
-        <ActCard campaign={props.campaign} facts={known()} act={act()} acts={acts()} here={here()} shown={shown()} visited={run()?.visited ?? []} onAct={(a) => picked.set(a)} onArea={go} />
+        <ActCard campaign={props.campaign} facts={known()} act={act()} acts={acts()} here={here()} shown={shown()} visited={visited()} onAct={(a) => picked.set(a)} onArea={go} />
         <View class="flex-row flex-wrap items-start gap-4">
           <View class="min-w-[440px] flex-[3] gap-4">
             <If when={inside()}>
@@ -153,7 +153,7 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
             </If>
           </View>
           <View class="min-w-80 flex-[2] gap-4">
-            <RouteCard campaign={props.campaign} run={run()} act={act()} here={here()} shown={shown()} onArea={go} />
+            <RouteCard campaign={props.campaign} visited={visited()} act={act()} here={here()} shown={shown()} onArea={go} />
             <If when={lab() && !inside()}>
               <LabCard w={props.w} />
             </If>

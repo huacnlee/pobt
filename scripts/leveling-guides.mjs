@@ -5,13 +5,13 @@
 // translations.
 //
 // Two steps, as the translations are made between them (by hand, or by an AI given each chunk and its glossary):
-//   bun scripts/leveling-guides.mjs extract <poenavi folder> <work folder>
+//   bun scripts/leveling-guides.mjs extract <poe1|poe2> <poenavi folder> <work folder>
 //     the texts not yet translated in the files written before (by their Japanese), in chunks
 //     (<work>/<n>.json: [{ id, ja }]), each with the words of the game it has (<work>/<n>.glossary.json: Japanese →
 //     English, Simplified Chinese (Tencent's), Traditional Chinese, Korean, from poedb's act pages, which link each
 //     area, NPC, quest, monster and item by its English name, and Path of Exile 2's areas, NPCs, monsters and items in
 //     Tencent's client; POBT's dictionaries for the gems' names);
-//   bun scripts/leveling-guides.mjs merge <poenavi folder> <work folder>
+//   bun scripts/leveling-guides.mjs merge <poe1|poe2> <poenavi folder> <work folder>
 //     the guides written with each text's translations (<work>/<n>.<language>.json: { id: text }), the ones of the
 //     files written before kept for the texts that did not change.
 // `<流放之路：降临 folder>` after the work folder reads Tencent's Path of Exile 2 client for its words (extract).
@@ -29,9 +29,9 @@ const TEXTS = ["objective", "layout", "tips", "summary"];
 const MINI_TEXTS = ["text", "voice_text"];
 const CHUNK = 9000;
 
-const [step, poenavi, work, tencentPoe2] = process.argv.slice(2);
-if (!["extract", "merge"].includes(step) || !poenavi || !work) {
-  console.error('usage: bun scripts/leveling-guides.mjs extract|merge <poenavi folder> <work folder> ["<流放之路：降临 folder>"]');
+const [step, only, poenavi, work, tencentPoe2] = process.argv.slice(2);
+if (!["extract", "merge"].includes(step) || !["poe1", "poe2"].includes(only) || !poenavi || !work) {
+  console.error('usage: bun scripts/leveling-guides.mjs extract|merge poe1|poe2 <poenavi folder> <work folder> ["<流放之路：降临 folder>"]');
   process.exit(2);
 }
 
@@ -54,12 +54,12 @@ const entities = (s) =>
 
 const GAMES = {
   poe1: { guide: "guide_data.json", campaign: "poe1.json", acts: (name) => name.replace("Act ", ""), db: "https://poedb.tw" },
-  poe2: { guide: "guide_data_poe2.json", campaign: "poe2.json", acts: (name) => name.replace("Act ", "").replace(/^幕間 (\d)$/, "I$1"), db: "https://poe2db.tw" },
+  poe2: { guide: "guide_data_poe2.json", campaign: "poe2.json", acts: (name) => name.replace("Act ", ""), db: "https://poe2db.tw" },
 };
 
 /** The names poedb's act pages link, by the key of their English (the page's name), in each language. */
 async function poedbNames(game) {
-  const pages = game === "poe1" ? Array.from({ length: 10 }, (_, i) => `Act_${i + 1}`) : ["Act_1", "Act_2", "Act_3", "Act_4", "Interlude"];
+  const pages = json(new URL(GAMES[game].campaign, DATA)).acts.map((a) => `Act_${a.act}`);
   const out = {};
   for (const [lang, site] of Object.entries(POEDB_SITE)) {
     const names = new Map();
@@ -94,7 +94,7 @@ function areaIds(game, poedb) {
     const act = GAMES[game].acts(actName);
     for (const z of list) {
       const english = z.zone_en ?? fromJa.get(z.zone);
-      const named = english ? Object.keys(campaign.areas).filter((id) => name(campaign.areas[id].name.en) === name(english)) : [];
+      const named = english ? Object.keys(campaign.areas).filter((id) => !campaign.areas[id].gone && name(campaign.areas[id].name.en) === name(english)) : [];
       const own = named.filter((id) => campaign.areas[id].act === act);
       // an area of another act the guide goes back to in this one (Aspirants' Plaza in Act 4, 8 and 10)
       if (own.length) out[z.id] = { ids: own, act: null };
@@ -240,13 +240,13 @@ const ENTER = {
   act10_desecratedchambers_enter: "act10_area7",
 };
 // Path of Exile 2's: an area entered the first time, by its English name, or poenavi's id.
-const FIRST = { act2_traitor_clear: "Traitor's Passage", act3_zicoatl_dead: "Jiquani's Sanctum", act3_azakbog_enter: "poe2_act3_area05", interlude3_yeti_dead: "Howling Caves" };
+const FIRST = { act2_traitor_clear: "Traitor's Passage", act3_zicoatl_dead: "Jiquani's Sanctum", act3_azakbog_enter: "poe2_act3_area05" };
 // Path of Exile 2's: a boss speaking (its name before ": " in the log), or a line of an NPC's.
 const SPEAKERS = {
   act1_rustking_dead: "The Rust King", act1_draven_dead: "Draven, the Eternal Praetor", act1_asinia_dead: "Asinia, the Praetor's Consort",
-  act3_queenfilth_dead: "Queen of Filth", act4_hartlin_dead: "Captain Hartlin", interlude1_veynar_dead: "Oswin, The Dread Warden",
+  act3_queenfilth_dead: "Queen of Filth", act4_hartlin_dead: "Captain Hartlin",
 };
-const PHRASES = { act4_tavakai_dead: ["The Hooded One", "It is over, Tavakai."], interlude1_siora_dead: ["Una", "The fey spirits!"] };
+const PHRASES = { act4_tavakai_dead: ["The Hooded One", "It is over, Tavakai."] };
 // Areas a visit counts in again after the town, the same area entered twice (main_window.py `always_count_zones`).
 const RECOUNT = ["act5_area5", "act10_area3", "act8_area20", "act9_area2"];
 
@@ -300,7 +300,7 @@ const before = known();
 const shapes = {};
 const all = new Map();
 const poedbs = {};
-for (const game of Object.keys(GAMES)) {
+for (const game of [only]) {
   poedbs[game] = await poedbNames(game);
   const guide = json(join(poenavi, GAMES[game].guide));
   const { ids, missing } = areaIds(game, poedbs[game]);
@@ -338,7 +338,7 @@ if (step === "extract") {
     size += ja.length;
   }
   if (chunk.length) chunks.push(chunk);
-  const glossaries = { poe1: await glossary("poe1", poedbs.poe1), poe2: await glossary("poe2", poedbs.poe2) };
+  const glossaries = { [only]: await glossary(only, poedbs[only]) };
   const gameOf = new Map();
   for (const [p, ja] of all) if (!gameOf.has(ja)) gameOf.set(ja, p.split("/")[0]);
   chunks.forEach((list, n) => {
@@ -403,7 +403,7 @@ if (step === "extract") {
   }
   console.log(`${localized} names left in English put in the language's words`);
   const lacking = [];
-  for (const game of Object.keys(GAMES)) {
+  for (const game of [only]) {
     const { areas, byAct, strings } = shapes[game];
     const out = { source: "poenavi (https://github.com/buri34/poenavi, MIT, Copyright (c) Buri)", flags: flagsOf(game, shapes[game].ids), texts: {}, areas, byAct };
     for (const [p, ja] of strings) {

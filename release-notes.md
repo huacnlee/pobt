@@ -18,6 +18,9 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   lost), and POBT finds which passives to refund and what to take instead, in an order the game accepts, applied as one
   change. Passives whose condition is off in the configuration are kept and listed. In Path of Exile 2 the other weapon
   set is checked too.
+- Leveling (Path of Exile 2): the 1.0 campaign for every client, Tencent's too: Acts 1 to 6, the old interludes gone.
+  Areas, levels, ways between them and names in each language are the game's own, and an area the story brings you back
+  to shows as visited and as where you are. Runs, notes and shared routes that name an old area still open.
 - Passive tree, Plan points: the plan keeps your attribute requirements, reservations, skill costs and resistances (Keep
   requirements, on by default) and says which one stopped it. Path of Exile 2's attribute passives are taken as the
   attribute you lack, or the one that helps most. Each step shows its effective HP, and the whole plan is calculated

@@ -9,14 +9,21 @@ export type Lang = "en" | "zh-rCN" | "zh-rTW" | "ko-KR";
 export type Names = { en: string } & Partial<Record<Lang, string>>;
 
 export interface Area {
-  /** "1" to "10"; Path of Exile 2's "1" to "6" (1.0's 5 and 6 from poe2db, scripts/leveling-poe2-acts.mjs), and the
-   * interludes' "I1" to "I3" that Tencent's client, not on 1.0 yet, still has. */
+  /** One of the campaign's acts; of an area that is `gone`, the act it was in, which may be gone too. */
   act: string;
   level: number;
   town: boolean;
   /** It has a waypoint. */
   wp: boolean;
   name: Names;
+  /** The same place at another moment of the story: the id its act and its facts have it by (`placeOf`). */
+  of?: string;
+  /** A league's mission, gone to from the world map: no area leads to it. */
+  mission?: boolean;
+  /** No more in the game's campaign: kept by its name, for the logs, notes and presets that have it. */
+  gone?: boolean;
+  /** The game's painting of it (its loading screen's name). */
+  art?: string;
 }
 
 /** A gem's offer: given by `quest`'s NPC, or sold by `npc` once `quest` is done, to `classes` (none: every class);
@@ -31,7 +38,8 @@ export interface Offer {
 
 export interface Campaign {
   game: "poe1" | "poe2";
-  acts: { act: string; areas: string[] }[];
+  /** Each act's areas in the order a player meets them, its town first; `missions` aside. */
+  acts: { act: string; areas: string[]; missions?: string[] }[];
   areas: Record<string, Area>;
   quests?: Record<string, { act: string; name: Names }>;
   npcs?: Record<string, Names>;
@@ -43,6 +51,12 @@ export interface Campaign {
 
 /** `names` in `lang`, else in English. */
 export const nameIn = (names: Names | undefined, lang: Lang): string => (names ? (names[lang] ?? names.en) : "");
+
+/** The id a place is known by in its act: an area the story makes again under another id is one place with the first. */
+export const placeOf = (campaign: Campaign, id: string): string => campaign.areas[id]?.of ?? id;
+
+/** The places among `ids` (the areas a run went to). */
+export const placesOf = (campaign: Campaign, ids: Iterable<string>): Set<string> => new Set([...ids].map((id) => placeOf(campaign, id)));
 
 /** The area a new character starts in. */
 export const START: Record<Campaign["game"], string> = { poe1: "1_1_1", poe2: "G1_1" };
