@@ -8,6 +8,7 @@ import { Pob } from "pobt/native";
 import type { Campaign } from "./core/campaign";
 import type { GuideFile } from "./core/guide";
 import type { Facts } from "./core/facts";
+import type { Pictured } from "./core/pictured";
 import { LINE_MARKS, type LogEvent, parseLog } from "./core/log";
 import { advance, emptyProgress, type Progress } from "./core/progress";
 import poe1Url from "./data/poe1.json?url";
@@ -16,6 +17,7 @@ import facts1Url from "./data/facts-poe1.json?url";
 import facts2Url from "./data/facts-poe2.json?url";
 import guide1Url from "./data/guide-poe1.json?url";
 import guide2Url from "./data/guide-poe2.json?url";
+import pictured2Url from "./data/bosses-poe2.json?url";
 
 export type GameId = "poe1" | "poe2";
 
@@ -45,6 +47,8 @@ export const campaigns = signal<Record<GameId, Campaign> | null>(null);
 export const guides = signal<Record<GameId, GuideFile> | null>(null);
 /** What is in each area (its bosses, quests, where it leads), by game. */
 export const facts = signal<Record<GameId, Facts> | null>(null);
+/** What is known of the bosses, and the items the guide names; Path of Exile 2's only. */
+export const pictured = signal<Partial<Record<GameId, Pictured>>>({});
 export const watched = signal<Watched[]>([]);
 /** Set once the logs were looked for. */
 export const searched = signal(false);
@@ -122,7 +126,8 @@ export async function startLeveling() {
   if (started) return;
   started = true;
   const load = (url: string) => fetch(url).then((r) => r.json());
-  const [poe1, poe2, guide1, guide2, facts1, facts2] = await Promise.all([poe1Url, poe2Url, guide1Url, guide2Url, facts1Url, facts2Url].map(load));
+  const [poe1, poe2, guide1, guide2, facts1, facts2, pictured2] = await Promise.all([poe1Url, poe2Url, guide1Url, guide2Url, facts1Url, facts2Url, pictured2Url].map(load));
+  pictured.set({ poe2: pictured2 });
   facts.set({ poe1: facts1, poe2: facts2 } as Record<GameId, Facts>);
   guides.set({ poe1: guide1, poe2: guide2 } as Record<GameId, GuideFile>);
   const speakers = [guide1, guide2].flatMap((g: GuideFile) => Object.values(g.flags.says).flatMap((r) => Object.values(r.speaker))).map((n) => `] ${n}: `);

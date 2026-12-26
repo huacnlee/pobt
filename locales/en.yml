@@ -819,11 +819,31 @@ leveling:
   route: Route
   routeHint: The act's areas in the order you meet them, with their levels.
   next: Next
+  todo: What to do here
+  bossHere: The boss here
+  lastBoss: "The act's last boss"
+  deals: Deals
+  resists: Resists
+  weak: Weak to
+  damage:
+    physical: Physical
+    fire: Fire
+    cold: Cold
+    lightning: Lightning
+    chaos: Chaos
+  gifts: "Permanent rewards of this act"
+  giftsLeft: "%{n} of %{all} in areas you have not been to"
+  giftsBeen: "You have been to every area that has one. The log does not say what you took."
+  onTheWay: Where you went
+  ahead: The way ahead
+  notFollowed: "The log does not have this character from its first area: where you have been is not known"
   been: "%{n} of %{all} areas visited"
-  missed: Passed by
+  missed: Missed
   fromTown: From an earlier area, or by waypoint
   missions: "The league's missions, from the world map"
   tooHigh: "Too high for level %{level}: less experience."
+  tooLow: "This area is below level %{level}: little experience, move on."
+  levelRight: "Level %{level}: full experience here."
   visited: Visited
   here: You are here
   notes: "Area levels come from the game's own data (exile-leveling's for Path of Exile)."

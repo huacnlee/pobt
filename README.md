@@ -125,44 +125,20 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   Act 8.
 - **Map**: the layouts an area may have (the game picks one): what the map looks like at the start, to tell your layout
   by, then the whole layout with its exits and waypoint. Press one to see it big.
+- **At a glance**: where you are, what to do here, whether your level is right for it, the boss with what it deals, resists
+  and is weak to, and where to go next.
 - **Act map**: the way through the act as the story goes, in rows that fit the window: where you are, have been and go
-  next, what you passed by, and under the area it is entered from, what may be skipped. Each area shows its level (marked
-  when too high for you), a waypoint, its bosses and the kinds of reward you choose to see (passive points, gems,
-  permanent bonuses, ascendancy trials, crafting recipes…); rest on one for its bosses, quests and rewards. A whole line
-  is walked, a broken one starts from an earlier area or a waypoint. The league's missions of Path of Exile 2 are apart,
-  under it. With a Path of Exile 2 client on the computer, its own icons and paintings are shown, read from its files and
-  never changed. Press an
-  area, or choose it by name, for its page.
-- **An area's page**: the guide above, for any area; what to do there later, under what comes before it ("After going
-  into The Submerged Passage", "On visit 2"); its quests, the optional ones tagged, with what each gives; its bosses,
-  the points of Path of Exile 2's world map, its crafting recipe, and where it leads. The names of areas are ways to
-  their pages; the areas before it you have not been to are said first. A town lists its act's quests.
-- **Your note** on an area, shown in the overlay too, and **Route presets**: each keeps your notes and the routes
-  chosen, copied as text to share, and added from one pasted.
-- **Route**: each act's areas in the order you meet them, where you are and have been, and their levels.
-- **Overlay**: a small see-through window over the game with the area, its short guide and direction, what the area
-  gives, your note, and its map (folded away when you want), to glance at while you run; on Windows, only over the
-  game if you ask (hidden while another program is in front of it). **Speak the guide** reads each area's short guide
-  aloud as you go in, with the system's voice of your language.
-- **Labyrinth** (Path of Exile): the day's layout of a difficulty from [poelab](https://www.poelab.com). **Open poelab's
-  lab layout** shows poelab's page of the day's lab in a window of POBT's, as it is on poelab.com (its ads too): the
-  page's compass file (the `.json` linked under the layout) is taken from the page itself, as you would download it, and
-  the window closes. A compass file you downloaded can be opened or dropped on the card, or its JSON pasted. While you
-  run it, the room you are in is drawn large, on the page and in the overlay (in place of the area's map): its doors
-  where the compass puts them (north-east, west…), each with the room it leads to and what is in that room, the door on
-  the shortest way to Izaro green and tagged, and "Next: the north-east door, to …" said over it. The rooms' own shapes
-  are not drawn: no picture of them is free to use, so a room is a box with its doors on its sides. Under it, the whole
-  layout: each room named in your language (Tencent's Chinese of that difficulty), keys, golden and silver doors,
-  darkshrines, Argus and traps as icons, the trials and Izaro, the way to Izaro, where you are and have been. A layout
-  of another difficulty than the one you run is said to be, with the right one a press away. The log names each room the
-  game makes by its area's id, on every client and in every language; the game's name of it (data/labyrinth.json, from
-  the game's files) is the compass's, and of the rooms of that name, it is the one beside the room you came from (the
-  one gone back to by its seed). When it cannot tell, press the room you are in. A layout is kept until the day changes
-  (midnight UTC). Please support poelab: keep its site open while you run the lab, with your ad blocker off.
+  next, what you missed, and under the area it is entered from, what may be skipped. Each area shows its level (marked
+  when too high for you), a waypoint, its boss and the rewards you choose to see (passive points, gems, permanent
+  bonuses, ascendancy trials, crafting recipes…); rest on one for its bosses, quests and rewards. A whole line is walked,
+  a broken one starts from an earlier area or a waypoint. What the act gives for good (passive points, resistances, life,
+  Spirit) stands above it, with the area of each. The league's missions of Path of Exile 2 are apart, under it. With a
+  Path of Exile 2 client on the computer the page shows the game's own pictures, read from its files and never changed.
+  Press an area, or choose it by name, for its page.
 
 Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in every client and language, so
 Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). It only
-reads, on this computer: the log, and the act map's pictures from a Path of Exile 2 client. It never changes the game's
+reads, on this computer: the log, and the page's pictures from a Path of Exile 2 client. It never changes the game's
 files, never touches the running game or its memory, and sends nothing anywhere. The areas come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and the game's own files (Path of
 Exile 2), Path of Exile's names in each language from [poedb](https://poedb.tw); the quests, rewards, bosses and ways between
 areas from poedb and [poe2db](https://poe2db.tw) (`scripts/leveling-facts.mjs`).

@@ -20,6 +20,9 @@ const POE2 = JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe2", lang
 // The realm chosen in the title bar: Tencent's, the log of whose client is shown.
 const TENCENT_REALM = { "market.realm": JSON.stringify({ poe1: "tencent", poe2: "tencent-poe2" }) };
 
+/** No picture of the game's (from a client or its site), whatever the machine has: `art` gives some. */
+const pictures = (art = "{}") => ({ "Pob.levelingArt": () => art, "Pob.artLoad": () => undefined, "Pob.artUrls": '["",""]' });
+
 const start = (logs: string, locale = "en", storage: Record<string, string> = TENCENT_REALM, width = 1280, art = "{}") =>
   open("./leveling.fixture.tsx", {
     locale,
@@ -28,7 +31,7 @@ const start = (logs: string, locale = "en", storage: Record<string, string> = TE
     height: 1400,
     platform: "windows",
     network: EXILE_UI,
-    modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": POE2, "Pob.levelingArt": () => art } },
+    modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": POE2, ...pictures(art) } },
   });
 
 test("Path of Exile 2's six acts, on the official realm and Tencent's", async () => {
@@ -134,7 +137,7 @@ test("the layout picked of an area is the map shown", async () => {
     height: 1400,
     platform: "windows",
     network: EXILE_UI,
-    modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": settings } },
+    modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": settings, ...pictures() } },
   });
   await app.waitFor("The Coast", { timeout: 15000 });
   await app.waitFor("id:layout-6", { timeout: 5000 });
@@ -206,7 +209,7 @@ const startLab = (locale = "en", message?: unknown) =>
     height: 1400,
     platform: "windows",
     network: {},
-    modules: { "pobt/native": { "Pob.levelingFind": () => labLog(locale !== "en"), "Pob.settings": POE1 } },
+    modules: { "pobt/native": { "Pob.levelingFind": () => labLog(locale !== "en"), "Pob.settings": POE1, ...pictures() } },
   });
 
 test("in the Labyrinth: the compass poelab's page gives loaded, the room the player is in on it", async () => {
@@ -297,7 +300,7 @@ test("a compass kept in an older shape is dropped; one kept by its text is read 
     height: 1400,
     platform: "windows",
     network: {},
-    modules: { "pobt/native": { "Pob.levelingFind": () => labLog(false), "Pob.settings": POE1 } },
+    modules: { "pobt/native": { "Pob.levelingFind": () => labLog(false), "Pob.settings": POE1, ...pictures() } },
   });
   await open1.waitFor("In Basilica Passage", { timeout: 15000 });
   expect(open1.texts()).toContain("No Merciless layout loaded for today: open poelab's lab layout here, or open the compass file you downloaded.");
@@ -309,7 +312,7 @@ test("a compass kept in an older shape is dropped; one kept by its text is read 
     height: 1400,
     platform: "windows",
     network: {},
-    modules: { "pobt/native": { "Pob.levelingFind": () => labLog(false), "Pob.settings": POE1 } },
+    modules: { "pobt/native": { "Pob.levelingFind": () => labLog(false), "Pob.settings": POE1, ...pictures() } },
   });
   await open2.waitFor("Next: the north-east door, to Izaro", { timeout: 15000 });
 });
@@ -368,9 +371,10 @@ test("the act's map in any width: the way turns at the edge, no area on another,
 const DOT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
 test("the act's map says where to go next, and shows the game's painting where the client has it", async () => {
-  const app = await start(TENCENT, "en", TENCENT_REALM, 1280, JSON.stringify({ "painting/CaravanLandscape": DOT, "painting/Caravan": DOT, "map/Boss": DOT }));
+  const app = await start(TENCENT, "en", TENCENT_REALM, 1280, JSON.stringify({ "painting/CaravanLandscape": DOT, "painting/Caravan": DOT, "map/Boss": DOT, "land/2": DOT, "plate/2": DOT }));
   await app.waitFor("id:act-next", { timeout: 15000 });
   await app.waitFor("id:act-painting", { timeout: 5000 });
+  expect(app.shows("id:act-land")).toBe(true);
   await app.press("id:act-next");
   await app.waitFor("Guide · The Ardura Caravan", { timeout: 5000 });
   // resting on an area: its boss, what it gives
@@ -379,6 +383,28 @@ test("the act's map says where to go next, and shows the game's painting where t
   const plain = await start(TENCENT);
   await plain.waitFor("id:act-map", { timeout: 15000 });
   expect(plain.shows("id:act-painting")).toBe(false);
+});
+
+test("the head says what to do here and how its boss fights; what the act gives for good is a press away", async () => {
+  const app = await start(TENCENT);
+  await app.waitFor("id:act-gifts", { timeout: 15000 });
+  expect(app.shows("id:leveling-todo")).toBe(true);
+  for (const s of ["The boss here", "Rathbreaker", "Deals", "Physical", "Weak to", "Fire", "Resists", "Cold"]) expect(app.texts()).toContain(s);
+  expect(app.texts()).toContain("+10% to Lightning Resistance");
+  // with no client's pictures the page is whole, POBT's icons in their place
+  expect(app.shows("id:act-land")).toBe(false);
+  expect(app.shows("id:act-plate")).toBe(true);
+  await app.press("label:+10% to Lightning Resistance, The Spires of Deshar");
+  await app.waitFor("Guide · The Spires of Deshar", { timeout: 5000 });
+});
+
+test("a log without the character's start: nothing is said to be missed", async () => {
+  const official = JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/poe2-act5.txt", tencent: false }]);
+  const app = await start(official, "en", { "market.realm": JSON.stringify({ poe1: "pc", poe2: "poe2" }) });
+  await app.waitFor("id:act-map", { timeout: 15000 });
+  expect(app.texts()).toContain("The log does not have this character from its first area: where you have been is not known");
+  expect(app.texts()).not.toContain("Missed");
+  expect(app.shows("id:leveling-missed")).toBe(false);
 });
 
 test("the kinds of reward left out show nowhere", async () => {
@@ -419,7 +445,7 @@ test("the overlay only over the game: hidden while another program is in front",
     height: 1400,
     platform: "windows",
     network: EXILE_UI,
-    modules: { "pobt/native": { "Pob.levelingFind": () => TENCENT, "Pob.settings": POE2, "Pob.levelingArt": () => "{}", "Pob.priceFront": () => front } },
+    modules: { "pobt/native": { "Pob.levelingFind": () => TENCENT, "Pob.settings": POE2, ...pictures(), "Pob.priceFront": () => front } },
   });
   await app.waitUntil(() => app.windowIds().includes("leveling-overlay"), { timeout: 15000 });
   const visible = () => app.window("leveling-overlay").state()?.visible;
@@ -439,7 +465,7 @@ test("Path of Exile's areas: what to do there later, its links", async () => {
     height: 1400,
     platform: "windows",
     network: EXILE_UI,
-    modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe1", language: null }) } },
+    modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe1", language: null }), ...pictures() } },
   });
   await app.waitFor("id:leveling-later", { timeout: 15000 });
   expect(app.texts()).toContain("After going into");

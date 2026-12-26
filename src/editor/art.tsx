@@ -14,22 +14,28 @@ export function loadArt(g: Game): void {
   void Pob.artLoad(g).then(() => loaded.set(loaded() + 1));
 }
 
+/** Loads the names of `g`'s items and gems for pictures that say their game (`GameArt`'s `game`), whatever game the
+ * editor has open. */
+export function needArt(g: Game): void {
+  void Pob.artLoad(g).then(() => loaded.set(loaded() + 1));
+}
+
 /** An item (`base`, `unique`) or a gem by its name, or by `id`, its base item's id in the game's data (POB's gem's
  * `gameId`: a transfigured gem's is its base gem's), which finds a gem its name does not. */
 export type ArtQuery = { name: string; base?: string; unique?: boolean; id?: string };
 
-/** The pictures of several items or gems at once: their URLs, "" for one with none. Tracked: it reads again once the
- * names are loaded. */
-export function artUrls(list: ArtQuery[]): string[] {
+/** The pictures of several items or gems at once (of the editor's game, or `of`): their URLs, "" for one with none.
+ * Tracked: it reads again once the names are loaded. */
+export function artUrls(list: ArtQuery[], of?: Game): string[] {
   loaded();
-  return JSON.parse(Pob.artUrls(game, JSON.stringify(list.map((q) => [q.name, q.base ?? "", !!q.unique, q.id ?? ""])))) as string[];
+  return JSON.parse(Pob.artUrls(of ?? game, JSON.stringify(list.map((q) => [q.name, q.base ?? "", !!q.unique, q.id ?? ""])))) as string[];
 }
 
 /** The picture of one item (`base`, `unique`) or gem (no `base`), `size` points tall, or nothing when it has none.
  * With `cell`, it takes the item's inventory shape instead, `cell` points to a cell. It is downloaded once and kept (a gem shows as the gem); the box keeps its size while it loads. */
-export function GameArt(props: ArtQuery & { size?: number; cell?: number; class?: string }) {
+export function GameArt(props: ArtQuery & { game?: Game; size?: number; cell?: number; class?: string }) {
   const picture = resource(
-    () => artUrls([props])[0],
+    () => artUrls([props], props.game)[0],
     (url) => (url ? Pob.artPicture(url) : Promise.resolve("")),
   );
   const url = () => picture() ?? "";

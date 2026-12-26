@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { type Campaign, placeOf, placesOf } from "../campaign";
 import { parseLine, parseLog } from "../log";
-import { actTimes, advance, bestRun, emptyProgress, played } from "../progress";
+import { actTimes, advance, bestRun, emptyProgress, played, runOf } from "../progress";
 import { safeZone, xpMultiplier, xpRating } from "../xp";
 import poe1 from "../../data/poe1.json";
 import poe2 from "../../data/poe2.json";
@@ -202,4 +202,16 @@ test("a guide's text in pieces: its colours, marks and lines; plain for speech",
     { text: "▸Done", color: undefined },
   ]);
   expect(plainText(text)).toBe("Kill the boss, go to  town\nDone");
+});
+
+test("the run of the character playing: none when the last one is another's, or the log starts later", () => {
+  const progress = emptyProgress();
+  expect(runOf(progress)).toBeUndefined();
+  const line = (at: string, rest: string) => `2026/12/20 ${at} 1039 6205380e ${rest}`;
+  const area = (at: string, id: string, level: number) => line(at, `[DEBUG Client 1] Generating level ${level} area "${id}" with seed 7`);
+  const levelled = (at: string, name: string, level: number) => line(at, `[INFO Client 1] : ${name} (Ranger) is now level ${level}`);
+  advance(progress, parseLog([area("20:00:00", "G1_1", 1), levelled("20:01:00", "One", 2), area("20:02:00", "G1_town", 1)].join("\n")), poe2 as unknown as Campaign);
+  expect(runOf(progress)?.visited).toEqual(["G1_1", "G1_town"]);
+  advance(progress, parseLog([levelled("20:03:00", "Other", 40), area("20:04:00", "G3_1", 33)].join("\n")), poe2 as unknown as Campaign);
+  expect(runOf(progress)).toBeUndefined();
 });

@@ -161,6 +161,13 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
   return progress;
 }
 
+/** The run of the character playing, from its first area on; undefined when the log does not have it (it starts later, or
+ * the last run is another character's): where they have been is not known then. */
+export function runOf(progress: Progress): Run | undefined {
+  const run = progress.runs.at(-1);
+  return run && (run.character === null || progress.character === null || run.character === progress.character) ? run : undefined;
+}
+
 /** The time the game was closed between `from` and `to`, of `run`. */
 function pausedWithin(run: Run, from: number, to: number): number {
   let paused = 0;

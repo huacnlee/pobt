@@ -1,5 +1,6 @@
 // The guide to the area the player is in or chose (poenavi's, translated), what is there (Areas.tsx), and the overlay: a small
 // window over the game with the area, the experience, the run's time and the guide's short form (poenavi's みになび).
+import { runOf } from "./core/progress";
 import { computed, effect, Image, type JSX, cleanup, platform, resource, signal, Text, untracked, View } from "nsh";
 import { later } from "../ui/later";
 import { GlobalShortcut, Window, type WindowRef } from "nsh/desktop";
@@ -12,7 +13,7 @@ import { type Campaign, type Lang, nameIn, placeOf, placesOf } from "./core/camp
 import { actRoute, nextOf } from "./core/act-route";
 import { areaLinks, type Facts, rewardsIn } from "./core/facts";
 import { ARROWS, type Guide, type GuideFile, guideFor, plainText, ROUTES, textIn } from "./core/guide";
-import { AreaFactsList, AreaNote, LaterSteps, NotBeen, RewardTags } from "./Areas";
+import { AreaFactsList, AreaNote, Heading, LaterSteps, NotBeen, RewardTags } from "./Areas";
 import { GuideText } from "./GuideText";
 import { changePreset, noteOn, presetUsed } from "./presets";
 import { changeLevelingSettings, levelingSettings, type MapTurn } from "./settings";
@@ -65,7 +66,7 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
     const h = here();
     return h && props.campaign.areas[h.id];
   };
-  const visited = computed(() => placesOf(props.campaign, props.w.progress.runs.at(-1)?.visited ?? []));
+  const visited = computed(() => placesOf(props.campaign, runOf(props.w.progress)?.visited ?? []));
   // what is there is known of the place, by whichever id the story has it now
   const place = () => placeOf(props.campaign, here()?.id ?? "");
   const links = computed(() => areaLinks(props.campaign, here()?.act));
@@ -82,8 +83,8 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
     <If when={text()}>
       {(s) => (
         <View class="gap-1">
-          <Text class="text-xs font-semibold text-primary">{title}</Text>
-          <GuideText text={s()} link={links()} onArea={props.onArea} />
+          <Heading text={title} />
+          <GuideText text={s()} link={links()} onArea={props.onArea} campaign={props.campaign} facts={props.facts} />
         </View>
       )}
     </If>
@@ -116,7 +117,9 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
         )}
       </If>
       <If when={props.facts && known()}>
-        <NotBeen campaign={props.campaign} facts={props.facts!} id={place()} visited={visited()} onArea={props.onArea} />
+        <If when={runOf(props.w.progress)}>
+          <NotBeen campaign={props.campaign} facts={props.facts!} id={place()} visited={visited()} onArea={props.onArea} />
+        </If>
       </If>
       <If when={here()?.guide} else={<Text class="text-sm text-muted-foreground">{here() ? t("leveling.noGuide") : t("leveling.noArea")}</Text>}>
         {(g) => (
@@ -125,7 +128,7 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
             <If when={g().direction && g().direction !== "none" ? ARROWS[g().direction!] : null}>
               {(arrow) => (
                 <View class="flex-row items-center gap-2">
-                  <Text class="text-xs font-semibold text-primary">{t("leveling.direction")}</Text>
+                  <Heading text={t("leveling.direction")} />
                   <Text class="text-2xl text-foreground">{arrow()}</Text>
                 </View>
               )}
@@ -136,7 +139,7 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
         )}
       </If>
       <If when={known()}>
-        <If when={props.file}>{(file) => <LaterSteps campaign={props.campaign} file={file()} id={here()!.id} now={objective()} onArea={props.onArea} />}</If>
+        <If when={props.file}>{(file) => <LaterSteps campaign={props.campaign} facts={props.facts} file={file()} id={here()!.id} now={objective()} onArea={props.onArea} />}</If>
         <If when={props.facts}>{(f) => <AreaFactsList campaign={props.campaign} facts={f()} id={place()} onArea={props.onArea} />}</If>
         <AreaNote campaign={props.campaign} id={here()!.id} />
       </If>
@@ -203,7 +206,7 @@ function OverlayContent(props: {
   };
   // the story's next area
   const next = computed(() => {
-    const [h, c, run] = [props.here(), props.campaign(), props.w()?.progress.runs.at(-1)];
+    const [h, c, run] = [props.here(), props.campaign(), props.w() && runOf(props.w()!.progress)];
     const f = c && facts()?.[c.game];
     const at = h && c && c.areas[h.id];
     if (!f || !at || at.gone) return undefined;
@@ -239,13 +242,13 @@ function OverlayContent(props: {
             <If when={direction()}>
               <Text class="text-3xl text-primary">{direction()}</Text>
             </If>
-            <GuideText text={m()} class="flex-1" />
+            <GuideText text={m()} campaign={props.campaign()} facts={facts()?.[props.campaign()!.game]} picture={24} class="flex-1" />
           </View>
         )}
       </If>
       <If when={gives().length}>
         <View class="flex-row flex-wrap gap-1.5">
-          <RewardTags rewards={gives()} />
+          <RewardTags game={props.campaign()!.game} rewards={gives()} size={24} />
         </View>
       </If>
       <If when={note()}>{(n) => <Text class="text-sm text-foreground">{n()}</Text>}</If>

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Campaign } from "../campaign";
-import { actRoute, layRoute, nextOf, STATION, stationOf } from "../act-route";
+import { actRoute, lastingIn, layRoute, nextOf, planAct, STATION, stationOf } from "../act-route";
 import { areaLinks, type Facts, marksOf, missedBefore, questsIn, questsOfAct, REWARDS, rewardsIn } from "../facts";
 import { type GuideFile, laterGuides } from "../guide";
 import { NOTE_MAX, readPreset, writePreset } from "../presets";
@@ -69,19 +69,20 @@ test("an act's way starts where it is come into, and leaves what may be skipped 
 });
 
 test("the way in any width: no two areas in one place, none past the edge", () => {
+  const tall = (id: string) => 90 + id.length * 4;
   for (const { campaign, facts } of GAMES)
     for (const { act } of campaign.acts)
       for (const width of [100, 300, 640, 1180, 2400]) {
-        const { spots, cols, cell, height } = layRoute(actRoute(campaign, facts, act)!, width);
+        const { spots, cols, cell, height } = layRoute(actRoute(campaign, facts, act)!, width, tall);
         expect(new Set(spots.map((s) => `${s.col}:${s.row}`)).size).toBe(spots.length);
         expect(cols * cell).toBeLessThanOrEqual(width);
         for (const [i, s] of spots.entries()) {
           expect(s.col).toBeLessThan(cols);
-          expect(s.top + STATION.height + s.sides.length * STATION.side).toBeLessThanOrEqual(height);
+          expect(s.top + tall(s.id) + s.sides.length * STATION.side).toBeLessThanOrEqual(height);
           // the next is beside it, or under it
           const n = spots[i + 1];
           if (n) expect(Math.abs(n.col - s.col) + (n.row - s.row)).toBe(1);
-          for (const x of spots) if (x.row > s.row) expect(x.top).toBeGreaterThan(s.top + STATION.height + s.sides.length * STATION.side);
+          for (const x of spots) if (x.row > s.row) expect(x.top).toBeGreaterThan(s.top + tall(s.id) + s.sides.length * STATION.side);
         }
       }
 });
@@ -94,6 +95,37 @@ test("where the player is on the way, and what is next", () => {
   // back in town, the way goes on past where they have been
   expect(nextOf(act1, "G1_town", new Set(["G1_1", "G1_town", "G1_2", "G1_4"]))).toBe("G1_5");
   expect(nextOf(act1, "G2_1", new Set())).toBeUndefined();
+});
+
+test("what an act gives that stays with the character, each gift once", () => {
+  const gifts = (act: string) => lastingIn(P2.facts, areasOf(P2, act)).map((l) => `${l.area} ${l.reward.text.en}`);
+  // Una's lute: the map's points and the quest's are the same two; respec points do not stay
+  expect(gifts("1")).toEqual([
+    "G1_2 +10% to Cold Resistance",
+    "G1_11 Grants Two Weapon Set Passive Skill Points",
+    "G1_12 +30 to Spirit",
+    "G1_13_1 Grants Two Weapon Set Passive Skill Points",
+    "G1_15 +20 to maximum Life",
+  ]);
+  expect(gifts("5").filter((g) => g.startsWith("G5_6 "))).toHaveLength(1);
+  expect(lastingIn(P1.facts, areasOf(P1, "1")).every((l) => l.reward.kind === "passive")).toBe(true);
+});
+
+test("an act for a player: next, passed by with what stays, nothing missed from another act", () => {
+  const been = new Set(["G1_1", "G1_town", "G1_2", "G1_4", "G1_5", "G1_6", "G1_7", "G1_8", "G1_9", "G1_11"]);
+  const plan = planAct(P2.campaign, P2.facts, "1", "G1_13_1", been);
+  expect(plan.next).toBe("G1_13_2");
+  // Freythorn may be skipped, but its Spirit stays; the Mud Burrow gives nothing that does
+  expect(plan.missed.has("G1_12")).toBe(true);
+  expect(plan.missed.has("G1_3")).toBe(false);
+  // the log does not have the way from its start: nothing known to be missed
+  expect(planAct(P2.campaign, P2.facts, "1", "G1_13_1", new Set(["G1_13_1"]), false).missed.size).toBe(0);
+  // still where Freythorn is entered from: not passed by yet
+  expect(planAct(P2.campaign, P2.facts, "1", "G1_11", been).missed.has("G1_12")).toBe(false);
+  const other = planAct(P2.campaign, P2.facts, "2", "G1_13_1", been);
+  expect([other.at, other.next, other.missed.size]).toEqual([-1, undefined, 0]);
+  // an area that left the campaign is in no act, and so never passed by
+  for (const { act } of P2.campaign.acts) for (const id of planAct(P2.campaign, P2.facts, act, areasOf(P2, act).at(-1), new Set()).missed) expect(P2.campaign.areas[id].gone).toBeUndefined();
 });
 
 test("what an area gives, by the kinds asked for", () => {

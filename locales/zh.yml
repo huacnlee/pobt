@@ -819,11 +819,31 @@ leveling:
   route: 流程
   routeHint: 本章的区域，按遇到的顺序排列，附区域等级。
   next: 下一站
+  todo: 在这里做什么
+  bossHere: 这里的首领
+  lastBoss: 本章最终首领
+  deals: 造成
+  resists: 抗性高
+  weak: 弱点
+  damage:
+    physical: 物理
+    fire: 火焰
+    cold: 冰霜
+    lightning: 闪电
+    chaos: 混沌
+  gifts: 本章的永久奖励
+  giftsLeft: "%{all} 项中有 %{n} 项在你还没去过的区域"
+  giftsBeen: "有永久奖励的区域都去过了；日志里没有是否领取的记录。"
+  onTheWay: 走过的路
+  ahead: 前面的路
+  notFollowed: 日志里没有这个角色从第一个区域开始的记录，去过哪里不清楚
   been: "已去过 %{n} / %{all} 个区域"
-  missed: 漏掉的区域
+  missed: 漏掉
   fromTown: 从前面的区域或传送点前往
   missions: 赛季任务区域（从世界地图前往）
   tooHigh: "对 %{level} 级角色来说等级过高，经验会减少。"
+  tooLow: "区域等级低于你的 %{level} 级太多，经验变少，可以继续往前走。"
+  levelRight: "你是 %{level} 级，在这里能拿到全部经验。"
   visited: 已到过
   here: 你在这里
   notes: "区域等级来自游戏自身的数据（流放之路取自 exile-leveling 的整理）。"
