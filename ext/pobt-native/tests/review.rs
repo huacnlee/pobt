@@ -82,4 +82,29 @@ fn review_poe1() {
     let over = find(&r, "points:over").unwrap_or_else(|| panic!("{}", r["findings"]));
     assert_eq!(over["severity"], "high");
     assert!(find(&r, "pantheon").is_none(), "{}", r["findings"]);
+
+    // a main skill with no damage while another has some: a build that deals damage, each of its groups made the main one
+    let xml = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/corpus/poe1/chieftain-earthquake.xml")).unwrap();
+    call("open", json!({ "xml": xml }));
+    call("settle", json!({}));
+    assert!(find(&call("review.read", json!({})), "main:noDamage").is_none());
+    let groups = call("skills.read", json!({}))["groups"].as_array().unwrap().len();
+    let mut seen = 0;
+    for g in 1..=groups {
+        call("skills.setMain", json!({ "group": g }));
+        call("settle", json!({}));
+        let revision = call("summary", json!({}))["revision"].clone();
+        let r = call("review.read", json!({}));
+        assert_eq!(call("summary", json!({}))["revision"], revision);
+        assert_eq!(call("sidebar", json!({}))["mainSocketGroup"]["sel"], g);
+        assert!(find(&r, "main:barrage").is_none());
+        let Some(f) = find(&r, "main:noDamage").cloned() else { continue };
+        println!("{}", f["message"]);
+        seen += 1;
+        call(f["action"]["op"].as_str().unwrap(), f["action"]["args"].clone());
+        call("settle", json!({}));
+        let r = call("review.read", json!({}));
+        assert!(find(&r, "main:noDamage").is_none(), "{}", r["findings"]);
+    }
+    assert!(seen > 0, "no group of the build is without damage");
 }

@@ -5,7 +5,7 @@ import { Badge, type BadgeTone, Button, Card, ErrorState, IconButton, Skeleton, 
 import { page } from "../../BuildEditor";
 import { plain } from "../../ColoredText";
 import { t, tr } from "../../i18n";
-import { build } from "../../session";
+import { build, change } from "../../session";
 import { AREA_PAGE, buildKey, type Finding, ignored, readReview, setIgnored, type Severity } from "./review";
 
 type Key = Parameters<typeof t>[0];
@@ -50,6 +50,9 @@ function FindingRow(props: { f: Finding; ignored: boolean; onIgnore: (on: boolea
           {fix(props.f)}
         </Text>
       </View>
+      <If when={props.f.action}>
+        {(a) => <Button label={say(`rvAct${capital(props.f.fixCode)}`, props.f.fix, props.f.args)} size="sm" onPress={() => void change(a().op, a().args)} />}
+      </If>
       <If when={to()}>
         {(p) => <Button label={tr(PAGE_LABEL[p()] ?? p())} size="sm" variant="ghost" trailingIcon="arrow-right" onPress={() => page.set(p())} />}
       </If>

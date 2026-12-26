@@ -4,11 +4,13 @@
 -- Every judgement here stands on what Path of Building has worked out: its output (calcsTab.mainOutput: resistances
 -- and their caps, pools, costs, the charm limit), its sidebar's warnings (controls.warnings), its points line and the
 -- level it says the points need (controls.pointDisplay), the main skill it calculates (its supports, whether it is
--- disabled and why), which supports its Skills tab marks inactive, and the keystones the calculation took. Nothing is
--- calculated again; what is added is only where a number is too low for the level, the way a player reads it.
+-- disabled and why), which supports its Skills tab marks inactive, and the keystones the calculation took. Little is
+-- calculated again: the other skills when the main one deals no damage, and the main one without Barrage when it is used.
+-- What is added is only where a number is too low for the level, the way a player reads it.
 --
 -- The rules were first worked out in pob-redux's build health check (bridge.lua's sanity_check and antiSynergies,
--- MIT, Copyright (c) 2026 Judd); this is POBT's own code over POB's data.
+-- MIT, Copyright (c) 2026 Judd); this is POBT's own code over POB's data. The two that calculate are Path of Assistant's
+-- (backend/app/pob_engine/headless.lua, MIT, Copyright (c) 2026 Arif Taha Bülbül).
 return function(s)
 	local ops = { }
 
@@ -56,11 +58,90 @@ return function(s)
 		return severity == "high" and "medium" or "low"
 	end
 
+	-- The damage of the skill `output` is of: its own, or its minion's.
+	local function damageOf(output)
+		for _, out in ipairs({ output, type(output.Minion) == "table" and output.Minion or nil }) do
+			for _, stat in ipairs({ "CombinedDPS", "TotalDPS", "TotalDot" }) do
+				if num(out[stat]) > 0 then
+					return out[stat]
+				end
+			end
+		end
+		return 0
+	end
+
+	-- `f(b)`'s answer, kept while the build's calculation stays the same, calculated with POB's caches put aside; nil when
+	-- POB fails at it (a finding less, not a review that fails).
+	local kept = { }
+	local function measured(what, f)
+		local b = s.build()
+		local k = kept[what]
+		if not k or k.calcsTab ~= b.calcsTab or k.revision ~= b.outputRevision then
+			local ok, res = pcall(s.conditions.with, { self = { }, enemy = { } }, function() return f(b) end)
+			k = { calcsTab = b.calcsTab, revision = b.outputRevision, res = ok and res or nil }
+			kept[what] = k
+		end
+		return k.res
+	end
+
+	-- The socket group whose skill deals the most damage, the main one aside: `{ group, name, dps }`, nil when none deals
+	-- any. An attack POB adds itself (a weapon's basic attack) counts only once it has supports.
+	local function strongest(b)
+		local calcs, saved, best = b.calcsTab.calcs, b.mainSocketGroup, nil
+		for index, group in ipairs(b.skillsTab.socketGroupList) do
+			if index ~= saved and group.enabled ~= false and group.slotEnabled ~= false and (group.source ~= "Default Attack" or #group.gemList > 1) then
+				b.mainSocketGroup = index
+				local ok, dps, name = pcall(function()
+					local env = calcs.initEnv(b, "CALCULATOR")
+					calcs.perform(env)
+					local skill = env.player.mainSkill
+					if not skill or s.skillFlags(skill).disable then
+						return 0
+					end
+					return damageOf(env.player.output), skill.activeEffect.grantedEffect.name
+				end)
+				b.mainSocketGroup = saved
+				if ok and dps > (best and best.dps or 0) then
+					best = { group = index, name = name, dps = dps }
+				end
+			end
+		end
+		return best
+	end
+
+	-- `stat` with every Barrage off; nil without one, or with one in the main skill's own group, where another skill could
+	-- become the main one.
+	local function withoutBarrage(b, stat)
+		local gems = { }
+		for index, group in ipairs(b.skillsTab.socketGroupList) do
+			for _, gem in ipairs(group.enabled ~= false and group.slotEnabled ~= false and group.gemList or { }) do
+				if gem.enabled and gem.skillId == "BarragePlayer" then
+					if index == b.mainSocketGroup then
+						return nil
+					end
+					gems[#gems + 1] = gem
+				end
+			end
+		end
+		if #gems == 0 then
+			return nil
+		end
+		for _, gem in ipairs(gems) do
+			gem.enabled = false
+		end
+		local ok, _, out = pcall(b.calcsTab.calcs.getMiscCalculator, b)
+		for _, gem in ipairs(gems) do
+			gem.enabled = true
+		end
+		return ok and num(out[stat]) or nil
+	end
+
 	-- The review: `{ findings = { { id, severity, area, message, fix, code, fixCode, args } }, level, endgame }`, worst
 	-- first. `message` and `fix` are English in POB's terms (for agents and the log); the screens say them in their
 	-- language by `code` and `fixCode` (the kind of finding and of fix) and `args` (its names and numbers, POB's own
 	-- text where POB said it; a list of names, or of `{ name, level }`). `id` stays the same while the finding stays, so
-	-- a build can keep the ones its user chose to ignore.
+	-- a build can keep the ones its user chose to ignore. One a click can fix has `action`, the operation that does:
+	-- `{ op, args }`.
 	function ops.read()
 		local b = s.build()
 		local output = b.calcsTab and b.calcsTab.mainOutput or { }
@@ -176,8 +257,7 @@ return function(s)
 				string.format("Path of Building disables the main skill %s: %s", skillName, reason),
 				"Equip what the skill needs, or choose another main skill.")
 		elseif skillName ~= "" and mainGroup and not mainGroup.source then
-			local damage = num(output.CombinedDPS) > 0 or num(output.TotalDPS) > 0 or num(output.TotalDot) > 0
-				or (type(output.Minion) == "table" and (num(output.Minion.CombinedDPS) > 0 or num(output.Minion.TotalDPS) > 0))
+			local damage = damageOf(output) > 0
 			local supports = math.max(#(mainSkill.effectList or { }) - 1, 0)
 			local expected
 			if poe2 then
@@ -192,6 +272,30 @@ return function(s)
 					string.format("The main skill %s has %d supports; level %d can usually link %d", skillName, supports, level, expected),
 					poe2 and "Add support gems to its sockets (a Jeweller's Orb adds a socket); the Skills page ranks the supports."
 						or "Link it in more sockets (a 5- or 6-link body armour or two-handed weapon); the Skills page ranks the supports.", forGame("supportsFew"))
+			end
+		end
+
+		-- A main skill that deals no damage (an aura, a banner) while another does: every number shown, and every search by
+		-- damage, is about nothing. Not said of a build whose Full DPS has damage, nor of one no skill of which deals any.
+		if skillName ~= "" and not flags.disable and damageOf(output) == 0 and num(output.FullDPS) == 0 then
+			local other = measured("strongest", strongest)
+			if other then
+				add("main:noDamage", "high", "main skill", "mainNoDamage", { skillName, other.name, formatted(b, "CombinedDPS", other.dps) },
+					string.format("The main skill %s deals no damage; %s does (%s DPS)", skillName, other.name, formatted(b, "CombinedDPS", other.dps)),
+					string.format("Make %s the main skill: the DPS, and what POBT ranks by it, are the main skill's.", other.name))
+				findings[#findings].action = { op = "skills.setMain", args = { group = other.group } }
+			end
+		end
+
+		-- Barrage: POB counts its repeats in every use of the skill, in play only the uses it empowers have them.
+		if poe2 and skillName ~= "" and not flags.disable then
+			local stat = num(output.FullDPS) > 0 and "FullDPS" or "CombinedDPS"
+			local with = num(output[stat])
+			local without = with > 0 and measured("barrage", function() return withoutBarrage(b, stat) end)
+			if without and without < with * 0.99 then
+				add("main:barrage", "low", "main skill", "barrage", { label(b, stat), formatted(b, stat, with), formatted(b, stat, without) },
+					string.format("%s %s counts Barrage's repeats in every use; without Barrage it is %s", label(b, stat), formatted(b, stat, with), formatted(b, stat, without)),
+					"Only the uses Barrage empowers repeat. Turn Barrage off on the Skills page to see and compare the others.")
 			end
 		end
 

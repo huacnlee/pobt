@@ -23,6 +23,8 @@ export type Finding = {
   code: string;
   fixCode: string;
   args: (string | number | string[] | Named[])[];
+  /** The operation that fixes it, for one a click can fix. */
+  action?: { op: string; args: object };
 };
 
 export type Review = { findings: Finding[]; level: number; endgame: boolean };

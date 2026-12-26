@@ -81,4 +81,68 @@ fn review_poe2() {
     assert!(empty["args"][0].as_array().unwrap().contains(&json!("Boots")), "{empty}");
     assert!(find(&r, "pantheon").is_none(), "{}", r["findings"]);
     assert!(find(&r, "pool:low").is_some(), "{}", r["findings"]);
+
+    // a main skill with no damage (Malice, an aura) while another has some: named, and made the main one by its action
+    open("tactician-malice");
+    let before = state();
+    let r = call("review.read", json!({}));
+    show(&r);
+    check_shape(&r);
+    assert!(state() == before, "the review changed the build");
+    let f = find(&r, "main:noDamage").unwrap_or_else(|| panic!("{}", r["findings"])).clone();
+    assert_eq!(f["args"][0], "Malice");
+    assert!(find(&r, "main:barrage").is_none());
+    call(f["action"]["op"].as_str().unwrap(), f["action"]["args"].clone());
+    call("settle", json!({}));
+    let r = call("review.read", json!({}));
+    assert!(find(&r, "main:noDamage").is_none(), "{}", r["findings"]);
+
+    // Barrage's repeats, counted in every shot
+    open("deadeye-snipe");
+    let before = state();
+    let r = call("review.read", json!({}));
+    show(&r);
+    check_shape(&r);
+    assert!(state() == before, "the review changed the build");
+    let f = find(&r, "main:barrage").unwrap_or_else(|| panic!("{}", r["findings"]));
+    let n = |i: usize| f["args"][i].as_str().unwrap().replace(',', "").parse::<f64>().unwrap();
+    assert!(n(1) > n(2) * 5.0 && n(2) > 0.0, "{f}");
+    assert!(find(&r, "main:noDamage").is_none(), "{}", r["findings"]);
+
+    // a minion's damage is damage
+    for build in builds() {
+        open(&build);
+        let r = call("review.read", json!({}));
+        for id in ["main:noDamage", "main:barrage"] {
+            if let Some(f) = find(&r, id) {
+                println!("{build}: {}", f["message"]);
+            }
+        }
+        let out = call("sidebar", json!({}));
+        let dps = out["lines"].as_array().unwrap().iter().any(|l| l["left"].as_str().is_some_and(|s| s.contains("DPS")));
+        assert!(!dps || find(&r, "main:noDamage").is_none(), "{build}: {}", r["findings"]);
+    }
+}
+
+fn corpus() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/golden/corpus/poe2")
+}
+
+fn builds() -> Vec<String> {
+    let mut list: Vec<String> =
+        std::fs::read_dir(corpus()).unwrap().filter_map(|f| Some(f.unwrap().file_name().to_str()?.strip_suffix(".xml")?.to_string())).collect();
+    list.sort();
+    list
+}
+
+fn open(build: &str) {
+    call("open", json!({ "xml": std::fs::read_to_string(corpus().join(format!("{build}.xml"))).unwrap(), "name": build }));
+    call("settle", json!({}));
+}
+
+/// The build and what is shown of it; its XML's lines sorted, as POB writes an item's variant bases in no order.
+fn state() -> (Value, Value, Vec<String>) {
+    let mut xml: Vec<String> = call("export", json!({}))["xml"].as_str().unwrap().lines().map(str::to_string).collect();
+    xml.sort();
+    (call("summary", json!({}))["revision"].clone(), call("sidebar", json!({})), xml)
 }
