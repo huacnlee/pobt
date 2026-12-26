@@ -12,7 +12,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setsOf, takenBy, treeKey } from "../src/leveling/core/guide-page.ts";
-import { SLOT_BASES, VARIANTS } from "../src/leveling/core/builds.ts";
+import { namesOf, SLOT_BASES, VARIANTS } from "../src/leveling/core/builds.ts";
 
 const root = join(import.meta.dir, "..");
 const out = join(root, "website/public/game");

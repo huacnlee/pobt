@@ -79,14 +79,14 @@ function uniquesOf(dir) {
 /** Where each kind of item of Path of Building's goes; any other is a weapon. */
 const PLACE = { Helmet: "helmet", "Body Armour": "body", Gloves: "gloves", Boots: "boots", Belt: "belt", Amulet: "amulet", Ring: "ring", Quiver: "offhand", Shield: "offhand", Focus: "offhand", Flask: "flask", Charm: "charm", Jewel: "jewel" };
 
-/** The bases of Data/Bases by name, with the level they are worn at and the place they go to. */
+/** The bases of Data/Bases by name, with the level they are worn at, the place they go to and the skills they give. */
 function basesOf(dir) {
   const out = {};
   for (const f of readdirSync(join(dir, "Data/Bases"))) {
     if (!f.endsWith(".lua")) continue;
     for (const block of readFileSync(join(dir, "Data/Bases", f), "utf8").replaceAll("\r", "").split('\nitemBases["').slice(1)) {
       const name = /^\tname = "([^"]+)"/m.exec(block)?.[1] ?? block.slice(0, block.indexOf('"'));
-      out[name] ??= { level: Number(/\breq = \{[^}]*?\blevel = (\d+)/.exec(block)?.[1] ?? 1), at: PLACE[/^\ttype = "([^"]+)"/m.exec(block)?.[1]] ?? "weapon" };
+      out[name] ??= { level: Number(/\breq = \{[^}]*?\blevel = (\d+)/.exec(block)?.[1] ?? 1), at: PLACE[/^\ttype = "([^"]+)"/m.exec(block)?.[1]] ?? "weapon", grants: [...block.matchAll(/Grants Skill: (?:Level \S+ )?([^"\\]+)/g)].map((m) => m[1]) };
     }
   }
   return out;
@@ -129,7 +129,7 @@ export function mapOf(game, tree, ascendancy, locked) {
 }
 
 /** A passive as `cls` has it: Path of Exile 2 gives some of them another name and other stats for a class. */
-const seenBy = (n, cls) => ({ ...n, ...(n.options?.[cls] ?? {}) });
+export const seenBy = (n, cls) => ({ ...n, ...(n.options?.[cls] ?? {}) });
 
 /** The shortest way from the passives `had` to `goal`, without `had`; other classes' starts are no way through. */
 function wayTo(nodes, had, goal) {
@@ -371,6 +371,8 @@ export function refOf(game, data, builds, collect) {
   /** A Path of Exile gem's id in the campaign's offers, which keep the id a gem had before it was made anew. */
   const offered = (g) => (!TRANSFIGURED.test(g.variantId) ? [g.gameId, g.gameId.replace("/SkillGemNew", "/SkillGem")].find((id) => campaign.gems?.[id]) : undefined);
 
+  // a weapon's own attack, or one a base or a unique gives
+  const ofItem = (g) => !g.Tier && (/PlayerDefault/.test(g.gameId) || Object.values(bases).some((x) => x.grants.includes(g.name)) || Object.values(uniques).some((x) => x.mods.some((m) => /^Grants Skill: /.test(m) && m.endsWith(` ${g.name}`))));
   const out = { pob, tree, gems: {}, passives: {}, uniques: {}, bases: {}, stats: {}, classes: {}, routes: {} };
   for (const b of builds) {
     const names = namesOf(b);
@@ -392,7 +394,7 @@ export function refOf(game, data, builds, collect) {
       // Path of Exile 2 keeps a skill gem's level by its tier; its supports have a tier only
       const level = game === "poe1" ? skill.levels[1] : support ? 1 : (skill.levels[g.Tier] ?? 1);
       const from = game === "poe2" ? {} : { ...(offered(g) ? { offered: offered(g) } : {}), ...(TRANSFIGURED.test(g.variantId) ? { transfigured: true } : {}) };
-      out.gems[n] = { id: g.gameId, ...from, color, support, level: level || 1, ...(game === "poe2" ? { tier: g.Tier, ...(g.tags.meta ? { meta: true } : {}), ...(g.tags.persistent && g.Tier ? { spirit: true } : {}) } : {}), levels: gemLevels(skill.levels), text: skill.text };
+      out.gems[n] = { id: g.gameId, ...from, color, support, level: level || 1, ...(game === "poe2" ? { tier: g.Tier, ...(g.tags.meta ? { meta: true } : {}), ...(ofItem(g) ? { worn: true } : {}), ...(g.tags.persistent && g.Tier ? { spirit: true } : {}) } : {}), levels: gemLevels(skill.levels), text: skill.text };
     }
     const inTree = new Set(b.stages.flatMap((s) => (s.tree ? [treeOf(s.tree).nodes, ...(treeOf(s.tree).sets ?? [])].flat() : [])));
     for (const n of names.passive) {
@@ -417,7 +419,7 @@ export function refOf(game, data, builds, collect) {
     }
     for (const n of [...names.base, ...Object.values(SLOT_BASES[game])]) {
       if (!bases[n]) miss("base", n);
-      else out.bases[n] = bases[n];
+      else out.bases[n] = { level: bases[n].level, at: bases[n].at };
     }
     for (const n of names.stat) {
       const ids = stats.get(n) ?? [];

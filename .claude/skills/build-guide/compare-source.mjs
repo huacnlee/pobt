@@ -8,14 +8,14 @@
 // several sources differs from each on purpose: an older copy of the same source shows best what its author changed.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { dataOf, guides } from "../../../scripts/leveling-builds.mjs";
+import { dataOf, guides, seenBy } from "../../../scripts/leveling-builds.mjs";
 import { shownIn } from "../../../src/leveling/core/builds.ts";
 import { setsOf, takenBy } from "../../../src/leveling/core/guide-page.ts";
 import { readSource } from "./read-source.mjs";
 
 /** A guide's stages in the form read-source.mjs gives a source's; `passed`: notables only on the way to those it names. */
 export function stagesOfGuide(b, variant, route, data) {
-  const nodes = new Map(Object.values(data.treeData.nodes).map((n) => [Number(n?.skill), n]));
+  const nodes = new Map(Object.values(data.treeData.nodes).map((n) => [Number(n?.skill), n && seenBy(n, b.class)]));
   let ascended = [];
   let named = [];
   return b.stages.map((s) => {

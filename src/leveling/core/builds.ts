@@ -248,8 +248,10 @@ export interface GemRef {
   support: boolean;
   /** The character's level its first level asks for; Path of Exile 2's: that of a skill gem of its tier. */
   level: number;
-  /** Path of Exile 2: the level of the uncut gem that makes it (its tier); 0: an ascendancy passive gives it. */
+  /** Path of Exile 2: the level of the uncut gem that makes it (its tier); 0: an ascendancy passive gives it, or an item. */
   tier?: number;
+  /** Path of Exile 2: given by the weapon or shield held, or by a unique. */
+  worn?: true;
   /** Path of Exile 2: other skills go in its sockets with its supports. */
   meta?: true;
   /** Path of Exile 2: made of an uncut Spirit gem. */

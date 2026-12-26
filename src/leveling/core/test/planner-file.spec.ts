@@ -109,6 +109,9 @@ describe("a guide's files", () => {
           const giver = giverOf(refs, l.gems[0]!);
           const text = chapter.skills[k]!.additional_text!;
           expect(/ascendancy passive|升华天赋「/.test(text)).toBe(!!giver);
+          expect(/item you hold or wear|自带的技能/.test(text)).toBe(!!refs.gems[l.gems[0]!]!.worn);
+          // whatever is no gem says so
+          expect(/no gem of it|不用找宝石/.test(text)).toBe(refs.gems[l.gems[0]!]!.tier === 0);
           if (!giver) continue;
           expect(text).toContain(w.passive(giver));
           expect(refs.routes[b.id]!.ascended[s.id]!).toContain(refs.passives[giver]!.node);

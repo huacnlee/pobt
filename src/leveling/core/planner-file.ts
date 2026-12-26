@@ -25,8 +25,8 @@ export interface PlannerFile {
 
 const GUIDES = { en: "https://huacnlee.github.io/pobt/guides/", "zh-rCN": "https://huacnlee.github.io/pobt/zh-CN/guides/" };
 const SAY = {
-  en: { rich: " (currency)", set: (n: number) => `Weapon set ${n}. `, optional: "Optional. ", when: "Change: ", instead: "Without it: ", anoint: "Anoint: ", str: "Choose Strength.", dex: "Choose Dexterity.", int: "Choose Intelligence.", given: (n: string) => `Given by your ascendancy passive ${n}: there is no gem of it to find. `, colon: ": ", list: ", " },
-  "zh-rCN": { rich: "（有通货）", set: (n: number) => `武器组 ${n}。`, optional: "可选。", when: "何时换：", instead: "没有的话：", anoint: "涂油：", str: "选力量。", dex: "选敏捷。", int: "选智慧。", given: (n: string) => `升华天赋「${n}」给的技能，不用找宝石。`, colon: "：", list: "、" },
+  en: { rich: " (currency)", set: (n: number) => `Weapon set ${n}. `, optional: "Optional. ", when: "Change: ", instead: "Without it: ", anoint: "Anoint: ", str: "Choose Strength.", dex: "Choose Dexterity.", int: "Choose Intelligence.", given: (n: string) => `Given by your ascendancy passive ${n}: there is no gem of it to find. `, worn: "Given by an item you hold or wear: there is no gem of it to find. ", ascendancy: "Given by your ascendancy: there is no gem of it to find. ", colon: ": ", list: ", " },
+  "zh-rCN": { rich: "（有通货）", set: (n: number) => `武器组 ${n}。`, optional: "可选。", when: "何时换：", instead: "没有的话：", anoint: "涂油：", str: "选力量。", dex: "选敏捷。", int: "选智慧。", given: (n: string) => `升华天赋「${n}」给的技能，不用找宝石。`, worn: "武器、盾牌或身上装备自带的技能，不用找宝石。", ascendancy: "升华给的技能，不用找宝石。", colon: "：", list: "、" },
 };
 
 /** The planner's slots of a place, as the game's own table of them names them (Path of Building's
@@ -59,10 +59,13 @@ function gearText(x: Gear, w: PlannerWords): string {
   ].join("\n");
 }
 
-/** The ascendancy passive that gives a skill; none: it is a gem. */
+/** The ascendancy passive that gives a skill; none: it is a gem, or an item's, or a choice of a passive's that the game's
+ * data does not tie to it. */
 export function giverOf(refs: GameRef, gem: string): string | undefined {
-  if (refs.gems[gem]!.tier !== 0) return undefined;
+  const g = refs.gems[gem]!;
+  if (g.tier !== 0 || g.worn) return undefined;
   const giver = Object.entries(refs.passives).find(([, p]) => p.kind === "ascendancy" && p.stats.includes(`Grants Skill: ${gem}`));
+  if (!giver && /Ascendancy/.test(g.id)) return undefined;
   if (!giver) throw new Error(`${gem}: no gem, and no ascendancy passive the guides name gives it`);
   return giver[0];
 }
@@ -70,7 +73,8 @@ export function giverOf(refs: GameRef, gem: string): string | undefined {
 function linkText(refs: GameRef, l: LinkGroup, w: PlannerWords): string {
   const say = SAY[w.lang];
   const giver = giverOf(refs, l.gems[0]!);
-  return bare(`${giver ? say.given(w.passive(giver)) : ""}${l.set ? say.set(l.set) : ""}${l.optional ? say.optional : ""}${w.plain(l.role)}${l.why ? `\n${w.plain(l.why)}` : ""}`);
+  const g = refs.gems[l.gems[0]!]!;
+  return bare(`${giver ? say.given(w.passive(giver)) : g.worn ? say.worn : g.tier === 0 ? say.ascendancy : ""}${l.set ? say.set(l.set) : ""}${l.optional ? say.optional : ""}${w.plain(l.role)}${l.why ? `\n${w.plain(l.why)}` : ""}`);
 }
 
 /** A thing of the planner's: a passive, a skill or a piece of gear, `level_interval` the levels it is shown at. */

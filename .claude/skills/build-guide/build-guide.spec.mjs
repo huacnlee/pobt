@@ -86,6 +86,12 @@ test("a build code's trees, by the stages of a guide", () => {
   expect(() => treesFor(b, stages, { act3: "act 9" }, trees)).toThrow('no stage of the source has "act 9"');
 });
 
+test("a passive some classes have by another name goes by the class's", () => {
+  const own = indexOf({ ...data, treeData: { nodes: [node(3, "Big Storm", { isNotable: true, options: { Monk: { name: "Big Calm" } } })] } });
+  const names = (ascendancy) => [...stageOfPlanner(planner({ passives: [{ id: "n3" }], ascendancy }), own, "").passives.names.keys()];
+  expect([names("Monk1"), names("Witch2"), names(undefined)]).toEqual([["Big Calm"], ["Big Storm"], ["Big Storm"]]);
+});
+
 test("a build code: a stage for each title", () => {
   const xml = `<PathOfBuilding2><Tree><Spec title="^2Lvl 1-9" nodes="1,2,3"></Spec><Spec title="Lvl 10-20" nodes="1,2,3,4"><WeaponSet1 nodes="4"/></Spec></Tree>
     <Skills><SkillSet id="1" title="Lvl 1-9"><Skill enabled="true"><Gem nameSpec="Spark Rain" enabled="true"/></Skill></SkillSet>

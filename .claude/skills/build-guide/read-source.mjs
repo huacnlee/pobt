@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { inflateSync } from "node:zlib";
-import { dataOf } from "../../../scripts/leveling-builds.mjs";
+import { dataOf, seenBy } from "../../../scripts/leveling-builds.mjs";
 
 /** The levels or acts a stage's title says it is for ("Lvl 23-46", "52+", "Act 3 to Act 6"); null: it does not say. */
 export function spanOf(title) {
@@ -34,11 +34,12 @@ const big = (n) => n.isNotable || n.isKeystone;
 const strip = (s) => s.replace(/\s+/g, " ").trim();
 
 /** Passives as a stage has them: the notables, keystones and ascendancy's by name, and how many in all; each once. */
-function passivesOf(list, index, unknown) {
+function passivesOf(list, index, unknown, cls) {
   const names = new Map();
   const [main, sets, ascendancy] = [new Set(), { 1: new Set(), 2: new Set() }, new Set()];
   for (const { id, set } of list) {
-    const n = typeof id === "number" ? index.node.get(id) : index.named.get(id);
+    const of = typeof id === "number" ? index.node.get(id) : index.named.get(id);
+    const n = of && seenBy(of, cls);
     if (!n) {
       unknown.push(`passive ${id}`);
       continue;
@@ -88,13 +89,14 @@ export function stageOfPlanner(text, index, title, level) {
   const links = (b.skills ?? []).map((s) => ({ gems: [s.id, ...(s.support_skills ?? []).map((x) => x.id)].map(gem), from: from(s) }));
   const gear = (b.inventory_slots ?? []).map((s) => ({ at: s.inventory_id, lines: String(s.additional_text ?? s.unique_name ?? "").split(/\r?\n/).map(strip).filter(Boolean), from: from(s) }));
   const { taken, choices } = takenOf(b.passives ?? [], index);
-  const out = stage(b.name ?? title, links, taken.map((p) => ({ id: p.id, set: p.weapon_set || undefined, attribute: /^Allocate (Str|Dex|Int)/.exec(p.additional_text ?? "")?.[1].toLowerCase() })), gear, index, unknown, b.ascendancy);
+  const out = stage(b.name ?? title, links, taken.map((p) => ({ id: p.id, set: p.weapon_set || undefined, attribute: /^Allocate (Str|Dex|Int)/.exec(p.additional_text ?? "")?.[1].toLowerCase() })), gear, index, unknown, b.ascendancy, /^[A-Za-z]+/.exec(b.ascendancy ?? "")?.[0]);
   return { ...out, choices };
 }
 
-function stage(title, links, passives, gear, index, unknown, ascendancy) {
+/** `cls`: the class, by whose names some passives go; none where the source does not say. */
+function stage(title, links, passives, gear, index, unknown, ascendancy, cls) {
   const uniques = [...new Set(gear.flatMap((g) => g.lines.slice(0, 2)).filter((l) => index.unique.has(l)))];
-  return { title, span: spanOf(title), ascendancy, links, passives: passivesOf(passives, index, unknown), taken: passives, gear, uniques, unknown: [...new Set(unknown)] };
+  return { title, span: spanOf(title), ascendancy, links, passives: passivesOf(passives, index, unknown, cls), taken: passives, gear, uniques, unknown: [...new Set(unknown)] };
 }
 
 const unescape = (s) => s.replace(/&(lt|gt|quot|apos|amp|#(\d+));/g, (_, k, n) => (n ? String.fromCodePoint(Number(n)) : { lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" }[k]));
@@ -105,6 +107,7 @@ const elements = (xml, tag) => [...xml.matchAll(new RegExp(`<${tag}(\\s[^>]*?)?(
 /** The stages of a Path of Building build: a tree, a skill set and an item set of the same title make one. */
 export function stagesOfXml(xml, index) {
   const plain = (t) => strip((t ?? "").replace(/\^(x[0-9a-fA-F]{6}|\d)/g, ""));
+  const cls = /<Build\b[^>]*\bclassName="([^"]+)"/.exec(xml)?.[1];
   const specs = elements(xml, "Spec").map((s) => ({ ...s, title: plain(s.title) }));
   const inSkills = elements(xml, "Skills")[0]?.inner ?? "";
   const own = elements(inSkills, "SkillSet");
@@ -133,7 +136,7 @@ export function stagesOfXml(xml, index) {
     const gear = elements(of(itemSets, title)?.inner ?? "", "Slot")
       .filter((s) => items.has(s.itemId))
       .map((s) => ({ at: s.name, lines: items.get(s.itemId).filter((l) => !/^Rarity:/i.test(l)), from: null }));
-    return stage(title || "the build", links, passives, gear, index, unknown, undefined);
+    return stage(title || "the build", links, passives, gear, index, unknown, undefined, cls);
   });
 }
 
