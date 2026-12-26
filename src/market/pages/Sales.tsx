@@ -7,7 +7,7 @@ import { appGame } from "../../app-settings";
 import { marketLeague, marketRealm } from "../../editor/market-realm";
 import { appActions, onAccountsChanged } from "../../pro/registry";
 import { openSessionDialog } from "../../SessionDialog";
-import { byDay, type Rates, type Sale, type SaleDay, salesCsv, total } from "../core/sales";
+import { byDay, type Rates, type Sale, type SaleDay, salesCsv, total, worth } from "../core/sales";
 import { engine } from "../data/engine";
 import { itemName, searchText, t } from "../data/i18n";
 import { currencyRates, loadSales, sales } from "../data/sales";
@@ -21,7 +21,8 @@ import { Accordion, AccordionItem, Button, Card, Empty, Icon, IconButton, Input,
 // an account signed in or forgotten: its site is asked again, once the page has been opened
 onAccountsChanged(() => void (untracked(sales.of) && loadSales(untracked(appGame), true)));
 
-/** The days shown ("all": every one kept), and the currency they are added up in (null: the market's base unit). */
+/** The days shown ("all": every one kept), and the currency they are added up in (null: Divine Orbs, or the market's
+ * base unit while it has no price of one). */
 const span = signal("30");
 const chosenCurrency = signal<string | null>(null);
 const SPANS = ["7", "30", "90", "all"];
@@ -43,7 +44,9 @@ const clock = (iso: string) => {
   return `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}`;
 };
 
-function SaleRow(props: { sale: Sale }) {
+function SaleRow(props: { sale: Sale; currency: string; rates: Rates }) {
+  /** What it is in the currency the page counts in, where it was sold for another. */
+  const counted = () => (props.sale.currency === props.currency ? undefined : worth(props.sale, props.currency, props.rates));
   return (
     <View class="flex-row items-center gap-3 px-4 py-1.5 hover:bg-accent/50">
       <ItemArt icon={props.sale.icon} name={props.sale.name} size={28} />
@@ -51,6 +54,9 @@ function SaleRow(props: { sale: Sale }) {
       <Icon name="arrow-right" size="sm" tone="muted" />
       <Amount amount={trim(props.sale.amount)} currency={props.sale.currency} />
       <View class="flex-1" />
+      <If when={counted() !== undefined}>
+        <Amount amount={`≈ ${trim(counted()!)}`} currency={props.currency} class="text-sm text-muted-foreground" size={16} />
+      </If>
       <Text class="w-14 text-right text-xs tabular-nums text-muted-foreground">{clock(props.sale.time)}</Text>
     </View>
   );
@@ -78,7 +84,7 @@ function Day(props: { of: SaleDay; currency: string; rates: Rates }) {
         >
           <View class="py-1">
             <Each of={props.of.sales} key={(s: Sale) => `${s.time}|${s.id}`}>
-              {(s) => <SaleRow sale={s()} />}
+              {(s) => <SaleRow sale={s()} currency={props.currency} rates={props.rates} />}
             </Each>
           </View>
         </AccordionItem>
@@ -144,7 +150,7 @@ export function Sales() {
 
   const all = () => sales.kept()?.sales ?? [];
   const known = (): Rates => rates() ?? new Map();
-  const currency = () => chosenCurrency() ?? inUnit("base");
+  const currency = () => chosenCurrency() ?? (known().has("divine") ? "divine" : inUnit("base"));
   const found = () => {
     const words = query().trim().toLowerCase().split(/\s+/).filter(Boolean);
     return words.length ? all().filter((s) => words.every((w) => searchText(s.name).toLowerCase().includes(w))) : all();

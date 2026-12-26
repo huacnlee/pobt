@@ -63,7 +63,8 @@ test("the sales are listed by day in one currency, with no spending made up, and
   await app.waitFor("Today", { timeout: 15000 });
   await app.waitFor("3 days ago");
   expect(app.calls).toEqual([{ realm: "pc", league: LEAGUE }]);
-  await app.waitFor("350");
+  // two divines and 50 chaos, in divines as the player counts
+  await app.waitFor("2.33");
   expect(app.shows("60 days ago")).toBe(false);
   // a mirror has no price here: said, not guessed
   await app.waitFor("1 sold for a currency without a price here, not counted");
@@ -116,7 +117,7 @@ test("Path of Exile 2's sales on Tencent's realm are asked of its own site, in i
     modules: {
       "pobt/native": {
         "Pob.settings": JSON.stringify({ game: "Poe2" }),
-        "Pob.tradeHistory": (json: string) => (calls.push(JSON.parse(json)), JSON.stringify({ sales: [sale("a", at(1, 3), "光之预兆", 4, "exalted")] })),
+        "Pob.tradeHistory": (json: string) => (calls.push(JSON.parse(json)), JSON.stringify({ sales: [{ ...sale("a", at(1, 3), "光之预兆", 4, "exalted"), icon: "https://poecdn.game.qq.com/gen/image/WzI1/46a2/Omen.png" }] })),
       },
     },
     network: {
@@ -131,6 +132,8 @@ test("Path of Exile 2's sales on Tencent's realm are asked of its own site, in i
   await app.waitFor("昨天", { timeout: 15000 });
   await app.press("昨天 1 笔交易");
   await app.waitFor("光之预兆");
+  // its pictures are on Tencent's copy of the CDN
+  expect(Object.values(app.storage()).some((v) => String(v).includes("gen/image/WzI1/46a2/Omen.png"))).toBe(true);
   expect(calls).toEqual([{ realm: "tencent-poe2", league: "S1赛季" }]);
   expect(app.shows("sales-trouble")).toBe(false);
 });
