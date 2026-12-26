@@ -68,6 +68,48 @@ fn check(s: &Value, points: u32, alloc: &[u64]) {
     assert!(spent <= points as u64);
 }
 
+/// Plans `points` points for stat `stat` with the floors on or off: its last answer.
+fn plan_floors(stat: usize, points: u32, floors: bool) -> Value {
+    call("power.planStart", json!({ "stat": stat, "points": points, "floors": floors }));
+    loop {
+        let s = call("power.planStep", json!({}));
+        assert!(s.get("stale").is_none(), "{s}");
+        if s["done"] == true {
+            return s;
+        }
+    }
+}
+
+/// `text` as the build's custom modifiers, calculated.
+fn custom(text: &str) {
+    let module = r#"return function(s)
+	return { custom = function(a)
+		local t = s.build().configTab
+		local set = t.configSets and t.configSets[t.activeConfigSetId]
+		if set and set.customModsList then
+			set.customModsList = { { title = "Default", enabled = true, text = a.text } }
+		else
+			t.input.customMods = a.text
+		end
+		t:BuildModList()
+		s.build().buildFlag = true
+		return { }
+	end }
+end"#;
+    pobt_native::host::service::register("plantest".into(), module.into());
+    call("plantest.custom", json!({ "text": text }));
+    call("settle", json!({}));
+}
+
+/// The whole plan calculated on the tree with it allocated is what its steps add up to, and what POB shows once applied.
+fn final_holds(s: &Value) {
+    let steps = s["steps"].as_array().unwrap();
+    let last = steps.last().unwrap();
+    let near = |a: &Value, b: &Value| (a.as_f64().unwrap() - b.as_f64().unwrap()).abs() <= 1e-6 * b.as_f64().unwrap().abs().max(1.0);
+    assert!(near(&s["final"]["value"], &last["value"]) && near(&s["final"]["gain"], &last["total"]), "{} {last}", s["final"]);
+    assert!(near(&s["final"]["ehp"], &last["ehpTotal"]), "{} {last}", s["final"]);
+}
+
 #[test]
 fn plan_points() {
     let Some(dir) = std::env::var_os("POB_DIR") else {
@@ -110,6 +152,8 @@ fn plan_points() {
         println!("  {} ({}): {} {}", st["name"], st["cost"], st["gainStr"], st["totalStr"]);
     }
     check(&d, 6, &before.0);
+    final_holds(&s);
+    final_holds(&d);
     assert_eq!(snapshot(), before);
 
     // the build changed meanwhile: the plan is stale
@@ -150,4 +194,15 @@ fn plan_points() {
         call("settle", json!({}));
         assert_eq!(snapshot().0, after.0);
     }
+
+    // a floor: more Life costs fire resistance here, so with the floors less of it is taken, with the resistance it costs
+    call("new", json!({}));
+    custom("-1% to Fire Resistance per 10 Strength\n-1% to Fire Resistance per 5 maximum Life");
+    let free = plan_floors(life, 6, false);
+    let held = plan_floors(life, 6, true);
+    println!("floors off: {} steps, final {}; on: {} steps, blocked {}", free["steps"].as_array().unwrap().len(), free["final"], held["steps"].as_array().unwrap().len(), held["blocked"]);
+    assert!(!free["steps"].as_array().unwrap().is_empty() && free["blocked"].is_null() && free["final"]["broken"] == "resistances", "{free}");
+    assert!(held["final"]["broken"].is_null() && held["blocked"].is_null() || held["blocked"]["reason"] == "resistances", "{held}");
+    let gain = |s: &Value| s["final"]["gain"].as_f64().unwrap_or(0.0);
+    assert!(gain(&held) < gain(&free), "{held}");
 }

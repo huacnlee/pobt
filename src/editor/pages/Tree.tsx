@@ -14,6 +14,7 @@ import { tt } from "./tree/strings";
 import { Timeless } from "./tree/Timeless";
 import { createPower, PowerBar, PowerPanel, PowerTools } from "./tree/Power";
 import { createPlan, PlanPanel, PlanTools } from "./tree/Plan";
+import { createRespec, RespecPanel, RespecTools } from "./tree/Respec";
 import { type Jewel, type TipLine, TreeView } from "./tree/TreeView";
 import { buildOverlay } from "../../pro/registry";
 import { onTarget } from "../goto";
@@ -99,14 +100,20 @@ export function TreePage() {
   const power = createPower();
   // N points planned (its nodes drawn allocated)
   const plan = createPlan(power);
-  // another build shown on the tree (src/pro/registry.ts), while the heat map, the tree compared and a plan do not show
-  const overlay = () => (power.on() || power.compare() || plan.lit() ? undefined : buildOverlay()?.tree);
-  const tint = computed(() => overlay()?.tint() ?? power.tint(alloc()));
+  // passives to refund (red) and what to take instead (drawn allocated); it and the planner take turns
+  const respec = createRespec();
+  // another build shown on the tree (src/pro/registry.ts), while the heat map, the tree compared, a plan and a respec do not show
+  const overlay = () => (power.on() || power.compare() || plan.lit() || respec.lit() ? undefined : buildOverlay()?.tree);
+  const tint = computed(() => {
+    const own = overlay()?.tint() ?? power.tint(alloc());
+    const refunded = respec.tint();
+    return refunded ? new Map([...(own ?? []), ...refunded]) : own;
+  });
   const lit = computed(() => {
     const own = overlay()?.lit();
     if (own) return own;
     const lit = power.lit();
-    const planned = plan.lit();
+    const planned = plan.lit() ?? respec.lit();
     return lit === "all" || !planned ? lit : new Set([...lit, ...planned]);
   });
   // PoE2's weapon set passives, drawn in their set's colour
@@ -307,7 +314,8 @@ export function TreePage() {
             )}
           </If>
           <PowerTools power={power} />
-          <PlanTools plan={plan} />
+          <PlanTools plan={plan} onPress={() => respec.setShown(false)} />
+          <RespecTools respec={respec} onPress={() => plan.setShown(false)} />
           <View class="flex-1" />
           <Timeless onShow={show} />
           <Input value={query()} onChange={search} placeholder={tt("searchPlaceholder")} accessibilityLabel={tt("searchLabel")} class="w-64" />
@@ -366,6 +374,7 @@ export function TreePage() {
           </If>
           <PowerPanel power={power} onFocus={show} has={(id) => !!model()?.byId.has(id)} />
           <PlanPanel plan={plan} onFocus={show} has={(id) => !!model()?.byId.has(id)} />
+          <RespecPanel respec={respec} onFocus={show} has={(id) => !!model()?.byId.has(id)} />
           <If when={overlay()?.panel}>{(panel) => panel()()}</If>
 
           <If when={query().trim() && results().length}>

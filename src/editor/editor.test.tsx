@@ -245,3 +245,22 @@ test("the support optimiser says which supports wait for a condition Config has 
   await app.press("text:Optimise link");
   await app.waitFor("text:Discard", { timeout: 60000 });
 });
+
+// Planning points and the respec take turns beside the tree; the respec of the test build is searched on the real Path of
+// Building, shown, and applied as one change.
+test("tree_respec_searches_and_applies", async () => {
+  const app = await open("./editor.fixture.tsx", WIDE);
+  await app.waitFor("text:Total Life", { timeout: 25000 });
+  await app.press("text:Tree");
+  await app.waitFor("label:Respec", { timeout: 15000 });
+  await app.press("label:Plan points");
+  await app.waitFor("text:Keep requirements", { timeout: 5000 });
+  await app.press("label:Respec");
+  await app.waitFor("text:Choose a goal and a number of points, then Search", { timeout: 5000 });
+  expect(app.texts()).not.toContain("Keep requirements");
+  await app.press("text:Search");
+  await app.waitFor("text:Refund, in this order", { timeout: 60000 });
+  expect(app.texts()).toContain("Everything that changes");
+  await app.press("text:Apply");
+  await app.waitFor("text:Respec applied to the tree", { timeout: 15000 });
+});

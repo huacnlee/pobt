@@ -349,6 +349,10 @@ return function(s)
 	-- misc calculator (CalcsTab:GetMiscCalculator, the path an `addNodes` override); the best gain per point is taken.
 	-- The build is never changed: the picks are only in the overrides, and the paths to the others are found here, as
 	-- PassiveSpec:BuildAllDependsAndPaths finds them, with the picks counted allocated. `planApply` allocates a plan.
+	--
+	-- A pick keeps the build's budget (budget.lua: attribute requirements, reservations, costs, capped resistances) unless
+	-- `floors` is off; PoE2's attribute passives on a way are taken as the attribute a requirement lacks, else the one that raises the
+	-- stat most. The whole plan is calculated once more at the end, on a copy of the tree with it allocated.
 	local plan
 
 	-- How many passives the rounds weigh; the most worth their path, then the most per point.
@@ -440,6 +444,57 @@ return function(s)
 			and not (tree and tree.options and not n.isAttribute)
 	end
 
+	-- Allocates a plan's steps (each its node ids, from the tree out) in tree `sp`, for the main tree, attribute passives as
+	-- `choices` (by id, as text; the rest as POB takes them). Whether every one was.
+	local function planAllocate(sp, steps, choices)
+		local mode = sp.allocMode
+		if mode ~= nil then
+			sp.allocMode = 0
+		end
+		local ok, res = pcall(function()
+			local chosen = false
+			for _, ids in ipairs(steps) do
+				-- a path no longer joining the tree leaves its passives unallocated (BuildAllDependsAndPaths prunes them), which
+				-- the check below finds
+				local fresh, target = { }, nil
+				for _, id in ipairs(ids) do
+					target = assert(sp.nodes[tonumber(id)], "no such passive")
+					if not target.alloc then
+						fresh[#fresh + 1] = target
+					end
+				end
+				if target and not target.alloc then
+					sp:AllocNode(target, fresh)
+					for _, n in ipairs(fresh) do
+						local choice = n.alloc and n.isAttribute and tonumber(choices[tostring(n.id)])
+						if choice then
+							sp:SwitchAttributeNode(n.id, choice)
+							chosen = true
+						end
+					end
+				end
+			end
+			if chosen then
+				sp:BuildAllDependsAndPaths()
+			end
+			for _, ids in ipairs(steps) do
+				for _, id in ipairs(ids) do
+					if not sp.nodes[tonumber(id)].alloc then
+						return false
+					end
+				end
+			end
+			return true
+		end)
+		if mode ~= nil then
+			sp.allocMode = mode
+		end
+		if not ok then
+			error(res, 0)
+		end
+		return res
+	end
+
 	-- The plan's coroutine: `job.steps` grows a pick at a time, `job.progress` 0 to 100.
 	local function planner(job)
 		local b = s.build()
@@ -459,59 +514,82 @@ return function(s)
 		local granted = calcs.mainEnv and calcs.mainEnv.grantedPassives or { }
 		local budget = job.budget
 
-		-- PoE2: an attribute passive on a path is allocated as the attribute last chosen (Strength before one is), as
-		-- PassiveSpec:AllocNode switches it (SwitchAttributeNode); here a copy of it with that attribute's stats stands
-		-- in for it, the passive itself untouched
-		local attribute = sp.attributeIndex or 1
-		local standIns = { }
-		local function standIn(n)
-			local done = standIns[n]
-			if done ~= nil then
-				return done or n
-			end
-			local tree = sp.tree.nodes[n.id]
-			local option = n.isAttribute and sp.SwitchAttributeNode and tree and tree.options and tree.options[attribute]
-			local unlocked = option and not option.unlockedBy
-			for _, id in ipairs(option and option.unlockedBy or { }) do
-				unlocked = unlocked or sp.allocNodes[id] ~= nil
-			end
-			local copy = false
-			if unlocked then
-				local override = copyTableSafe(tree, true, true)
-				sp:ReplaceNode(override, option)
-				sp.tree:ProcessStats(override)
-				copy = setmetatable({ }, getmetatable(n))
-				for k, v in pairs(n) do
-					copy[k] = v
-				end
-				sp:ReplaceNode(copy, override)
-			end
-			standIns[n] = copy
-			return copy or n
-		end
-		local function override(set)
+		-- PoE2's attribute passives: `taken` is each planned one's choice
+		local copy = s.passives.copier(sp)
+		local taken = { }
+		local function override(set, choices)
 			local nodes = { }
 			for n in pairs(set) do
-				nodes[standIn(n)] = true
+				nodes[copy(n, 0, choices and choices[n.id] or taken[n.id])] = true
 			end
 			return nodes
 		end
+		local function union(set, path)
+			local nodes = { }
+			for n in pairs(set) do
+				nodes[n] = true
+			end
+			for _, n in ipairs(path) do
+				nodes[n] = true
+			end
+			return nodes
+		end
+		-- the attribute worth most for the stat on top of `planned`, found on one attribute passive: the one last chosen in
+		-- the tree (Strength before one is) when none raises it
+		local function bestAttribute(planned, now)
+			local sample
+			for _, n in pairs(sp.nodes) do
+				if n.isAttribute and not n.alloc and not planned[n] and (not sample or n.id < sample.id) then
+					sample = n
+				end
+			end
+			local choices = sample and s.passives.choices(sp, sample) or { }
+			if #choices == 0 then
+				return nil
+			end
+			local best, most = nil, 0
+			for _, c in ipairs(choices) do
+				local gain = calcs:CalculatePowerStat(stat, calc(override(union(planned, { sample }), { [sample.id] = c.index })), now)
+				if gain > most then
+					best, most = c.index, gain
+				end
+				if not best and c.index == (sp.attributeIndex or 1) then
+					best = c.index
+				end
+			end
+			return best or choices[1].index
+		end
+		-- the calculation a pick is judged by: all of the output, its EHP too
+		local function whole(nodes)
+			local out = miscCalc({ addNodes = nodes }, useFullDPS, nil, false)
+			coroutine.yield()
+			return out
+		end
+		local was = s.budget.of(calcBase)
+		local function ehpOf(out)
+			local v = out.TotalEHP
+			return type(v) == "number" and v == v and v < math.huge and v or 0
+		end
+		local baseEHP = ehpOf(calcBase)
+		job.baseEHP = baseEHP
 
 		-- the shortlist: each passive within the budget alone (one calculation per stats, as PowerBuilder caches), its
 		-- path's worth taken as the sum of its passives'
 		local pathOf = planPaths(sp, { })
 		local reach, single, cache = { }, { }, { }
+		local best0 = bestAttribute({ }, calcBase)
 		for _, n in pairs(sp.nodes) do
 			local path, d = pathOf(n)
-			if path and d >= 1 and d <= budget and type(standIn(n).modKey) == "string" and standIn(n).modKey ~= "" and not granted[n.id]
+			if path and d >= 1 and d <= budget and (n.isAttribute or type(n.modKey) == "string" and n.modKey ~= "") and not granted[n.id]
 				and n.type ~= "Mastery" and n.type ~= "ClassStart" and n.type ~= "AscendClassStart" and not n.ascendancyName then
 				reach[#reach + 1] = n
 			end
 		end
 		for i, n in ipairs(reach) do
-			local key = standIn(n) ~= n and n.modKey .. "|attribute" or n.modKey
+			local choices = best0 and #s.passives.choices(sp, n) > 0 and { [n.id] = best0 } or nil
+			local key = choices and "attribute" or n.modKey
 			if cache[key] == nil then
-				cache[key] = calcs:CalculatePowerStat(stat, calc(override({ [n] = true })), calcBase)
+				cache[key] = calcs:CalculatePowerStat(stat, calc(override({ [n] = true }, choices)), calcBase)
 			end
 			single[n] = cache[key]
 			job.progress = 30 * i / #reach
@@ -552,42 +630,91 @@ return function(s)
 		local remaining, total = budget, 0
 		while remaining > 0 and #candidates > 0 do
 			pathOf = planPaths(sp, planned)
-			local best
-			local left = { }
+			local attribute = #job.steps == 0 and best0 or best0 and bestAttribute(planned, current)
+			local req = s.budget.of(current).req
+			local left, picks = { }, { }
 			for i, n in ipairs(candidates) do
 				local path, d = pathOf(n)
 				if not planned[n] and path then
 					left[#left + 1] = n
 					if d >= 1 and d <= remaining then
-						local nodes = { }
-						for p in pairs(planned) do
-							nodes[p] = true
+						local choices = s.passives.attributesFor(sp, copy, path, req, attribute)
+						for id, c in pairs(taken) do
+							choices[id] = c
 						end
-						for _, p in ipairs(path) do
-							nodes[p] = true
-						end
-						local out = calc(override(nodes))
-						local gain = calcs:CalculatePowerStat(stat, out, current)
-						if gain > 0 and (not best or gain / d > best.gain / best.cost or (gain / d == best.gain / best.cost and gain > best.gain)) then
-							best = { node = n, path = path, cost = d, gain = gain, out = out }
+						local gain = calcs:CalculatePowerStat(stat, calc(override(union(planned, path), choices)), current)
+						if gain > 0 then
+							picks[#picks + 1] = { node = n, path = path, cost = d, gain = gain, choices = choices }
 						end
 					end
 				end
 				job.progress = 30 + 70 * (budget - remaining + i / #candidates) / budget
 			end
 			candidates = left
+			table.sort(picks, function(x, y)
+				local a, c = x.gain / x.cost, y.gain / y.cost
+				if a ~= c then
+					return a > c
+				elseif x.gain ~= y.gain then
+					return x.gain > y.gain
+				end
+				return x.node.id < y.node.id
+			end)
+			local best, blocked
+			for _, pick in ipairs(picks) do
+				local out = whole(override(union(planned, pick.path), pick.choices))
+				local ok, reason = true, nil
+				if job.floors then
+					ok, reason = s.budget.keeps(s.budget.of(out), was, { resists = true })
+				end
+				local gain = calcs:CalculatePowerStat(stat, out, current)
+				if ok and gain > 0 then
+					best, pick.out, pick.gain = pick, out, gain
+					break
+				elseif not ok then
+					blocked = blocked or { reason = reason, node = pick.node }
+				end
+			end
 			if not best then
+				-- passives left would raise the stat, and each breaks a floor
+				job.blocked = blocked
 				break
 			end
 			for _, p in ipairs(best.path) do
 				planned[p] = true
+				taken[p.id] = best.choices[p.id]
 			end
+			local ehp = ehpOf(best.out)
+			job.steps[#job.steps + 1] = { node = best.node, path = best.path, cost = best.cost, gain = best.gain, total = total + best.gain,
+				value = data.powerStatList.GetFromOutput(best.out, stat), choices = best.choices,
+				ehp = ehp - ehpOf(current), ehpTotal = ehp - baseEHP }
 			current = best.out
 			remaining = remaining - best.cost
 			total = total + best.gain
-			job.steps[#job.steps + 1] = { node = best.node, path = best.path, cost = best.cost, gain = best.gain, total = total,
-				value = data.powerStatList.GetFromOutput(current, stat) }
 			job.progress = 30 + 70 * (budget - remaining) / budget
+		end
+
+		-- the whole plan once more, allocated in a copy of the tree
+		if #job.steps > 0 then
+			local spec = s.passives.copySpec(sp)
+			local steps, choices = { }, { }
+			for i, st in ipairs(job.steps) do
+				steps[i] = { }
+				for k, n in ipairs(st.path) do
+					steps[i][k] = n.id
+					choices[tostring(n.id)] = st.choices[n.id]
+				end
+			end
+			if planAllocate(spec, steps, choices) then
+				local out = miscCalc({ spec = spec }, useFullDPS, nil, false)
+				local _, broken = s.budget.keeps(s.budget.of(out), was, { resists = true })
+				job.final = {
+					gain = calcs:CalculatePowerStat(stat, out, calcBase),
+					value = data.powerStatList.GetFromOutput(out, stat),
+					ehp = ehpOf(out) - baseEHP,
+					broken = broken,
+				}
+			end
 		end
 		job.progress = 100
 	end
@@ -620,16 +747,18 @@ return function(s)
 	-- The plan so far, as the page shows it: each step's passive and the nodes it takes (from the tree out), its points,
 	-- its gain and the gains so far, and the stat after it.
 	local function planSteps(b, job)
-		local fmt = planFormat(b, job.stat)
+		local fmt, ehp = planFormat(b, job.stat), planFormat(b, { stat = "TotalEHP" })
 		local out = { }
 		for i, st in ipairs(job.steps) do
 			local nodes = { }
 			for k, n in ipairs(st.path) do
-				nodes[k] = { id = n.id, name = n.dn or "", type = n.type or "" }
+				local choice = st.choices[n.id]
+				local option = choice and b.spec.tree.nodes[n.id].options[choice]
+				nodes[k] = { id = n.id, name = option and option.dn or n.dn or "", type = n.type or "", attribute = choice }
 			end
 			out[i] = {
 				id = st.node.id,
-				name = st.node.dn or "",
+				name = nodes[#nodes].name,
 				type = st.node.type or "",
 				nodes = nodes,
 				cost = st.cost,
@@ -639,13 +768,18 @@ return function(s)
 				totalStr = fmt(st.total),
 				value = st.value,
 				valueStr = fmt(st.value, true),
+				ehp = st.ehp,
+				ehpStr = ehp(st.ehp),
+				ehpTotal = st.ehpTotal,
+				ehpTotalStr = ehp(st.ehpTotal),
 			}
 		end
 		return out
 	end
 
 	-- Starts planning `points` (1 to 100) points for stat `stat` (1-based in `read`'s list, a stat of its own: not
-	-- "Offence/Defence"); keystones are passed over unless `keystones`. `planStep` goes on with it.
+	-- "Offence/Defence"); keystones are passed over unless `keystones`, and what would break the build's budget unless
+	-- `floors` is false. `planStep` goes on with it.
 	function ops.planStart(a)
 		local b = s.build()
 		local stat = assert(statList()[tonumber(a.stat) or 0], "no such stat")
@@ -658,6 +792,7 @@ return function(s)
 			stat = stat,
 			budget = points,
 			keystones = a.keystones and true or false,
+			floors = a.floors ~= false,
 			steps = { },
 			progress = 0,
 		}
@@ -667,7 +802,9 @@ return function(s)
 	end
 
 	-- Resumes the plan `planStart` began for about `budget` ms (250): `{ progress, steps }` while it runs, with `done`
-	-- (and `spent`, `base`) when it is done; `{ stale }` when the build changed meanwhile (start again).
+	-- (and `spent`, `base`) when it is done, `blocked` (`{ reason, name }`: "attributes", "reservation", "cost" or
+	-- "resistances", and the best passive it stopped) when a floor ended it before its points, and `final`, the whole plan
+	-- as POB calculates its tree (`broken`: a floor it breaks after all); `{ stale }` when the build changed meanwhile (start again).
 	function ops.planStep(a)
 		local b = s.build()
 		local job = assert(plan, "no plan is being made")
@@ -708,6 +845,7 @@ return function(s)
 			spent = spent + st.cost
 		end
 		local _, calcBase = b.calcsTab:GetMiscCalculator()
+		local fmt, final = planFormat(b, job.stat), job.final
 		return {
 			progress = job.progress,
 			done = finished,
@@ -716,6 +854,16 @@ return function(s)
 			spent = spent,
 			base = planFormat(b, job.stat)(data.powerStatList.GetFromOutput(calcBase, job.stat), true),
 			steps = planSteps(b, job),
+			blocked = job.blocked and { reason = job.blocked.reason, id = job.blocked.node.id, name = job.blocked.node.dn or "" } or nil,
+			final = final and {
+				gain = final.gain,
+				gainStr = fmt(final.gain),
+				value = final.value,
+				valueStr = fmt(final.value, true),
+				ehp = final.ehp,
+				ehpStr = planFormat(b, { stat = "TotalEHP" })(final.ehp),
+				broken = final.broken,
+			} or nil,
 		}
 	end
 
@@ -725,7 +873,8 @@ return function(s)
 		return { }
 	end
 
-	-- Allocates a plan (`steps`: each step's node ids, as `planStep` gave them, from the tree out) for the main tree,
+	-- Allocates a plan (`steps`: each step's node ids, as `planStep` gave them, from the tree out; `attributes`: its
+	-- attribute passives' `attribute` by id) for the main tree,
 	-- as allocating each step's last passive by its path would: one change, undone as one. Nothing is allocated when a
 	-- step no longer joins the tree (the tree changed since): `{ done = false }`.
 	function ops.planApply(a)
@@ -733,42 +882,7 @@ return function(s)
 		local sp = b.spec
 		local steps = assert(type(a.steps) == "table" and a.steps, "no steps")
 		local before = sp:CreateUndoState()
-		local mode = sp.allocMode
-		if mode ~= nil then
-			sp.allocMode = 0
-		end
-		local function apply()
-			for _, ids in ipairs(steps) do
-				local path = { }
-				for i, id in ipairs(ids) do
-					path[i] = assert(sp.nodes[tonumber(id)], "no such passive")
-				end
-				local target = path[#path]
-				if target and not target.alloc then
-					-- a path no longer joining the tree leaves its passives unallocated (BuildAllDependsAndPaths prunes
-					-- them), which the check below finds
-					local fresh = { }
-					for _, n in ipairs(path) do
-						if not n.alloc then
-							fresh[#fresh + 1] = n
-						end
-					end
-					sp:AllocNode(target, fresh)
-				end
-			end
-			for _, ids in ipairs(steps) do
-				for _, id in ipairs(ids) do
-					if not sp.nodes[tonumber(id)].alloc then
-						return false
-					end
-				end
-			end
-			return true
-		end
-		local ok, res = pcall(apply)
-		if mode ~= nil then
-			sp.allocMode = mode
-		end
+		local ok, res = pcall(planAllocate, sp, steps, type(a.attributes) == "table" and a.attributes or { })
 		if not ok or not res then
 			sp:RestoreUndoState(before)
 			if not ok then

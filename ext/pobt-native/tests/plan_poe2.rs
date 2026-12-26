@@ -68,6 +68,48 @@ fn check(s: &Value, points: u32, alloc: &[u64]) {
     assert!(spent <= points as u64);
 }
 
+/// Plans `points` points for stat `stat` with the floors on or off: its last answer.
+fn plan_floors(stat: usize, points: u32, floors: bool) -> Value {
+    call("power.planStart", json!({ "stat": stat, "points": points, "floors": floors }));
+    loop {
+        let s = call("power.planStep", json!({}));
+        assert!(s.get("stale").is_none(), "{s}");
+        if s["done"] == true {
+            return s;
+        }
+    }
+}
+
+/// `text` as the build's custom modifiers, calculated.
+fn custom(text: &str) {
+    let module = r#"return function(s)
+	return { custom = function(a)
+		local t = s.build().configTab
+		local set = t.configSets and t.configSets[t.activeConfigSetId]
+		if set and set.customModsList then
+			set.customModsList = { { title = "Default", enabled = true, text = a.text } }
+		else
+			t.input.customMods = a.text
+		end
+		t:BuildModList()
+		s.build().buildFlag = true
+		return { }
+	end }
+end"#;
+    pobt_native::host::service::register("plantest".into(), module.into());
+    call("plantest.custom", json!({ "text": text }));
+    call("settle", json!({}));
+}
+
+/// The whole plan calculated on the tree with it allocated is what its steps add up to, and what POB shows once applied.
+fn final_holds(s: &Value) {
+    let steps = s["steps"].as_array().unwrap();
+    let last = steps.last().unwrap();
+    let near = |a: &Value, b: &Value| (a.as_f64().unwrap() - b.as_f64().unwrap()).abs() <= 1e-6 * b.as_f64().unwrap().abs().max(1.0);
+    assert!(near(&s["final"]["value"], &last["value"]) && near(&s["final"]["gain"], &last["total"]), "{} {last}", s["final"]);
+    assert!(near(&s["final"]["ehp"], &last["ehpTotal"]), "{} {last}", s["final"]);
+}
+
 #[test]
 fn plan_points_poe2() {
     let Some(dir) = std::env::var_os("POB2_DIR") else {
@@ -99,7 +141,11 @@ fn plan_points_poe2() {
 
     // the whole plan allocated, as one change
     let picked: Vec<Value> = s["steps"].as_array().unwrap().iter().map(|st| json!(st["nodes"].as_array().unwrap().iter().map(|n| n["id"].clone()).collect::<Vec<_>>())).collect();
-    let r = call("power.planApply", json!({ "steps": picked }));
+    // the attribute passives on the way as the plan took them: Strength, for its Life
+    let attributes: serde_json::Map<String, Value> = s["steps"].as_array().unwrap().iter().flat_map(|st| st["nodes"].as_array().unwrap().clone()).filter(|n| !n["attribute"].is_null()).map(|n| (n["id"].to_string(), n["attribute"].clone())).collect();
+    println!("attributes: {attributes:?}");
+    final_holds(&s);
+    let r = call("power.planApply", json!({ "steps": picked, "attributes": attributes }));
     assert_eq!(r["done"], true, "{r}");
     call("settle", json!({}));
     let after = snapshot();
@@ -111,8 +157,31 @@ fn plan_points_poe2() {
     assert_eq!(after.0, want);
     let lines = after.2["lines"].as_array().unwrap();
     let life_line = lines.iter().find(|l| l["left"].as_str().is_some_and(|t| t.contains("Life:"))).unwrap();
-    // as planned, the attribute passives on the way allocated as Strength
     let planned = s["steps"].as_array().unwrap().last().unwrap()["valueStr"].as_str().unwrap();
     println!("life after: {life_line}, planned {planned}");
     assert!(life_line["right"].as_str().unwrap().ends_with(planned), "{life_line} {planned}");
+
+    // a floor: more Life costs fire resistance here, so with the floors nothing is taken, and the plan says why
+    call("new", json!({}));
+    custom("-1% to Fire Resistance per 10 Strength\n-1% to Fire Resistance per 5 maximum Life");
+    let free = plan_floors(life, 6, false);
+    let held = plan_floors(life, 6, true);
+    println!("floors off: {} steps, final {}; on: {} steps, blocked {}", free["steps"].as_array().unwrap().len(), free["final"], held["steps"].as_array().unwrap().len(), held["blocked"]);
+    assert!(!free["steps"].as_array().unwrap().is_empty() && free["blocked"].is_null() && free["final"]["broken"] == "resistances", "{free}");
+    assert!(held["steps"].as_array().unwrap().is_empty() && held["blocked"]["reason"] == "resistances", "{held}");
+
+    // on the way, an attribute requirement not met comes first: Intelligence for its gear before what damage would take
+    let corpus = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/corpus/poe2/infernalist-skeletal-arsonist.xml");
+    call("open", json!({ "xml": std::fs::read_to_string(corpus).unwrap() }));
+    call("settle", json!({}));
+    let dps = stats.iter().position(|s| s["stat"] == "CombinedDPS").unwrap() + 1;
+    let names = |s: &Value| s["steps"].as_array().unwrap().iter().flat_map(|st| st["nodes"].as_array().unwrap().split_last().unwrap().1.to_vec()).filter(|n| !n["attribute"].is_null()).map(|n| n["name"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let s = plan_floors(dps, 6, true);
+    println!("attributes for damage: {:?}", names(&s));
+    assert!(!names(&s).is_empty() && names(&s).iter().all(|n| n != "Intelligence"), "{s}");
+    final_holds(&s);
+    custom("-500 to Intelligence");
+    let s = plan_floors(dps, 6, true);
+    println!("short of Intelligence: {:?}", names(&s));
+    assert!(!names(&s).is_empty() && names(&s).iter().all(|n| n == "Intelligence"), "{s}");
 }
