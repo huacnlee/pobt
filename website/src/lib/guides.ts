@@ -121,7 +121,7 @@ export class Guide {
     return own;
   };
   /** What the chapter's passives give beside those it names. */
-  way = (ids: number[]) => onTheWay(this.refs, ids).map((w) => ({ count: w.count, name: w.name && this.line(w.name), stats: w.stats.map(this.line) }));
+  way = (ids: number[]) => onTheWay(this.refs.routes[this.b.id]!, ids).map((w) => ({ count: w.count, name: w.name && this.line(w.name), stats: w.stats.map(this.line) }));
   /** The vendor's search for the stats of all of `gear`; none: it asks for none. */
   merchant = (gear: Gear[]) => {
     const parts = gear.flatMap((x) => x.search?.stats ?? []).map((k) => this.own.merchant[k]!);

@@ -91,6 +91,8 @@ export interface Targets {
 export interface PassiveGoal extends Only {
   names: string[];
   why: Words;
+  /** Path of Exile 2's weapon set they hold in alone; none: both. */
+  set?: 1 | 2;
   /** Got by anointing the amulet: no way is taken to it. */
   anoint?: true;
   /** Taken before and refunded here, with the passives that only led to them. */
@@ -230,6 +232,8 @@ export interface GemRef {
   level: number;
   /** Path of Exile 2: the level of the uncut gem that makes it (its tier); 0: an ascendancy passive gives it. */
   tier?: number;
+  /** Path of Exile 2: other skills go in its sockets with its supports. */
+  meta?: true;
   /** Path of Exile 2: made of an uncut Spirit gem. */
   spirit?: boolean;
   /** The character's level each of its levels asks for, from its first. */
@@ -262,6 +266,10 @@ export interface Route {
   masteries: Record<Variant, Record<string, [number, number][]>>;
   /** The ascendancy passives a character has by each stage's end. */
   ascended: Record<string, number[]>;
+  /** The passives of each weapon set alone that a character has by each stage's end, where there are any. */
+  sets?: Record<Variant, Record<string, [number[], number[]]>>;
+  /** The passives on the way that the guide does not name, by id; `name`: of a notable. */
+  way: Record<string, { name?: string; stats: string[] }>;
 }
 
 export interface GameRef {
@@ -275,8 +283,6 @@ export interface GameRef {
   bases: Record<string, { level: number; at: Slot }>;
   /** The trade site's id of each stat searched, by `type|text`. */
   stats: Record<string, string>;
-  /** The passives on the guides' ways that no guide names, by id; `name`: of a notable. */
-  way: Record<string, { name?: string; stats: string[] }>;
   /** Path of Exile 2: the game's own id of each passive on the guides' ways, for its build planner. */
   keys?: Record<string, string>;
   /** By ascendancy: Path of Building's numbers of its class and of it, and its id. */
@@ -460,6 +466,8 @@ const MAY = ["targets", "sample", "main", "ours"];
 const SOCKETS = 24;
 /** The passive points a campaign's quests give in all, on top of one a level. */
 const QUEST_POINTS = { poe1: 24, poe2: 24 };
+/** The most points a character can spend in one weapon set alone; an ascendancy passive may turn more into them. */
+const SET_POINTS = 24;
 /** The most gems linked to one skill: six of Path of Exile's, a skill and five supports of Path of Exile 2's. */
 const LINKED = 6;
 
@@ -541,7 +549,10 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
       if (main.length && !main.some((m) => [m.clear, m.boss].includes(links[0]!.gems[0]) || links.some((l) => l.gems[0] === m.clear))) say(s.id, `${v}: neither main skill leads a link`);
       if (!shownIn(s.ready.have, v).length) say(s.id, `ready: none in the variant ${v}`);
       const route = refs.routes[b.id]!;
-      const points = b.stages.slice(0, i + 1).reduce((n, x) => n + route.taken[v][x.id]!.length - (route.refunded[v][x.id]?.length ?? 0), route.masteries[v][s.id]?.length ?? 0);
+      const turned = b.ascend.filter((a) => b.stages.findIndex((x) => x.id === a.stage) <= i).flatMap((a) => a.names.flatMap((n) => refs.passives[n]!.stats));
+      const most = SET_POINTS + turned.reduce((n, l) => n + Number(/^(\d+) Passive Skill Points become Weapon Set Skill Points$/.exec(l)?.[1] ?? 0), 0);
+      const points = b.stages.slice(0, i + 1).reduce((n, x) => n + route.taken[v][x.id]!.length - (route.refunded[v][x.id]?.length ?? 0), route.masteries[v][s.id]?.length ?? 0) + Math.max(0, ...(route.sets?.[v][s.id] ?? []).map((x) => x.length));
+      for (const [n, x] of (route.sets?.[v][s.id] ?? []).entries()) if (x.length > most) say(s.id, `${v}: ${x.length} passives of weapon set ${n + 1}, a character has ${most} points for each`);
       if (points > s.to - 1 + QUEST_POINTS[b.game]) say(s.id, `${v}: ${points} passives to there, a character of level ${s.to} has ${s.to - 1 + QUEST_POINTS[b.game]} points`);
       for (const part of ["links", "passives", "gear", "steps", "wrong"] as const) if (!shownIn(s[part] as Only[], v).length) say(s.id, `${part}: none in the variant ${v}`);
       for (const l of links) {
@@ -554,7 +565,7 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
         if (l.gems.length > LINKED) say(s.id, `${label}: more than ${LINKED} gems`);
         if (new Set(l.gems).size !== l.gems.length) say(s.id, `${label}: a gem twice`);
         if (b.game === "poe2") {
-          if (first.support || rest.some((g) => !g.support)) say(s.id, `${label}: a skill, then its supports`);
+          if (first.support || (!first.meta && rest.some((g) => !g.support))) say(s.id, `${label}: a skill, then its supports`);
         } else if ([first, ...rest].filter((g) => !g.support).length === 0) say(s.id, `${label}: no skill`);
         for (const g of l.gems) {
           const ref = refs.gems[g]!;

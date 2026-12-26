@@ -1,6 +1,6 @@
 // What scripts/guide-pictures.mjs makes the website's pictures of, for the build guides of one game (GAME, "poe1" or
 // "poe2"), written to GUIDE_PICTURES/<game>.json: the passive tree's art and places as the editor's tree has them
-// (service/tree.lua `art`, `geometry`), and where each picture is kept of the gems, items, passives and ascendancies the
+// for each class (service/tree.lua `art`, `geometry`), and where each picture is kept of the gems, items, passives and ascendancies the
 // guides name (art.rs, tree_icons.rs). Skipped without GUIDE_PICTURES; the pictures are downloaded once.
 use pobt_native::{
     art,
@@ -10,9 +10,9 @@ use pobt_native::{
 use serde_json::{Map, Value, json};
 use std::path::PathBuf;
 
-fn call(op: &str) -> Value {
+fn call(op: &str, arg: Value) -> Value {
     let rt = tokio::runtime::Builder::new_current_thread().build().unwrap();
-    let v: Value = serde_json::from_str(&rt.block_on(request(op.into(), "{}".into()))).unwrap();
+    let v: Value = serde_json::from_str(&rt.block_on(request(op.into(), arg.to_string()))).unwrap();
     assert!(v.get("err").is_none(), "{op}: {v}");
     v["ok"].clone()
 }
@@ -73,7 +73,15 @@ fn guide_pictures() {
     while status().contains("\"loading\"") {
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
-    call("new");
-    let made = json!({ "gems": gems, "items": items, "passives": passives, "classes": classes, "art": call("tree.art"), "geometry": call("tree.geometry") });
+    call("new", json!({}));
+    // the tree as each class of the guides sees it: some of Path of Exile 2's passives are others for a class
+    let mut trees = Map::new();
+    for route in list("routes").values() {
+        let own = route["ascended"].as_object().unwrap().values().flat_map(|a| a.as_array().unwrap()).next().expect("an ascendancy passive");
+        call("tree.click", json!({ "id": own, "choice": "continue" }));
+        let class = call("tree.read", json!({}))["classId"].to_string();
+        trees.insert(class, json!({ "art": call("tree.art", json!({})), "geometry": call("tree.geometry", json!({})) }));
+    }
+    let made = json!({ "gems": gems, "items": items, "passives": passives, "classes": classes, "trees": trees });
     std::fs::write(out.join(format!("{game}.json")), made.to_string()).unwrap();
 }

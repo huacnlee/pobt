@@ -42,7 +42,7 @@ fn words_of(game: &str, refs: &Value, dict: &crate::translate::Dictionary) -> Va
     // the uniques' stats, and the passives' on the way to those a guide names
     let mut lines = Map::new();
     let mods = refs["uniques"].as_object().unwrap().values().flat_map(|u| u["mods"].as_array().unwrap());
-    let way = refs["way"].as_object().unwrap().values();
+    let way = refs["routes"].as_object().unwrap().values().flat_map(|r| r["way"].as_object().unwrap().values());
     for line in mods.chain(way.clone().flat_map(|w| w["stats"].as_array().unwrap())).chain(way.filter_map(|w| w.get("name"))) {
         let line = line.as_str().unwrap();
         lines.insert(line.into(), line_of(game, line, tr).into());
@@ -96,8 +96,11 @@ fn merchant(game: &str, stat: &str) -> Value {
     let lines: Vec<String> = match text {
         "+# total maximum Life" => vec!["# to maximum Life".into()],
         "+#% total Elemental Resistance" => ["Fire", "Cold", "Lightning"].iter().map(|e| format!("#% to {e} Resistance")).collect(),
-        own => vec![own.into()],
+        "+# total maximum Energy Shield" => vec!["# to maximum Energy Shield".into()],
+        // "+# total to Strength", "+#% total to Cold Resistance"
+        own => vec![own.strip_prefix('+').and_then(|o| o.split_once(" total ")).map_or_else(|| own.into(), |(roll, stat)| format!("{roll} {stat}"))],
     };
+    assert!(!lines.iter().any(|l| l.contains("total")), "{stat} is a sum of the trade site's: say of which lines");
     let mut own: Vec<String> = lines.iter().flat_map(|l| crate::trade_stats::tencent_texts(game, l)).map(|t| pattern(&t)).collect();
     own.sort();
     own.dedup();

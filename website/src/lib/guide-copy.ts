@@ -19,6 +19,7 @@ export interface GuideCopy {
   checked: (patch: string, date: string) => string;
   startHint: string;
   oneWeapon: string;
+  setPoints: (n: number) => string;
   example: string;
   priority: string;
   way: string;
@@ -136,6 +137,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     start: "League start",
     rich: "With currency",
     checked: (patch, date) => `Made for ${patch}, ${date}.`,
+    setPoints: (n) => `${n} points for weapon set passives`,
     oneWeapon: "The same weapon goes in both weapon sets.",
     example: "The picture is an example: any base of your level will do.",
     way: "On the way",
@@ -251,6 +253,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     start: "赛季开荒",
     rich: "有通货",
     checked: (patch, date) => `按 ${patch} 整理，${date}。`,
+    setPoints: (n) => `另用 ${n} 点武器组天赋`,
     oneWeapon: "两个武器组放同一把武器。",
     example: "图只是举例，这个等级段的底子都行。",
     way: "路上还会点到",

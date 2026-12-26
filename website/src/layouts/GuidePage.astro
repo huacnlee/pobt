@@ -14,7 +14,7 @@ import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import TreeView from '../components/TreeView.astro';
 import { type Build, shownIn, type Stage, type Variant, VARIANTS } from '../../../src/leveling/core/builds';
-import { ascendIn, boardOf, linksOf, newGems, stepOf, takenBy, targetsOf } from '../../../src/leveling/core/guide-page';
+import { ascendIn, boardOf, linksOf, newGems, setsOf, stepOf, takenBy, targetsOf } from '../../../src/leveling/core/guide-page';
 import type { Language } from '../lib/copy';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
 import { picture } from '../lib/pictures';
@@ -55,7 +55,7 @@ const chapters = b.stages.map((s, i) => ({
     const last = i ? linksOf(b.stages[i - 1]!, v).map((l) => l.gems.join()) : [];
     return linksOf(s, v).map((l) => ({ l, fresh: l.gems.filter((n) => fresh.includes(n)), same: last.includes(l.gems.join()) }));
   }),
-  tree: perVariant((v) => ({ goals: shownIn(s.passives, v), names: shownIn(s.passives, v).filter((p) => !p.anoint).flatMap((p) => p.names), taken: takenBy(b, route, s, v) })),
+  tree: perVariant((v) => ({ goals: shownIn(s.passives, v), names: shownIn(s.passives, v).filter((p) => !p.anoint).flatMap((p) => p.names), taken: takenBy(b, route, s, v), sets: setsOf(route, s, v), more: setsOf(route, s, v).map((x, n) => x.filter((id) => !b.stages[i - 1] || !setsOf(route, b.stages[i - 1]!, v)[n]!.includes(id))) })),
   ascend: ascendIn(b, s),
   gear: perVariant((v) => shownIn(s.gear, v)),
 }));
@@ -187,13 +187,14 @@ const ld = [
             <section class="passives">
               {tree.map(({ only, v, value }) => (
                 <div data-only={only}>
-                  <h3>{t.passives} <small>{value.taken.now.length ? t.points(value.taken.now.length) : t.noPoints}</small></h3>
+                  <h3>{t.passives} <small>{value.taken.now.length ? t.points(value.taken.now.length) : t.noPoints}{value.more.some((x) => x.length) && `${t.sep}${t.setPoints(Math.max(...value.more.map((x) => x.length)))}`}</small></h3>
                   <div class="tree-row">
                     <TreeView g={g} s={s} v={v} names={value.names} />
                     <div class="points">
                       <ol>
                         {value.goals.map((p) => (
                           <li>
+                            {p.set && <p class={`of-set s${p.set}`}>{t.set(p.set)}</p>}
                             {p.names.map((n) => <p class="point">{!p.anoint && <b class="num">{value.names.indexOf(n) + 1}</b>}<Fragment set:html={g.chip({ kind: 'passive', name: n }, 'big')} /></p>)}
                             <p>{p.anoint && <b>{t.anoint} </b>}<Fragment set:html={rich(p.why)} /></p>
                             {p.masteries?.map((m) => <p><b>{t.mastery}</b> <span set:html={rich(m.text)} /></p>)}
@@ -207,7 +208,7 @@ const ld = [
                           <ul>{g.way(value.taken.now).map((w) => <li>{w.count > 1 && <b>{w.count}×</b>} {w.name && <strong>{w.name}</strong>} {w.stats.join(t.sep)}</li>)}</ul>
                         </div>
                       )}
-                      <p class="key"><span class="now">{t.treeKey[0]}</span>{i > 0 && <span class="had">{t.treeKey[1]}</span>}</p>
+                      <p class="key"><span class="now">{t.treeKey[0]}</span>{i > 0 && <span class="had">{t.treeKey[1]}</span>}{value.sets.map((x, n) => x.length > 0 && <span class={`s${n + 1}`}>{t.set(n + 1)}</span>)}</p>
                     </div>
                   </div>
                   {ascend.length > 0 && (
