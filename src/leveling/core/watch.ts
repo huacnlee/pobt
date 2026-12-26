@@ -111,8 +111,8 @@ export interface GuideStage {
   links: (Only & { gems: string[]; optional?: boolean })[];
   /** Its main skills, by gem; `boss` only when it is another. Unsaid: no damage is compared with it. */
   main?: { clear: string; boss?: string };
-  /** `anoint`: got from the amulet, not the tree. */
-  passives: (Only & { names: string[]; anoint?: true })[];
+  /** `anoint`: got from the amulet, not the tree; `drop`: taken before and refunded here. */
+  passives: (Only & { names: string[]; anoint?: true; drop?: string[] })[];
   /** The character's level as the stage ends. */
   to?: number;
   targets?: Targets;
@@ -540,7 +540,14 @@ export function findingsOf(look: Look): Finding[] {
     if (points > 0) say("points", { n: points }, { passives: followed && stage ? treeOf(followed, stage).filter((n) => !s.passives.names.includes(n)) : [] });
     if (followed && stage) {
       const past = followed.guide.stages.slice(0, followed.guide.stages.indexOf(stage));
-      const left = [...new Set(past.flatMap((x) => treeOf(followed, x)))].filter((n) => !s.passives.names.includes(n));
+      const wants = new Set<string>();
+      for (const x of past) {
+        for (const p of ofVariant(followed, x.passives)) p.drop?.forEach((n) => wants.delete(n));
+        for (const n of treeOf(followed, x)) wants.add(n);
+      }
+      // what the stage it is in refunds may be gone already
+      for (const p of ofVariant(followed, stage.passives)) p.drop?.forEach((n) => wants.delete(n));
+      const left = [...wants].filter((n) => !s.passives.names.includes(n));
       if (left.length) say("tree", { n: left.length }, { passives: left });
       const taken = followed.guide.ascend.filter((a) => a.stage && past.some((x) => x.id === a.stage));
       const due = taken.flatMap((a, i) => a.names.filter((n) => !taken.slice(i + 1).some((b) => b.drop?.includes(n))));

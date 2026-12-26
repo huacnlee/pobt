@@ -241,6 +241,8 @@ test("what the guide asks for holds by a stage's end, and only what it says", ()
   const end = look(P1, five, {}, { followed: { ...f, guide: later, stage: "end" } });
   expect(find(end, "ascend")!.passives).toEqual(["B", "C"]);
   expect(find(end, "tree")!.passives).toEqual(["Quick Recovery"]);
+  const refunds: WatchedGuide = { ...later, stages: [one!, two!, { ...two!, id: "end", passives: [{ names: ["C"], drop: ["Heart and Soul"] }] }] };
+  expect(find(look(P1, five, {}, { followed: { ...f, guide: refunds, stage: "end" } }), "tree")!.passives).toEqual(["Quick Recovery"]);
 });
 
 test("accuracy above life, where a passive or the guide needs it", () => {
