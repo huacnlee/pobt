@@ -112,7 +112,13 @@ mod tests {
         std::thread::spawn(move || {
             for (i, stream) in server.incoming().enumerate() {
                 let mut stream = stream.unwrap();
-                let _ = stream.read(&mut [0; 2048]);
+                // all of the request: closed with some unread, a connection is reset and its answer lost
+                let mut asked = Vec::new();
+                while !asked.ends_with(b"\r\n\r\n{}") {
+                    let mut some = [0; 2048];
+                    let n = stream.read(&mut some).unwrap();
+                    asked.extend_from_slice(&some[..n]);
+                }
                 // the first is dropped without a word
                 if i > 0 {
                     let _ = stream.write_all(b"HTTP/1.1 503 Busy\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
