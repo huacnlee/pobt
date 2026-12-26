@@ -142,8 +142,8 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
       <If when={props.w.error}>{(e) => <Text class="text-sm text-destructive">{e()}</Text>}</If>
       <If when={props.w.ready} else={<View class="flex-row items-center gap-2"><Spinner size="sm" /><Text class="text-sm text-muted-foreground">{t("leveling.reading")}</Text></View>}>
         <NowBar w={props.w} campaign={props.campaign} run={run()} />
-        <WatchPanel w={props.w} campaign={props.campaign} onArea={go} />
         <ActCard campaign={props.campaign} facts={known()} act={act()} acts={acts()} here={here()} shown={shown()} visited={run()?.visited ?? []} onAct={(a) => picked.set(a)} onArea={go} />
+        <WatchPanel w={props.w} campaign={props.campaign} onArea={go} />
         <View class="flex-row flex-wrap items-start gap-4">
           <View class="min-w-[440px] flex-[3] gap-4">
             <If when={inside()}>
