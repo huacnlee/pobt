@@ -42,6 +42,9 @@ test("the stash's tabs show what one of each item is worth, and warn of one with
   await app.waitFor("Orb of Fusing · 0.5 c");
   await app.waitFor("Chaos Orb · 1 c");
   await app.waitFor("Mirror of Kalandra · no price in this market");
+  // no stash is read: said, and nothing counted
+  await app.waitFor("No stash is read yet: each slot shows what one of its item is worth.");
+  expect(app.shows("stash-tab-worth")).toBe(false);
   // another page of the tab, then another tab
   await app.press("stash-page-league");
   await app.waitUntil(() => !app.shows("Divine Orb · 1 div"));
@@ -73,6 +76,14 @@ test("the sales are listed by day in one currency, with no spending made up, and
   await app.type("sales-search", "cluster");
   await app.waitUntil(() => !app.shows("3 days ago"));
   expect(app.shows("Today")).toBe(true);
+});
+
+test("a connection that breaks is said in words, without an address, and asked again on a press", async () => {
+  const app = await start({ error: "network: disconnected" });
+  await app.press("nav-sales");
+  await app.waitFor("The connection broke before the site answered, several times over. Check your network or proxy, then try again.", { timeout: 15000 });
+  await app.press("sales-retry");
+  await app.waitUntil(() => app.calls.length === 2);
 });
 
 test("the sales kept show when the site asks to sign in, with the way to do so", async () => {

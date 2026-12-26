@@ -356,6 +356,18 @@ stash:
   anyValue: 不限价值
   pages: 仓库页的分页
   noPrice: 当前市场没有价格
+  each: 单价
+  stack: "%{n} 个共值"
+  notHeld: 仓库里没有
+  heldOnly: 只看我有的
+  unitHint: 还没有读取仓库：每一格显示的是一个物品的价格。
+  readHint: 亮的是你有的：左上角是数量，右下角是这一格的总价值；暗的是没有的。
+  tabWorth: 这一页的总价值
+  kinds: 有的种类
+  dearest: 这一页最值钱的
+  dearestHeld: 你最值钱的
+  noneHeld: 这一页没有存货
+  noneFound: 没有匹配的物品
   anything: 可放任意物品的格子
   apart: 游戏里只在有存货时才显示的格子：
   tab:
@@ -422,6 +434,8 @@ sales:
   noLeague: 读不到该服网站的赛季列表，请稍后再试。
   busy: "网站要求放慢请求，请 %{n} 秒后再试。"
   failed: "网站没有回应：%{error}"
+  turnedAway: 官网的人机验证拦下了这次请求。稍后再试，或换一个网络或代理。
+  disconnected: 连接在网站回应之前断开了，已自动重试几次。请检查网络或代理后再试。
 
 ledger:
   title: 账本

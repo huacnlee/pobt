@@ -110,6 +110,8 @@ function Trouble(props: { error: string }) {
     if (e === "unsupported") return t("sales.unsupported");
     if (e === "no-league") return t("sales.noLeague");
     if (e.startsWith("rate-limited:")) return t("sales.busy", { n: e.slice(13) });
+    if (e === "network: disconnected") return t("sales.disconnected");
+    if (e.startsWith("network: HTTP 403")) return t("sales.turnedAway");
     return t("sales.failed", { error: e.replace(/^network: /, "") });
   };
   return (
@@ -118,6 +120,9 @@ function Trouble(props: { error: string }) {
       <Text class="flex-1 text-sm text-foreground">{text()}</Text>
       <If when={props.error === "needs-login"}>
         <Button size="sm" variant="outline" label={t("sales.signIn")} onPress={() => (tencent() ? openSessionDialog({ expired: Pob.priceSession("tencent") }) : appActions()?.openCharacters())} testID="sales-sign-in" />
+      </If>
+      <If when={props.error.startsWith("network: ")}>
+        <Button size="sm" variant="outline" icon="refresh-cw" label={t("common.retry")} disabled={sales.busy()} onPress={() => void loadSales(untracked(appGame), true)} testID="sales-retry" />
       </If>
     </View>
   );

@@ -162,6 +162,7 @@ function failure(error: string, realm: Realm): string {
   if (error === "unsupported") return t("price.unsupported");
   if (error.startsWith("rate-limited")) return t("price.rateLimited", { seconds: error.split(":")[1] || "60" });
   if (/unknown item name/i.test(error) || error === "unknown-name") return t("price.unknownName", { site: realm.host });
+  if (error === "network: disconnected") return t("sales.disconnected");
   return error.replace(/^network: /, "");
 }
 
