@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Build, type Route, type Stage, type Variant } from "../../../src/leveling/core/builds";
-import { takenBy, treeKey } from "../../../src/leveling/core/guide-page";
+import { setsOf, takenBy, treeKey } from "../../../src/leveling/core/guide-page";
 
 export interface Picture {
   file: string;
@@ -49,8 +49,10 @@ export function treePicture(b: Build, route: Route, s: Stage, v: Variant, kind: 
   }
   if (kind !== "ascend") {
     // the whole is all that is had in the end
-    const { had, now } = takenBy(b, route, kind === "whole" ? b.stages.at(-1)! : s, v);
-    if (p.of !== treeKey(kind === "whole" ? { had: [route.start], now: [...had, ...now] } : { had: [route.start, ...had], now })) throw new Error(`the picture of the tree of ${b.id}, ${s.id} is behind the guide: ${AGAIN}`);
+    const at = kind === "whole" ? b.stages.at(-1)! : s;
+    const { had, now } = takenBy(b, route, at, v);
+    const sets = setsOf(route, at, v);
+    if (p.of !== treeKey(kind === "whole" ? { had: [route.start], now: [...had, ...now], sets } : { had: [route.start, ...had], now, sets })) throw new Error(`the picture of the tree of ${b.id}, ${s.id} is behind the guide: ${AGAIN}`);
   }
   const at = (w: number) => url(`${p.file}@${w}.webp`);
   return { src: at(p.widths.at(-1)!), srcset: p.widths.map((w) => `${at(w)} ${w}w`).join(", "), w: p.widths.at(-1)!, h: p.h, spots: p.spots };

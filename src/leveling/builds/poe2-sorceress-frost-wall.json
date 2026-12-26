@@ -1,0 +1,3402 @@
+{
+  "format": 1,
+  "id": "poe2-sorceress-frost-wall",
+  "game": "poe2",
+  "patch": "1.0.1",
+  "checked": "2026-12-26",
+  "credits": [
+    {
+      "author": "Fubgun",
+      "title": "[1.0] Sorc leveling Guide",
+      "link": "https://mobalytics.gg/poe-2/builds/sorceress-league-starter-leveling-guide",
+      "note": {
+        "en": "The whole build: links and passives by act, the boss combo, gear and flasks, quest rewards.",
+        "zh-rCN": "整个流派：每章的连线和天赋、首领连招、装备药剂、任务奖励。"
+      },
+      "updated": "2026-12-11"
+    }
+  ],
+  "class": "Sorceress",
+  "ascendancy": "Chronomancer",
+  "icon": "Frost Wall",
+  "name": {
+    "en": "Frost Wall Sorceress",
+    "zh-rCN": "女术者冰墙"
+  },
+  "promise": {
+    "en": "Freeze the boss, wall it in, blow the wall up.",
+    "zh-rCN": "冻住首领，贴脸立冰墙，再把墙炸掉。"
+  },
+  "summary": {
+    "en": "{gem:Ice Nova} freezes and {gem:Snap} blows up what is frozen: that clears the campaign. From level 31 {gem:Frost Wall}, set off beside a frozen boss, kills most bosses in one round.",
+    "zh-rCN": "{gem:Ice Nova} 负责冻，{gem:Snap} 把冻住的引爆，剧情清怪就靠这两下。31 级拿到 {gem:Frost Wall} 以后，在冻住的首领身边引爆冰墙，大多数首领一轮就倒。"
+  },
+  "suits": {
+    "en": "A first character of a league, for someone who does not mind learning one combo for bosses.",
+    "zh-rCN": "适合赛季第一个号，前提是愿意花点时间练一套打首领的连招。"
+  },
+  "facts": {
+    "difficulty": {
+      "en": "Medium. Packs take two buttons, a boss takes a combo of seven steps.",
+      "zh-rCN": "中等。清怪两个键，打首领要按七步连招。"
+    },
+    "cost": {
+      "en": "Low. No unique is needed; a staff with spell levels is what matters.",
+      "zh-rCN": "低。不需要传奇，关键是一根加法术等级的长杖。"
+    },
+    "online": {
+      "en": "Level 31, with {gem:Frost Wall}. The ice skills start in act 2.",
+      "zh-rCN": "31 级拿到 {gem:Frost Wall} 成型，第 2 章开始用冰系技能。"
+    }
+  },
+  "tags": {
+    "difficulty": "medium",
+    "cost": "low",
+    "keys": 6
+  },
+  "why": [
+    {
+      "what": {
+        "en": "Why Frost Wall for bosses",
+        "zh-rCN": "为什么用冰墙打首领"
+      },
+      "because": {
+        "en": "Its crystals explode when they are broken, and with a lightning infusion each explodes a second time as lightning. Both land on a boss that is frozen and cannot walk away.",
+        "zh-rCN": "冰晶碎掉就会爆炸，带着闪电灌注立的墙还会再炸一次闪电。首领这时候冻着，走不开，两次都吃满。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why Orb of Storms and Frost Bomb, if they do so little damage",
+        "zh-rCN": "为什么要带伤害不高的风暴漩涡和冰霜炸弹"
+      },
+      "because": {
+        "en": "One leaves the lightning infusions your boss skill burns. The other lowers resistances and leaves cold infusions. They are what makes the big hit big.",
+        "zh-rCN": "一个给首领技能要用的闪电灌注，一个降抗性，顺便给冰霜灌注。那一下能打多疼，全看它们。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why Chronomancer first",
+        "zh-rCN": "为什么先走塑时术师"
+      },
+      "because": {
+        "en": "For one passive, {passive:Quicksand Hourglass}: a large boost to skill speed that comes and goes all the time. The other ascendancies of the class can level this build too.",
+        "zh-rCN": "就为了一个点：{passive:Quicksand Hourglass}，技能速度一阵一阵地大涨。这个职业的其他升华也能用这套开荒。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why Frost Bomb alone in weapon set 2",
+        "zh-rCN": "为什么只有冰霜炸弹放武器组二"
+      },
+      "because": {
+        "en": "The passives for {term:exposure} help nothing else. Taken for set 2 only, they leave the points of set 1 free for damage.",
+        "zh-rCN": "加{term:exposure}的天赋只对它有用。这些点只点在组二，组一的点数就能全拿伤害。"
+      }
+    }
+  ],
+  "strengths": [
+    {
+      "en": "Most campaign bosses fall to one combo from level 31.",
+      "zh-rCN": "31 级以后，大多数剧情首领一套连招就死。"
+    },
+    {
+      "en": "What is frozen does not hit back.",
+      "zh-rCN": "冻住的怪不会还手。"
+    },
+    {
+      "en": "No unique and no trading needed to finish the campaign.",
+      "zh-rCN": "不用传奇、不用交易也能打完剧情。"
+    }
+  ],
+  "weaknesses": [
+    {
+      "en": "The boss combo is long: skip a step and most of the damage is gone.",
+      "zh-rCN": "打首领的连招长，漏一步伤害就少一大截。"
+    },
+    {
+      "en": "{gem:Ice Nova} goes off around you, so you clear from close by.",
+      "zh-rCN": "{gem:Ice Nova} 以自己为中心，清怪要贴近。"
+    },
+    {
+      "en": "The skills change three times on the way: act 2, level 31, first maps.",
+      "zh-rCN": "路上要换三次技能配置：第 2 章、31 级、刚进异界。"
+    }
+  ],
+  "rotation": [
+    {
+      "when": {
+        "en": "Packs, from act 2",
+        "zh-rCN": "清小怪（第 2 章起）"
+      },
+      "gems": [
+        "Ice Nova",
+        "Snap"
+      ],
+      "how": {
+        "en": "{gem:Ice Nova} until something is frozen, then {gem:Snap} on it: the blast jumps to the other frozen ones and leaves a cold infusion, which makes the next {gem:Ice Nova} better.",
+        "zh-rCN": "用 {gem:Ice Nova} 放到有怪冻住，对着它放 {gem:Snap}：爆炸会传给其他冻住的怪，还留下冰霜灌注，下一发 {gem:Ice Nova} 更好用。"
+      }
+    },
+    {
+      "when": {
+        "en": "Bosses, level 14 to 30",
+        "zh-rCN": "首领（14 到 30 级）"
+      },
+      "gems": [
+        "Orb of Storms",
+        "Frost Bomb",
+        "Ember Fusillade"
+      ],
+      "how": {
+        "en": "Get a lightning infusion from {gem:Orb of Storms}, lower the boss's resistance with {gem:Frost Bomb}, then cast {gem:Ember Fusillade} seven times and stop: about a second later all seven fly at once.",
+        "zh-rCN": "先靠 {gem:Orb of Storms} 拿一个闪电灌注，再用 {gem:Frost Bomb} 降抗，然后连放七次 {gem:Ember Fusillade} 就停手，大约一秒后七颗一起飞出去。"
+      }
+    },
+    {
+      "when": {
+        "en": "Bosses, from level 31",
+        "zh-rCN": "首领（31 级起）"
+      },
+      "gems": [
+        "Orb of Storms",
+        "Frost Bomb",
+        "Freezing Mark",
+        "Ice Nova",
+        "Frost Wall",
+        "Snap",
+        "Frost Wall",
+        "Ice Nova"
+      ],
+      "how": {
+        "en": "1. {gem:Orb of Storms} before the fight, until you hold three lightning infusions. 2. {gem:Frost Bomb} as the boss wakes. 3. {gem:Freezing Mark}. 4. {gem:Ice Nova} until the boss is frozen. 5. {gem:Frost Wall}, then wait about two seconds so it is ready again. 6. {gem:Snap}: it hits the frozen boss and breaks the wall. 7. {gem:Frost Wall} once more, and break it with {gem:Ice Nova}. Not dead yet: start over.",
+        "zh-rCN": "1. 开打前放 {gem:Orb of Storms}，攒满三个闪电灌注。2. 首领一醒就放 {gem:Frost Bomb}。3. 挂 {gem:Freezing Mark}。4. 放 {gem:Ice Nova} 直到冻住。5. 立 {gem:Frost Wall}，等两秒左右让它冷却好。6. 放 {gem:Snap}，打冻住的首领，顺便把墙震碎。7. 再立一次 {gem:Frost Wall}，用 {gem:Ice Nova} 打碎。没死就从头再来。"
+      }
+    }
+  ],
+  "mechanics": [
+    {
+      "en": "An infusion is a charge you pick up from the ground. Walk over it; you hold up to three of each kind, for 20 seconds. The next skill that can use it takes it by itself.",
+      "zh-rCN": "灌注是掉在地上的能量，走过去就捡到。每种最多带三个，持续 20 秒，下一个能用它的技能会自动消耗。"
+    },
+    {
+      "en": "{gem:Frost Wall} and {gem:Ember Fusillade} use lightning infusions, {gem:Ice Nova} uses cold ones. {gem:Orb of Storms} leaves lightning when it runs out; {gem:Frost Bomb} and {gem:Snap} on a frozen enemy leave cold.",
+      "zh-rCN": "{gem:Frost Wall} 和 {gem:Ember Fusillade} 吃闪电灌注，{gem:Ice Nova} 吃冰霜灌注。{gem:Orb of Storms} 结束时留下闪电的；{gem:Frost Bomb} 和对冻住的怪放 {gem:Snap} 留下冰霜的。"
+    },
+    {
+      "en": "Put {gem:Frost Bomb} on {term:weaponset} 2 and every other skill you cast on set 1. The set 2 points then go into {passive:Stripped Defences} and {passive:Overexposure}, the set 1 points into {passive:Potent Incantation} and {passive:Principal Infusion}.",
+      "zh-rCN": "{gem:Frost Bomb} 放{term:weaponset}二，其他要按的技能全放组一。组二的点数给 {passive:Stripped Defences} 和 {passive:Overexposure}，组一的给 {passive:Potent Incantation} 和 {passive:Principal Infusion}。"
+    },
+    {
+      "en": "Keep {gem:Frost Bomb} on cooldown against a boss. With the passives for it, its {term:exposure} is worth about half your damage again.",
+      "zh-rCN": "打首领时 {gem:Frost Bomb} 冷却好了就放。点了对应天赋以后，它的{term:exposure}大约能让伤害再多一半。"
+    },
+    {
+      "en": "Leave {gem:Freezing Mark} at the level 7 {term:uncut} it is made from. A higher level asks for more Dexterity, which you have nowhere else a use for. Its bonus, 30% of damage as extra cold, does not grow with the level.",
+      "zh-rCN": "{gem:Freezing Mark} 用 7 级的{term:uncut}做，做完别再升。等级越高要的敏捷越多，而敏捷对这个号没别的用处。它给的 30% 额外冰霜伤害也不随等级涨。"
+    },
+    {
+      "en": "{passive:Quicksand Hourglass} swings back and forth every ten seconds: at one end up to 60% skill speed, at the other up to 60% larger areas.",
+      "zh-rCN": "{passive:Quicksand Hourglass} 每十秒来回摆一次：一头是最多 60% 技能速度，另一头是最多 60% 范围。"
+    },
+    {
+      "en": "Which ascendancy: Chronomancer for the campaign, then Stormweaver at the third trial, by the end of act 6. Do not take a second Chronomancer passive on this guide's word: its source names only the one.",
+      "zh-rCN": "升华怎么走：剧情用塑时术师，到第六章末的第三次试炼换成风暴编织者。塑时术师的第二个点我们没法推荐，参考的攻略只写了这一个。"
+    },
+    {
+      "en": "Stormweaver, in order: Refracted Infusion (each infusion you pick up gives a second one of another kind, so cold ones also bring lightning for {gem:Frost Wall}), Constant Gale, Force of Will, Storm's Recollection.",
+      "zh-rCN": "风暴编织者的顺序：折射灌注（捡一个灌注，再送一个别的种类，捡冰霜的也能得到 {gem:Frost Wall} 要的闪电），不息强风，意志的力量，风暴回忆。"
+    }
+  ],
+  "ascend": [
+    {
+      "names": [
+        "Quicksand Hourglass"
+      ],
+      "when": {
+        "en": "First trial, act 2. Kept until the third trial, where you change to Stormweaver",
+        "zh-rCN": "第二章，第一次试炼。一直用到第三次试炼换风暴编织者"
+      },
+      "why": {
+        "en": "Skill speed that rises to 60% and falls again, over and over: everything you cast in between is faster.",
+        "zh-rCN": "技能速度反复涨到 60% 再落下，涨上去的那段时间放什么都快。"
+      },
+      "stage": "act2"
+    }
+  ],
+  "variants": {
+    "start": {
+      "en": "A league's first character: vendors, drops and your own orbs.",
+      "zh-rCN": "赛季第一个号：靠商人、掉落和手里的通货。"
+    },
+    "rich": {
+      "en": "A later character: the same skills and passives, with a bought staff and rings at each step.",
+      "zh-rCN": "有通货的号：技能天赋一样，每个阶段买好长杖和戒指。"
+    }
+  },
+  "compare": [
+    {
+      "what": {
+        "en": "Staff",
+        "zh-rCN": "长杖"
+      },
+      "start": {
+        "en": "Every magic staff you find, your orbs on plain ones, vendors, gambling",
+        "zh-rCN": "见到魔法长杖就捡，通货砸白板长杖，再加商人和赌博"
+      },
+      "rich": {
+        "en": "Bought: spell levels with extra elemental damage",
+        "zh-rCN": "直接买：法术等级加额外元素伤害"
+      }
+    },
+    {
+      "what": {
+        "en": "Rings",
+        "zh-rCN": "戒指"
+      },
+      "start": {
+        "en": "Life, resistances, a missing attribute",
+        "zh-rCN": "生命、抗性、缺的属性"
+      },
+      "rich": {
+        "en": "The same with cast speed; {base:Pearl Ring} from level 32",
+        "zh-rCN": "同样的，再带施法速度；32 级起用 {base:Pearl Ring}"
+      }
+    },
+    {
+      "what": {
+        "en": "What it changes",
+        "zh-rCN": "差别在哪"
+      },
+      "start": {
+        "en": "A boss may take a second round of the combo",
+        "zh-rCN": "首领可能要打第二轮连招"
+      },
+      "rich": {
+        "en": "The same buttons, harder and faster",
+        "zh-rCN": "按键一样，更疼更快"
+      }
+    }
+  ],
+  "first": [
+    {
+      "text": {
+        "en": "A staff with levels of all spell skills; until you find one, the most spell damage you can get.",
+        "zh-rCN": "加所有法术技能等级的长杖；没找到之前，用法术伤害最高的。"
+      },
+      "only": "start"
+    },
+    {
+      "text": {
+        "en": "A staff with levels of all spell skills and extra elemental damage, a better one every act.",
+        "zh-rCN": "加所有法术技能等级、带额外元素伤害的长杖，每章换一根更好的。"
+      },
+      "only": "rich"
+    },
+    {
+      "text": {
+        "en": "Boots with movement speed. Never go back to a pair without it.",
+        "zh-rCN": "带移速的鞋子。以后再换也不穿没移速的。"
+      }
+    },
+    {
+      "text": {
+        "en": "Each new size of life and mana flask the level you can use it: 10, 16, 23, 30, 40, 50, 60.",
+        "zh-rCN": "生命和魔力药剂一到等级就换大一号：10、16、23、30、40、50、60 级。"
+      }
+    },
+    {
+      "text": {
+        "en": "Life, then {term:resist}, on everything else.",
+        "zh-rCN": "其他部位先堆生命，再补{term:resist}。"
+      }
+    },
+    {
+      "text": {
+        "en": "Jeweller's orbs: {gem:Frost Wall}, then {gem:Ice Nova}, {gem:Snap}, {gem:Frost Bomb}.",
+        "zh-rCN": "工匠石按这个顺序用：{gem:Frost Wall}、{gem:Ice Nova}、{gem:Snap}、{gem:Frost Bomb}。"
+      }
+    },
+    {
+      "text": {
+        "en": "Gemcutter's Prisms: {gem:Freezing Mark}, then {gem:Frost Wall}, {gem:Ice Nova}, {gem:Frost Bomb}.",
+        "zh-rCN": "宝石匠的棱镜按这个顺序用：{gem:Freezing Mark}、{gem:Frost Wall}、{gem:Ice Nova}、{gem:Frost Bomb}。"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "act1",
+      "name": {
+        "en": "Act 1",
+        "zh-rCN": "第 1 章"
+      },
+      "from": 1,
+      "to": 15,
+      "acts": [
+        "1"
+      ],
+      "goal": {
+        "en": "Clear with {gem:Contagion} and {gem:Essence Drain}, find a staff, and change {gem:Volcano} for {gem:Ember Fusillade} at level 14.",
+        "zh-rCN": "用 {gem:Contagion} 加 {gem:Essence Drain} 清怪，找一根好长杖，14 级把 {gem:Volcano} 换成 {gem:Ember Fusillade}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Contagion",
+            "Unleash",
+            "Magnified Area I"
+          ],
+          "role": {
+            "en": "Packs, first button.",
+            "zh-rCN": "清怪第一下。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Cast it on one monster. When that one dies, what it suffers jumps to the ones beside it. {gem:Unleash} casts it on more of them at once, {gem:Magnified Area I} lets it jump further.",
+            "zh-rCN": "对一只怪放，它一死，身上的持续伤害就传给旁边的怪。{gem:Unleash} 一次多放几个，{gem:Magnified Area I} 传得更远。"
+          }
+        },
+        {
+          "gems": [
+            "Essence Drain",
+            "Zenith I",
+            "Swift Affliction I"
+          ],
+          "role": {
+            "en": "Packs, second button, from level 6.",
+            "zh-rCN": "清怪第二下，6 级起。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Shoot the monster that has {gem:Contagion}: this damage spreads with it, and the pack dies while you walk on. {gem:Zenith I} works above 90% mana, which you have at the start of a pack; {gem:Swift Affliction I} makes it hurt more in less time.",
+            "zh-rCN": "打身上有 {gem:Contagion} 的那只，这份伤害会跟着一起传开，你走你的，怪自己死。{gem:Zenith I} 魔力高于 90% 时加伤害，刚开打正好满足；{gem:Swift Affliction I} 持续时间短一点，但更疼。"
+          }
+        },
+        {
+          "gems": [
+            "Volcano",
+            "Concentrated Area",
+            "Controlled Destruction"
+          ],
+          "role": {
+            "en": "Bosses, until level 14.",
+            "zh-rCN": "打首领，用到 14 级。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Hold the button until it has three charges, shown at the top left, let go at once and start again. Your spells hardly ever land critical hits here, so {gem:Controlled Destruction} takes nothing from you; {gem:Concentrated Area} makes the smaller eruption hit harder.",
+            "zh-rCN": "按住蓄到三层，左上角能看到，到了马上松手，再来一次。前期本来就很少暴击，所以 {gem:Controlled Destruction} 等于白赚；{gem:Concentrated Area} 让喷发范围小一点、伤害更高。"
+          }
+        },
+        {
+          "gems": [
+            "Ember Fusillade",
+            "Controlled Destruction",
+            "Zenith I"
+          ],
+          "role": {
+            "en": "Bosses, from level 14. Drop {gem:Volcano}.",
+            "zh-rCN": "打首领，14 级起，换掉 {gem:Volcano}。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Every cast hangs one ember over you and holds the others back. Stop at seven and they all go. Hold a lightning infusion first: the whole volley then also sends out beams.",
+            "zh-rCN": "每放一次头上多一颗火球，前面的也跟着等。放满七颗停手，一起飞出去。先拿一个闪电灌注，整轮火球还会带出光束。"
+          }
+        },
+        {
+          "gems": [
+            "Frost Bomb"
+          ],
+          "role": {
+            "en": "Bosses: lowers resistances.",
+            "zh-rCN": "打首领：降抗性。"
+          },
+          "set": 2,
+          "why": {
+            "en": "Put it down whenever it is ready. It pulses {term:exposure}, which helps {gem:Volcano} and {gem:Ember Fusillade}. The only skill on weapon set 2.",
+            "zh-rCN": "冷却好了就放，它一下一下地给{term:exposure}，{gem:Volcano} 和 {gem:Ember Fusillade} 都吃得到。武器组二只放它。"
+          }
+        },
+        {
+          "gems": [
+            "Orb of Storms",
+            "Unleash",
+            "Overabundance I"
+          ],
+          "role": {
+            "en": "Makes lightning infusions.",
+            "zh-rCN": "产闪电灌注。"
+          },
+          "set": 1,
+          "why": {
+            "en": "From level 14. You want the infusion it leaves when it ends, not its bolts. {gem:Overabundance I} allows one more orb and makes each end sooner, {gem:Unleash} puts down several with one cast.",
+            "zh-rCN": "14 级起用。要的不是它的闪电，是它结束时留下的灌注。{gem:Overabundance I} 能多放一个，而且每个更早结束；{gem:Unleash} 一次放好几个。"
+          }
+        },
+        {
+          "gems": [
+            "Raging Spirits"
+          ],
+          "role": {
+            "en": "Always on, from level 10.",
+            "zh-rCN": "常开，10 级起。"
+          },
+          "why": {
+            "en": "Fire spells also call up flaming skulls: {gem:Volcano} and {gem:Ember Fusillade} both do. It takes the 30 Spirit you get in this act.",
+            "zh-rCN": "放火系法术会顺带召出火骷髅头，{gem:Volcano} 和 {gem:Ember Fusillade} 都算。正好用掉这一章给的 30 精魂。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Essence Drain",
+          "boss": "Volcano"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Raw Power"
+          ],
+          "why": {
+            "en": "Spell damage from the first point on: four small ones on the way, then 20% and some Intelligence.",
+            "zh-rCN": "从第一点起就是法术伤害：路上四个小点，到了再给 20% 和一点智慧。"
+          }
+        },
+        {
+          "names": [
+            "Elemental Force"
+          ],
+          "why": {
+            "en": "20% elemental damage and 3% to all elemental resistances. It does nothing for {gem:Essence Drain}, but everything you use from act 2 on is elemental.",
+            "zh-rCN": "20% 元素伤害，外加 3% 全元素抗性。{gem:Essence Drain} 吃不到，但从第 2 章起你用的全是元素技能。"
+          }
+        },
+        {
+          "names": [
+            "Stripped Defences"
+          ],
+          "set": 2,
+          "why": {
+            "en": "The {term:exposure} from {gem:Frost Bomb} takes 5% more off resistances. Everything you cast afterwards gains by it.",
+            "zh-rCN": "{gem:Frost Bomb} 上的{term:exposure}多降 5% 抗性，之后放的每个技能都受益。"
+          }
+        },
+        {
+          "names": [
+            "Potent Incantation"
+          ],
+          "set": 1,
+          "why": {
+            "en": "25% spell damage for every skill in set 1. It needs the last points of the act.",
+            "zh-rCN": "组一的所有法术加 25% 伤害。要等这一章最后几个点数。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Levels of all spell skills. Until then, the most spell damage.",
+            "zh-rCN": "加所有法术技能等级。没有之前，看法术伤害最高的。"
+          },
+          "why": {
+            "en": "Nothing else in this act adds as much. Your spells take no damage from the weapon itself, so only its modifiers count; the {term:base} only changes the skill the staff lends you.",
+            "zh-rCN": "这一章没有别的东西比它提升更大。法术不吃武器本身的伤害，只看词缀；{term:base}只决定长杖自带哪个技能。"
+          },
+          "bases": [
+            "Ashen Staff",
+            "Gelid Staff",
+            "Voltaic Staff"
+          ],
+          "instead": {
+            "en": "Pick up every magic staff. Use Orbs of Transmutation and Augmentation on plain ones.",
+            "zh-rCN": "见到魔法长杖都捡起来，蜕变石和增幅石都砸在白板长杖上。"
+          },
+          "when": {
+            "en": "Whenever the damage in the skill's tooltip goes up. Runes in the old staff count in it too.",
+            "zh-rCN": "技能面板上的伤害变高就换。注意旧长杖上的符文也算在里面。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|#% increased Spell Damage"
+            ],
+            "atLeast": 1
+          },
+          "only": "start"
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Levels of all spell skills with spell damage.",
+            "zh-rCN": "加所有法术技能等级，再带法术伤害。"
+          },
+          "why": {
+            "en": "Spell levels raise every skill you press. Later in the act nothing else you can buy comes close.",
+            "zh-rCN": "法术等级让每个技能都变强，这一章买别的都比不上它。"
+          },
+          "when": {
+            "en": "From level 5.",
+            "zh-rCN": "5 级起就能买。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|#% increased Spell Damage",
+              "explicit|Gain #% of Damage as Extra Fire Damage",
+              "explicit|Gain #% of Damage as Extra Cold Damage",
+              "explicit|Gain #% of Damage as Extra Lightning Damage"
+            ],
+            "atLeast": 2
+          },
+          "only": "rich"
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "A wand instead",
+            "zh-rCN": "先用法杖顶着"
+          },
+          "want": {
+            "en": "One level of all spell skills.",
+            "zh-rCN": "带 1 级所有法术技能等级的。"
+          },
+          "why": {
+            "en": "A quest in {area:G1_8} gives a {base:Bone Wand}. With a level on it, a wand beats a staff that has none.",
+            "zh-rCN": "{area:G1_8} 的任务会给一把 {base:Bone Wand}。带技能等级的法杖，比没有等级的长杖强。"
+          },
+          "bases": [
+            "Bone Wand"
+          ],
+          "when": {
+            "en": "Back to a staff as soon as one has spell levels: staffs roll higher ones.",
+            "zh-rCN": "有带技能等级的长杖就换回去，长杖的数值更高。"
+          },
+          "search": {
+            "category": "weapon.wand",
+            "stats": [
+              "explicit|# to Level of all Spell Skills"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed, whatever else is on them.",
+            "zh-rCN": "有移速就行，别的随便。"
+          },
+          "why": {
+            "en": "You get out of trouble by walking, and the campaign is mostly walking. A magic pair with it beats a rare one without.",
+            "zh-rCN": "躲技能靠走位，剧情大半时间也在跑路。带移速的魔法鞋比没移速的稀有鞋好。"
+          },
+          "when": {
+            "en": "Look at the vendor every level or two. Only change to another pair with movement speed.",
+            "zh-rCN": "每升一两级看一次商人。只换成同样带移速的。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Life: part of the recovery applied instantly. Mana: more recovered.",
+            "zh-rCN": "生命药剂要“立即回复”的词缀，魔力药剂要回复量提高。"
+          },
+          "why": {
+            "en": "Flasks are all the recovery you have in the campaign. An instant one saves you in the moment you press it.",
+            "zh-rCN": "剧情里回血全靠药剂，立即回复的那种，按下去当场就能救命。"
+          },
+          "bases": [
+            "Medium Life Flask",
+            "Medium Mana Flask",
+            "Greater Life Flask",
+            "Greater Mana Flask"
+          ],
+          "when": {
+            "en": "At levels 4 and 10. A vendor sells the new size.",
+            "zh-rCN": "4 级和 10 级，商人就有卖。"
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "belt"
+          ],
+          "slot": {
+            "en": "Armour and belt",
+            "zh-rCN": "防具和腰带"
+          },
+          "want": {
+            "en": "Life first, then resistances. On the belt also Strength.",
+            "zh-rCN": "先看生命，再看抗性。腰带带力量也不错。"
+          },
+          "why": {
+            "en": "High life on every piece is the whole defence this early; evasion or energy shield hardly matters yet. {gem:Volcano} asks for Strength.",
+            "zh-rCN": "前期的防御就是每件都带高生命，闪避还是能量护盾区别不大。{gem:Volcano} 需要力量。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "ring",
+            "amulet"
+          ],
+          "slot": {
+            "en": "Rings and amulet",
+            "zh-rCN": "戒指与项链"
+          },
+          "want": {
+            "en": "Life, resistances, or the attribute a gem asks for.",
+            "zh-rCN": "生命、抗性，或者宝石要求的属性。"
+          },
+          "why": {
+            "en": "These are the places to fill a gap. Keep rings with other resistances in the stash for bosses that deal one kind of damage.",
+            "zh-rCN": "这两处用来补缺口。不同抗性的戒指留在仓库，遇到只打一种伤害的首领再换上。"
+          },
+          "bases": [
+            "Sapphire Ring"
+          ],
+          "when": {
+            "en": "A {base:Sapphire Ring}, from level 12, for the cold damage of the last boss.",
+            "zh-rCN": "12 级起能戴 {base:Sapphire Ring}，章末首领打的是冰霜伤害。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "charm"
+          ],
+          "slot": {
+            "en": "Charm",
+            "zh-rCN": "咒符"
+          },
+          "want": {
+            "en": "Ends a freeze on you.",
+            "zh-rCN": "你被冻住时自动解冻。"
+          },
+          "why": {
+            "en": "The last boss deals cold damage.",
+            "zh-rCN": "章末首领打冰霜伤害。"
+          },
+          "bases": [
+            "Thawing Charm"
+          ],
+          "when": {
+            "en": "From level 12.",
+            "zh-rCN": "12 级起能用。"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "gems",
+          "text": {
+            "en": "{area:G1_1}: make {gem:Contagion} from the first uncut gem, then {gem:Volcano} and {gem:Frost Bomb} as more drop. All three need only a level 1 gem.",
+            "zh-rCN": "{area:G1_1}：第一颗未切割宝石做 {gem:Contagion}，后面掉的做 {gem:Volcano} 和 {gem:Frost Bomb}。三个都只要 1 级宝石。"
+          }
+        },
+        {
+          "id": "beira",
+          "text": {
+            "en": "{area:G1_2}: kill Beira for 10% cold resistance.",
+            "zh-rCN": "{area:G1_2}：击败腐败兽群的贝拉，得 10% 冰霜抗性。"
+          }
+        },
+        {
+          "id": "rust",
+          "text": {
+            "en": "{area:G1_5}: the Rust King always drops a level 3 uncut skill gem. That is {gem:Essence Drain}, usable from level 6.",
+            "zh-rCN": "{area:G1_5}：锈污之王必掉一颗 3 级未切割技能宝石，做 {gem:Essence Drain}，6 级就能用。"
+          }
+        },
+        {
+          "id": "crow",
+          "text": {
+            "en": "{area:G1_11}: kill the Crowbell for two weapon set points. In set 1 start towards {passive:Potent Incantation}, in set 2 towards {passive:Stripped Defences}.",
+            "zh-rCN": "{area:G1_11}：击败悬铃巨鸦，得 2 点武器组天赋。组一往 {passive:Potent Incantation} 点，组二往 {passive:Stripped Defences} 点。"
+          }
+        },
+        {
+          "id": "mists",
+          "text": {
+            "en": "{area:G1_12}: kill the King in the Mists for 30 Spirit and turn on {gem:Raging Spirits}.",
+            "zh-rCN": "{area:G1_12}：击败迷雾之王，得 30 精魂，开 {gem:Raging Spirits}。"
+          }
+        },
+        {
+          "id": "una",
+          "text": {
+            "en": "{area:G1_13_1}: Una's Hut, two more weapon set points. That finishes {passive:Stripped Defences}.",
+            "zh-rCN": "{area:G1_13_1}：乌娜的小屋，再得 2 点武器组天赋，{passive:Stripped Defences} 就点到了。"
+          }
+        },
+        {
+          "id": "fusillade",
+          "text": {
+            "en": "{area:G1_13_2}: the quest gives a level 5 uncut skill gem. At level 14 make {gem:Ember Fusillade} from it and take off {gem:Volcano}; the next one is for {gem:Orb of Storms}.",
+            "zh-rCN": "{area:G1_13_2}：任务给一颗 5 级未切割技能宝石。14 级用它做 {gem:Ember Fusillade}，换掉 {gem:Volcano}；再有一颗做 {gem:Orb of Storms}。"
+          }
+        },
+        {
+          "id": "manor",
+          "text": {
+            "en": "{area:G1_15}: kill Candlemass for 20 life.",
+            "zh-rCN": "{area:G1_15}：击败烛火雕像，得 20 生命。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "The first staff with levels of all spell skills. Then level 14: {gem:Ember Fusillade}.",
+        "zh-rCN": "第一根加所有法术技能等级的长杖，然后是 14 级的 {gem:Ember Fusillade}。"
+      },
+      "ready": {
+        "before": {
+          "en": "Count Geonor, in {area:G1_15}",
+          "zh-rCN": "{area:G1_15} 的吉恩诺伯爵"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Level 14 with {gem:Ember Fusillade}, and {gem:Orb of Storms} if you have a second level 5 gem",
+              "zh-rCN": "14 级，做好 {gem:Ember Fusillade}，有第二颗 5 级宝石就把 {gem:Orb of Storms} 也做了"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Frost Bomb} set to weapon set 2",
+              "zh-rCN": "{gem:Frost Bomb} 已设成武器组二"
+            }
+          },
+          {
+            "text": {
+              "en": "Some cold {term:resist}: Beira's reward and a ring",
+              "zh-rCN": "一些冰霜{term:resist}：贝拉的奖励加一枚戒指"
+            }
+          },
+          {
+            "text": {
+              "en": "The flasks of level 10",
+              "zh-rCN": "换上 10 级的药剂"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "{gem:Contagion} is up and nothing spreads.",
+            "zh-rCN": "放了 {gem:Contagion}，却不扩散。"
+          },
+          "fix": {
+            "en": "It only jumps when the monster that has it dies. Pick a weak one, and put {gem:Essence Drain} on the same one.",
+            "zh-rCN": "身上带着它的那只死了才会传。挑一只血少的，{gem:Essence Drain} 也打同一只。"
+          }
+        },
+        {
+          "problem": {
+            "en": "The embers never fly.",
+            "zh-rCN": "火球一直不飞出去。"
+          },
+          "fix": {
+            "en": "Each new cast starts the wait again. Stop at seven.",
+            "zh-rCN": "每放一颗都会重新计时，放到七颗就停手。"
+          }
+        },
+        {
+          "problem": {
+            "en": "A gem asks for an attribute you do not have.",
+            "zh-rCN": "宝石要求的属性不够。"
+          },
+          "fix": {
+            "en": "The passives marked as attributes give 5 of the one you choose. Rings, amulet and belt do the rest.",
+            "zh-rCN": "天赋树上的属性小点，每个给 5 点，自己选哪种。不够再靠戒指、项链和腰带。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act2",
+      "name": {
+        "en": "Act 2: the ice skills",
+        "zh-rCN": "第 2 章：换成冰系"
+      },
+      "from": 15,
+      "to": 31,
+      "acts": [
+        "2"
+      ],
+      "goal": {
+        "en": "Drop {gem:Contagion} and {gem:Essence Drain} for {gem:Ice Nova} and {gem:Snap}, take the first ascendancy, and keep a level 7 gem for {gem:Freezing Mark}.",
+        "zh-rCN": "把 {gem:Contagion} 和 {gem:Essence Drain} 换成 {gem:Ice Nova} 和 {gem:Snap}，做第一次升华，留一颗 7 级宝石做 {gem:Freezing Mark}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Ice Nova",
+            "Ice Bite I",
+            "Freeze",
+            "Rising Tempest"
+          ],
+          "role": {
+            "en": "Freezes the pack around you.",
+            "zh-rCN": "冻住身边的怪。"
+          },
+          "set": 1,
+          "why": {
+            "en": "{gem:Freeze} is the support that makes the whole build work: it freezes sooner. Each freeze then adds cold damage through {gem:Ice Bite I}. {gem:Rising Tempest} counts how many elements you used in the last eight seconds.",
+            "zh-rCN": "{gem:Freeze} 这颗辅助最关键，冻得更快。冻住以后 {gem:Ice Bite I} 会加一阵冰霜伤害。{gem:Rising Tempest} 看你 8 秒内用过几种元素，越多越疼。"
+          }
+        },
+        {
+          "gems": [
+            "Snap",
+            "Rising Tempest",
+            "Magnified Area I"
+          ],
+          "role": {
+            "en": "Blows up what is frozen.",
+            "zh-rCN": "引爆冻住的怪。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Aim at a frozen monster: it bursts, the burst passes to the other frozen ones, and a cold infusion is left for the next {gem:Ice Nova}. On something not frozen it does nothing for you.",
+            "zh-rCN": "对准冻住的怪放：它会炸开，再传给其他冻住的，还留下冰霜灌注给下一发 {gem:Ice Nova}。没冻住就别放。"
+          }
+        },
+        {
+          "gems": [
+            "Ember Fusillade",
+            "Considered Casting",
+            "Controlled Destruction",
+            "Rising Tempest"
+          ],
+          "role": {
+            "en": "Bosses, until level 31.",
+            "zh-rCN": "打首领，用到 31 级。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Seven casts with a lightning infusion in hand, then stop. {gem:Considered Casting} costs a little cast speed for a lot of damage.",
+            "zh-rCN": "手里有闪电灌注，放七颗，停手。{gem:Considered Casting} 施法慢一点，伤害高很多。"
+          }
+        },
+        {
+          "gems": [
+            "Frost Bomb",
+            "Overabundance I",
+            "Spell Echo"
+          ],
+          "role": {
+            "en": "Lowers resistances, leaves cold infusions.",
+            "zh-rCN": "降抗性，留下冰霜灌注。"
+          },
+          "set": 2,
+          "why": {
+            "en": "Now on every rare and boss, each time it is ready: you need its infusions as well. {gem:Overabundance I} lets two stand and makes them burst sooner, {gem:Spell Echo} repeats the burst over a larger area.",
+            "zh-rCN": "现在打精英和首领都要放，冷却好了就放，它的灌注也用得上。{gem:Overabundance I} 能同时放两个，而且炸得更快；{gem:Spell Echo} 会在更大范围里再来一次。"
+          }
+        },
+        {
+          "gems": [
+            "Orb of Storms",
+            "Unleash",
+            "Overabundance I"
+          ],
+          "role": {
+            "en": "Makes lightning infusions.",
+            "zh-rCN": "产闪电灌注。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Down before a boss fight. No infusion, no beams from {gem:Ember Fusillade}.",
+            "zh-rCN": "打首领前先放。没有灌注，{gem:Ember Fusillade} 就没有光束。"
+          }
+        },
+        {
+          "gems": [
+            "Freezing Mark",
+            "Prolonged Duration I"
+          ],
+          "role": {
+            "en": "On bosses, from level 22.",
+            "zh-rCN": "打首领用，22 级起。"
+          },
+          "set": 1,
+          "why": {
+            "en": "The marked boss freezes sooner, and when it does you deal 30% of your damage as extra cold for a while. {gem:Prolonged Duration I} keeps that going longer.",
+            "zh-rCN": "挂上以后首领更容易冻住，冻住后一段时间内，你会多打 30% 的冰霜伤害。{gem:Prolonged Duration I} 让它持续更久。"
+          }
+        },
+        {
+          "gems": [
+            "Raging Spirits"
+          ],
+          "role": {
+            "en": "Stays on while you use {gem:Ember Fusillade}.",
+            "zh-rCN": "还在用 {gem:Ember Fusillade} 就继续开着。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Snap",
+          "boss": "Ember Fusillade"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Empowering Infusions"
+          ],
+          "why": {
+            "en": "35% spell damage after you used an infusion, and 30% more on the two small ones before it. You use one with nearly every pack, so it is almost always on. The road there is attribute passives: take what your gems ask for, Intelligence if nothing is missing. Beside it, spend three more on elemental damage twice and exposure effect: the weapon set points for {passive:Stormbreaker} and {passive:Overexposure} go on from there.",
+            "zh-rCN": "用过灌注后法术伤害加 35%，前面两个小点再加 30%。几乎每群怪都会用到灌注，等于常驻。路上是一串属性点：宝石缺什么点什么，都够就点智慧。旁边再花三点，两个元素伤害、一个曝露效果：武器组的点数要从那里接着点 {passive:Stormbreaker} 和 {passive:Overexposure}。"
+          }
+        },
+        {
+          "names": [
+            "Overexposure"
+          ],
+          "set": 2,
+          "why": {
+            "en": "{term:exposure} is 40% stronger, and only {gem:Frost Bomb} applies it: that is why these points sit in set 2.",
+            "zh-rCN": "{term:exposure}效果强 40%。只有 {gem:Frost Bomb} 会上曝露，所以点在组二。"
+          }
+        },
+        {
+          "names": [
+            "Stormbreaker"
+          ],
+          "set": 1,
+          "why": {
+            "en": "20% more damage for each elemental ailment on the enemy. In act 3 both sets take it, and this point is free again.",
+            "zh-rCN": "敌人身上每有一种元素异常，伤害加 20%。第 3 章改成两组都点，这里的点数就空出来了。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Levels of all spell skills, or of cold spell skills.",
+            "zh-rCN": "加所有法术技能等级，或者加冰霜法术技能等级。"
+          },
+          "why": {
+            "en": "From now on nearly all you cast is cold, so cold levels are nearly as good. Next best is damage gained as extra cold, fire or lightning; plain spell damage loses worth as the passives give more of it. Ignore critical hits.",
+            "zh-rCN": "现在放的几乎都是冰霜法术，加冰霜等级也差不多一样好。其次是额外冰霜、火焰、闪电伤害。单纯的法术伤害会越来越不值，因为天赋里给得多。暴击词缀不用看。"
+          },
+          "bases": [
+            "Gelid Staff",
+            "Pyrophyte Staff",
+            "Chiming Staff"
+          ],
+          "instead": {
+            "en": "Still no staff with levels at 25: sell your rares and spend all your gold gambling for staffs.",
+            "zh-rCN": "到 25 级还没有带等级的长杖，就把稀有装备卖给商人，金币全拿去赌长杖。"
+          },
+          "when": {
+            "en": "Any staff with more levels, whatever its {term:base}.",
+            "zh-rCN": "技能等级更高就换，不用管{term:base}。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|# to Level of all Cold Spell Skills"
+            ],
+            "atLeast": 1
+          },
+          "only": "start"
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Cold or all spell levels, with damage gained as extra cold, fire or lightning.",
+            "zh-rCN": "冰霜或所有法术等级，再带额外冰霜、火焰或闪电伤害。"
+          },
+          "why": {
+            "en": "The two best lines for this build on one staff.",
+            "zh-rCN": "这两种是最值钱的词缀，一根长杖上都有最好。"
+          },
+          "when": {
+            "en": "At level 18 for two levels of cold spells, and once more before {area:G2_12}.",
+            "zh-rCN": "18 级能买到加 2 级冰霜法术的，进 {area:G2_12} 前再看一次。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|# to Level of all Cold Spell Skills",
+              "explicit|Gain #% of Damage as Extra Cold Damage",
+              "explicit|Gain #% of Damage as Extra Fire Damage",
+              "explicit|Gain #% of Damage as Extra Lightning Damage"
+            ],
+            "atLeast": 2
+          },
+          "only": "rich"
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "15% movement speed, then life.",
+            "zh-rCN": "15% 移速，再看生命。"
+          },
+          "why": {
+            "en": "15% can be found from item level 16. You clear from close by, so walking out of trouble matters more now.",
+            "zh-rCN": "物品等级 16 起能出 15%。现在贴着怪打，跑得快更重要。"
+          },
+          "when": {
+            "en": "Only for a pair at least as fast.",
+            "zh-rCN": "只换不比现在慢的。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Life: recovery applied instantly. Mana: more recovered, or charges by themselves.",
+            "zh-rCN": "生命药剂要立即回复，魔力药剂要回复量提高，或自己回充能。"
+          },
+          "why": {
+            "en": "{gem:Rising Tempest} and {gem:Freeze} both make your skills cost more mana.",
+            "zh-rCN": "{gem:Rising Tempest} 和 {gem:Freeze} 都会让技能更耗魔。"
+          },
+          "bases": [
+            "Grand Life Flask",
+            "Grand Mana Flask",
+            "Giant Life Flask",
+            "Giant Mana Flask",
+            "Colossal Life Flask",
+            "Colossal Mana Flask"
+          ],
+          "when": {
+            "en": "At levels 16, 23 and 30.",
+            "zh-rCN": "16、23、30 级各换一次。"
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "gloves",
+            "belt"
+          ],
+          "slot": {
+            "en": "Armour and belt",
+            "zh-rCN": "防具和腰带"
+          },
+          "want": {
+            "en": "Life, then resistances.",
+            "zh-rCN": "先生命，后抗性。"
+          },
+          "why": {
+            "en": "Put resistance and life runes into a piece only when you know you will keep it.",
+            "zh-rCN": "抗性和生命符文留着，确定这件要穿很久再镶。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Life, resistances, attributes; lightning resistance before the last boss.",
+            "zh-rCN": "生命、抗性、属性，打章末首领前补闪电抗性。"
+          },
+          "why": {
+            "en": "A {base:Topaz Ring} is the quickest way to lightning resistance.",
+            "zh-rCN": "想快速补闪电抗性，就戴一枚 {base:Topaz Ring}。"
+          },
+          "bases": [
+            "Topaz Ring"
+          ],
+          "when": {
+            "en": "From level 16. Have it on in {area:G2_12}.",
+            "zh-rCN": "16 级起能戴，进 {area:G2_12} 时要戴着。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|#% increased Cast Speed"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "swap",
+          "text": {
+            "en": "{area:G2_1}: change now. {gem:Ice Nova} needs a level 1 uncut gem, {gem:Snap} a level 3 one; both take the place of {gem:Contagion} and {gem:Essence Drain}.",
+            "zh-rCN": "{area:G2_1}：现在就换。{gem:Ice Nova} 要 1 级未切割宝石，{gem:Snap} 要 3 级的，顶替 {gem:Contagion} 和 {gem:Essence Drain}。"
+          }
+        },
+        {
+          "id": "infusions",
+          "text": {
+            "en": "{area:G2_1}: practise the pair here: freeze, {gem:Snap}, walk over the infusion, freeze the next pack. The quest gives a level 5 uncut gem, for {gem:Orb of Storms} if you still lack it.",
+            "zh-rCN": "{area:G2_1}：在这里练熟：冻住，放 {gem:Snap}，走过去捡灌注，再冻下一群。任务给一颗 5 级未切割宝石，还没有 {gem:Orb of Storms} 就做它。"
+          }
+        },
+        {
+          "id": "kabala",
+          "text": {
+            "en": "{area:G2_4_1}: kill Kabala for two weapon set points and an uncut skill gem. Do {area:G2_5_1} first and that gem is level 7: keep it for {gem:Freezing Mark}.",
+            "zh-rCN": "{area:G2_4_1}：击败狂蟒女王卡芭菈，得 2 点武器组天赋和一颗未切割技能宝石。先打 {area:G2_5_1} 再来，这颗就是 7 级的，留给 {gem:Freezing Mark}。"
+          }
+        },
+        {
+          "id": "relics",
+          "text": {
+            "en": "{area:G2_6}: place the two relics and choose the Kabala Clan Relic: one more charm slot and 30% more charm charges.",
+            "zh-rCN": "{area:G2_6}：放上两件遗物，选卡芭菈部族那一件：多一个咒符栏位，咒符充能多 30%。"
+          }
+        },
+        {
+          "id": "mark",
+          "text": {
+            "en": "{area:G2_4_3}: around here you reach level 22. Make {gem:Freezing Mark} from the level 7 gem, and never raise it.",
+            "zh-rCN": "{area:G2_4_3}：差不多到 22 级了，用 7 级宝石做 {gem:Freezing Mark}，以后别再升它。"
+          }
+        },
+        {
+          "id": "trial",
+          "text": {
+            "en": "{area:G2_13}: the first ascendancy trial. Choose Chronomancer and take {passive:Quicksand Hourglass}.",
+            "zh-rCN": "{area:G2_13}：第一次升华试炼。选塑时术师，点 {passive:Quicksand Hourglass}。"
+          }
+        },
+        {
+          "id": "letter",
+          "text": {
+            "en": "{area:G2_8}: find the Final Letter, two weapon set points. Set 1: finish {passive:Potent Incantation}, then {passive:Stormbreaker}. Set 2: {passive:Overexposure}.",
+            "zh-rCN": "{area:G2_8}：找到最后的书信，得 2 点武器组天赋。组一点完 {passive:Potent Incantation} 再去 {passive:Stormbreaker}，组二去 {passive:Overexposure}。"
+          }
+        },
+        {
+          "id": "sisters",
+          "text": {
+            "en": "{area:G2_9_2}: the Sisters of Garukhan give 10% lightning resistance.",
+            "zh-rCN": "{area:G2_9_2}：格鲁坎的姐妹给 10% 闪电抗性。"
+          }
+        },
+        {
+          "id": "jamanra",
+          "text": {
+            "en": "{area:G2_12}: the act's last boss. Its quest gives a level 7 uncut skill gem: your second chance for {gem:Freezing Mark}.",
+            "zh-rCN": "{area:G2_12}：打章末首领。任务给一颗 7 级未切割技能宝石，前面没做 {gem:Freezing Mark} 就用这颗。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{passive:Quicksand Hourglass} and {gem:Snap}: one frozen pack after another, each paying for the next.",
+        "zh-rCN": "{passive:Quicksand Hourglass} 加 {gem:Snap}：冻一群炸一群，炸完又有灌注冻下一群。"
+      },
+      "ready": {
+        "before": {
+          "en": "Jamanra, in {area:G2_12}",
+          "zh-rCN": "{area:G2_12} 的亚曼拉"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "The two ascendancy points of {area:G2_13}",
+              "zh-rCN": "{area:G2_13} 的 2 点升华"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Freezing Mark} on a key",
+              "zh-rCN": "{gem:Freezing Mark} 绑好键"
+            }
+          },
+          {
+            "text": {
+              "en": "Lightning {term:resist}: the sisters' reward and a {base:Topaz Ring}",
+              "zh-rCN": "闪电{term:resist}：姐妹的奖励加一枚 {base:Topaz Ring}"
+            }
+          },
+          {
+            "text": {
+              "en": "The flasks of level 23, or 30 if you are there",
+              "zh-rCN": "23 级的药剂，到 30 级就换 30 级的"
+            }
+          },
+          {
+            "text": {
+              "en": "Weapon sets set up: {gem:Frost Bomb} alone on 2",
+              "zh-rCN": "武器组设好：组二只有 {gem:Frost Bomb}"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "{gem:Snap} does nothing.",
+            "zh-rCN": "{gem:Snap} 放了没反应。"
+          },
+          "fix": {
+            "en": "The target has to be frozen first. One more {gem:Ice Nova}, look for the ice, then press it.",
+            "zh-rCN": "目标得先冻住。再放一次 {gem:Ice Nova}，看到冰了再按。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Bosses take for ever.",
+            "zh-rCN": "首领打很久都不死。"
+          },
+          "fix": {
+            "en": "Look for a lightning infusion before you start {gem:Ember Fusillade}, and stop casting at seven. {gem:Frost Bomb} has to be down at the same time.",
+            "zh-rCN": "放 {gem:Ember Fusillade} 前先看有没有闪电灌注，放到七颗停手。{gem:Frost Bomb} 要同时在场。"
+          }
+        },
+        {
+          "problem": {
+            "en": "The last boss kills you with lightning.",
+            "zh-rCN": "被章末首领的闪电打死。"
+          },
+          "fix": {
+            "en": "Put on every ring and piece with lightning resistance you kept. For one boss that is worth more than damage.",
+            "zh-rCN": "把攒下来的闪电抗性戒指和装备都换上。就打这一个首领，抗性比伤害有用。"
+          },
+          "kills": true
+        }
+      ]
+    },
+    {
+      "id": "act3",
+      "name": {
+        "en": "Act 3: the ice wall",
+        "zh-rCN": "第 3 章：换冰墙"
+      },
+      "from": 31,
+      "to": 45,
+      "acts": [
+        "3"
+      ],
+      "goal": {
+        "en": "At level 31 {gem:Frost Wall} takes over from {gem:Ember Fusillade}. Learn the combo on the first bosses here: it is the rest of the campaign.",
+        "zh-rCN": "31 级用 {gem:Frost Wall} 换掉 {gem:Ember Fusillade}。拿这一章前几个首领练连招，后面的剧情全靠它。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Frost Wall",
+            "Considered Casting",
+            "Rising Tempest",
+            "Spell Cascade",
+            "Deliberation"
+          ],
+          "role": {
+            "en": "Kills bosses and tough rares.",
+            "zh-rCN": "打首领和难打的精英。"
+          },
+          "set": 1,
+          "why": {
+            "en": "A wall with a lightning infusion explodes twice when it breaks. {gem:Considered Casting} and {gem:Rising Tempest} first, they fit the two sockets you start with; {gem:Spell Cascade} puts a smaller wall on each side, {gem:Deliberation} trades speed while casting for damage.",
+            "zh-rCN": "带着闪电灌注立的墙，碎的时候炸两次。开始只有两个孔，先放 {gem:Considered Casting} 和 {gem:Rising Tempest}；{gem:Spell Cascade} 在两边各多立一道小墙，{gem:Deliberation} 施法时走得慢一点，换伤害。"
+          }
+        },
+        {
+          "gems": [
+            "Ice Nova",
+            "Ice Bite II",
+            "Freeze",
+            "Rising Tempest"
+          ],
+          "role": {
+            "en": "Freezes.",
+            "zh-rCN": "冻住。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Same work as before, and it breaks your last wall. {gem:Ice Bite II} gives more cold damage after a freeze than the first one.",
+            "zh-rCN": "用法照旧，最后那道墙也靠它打碎。{gem:Ice Bite II} 冻住后加的冰霜伤害比一级的多。"
+          }
+        },
+        {
+          "gems": [
+            "Snap",
+            "Rising Tempest",
+            "Magnified Area II",
+            "Considered Casting"
+          ],
+          "role": {
+            "en": "Blows up what is frozen, and your wall.",
+            "zh-rCN": "引爆冻住的怪，也用来震碎冰墙。"
+          },
+          "set": 1,
+          "why": {
+            "en": "On a frozen boss it does two things at once: its own blast, and every wall in reach. {gem:Magnified Area II} helps it reach them.",
+            "zh-rCN": "对冻住的首领放，一下顶两下：自己炸一次，够得着的冰墙也全碎。{gem:Magnified Area II} 让它更容易够到。"
+          }
+        },
+        {
+          "gems": [
+            "Frost Bomb",
+            "Overabundance I",
+            "Spell Echo",
+            "Potent Exposure"
+          ],
+          "role": {
+            "en": "Lowers resistances, leaves cold infusions.",
+            "zh-rCN": "降抗性，留下冰霜灌注。"
+          },
+          "set": 2,
+          "why": {
+            "en": "{gem:Potent Exposure} makes the {term:exposure} stronger, and the exposure passives of set 2 come on top.",
+            "zh-rCN": "{gem:Potent Exposure} 让{term:exposure}更强，组二的曝露天赋还能再往上加。"
+          }
+        },
+        {
+          "gems": [
+            "Orb of Storms",
+            "Unleash",
+            "Overabundance I"
+          ],
+          "role": {
+            "en": "Makes lightning infusions.",
+            "zh-rCN": "产闪电灌注。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Three lightning infusions before a boss: the combo puts up two walls and each wants one.",
+            "zh-rCN": "打首领前攒三个闪电灌注：连招要立两次墙，每次都要用。"
+          }
+        },
+        {
+          "gems": [
+            "Freezing Mark",
+            "Prolonged Duration II",
+            "Eternal Mark",
+            "Charged Mark"
+          ],
+          "role": {
+            "en": "On bosses, before the freeze.",
+            "zh-rCN": "冻首领之前先挂。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Still the level 7 gem. {gem:Eternal Mark} keeps the mark after the first freeze, so the second round has it too; {gem:Charged Mark} leaves shocked ground, one more ailment for {passive:Stormbreaker}.",
+            "zh-rCN": "还是那颗 7 级的。{gem:Eternal Mark} 让印记在第一次冻住后不消失，第二轮还能用；{gem:Charged Mark} 留下感电地面，{passive:Stormbreaker} 又多算一种异常。"
+          }
+        },
+        {
+          "gems": [
+            "Blasphemy",
+            "Elemental Weakness",
+            "Ritualistic Curse",
+            "Magnified Area II"
+          ],
+          "role": {
+            "en": "Always on, with {gem:Elemental Weakness} inside it.",
+            "zh-rCN": "常开，里面放 {gem:Elemental Weakness}。"
+          },
+          "why": {
+            "en": "Put {gem:Elemental Weakness} into {gem:Blasphemy} and enemies near you lose elemental resistance without a button. It takes 60 Spirit, so it has to wait for the bog in this act. Rather use another Spirit gem: cast {gem:Elemental Weakness} yourself.",
+            "zh-rCN": "把 {gem:Elemental Weakness} 放进 {gem:Blasphemy}，身边的敌人自动降元素抗性，不用按。它要 60 精魂，等打完这一章的沼泽才够。想用别的精魂宝石，就自己放 {gem:Elemental Weakness}。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Snap",
+          "boss": "Frost Wall"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Stormbreaker"
+          ],
+          "why": {
+            "en": "20% damage for each kind of elemental ailment on the enemy. Chill comes with your cold hits, shock with the lightning of the wall. Take it here for both weapon sets and move the set 1 points on to {passive:Principal Infusion}.",
+            "zh-rCN": "敌人身上每有一种元素异常，伤害加 20%。冰霜伤害会冰缓，冰墙的闪电会感电。现在改成两个武器组都点上，组一省下的点数拿去点 {passive:Principal Infusion}。"
+          }
+        },
+        {
+          "names": [
+            "Climate Change"
+          ],
+          "why": {
+            "en": "Against a frozen enemy a quarter of your cold damage is added again as fire, and freezing gets 20% easier. That is the moment your whole combo happens in.",
+            "zh-rCN": "对冻住的敌人，冰霜伤害的四分之一再算一份火焰，而且冻得快 20%。你的连招正好全打在这段时间里。"
+          }
+        },
+        {
+          "names": [
+            "Frozen Limit"
+          ],
+          "why": {
+            "en": "Holds one more cold infusion, so {gem:Ice Nova} has one ready more often.",
+            "zh-rCN": "多带一个冰霜灌注，{gem:Ice Nova} 更常有得用。"
+          }
+        },
+        {
+          "names": [
+            "Endless Blizzard",
+            "Glaciation"
+          ],
+          "why": {
+            "en": "One more level of every cold skill: {gem:Frost Wall}, {gem:Ice Nova}, {gem:Snap} and {gem:Frost Bomb}. One step further, 18% of the enemy's cold resistance is ignored.",
+            "zh-rCN": "所有冰霜技能加 1 级：{gem:Frost Wall}、{gem:Ice Nova}、{gem:Snap}、{gem:Frost Bomb} 都算。再走一步，无视敌人 18% 冰霜抗性。"
+          }
+        },
+        {
+          "names": [
+            "Roil"
+          ],
+          "why": {
+            "en": "Much larger spells for 10% less area damage: you freeze packs without standing in them.",
+            "zh-rCN": "范围大很多，代价是范围伤害少 10%。不用站进怪堆也能冻到。"
+          }
+        },
+        {
+          "names": [
+            "Principal Infusion"
+          ],
+          "set": 1,
+          "why": {
+            "en": "Infusions last longer, and you pick them up from further away.",
+            "zh-rCN": "灌注持续更久，离得更远也能捡到。"
+          },
+          "drop": [
+            "Stormbreaker"
+          ]
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Levels of all spell skills or of cold spell skills, then extra elemental damage.",
+            "zh-rCN": "所有法术等级或冰霜法术等级，再看额外元素伤害。"
+          },
+          "why": {
+            "en": "{gem:Frost Wall} gets its damage from its level like the rest. Two levels to all spells can be on staffs from item level 33, three to cold spells from 36.",
+            "zh-rCN": "{gem:Frost Wall} 的伤害同样看等级。物品等级 33 起能出所有法术 +2，36 起能出冰霜法术 +3。"
+          },
+          "bases": [
+            "Rending Staff",
+            "Reaping Staff"
+          ],
+          "instead": {
+            "en": "Nothing at the vendor: sell your rares for gold and gamble for staffs in this act or the next.",
+            "zh-rCN": "商人那里没有好的，就把稀有装备卖成金币，在这章或下一章赌长杖。"
+          },
+          "when": {
+            "en": "Whenever one has more levels.",
+            "zh-rCN": "技能等级更高就换。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|# to Level of all Cold Spell Skills"
+            ],
+            "atLeast": 1
+          },
+          "only": "start"
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Three levels of cold spells or two of all spells, with one extra damage line.",
+            "zh-rCN": "冰霜法术 +3 或所有法术 +2，再带一条额外伤害。"
+          },
+          "why": {
+            "en": "The new modifiers of item levels 33 and 36 are a real step for {gem:Frost Wall}.",
+            "zh-rCN": "物品等级 33 和 36 的新词缀，对 {gem:Frost Wall} 提升很明显。"
+          },
+          "when": {
+            "en": "At level 33 or 36.",
+            "zh-rCN": "33 级或 36 级时买。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|# to Level of all Cold Spell Skills",
+              "explicit|Gain #% of Damage as Extra Cold Damage",
+              "explicit|Gain #% of Damage as Extra Fire Damage",
+              "explicit|Gain #% of Damage as Extra Lightning Damage"
+            ],
+            "atLeast": 2
+          },
+          "only": "rich"
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "High energy shield, or high life; a good roll of energy shield wins.",
+            "zh-rCN": "高能量护盾或高生命，护盾数值好的话护盾更优。"
+          },
+          "why": {
+            "en": "From about level 30 to 40 bases carry enough energy shield to matter. Before that life was simply better.",
+            "zh-rCN": "大约 30 到 40 级开始，底子上的能量护盾才够看，之前堆生命更实在。"
+          },
+          "bases": [
+            "Votive Raiment",
+            "Altar Robe"
+          ],
+          "instead": {
+            "en": "Keep the one with the most life.",
+            "zh-rCN": "没有就继续穿生命最高的。"
+          },
+          "when": {
+            "en": "At level 33 and 40.",
+            "zh-rCN": "33 级和 40 级。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "explicit|# to maximum Energy Shield (Local)",
+              "explicit|#% increased Energy Shield",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "20% movement speed, then life.",
+            "zh-rCN": "20% 移速，再看生命。"
+          },
+          "why": {
+            "en": "20% can be found from item level 33.",
+            "zh-rCN": "物品等级 33 起能出 20%。"
+          },
+          "when": {
+            "en": "Only for a faster pair, or an equal one with more life.",
+            "zh-rCN": "只换更快的，或者一样快但生命更多的。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Life, resistances, the attribute you lack.",
+            "zh-rCN": "生命、抗性、缺的属性。"
+          },
+          "why": {
+            "en": "{gem:Freezing Mark} asks for a little Dexterity, and a ring is the easiest place for it.",
+            "zh-rCN": "{gem:Freezing Mark} 要一点敏捷，放在戒指上最省事。"
+          },
+          "when": {
+            "en": "Keep the old ones with other resistances for bosses.",
+            "zh-rCN": "换下来的、抗性不同的留着打首领。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|#% increased Cast Speed"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Cast speed on the {term:base}, with life and resistances.",
+            "zh-rCN": "{term:base}自带施法速度，再要生命和抗性。"
+          },
+          "why": {
+            "en": "Cast speed puts up the walls faster while the boss is still frozen.",
+            "zh-rCN": "施法快，首领还冻着的时候就能把墙都立好。"
+          },
+          "bases": [
+            "Pearl Ring"
+          ],
+          "when": {
+            "en": "From level 32.",
+            "zh-rCN": "32 级起能戴。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|#% increased Cast Speed"
+            ],
+            "atLeast": 2
+          },
+          "only": "rich"
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "The size of your level, with the same modifiers as before.",
+            "zh-rCN": "用当前等级的，词缀要求不变。"
+          },
+          "why": {
+            "en": "Still your only recovery.",
+            "zh-rCN": "回复还是全靠它。"
+          },
+          "bases": [
+            "Gargantuan Life Flask",
+            "Gargantuan Mana Flask"
+          ],
+          "when": {
+            "en": "At level 40.",
+            "zh-rCN": "40 级换。"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "wall",
+          "text": {
+            "en": "{area:G3_1}: Rootdredge always drops a level 9 uncut skill gem. That is {gem:Frost Wall}. Level 31 is enough to use it: take off {gem:Ember Fusillade} at once.",
+            "zh-rCN": "{area:G3_1}：根生污泥必掉一颗 9 级未切割技能宝石，做 {gem:Frost Wall}，31 级就能用。马上换掉 {gem:Ember Fusillade}。"
+          }
+        },
+        {
+          "id": "jeweller",
+          "text": {
+            "en": "{area:G3_1}: the Azak Bonfire, on one side of the exit, holds a Lesser Jeweller's Orb. Use it on {gem:Frost Wall} for its third support.",
+            "zh-rCN": "{area:G3_1}：出口旁边一侧的阿扎克篝火，箱子里必有一颗低等工匠石。用在 {gem:Frost Wall} 上，开第三个辅助孔。"
+          }
+        },
+        {
+          "id": "silverfist",
+          "text": {
+            "en": "{area:G3_3}: kill Mighty Silverfist for two weapon set points, and use the boss to practise the combo. In set 1 go for {passive:Principal Infusion}: infusions last longer and are picked up from further away.",
+            "zh-rCN": "{area:G3_3}：击败威猛银拳，得 2 点武器组天赋，顺便拿它练连招。组一去点 {passive:Principal Infusion}：灌注持续更久，离得更远也能捡到。"
+          }
+        },
+        {
+          "id": "venom",
+          "text": {
+            "en": "{area:G3_4}: bring back the quest item and choose the Venom Draught of Stone, 25% stun threshold.",
+            "zh-rCN": "{area:G3_4}：交任务物品，选岩石之蛇毒饮剂，眩晕门槛提高 25%。"
+          }
+        },
+        {
+          "id": "blackjaw",
+          "text": {
+            "en": "{area:G3_6_1}: kill Blackjaw for 10% fire resistance.",
+            "zh-rCN": "{area:G3_6_1}：击败遗世的黑颚，得 10% 火焰抗性。"
+          }
+        },
+        {
+          "id": "bog",
+          "text": {
+            "en": "{area:G3_7}: kill Ignagduk for 30 Spirit. Now you have 60: turn off {gem:Raging Spirits}, turn on {gem:Blasphemy} with {gem:Elemental Weakness} in it.",
+            "zh-rCN": "{area:G3_7}：击败沼泽老妪伊格纳杜克，得 30 精魂，凑够 60：关掉 {gem:Raging Spirits}，开 {gem:Blasphemy}，里面放 {gem:Elemental Weakness}。"
+          }
+        },
+        {
+          "id": "sacrifice",
+          "text": {
+            "en": "{area:G3_16}: the Blood Sacrifice gives two weapon set points. Nine in each set are all this build needs: spend the rest like normal points.",
+            "zh-rCN": "{area:G3_16}：生命的奉献给 2 点武器组天赋。这套每个武器组只要 9 点，多出来的当普通天赋点用。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "Level 31, {gem:Frost Wall}: from here most bosses die within one combo.",
+        "zh-rCN": "31 级的 {gem:Frost Wall}：从这里开始，大多数首领一套连招就倒。"
+      },
+      "ready": {
+        "before": {
+          "en": "Doryani, in {area:G3_17}",
+          "zh-rCN": "{area:G3_17} 的多里亚尼"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "The combo in your fingers: two walls, two breaks",
+              "zh-rCN": "连招练熟：立两次墙，碎两次"
+            }
+          },
+          {
+            "text": {
+              "en": "Three supports on {gem:Frost Wall}",
+              "zh-rCN": "{gem:Frost Wall} 有三颗辅助"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Blasphemy} on, with the 60 Spirit of acts 1 and 3",
+              "zh-rCN": "用第 1、3 章给的 60 精魂开好 {gem:Blasphemy}"
+            }
+          },
+          {
+            "text": {
+              "en": "Fire, cold and lightning {term:resist} as far as they come by themselves: the boss uses all three",
+              "zh-rCN": "火、冰、电{term:resist}能凑多少凑多少：这个首领三种都打"
+            }
+          },
+          {
+            "text": {
+              "en": "The flasks of level 40",
+              "zh-rCN": "40 级的药剂"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "The wall breaks and hardly hurts.",
+            "zh-rCN": "冰墙碎了，伤害却不高。"
+          },
+          "fix": {
+            "en": "You had no lightning infusion, or the boss was not frozen yet. {gem:Orb of Storms} first, wait for its infusions, then the rest of the combo.",
+            "zh-rCN": "要么没有闪电灌注，要么首领还没冻住。先放 {gem:Orb of Storms}，等灌注出来，再按后面的。"
+          }
+        },
+        {
+          "problem": {
+            "en": "The second wall is not ready.",
+            "zh-rCN": "第二道墙放不出来。"
+          },
+          "fix": {
+            "en": "Wait about two seconds after the first before {gem:Snap}. It has a cooldown of its own.",
+            "zh-rCN": "第一道立好以后等两秒左右，再放 {gem:Snap}。冰墙有自己的冷却。"
+          }
+        },
+        {
+          "problem": {
+            "en": "You cannot use {gem:Freezing Mark} any more.",
+            "zh-rCN": "{gem:Freezing Mark} 用不了了。"
+          },
+          "fix": {
+            "en": "It was raised, and now asks for more Dexterity. Make a new one from a level 7 gem and leave it there.",
+            "zh-rCN": "你把它升级了，敏捷要求变高。用 7 级宝石重新做一颗，别再升。"
+          }
+        },
+        {
+          "problem": {
+            "en": "You die inside the pack.",
+            "zh-rCN": "冲进怪堆里就死。"
+          },
+          "fix": {
+            "en": "Freeze from the edge, and walk in for the infusion only after {gem:Snap}. If it still happens, life before damage on the next piece.",
+            "zh-rCN": "站在边上冻，{gem:Snap} 炸完再进去捡灌注。还是会死，下一件装备先补生命。"
+          },
+          "kills": true
+        }
+      ]
+    },
+    {
+      "id": "act4",
+      "name": {
+        "en": "Act 4",
+        "zh-rCN": "第 4 章"
+      },
+      "from": 45,
+      "to": 53,
+      "acts": [
+        "4"
+      ],
+      "goal": {
+        "en": "Nothing changes on your bars. Open the fourth support of {gem:Frost Wall}, take the permanent bonuses, and spend your gold on a staff.",
+        "zh-rCN": "按键不变。给 {gem:Frost Wall} 开第四个辅助孔，把永久加成拿齐，金币花在长杖上。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Frost Wall",
+            "Considered Casting",
+            "Rising Tempest",
+            "Spell Cascade",
+            "Deliberation"
+          ],
+          "role": {
+            "en": "Kills bosses and tough rares.",
+            "zh-rCN": "打首领和难打的精英。"
+          },
+          "set": 1,
+          "why": {
+            "en": "The next jeweller's orb that fits goes here. With four supports every wall also comes in three parts.",
+            "zh-rCN": "下一颗能用的工匠石还是给它。四颗辅助齐了，每次立墙就是三道。"
+          }
+        },
+        {
+          "gems": [
+            "Ice Nova",
+            "Ice Bite II",
+            "Freeze",
+            "Rising Tempest"
+          ],
+          "role": {
+            "en": "Freezes.",
+            "zh-rCN": "冻住。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Second in line for a Lesser Jeweller's Orb: the third support is {gem:Rising Tempest}.",
+            "zh-rCN": "低等工匠石第二个给它，第三颗辅助放 {gem:Rising Tempest}。"
+          }
+        },
+        {
+          "gems": [
+            "Snap",
+            "Rising Tempest",
+            "Magnified Area II",
+            "Considered Casting"
+          ],
+          "role": {
+            "en": "Blows up what is frozen, and your wall.",
+            "zh-rCN": "引爆冻住的怪，也用来震碎冰墙。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Third in line. Then {gem:Considered Casting} joins it.",
+            "zh-rCN": "第三个给它，开了孔再加 {gem:Considered Casting}。"
+          }
+        },
+        {
+          "gems": [
+            "Frost Bomb",
+            "Overabundance I",
+            "Spell Echo",
+            "Potent Exposure"
+          ],
+          "role": {
+            "en": "Lowers resistances, leaves cold infusions.",
+            "zh-rCN": "降抗性，留下冰霜灌注。"
+          },
+          "set": 2,
+          "why": {
+            "en": "Fourth in line. {gem:Potent Exposure} is worth more here than {gem:Spell Echo} if you have only two sockets.",
+            "zh-rCN": "第四个给它。只有两个孔时，{gem:Potent Exposure} 比 {gem:Spell Echo} 更值。"
+          }
+        },
+        {
+          "gems": [
+            "Orb of Storms",
+            "Unleash",
+            "Overabundance I"
+          ],
+          "role": {
+            "en": "Makes lightning infusions.",
+            "zh-rCN": "产闪电灌注。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Freezing Mark",
+            "Prolonged Duration II",
+            "Eternal Mark",
+            "Charged Mark"
+          ],
+          "role": {
+            "en": "On bosses, before the freeze.",
+            "zh-rCN": "冻首领之前先挂。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Blasphemy",
+            "Elemental Weakness",
+            "Ritualistic Curse",
+            "Magnified Area II"
+          ],
+          "role": {
+            "en": "Always on, with {gem:Elemental Weakness} inside it.",
+            "zh-rCN": "常开，里面放 {gem:Elemental Weakness}。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Snap",
+          "boss": "Frost Wall"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Sacrificial Blood"
+          ],
+          "why": {
+            "en": "40% spell damage for spells that cost life. The small passive before it turns 8% of the mana cost into life, so all of yours do. The price is a few life with each cast.",
+            "zh-rCN": "消耗生命的法术伤害加 40%。它前面的小点把 8% 魔力消耗变成生命，所以你的法术全都算。代价是每次施法扣一点血。"
+          }
+        },
+        {
+          "names": [
+            "All Natural",
+            "Breaking Point"
+          ],
+          "why": {
+            "en": "30% elemental damage and 5% to all elemental resistances; then stronger chills and shocks, 30% each.",
+            "zh-rCN": "30% 元素伤害和 5% 全元素抗性，接着是冰缓和感电效果各强 30%。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "More spell levels, then extra elemental damage, spell damage, cast speed.",
+            "zh-rCN": "更高的法术等级，然后依次是额外元素伤害、法术伤害、施法速度。"
+          },
+          "why": {
+            "en": "This and the act before are where your gold belongs: sell every rare to the vendor and gamble.",
+            "zh-rCN": "这一章和上一章就是花金币的时候：稀有装备全卖给商人，拿去赌。"
+          },
+          "bases": [
+            "Icicle Staff",
+            "Roaring Staff"
+          ],
+          "instead": {
+            "en": "Keep the old staff and put an elemental rune in it.",
+            "zh-rCN": "没有就继续用旧的，镶一个元素符文。"
+          },
+          "when": {
+            "en": "More levels, or the same levels with extra damage.",
+            "zh-rCN": "等级更高，或者等级一样但多一条额外伤害。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|# to Level of all Cold Spell Skills"
+            ],
+            "atLeast": 1
+          },
+          "only": "start"
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Spell levels, extra elemental damage and cast speed together.",
+            "zh-rCN": "法术等级、额外元素伤害、施法速度三样都要。"
+          },
+          "why": {
+            "en": "From item level 46 the extra damage lines are larger.",
+            "zh-rCN": "物品等级 46 起，额外伤害的数值更大。"
+          },
+          "when": {
+            "en": "At level 46.",
+            "zh-rCN": "46 级。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|# to Level of all Cold Spell Skills",
+              "explicit|Gain #% of Damage as Extra Cold Damage",
+              "explicit|Gain #% of Damage as Extra Fire Damage",
+              "explicit|Gain #% of Damage as Extra Lightning Damage",
+              "explicit|#% increased Cast Speed"
+            ],
+            "atLeast": 3
+          },
+          "only": "rich"
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "25% movement speed, then life.",
+            "zh-rCN": "25% 移速，再看生命。"
+          },
+          "why": {
+            "en": "25% can be found from item level 46.",
+            "zh-rCN": "物品等级 46 起能出 25%。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "The size of your level.",
+            "zh-rCN": "用当前等级的。"
+          },
+          "why": {
+            "en": "With 30% more from the chapel in this act, the new life flask is a large step.",
+            "zh-rCN": "加上这一章礼拜堂的 30%，新的生命药剂提升很大。"
+          },
+          "bases": [
+            "Transcendent Life Flask",
+            "Transcendent Mana Flask"
+          ],
+          "when": {
+            "en": "At level 50.",
+            "zh-rCN": "50 级换。"
+          }
+        },
+        {
+          "at": [
+            "body",
+            "helmet"
+          ],
+          "slot": {
+            "en": "Body armour and helmet",
+            "zh-rCN": "胸甲和头盔"
+          },
+          "want": {
+            "en": "Energy shield and life.",
+            "zh-rCN": "能量护盾和生命。"
+          },
+          "why": {
+            "en": "The reward for the Great White One raises energy shield by 30%, so bases with a lot of it gain most.",
+            "zh-rCN": "巨白鲨的奖励让能量护盾多 30%，护盾高的底子赚得最多。"
+          },
+          "bases": [
+            "Elementalist Robe",
+            "Vermeil Circlet"
+          ],
+          "when": {
+            "en": "At level 45, whenever one drops with good numbers.",
+            "zh-rCN": "45 级起，掉到数值好的就换。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "explicit|# to maximum Energy Shield (Local)",
+              "explicit|#% increased Energy Shield",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Spell levels if you are lucky; else attributes, life, resistances.",
+            "zh-rCN": "运气好就是法术等级，否则属性、生命、抗性。"
+          },
+          "why": {
+            "en": "You may see only two or three amulets in the whole campaign, so do not count on one. {area:G4_5_1} has a quest that gives an {base:Amber Amulet}.",
+            "zh-rCN": "整个剧情可能就见到两三条项链，别指望它。{area:G4_5_1} 的任务给一条 {base:Amber Amulet}。"
+          },
+          "bases": [
+            "Amber Amulet"
+          ],
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 1
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "kin",
+          "text": {
+            "en": "{area:G4_1_1}: open the Petrified Structure for a Lesser Jeweller's Orb: {gem:Ice Nova} if {gem:Frost Wall} already has its third support.",
+            "zh-rCN": "{area:G4_1_1}：打开石化结构，必有一颗低等工匠石。{gem:Frost Wall} 已经有第三孔的话，给 {gem:Ice Nova}。"
+          }
+        },
+        {
+          "id": "shark",
+          "text": {
+            "en": "{area:G4_3_1}: kill the Great White One and hand in what it drops. Choose Kaom's Lesson: 30% more armour, evasion and energy shield.",
+            "zh-rCN": "{area:G4_3_1}：击败巨白鲨，回城交它掉的东西，选岗姆的训诫：护甲、闪避和能量护盾提高 30%。"
+          }
+        },
+        {
+          "id": "hinekora",
+          "text": {
+            "en": "{area:G4_4_1}: do the three trials for 5% maximum mana.",
+            "zh-rCN": "{area:G4_4_1}：打完三个试炼，得 5% 最大魔力。"
+          }
+        },
+        {
+          "id": "chapel",
+          "text": {
+            "en": "{area:G4_5_1}: a random monster drops the Chapel Key. Inside, choose 30% more life from flasks.",
+            "zh-rCN": "{area:G4_5_1}：小怪会随机掉礼拜堂钥匙。进去选生命药剂回复提高 30%。"
+          }
+        },
+        {
+          "id": "tattoos",
+          "text": {
+            "en": "{area:G4_4_2}: choose the resistance for each of the three tattoos, 5% fire, cold and lightning. Kill Yama for two weapon set points.",
+            "zh-rCN": "{area:G4_4_2}：三个文身都选抗性，火、冰、电各 5%。击败白之雅玛，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "ancestors",
+          "text": {
+            "en": "{area:G4_4_3}: talk to Navali for a Book of Specialisation.",
+            "zh-rCN": "{area:G4_4_3}：找娜瓦莉领一本专精之书。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "Four supports on {gem:Frost Wall}, and {passive:Sacrificial Blood}.",
+        "zh-rCN": "{gem:Frost Wall} 四颗辅助齐了，再加上 {passive:Sacrificial Blood}。"
+      },
+      "ready": {
+        "before": {
+          "en": "Tavakai, in {area:G4_11_2}",
+          "zh-rCN": "{area:G4_11_2} 的塔瓦凯"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "All permanent bonuses of the act: energy shield, mana, flask, tattoos",
+              "zh-rCN": "这一章的永久加成都拿了：能量护盾、魔力、药剂、文身"
+            }
+          },
+          {
+            "text": {
+              "en": "The flasks of level 50",
+              "zh-rCN": "50 级的药剂"
+            }
+          },
+          {
+            "text": {
+              "en": "Boots with at least 20% movement speed",
+              "zh-rCN": "至少 20% 移速的鞋子"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Freezing Mark} with {gem:Eternal Mark}, for a second round",
+              "zh-rCN": "{gem:Freezing Mark} 连上 {gem:Eternal Mark}，好打第二轮"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "Always out of mana.",
+            "zh-rCN": "魔力老是不够。"
+          },
+          "fix": {
+            "en": "Read the mana flask: is it the size of your level, with more recovered on it? Charges that come back by themselves help in long fights.",
+            "zh-rCN": "先看魔力药剂是不是当前等级的，有没有提高回复量。打持久战，自己回充能的词缀更好用。"
+          }
+        },
+        {
+          "problem": {
+            "en": "You wear bad pieces to reach 75% resistance.",
+            "zh-rCN": "为了凑 75% 抗性穿了很差的装备。"
+          },
+          "fix": {
+            "en": "The campaign does not ask for it. Take resistance where it comes with life, and swap rings for one hard boss.",
+            "zh-rCN": "剧情不需要抗性满。有生命又带抗性的就穿，遇到难打的首领再临时换戒指。"
+          }
+        },
+        {
+          "problem": {
+            "en": "The boss walks away from your wall.",
+            "zh-rCN": "首领走出了冰墙的范围。"
+          },
+          "fix": {
+            "en": "Then it was not frozen. Mark first, {gem:Ice Nova} until it stops, only then the wall.",
+            "zh-rCN": "说明它没冻住。先挂印记，放 {gem:Ice Nova} 到它不动为止，再立墙。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act5",
+      "name": {
+        "en": "Acts 5 and 6",
+        "zh-rCN": "第 5、6 章"
+      },
+      "from": 53,
+      "to": 65,
+      "acts": [
+        "5",
+        "6"
+      ],
+      "goal": {
+        "en": "The same combo with stronger passives. Collect 40 more Spirit, and plan the change of ascendancy for the end of act 6.",
+        "zh-rCN": "连招不变，天赋更强。再拿 40 精魂，准备在第 6 章末换升华。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Frost Wall",
+            "Considered Casting",
+            "Rising Tempest",
+            "Spell Cascade",
+            "Deliberation"
+          ],
+          "role": {
+            "en": "Kills bosses and tough rares.",
+            "zh-rCN": "打首领和难打的精英。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Raise it with every uncut gem of a higher level before any other skill.",
+            "zh-rCN": "有更高级的未切割宝石，先升它。"
+          }
+        },
+        {
+          "gems": [
+            "Ice Nova",
+            "Ice Bite II",
+            "Freeze",
+            "Rising Tempest"
+          ],
+          "role": {
+            "en": "Freezes.",
+            "zh-rCN": "冻住。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Snap",
+            "Rising Tempest",
+            "Magnified Area II",
+            "Considered Casting"
+          ],
+          "role": {
+            "en": "Blows up what is frozen, and your wall.",
+            "zh-rCN": "引爆冻住的怪，也用来震碎冰墙。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Frost Bomb",
+            "Overabundance I",
+            "Spell Echo",
+            "Potent Exposure"
+          ],
+          "role": {
+            "en": "Lowers resistances, leaves cold infusions.",
+            "zh-rCN": "降抗性，留下冰霜灌注。"
+          },
+          "set": 2
+        },
+        {
+          "gems": [
+            "Orb of Storms",
+            "Unleash",
+            "Overabundance I"
+          ],
+          "role": {
+            "en": "Makes lightning infusions.",
+            "zh-rCN": "产闪电灌注。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Freezing Mark",
+            "Prolonged Duration II",
+            "Eternal Mark",
+            "Charged Mark"
+          ],
+          "role": {
+            "en": "On bosses, before the freeze.",
+            "zh-rCN": "冻首领之前先挂。"
+          },
+          "set": 1,
+          "why": {
+            "en": "The only gem you do not raise.",
+            "zh-rCN": "只有它不升级。"
+          }
+        },
+        {
+          "gems": [
+            "Blasphemy",
+            "Elemental Weakness",
+            "Ritualistic Curse",
+            "Magnified Area II"
+          ],
+          "role": {
+            "en": "Always on, with {gem:Elemental Weakness} inside it.",
+            "zh-rCN": "常开，里面放 {gem:Elemental Weakness}。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Snap",
+          "boss": "Frost Wall"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Secrets of the Orb"
+          ],
+          "why": {
+            "en": "One more orb at a time, so {gem:Orb of Storms} fills your lightning infusions sooner. A little cast speed on the way.",
+            "zh-rCN": "法球上限加一，{gem:Orb of Storms} 攒闪电灌注更快，路上还有一点施法速度。"
+          }
+        },
+        {
+          "names": [
+            "Ice Storm",
+            "Lightning Storm"
+          ],
+          "why": {
+            "en": "Cold and lightning each add some of the other, and both chill and shock get stronger. You deal both with every wall.",
+            "zh-rCN": "冰霜和闪电互相多带一点对方的伤害，冰缓和感电也更强。每道冰墙两种都有。"
+          }
+        },
+        {
+          "names": [
+            "Echoing Frost"
+          ],
+          "why": {
+            "en": "30% elemental damage if you chilled something lately. With this build that is always.",
+            "zh-rCN": "近期冰缓过敌人就加 30% 元素伤害，这套打法等于常驻。"
+          }
+        },
+        {
+          "names": [
+            "Echoing Flames",
+            "Echoing Thunder"
+          ],
+          "why": {
+            "en": "The same for ignite and for shock, one and two steps further. The fire comes from {passive:Climate Change}, the lightning from the wall.",
+            "zh-rCN": "点燃和感电也各有一个，再走一两步就到。火焰来自 {passive:Climate Change}，闪电来自冰墙。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Three levels of all spells, or four of cold spells.",
+            "zh-rCN": "所有法术 +3，或冰霜法术 +4。"
+          },
+          "why": {
+            "en": "Both can be on staffs from item level 55. It is the last big step before maps.",
+            "zh-rCN": "两种都是物品等级 55 起能出，是进异界前最后一次大提升。"
+          },
+          "bases": [
+            "Paralysing Staff",
+            "Sanctified Staff",
+            "Dark Staff"
+          ],
+          "instead": {
+            "en": "Two levels with an extra damage line carries you through as well.",
+            "zh-rCN": "+2 再带一条额外伤害，也够打完剧情。"
+          },
+          "when": {
+            "en": "Look at every staff from level 55 on.",
+            "zh-rCN": "55 级以后，每根长杖都看一眼。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|# to Level of all Cold Spell Skills"
+            ],
+            "atLeast": 1
+          },
+          "only": "start"
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Those levels, with extra elemental damage and cast speed.",
+            "zh-rCN": "上面的等级，再带额外元素伤害和施法速度。"
+          },
+          "why": {
+            "en": "Good enough to start maps with, so this is the one to pay for.",
+            "zh-rCN": "能一直用到刚进异界，值得在这一根上花钱。"
+          },
+          "when": {
+            "en": "At level 55 or 60.",
+            "zh-rCN": "55 级或 60 级。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|# to Level of all Cold Spell Skills",
+              "explicit|Gain #% of Damage as Extra Cold Damage",
+              "explicit|Gain #% of Damage as Extra Fire Damage",
+              "explicit|Gain #% of Damage as Extra Lightning Damage",
+              "explicit|#% increased Cast Speed"
+            ],
+            "atLeast": 3
+          },
+          "only": "rich"
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "The last size there is, with instant recovery on life.",
+            "zh-rCN": "最大号的，生命药剂要立即回复。"
+          },
+          "why": {
+            "en": "You will keep these in maps: worth a few orbs for the right modifier.",
+            "zh-rCN": "进异界还用它们，值得花几个通货洗出想要的词缀。"
+          },
+          "bases": [
+            "Ultimate Life Flask",
+            "Ultimate Mana Flask"
+          ],
+          "when": {
+            "en": "At level 60.",
+            "zh-rCN": "60 级换。"
+          }
+        },
+        {
+          "at": [
+            "helmet",
+            "body",
+            "gloves"
+          ],
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "Life or energy shield with resistances.",
+            "zh-rCN": "生命或能量护盾，再带抗性。"
+          },
+          "why": {
+            "en": "These may last into maps, so now the runes you saved go in: life and resistances.",
+            "zh-rCN": "这几件可能一直穿到异界，攒着的生命和抗性符文现在可以镶了。"
+          },
+          "bases": [
+            "Imperial Robe",
+            "Noble Circlet",
+            "Baroque Gloves"
+          ],
+          "when": {
+            "en": "From level 54.",
+            "zh-rCN": "54 级起。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "explicit|# to maximum Energy Shield (Local)",
+              "explicit|#% increased Energy Shield",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "ring",
+            "belt"
+          ],
+          "slot": {
+            "en": "Rings and belt",
+            "zh-rCN": "戒指和腰带"
+          },
+          "want": {
+            "en": "Life and resistances, Strength on the belt.",
+            "zh-rCN": "生命和抗性，腰带可以带力量。"
+          },
+          "why": {
+            "en": "The cheapest places to fill what your armour lacks.",
+            "zh-rCN": "防具缺什么，在这里补最省。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|#% increased Cast Speed"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "at": [
+            "ring",
+            "belt"
+          ],
+          "slot": {
+            "en": "Rings and belt",
+            "zh-rCN": "戒指和腰带"
+          },
+          "want": {
+            "en": "Life, resistances and cast speed.",
+            "zh-rCN": "生命、抗性和施法速度。"
+          },
+          "why": {
+            "en": "Life and resistances have to come from here if the staff takes most of the currency.",
+            "zh-rCN": "钱大多花在长杖上，生命和抗性就靠这几件。"
+          },
+          "bases": [
+            "Pearl Ring",
+            "Double Belt"
+          ],
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|#% increased Cast Speed"
+            ],
+            "atLeast": 3
+          },
+          "only": "rich"
+        }
+      ],
+      "steps": [
+        {
+          "id": "vial",
+          "text": {
+            "en": "{area:G5_3_1}: clear the Roach Nests for the Mysterious Vial, 5% maximum life.",
+            "zh-rCN": "{area:G5_3_1}：清掉蟑螂巢，得神秘小瓶，最大生命提高 5%。"
+          }
+        },
+        {
+          "id": "thrax",
+          "text": {
+            "en": "{area:G5_6}: kill Thrax for two weapon set points.",
+            "zh-rCN": "{area:G5_6}：击败特雷克斯，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "blight",
+          "text": {
+            "en": "{area:G5_8_2}: the Source of the Blight gives 40 Spirit, 100 in all with acts 1 and 3. That makes room for {gem:Siphon Elements} beside {gem:Blasphemy}. The quest also gives a level 14 uncut skill gem, for {gem:Frost Wall}.",
+            "zh-rCN": "{area:G5_8_2}：菌潮之源给 40 精魂，加上第 1、3 章一共 100，{gem:Blasphemy} 旁边就放得下 {gem:Siphon Elements}。任务还给一颗 14 级未切割技能宝石，升 {gem:Frost Wall}。"
+          }
+        },
+        {
+          "id": "theater",
+          "text": {
+            "en": "{area:G5_4}: the Theater of Flesh, two weapon set points.",
+            "zh-rCN": "{area:G5_4}：血肉剧场，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "church",
+          "text": {
+            "en": "{area:G6_5}: the Church of the Fractured, two weapon set points, spent like normal ones.",
+            "zh-rCN": "{area:G6_5}：破碎之人的教堂，得 2 点武器组天赋，当普通天赋点用。"
+          }
+        },
+        {
+          "id": "beast",
+          "text": {
+            "en": "{area:G6_6_2}: kill the Beast. Then the third trial: change from Chronomancer to Stormweaver there.",
+            "zh-rCN": "{area:G6_6_2}：击败邪兽。接着打第三次试炼，在那里从塑时术师换成风暴编织者。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "Three passives that each give 30% elemental damage, all in one place, and nearly always all on.",
+        "zh-rCN": "三个各加 30% 元素伤害的天赋挨在一起，而且几乎一直都生效。"
+      },
+      "ready": {
+        "before": {
+          "en": "The Beast, in {area:G6_6_2}",
+          "zh-rCN": "{area:G6_6_2} 的邪兽"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "A staff with at least two spell levels",
+              "zh-rCN": "至少 +2 法术等级的长杖"
+            }
+          },
+          {
+            "text": {
+              "en": "The flasks of level 60",
+              "zh-rCN": "60 级的药剂"
+            }
+          },
+          {
+            "text": {
+              "en": "100 Spirit from the three permanent rewards",
+              "zh-rCN": "三个永久奖励凑齐 100 精魂"
+            }
+          },
+          {
+            "text": {
+              "en": "Rings of each {term:resist} in the stash",
+              "zh-rCN": "仓库里备着各种{term:resist}的戒指"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "The boss does not die in one combo.",
+            "zh-rCN": "一套连招打不死首领。"
+          },
+          "fix": {
+            "en": "That is normal with a weak staff. {gem:Orb of Storms} and {gem:Frost Bomb} again at once, stay away until you hold the infusions, then repeat.",
+            "zh-rCN": "长杖差的时候很正常。马上再放 {gem:Orb of Storms} 和 {gem:Frost Bomb}，躲到灌注攒够，再来一轮。"
+          }
+        },
+        {
+          "problem": {
+            "en": "You hold plenty of infusions and lose them.",
+            "zh-rCN": "攒了一堆灌注，结果全没了。"
+          },
+          "fix": {
+            "en": "They last 20 seconds, a little more with {passive:Principal Infusion}. Do not gather them long before the door.",
+            "zh-rCN": "它们只有 20 秒，点了 {passive:Principal Infusion} 会久一点。别在门口太早就开始攒。"
+          }
+        },
+        {
+          "problem": {
+            "en": "One boss kills you in a few hits.",
+            "zh-rCN": "某个首领几下就把你打死。"
+          },
+          "fix": {
+            "en": "See which element it uses and wear the rings for it, for that fight only.",
+            "zh-rCN": "看它打哪种元素，只在这一场换上对应抗性的戒指。"
+          },
+          "kills": true
+        }
+      ]
+    },
+    {
+      "id": "maps",
+      "name": {
+        "en": "Early maps",
+        "zh-rCN": "前期异界"
+      },
+      "from": 65,
+      "to": 78,
+      "acts": [],
+      "goal": {
+        "en": "Fifth supports, cast speed and cheaper spells. This is where the source ends.",
+        "zh-rCN": "开第五个辅助孔，补施法速度，降低魔力消耗。参考的攻略就写到这里。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Frost Wall",
+            "Considered Casting",
+            "Rising Tempest",
+            "Spell Cascade",
+            "Deliberation",
+            "Magnified Area II"
+          ],
+          "role": {
+            "en": "Bosses and tough rares.",
+            "zh-rCN": "打首领和难打的精英。"
+          },
+          "set": 1,
+          "why": {
+            "en": "The first Perfect Jeweller's Orb goes here. {gem:Magnified Area II} wins back the size {gem:Spell Cascade} takes.",
+            "zh-rCN": "第一颗完美工匠石给它。{gem:Magnified Area II} 把 {gem:Spell Cascade} 缩小的范围补回来。"
+          }
+        },
+        {
+          "gems": [
+            "Ice Nova",
+            "Ice Bite II",
+            "Freeze",
+            "Rising Tempest",
+            "Magnified Area II",
+            "Controlled Destruction"
+          ],
+          "role": {
+            "en": "Freezes.",
+            "zh-rCN": "冻住。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Second for a Perfect Jeweller's Orb: reach first, so you can stand further off.",
+            "zh-rCN": "第二颗完美工匠石给它。先要范围，这样能站远一点。"
+          }
+        },
+        {
+          "gems": [
+            "Snap",
+            "Rising Tempest",
+            "Magnified Area II",
+            "Considered Casting",
+            "Controlled Destruction",
+            "Cold Mastery"
+          ],
+          "role": {
+            "en": "Blows up what is frozen, and your wall.",
+            "zh-rCN": "引爆冻住的怪，也用来震碎冰墙。"
+          },
+          "set": 1,
+          "why": {
+            "en": "Third. {gem:Cold Mastery} is one more level of the skill.",
+            "zh-rCN": "第三颗给它。{gem:Cold Mastery} 让技能等级加 1。"
+          }
+        },
+        {
+          "gems": [
+            "Frost Bomb",
+            "Overabundance I",
+            "Spell Cascade",
+            "Potent Exposure",
+            "Cooldown Recovery II"
+          ],
+          "role": {
+            "en": "Lowers resistances, leaves cold infusions.",
+            "zh-rCN": "降抗性，留下冰霜灌注。"
+          },
+          "set": 2,
+          "why": {
+            "en": "{gem:Spell Cascade} takes the place of {gem:Spell Echo}: three spots at once instead of one twice. {gem:Cooldown Recovery II} brings it back sooner.",
+            "zh-rCN": "{gem:Spell Echo} 换成 {gem:Spell Cascade}：一次覆盖三处，不再是一处来两次。{gem:Cooldown Recovery II} 让它冷却更快。"
+          }
+        },
+        {
+          "gems": [
+            "Orb of Storms",
+            "Unleash",
+            "Overabundance I"
+          ],
+          "role": {
+            "en": "Makes lightning infusions.",
+            "zh-rCN": "产闪电灌注。"
+          },
+          "set": 1,
+          "why": {
+            "en": "As before: the lightning infusions of your boss combo.",
+            "zh-rCN": "用法不变，给首领连招攒闪电灌注。"
+          }
+        },
+        {
+          "gems": [
+            "Freezing Mark",
+            "Prolonged Duration II",
+            "Eternal Mark",
+            "Charged Mark",
+            "Efficiency II"
+          ],
+          "role": {
+            "en": "On bosses, before the freeze.",
+            "zh-rCN": "冻首领之前先挂。"
+          },
+          "set": 1,
+          "why": {
+            "en": "{gem:Efficiency II} makes it cheaper. First for Gemcutter's Prisms: {term:quality} raises the bonus it gives.",
+            "zh-rCN": "{gem:Efficiency II} 降低耗魔。宝石匠的棱镜先给它，{term:quality}越高，加成越高。"
+          }
+        },
+        {
+          "gems": [
+            "Blasphemy",
+            "Elemental Weakness",
+            "Ritualistic Curse",
+            "Magnified Area II"
+          ],
+          "role": {
+            "en": "Always on, with {gem:Elemental Weakness} inside it.",
+            "zh-rCN": "常开，里面放 {gem:Elemental Weakness}。"
+          },
+          "why": {
+            "en": "60 of your 100 Spirit.",
+            "zh-rCN": "100 精魂里占 60。"
+          }
+        },
+        {
+          "gems": [
+            "Siphon Elements",
+            "Harmonic Remnants II",
+            "Clarity I"
+          ],
+          "role": {
+            "en": "Always on: now and then an infusion by itself.",
+            "zh-rCN": "常开：时不时白送一个灌注。"
+          },
+          "why": {
+            "en": "A small chance for an infusion whenever you freeze, shock or ignite something. {gem:Harmonic Remnants II} picks them up from further away, {gem:Clarity I} brings mana back. Together with {gem:Blasphemy} exactly 100 Spirit.",
+            "zh-rCN": "冻住、感电、点燃敌人时，有小几率掉一个灌注。{gem:Harmonic Remnants II} 让你离得更远也能捡，{gem:Clarity I} 回魔更快。加上 {gem:Blasphemy} 刚好 100 精魂。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Snap",
+          "boss": "Frost Wall"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Practiced Signs"
+          ],
+          "why": {
+            "en": "Two points beside {passive:Raw Power}, 11% cast speed.",
+            "zh-rCN": "就在 {passive:Raw Power} 旁边，两点拿 11% 施法速度。"
+          }
+        },
+        {
+          "names": [
+            "Exploit the Elements"
+          ],
+          "why": {
+            "en": "Damage against enemies with an ailment, which yours always have: 36% on the way and 24% at the end.",
+            "zh-rCN": "对身上有异常的敌人加伤害，你打的怪总是有：路上 36%，到头再加 24%。"
+          }
+        },
+        {
+          "names": [
+            "Hastening Barrier"
+          ],
+          "why": {
+            "en": "Cast speed, more of it at full life.",
+            "zh-rCN": "施法速度，满血时更多。"
+          }
+        },
+        {
+          "names": [
+            "Efficient Casting"
+          ],
+          "why": {
+            "en": "Spells cost less and mana returns faster: the fifth supports make everything dearer.",
+            "zh-rCN": "法术更省魔，回魔也更快。辅助越多越费魔，正好补上。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Spell levels, then extra cold, fire or lightning damage, then cast speed.",
+            "zh-rCN": "法术等级，然后是额外冰霜、火焰或闪电伤害，再是施法速度。"
+          },
+          "why": {
+            "en": "Still the piece that decides your damage.",
+            "zh-rCN": "伤害高不高，还是看它。"
+          },
+          "bases": [
+            "Dark Staff",
+            "Ravenous Staff"
+          ],
+          "instead": {
+            "en": "The staff that finished the campaign opens the first maps too.",
+            "zh-rCN": "打完剧情的那根，前几张图也够用。"
+          },
+          "when": {
+            "en": "When you have currency for one clear step, not for small ones.",
+            "zh-rCN": "攒够通货一次换个明显更好的，别小步小步地换。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|# to Level of all Cold Spell Skills",
+              "explicit|Gain #% of Damage as Extra Cold Damage",
+              "explicit|Gain #% of Damage as Extra Fire Damage",
+              "explicit|Gain #% of Damage as Extra Lightning Damage",
+              "explicit|#% increased Cast Speed"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Staff",
+            "zh-rCN": "长杖"
+          },
+          "want": {
+            "en": "Spell levels, two lines of extra elemental damage, cast speed.",
+            "zh-rCN": "法术等级、两条额外元素伤害、施法速度。"
+          },
+          "why": {
+            "en": "This is the staff the source's example character ends with, spell damage beside it.",
+            "zh-rCN": "参考攻略的示例角色最后拿的就是这种，另外还带法术伤害。"
+          },
+          "search": {
+            "category": "weapon.staff",
+            "stats": [
+              "explicit|# to Level of all Spell Skills",
+              "explicit|# to Level of all Cold Spell Skills",
+              "explicit|Gain #% of Damage as Extra Cold Damage",
+              "explicit|Gain #% of Damage as Extra Fire Damage",
+              "explicit|Gain #% of Damage as Extra Lightning Damage",
+              "explicit|#% increased Cast Speed",
+              "explicit|#% increased Spell Damage"
+            ],
+            "atLeast": 4
+          },
+          "only": "rich"
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "30% movement speed with life or resistances.",
+            "zh-rCN": "30% 移速，再带生命或抗性。"
+          },
+          "why": {
+            "en": "30% can be found from item level 65.",
+            "zh-rCN": "物品等级 65 起能出 30%。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "body",
+            "helmet"
+          ],
+          "slot": {
+            "en": "Body armour and helmet",
+            "zh-rCN": "胸甲和头盔"
+          },
+          "want": {
+            "en": "High energy shield with life and resistances.",
+            "zh-rCN": "高能量护盾，带生命和抗性。"
+          },
+          "why": {
+            "en": "You still stand near what you freeze. Now is the time to close the gaps in your resistances.",
+            "zh-rCN": "你还是得站在怪附近。现在该把抗性的缺口补上了。"
+          },
+          "bases": [
+            "Vile Robe",
+            "Skycrown Tiara"
+          ],
+          "when": {
+            "en": "At level 65.",
+            "zh-rCN": "65 级。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "explicit|# to maximum Energy Shield (Local)",
+              "explicit|#% increased Energy Shield",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "ring",
+            "gloves",
+            "belt"
+          ],
+          "slot": {
+            "en": "Rings, gloves, belt",
+            "zh-rCN": "戒指、手套、腰带"
+          },
+          "want": {
+            "en": "Life, resistances; cast speed on rings.",
+            "zh-rCN": "生命、抗性，戒指可以带施法速度。"
+          },
+          "why": {
+            "en": "They carry the resistances the staff cannot.",
+            "zh-rCN": "长杖给不了的抗性，都靠它们。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|#% increased Cast Speed"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Spell levels, or Spirit for one more gem.",
+            "zh-rCN": "法术等级，或者精魂，能多开一颗宝石。"
+          },
+          "why": {
+            "en": "The first amulet worth paying for: its levels add to those of the staff.",
+            "zh-rCN": "第一条值得花钱的项链，它的技能等级和长杖的能叠加。"
+          },
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "explicit|# to Level of all Spell Skills"
+            ],
+            "atLeast": 1
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "stormweaver",
+          "text": {
+            "en": "If you have not yet: the third trial, and the change to Stormweaver. Refracted Infusion first, then Constant Gale and Force of Will. Storm's Recollection waits for the last two points.",
+            "zh-rCN": "还没换的话：打第三次试炼，换成风暴编织者。先点折射灌注，再点不息强风和意志的力量，最后 2 点给风暴回忆。"
+          }
+        },
+        {
+          "id": "siphon",
+          "text": {
+            "en": "Turn on {gem:Siphon Elements} with {gem:Harmonic Remnants II} and {gem:Clarity I}.",
+            "zh-rCN": "开 {gem:Siphon Elements}，连 {gem:Harmonic Remnants II} 和 {gem:Clarity I}。"
+          }
+        },
+        {
+          "id": "jeweller",
+          "text": {
+            "en": "Perfect Jeweller's Orbs: {gem:Frost Wall}, {gem:Ice Nova}, {gem:Snap}, {gem:Frost Bomb}, in this order.",
+            "zh-rCN": "完美工匠石按顺序用：{gem:Frost Wall}、{gem:Ice Nova}、{gem:Snap}、{gem:Frost Bomb}。"
+          }
+        },
+        {
+          "id": "prisms",
+          "text": {
+            "en": "Gemcutter's Prisms: {gem:Freezing Mark}, {gem:Frost Wall}, {gem:Ice Nova}, {gem:Frost Bomb}.",
+            "zh-rCN": "宝石匠的棱镜按顺序用：{gem:Freezing Mark}、{gem:Frost Wall}、{gem:Ice Nova}、{gem:Frost Bomb}。"
+          }
+        },
+        {
+          "id": "next",
+          "text": {
+            "en": "Look for the setup you want for later {term:maps} before you spend much: this one is written for the first of them only.",
+            "zh-rCN": "花大钱之前，先想好后期{term:maps}用什么配置：这一套只写到前期。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "The change to Stormweaver: every cold infusion you pick up also brings another kind, so the wall needs less preparing.",
+        "zh-rCN": "换成风暴编织者：每捡一个冰霜灌注，还会多得一个别的种类，立墙前的准备少很多。"
+      },
+      "ready": {
+        "before": {
+          "en": "Harder {term:maps}",
+          "zh-rCN": "更高阶的{term:maps}"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Stormweaver, with at least Refracted Infusion",
+              "zh-rCN": "已经换成风暴编织者，至少点了折射灌注"
+            }
+          },
+          {
+            "text": {
+              "en": "Five supports on {gem:Frost Wall}",
+              "zh-rCN": "{gem:Frost Wall} 有五颗辅助"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Blasphemy} and {gem:Siphon Elements} both on",
+              "zh-rCN": "{gem:Blasphemy} 和 {gem:Siphon Elements} 都开着"
+            }
+          },
+          {
+            "text": {
+              "en": "Boots with 25% movement speed or more",
+              "zh-rCN": "移速 25% 以上的鞋子"
+            }
+          },
+          {
+            "text": {
+              "en": "A plan for what comes after this guide",
+              "zh-rCN": "想好这篇攻略之后怎么走"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "A rare kills you while you prepare the combo.",
+            "zh-rCN": "准备连招的时候被精英打死。"
+          },
+          "fix": {
+            "en": "Rares need less: {gem:Ice Nova} until frozen, one {gem:Frost Wall}, {gem:Snap}. Keep the full seven steps for bosses.",
+            "zh-rCN": "打精英不用全套：{gem:Ice Nova} 冻住，立一道 {gem:Frost Wall}，放 {gem:Snap}。七步连招留给首领。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "Mana runs out since you added supports.",
+            "zh-rCN": "加了辅助以后魔力不够用。"
+          },
+          "fix": {
+            "en": "{passive:Efficient Casting} first, and {gem:Clarity I} on {gem:Siphon Elements}. Then the mana flask.",
+            "zh-rCN": "先点 {passive:Efficient Casting}，{gem:Siphon Elements} 连上 {gem:Clarity I}，再看魔力药剂。"
+          }
+        },
+        {
+          "problem": {
+            "en": "{gem:Siphon Elements} cannot be turned on.",
+            "zh-rCN": "{gem:Siphon Elements} 开不了。"
+          },
+          "fix": {
+            "en": "It and {gem:Clarity I} take 40 Spirit, {gem:Blasphemy} 60. Go back for the reward you missed: {area:G1_12}, {area:G3_7} or {area:G5_8_2}.",
+            "zh-rCN": "它加 {gem:Clarity I} 要 40 精魂，{gem:Blasphemy} 要 60。回去补漏掉的奖励：{area:G1_12}、{area:G3_7} 或 {area:G5_8_2}。"
+          }
+        }
+      ]
+    }
+  ],
+  "unverified": [
+    {
+      "en": "The source stops at early maps. Its author has not written what comes after, so neither do we: plan on a new setup for later maps.",
+      "zh-rCN": "参考的攻略只写到前期异界，后面的部分作者还没更新，所以这里也没有。打后期异界要另找配置。"
+    },
+    {
+      "en": "The tree and the build code here stay Chronomancer to the end. The change to Stormweaver is only told in words.",
+      "zh-rCN": "这里的天赋图和构筑代码从头到尾都是塑时术师，换风暴编织者只写在文字里。"
+    },
+    {
+      "en": "The source counts on a staff with +2 levels in act 1 and +3 from level 25. In the 1.0 data we have, a staff gets +2 to all spells from item level 33 and +3 from 55. Take what you find.",
+      "zh-rCN": "参考的攻略说第 1 章就有 +2 法杖，25 级能赌到 +3。我们手上的 1.0 数据里，长杖的所有法术 +2 要物品等级 33，+3 要 55。有多少用多少。"
+    },
+    {
+      "en": "The levels each chapter covers and the order of the passives from act 3 on are ours. We have not played this build ourselves.",
+      "zh-rCN": "每章的等级，以及第 3 章以后天赋的先后，是我们自己排的。这套我们没有亲自玩过。"
+    },
+    {
+      "en": "What to do with the second trial's two points, and where the third trial is best done: the source does not say.",
+      "zh-rCN": "第二次试炼的 2 点怎么用、第三次试炼去哪打最好，参考的攻略没有写。"
+    }
+  ],
+  "ours": [
+    "Ascendancy Chronomancer: all four files of the source are Chronomancer's; its change to Stormweaver is told in words only.",
+    "Stage levels: 31 from the source; 1-15, 45, 53 and 65 as area levels go; 78 from the 92 + 9 passives of the last file and 24 quest points.",
+    "Act 1: which gem to make first ({gem} order Contagion, Volcano, Frost Bomb): all three are of tier 1, Essence Drain is not to be had before level 6.",
+    "Where each uncut gem comes from (Rust King level 3, act 1 quest level 5, Kabala or act 2 quest level 7, Rootdredge level 9) and the two Lesser Jeweller's Orbs: the campaign data's.",
+    "Spirit: Blasphemy with one curse reserves 60, Siphon Elements 30, Clarity I 10; 30 + 30 + 40 from quests is exactly 100. So Blasphemy waits for act 3's bog. The numbers are the game data's.",
+    "Order of the passives from act 3 on and their split over the chapters: the source has them in one file for acts 3 to 6.",
+    "Reasons for passives and supports: put together from their own stats and texts; that Climate Change's fire ignites for Echoing Flames is our conclusion.",
+    "Gear: item levels of spell levels, extra damage and movement speed, all bases and their levels: the game data's. Flask level 4: the game data's.",
+    "Rich: only the buying of the same pieces earlier; what to look for is the source's stat order and the gear its files end with.",
+    "Weapon set points past the nine of each set are spent like normal ones: follows from the source's 92 + 9 passives.",
+    "Act 4: Potent Exposure before Spell Echo with two sockets.",
+    "Six points after the third trial are the first three of the four Stormweaver passives the source orders.",
+    "Shroud, in the source's early maps file, is left out: in the game's data it needs a dagger, the build holds a staff.",
+    "The quest choices are the source's; Kabala relic, Kaom's Lesson and the rest checked by their stats in the passive tree data."
+  ]
+}

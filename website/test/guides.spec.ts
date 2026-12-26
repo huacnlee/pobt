@@ -90,7 +90,8 @@ describe("a guide's page", () => {
           expect(decode(html)).toContain(c.author);
         }
         // nothing of the site's or the game's data as it is stored
-        const text = decode(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " "));
+        // (a guide's own title may be "[1.0] …")
+        const text = b.credits.reduce((s, c) => s.replaceAll(c.title, ""), decode(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ")));
         expect(text).not.toMatch(/[{}[\]]|(?<!尚未按 [\d.]+ )核对|未核实/);
         // every name has its card, and its picture where the site has the game's
         const { cards, tencent } = JSON.parse(/id="cards">([\s\S]+?)<\/script>/.exec(html)![1]!) as { cards: Record<string, Card>; tencent: TencentWords };

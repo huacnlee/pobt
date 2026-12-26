@@ -171,9 +171,13 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .vendor { margin-top: 14px !important; text-align: center; }
 .vendor button { padding: 0 18px; background: #0f1013; border: 1px solid var(--trim); color: var(--gold-hi); line-height: 36px; }
 .behind { color: #e8a13c; }
-.key { display: flex; gap: 20px; font-size: 14px; color: var(--muted); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--muted); }
 .key span::before { content: ''; display: inline-block; width: 24px; height: 4px; margin-right: 8px; vertical-align: middle; background: #ffe9a8; box-shadow: 0 0 8px 1px #ffb52e; }
 .key .had::before { background: #b9a370; box-shadow: none; }
+/* the weapon sets' colours are those of the pictures (scripts/guide-pictures.page.ts) */
+.s1 { --set: #ff4d3d; } .s2 { --set: #39e08a; }
+.key .s1::before, .key .s2::before { background: var(--set); box-shadow: 0 0 8px 1px var(--set); }
+.of-set { margin-bottom: 6px !important; color: var(--set); font-size: 14px; }
 
 /* ---- where to go, and before the boss */
 .route ol { counter-reset: n; }

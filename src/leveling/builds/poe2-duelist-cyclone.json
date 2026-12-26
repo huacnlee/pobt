@@ -1,0 +1,5051 @@
+{
+  "format": 1,
+  "id": "poe2-duelist-cyclone",
+  "game": "poe2",
+  "patch": "1.0.1",
+  "checked": "2026-12-26",
+  "credits": [
+    {
+      "author": "Ronarray",
+      "title": "[1.0] Cyclone / Charged Slash, Master at Arms Duelist",
+      "link": "https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter",
+      "updated": "2026-12-26",
+      "note": {
+        "en": "The whole build: links and passives by level range, the uniques Cyclone needs, and the order of stats on gear.",
+        "zh-rCN": "整套构筑：各等级段的连线和天赋、旋风斩需要的传奇，以及装备词缀的先后。"
+      }
+    }
+  ],
+  "class": "Duelist",
+  "ascendancy": "Master at Arms",
+  "icon": "Cyclone",
+  "name": {
+    "en": "Cyclone Duelist",
+    "zh-rCN": "决斗者旋风斩"
+  },
+  "promise": {
+    "en": "Level with a spinning lightning slash, then become the whirlwind.",
+    "zh-rCN": "先用带电的旋身斩练级，装备齐了再转起来。"
+  },
+  "summary": {
+    "en": "{gem:Bloodied Blade} puts you in a stance and {gem:Charged Slash} does the killing through the campaign. {gem:Cyclone} takes over once you own the uniques that make it work, and not before.",
+    "zh-rCN": "剧情里用 {gem:Bloodied Blade} 进姿态，靠 {gem:Charged Slash} 杀怪。凑齐关键传奇以后才换 {gem:Cyclone}，没齐之前别换。"
+  },
+  "suits": {
+    "en": "Players who like to stand in the pack with a big sword and do not mind waiting for the skill in the title.",
+    "zh-rCN": "适合喜欢拿大剑贴脸打，又愿意等装备齐了再玩主角技能的人。"
+  },
+  "facts": {
+    "difficulty": {
+      "en": "Medium. Two keys while leveling; later a short opening before each boss.",
+      "zh-rCN": "中等。练级两个键，后面打首领前要先走一小套起手。"
+    },
+    "cost": {
+      "en": "Little on {gem:Charged Slash}. {gem:Cyclone} waits for uniques that can be dear early in a league.",
+      "zh-rCN": "用 {gem:Charged Slash} 花不了多少。{gem:Cyclone} 要等传奇，赛季初可能很贵。"
+    },
+    "online": {
+      "en": "{gem:Charged Slash} from the first minutes. {gem:Cyclone} from level 27, when {unique:Hiltless} can be worn, if you own {unique:Wake of Destruction} too.",
+      "zh-rCN": "{gem:Charged Slash} 开局就能玩。{gem:Cyclone} 等 27 级能用 {unique:Hiltless}，而且手上有 {unique:Wake of Destruction} 才行。"
+    }
+  },
+  "tags": {
+    "difficulty": "medium",
+    "cost": "later",
+    "keys": 3
+  },
+  "why": [
+    {
+      "what": {
+        "en": "Why not Cyclone from the start",
+        "zh-rCN": "为什么不一开始就玩旋风斩"
+      },
+      "because": {
+        "en": "On its own it hits weakly. It wants shocked ground under you, which {unique:Wake of Destruction} leaves as you walk, and Blood Stance, which {unique:Hiltless} stands in for and {unique:Greentusk} lets you enter quickly.",
+        "zh-rCN": "它单独用伤害很低。它要脚下有感电地面，{unique:Wake of Destruction} 走路就会留下；还要血姿态，{unique:Hiltless} 能直接顶替，{unique:Greentusk} 能让你很快进入。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why Charged Slash first",
+        "zh-rCN": "为什么先用充能斩"
+      },
+      "because": {
+        "en": "It needs no item at all. Used from Ready Stance it becomes a spin that also throws chaining lightning, so one skill clears packs and kills bosses.",
+        "zh-rCN": "它不需要任何装备。在准备姿态下用，会变成旋身斩，还放出连锁的闪电，清怪和打首领都靠它。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why Master at Arms",
+        "zh-rCN": "为什么选这个升华"
+      },
+      "because": {
+        "en": "{passive:Manifold Master} gives a third {term:weaponset}. The big sword stays in set 1, and a pair of small swords waits in set 3 only to open the fight.",
+        "zh-rCN": "{passive:Manifold Master} 多给一个{term:weaponset}。大剑留在组一，组三放两把小剑，专门用来起手。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why a two-handed sword",
+        "zh-rCN": "为什么用双手剑"
+      },
+      "because": {
+        "en": "The guide's page found it better for damage than two swords, and the first passives you take only help two-handed weapons.",
+        "zh-rCN": "参考的攻略认为它比双持伤害高，而且最先点的几个天赋只加双手武器。"
+      }
+    },
+    {
+      "what": {
+        "en": "Why physical damage on everything",
+        "zh-rCN": "为什么什么都先看物理伤害"
+      },
+      "because": {
+        "en": "{gem:Cyclone} takes on the element of the ground it passes over, so physical damage from your gear serves it whatever the ground is.",
+        "zh-rCN": "{gem:Cyclone} 会带上脚下地面的元素，所以装备上的物理伤害怎么都用得上。"
+      }
+    }
+  ],
+  "strengths": [
+    {
+      "en": "The leveling skill needs no unique.",
+      "zh-rCN": "练级技能不需要传奇。"
+    },
+    {
+      "en": "Clears packs and kills single targets with the same buttons.",
+      "zh-rCN": "清怪和打单体用同一套按键。"
+    },
+    {
+      "en": "Many kinds of gear work.",
+      "zh-rCN": "能用的装备选择多。"
+    }
+  ],
+  "weaknesses": [
+    {
+      "en": "{gem:Cyclone} without its uniques is a trap.",
+      "zh-rCN": "没有关键传奇就换 {gem:Cyclone}，是个坑。"
+    },
+    {
+      "en": "You must keep an eye on stances and {term:charges}.",
+      "zh-rCN": "要留意姿态和{term:charges}。"
+    },
+    {
+      "en": "The key uniques can cost a lot early in a league.",
+      "zh-rCN": "关键传奇在赛季初可能很贵。"
+    }
+  ],
+  "rotation": [
+    {
+      "when": {
+        "en": "Leveling: everything",
+        "zh-rCN": "练级：打什么都一样"
+      },
+      "gems": [
+        "Bloodied Blade",
+        "Charged Slash"
+      ],
+      "how": {
+        "en": "Hold {gem:Bloodied Blade} until you stand ready, press {gem:Charged Slash} at once, repeat.",
+        "zh-rCN": "按住 {gem:Bloodied Blade} 进准备姿态，马上按 {gem:Charged Slash}，重复。"
+      }
+    },
+    {
+      "when": {
+        "en": "Leveling: a hard target",
+        "zh-rCN": "练级：打硬的"
+      },
+      "gems": [
+        "Parry",
+        "Bloodied Blade",
+        "Charged Slash"
+      ],
+      "how": {
+        "en": "{gem:Parry} a hit, answer with {gem:Bloodied Blade}: that is Blood Stance. Then {gem:Charged Slash}.",
+        "zh-rCN": "先用 {gem:Parry} 挡一下，接 {gem:Bloodied Blade}，就进了血姿态，再打 {gem:Charged Slash}。"
+      }
+    },
+    {
+      "when": {
+        "en": "With Cyclone: packs",
+        "zh-rCN": "换旋风斩后：清小怪"
+      },
+      "gems": [
+        "Cyclone"
+      ],
+      "how": {
+        "en": "Hold it and steer through the pack. {gem:Intimidate} only when you want more.",
+        "zh-rCN": "按住从怪堆里转过去。想更猛再喊 {gem:Intimidate}。"
+      }
+    },
+    {
+      "when": {
+        "en": "With Cyclone: bosses",
+        "zh-rCN": "换旋风斩后：打首领"
+      },
+      "gems": [
+        "Engage",
+        "Gladiator's Prowess",
+        "Cyclone"
+      ],
+      "how": {
+        "en": "{gem:Engage}, {gem:Gladiator's Prowess}, then spin. Do the opening again every 6 to 8 seconds.",
+        "zh-rCN": "先 {gem:Engage}，再 {gem:Gladiator's Prowess}，然后开转。每 6 到 8 秒重新起手一次。"
+      }
+    }
+  ],
+  "mechanics": [
+    {
+      "en": "Do not swap to {gem:Cyclone} before you own {unique:Wake of Destruction} and {unique:Hiltless}, or {unique:Wake of Destruction} and {unique:Greentusk}. Until then stay on {gem:Charged Slash}, for the whole campaign if need be.",
+      "zh-rCN": "没有 {unique:Wake of Destruction} 加 {unique:Hiltless}，或者 {unique:Wake of Destruction} 加 {unique:Greentusk}，就别换 {gem:Cyclone}。没凑齐就一直用 {gem:Charged Slash}，打完整个剧情也行。"
+    },
+    {
+      "en": "Holding {gem:Bloodied Blade} puts you in Ready Stance. If it used up a parry or a frenzy charge, it is Blood Stance instead, which counts as Ready Stance too.",
+      "zh-rCN": "按住 {gem:Bloodied Blade} 会进准备姿态。如果它消耗了招架效果或狂怒球，进的就是血姿态，血姿态也算准备姿态。"
+    },
+    {
+      "en": "{unique:Hiltless} makes you count as in Blood Stance without entering it. Its price: each attack costs you 8% of your life as physical damage.",
+      "zh-rCN": "{unique:Hiltless} 让你不用进血姿态也按血姿态算。代价是每次攻击都会受到相当于生命 8% 的物理伤害。"
+    },
+    {
+      "en": "{unique:Greentusk} in the off hand makes {gem:Engage} parry by itself. {gem:Engage} on a parried enemy gives a frenzy charge, and {gem:Gladiator's Prowess} spends it to enter Blood and Sand Stance together. One is enough; a second only saves effort.",
+      "zh-rCN": "副手拿 {unique:Greentusk}，{gem:Engage} 命中就自带招架效果。打中带这个效果的敌人会得到狂怒球，{gem:Gladiator's Prowess} 用掉它，血姿态和沙姿态一起进。一把就够，第二把只是更顺手。"
+    },
+    {
+      "en": "Tie {gem:Engage} and {gem:Gladiator's Prowess} to {term:weaponset} 3 only, and every other skill to set 1. {gem:Gladiator's Prowess} needs a sword in each hand.",
+      "zh-rCN": "{gem:Engage} 和 {gem:Gladiator's Prowess} 只绑{term:weaponset}三，其余技能都绑组一。{gem:Gladiator's Prowess} 必须双持剑才能用。"
+    },
+    {
+      "en": "{gem:Cyclone} works with a two-handed sword or two swords, not with a sword and a buckler.",
+      "zh-rCN": "{gem:Cyclone} 要双手剑或双持剑，单手剑配小盾用不了。"
+    },
+    {
+      "en": "No {unique:Wake of Destruction}? {gem:Blade Conduit} also leaves shocked ground, at the cost of one more button.",
+      "zh-rCN": "没有 {unique:Wake of Destruction} 时，{gem:Blade Conduit} 也能留下感电地面，只是多按一个键。"
+    }
+  ],
+  "ascend": [
+    {
+      "names": [
+        "Manifold Master"
+      ],
+      "when": {
+        "en": "First trial, act 2",
+        "zh-rCN": "第二章，第一次试炼"
+      },
+      "why": {
+        "en": "The third weapon set. It also gives a free mastery for each set: take {passive:Weapon Mastery: Determination} for set 1, which strengthens a strike every 6 seconds and makes a parry last longer.",
+        "zh-rCN": "给第三个武器组。每组还白送一个专精：组一先选 {passive:Weapon Mastery: Determination}，每 6 秒强化一次打击，招架效果也更久。"
+      },
+      "stage": "act2"
+    },
+    {
+      "names": [
+        "Formative Years"
+      ],
+      "when": {
+        "en": "Second trial, act 3",
+        "zh-rCN": "第三章，第二次试炼"
+      },
+      "why": {
+        "en": "Choose {gem:Blood of the Arena}: your physical hits then heal you by the blood the target has lost.",
+        "zh-rCN": "选 {gem:Blood of the Arena}：物理击中会按目标的失血量给你回血。"
+      },
+      "stage": "act3"
+    },
+    {
+      "names": [
+        "Traditions of Combat"
+      ],
+      "when": {
+        "en": "Third trial, by the end of the campaign if you can clear it",
+        "zh-rCN": "第三次试炼，能打过就在剧情结束前做"
+      },
+      "why": {
+        "en": "Choose the Vaal Artefacts first: weapons ask for 30% less attributes. In maps change to the Karui Artefacts for 200 life.",
+        "zh-rCN": "先选瓦尔神器，武器的属性需求降 30%。进异界后换成卡鲁神器，加 200 生命。"
+      },
+      "stage": "act5"
+    },
+    {
+      "names": [
+        "Defensive Styles"
+      ],
+      "when": {
+        "en": "Fourth trial, in maps",
+        "zh-rCN": "第四次试炼，异界阶段"
+      },
+      "why": {
+        "en": "Choose the one that lets leeched life go above your maximum. For set 1 change the mastery to {passive:Weapon Mastery: Conviction}: physical hits are rolled twice and the better one counts.",
+        "zh-rCN": "选让偷取的生命能超过上限的那个。组一的专精换成 {passive:Weapon Mastery: Conviction}：物理击中掷两次，取高的。"
+      },
+      "stage": "maps"
+    }
+  ],
+  "variants": {
+    "start": {
+      "en": "A league's first character: {gem:Charged Slash} through the campaign, {gem:Cyclone} when its uniques are cheap enough.",
+      "zh-rCN": "赛季第一个号：剧情全程 {gem:Charged Slash}，关键传奇便宜了再换 {gem:Cyclone}。"
+    },
+    "rich": {
+      "en": "A character with currency: the uniques bought ahead, {gem:Cyclone} from level 27, and the fast version in late maps.",
+      "zh-rCN": "有通货的号：提前买好传奇，27 级起玩 {gem:Cyclone}，后期异界换成快刷版。"
+    }
+  },
+  "compare": [
+    {
+      "what": {
+        "en": "Skill in the campaign",
+        "zh-rCN": "剧情主技能"
+      },
+      "start": {
+        "en": "{gem:Charged Slash} to the end",
+        "zh-rCN": "{gem:Charged Slash} 打到底"
+      },
+      "rich": {
+        "en": "{gem:Cyclone} from level 27, with both uniques on",
+        "zh-rCN": "两件传奇都穿上，27 级起 {gem:Cyclone}"
+      }
+    },
+    {
+      "what": {
+        "en": "Sword",
+        "zh-rCN": "剑"
+      },
+      "start": {
+        "en": "The two-handed sword with the most physical damage",
+        "zh-rCN": "物理伤害最高的双手剑"
+      },
+      "rich": {
+        "en": "{unique:Hiltless}, then a bought rare",
+        "zh-rCN": "{unique:Hiltless}，之后买稀有双手剑"
+      }
+    },
+    {
+      "what": {
+        "en": "Boots",
+        "zh-rCN": "鞋子"
+      },
+      "start": {
+        "en": "Movement speed, until {unique:Wake of Destruction} is affordable",
+        "zh-rCN": "先穿带移速的，买得起再换 {unique:Wake of Destruction}"
+      },
+      "rich": {
+        "en": "{unique:Wake of Destruction} at level 16",
+        "zh-rCN": "16 级就穿 {unique:Wake of Destruction}"
+      }
+    },
+    {
+      "what": {
+        "en": "Weapon set 3",
+        "zh-rCN": "武器组三"
+      },
+      "start": {
+        "en": "Any two swords, one {unique:Greentusk} when you can",
+        "zh-rCN": "随便两把单手剑，有条件换一把 {unique:Greentusk}"
+      },
+      "rich": {
+        "en": "Two {unique:Greentusk}",
+        "zh-rCN": "两把 {unique:Greentusk}"
+      }
+    },
+    {
+      "what": {
+        "en": "Late maps",
+        "zh-rCN": "后期异界"
+      },
+      "start": {
+        "en": "{unique:Blood Price} and more armour",
+        "zh-rCN": "{unique:Blood Price}，再堆护甲"
+      },
+      "rich": {
+        "en": "{unique:Constricting Command} and {unique:The Fallen Formation}: faster, and always {term:surrounded}",
+        "zh-rCN": "{unique:Constricting Command} 加 {unique:The Fallen Formation}：更快，几乎一直算{term:surrounded}"
+      }
+    }
+  ],
+  "first": [
+    {
+      "text": {
+        "en": "Do not play {gem:Cyclone} yet. First own {unique:Wake of Destruction} and {unique:Hiltless}, or {unique:Wake of Destruction} and {unique:Greentusk}. Until then: {gem:Charged Slash}.",
+        "zh-rCN": "先别玩 {gem:Cyclone}。要先有 {unique:Wake of Destruction} 加 {unique:Hiltless}，或者 {unique:Wake of Destruction} 加 {unique:Greentusk}。在那之前只用 {gem:Charged Slash}。"
+      }
+    },
+    {
+      "text": {
+        "en": "Every better {term:uncut} goes into {gem:Charged Slash} first, then {gem:Bloodied Blade}.",
+        "zh-rCN": "更高级的{term:uncut}先给 {gem:Charged Slash}，再给 {gem:Bloodied Blade}。"
+      }
+    },
+    {
+      "text": {
+        "en": "A two-handed sword of your level with physical damage.",
+        "zh-rCN": "当前等级、带物理伤害的双手剑。"
+      },
+      "only": "start"
+    },
+    {
+      "text": {
+        "en": "Boots with movement speed, then physical damage on rings and gloves.",
+        "zh-rCN": "带移速的鞋子，然后是戒指和手套上的物理伤害。"
+      },
+      "only": "start"
+    },
+    {
+      "text": {
+        "en": "{unique:Wake of Destruction} for level 16 and {unique:Hiltless} for level 27.",
+        "zh-rCN": "16 级穿的 {unique:Wake of Destruction}，27 级用的 {unique:Hiltless}。"
+      },
+      "only": "rich"
+    },
+    {
+      "text": {
+        "en": "{unique:Greentusk}, wearable at level 10; a second one later.",
+        "zh-rCN": "{unique:Greentusk}，10 级就能用，第二把以后再说。"
+      },
+      "only": "rich"
+    }
+  ],
+  "stages": [
+    {
+      "id": "act1",
+      "name": {
+        "en": "Act 1",
+        "zh-rCN": "第 1 章"
+      },
+      "from": 1,
+      "to": 15,
+      "acts": [
+        "1"
+      ],
+      "goal": {
+        "en": "Learn the two-key combo and keep a two-handed sword of your level. Leave {gem:Cyclone} alone: it is weak until you own {unique:Wake of Destruction}, plus {unique:Hiltless} or {unique:Greentusk}.",
+        "zh-rCN": "练熟两个键的连招，双手剑跟着等级换。先别惦记 {gem:Cyclone}：没有 {unique:Wake of Destruction} 配上 {unique:Hiltless} 或 {unique:Greentusk}，它很弱。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Charged Slash",
+            "Rapid Attacks I",
+            "Elemental Armament I",
+            "Lightning Attunement"
+          ],
+          "role": {
+            "en": "Does the damage.",
+            "zh-rCN": "主要伤害。"
+          },
+          "why": {
+            "en": "Only the version used from a stance spins and throws lightning, so never press it cold. The hit is lightning: {gem:Lightning Attunement} adds more of it, {gem:Elemental Armament I} raises it, {gem:Rapid Attacks I} gets you back to the next one sooner.",
+            "zh-rCN": "在姿态里用才会旋身放电，别直接裸按。它打的是闪电伤害：{gem:Lightning Attunement} 再加闪电，{gem:Elemental Armament I} 提高它，{gem:Rapid Attacks I} 让你更快打下一轮。"
+          }
+        },
+        {
+          "gems": [
+            "Bloodied Blade",
+            "Rage I",
+            "Rapid Attacks I"
+          ],
+          "role": {
+            "en": "Puts you in the stance.",
+            "zh-rCN": "用来进姿态。"
+          },
+          "why": {
+            "en": "Hold the key after the two cuts and you stand ready. {gem:Rage I} comes first here: every hit builds {term:rage}, which adds attack damage. {gem:Rapid Attacks I} shortens the wait before the big hit.",
+            "zh-rCN": "砍完两下继续按住，就进准备姿态。这里先连 {gem:Rage I}：每次命中都攒{term:rage}，提高攻击伤害。{gem:Rapid Attacks I} 让起手更短。"
+          }
+        },
+        {
+          "gems": [
+            "Shroud"
+          ],
+          "role": {
+            "en": "Escape.",
+            "zh-rCN": "保命位移。"
+          },
+          "why": {
+            "en": "A dash that hides you and leaves blinded enemies behind. You can press it in the middle of another skill, so use it when a big swing starts.",
+            "zh-rCN": "一段冲刺，让你隐身，身后的敌人致盲。放别的技能时也能按，看到大招起手就用。"
+          }
+        },
+        {
+          "gems": [
+            "Intimidate",
+            "Tireless"
+          ],
+          "role": {
+            "en": "A shout, from level 6.",
+            "zh-rCN": "战吼，6 级起。"
+          },
+          "why": {
+            "en": "Your next melee hits send out a shockwave. {gem:Tireless} sometimes keeps the count from dropping. For rares and bosses; you do not need it for every pack.",
+            "zh-rCN": "接下来几次近战命中会放出冲击波。{gem:Tireless} 有几率不扣次数。留给精英和首领，小怪不用每次都喊。"
+          }
+        },
+        {
+          "gems": [
+            "Parry"
+          ],
+          "role": {
+            "en": "For Blood Stance on hard targets.",
+            "zh-rCN": "打硬怪时进血姿态。"
+          },
+          "why": {
+            "en": "A buckler or a one-handed sword in {term:weaponset} 2 gives it. After a parry, {gem:Bloodied Blade} puts you in Blood Stance: the guide's page calls that the strongest start this early.",
+            "zh-rCN": "{term:weaponset}二放小盾或单手剑就有这个技能。招架成功后接 {gem:Bloodied Blade} 就进血姿态，参考的攻略认为这是前期最高伤害的起手。"
+          },
+          "set": 2,
+          "optional": true
+        },
+        {
+          "gems": [
+            "Sword Slash",
+            "Concentrated Area",
+            "Brutality I"
+          ],
+          "role": {
+            "en": "The plain attack.",
+            "zh-rCN": "普通攻击。"
+          },
+          "why": {
+            "en": "For the first minutes, or when mana is out. It throws a shockwave if you use it in Ready Stance; the two supports make that hurt more.",
+            "zh-rCN": "开局几分钟，或者没魔力时用。准备姿态下会放冲击波，两个辅助让它更疼。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Herald of Ash"
+          ],
+          "role": {
+            "en": "The first Spirit gem, always on.",
+            "zh-rCN": "第一颗精魂宝石，常开。"
+          },
+          "why": {
+            "en": "Needs the 30 {term:spirit} from {area:G1_12}. Damage left over from a kill burns the enemies beside it. Nothing to press.",
+            "zh-rCN": "要 {area:G1_12} 给的 30 {term:spirit}。打死怪时溢出的伤害会点燃旁边的怪，不用按。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Charged Slash"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Overwhelm"
+          ],
+          "why": {
+            "en": "Your first goal. Five small passives of 10% two-handed damage lead to it and it gives 25% more, all for the sword you hold. The five attribute passives before them: take what your sword or gems ask for.",
+            "zh-rCN": "第一个目标。前面连着 5 个双手武器伤害小点，每个 10%，它自己再加 25%，手里的双手剑全吃到。再前面有 5 个属性点，剑或宝石缺什么就点什么。"
+          }
+        },
+        {
+          "names": [
+            "Finality"
+          ],
+          "why": {
+            "en": "Next one down. It gives 60% more damage against enemies on low life, and two passives of 24% come before it: rares and bosses lose their last part quickly.",
+            "zh-rCN": "接着点它。对低血敌人伤害提高 60%，前面两个小点各 24%，精英和首领最后一截血掉得很快。"
+          }
+        },
+        {
+          "names": [
+            "Devastation"
+          ],
+          "why": {
+            "en": "Beside {passive:Overwhelm}: 12% more area and 15% area damage for attacks. The slash hits more of the pack.",
+            "zh-rCN": "就在 {passive:Overwhelm} 旁边：攻击范围大 12%，范围伤害加 15%，一刀能多扫到几只。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Two-handed sword",
+            "zh-rCN": "双手剑"
+          },
+          "want": {
+            "en": "The most physical damage you can find. Then levels of melee skills, attack speed, and lightning or cold damage last.",
+            "zh-rCN": "物理伤害越高越好。其次是近战技能等级、攻速，闪电或冰霜附加伤害排最后。"
+          },
+          "why": {
+            "en": "Every skill you press hits with the sword, so nothing else adds as much.",
+            "zh-rCN": "你按的技能都靠剑打伤害，别的装备都比不上它。"
+          },
+          "when": {
+            "en": "Look again at levels 5 and 9. {base:Vampiric Longsword} also gives life back as you hit.",
+            "zh-rCN": "5 级和 9 级各看一次。{base:Vampiric Longsword} 打人还能回血。"
+          },
+          "instead": {
+            "en": "No good drop: buy the vendor's plain one of your level and spend your orbs on it.",
+            "zh-rCN": "没掉好的就买商人那把当前等级的白装，把通货用上去。"
+          },
+          "search": {
+            "category": "weapon.twosword",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|# to Level of all Melee Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 1
+          },
+          "bases": [
+            "Bastard Sword",
+            "Vampiric Longsword"
+          ]
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed. Life or resistances only after that.",
+            "zh-rCN": "移动速度第一，然后才是生命或抗性。"
+          },
+          "why": {
+            "en": "You fight in arm's reach: getting there and getting away are both your legs.",
+            "zh-rCN": "你要贴脸打，冲上去和撤下来都靠腿。"
+          },
+          "when": {
+            "en": "Any faster pair, whatever else it has.",
+            "zh-rCN": "有更快的就换，别的词缀不管。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Added physical damage to attacks, then life.",
+            "zh-rCN": "攻击附加物理伤害，其次生命。"
+          },
+          "why": {
+            "en": "{base:Iron Ring} has it on every copy, and early swords are so weak that it shows.",
+            "zh-rCN": "{base:Iron Ring} 每枚都自带，前期的剑很弱，加这一点就看得出来。"
+          },
+          "when": {
+            "en": "For cold resistance before the act's last boss, if you have none elsewhere.",
+            "zh-rCN": "打章末首领前别处凑不出冰抗，就换一枚冰抗的。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 1
+          },
+          "bases": [
+            "Iron Ring"
+          ]
+        },
+        {
+          "at": [
+            "gloves"
+          ],
+          "slot": {
+            "en": "Gloves",
+            "zh-rCN": "手套"
+          },
+          "want": {
+            "en": "Added physical damage, attack speed, then life.",
+            "zh-rCN": "附加物理伤害、攻速，再看生命。"
+          },
+          "why": {
+            "en": "The only armour piece that also makes you hit harder.",
+            "zh-rCN": "防具里只有它还能提高你的伤害。"
+          },
+          "search": {
+            "category": "armour.gloves",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "explicit|#% increased Attack Speed",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "body",
+            "helmet"
+          ],
+          "slot": {
+            "en": "Body armour and helmet",
+            "zh-rCN": "胸甲与头盔"
+          },
+          "want": {
+            "en": "Life on both, on a base with armour. Cold resistance before the last boss.",
+            "zh-rCN": "两件都要生命，选带护甲的底子。打章末首领前补冰抗。"
+          },
+          "why": {
+            "en": "You stand next to what you hit. The act's last boss deals physical and cold damage.",
+            "zh-rCN": "你就站在怪面前。章末首领打的是物理和冰霜伤害。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "amulet",
+            "belt"
+          ],
+          "slot": {
+            "en": "Amulet and belt",
+            "zh-rCN": "项链与腰带"
+          },
+          "want": {
+            "en": "The attribute you lack on the amulet; {base:Rawhide Belt} for better life flasks.",
+            "zh-rCN": "项链补缺的属性，腰带用 {base:Rawhide Belt}，生命药剂回得更多。"
+          },
+          "why": {
+            "en": "Swords and gems ask for strength and dexterity: the amulet is where a gap is closed.",
+            "zh-rCN": "剑和宝石要力量和敏捷，缺口就靠项链补。"
+          },
+          "when": {
+            "en": "Levels of melee skills on an amulet beat any attribute.",
+            "zh-rCN": "项链带近战技能等级，比属性更值。"
+          },
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "explicit|# to Level of all Melee Skills",
+              "explicit|# to Strength",
+              "explicit|# to Dexterity",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 1
+          },
+          "bases": [
+            "Rawhide Belt",
+            "Amber Amulet",
+            "Jade Amulet"
+          ]
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "One of life, one of mana, of your level.",
+            "zh-rCN": "一瓶生命一瓶魔力，用当前等级的。"
+          },
+          "why": {
+            "en": "They give back a fixed amount, so an old flask soon does nothing.",
+            "zh-rCN": "药剂回的是固定数值，旧的很快就不顶用。"
+          },
+          "when": {
+            "en": "At levels 4 and 10.",
+            "zh-rCN": "4 级、10 级各换一次。"
+          },
+          "bases": [
+            "Medium Life Flask",
+            "Greater Life Flask",
+            "Medium Mana Flask",
+            "Greater Mana Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "gems",
+          "text": {
+            "en": "{area:G1_1}: make {gem:Charged Slash} and {gem:Bloodied Blade} from your first uncut skill gems.",
+            "zh-rCN": "{area:G1_1}：头两颗未切割技能宝石做 {gem:Charged Slash} 和 {gem:Bloodied Blade}。"
+          }
+        },
+        {
+          "id": "beira",
+          "text": {
+            "en": "{area:G1_2}: kill Beira for cold resistance.",
+            "zh-rCN": "{area:G1_2}：击败腐败兽群的贝拉，得冰霜抗性。"
+          }
+        },
+        {
+          "id": "shout",
+          "text": {
+            "en": "{area:G1_6}: from level 6 make {gem:Intimidate}.",
+            "zh-rCN": "{area:G1_6}：到 6 级就做 {gem:Intimidate}。"
+          }
+        },
+        {
+          "id": "crow",
+          "text": {
+            "en": "{area:G1_11}: kill the Crowbell for two weapon set passive points.",
+            "zh-rCN": "{area:G1_11}：击败悬铃巨鸦，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "mists",
+          "text": {
+            "en": "{area:G1_12}: kill the King in the Mists for 30 Spirit, then make {gem:Herald of Ash}.",
+            "zh-rCN": "{area:G1_12}：击败迷雾之王，得 30 精魂，做 {gem:Herald of Ash}。"
+          }
+        },
+        {
+          "id": "una",
+          "text": {
+            "en": "{area:G1_13_1}: Una's Hut, two weapon set passive points.",
+            "zh-rCN": "{area:G1_13_1}：乌娜的小屋，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "candle",
+          "text": {
+            "en": "{area:G1_15}: kill Candlemass for 20 life before Count Geonor.",
+            "zh-rCN": "{area:G1_15}：打吉恩诺伯爵之前，先击败烛火雕像，得 20 生命。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{passive:Overwhelm}: with the way to it, 75% increased damage for your sword.",
+        "zh-rCN": "点到 {passive:Overwhelm}：连同路上的小点，双手剑伤害一共提高 75%。"
+      },
+      "ready": {
+        "before": {
+          "en": "Count Geonor, {area:G1_15}",
+          "zh-rCN": "{area:G1_15} 的吉恩诺伯爵"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "{passive:Overwhelm}",
+              "zh-rCN": "点好 {passive:Overwhelm}"
+            }
+          },
+          {
+            "text": {
+              "en": "Some cold {term:resist}: Beira's reward and one item",
+              "zh-rCN": "一些冰霜{term:resist}：贝拉的奖励加一件装备"
+            }
+          },
+          {
+            "text": {
+              "en": "A two-handed sword from level 9 or later",
+              "zh-rCN": "9 级以后的双手剑"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Shroud} on a key",
+              "zh-rCN": "{gem:Shroud} 已绑好键"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "{gem:Charged Slash} is a small swing with no lightning.",
+            "zh-rCN": "{gem:Charged Slash} 只是普通一刀，不放电。"
+          },
+          "fix": {
+            "en": "You pressed it outside the stance. Keep {gem:Bloodied Blade} held down until you stand still in the pose, then press.",
+            "zh-rCN": "你没进姿态就按了。{gem:Bloodied Blade} 按住别松，摆好架势再按。"
+          }
+        },
+        {
+          "problem": {
+            "en": "You save up for {gem:Cyclone}.",
+            "zh-rCN": "一心攒着要玩 {gem:Cyclone}。"
+          },
+          "fix": {
+            "en": "Do not. Without {unique:Wake of Destruction}, plus {unique:Hiltless} or {unique:Greentusk} it kills slower than what you have. Put every gem into {gem:Charged Slash}.",
+            "zh-rCN": "别攒。没有 {unique:Wake of Destruction} 配上 {unique:Hiltless} 或 {unique:Greentusk}，它还不如现在的技能。宝石都给 {gem:Charged Slash}。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Count Geonor kills you.",
+            "zh-rCN": "死在吉恩诺伯爵手里。"
+          },
+          "fix": {
+            "en": "He deals physical and cold damage. Wear cold resistance, dash out with {gem:Shroud}, and do not hold a stance in front of him.",
+            "zh-rCN": "他打物理和冰霜。穿上冰抗，用 {gem:Shroud} 躲开，别在他面前一直摆架势。"
+          },
+          "kills": true
+        }
+      ]
+    },
+    {
+      "id": "act2",
+      "name": {
+        "en": "Act 2, to the first trial",
+        "zh-rCN": "第 2 章，第一次试炼前"
+      },
+      "from": 15,
+      "to": 23,
+      "acts": [
+        "2"
+      ],
+      "goal": {
+        "en": "Take the first trial for the third weapon set. {gem:Cyclone} can be made at level 22: leave it in the bag.",
+        "zh-rCN": "打第一次试炼，拿第三个武器组。22 级能做 {gem:Cyclone} 了，先放着别用。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Charged Slash",
+            "Rapid Attacks I",
+            "Elemental Armament I",
+            "Lightning Attunement"
+          ],
+          "role": {
+            "en": "Does the damage.",
+            "zh-rCN": "主要伤害。"
+          },
+          "why": {
+            "en": "Nothing to change yet. Raise its level before any other gem's: the hits come from here.",
+            "zh-rCN": "暂时不用改。升级宝石先升它，伤害全靠它。"
+          }
+        },
+        {
+          "gems": [
+            "Bloodied Blade",
+            "Rage I",
+            "Rapid Attacks I"
+          ],
+          "role": {
+            "en": "Puts you in the stance.",
+            "zh-rCN": "用来进姿态。"
+          },
+          "why": {
+            "en": "The same as before: hold it, then press the slash. It also keeps {term:rage} up between packs.",
+            "zh-rCN": "和之前一样，按住再接斩击。怪堆之间{term:rage}也靠它续。"
+          }
+        },
+        {
+          "gems": [
+            "Shroud"
+          ],
+          "role": {
+            "en": "Escape.",
+            "zh-rCN": "保命位移。"
+          },
+          "why": {
+            "en": "Dash out when a boss winds up. Unique monsters are blinded in a much wider circle, so it also helps when you stay close.",
+            "zh-rCN": "首领蓄力就冲开。传奇怪在更大的范围内都会被致盲，留在旁边也有用。"
+          }
+        },
+        {
+          "gems": [
+            "Intimidate",
+            "Tireless"
+          ],
+          "role": {
+            "en": "Shout before rares and bosses.",
+            "zh-rCN": "打精英和首领前喊一声。"
+          },
+          "why": {
+            "en": "Warcries do not break your stance: hold {gem:Bloodied Blade}, shout, then slash.",
+            "zh-rCN": "战吼不会打断姿态：按住 {gem:Bloodied Blade}，喊一声，再斩。"
+          }
+        },
+        {
+          "gems": [
+            "Parry"
+          ],
+          "role": {
+            "en": "For Blood Stance.",
+            "zh-rCN": "用来进血姿态。"
+          },
+          "why": {
+            "en": "Parry, {gem:Bloodied Blade}, {gem:Charged Slash}. Practise it on slow, heavy enemies.",
+            "zh-rCN": "招架，{gem:Bloodied Blade}，{gem:Charged Slash}。先拿出手慢的大怪练。"
+          },
+          "set": 2,
+          "optional": true
+        },
+        {
+          "gems": [
+            "Herald of Ash"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "It takes 30 {term:spirit}, all you have for now.",
+            "zh-rCN": "占 30 {term:spirit}，目前刚好用完。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Charged Slash"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Guts and Glory",
+            "Armed to the Teeth"
+          ],
+          "why": {
+            "en": "Two notables beside your start. {passive:Guts and Glory} gives 15% attack damage and more after a kill; {passive:Armed to the Teeth} gives 15% melee damage, and with a two-handed sword 15% area as well.",
+            "zh-rCN": "起点旁边的两个。{passive:Guts and Glory} 加 15% 攻击伤害，杀怪后更高；{passive:Armed to the Teeth} 加 15% 近战伤害，拿双手剑时范围也大 15%。"
+          }
+        },
+        {
+          "names": [
+            "Colossal Weapon"
+          ],
+          "why": {
+            "en": "One point past {passive:Overwhelm}: 12% more area for attacks and 10 strength.",
+            "zh-rCN": "{passive:Overwhelm} 再走一步就到：攻击范围加 12%，外加 10 力量。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Two-handed sword",
+            "zh-rCN": "双手剑"
+          },
+          "want": {
+            "en": "{base:Rippled Longsword} with physical damage.",
+            "zh-rCN": "带物理伤害的 {base:Rippled Longsword}。"
+          },
+          "why": {
+            "en": "Its top hit is half as high again as the level 9 sword's.",
+            "zh-rCN": "最高伤害比 9 级那把高出一半。"
+          },
+          "when": {
+            "en": "At level 16.",
+            "zh-rCN": "16 级。"
+          },
+          "instead": {
+            "en": "A level 9 sword with two good damage lines still wins over a bare new one.",
+            "zh-rCN": "9 级的剑有两条好伤害词缀，就比新的白装强。"
+          },
+          "search": {
+            "category": "weapon.twosword",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|# to Level of all Melee Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 1
+          },
+          "bases": [
+            "Rippled Longsword"
+          ],
+          "set": 1
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "The boots for {gem:Cyclone}: shocked ground wherever you walk.",
+            "zh-rCN": "给 {gem:Cyclone} 准备的鞋：走到哪，感电地面留到哪。"
+          },
+          "why": {
+            "en": "One half of what {gem:Cyclone} waits for. The lightning damage to attacks helps {gem:Charged Slash} already.",
+            "zh-rCN": "这是 {gem:Cyclone} 要等的一半。附加的闪电伤害现在就能帮 {gem:Charged Slash}。"
+          },
+          "instead": {
+            "en": "Rare boots with movement speed; you lose nothing while {gem:Charged Slash} is your skill.",
+            "zh-rCN": "穿带移速的稀有鞋，用 {gem:Charged Slash} 的时候一点不亏。"
+          },
+          "uniques": [
+            "Wake of Destruction"
+          ],
+          "only": "rich"
+        },
+        {
+          "at": [
+            "weapon",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Swords for weapon set 3",
+            "zh-rCN": "武器组三的剑"
+          },
+          "want": {
+            "en": "One in the off hand: {gem:Engage} then parries for you.",
+            "zh-rCN": "放一把在副手：{gem:Engage} 就能替你招架。"
+          },
+          "why": {
+            "en": "No waiting for an enemy to swing. {gem:Engage}, {gem:Bloodied Blade}, and you are in Blood Stance.",
+            "zh-rCN": "不用等敌人出手。{gem:Engage} 接 {gem:Bloodied Blade} 就进血姿态。"
+          },
+          "when": {
+            "en": "Wearable at level 10. Until the trial gives you set 3, keep it in set 2.",
+            "zh-rCN": "10 级就能用。试炼给第三个武器组之前，先放组二。"
+          },
+          "instead": {
+            "en": "A buckler in set 2 and your own parry do the same.",
+            "zh-rCN": "组二放小盾，自己招架，效果一样。"
+          },
+          "uniques": [
+            "Greentusk"
+          ],
+          "only": "rich"
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "More movement speed, then life or resistance.",
+            "zh-rCN": "更高移速，然后生命或抗性。"
+          },
+          "why": {
+            "en": "This act has the widest areas so far.",
+            "zh-rCN": "这一章的地图比前面大得多。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "at": [
+            "ring",
+            "gloves"
+          ],
+          "slot": {
+            "en": "Rings and gloves",
+            "zh-rCN": "戒指与手套"
+          },
+          "want": {
+            "en": "Added physical damage; attack speed on the gloves.",
+            "zh-rCN": "附加物理伤害，手套再要攻速。"
+          },
+          "why": {
+            "en": "Cheap damage while swords change slowly.",
+            "zh-rCN": "剑换得慢的时候，这是最便宜的伤害。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "The next size.",
+            "zh-rCN": "换大一号。"
+          },
+          "why": {
+            "en": "Your life has grown past the old ones.",
+            "zh-rCN": "生命涨了，旧药剂跟不上。"
+          },
+          "when": {
+            "en": "At level 16.",
+            "zh-rCN": "16 级。"
+          },
+          "bases": [
+            "Grand Life Flask",
+            "Grand Mana Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "key",
+          "text": {
+            "en": "{area:G2_2}: Balbala gives the key of the first trial. Later areas give a better one, but you want this ascendancy early.",
+            "zh-rCN": "{area:G2_2}：击败叛徒贝尔巴拉，拿第一次试炼的钥匙。后面也能拿到更好的，但这个升华越早越好。"
+          }
+        },
+        {
+          "id": "kabala",
+          "text": {
+            "en": "{area:G2_4_1}: kill Kabala for two weapon set passive points.",
+            "zh-rCN": "{area:G2_4_1}：击败狂蟒女王卡芭菈，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "relics",
+          "text": {
+            "en": "{area:G2_6}: place both relics for a lasting bonus to charms.",
+            "zh-rCN": "{area:G2_6}：放好两件圣物，护符永久变强。"
+          }
+        },
+        {
+          "id": "trial",
+          "text": {
+            "en": "{area:G2_13}: first trial. Take {passive:Manifold Master} and {passive:Weapon Mastery: Determination} for set 1.",
+            "zh-rCN": "{area:G2_13}：第一次试炼。点 {passive:Manifold Master}，组一选 {passive:Weapon Mastery: Determination}。"
+          }
+        },
+        {
+          "id": "nocyclone",
+          "text": {
+            "en": "{area:G2_4_1}: at level 22 you could make {gem:Cyclone}. Do not play it before {unique:Wake of Destruction}, plus {unique:Hiltless} or {unique:Greentusk}.",
+            "zh-rCN": "{area:G2_4_1}：22 级能做 {gem:Cyclone} 了。没有 {unique:Wake of Destruction} 配上 {unique:Hiltless} 或 {unique:Greentusk} 就别用。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{passive:Manifold Master}: every skill can have its own weapon from now on.",
+        "zh-rCN": "点出 {passive:Manifold Master}：从此每个技能都能用自己的武器。"
+      },
+      "ready": {
+        "before": {
+          "en": "The first trial, {area:G2_13}",
+          "zh-rCN": "{area:G2_13} 的第一次试炼"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Level 22 or so",
+              "zh-rCN": "22 级左右"
+            }
+          },
+          {
+            "text": {
+              "en": "{base:Rippled Longsword} or better",
+              "zh-rCN": "{base:Rippled Longsword} 或更好的剑"
+            }
+          },
+          {
+            "text": {
+              "en": "Life flask of level 16",
+              "zh-rCN": "16 级的生命药剂"
+            }
+          },
+          {
+            "text": {
+              "en": "{unique:Wake of Destruction} on your feet",
+              "zh-rCN": "穿上 {unique:Wake of Destruction}"
+            },
+            "only": "rich"
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You swapped to {gem:Cyclone} at level 22 and now everything lives longer than you.",
+            "zh-rCN": "22 级就换了 {gem:Cyclone}，结果怪没死你先死。"
+          },
+          "fix": {
+            "en": "Go back to {gem:Charged Slash}. Swap only with {unique:Wake of Destruction}, plus {unique:Hiltless} or {unique:Greentusk} in hand.",
+            "zh-rCN": "换回 {gem:Charged Slash}。手里有 {unique:Wake of Destruction} 配上 {unique:Hiltless} 或 {unique:Greentusk} 再换。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "Skills use the wrong weapon after the trial.",
+            "zh-rCN": "试炼之后技能用错武器。"
+          },
+          "fix": {
+            "en": "Open the skill panel: with {passive:Manifold Master} each skill needs its {term:weaponset} ticked. {gem:Charged Slash} belongs to set 1.",
+            "zh-rCN": "打开技能面板：点了 {passive:Manifold Master} 后，每个技能都要勾好{term:weaponset}。{gem:Charged Slash} 用组一。"
+          }
+        },
+        {
+          "problem": {
+            "en": "You cannot wear the next sword.",
+            "zh-rCN": "下一把剑穿不上。"
+          },
+          "fix": {
+            "en": "Change some of the free attribute passives, or wear an amulet with what you lack. {passive:Manifold Master} also lowers what weapons ask for by 20%.",
+            "zh-rCN": "把自选属性点改一改，或者戴一条补属性的项链。{passive:Manifold Master} 也会把武器的属性需求降 20%。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act2b",
+      "name": {
+        "en": "Act 2, after the trial",
+        "zh-rCN": "第 2 章，试炼之后"
+      },
+      "from": 23,
+      "to": 32,
+      "acts": [
+        "2"
+      ],
+      "goal": {
+        "en": "Stronger supports for {gem:Charged Slash}. {gem:Cyclone} waits until level 27, when {unique:Hiltless} can be worn, and only with {unique:Wake of Destruction} on your feet as well.",
+        "zh-rCN": "给 {gem:Charged Slash} 换更好的辅助。{gem:Cyclone} 等到 27 级能用 {unique:Hiltless} 了再说，而且脚上要有 {unique:Wake of Destruction}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Charged Slash",
+            "Lightning Attunement",
+            "Elemental Armament II",
+            "Rapid Attacks I"
+          ],
+          "role": {
+            "en": "Does the damage.",
+            "zh-rCN": "主要伤害。"
+          },
+          "why": {
+            "en": "{gem:Elemental Armament II} is the better copy of the one you had: change it first.",
+            "zh-rCN": "{gem:Elemental Armament II} 是原来那颗的升级版，先换它。"
+          }
+        },
+        {
+          "gems": [
+            "Bloodied Blade",
+            "Defensive Stance",
+            "Rapid Attacks I",
+            "Ancestral Advantage"
+          ],
+          "role": {
+            "en": "Puts you in the stance.",
+            "zh-rCN": "用来进姿态。"
+          },
+          "why": {
+            "en": "Now it also protects you. {gem:Defensive Stance} gives Guard each time you take the pose. {gem:Ancestral Advantage} makes the next strike after using up a parry call two spirits that repeat it: that strike should be the slash.",
+            "zh-rCN": "现在它还能保命。每次摆架势，{gem:Defensive Stance} 都给你一层防护。消耗招架效果后，{gem:Ancestral Advantage} 让下一次打击召出两个先祖跟着再打一次，这一下留给斩击。"
+          }
+        },
+        {
+          "gems": [
+            "Intimidate",
+            "Tireless"
+          ],
+          "role": {
+            "en": "Shout before rares and bosses.",
+            "zh-rCN": "打精英和首领前喊一声。"
+          },
+          "why": {
+            "en": "Unchanged. Shout from the pose, not before it.",
+            "zh-rCN": "不变。先摆好架势再喊。"
+          }
+        },
+        {
+          "gems": [
+            "Shroud"
+          ],
+          "role": {
+            "en": "Escape.",
+            "zh-rCN": "保命位移。"
+          },
+          "why": {
+            "en": "Unchanged. Bosses in this act chain their attacks: keep it ready.",
+            "zh-rCN": "不变。这一章首领会连着出手，留着别乱用。"
+          }
+        },
+        {
+          "gems": [
+            "Parry"
+          ],
+          "role": {
+            "en": "For Blood Stance, and for the spirits.",
+            "zh-rCN": "进血姿态，也为了召先祖。"
+          },
+          "why": {
+            "en": "Worth learning now: {gem:Ancestral Advantage} only wakes when a parry is used up.",
+            "zh-rCN": "现在值得练了：要消耗招架效果，{gem:Ancestral Advantage} 才生效。"
+          },
+          "set": 2,
+          "optional": true
+        },
+        {
+          "gems": [
+            "Herald of Ash",
+            "Magnified Area I"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "{gem:Magnified Area I} makes the fire reach more of the pack.",
+            "zh-rCN": "{gem:Magnified Area I} 让火烧到更多怪。"
+          }
+        },
+        {
+          "gems": [
+            "Cyclone",
+            "Rapid Attacks I",
+            "Burgeon I",
+            "Ancestral Call I"
+          ],
+          "role": {
+            "en": "Only from level 27, only with both uniques.",
+            "zh-rCN": "27 级以后，两件传奇齐了才用。"
+          },
+          "why": {
+            "en": "With {unique:Wake of Destruction} the spin turns to lightning over your own shocked ground; with {unique:Hiltless} it throws blood waves as if from Blood Stance. {gem:Burgeon I} pays for spinning longer, {gem:Ancestral Call I} adds a strong hit every few seconds. If it feels weak, go back to the slash.",
+            "zh-rCN": "穿着 {unique:Wake of Destruction}，在自己留下的感电地面上转就带闪电；拿着 {unique:Hiltless}，就像在血姿态里一样放出血浪。转得越久 {gem:Burgeon I} 加得越多，{gem:Ancestral Call I} 每隔几秒来一下重的。觉得弱就换回斩击。"
+          },
+          "only": "rich",
+          "optional": true,
+          "set": 1
+        }
+      ],
+      "main": [
+        {
+          "clear": "Charged Slash"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Curved Weapon"
+          ],
+          "why": {
+            "en": "One point past {passive:Overwhelm}: accuracy, and 10 dexterity for the next sword.",
+            "zh-rCN": "{passive:Overwhelm} 旁边一步：命中，加 10 敏捷，方便穿下一把剑。"
+          }
+        },
+        {
+          "names": [
+            "Spirit of Daresso"
+          ],
+          "why": {
+            "en": "Sword skills used from Ready Stance have a 20% chance to happen twice. {gem:Charged Slash} is always used from it. Nine attribute passives lead here: fix what your gear lacks.",
+            "zh-rCN": "准备姿态下用的剑技有 20% 几率再放一次，{gem:Charged Slash} 每次都吃得到。路上有 9 个属性点，装备缺什么就点什么。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Two-handed sword",
+            "zh-rCN": "双手剑"
+          },
+          "want": {
+            "en": "Blood Stance without the work: as long as you hold it, skills act as if you were in it.",
+            "zh-rCN": "不用起手的血姿态：只要拿着它，技能就按血姿态算。"
+          },
+          "why": {
+            "en": "90 to 130% physical damage and attack speed at level 27, and it is the other half of what {gem:Cyclone} waits for.",
+            "zh-rCN": "27 级就有 90 到 130% 物理和攻速，也是 {gem:Cyclone} 要等的另一半。"
+          },
+          "when": {
+            "en": "It can be dear or not for sale at all early in a league. Do not wait for it.",
+            "zh-rCN": "赛季初可能很贵，甚至买不到，别干等。"
+          },
+          "instead": {
+            "en": "{base:Ritual Sword} at 23 or {base:Arced Blade} at 27 with physical damage, and stay on {gem:Charged Slash}.",
+            "zh-rCN": "用带物理的 {base:Ritual Sword}（23 级）或 {base:Arced Blade}（27 级），继续玩 {gem:Charged Slash}。"
+          },
+          "uniques": [
+            "Hiltless"
+          ],
+          "set": 1
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Two-handed sword, rare",
+            "zh-rCN": "稀有双手剑"
+          },
+          "want": {
+            "en": "Physical damage twice if you can: one line in percent, one added.",
+            "zh-rCN": "最好有两条物理：一条百分比，一条附加。"
+          },
+          "why": {
+            "en": "Two new bases come within four levels.",
+            "zh-rCN": "4 级之内会出两种新底子。"
+          },
+          "when": {
+            "en": "Levels 23 and 27.",
+            "zh-rCN": "23 级和 27 级。"
+          },
+          "search": {
+            "category": "weapon.twosword",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|# to Level of all Melee Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Ritual Sword",
+            "Arced Blade"
+          ],
+          "set": 1,
+          "only": "start"
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Shocked ground as you walk. Buy it when it is cheap, wear it at once.",
+            "zh-rCN": "走路留感电地面。便宜了就买，买了就穿。"
+          },
+          "why": {
+            "en": "Needed before any {gem:Cyclone}. Enemies on that ground take more damage from every hit.",
+            "zh-rCN": "玩 {gem:Cyclone} 之前必须有。站在上面的敌人会感电，受到的伤害更高。"
+          },
+          "instead": {
+            "en": "Rare boots with movement speed and life, and {gem:Charged Slash}.",
+            "zh-rCN": "带移速和生命的稀有鞋，技能继续用 {gem:Charged Slash}。"
+          },
+          "uniques": [
+            "Wake of Destruction"
+          ]
+        },
+        {
+          "at": [
+            "amulet",
+            "ring"
+          ],
+          "slot": {
+            "en": "Amulet and rings",
+            "zh-rCN": "项链与戒指"
+          },
+          "want": {
+            "en": "Levels of melee skills on the amulet; physical damage and lightning resistance on the rings.",
+            "zh-rCN": "项链要近战技能等级，戒指要附加物理和闪电抗性。"
+          },
+          "why": {
+            "en": "The act's last boss deals lightning damage.",
+            "zh-rCN": "章末首领打闪电伤害。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Topaz Ring",
+            "Stellar Amulet"
+          ]
+        },
+        {
+          "at": [
+            "body",
+            "helmet",
+            "gloves"
+          ],
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "Life on every piece, resistances next.",
+            "zh-rCN": "每件都要生命，其次抗性。"
+          },
+          "why": {
+            "en": "You hold still for a moment each time you take the pose: life is what forgives it.",
+            "zh-rCN": "每次摆架势都要停一下，生命多才扛得住。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "The next size of both.",
+            "zh-rCN": "两瓶都换大一号。"
+          },
+          "why": {
+            "en": "With {unique:Hiltless} you hurt yourself on every attack: the life flask matters even more.",
+            "zh-rCN": "用 {unique:Hiltless} 每次攻击都自伤，生命药剂更重要。"
+          },
+          "when": {
+            "en": "Levels 23 and 30.",
+            "zh-rCN": "23 级和 30 级。"
+          },
+          "bases": [
+            "Giant Life Flask",
+            "Colossal Life Flask",
+            "Giant Mana Flask",
+            "Colossal Mana Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "letter",
+          "text": {
+            "en": "{area:G2_8}: find the Final Letter for two weapon set passive points.",
+            "zh-rCN": "{area:G2_8}：找到最后的书信，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "swap",
+          "text": {
+            "en": "{area:G2_8}: level 27, {unique:Wake of Destruction} and {unique:Hiltless} worn? Only now try {gem:Cyclone}. Missing one: stay on {gem:Charged Slash}.",
+            "zh-rCN": "{area:G2_8}：到 27 级，{unique:Wake of Destruction} 和 {unique:Hiltless} 都穿上了？这时才试 {gem:Cyclone}。缺一件就继续用 {gem:Charged Slash}。"
+          }
+        },
+        {
+          "id": "sisters",
+          "text": {
+            "en": "{area:G2_9_2}: the Sisters of Garukhan give lightning resistance.",
+            "zh-rCN": "{area:G2_9_2}：格鲁坎的姐妹给闪电抗性。"
+          }
+        },
+        {
+          "id": "jamanra",
+          "text": {
+            "en": "{area:G2_12}: Jamanra, with lightning resistance on two pieces.",
+            "zh-rCN": "{area:G2_12}：打亚曼拉，两件装备带闪电抗性。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{passive:Spirit of Daresso}: one slash in five comes twice.",
+        "zh-rCN": "{passive:Spirit of Daresso}：五刀里有一刀会多放一次。"
+      },
+      "ready": {
+        "before": {
+          "en": "Jamanra, {area:G2_12}",
+          "zh-rCN": "{area:G2_12} 的亚曼拉"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Lightning {term:resist}: the Sisters and two pieces",
+              "zh-rCN": "闪电{term:resist}：姐妹的奖励加两件装备"
+            }
+          },
+          {
+            "text": {
+              "en": "{passive:Spirit of Daresso}",
+              "zh-rCN": "点好 {passive:Spirit of Daresso}"
+            }
+          },
+          {
+            "text": {
+              "en": "A two-handed sword from level 23 or 27",
+              "zh-rCN": "23 级或 27 级的双手剑"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Elemental Armament II} linked",
+              "zh-rCN": "连上 {gem:Elemental Armament II}"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You swapped to {gem:Cyclone} with only one of the uniques, or none.",
+            "zh-rCN": "传奇只有一件，甚至一件没有，就换了 {gem:Cyclone}。"
+          },
+          "fix": {
+            "en": "That is how this build dies. {gem:Charged Slash} carries the whole campaign; put it back.",
+            "zh-rCN": "这个流派就是这么死的。{gem:Charged Slash} 能打完整个剧情，换回来。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "Your life drops while nobody hits you.",
+            "zh-rCN": "没人打你，血却一直掉。"
+          },
+          "fix": {
+            "en": "That is {unique:Hiltless}: 8% of your life as physical damage per attack. Do not swing at the air, drink before you are low, and change the sword if it keeps killing you.",
+            "zh-rCN": "这是 {unique:Hiltless} 的代价：每次攻击受到生命 8% 的物理伤害。别对着空气挥，早点喝药，老是死就换把剑。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "The spirits never appear.",
+            "zh-rCN": "先祖一直不出来。"
+          },
+          "fix": {
+            "en": "{gem:Ancestral Advantage} needs a parry used up by {gem:Bloodied Blade}. Without parrying, that socket does nothing.",
+            "zh-rCN": "{gem:Ancestral Advantage} 要 {gem:Bloodied Blade} 消耗招架效果才触发。你不招架，它就没用。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act3",
+      "name": {
+        "en": "Act 3",
+        "zh-rCN": "第 3 章"
+      },
+      "from": 32,
+      "to": 46,
+      "acts": [
+        "3"
+      ],
+      "goal": {
+        "en": "Rage, attack speed and the second trial. {gem:Charged Slash} stays the skill until the uniques for {gem:Cyclone} are yours.",
+        "zh-rCN": "堆怒火和攻速，打第二次试炼。{gem:Cyclone} 的传奇没齐，就继续用 {gem:Charged Slash}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Charged Slash",
+            "Lightning Attunement",
+            "Elemental Armament II",
+            "Rapid Attacks I"
+          ],
+          "role": {
+            "en": "Does the damage.",
+            "zh-rCN": "主要伤害。"
+          },
+          "why": {
+            "en": "Same supports, higher levels. Bosses: Blood Stance first if you can, then slash until it ends.",
+            "zh-rCN": "辅助不变，继续升级。打首领尽量先进血姿态，再接着斩。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Bloodied Blade",
+            "Defensive Stance",
+            "Rapid Attacks I",
+            "Ancestral Advantage"
+          ],
+          "role": {
+            "en": "Puts you in the stance.",
+            "zh-rCN": "用来进姿态。"
+          },
+          "why": {
+            "en": "Same links. With {unique:Greentusk} you need no parry of your own: {gem:Engage}, then this, and you stand in Blood Stance.",
+            "zh-rCN": "连线不变。有 {unique:Greentusk} 就不用自己招架：{gem:Engage} 接它，直接进血姿态。"
+          }
+        },
+        {
+          "gems": [
+            "Intimidate",
+            "Tireless"
+          ],
+          "role": {
+            "en": "Shout before rares and bosses.",
+            "zh-rCN": "打精英和首领前喊一声。"
+          },
+          "why": {
+            "en": "The shockwaves come from your melee hits, so shout when the pack is around you.",
+            "zh-rCN": "冲击波跟着近战命中放，怪围上来再喊。"
+          }
+        },
+        {
+          "gems": [
+            "Shroud"
+          ],
+          "role": {
+            "en": "Escape.",
+            "zh-rCN": "保命位移。"
+          },
+          "why": {
+            "en": "The act's last boss uses fire, cold and lightning in turn: keep the dash for the big ones.",
+            "zh-rCN": "章末首领火、冰、电轮着来，冲刺留着躲大招。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash",
+            "Magnified Area I"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "Still the easy choice for packs.",
+            "zh-rCN": "清小怪还是它最省心。"
+          }
+        },
+        {
+          "gems": [
+            "Attrition"
+          ],
+          "role": {
+            "en": "A second Spirit gem, for bosses.",
+            "zh-rCN": "第二颗精魂宝石，打首领用。"
+          },
+          "why": {
+            "en": "30 {term:spirit} more come in {area:G3_7}. The longer you fight a rare or a boss, the harder you hit it, and in the end it dies early.",
+            "zh-rCN": "{area:G3_7} 再给 30 {term:spirit}。对精英和首领，打得越久伤害越高，最后还能提前斩杀。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Cyclone",
+            "Rapid Attacks I",
+            "Burgeon I",
+            "Ancestral Call I"
+          ],
+          "role": {
+            "en": "Your main skill, once both uniques are on.",
+            "zh-rCN": "两件传奇都穿上后的主技能。"
+          },
+          "why": {
+            "en": "You need {unique:Wake of Destruction} for the ground and {unique:Hiltless} or {unique:Greentusk} for the stance. Hold it and walk through packs.",
+            "zh-rCN": "地面靠 {unique:Wake of Destruction}，姿态靠 {unique:Hiltless} 或 {unique:Greentusk}。按住从怪堆里穿过去。"
+          },
+          "set": 1,
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "Engage",
+            "Rapid Attacks I",
+            "Rage I"
+          ],
+          "role": {
+            "en": "Opens the fight, from set 3.",
+            "zh-rCN": "起手，用武器组三。"
+          },
+          "why": {
+            "en": "On a parried enemy it bursts and gives you a frenzy charge. {unique:Greentusk} in the off hand puts the parry on by itself. Tie it to set 3 only.",
+            "zh-rCN": "打中带招架效果的敌人会爆开，给你一个狂怒球。副手的 {unique:Greentusk} 会自动附上这个效果。只绑组三。"
+          },
+          "only": "rich"
+        }
+      ],
+      "main": [
+        {
+          "clear": "Charged Slash",
+          "only": "start"
+        },
+        {
+          "clear": "Cyclone",
+          "only": "rich"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Ripping Blade"
+          ],
+          "why": {
+            "en": "Attack speed that grows as you kill, up to 20%.",
+            "zh-rCN": "杀得越多攻速越快，最多 20%。"
+          }
+        },
+        {
+          "names": [
+            "Battle Dance",
+            "Perpetual Motion"
+          ],
+          "why": {
+            "en": "Damage while moving, and half of all stuns avoided while you channel. You take them for {gem:Cyclone}, but Ready Stance is channelling as well.",
+            "zh-rCN": "移动时伤害更高，引导时有一半几率不被晕。主要为 {gem:Cyclone} 准备，不过准备姿态也算引导。"
+          }
+        },
+        {
+          "names": [
+            "Battle Trance"
+          ],
+          "why": {
+            "en": "More {term:rage}: 8 here and 2 from each of the three before it.",
+            "zh-rCN": "{term:rage}上限更高：它加 8，前面三个小点各加 2。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Two-handed sword",
+            "zh-rCN": "双手剑"
+          },
+          "want": {
+            "en": "{base:Flourished Longsword} or {base:Saw Blade} with physical damage and levels of melee skills.",
+            "zh-rCN": "带物理伤害和近战技能等级的 {base:Flourished Longsword} 或 {base:Saw Blade}。"
+          },
+          "why": {
+            "en": "The first can parry by itself, so you no longer need set 2 for it. The second widens skills used from Ready Stance by a fifth or more.",
+            "zh-rCN": "前一种自己就能招架，不用再靠组二。后一种让准备姿态下的技能范围大两成以上。"
+          },
+          "when": {
+            "en": "Levels 33 and 37.",
+            "zh-rCN": "33 级和 37 级。"
+          },
+          "instead": {
+            "en": "Keep {base:Arced Blade} while its lines are better.",
+            "zh-rCN": "{base:Arced Blade} 词缀更好就先不换。"
+          },
+          "search": {
+            "category": "weapon.twosword",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|# to Level of all Melee Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Flourished Longsword",
+            "Saw Blade"
+          ],
+          "set": 1,
+          "only": "start"
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Two-handed sword",
+            "zh-rCN": "双手剑"
+          },
+          "want": {
+            "en": "Keep it from level 27 on.",
+            "zh-rCN": "27 级起一直拿着。"
+          },
+          "why": {
+            "en": "It holds Blood Stance for {gem:Cyclone}. A stronger rare only wins once {unique:Greentusk} gives you the stance.",
+            "zh-rCN": "它替 {gem:Cyclone} 顶着血姿态。等 {unique:Greentusk} 能给姿态了，再换更强的稀有剑。"
+          },
+          "instead": {
+            "en": "{unique:Greentusk} in set 3 and a rare sword in set 1.",
+            "zh-rCN": "组三放 {unique:Greentusk}，组一用稀有剑。"
+          },
+          "uniques": [
+            "Hiltless"
+          ],
+          "set": 1,
+          "only": "rich"
+        },
+        {
+          "at": [
+            "weapon",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Swords for weapon set 3",
+            "zh-rCN": "武器组三的剑"
+          },
+          "want": {
+            "en": "One in the off hand is enough. A second saves effort.",
+            "zh-rCN": "副手一把就够，第二把更省事。"
+          },
+          "why": {
+            "en": "It lets {gem:Engage} start the stance whenever you like. Good for {gem:Charged Slash} already.",
+            "zh-rCN": "{gem:Engage} 随时能起姿态，用 {gem:Charged Slash} 时就有好处。"
+          },
+          "instead": {
+            "en": "Two plain one-handed swords, and parry yourself.",
+            "zh-rCN": "放两把普通单手剑，自己招架。"
+          },
+          "uniques": [
+            "Greentusk"
+          ]
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "If you find it at a good price now, buy it: {gem:Cyclone} needs it all the way into maps.",
+            "zh-rCN": "价格合适就买：{gem:Cyclone} 一直到异界都要它。"
+          },
+          "why": {
+            "en": "Shocked ground without a button.",
+            "zh-rCN": "不用按键就有感电地面。"
+          },
+          "instead": {
+            "en": "Rare boots with movement speed. {gem:Cyclone} then has to wait.",
+            "zh-rCN": "带移速的稀有鞋，{gem:Cyclone} 就先等着。"
+          },
+          "uniques": [
+            "Wake of Destruction"
+          ]
+        },
+        {
+          "at": [
+            "body",
+            "helmet"
+          ],
+          "slot": {
+            "en": "Body armour and helmet",
+            "zh-rCN": "胸甲与头盔"
+          },
+          "want": {
+            "en": "Life and fire, cold and lightning resistance on an armour base.",
+            "zh-rCN": "护甲底子，带生命和火、冰、电抗性。"
+          },
+          "why": {
+            "en": "The act's last boss uses all three elements.",
+            "zh-rCN": "章末首领三种元素都会用。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "amulet",
+            "gloves"
+          ],
+          "slot": {
+            "en": "Amulet and gloves",
+            "zh-rCN": "项链与手套"
+          },
+          "want": {
+            "en": "Amulet: levels of melee skills. Gloves: physical damage and attack speed.",
+            "zh-rCN": "项链要近战技能等级，手套要附加物理和攻速。"
+          },
+          "why": {
+            "en": "One skill level on the amulet raises every skill you press.",
+            "zh-rCN": "项链加一级技能，你按的每个技能都变强。"
+          },
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "explicit|# to Level of all Melee Skills",
+              "explicit|# to Strength",
+              "explicit|# to Dexterity",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "flask",
+            "charm"
+          ],
+          "slot": {
+            "en": "Flask and charm",
+            "zh-rCN": "药剂与护符"
+          },
+          "want": {
+            "en": "{base:Gargantuan Life Flask} at 40, and a {base:Thawing Charm} from the bog's quest.",
+            "zh-rCN": "40 级换 {base:Gargantuan Life Flask}，泥沼任务会给 {base:Thawing Charm}。"
+          },
+          "why": {
+            "en": "Being frozen in the pose is the end.",
+            "zh-rCN": "摆着架势被冻住就完了。"
+          },
+          "bases": [
+            "Gargantuan Life Flask",
+            "Thawing Charm"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "silver",
+          "text": {
+            "en": "{area:G3_3}: kill Mighty Silverfist for two weapon set passive points.",
+            "zh-rCN": "{area:G3_3}：击败威猛银拳，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "venom",
+          "text": {
+            "en": "{area:G3_4}: take the corpse's item back and choose the draught for stun.",
+            "zh-rCN": "{area:G3_4}：把尸体上的任务物品交回去，药剂选抗晕眩的那种。"
+          }
+        },
+        {
+          "id": "jaw",
+          "text": {
+            "en": "{area:G3_6_1}: kill Blackjaw for fire resistance.",
+            "zh-rCN": "{area:G3_6_1}：击败遗世的黑颚，得火焰抗性。"
+          }
+        },
+        {
+          "id": "bog",
+          "text": {
+            "en": "{area:G3_7}: kill the Bog Witch for 30 Spirit, then make {gem:Attrition}.",
+            "zh-rCN": "{area:G3_7}：击败沼泽老妪，得 30 精魂，做 {gem:Attrition}。"
+          }
+        },
+        {
+          "id": "trial2",
+          "text": {
+            "en": "{area:G3_10}: second trial. Take {passive:Formative Years} and choose {gem:Blood of the Arena}.",
+            "zh-rCN": "{area:G3_10}：第二次试炼。点 {passive:Formative Years}，选 {gem:Blood of the Arena}。"
+          }
+        },
+        {
+          "id": "blood",
+          "text": {
+            "en": "{area:G3_16}: the Blood Sacrifice, two weapon set passive points.",
+            "zh-rCN": "{area:G3_16}：完成生命的奉献，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "swap3",
+          "text": {
+            "en": "{area:G3_town}: check the trade site for {unique:Wake of Destruction}, {unique:Hiltless} and {unique:Greentusk}. Boots and one of the swords: you may swap to {gem:Cyclone}.",
+            "zh-rCN": "{area:G3_town}：去市集看看 {unique:Wake of Destruction}、{unique:Hiltless} 和 {unique:Greentusk}。鞋加其中一把剑到手，就可以换 {gem:Cyclone}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{passive:Battle Trance} and {passive:Ripping Blade}: you speed up as the pack dies.",
+        "zh-rCN": "{passive:Battle Trance} 加 {passive:Ripping Blade}：越杀越快。"
+      },
+      "ready": {
+        "before": {
+          "en": "Doryani, {area:G3_17}",
+          "zh-rCN": "{area:G3_17} 的多里亚尼"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "The second trial done",
+              "zh-rCN": "第二次试炼打完"
+            }
+          },
+          {
+            "text": {
+              "en": "Fire, cold and lightning {term:resist} on your armour",
+              "zh-rCN": "防具上有火、冰、电{term:resist}"
+            }
+          },
+          {
+            "text": {
+              "en": "A two-handed sword from level 33 or 37",
+              "zh-rCN": "33 级或 37 级的双手剑"
+            },
+            "only": "start"
+          },
+          {
+            "text": {
+              "en": "Both uniques for {gem:Cyclone} worn",
+              "zh-rCN": "{gem:Cyclone} 的两件传奇都穿上"
+            },
+            "only": "rich"
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "{gem:Cyclone} does no damage.",
+            "zh-rCN": "{gem:Cyclone} 没伤害。"
+          },
+          "fix": {
+            "en": "Check in this order: {unique:Wake of Destruction} on, a stance from {unique:Hiltless} or {unique:Greentusk}, {gem:Ancestral Call I} linked. One missing: back to {gem:Charged Slash}.",
+            "zh-rCN": "按顺序看：{unique:Wake of Destruction} 穿了没，姿态有没有（{unique:Hiltless} 或 {unique:Greentusk}），{gem:Ancestral Call I} 连了没。缺一样就换回 {gem:Charged Slash}。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Doryani kills you at the end of the act.",
+            "zh-rCN": "章末死在多里亚尼手里。"
+          },
+          "fix": {
+            "en": "He uses fire, cold and lightning. Raise all three resistances first and use {gem:Shroud} for the big hits.",
+            "zh-rCN": "他火、冰、电都用。先把三种抗性补起来，大招用 {gem:Shroud} 躲。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "{gem:Engage} gives no charge.",
+            "zh-rCN": "{gem:Engage} 不给球。"
+          },
+          "fix": {
+            "en": "The enemy must be parried first: {unique:Greentusk} has to be in the off hand of the set {gem:Engage} uses.",
+            "zh-rCN": "敌人要先带招架效果：{unique:Greentusk} 要放在 {gem:Engage} 所用那组的副手。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act4",
+      "name": {
+        "en": "Act 4",
+        "zh-rCN": "第 4 章"
+      },
+      "from": 46,
+      "to": 54,
+      "acts": [
+        "4"
+      ],
+      "goal": {
+        "en": "Five gems on the main skill. Swap to {gem:Cyclone} only when {unique:Wake of Destruction}, plus {unique:Hiltless} or {unique:Greentusk} are yours.",
+        "zh-rCN": "主技能凑满五连。有了 {unique:Wake of Destruction} 配上 {unique:Hiltless} 或 {unique:Greentusk}，才换 {gem:Cyclone}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Charged Slash",
+            "Lightning Attunement",
+            "Elemental Armament II",
+            "Ancestral Call I",
+            "Living Lightning I"
+          ],
+          "role": {
+            "en": "The damage until {gem:Cyclone} is ready.",
+            "zh-rCN": "换 {gem:Cyclone} 之前的主要伤害。"
+          },
+          "why": {
+            "en": "{gem:Ancestral Call I} takes the place of {gem:Rapid Attacks I}: every few seconds spirits repeat the strike. {gem:Living Lightning I} calls bolts that go on hitting while you take the pose.",
+            "zh-rCN": "{gem:Ancestral Call I} 换下 {gem:Rapid Attacks I}：每隔几秒先祖会跟着再打一次。{gem:Living Lightning I} 召出电球，你摆架势时它们还在打。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Bloodied Blade",
+            "Defensive Stance",
+            "Rapid Attacks I",
+            "Ancestral Advantage"
+          ],
+          "role": {
+            "en": "Puts you in the stance for the slash.",
+            "zh-rCN": "给斩击进姿态。"
+          },
+          "why": {
+            "en": "Keep it for as long as {gem:Charged Slash} is your skill. The day you swap to {gem:Cyclone}, it goes.",
+            "zh-rCN": "只要还在用 {gem:Charged Slash} 就留着它，换 {gem:Cyclone} 那天再拿掉。"
+          },
+          "only": "start"
+        },
+        {
+          "gems": [
+            "Cyclone",
+            "Rapid Attacks I",
+            "Burgeon I",
+            "Ancestral Call I",
+            "Close Combat I"
+          ],
+          "role": {
+            "en": "Main skill, only with its uniques.",
+            "zh-rCN": "主技能，传奇齐了才用。"
+          },
+          "why": {
+            "en": "{gem:Close Combat I} is new: more damage the nearer they are, and in a spin all of them are near. {gem:Ancestral Call I} is the support not to skip.",
+            "zh-rCN": "新加 {gem:Close Combat I}：离得越近伤害越高，转起来怪都贴着你。{gem:Ancestral Call I} 是最不能少的一颗。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Gladiator's Prowess",
+            "Defensive Stance",
+            "Rapid Attacks I",
+            "Rage I",
+            "Ancestral Advantage"
+          ],
+          "role": {
+            "en": "Both stances at once, from set 3.",
+            "zh-rCN": "一次进两种姿态，用武器组三。"
+          },
+          "why": {
+            "en": "It needs a sword in each hand. With a frenzy charge from {gem:Engage} it puts you in Blood and Sand Stance together. The links are those {gem:Bloodied Blade} had, and {gem:Rage I} for {term:rage}.",
+            "zh-rCN": "必须双持剑。用掉 {gem:Engage} 给的狂怒球，血姿态和沙姿态一起进。连的就是 {gem:Bloodied Blade} 那几颗，再加 {gem:Rage I} 攒{term:rage}。"
+          }
+        },
+        {
+          "gems": [
+            "Engage",
+            "Rapid Attacks I",
+            "Rage I"
+          ],
+          "role": {
+            "en": "Opens the fight, from set 3.",
+            "zh-rCN": "起手，用武器组三。"
+          },
+          "why": {
+            "en": "One press with {unique:Greentusk} parries, the next hit cashes it in for a frenzy charge. Then {gem:Gladiator's Prowess}.",
+            "zh-rCN": "有 {unique:Greentusk} 时，第一下附上招架效果，下一下打中就换来狂怒球，然后接 {gem:Gladiator's Prowess}。"
+          }
+        },
+        {
+          "gems": [
+            "Blade Conduit",
+            "Rapid Attacks I"
+          ],
+          "role": {
+            "en": "Shocked ground by hand.",
+            "zh-rCN": "手动放感电地面。"
+          },
+          "why": {
+            "en": "For who has a stance sword but not {unique:Wake of Destruction}: call it down, then spin over the ground it leaves.",
+            "zh-rCN": "有姿态剑、还没有 {unique:Wake of Destruction} 的人用：先放它，再从留下的地面上转过去。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Herald of Blood",
+            "Magnified Area I"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "It pays once enemies bleed: {gem:Gladiator's Prowess} bursts parried ones and leaves them bleeding. While you only slash, {gem:Herald of Ash} may stay.",
+            "zh-rCN": "怪身上有流血才划算：{gem:Gladiator's Prowess} 打爆带招架效果的敌人会造成流血。还只用斩击的话，留着 {gem:Herald of Ash} 也行。"
+          }
+        },
+        {
+          "gems": [
+            "Attrition"
+          ],
+          "role": {
+            "en": "Always on, for bosses.",
+            "zh-rCN": "常开，打首领用。"
+          },
+          "why": {
+            "en": "The better second gem while bosses take you long.",
+            "zh-rCN": "打首领慢的时候，第二颗选它最合适。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Intimidate",
+            "Tireless"
+          ],
+          "role": {
+            "en": "Shout before rares and bosses.",
+            "zh-rCN": "打精英和首领前喊一声。"
+          },
+          "why": {
+            "en": "Unchanged.",
+            "zh-rCN": "不变。"
+          }
+        },
+        {
+          "gems": [
+            "Echoing Strikes"
+          ],
+          "role": {
+            "en": "Spends charges to repeat a strike.",
+            "zh-rCN": "用球让一次打击重复。"
+          },
+          "why": {
+            "en": "Needs a frenzy charge, the same one {gem:Gladiator's Prowess} wants. Use it with {gem:Charged Slash}, not with {gem:Cyclone}'s opening.",
+            "zh-rCN": "要用狂怒球，和 {gem:Gladiator's Prowess} 抢同一个。配 {gem:Charged Slash} 用，{gem:Cyclone} 起手时别用。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Shroud"
+          ],
+          "role": {
+            "en": "Escape.",
+            "zh-rCN": "保命位移。"
+          },
+          "why": {
+            "en": "Unchanged. It cuts off a spin or a slash at any moment.",
+            "zh-rCN": "不变。转着或斩着都能随时打断去躲。"
+          }
+        },
+        {
+          "gems": [
+            "Parry"
+          ],
+          "role": {
+            "en": "Without {unique:Greentusk}, your way into Blood Stance.",
+            "zh-rCN": "没有 {unique:Greentusk} 时进血姿态的办法。"
+          },
+          "why": {
+            "en": "Hold the pose with {gem:Bloodied Blade}, parry out of it, then {gem:Bloodied Blade} again.",
+            "zh-rCN": "先用 {gem:Bloodied Blade} 摆架势，从架势里招架，再按一次 {gem:Bloodied Blade}。"
+          },
+          "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Charged Slash",
+          "only": "start"
+        },
+        {
+          "clear": "Cyclone",
+          "only": "rich"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Heavy Blade"
+          ],
+          "why": {
+            "en": "Next to {passive:Ripping Blade}: sword skills reach further with every kill, up to 30%.",
+            "zh-rCN": "就在 {passive:Ripping Blade} 旁边：每杀一只，剑技范围更大，最多 30%。"
+          }
+        },
+        {
+          "names": [
+            "Tempered Defences"
+          ],
+          "why": {
+            "en": "Your first real defence. 25% armour, and 15% of your armour now also works against fire, cold and lightning; the three passives before it add 5% each.",
+            "zh-rCN": "第一个正经防御点。护甲加 25%，并且护甲的 15% 也能挡火、冰、电；前面三个小点每个再加 5%。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Two-handed sword",
+            "zh-rCN": "双手剑"
+          },
+          "want": {
+            "en": "{base:Arming Longsword} with two lines of physical damage, or levels of melee skills.",
+            "zh-rCN": "{base:Arming Longsword}，两条物理词缀，或者近战技能等级。"
+          },
+          "why": {
+            "en": "Its top hit is a third higher than {base:Saw Blade}'s, and the bosses here are no longer quick.",
+            "zh-rCN": "最高伤害比 {base:Saw Blade} 高三成，这里的首领也没那么快倒了。"
+          },
+          "when": {
+            "en": "Level 45.",
+            "zh-rCN": "45 级。"
+          },
+          "search": {
+            "category": "weapon.twosword",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|# to Level of all Melee Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Arming Longsword"
+          ],
+          "set": 1
+        },
+        {
+          "at": [
+            "weapon",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Swords for weapon set 3",
+            "zh-rCN": "武器组三的剑"
+          },
+          "want": {
+            "en": "The combo that makes {gem:Cyclone} work for good.",
+            "zh-rCN": "真正让 {gem:Cyclone} 成型的一套。"
+          },
+          "why": {
+            "en": "{gem:Engage}, {gem:Gladiator's Prowess}: both stances in two presses, on any boss, without waiting to be hit.",
+            "zh-rCN": "{gem:Engage} 接 {gem:Gladiator's Prowess}，按两下进两种姿态，打什么首领都行，不用等挨打。"
+          },
+          "instead": {
+            "en": "{unique:Hiltless} in set 1 stands in for Blood Stance.",
+            "zh-rCN": "组一拿 {unique:Hiltless}，顶替血姿态。"
+          },
+          "uniques": [
+            "Greentusk"
+          ]
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Still the condition for {gem:Cyclone}.",
+            "zh-rCN": "还是玩 {gem:Cyclone} 的前提。"
+          },
+          "why": {
+            "en": "No second button for the ground, and you leave it behind you all the time.",
+            "zh-rCN": "不用多按一个键，走到哪留到哪。"
+          },
+          "instead": {
+            "en": "{gem:Blade Conduit}, or rare boots and {gem:Charged Slash}.",
+            "zh-rCN": "用 {gem:Blade Conduit}，或者穿稀有鞋继续玩 {gem:Charged Slash}。"
+          },
+          "uniques": [
+            "Wake of Destruction"
+          ]
+        },
+        {
+          "at": [
+            "body",
+            "helmet"
+          ],
+          "slot": {
+            "en": "Body armour and helmet",
+            "zh-rCN": "胸甲与头盔"
+          },
+          "want": {
+            "en": "Armour, life, and the resistance you lack most.",
+            "zh-rCN": "护甲、生命，再补最缺的抗性。"
+          },
+          "why": {
+            "en": "{passive:Tempered Defences} turns armour into protection from the elements too, so the armour base now counts twice.",
+            "zh-rCN": "点了 {passive:Tempered Defences}，护甲也能挡元素，护甲底子一份顶两份。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|#% increased Armour (Local)"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Levels of melee skills, then attributes and life.",
+            "zh-rCN": "近战技能等级，然后属性和生命。"
+          },
+          "why": {
+            "en": "Every melee skill you press gains from it, the main one most.",
+            "zh-rCN": "所有近战技能都吃得到，主技能收益最大。"
+          },
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "explicit|# to Level of all Melee Skills",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Life flask",
+            "zh-rCN": "生命药剂"
+          },
+          "want": {
+            "en": "{base:Transcendent Life Flask}.",
+            "zh-rCN": "换成 {base:Transcendent Life Flask}。"
+          },
+          "why": {
+            "en": "{area:G4_5_1} also makes life flasks 30% stronger.",
+            "zh-rCN": "{area:G4_5_1} 还能让生命药剂多回 30%。"
+          },
+          "when": {
+            "en": "Level 50.",
+            "zh-rCN": "50 级。"
+          },
+          "bases": [
+            "Transcendent Life Flask"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "shark",
+          "text": {
+            "en": "{area:G4_3_1}: kill the Great White One for 30% increased armour, evasion and energy shield.",
+            "zh-rCN": "{area:G4_3_1}：击败巨白鲨，护甲、闪避和能量护盾提高 30%。"
+          }
+        },
+        {
+          "id": "chapel",
+          "text": {
+            "en": "{area:G4_5_1}: find the chapel key, touch the Goddess of Justice and take life recovery from flasks.",
+            "zh-rCN": "{area:G4_5_1}：找到教堂钥匙，触碰正义女神像，选生命药剂恢复。"
+          }
+        },
+        {
+          "id": "yama",
+          "text": {
+            "en": "{area:G4_4_2}: do the three tests, take resistances for the tattoos, kill Yama The White for two weapon set passive points.",
+            "zh-rCN": "{area:G4_4_2}：做完三个考验，文身换抗性，再击败白之雅玛，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "navali",
+          "text": {
+            "en": "{area:G4_4_3}: speak to Navali for more passive points.",
+            "zh-rCN": "{area:G4_4_3}：和娜瓦莉对话，拿天赋点。"
+          }
+        },
+        {
+          "id": "swap4",
+          "text": {
+            "en": "{area:G4_town}: boots and a stance sword in the bag? Set {gem:Cyclone} to set 1, {gem:Engage} and {gem:Gladiator's Prowess} to set 3, and try it before a boss. If not, stay on {gem:Charged Slash}.",
+            "zh-rCN": "{area:G4_town}：鞋和姿态剑都有了？{gem:Cyclone} 绑组一，{gem:Engage} 和 {gem:Gladiator's Prowess} 绑组三，先在小怪上试，再去打首领。没有就继续用 {gem:Charged Slash}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{gem:Engage} and {gem:Gladiator's Prowess}: both stances whenever you want them.",
+        "zh-rCN": "{gem:Engage} 加 {gem:Gladiator's Prowess}：两种姿态想进就进。"
+      },
+      "ready": {
+        "before": {
+          "en": "Tavakai, {area:G4_11_2}",
+          "zh-rCN": "{area:G4_11_2} 的塔瓦凯"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "{passive:Tempered Defences}",
+              "zh-rCN": "点好 {passive:Tempered Defences}"
+            }
+          },
+          {
+            "text": {
+              "en": "Five gems on {gem:Charged Slash}",
+              "zh-rCN": "{gem:Charged Slash} 五连"
+            },
+            "only": "start"
+          },
+          {
+            "text": {
+              "en": "Five gems on {gem:Cyclone}",
+              "zh-rCN": "{gem:Cyclone} 五连"
+            },
+            "only": "rich"
+          },
+          {
+            "text": {
+              "en": "Life flask of level 50",
+              "zh-rCN": "50 级的生命药剂"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You swapped to {gem:Cyclone} without {unique:Wake of Destruction} or without a stance sword.",
+            "zh-rCN": "没有 {unique:Wake of Destruction} 或没有姿态剑，就换了 {gem:Cyclone}。"
+          },
+          "fix": {
+            "en": "You stand in the pack far too long and die there. Back to {gem:Charged Slash} until both are worn.",
+            "zh-rCN": "你会在怪堆里站太久，然后死掉。两样穿齐之前用 {gem:Charged Slash}。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "{gem:Gladiator's Prowess} is greyed out.",
+            "zh-rCN": "{gem:Gladiator's Prowess} 是灰的，用不了。"
+          },
+          "fix": {
+            "en": "It needs two swords. Put both in set 3 and tick only that set for the skill.",
+            "zh-rCN": "它要两把剑。两把都放组三，技能只勾组三。"
+          }
+        },
+        {
+          "problem": {
+            "en": "The spin ends when a boss taps you.",
+            "zh-rCN": "首领碰你一下，旋转就断了。"
+          },
+          "fix": {
+            "en": "Take {passive:Perpetual Motion}, wear a {base:Stone Charm}, and choose the stun draught in act 3.",
+            "zh-rCN": "点 {passive:Perpetual Motion}，带 {base:Stone Charm}，第 3 章的药剂选抗晕眩。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act5",
+      "name": {
+        "en": "Acts 5 and 6",
+        "zh-rCN": "第 5、6 章"
+      },
+      "from": 54,
+      "to": 65,
+      "acts": [
+        "5",
+        "6"
+      ],
+      "goal": {
+        "en": "Sort out resistances, life and armour for maps, and settle which skill you enter with. No uniques, no {gem:Cyclone}.",
+        "zh-rCN": "把进异界要的抗性、生命和护甲补好，定下用哪个技能进图。传奇没齐，就不换 {gem:Cyclone}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Charged Slash",
+            "Lightning Attunement",
+            "Elemental Armament II",
+            "Ancestral Call I",
+            "Living Lightning I"
+          ],
+          "role": {
+            "en": "The damage until {gem:Cyclone} is ready.",
+            "zh-rCN": "换 {gem:Cyclone} 之前的主要伤害。"
+          },
+          "why": {
+            "en": "Fine to enter maps with. The guide's page still lists it in its early map version.",
+            "zh-rCN": "用它进异界没问题，参考的攻略在早期异界版本里也还留着它。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Bloodied Blade",
+            "Defensive Stance",
+            "Rapid Attacks I",
+            "Ancestral Advantage"
+          ],
+          "role": {
+            "en": "Puts you in the stance for the slash.",
+            "zh-rCN": "给斩击进姿态。"
+          },
+          "why": {
+            "en": "The same pair until the day you swap.",
+            "zh-rCN": "在换技能之前，还是这一对。"
+          },
+          "only": "start"
+        },
+        {
+          "gems": [
+            "Cyclone",
+            "Rapid Attacks I",
+            "Burgeon I",
+            "Ancestral Call I",
+            "Close Combat I"
+          ],
+          "role": {
+            "en": "Main skill, only with its uniques.",
+            "zh-rCN": "主技能，传奇齐了才用。"
+          },
+          "why": {
+            "en": "Same links. Gem level first: {gem:Cyclone} is the one to raise once you have swapped.",
+            "zh-rCN": "连线不变，先升宝石等级。换过来以后，最先升 {gem:Cyclone}。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Gladiator's Prowess",
+            "Defensive Stance",
+            "Rapid Attacks I",
+            "Rage I",
+            "Ancestral Advantage"
+          ],
+          "role": {
+            "en": "Both stances at once, from set 3.",
+            "zh-rCN": "一次进两种姿态，用武器组三。"
+          },
+          "why": {
+            "en": "Unchanged. Repeat it every 6 to 8 seconds in a long fight.",
+            "zh-rCN": "不变。打久了每 6 到 8 秒重来一次。"
+          }
+        },
+        {
+          "gems": [
+            "Engage",
+            "Rapid Attacks I",
+            "Rage I"
+          ],
+          "role": {
+            "en": "Opens the fight, from set 3.",
+            "zh-rCN": "起手，用武器组三。"
+          },
+          "why": {
+            "en": "Unchanged, set 3 only.",
+            "zh-rCN": "不变，只绑组三。"
+          }
+        },
+        {
+          "gems": [
+            "Blade Conduit",
+            "Rapid Attacks I"
+          ],
+          "role": {
+            "en": "Shocked ground by hand.",
+            "zh-rCN": "手动放感电地面。"
+          },
+          "why": {
+            "en": "Drop it as soon as {unique:Wake of Destruction} is on.",
+            "zh-rCN": "穿上 {unique:Wake of Destruction} 就可以不要了。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Herald of Blood",
+            "Magnified Area I"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "With 40 more {term:spirit} from {area:G5_8_2} it can stand beside another Spirit gem.",
+            "zh-rCN": "{area:G5_8_2} 再给 40 {term:spirit}，可以和另一颗精魂宝石一起开。"
+          }
+        },
+        {
+          "gems": [
+            "Attrition"
+          ],
+          "role": {
+            "en": "Always on, for bosses.",
+            "zh-rCN": "常开，打首领用。"
+          },
+          "why": {
+            "en": "Keep it for the act bosses.",
+            "zh-rCN": "留着打章末首领。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Intimidate",
+            "Tireless"
+          ],
+          "role": {
+            "en": "Shout before rares and bosses.",
+            "zh-rCN": "打精英和首领前喊一声。"
+          },
+          "why": {
+            "en": "Unchanged.",
+            "zh-rCN": "不变。"
+          }
+        },
+        {
+          "gems": [
+            "Echoing Strikes"
+          ],
+          "role": {
+            "en": "Spends charges to repeat a strike.",
+            "zh-rCN": "用球让一次打击重复。"
+          },
+          "why": {
+            "en": "Leave it out once you play {gem:Cyclone}: the charge is needed for the stances.",
+            "zh-rCN": "改玩 {gem:Cyclone} 就去掉，狂怒球要留给姿态。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Shroud"
+          ],
+          "role": {
+            "en": "Escape.",
+            "zh-rCN": "保命位移。"
+          },
+          "why": {
+            "en": "Unchanged.",
+            "zh-rCN": "不变。"
+          }
+        },
+        {
+          "gems": [
+            "Parry"
+          ],
+          "role": {
+            "en": "Without {unique:Greentusk}, your way into Blood Stance.",
+            "zh-rCN": "没有 {unique:Greentusk} 时进血姿态的办法。"
+          },
+          "why": {
+            "en": "Needed less and less. With {unique:Greentusk} you can drop it.",
+            "zh-rCN": "越来越用不上，有 {unique:Greentusk} 就能去掉。"
+          },
+          "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Charged Slash",
+          "only": "start"
+        },
+        {
+          "clear": "Cyclone",
+          "only": "rich"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Effortless Grace",
+            "Backup Plan"
+          ],
+          "why": {
+            "en": "{passive:Effortless Grace} makes you harder to stun and your attacks cheaper. {passive:Backup Plan} gives a fifth more armour, and 40% more while nobody has hit you lately. {passive:Finality} moves: pay for it with weapon set points of set 1 and its place here is free.",
+            "zh-rCN": "{passive:Effortless Grace} 让你更难被晕，攻击也更省。{passive:Backup Plan} 护甲加 20%，近期没挨打时再加 40%。{passive:Finality} 改用组一的武器组天赋点去点，这里的点数就空出来了。"
+          },
+          "drop": [
+            "Finality"
+          ]
+        },
+        {
+          "names": [
+            "Heavy Drinker"
+          ],
+          "why": {
+            "en": "Life flasks heal 30% more and leave Guard on you. The way to it adds another 20%.",
+            "zh-rCN": "生命药剂多回 30%，喝完还有一层防护。路上另加 20%。"
+          }
+        },
+        {
+          "names": [
+            "Blazing Arms"
+          ],
+          "why": {
+            "en": "Taken for the 16% attack damage; the fire half does little for you.",
+            "zh-rCN": "要的是 16% 攻击伤害，火焰那部分基本用不上。"
+          }
+        },
+        {
+          "names": [
+            "Finality",
+            "Mass Hysteria"
+          ],
+          "set": 1,
+          "why": {
+            "en": "Set 1 holds your big sword, so both count in full: more damage on low life enemies, and attack speed.",
+            "zh-rCN": "大剑在组一，两个都用得上：打残血更疼，再加攻速。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "ring",
+            "belt"
+          ],
+          "slot": {
+            "en": "Rings and belt",
+            "zh-rCN": "戒指与腰带"
+          },
+          "want": {
+            "en": "Resistances until fire, cold and lightning reach 75%, with life on each. Physical damage on a ring if there is room.",
+            "zh-rCN": "把火、冰、电抗补到 75%，每件都带生命。有余量再要戒指上的附加物理。"
+          },
+          "why": {
+            "en": "Maps begin where the campaign's last lowering of resistances leaves you: every gap shows.",
+            "zh-rCN": "剧情会一路扣你的抗性，进了异界，缺多少就疼多少。"
+          },
+          "when": {
+            "en": "Before act 6 ends. {base:Utility Belt} at 55 makes part of a flask work at once.",
+            "zh-rCN": "第 6 章打完之前。55 级的 {base:Utility Belt} 让药剂有一部分立刻生效。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|Adds # to # Physical Damage to Attacks"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Prismatic Ring",
+            "Utility Belt"
+          ]
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Two-handed sword",
+            "zh-rCN": "双手剑"
+          },
+          "want": {
+            "en": "{base:Montante} or {base:Dread Longsword}, with levels of melee skills and physical damage.",
+            "zh-rCN": "{base:Montante} 或 {base:Dread Longsword}，要近战技能等级和物理伤害。"
+          },
+          "why": {
+            "en": "{base:Montante} hits a wider area, {base:Dread Longsword} has the higher top hit. Take whichever has the better lines.",
+            "zh-rCN": "{base:Montante} 范围更大，{base:Dread Longsword} 最高伤害更高。哪把词缀好用哪把。"
+          },
+          "when": {
+            "en": "Levels 56 and 61.",
+            "zh-rCN": "56 级和 61 级。"
+          },
+          "search": {
+            "category": "weapon.twosword",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|# to Level of all Melee Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Montante",
+            "Dread Longsword"
+          ],
+          "set": 1
+        },
+        {
+          "at": [
+            "weapon",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Swords for weapon set 3",
+            "zh-rCN": "武器组三的剑"
+          },
+          "want": {
+            "en": "At least one, if you want {gem:Cyclone} in maps.",
+            "zh-rCN": "想在异界玩 {gem:Cyclone}，至少要一把。"
+          },
+          "why": {
+            "en": "From maps on the guide's page asks for {unique:Wake of Destruction} and this, no longer {unique:Hiltless}.",
+            "zh-rCN": "进异界后，攻略要求的是 {unique:Wake of Destruction} 加它，不再是 {unique:Hiltless}。"
+          },
+          "instead": {
+            "en": "{unique:Hiltless} still works in set 1; else {gem:Charged Slash}.",
+            "zh-rCN": "组一用 {unique:Hiltless} 也还行，再不然就用 {gem:Charged Slash}。"
+          },
+          "uniques": [
+            "Greentusk"
+          ]
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Together with {unique:Greentusk}: the pair to own before maps with {gem:Cyclone}.",
+            "zh-rCN": "和 {unique:Greentusk} 凑一对，用 {gem:Cyclone} 进异界前要齐。"
+          },
+          "why": {
+            "en": "The ground is what turns the spin to lightning.",
+            "zh-rCN": "有了这块地面，旋转才带闪电。"
+          },
+          "instead": {
+            "en": "Rare boots with movement speed, life and resistances.",
+            "zh-rCN": "带移速、生命和抗性的稀有鞋。"
+          },
+          "uniques": [
+            "Wake of Destruction"
+          ]
+        },
+        {
+          "at": [
+            "body",
+            "helmet",
+            "gloves"
+          ],
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "Armour bases of your level, with life and resistances. Levels of melee skills on gloves are the prize.",
+            "zh-rCN": "当前等级的护甲底子，带生命和抗性。手套出近战技能等级就赚大了。"
+          },
+          "why": {
+            "en": "A spinning character is always in reach of something.",
+            "zh-rCN": "转着打，总有东西够得着你。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "flask",
+            "charm"
+          ],
+          "slot": {
+            "en": "Flasks and charms",
+            "zh-rCN": "药剂与护符"
+          },
+          "want": {
+            "en": "Flasks of level 60; {base:Stone Charm} for stuns and {base:Thawing Charm} for freezes.",
+            "zh-rCN": "60 级的药剂，{base:Stone Charm} 防晕，{base:Thawing Charm} 防冰冻。"
+          },
+          "why": {
+            "en": "A stun or a freeze ends the spin and leaves you standing among them.",
+            "zh-rCN": "被晕或被冻，旋转就断，人还留在怪堆里。"
+          },
+          "bases": [
+            "Ultimate Life Flask",
+            "Ultimate Mana Flask",
+            "Stone Charm",
+            "Thawing Charm"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "arena",
+          "text": {
+            "en": "{area:G5_6}: kill Thrax for two weapon set passive points.",
+            "zh-rCN": "{area:G5_6}：击败特雷克斯，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "blight",
+          "text": {
+            "en": "{area:G5_8_2}: the Heart of the Blight gives 40 Spirit.",
+            "zh-rCN": "{area:G5_8_2}：击败菌潮之心，得 40 精魂。"
+          }
+        },
+        {
+          "id": "den",
+          "text": {
+            "en": "{area:G5_4}: the show ends with two weapon set passive points.",
+            "zh-rCN": "{area:G5_4}：打完血肉剧场，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "oriana",
+          "text": {
+            "en": "{area:G6_5}: kill Oriana for two weapon set passive points.",
+            "zh-rCN": "{area:G6_5}：击败奥莉安娜，得 2 点武器组天赋。"
+          }
+        },
+        {
+          "id": "choose",
+          "text": {
+            "en": "{area:G6_town}: choose the skill for maps. {gem:Cyclone} only with {unique:Wake of Destruction} and {unique:Greentusk} (or {unique:Hiltless}); else {gem:Charged Slash}.",
+            "zh-rCN": "{area:G6_town}：定下进异界的技能。有 {unique:Wake of Destruction} 加 {unique:Greentusk}（或 {unique:Hiltless}）才用 {gem:Cyclone}，不然就用 {gem:Charged Slash}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "40 more Spirit in {area:G5_8_2}: a second skill that is always on.",
+        "zh-rCN": "{area:G5_8_2} 多 40 精魂，能多开一个常驻技能。"
+      },
+      "ready": {
+        "before": {
+          "en": "The Beast, {area:G6_6_2}, and the first {term:maps}",
+          "zh-rCN": "{area:G6_6_2} 的邪兽，以及第一张{term:maps}"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "Fire, cold and lightning {term:resist} 75%",
+              "zh-rCN": "火、冰、电{term:resist} 75%"
+            }
+          },
+          {
+            "text": {
+              "en": "Life on every piece",
+              "zh-rCN": "每件装备都有生命"
+            }
+          },
+          {
+            "text": {
+              "en": "A skill you trust: {gem:Charged Slash}, or {gem:Cyclone} with its uniques",
+              "zh-rCN": "顺手的主技能：{gem:Charged Slash}，或者传奇齐了的 {gem:Cyclone}"
+            }
+          },
+          {
+            "text": {
+              "en": "One charm against stuns, one against freezes",
+              "zh-rCN": "一个防晕、一个防冰冻的护符"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You go into maps on {gem:Cyclone} without its items.",
+            "zh-rCN": "装备没齐就用 {gem:Cyclone} 进异界。"
+          },
+          "fix": {
+            "en": "Do not. Enter on {gem:Charged Slash}, sell what you find, buy {unique:Wake of Destruction} and {unique:Greentusk}, then swap.",
+            "zh-rCN": "别这么干。先用 {gem:Charged Slash} 进图，卖东西攒钱，买 {unique:Wake of Destruction} 和 {unique:Greentusk} 再换。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "You drop from full life in one hit.",
+            "zh-rCN": "满血被一下打死。"
+          },
+          "fix": {
+            "en": "Look at fire, cold and lightning {term:resist} first. Under 75% every piece of damage gear can wait.",
+            "zh-rCN": "先看火、冰、电{term:resist}。没到 75%，伤害装都往后放。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "Refunding {passive:Finality} seems to cost damage.",
+            "zh-rCN": "洗掉 {passive:Finality} 好像亏伤害。"
+          },
+          "fix": {
+            "en": "Only if you leave the weapon set points unspent. Take it again for set 1, where your damage is.",
+            "zh-rCN": "武器组天赋点空着才会亏。用它们在组一里再点一次，伤害技能都在组一。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "maps",
+      "name": {
+        "en": "Early maps",
+        "zh-rCN": "前期异界"
+      },
+      "from": 65,
+      "to": 80,
+      "acts": [],
+      "goal": {
+        "en": "{gem:Cyclone} becomes the build, usually from level 70, with {unique:Wake of Destruction} and {unique:Greentusk}. Without them, map on {gem:Charged Slash}.",
+        "zh-rCN": "大约 70 级起正式玩 {gem:Cyclone}，前提是有 {unique:Wake of Destruction} 和 {unique:Greentusk}。没有就用 {gem:Charged Slash} 刷图。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Cyclone",
+            "Rageforged II",
+            "Burgeon II",
+            "Rapid Attacks II",
+            "Close Combat II"
+          ],
+          "role": {
+            "en": "Main skill.",
+            "zh-rCN": "主技能。"
+          },
+          "why": {
+            "en": "The better copies of what you had, and {gem:Rageforged II}: it spends {term:rage} for more damage, which is why the opening links carry {gem:Rage I}.",
+            "zh-rCN": "都是原来那几颗的升级版，再加 {gem:Rageforged II}：消耗{term:rage}换伤害，所以起手技能里连着 {gem:Rage I}。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Engage",
+            "Rapid Attacks I",
+            "Rage I"
+          ],
+          "role": {
+            "en": "Opens the fight, from set 3.",
+            "zh-rCN": "起手，用武器组三。"
+          },
+          "why": {
+            "en": "{gem:Engage} for the charge, {gem:Gladiator's Prowess} for the stances. In easy packs, just spin.",
+            "zh-rCN": "{gem:Engage} 拿球，{gem:Gladiator's Prowess} 进姿态。好打的小怪直接转就行。"
+          }
+        },
+        {
+          "gems": [
+            "Gladiator's Prowess",
+            "Armour Demolisher II",
+            "Eroding Sands",
+            "Ancestral Advantage"
+          ],
+          "role": {
+            "en": "Both stances, and breaks armour.",
+            "zh-rCN": "进两种姿态，顺便破甲。"
+          },
+          "why": {
+            "en": "Your damage is physical now, and armour is what stops it. Its sand disks break armour through {gem:Eroding Sands}, {gem:Armour Demolisher II} makes the break bigger.",
+            "zh-rCN": "现在打的是物理，敌人的护甲就是阻碍。{gem:Eroding Sands} 让沙盘破甲，{gem:Armour Demolisher II} 让破甲更狠。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Blood",
+            "Magnified Area II",
+            "Execute II"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "What dies with blood lost explodes. {gem:Execute II} makes that hit harder on enemies already low.",
+            "zh-rCN": "失过血的怪死时会爆开。{gem:Execute II} 让爆炸对残血的敌人更疼。"
+          }
+        },
+        {
+          "gems": [
+            "Berserk",
+            "Vitality II"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "{term:rage} counts for more, but your life drains while it does not fall. {gem:Vitality II} gives life back all the time to make up for it.",
+            "zh-rCN": "{term:rage}效果更强，但怒火不掉的时候会扣血。{gem:Vitality II} 一直回血来补。"
+          }
+        },
+        {
+          "gems": [
+            "Intimidate",
+            "Tireless"
+          ],
+          "role": {
+            "en": "A shout when you want more.",
+            "zh-rCN": "想更猛时喊一声。"
+          },
+          "why": {
+            "en": "Not for every pack. A boss, or a rare that will not die.",
+            "zh-rCN": "不用每群怪都喊，留给首领和打不死的精英。"
+          }
+        },
+        {
+          "gems": [
+            "Charged Slash",
+            "Lightning Attunement",
+            "Elemental Armament II",
+            "Ancestral Call I",
+            "Living Lightning I"
+          ],
+          "role": {
+            "en": "Your skill until {gem:Cyclone}'s items are bought.",
+            "zh-rCN": "{gem:Cyclone} 的装备买齐之前用它。"
+          },
+          "why": {
+            "en": "Hold {gem:Bloodied Blade} first, as in the campaign. Once you have swapped, take it out.",
+            "zh-rCN": "和剧情里一样先按住 {gem:Bloodied Blade}。换完技能就拿掉。"
+          },
+          "set": 1,
+          "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Cyclone"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Greatsword"
+          ],
+          "why": {
+            "en": "Critical damage and longer reach for two-handed swords, five passives of melee damage before it. {passive:Overwhelm}, {passive:Colossal Weapon} and {passive:Curved Weapon} are not lost: take them again with weapon set points of set 1. {passive:Spirit of Daresso} goes, you no longer slash from the pose. {passive:Heavy Drinker}, {passive:Blazing Arms} and {passive:Effortless Grace} make room.",
+            "zh-rCN": "双手剑暴击伤害更高、打得更远，前面 5 个小点都加近战伤害。{passive:Overwhelm}、{passive:Colossal Weapon}、{passive:Curved Weapon} 没有丢，用组一的武器组天赋点再点回来。{passive:Spirit of Daresso} 洗掉，你不再从架势里斩了。{passive:Heavy Drinker}、{passive:Blazing Arms}、{passive:Effortless Grace} 让出点数。"
+          },
+          "drop": [
+            "Overwhelm",
+            "Colossal Weapon",
+            "Curved Weapon",
+            "Spirit of Daresso",
+            "Heavy Drinker",
+            "Blazing Arms",
+            "Effortless Grace"
+          ]
+        },
+        {
+          "names": [
+            "Iron Reflexes",
+            "Sturdy Metal",
+            "Polished Iron"
+          ],
+          "why": {
+            "en": "All evasion becomes armour, then the armour grows: 80% more from the body armour alone. Together with {passive:Tempered Defences} this is what lets you stand and spin.",
+            "zh-rCN": "闪避全部变护甲，再把护甲放大：光胸甲就多 80%。配上 {passive:Tempered Defences}，你才能站在怪堆里转。"
+          }
+        },
+        {
+          "names": [
+            "Cruel Methods",
+            "Brutal"
+          ],
+          "why": {
+            "en": "Physical and melee damage.",
+            "zh-rCN": "物理和近战伤害。"
+          }
+        },
+        {
+          "names": [
+            "Overwhelm",
+            "Colossal Weapon",
+            "Curved Weapon",
+            "Crushing Judgement"
+          ],
+          "set": 1,
+          "why": {
+            "en": "The first three come back with set 1 points. {passive:Crushing Judgement} adds 25% area damage: {gem:Cyclone} is all area.",
+            "zh-rCN": "前三个用组一的点数点回来。{passive:Crushing Judgement} 范围伤害加 25%，{gem:Cyclone} 打的全是范围。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "The first thing to own in maps.",
+            "zh-rCN": "进异界最先要有的东西。"
+          },
+          "why": {
+            "en": "No shocked ground, no {gem:Cyclone}.",
+            "zh-rCN": "没有感电地面，就别玩 {gem:Cyclone}。"
+          },
+          "instead": {
+            "en": "Stay on {gem:Charged Slash} with rare boots and save for it.",
+            "zh-rCN": "穿稀有鞋继续用 {gem:Charged Slash}，攒钱买。"
+          },
+          "uniques": [
+            "Wake of Destruction"
+          ]
+        },
+        {
+          "at": [
+            "weapon",
+            "offhand"
+          ],
+          "slot": {
+            "en": "Swords for weapon set 3",
+            "zh-rCN": "武器组三的剑"
+          },
+          "want": {
+            "en": "One in the off hand. The second later.",
+            "zh-rCN": "副手先放一把，第二把以后再说。"
+          },
+          "why": {
+            "en": "Both stances in two presses. With {unique:Wake of Destruction} it completes {gem:Cyclone}.",
+            "zh-rCN": "按两下进两种姿态。和 {unique:Wake of Destruction} 凑齐，{gem:Cyclone} 就成了。"
+          },
+          "instead": {
+            "en": "Two swords, a parry of your own, then {gem:Gladiator's Prowess}.",
+            "zh-rCN": "两把普通剑，自己招架，再接 {gem:Gladiator's Prowess}。"
+          },
+          "uniques": [
+            "Greentusk"
+          ]
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Two-handed sword",
+            "zh-rCN": "双手剑"
+          },
+          "want": {
+            "en": "Attack speed, physical damage in percent and added, levels of melee skills.",
+            "zh-rCN": "攻速、百分比物理、附加物理、近战技能等级。"
+          },
+          "why": {
+            "en": "With {unique:Greentusk} giving the stance, a good rare beats {unique:Hiltless}, and it stops hurting you.",
+            "zh-rCN": "姿态有 {unique:Greentusk} 给了，好的稀有剑就比 {unique:Hiltless} 强，还不自伤。"
+          },
+          "when": {
+            "en": "{base:Hungering Longsword} at 67 heals you as you hit. {base:Greatsword} at 73 has the highest hit and longer reach, but is slow.",
+            "zh-rCN": "67 级的 {base:Hungering Longsword} 打人回血。73 级的 {base:Greatsword} 单下最高、打得更远，就是慢。"
+          },
+          "search": {
+            "category": "weapon.twosword",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|# to Level of all Melee Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 3
+          },
+          "bases": [
+            "Hungering Longsword",
+            "Lithe Blade",
+            "Greatsword"
+          ],
+          "set": 1
+        },
+        {
+          "at": [
+            "body",
+            "helmet"
+          ],
+          "slot": {
+            "en": "Body armour and helmet",
+            "zh-rCN": "胸甲与头盔"
+          },
+          "want": {
+            "en": "Armour bases with a lot of life; Spirit on the body armour.",
+            "zh-rCN": "护甲底子，生命要高，胸甲再带点精魂。"
+          },
+          "why": {
+            "en": "{passive:Sturdy Metal} only counts the body armour: that piece first.",
+            "zh-rCN": "{passive:Sturdy Metal} 只算胸甲，先换这一件。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "explicit|#% increased Armour (Local)",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "gloves",
+            "amulet"
+          ],
+          "slot": {
+            "en": "Gloves and amulet",
+            "zh-rCN": "手套与项链"
+          },
+          "want": {
+            "en": "Two levels of melee skills on each. Gloves with attack speed, amulet with life ({base:Bloodstone Amulet}).",
+            "zh-rCN": "两件都要 2 级近战技能。手套再要攻速，项链再要生命，用 {base:Bloodstone Amulet}。"
+          },
+          "why": {
+            "en": "Together four levels on {gem:Cyclone}, without touching the sword.",
+            "zh-rCN": "加起来 {gem:Cyclone} 高 4 级，剑都不用动。"
+          },
+          "search": {
+            "category": "armour.gloves",
+            "stats": [
+              "explicit|# to Level of all Melee Skills",
+              "explicit|#% increased Attack Speed",
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Bloodstone Amulet"
+          ]
+        },
+        {
+          "at": [
+            "ring",
+            "belt"
+          ],
+          "slot": {
+            "en": "Rings and belt",
+            "zh-rCN": "戒指与腰带"
+          },
+          "want": {
+            "en": "Life and what is missing to 75%; one ring with physical damage. Chaos resistance on an {base:Amethyst Ring}.",
+            "zh-rCN": "生命，加上到 75% 还缺的抗性。留一枚带附加物理，混沌抗性用 {base:Amethyst Ring}。"
+          },
+          "why": {
+            "en": "Your unique boots carry no resistance, so these have to.",
+            "zh-rCN": "你的传奇鞋没有抗性，得靠这几件补。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|Adds # to # Physical Damage to Attacks"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Amethyst Ring",
+            "Utility Belt"
+          ]
+        },
+        {
+          "at": [
+            "charm"
+          ],
+          "slot": {
+            "en": "Charms",
+            "zh-rCN": "护符"
+          },
+          "want": {
+            "en": "{base:Stone Charm} and {base:Thawing Charm}.",
+            "zh-rCN": "{base:Stone Charm} 和 {base:Thawing Charm}。"
+          },
+          "why": {
+            "en": "They keep the spin going when you would be stopped.",
+            "zh-rCN": "本来要停下的时候，它们让你接着转。"
+          },
+          "bases": [
+            "Stone Charm",
+            "Thawing Charm"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "swapmaps",
+          "text": {
+            "en": "{unique:Wake of Destruction} and {unique:Greentusk} owned? Swap to {gem:Cyclone} now. If not: {gem:Charged Slash}, and save.",
+            "zh-rCN": "{unique:Wake of Destruction} 和 {unique:Greentusk} 到手了？现在换 {gem:Cyclone}。没有就继续 {gem:Charged Slash}，接着攒。"
+          }
+        },
+        {
+          "id": "sets",
+          "text": {
+            "en": "Tie {gem:Cyclone} to set 1, {gem:Engage} and {gem:Gladiator's Prowess} to set 3, and check it in the skill panel.",
+            "zh-rCN": "{gem:Cyclone} 绑组一，{gem:Engage} 和 {gem:Gladiator's Prowess} 绑组三，去技能面板看一遍。"
+          }
+        },
+        {
+          "id": "asc4",
+          "text": {
+            "en": "Fourth trial: {passive:Defensive Styles}, the choice for leech above your maximum life. Change set 1 to {passive:Weapon Mastery: Conviction} and {passive:Traditions of Combat} to the Karui Artefacts.",
+            "zh-rCN": "第四次试炼：点 {passive:Defensive Styles}，选偷取可以超过生命上限的那个。组一换成 {passive:Weapon Mastery: Conviction}，{passive:Traditions of Combat} 改选卡鲁神器。"
+          }
+        },
+        {
+          "id": "setpoints",
+          "text": {
+            "en": "Spend the weapon set points for set 1: {passive:Overwhelm}, {passive:Colossal Weapon} and {passive:Curved Weapon} first.",
+            "zh-rCN": "把组一的武器组天赋点用掉，先点回 {passive:Overwhelm}、{passive:Colossal Weapon} 和 {passive:Curved Weapon}。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{unique:Wake of Destruction} and {unique:Greentusk} together: {gem:Cyclone} finally works.",
+        "zh-rCN": "{unique:Wake of Destruction} 和 {unique:Greentusk} 凑齐，{gem:Cyclone} 终于能玩了。"
+      },
+      "ready": {
+        "before": {
+          "en": "Harder {term:maps}",
+          "zh-rCN": "更高阶的{term:maps}"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "{unique:Wake of Destruction} and at least one {unique:Greentusk}",
+              "zh-rCN": "{unique:Wake of Destruction} 和至少一把 {unique:Greentusk}"
+            }
+          },
+          {
+            "text": {
+              "en": "Fire, cold and lightning {term:resist} 75% with the unique boots on",
+              "zh-rCN": "穿着传奇鞋，火、冰、电{term:resist}还有 75%"
+            }
+          },
+          {
+            "text": {
+              "en": "{passive:Iron Reflexes} and {passive:Sturdy Metal}",
+              "zh-rCN": "点好 {passive:Iron Reflexes} 和 {passive:Sturdy Metal}"
+            }
+          },
+          {
+            "text": {
+              "en": "The opening done without looking at the keys",
+              "zh-rCN": "起手三连练到不用看键盘"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You swapped, and packs do not die.",
+            "zh-rCN": "换了旋风斩，小怪打不死。"
+          },
+          "fix": {
+            "en": "The three things to look at: {unique:Wake of Destruction} worn, a stance entered with {unique:Greentusk}, the big sword in set 1. One missing: back to {gem:Charged Slash}.",
+            "zh-rCN": "看三样：{unique:Wake of Destruction} 穿着，用 {unique:Greentusk} 进了姿态，大剑在组一。缺一样就换回 {gem:Charged Slash}。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "{gem:Berserk} drains you while you wait at a boss's door.",
+            "zh-rCN": "{gem:Berserk} 一直扣你的血。"
+          },
+          "fix": {
+            "en": "It takes life while your rage is not falling. Link {gem:Vitality II}, and switch it off if a boss leaves you alone for long.",
+            "zh-rCN": "怒火不掉的时候就会扣血。连上 {gem:Vitality II}，首领长时间打不到时先关掉。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "The stances run out in a boss fight.",
+            "zh-rCN": "打首领打到一半姿态没了。"
+          },
+          "fix": {
+            "en": "Every 6 to 8 seconds: {gem:Engage}, {gem:Gladiator's Prowess}, spin again.",
+            "zh-rCN": "每 6 到 8 秒重来一次：{gem:Engage}，{gem:Gladiator's Prowess}，再转。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Resistances fall apart when the unique boots go on.",
+            "zh-rCN": "穿上传奇鞋，抗性就崩了。"
+          },
+          "fix": {
+            "en": "Fix rings and belt before you swap boots, not after.",
+            "zh-rCN": "先把戒指和腰带的抗性补好，再换鞋。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "endgame",
+      "name": {
+        "en": "Maps, stronger gear",
+        "zh-rCN": "异界，装备成型"
+      },
+      "from": 80,
+      "to": 90,
+      "acts": [],
+      "goal": {
+        "en": "Free your feet: with {unique:Berek's Grip} the boots no longer have to be {unique:Wake of Destruction}. {unique:Blood Price} takes care of mana.",
+        "zh-rCN": "把鞋子解放出来：戴上 {unique:Berek's Grip}，就不用再穿 {unique:Wake of Destruction}。魔力问题交给 {unique:Blood Price}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Cyclone",
+            "Heavy Swing",
+            "Burgeon II",
+            "Close Combat II",
+            "Heft",
+            "Medved's Felling"
+          ],
+          "role": {
+            "en": "Main skill.",
+            "zh-rCN": "主技能。"
+          },
+          "why": {
+            "en": "All for physical hits: {gem:Heavy Swing} trades speed for damage, {gem:Heft} raises the top of the hit, {gem:Medved's Felling} gives speed back by your {term:rage}. That last one is dear and not needed: {gem:Rapid Attacks II} stands in.",
+            "zh-rCN": "全是给物理伤害的：{gem:Heavy Swing} 用攻速换伤害，{gem:Heft} 提高最高伤害，{gem:Medved's Felling} 按{term:rage}把攻速补回来。最后这颗贵，也不是必需，用 {gem:Rapid Attacks II} 顶上。"
+          },
+          "set": 1
+        },
+        {
+          "gems": [
+            "Engage",
+            "Rapid Attacks II",
+            "Rage II",
+            "Ancestral Call II"
+          ],
+          "role": {
+            "en": "Opens the fight, from set 3.",
+            "zh-rCN": "起手，用武器组三。"
+          },
+          "why": {
+            "en": "{gem:Rage II} fills your {term:rage} faster, {gem:Ancestral Call II} gives the thrust a strong hit of its own.",
+            "zh-rCN": "{gem:Rage II} 攒{term:rage}更快，{gem:Ancestral Call II} 让这一刺也有重击。"
+          }
+        },
+        {
+          "gems": [
+            "Gladiator's Prowess",
+            "Uruk's Smelting",
+            "Eroding Sands",
+            "Ancestral Advantage",
+            "Rapid Attacks II"
+          ],
+          "role": {
+            "en": "Both stances, and breaks armour for good.",
+            "zh-rCN": "进两种姿态，破甲后持续增伤。"
+          },
+          "why": {
+            "en": "Once armour is fully broken by it, {gem:Uruk's Smelting} makes the target take more physical damage for the rest of the fight. No spare currency: {gem:Armour Demolisher II}.",
+            "zh-rCN": "护甲被它打空后，{gem:Uruk's Smelting} 让目标一直多吃物理伤害。没余钱就还用 {gem:Armour Demolisher II}。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Blood",
+            "Magnified Area II",
+            "Sevira's Devotion",
+            "Life Leech III"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "{gem:Sevira's Devotion} sets off a burst of blood from what it hits, {gem:Life Leech III} turns the damage into life and does not stop when you are full.",
+            "zh-rCN": "{gem:Sevira's Devotion} 会从被打中的敌人身上炸出血来，{gem:Life Leech III} 把伤害变成生命，满血也不停。"
+          }
+        },
+        {
+          "gems": [
+            "Berserk",
+            "Vitality II",
+            "Cannibalism I"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "{gem:Cannibalism I} adds life on each kill to what {gem:Vitality II} gives back.",
+            "zh-rCN": "{gem:Vitality II} 持续回血，{gem:Cannibalism I} 再加击杀回血。"
+          }
+        },
+        {
+          "gems": [
+            "Intimidate",
+            "Tireless",
+            "Cooldown Recovery II"
+          ],
+          "role": {
+            "en": "A shout when you want more.",
+            "zh-rCN": "想更猛时喊一声。"
+          },
+          "why": {
+            "en": "{gem:Cooldown Recovery II} has it ready again sooner.",
+            "zh-rCN": "{gem:Cooldown Recovery II} 让它更快转好。"
+          }
+        },
+        {
+          "gems": [
+            "Sword Slash",
+            "Rapid Attacks I",
+            "Close Combat I",
+            "Impaling Blade I",
+            "Wind Blades"
+          ],
+          "role": {
+            "en": "Not pressed: it only holds green supports.",
+            "zh-rCN": "不用按，只是放绿色辅助。"
+          },
+          "why": {
+            "en": "{passive:Gem Enthusiast} counts the supports you have socketed by colour: ten green ones give 5% movement speed. This skill and {gem:Parry} carry them.",
+            "zh-rCN": "{passive:Gem Enthusiast} 数你插了多少颗各色辅助：10 颗绿色给 5% 移速。这个技能和 {gem:Parry} 就是用来插它们的。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Parry",
+            "Rapid Attacks I",
+            "Mobility"
+          ],
+          "role": {
+            "en": "Not pressed: green supports again.",
+            "zh-rCN": "不用按，也是放绿色辅助。"
+          },
+          "why": {
+            "en": "It costs nothing but two cheap supports.",
+            "zh-rCN": "只花两颗便宜辅助。"
+          },
+          "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Cyclone"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Gem Enthusiast"
+          ],
+          "why": {
+            "en": "5% life with ten red supports socketed, 5% movement speed with ten green. Your links are nearly all red already. {passive:Brutal}, {passive:Backup Plan}, {passive:Sturdy Metal} and {passive:Polished Iron} pay for this and the next ones.",
+            "zh-rCN": "插满 10 颗红色辅助加 5% 生命，10 颗绿色加 5% 移速。你的连线本来就大多是红的。洗掉 {passive:Brutal}、{passive:Backup Plan}、{passive:Sturdy Metal} 和 {passive:Polished Iron}，点数给它和后面几个。"
+          },
+          "drop": [
+            "Brutal",
+            "Backup Plan",
+            "Sturdy Metal",
+            "Polished Iron"
+          ]
+        },
+        {
+          "names": [
+            "Saqawal's Talon",
+            "Saqawal's Hide"
+          ],
+          "why": {
+            "en": "25% armour and evasion each, with a little cold and lightning resistance. {passive:Iron Reflexes} turns the evasion into armour.",
+            "zh-rCN": "各加 25% 护甲和闪避，附一点冰抗和电抗。闪避会被 {passive:Iron Reflexes} 变成护甲。"
+          }
+        },
+        {
+          "names": [
+            "Colossal Weapon",
+            "Blazing Arms"
+          ],
+          "why": {
+            "en": "Area and attack damage, with ordinary points this time. The two-handed damage before {passive:Colossal Weapon} comes along.",
+            "zh-rCN": "范围和攻击伤害，这次用普通点数点。{passive:Colossal Weapon} 前面的双手伤害小点也一起拿到。"
+          }
+        },
+        {
+          "names": [
+            "Giantslayer",
+            "Voracious"
+          ],
+          "set": 1,
+          "why": {
+            "en": "{passive:Giantslayer} adds 30% damage against rare enemies and bosses. {passive:Voracious} makes you faster while you leech, which in a pack is always.",
+            "zh-rCN": "{passive:Giantslayer} 对稀有怪和首领伤害加 30%。{passive:Voracious} 在偷取时加攻速，站在怪堆里等于常驻。"
+          },
+          "drop": [
+            "Colossal Weapon",
+            "Curved Weapon"
+          ]
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Ring",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Lets {gem:Cyclone} count as over shocked ground wherever you are. Cold and lightning resistance as well.",
+            "zh-rCN": "让 {gem:Cyclone} 在哪都算踩着感电地面，还带冰抗和电抗。"
+          },
+          "why": {
+            "en": "It does what {unique:Wake of Destruction} did, from a ring slot. Buy it before you change boots, never after.",
+            "zh-rCN": "用一个戒指位顶替 {unique:Wake of Destruction}。先买它，再换鞋，顺序别反。"
+          },
+          "instead": {
+            "en": "Keep {unique:Wake of Destruction} on.",
+            "zh-rCN": "继续穿 {unique:Wake of Destruction}。"
+          },
+          "uniques": [
+            "Berek's Grip"
+          ]
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed up to 35%, life and three resistances.",
+            "zh-rCN": "移速最高 35%，生命，三种抗性。"
+          },
+          "why": {
+            "en": "The biggest gain in resistances of this stage, once the ring is on.",
+            "zh-rCN": "戴上那枚戒指后，这一件补抗性最多。"
+          },
+          "when": {
+            "en": "Only after {unique:Berek's Grip}.",
+            "zh-rCN": "有 {unique:Berek's Grip} 之后才换。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "helmet"
+          ],
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "About 200 life, and skills cost life instead of mana.",
+            "zh-rCN": "200 左右生命，技能改为消耗生命，不耗魔力。"
+          },
+          "why": {
+            "en": "Attacks gain physical damage from the life they cost, and the Karui Artefacts add to that. Leech pays it back.",
+            "zh-rCN": "攻击按消耗的生命附加物理伤害，卡鲁神器再加一份，靠偷取补回来。"
+          },
+          "instead": {
+            "en": "A rare helmet with life and resistances, and a mana flask.",
+            "zh-rCN": "带生命和抗性的稀有头盔，配一瓶魔力药剂。"
+          },
+          "uniques": [
+            "Blood Price"
+          ]
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "30 to 40% more maximum physical attack damage.",
+            "zh-rCN": "最大物理攻击伤害总增 30 到 40%。"
+          },
+          "why": {
+            "en": "The low end of a hit drops by 30%, but {passive:Weapon Mastery: Conviction} rolls twice and keeps the better, and {gem:Heft} raises the top again.",
+            "zh-rCN": "最小伤害会降 30%，不过 {passive:Weapon Mastery: Conviction} 掷两次取高的，{gem:Heft} 又提高上限，正好配套。"
+          },
+          "instead": {
+            "en": "{base:Utility Belt} with life and resistances.",
+            "zh-rCN": "带生命和抗性的 {base:Utility Belt}。"
+          },
+          "uniques": [
+            "Ryslatha's Coil"
+          ]
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Two-handed sword",
+            "zh-rCN": "双手剑"
+          },
+          "want": {
+            "en": "{base:Greatsword} with both physical lines and three levels of melee skills.",
+            "zh-rCN": "{base:Greatsword}，两条物理词缀，加 3 级近战技能。"
+          },
+          "why": {
+            "en": "The widest spread between low and high hit of all swords, which is what {unique:Ryslatha's Coil} and {gem:Heft} want.",
+            "zh-rCN": "所有剑里它的最高伤害最突出，{unique:Ryslatha's Coil} 和 {gem:Heft} 放大的正是这个。"
+          },
+          "when": {
+            "en": "When two of its lines beat your old sword; the base alone is slow.",
+            "zh-rCN": "至少两条词缀比旧剑好再换，光底子的话太慢。"
+          },
+          "search": {
+            "category": "weapon.twosword",
+            "stats": [
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|# to Level of all Melee Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 3
+          },
+          "bases": [
+            "Greatsword"
+          ],
+          "set": 1
+        },
+        {
+          "at": [
+            "gloves",
+            "amulet"
+          ],
+          "slot": {
+            "en": "Gloves and amulet",
+            "zh-rCN": "手套与项链"
+          },
+          "want": {
+            "en": "Gloves: two levels of melee skills, attack speed, life. Amulet: three levels, life, armour from the body armour; {base:Solar Amulet} for Spirit.",
+            "zh-rCN": "手套：2 级近战技能、攻速、生命。项链：3 级近战技能、生命、胸甲护甲；{base:Solar Amulet} 还给精魂。"
+          },
+          "why": {
+            "en": "The levels stay the best line in both places.",
+            "zh-rCN": "两个位置最好的词缀都还是技能等级。"
+          },
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "explicit|# to Level of all Melee Skills",
+              "pseudo|+# total maximum Life",
+              "explicit|#% increased Armour from Equipped Body Armour"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Titan Mitts",
+            "Solar Amulet"
+          ]
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "{base:Warlord Cuirass}: life, armour, and part of the armour against the elements.",
+            "zh-rCN": "{base:Warlord Cuirass}：生命、护甲，并且一部分护甲能挡元素。"
+          },
+          "why": {
+            "en": "Stacks with {passive:Tempered Defences}.",
+            "zh-rCN": "和 {passive:Tempered Defences} 叠加。"
+          },
+          "when": {
+            "en": "Level 80.",
+            "zh-rCN": "80 级。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "explicit|#% increased Armour (Local)",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Warlord Cuirass"
+          ]
+        },
+        {
+          "at": [
+            "flask",
+            "charm"
+          ],
+          "slot": {
+            "en": "Flask and charms",
+            "zh-rCN": "药剂与护符"
+          },
+          "want": {
+            "en": "With the Karui Artefacts a mana flask gives you Guard worth all it restores, and this one restores a great deal.",
+            "zh-rCN": "点了卡鲁神器，魔力药剂回多少就给多少防护，而这瓶回得特别多。"
+          },
+          "why": {
+            "en": "It drains life while it works if you have no runic ward. Keep {base:Stone Charm}, {base:Thawing Charm} and {base:Silver Charm} on the belt.",
+            "zh-rCN": "没有符文结界时，药效期间会扣血。护符带 {base:Stone Charm}、{base:Thawing Charm} 和 {base:Silver Charm}。"
+          },
+          "instead": {
+            "en": "A plain {base:Ultimate Mana Flask}.",
+            "zh-rCN": "用普通的 {base:Ultimate Mana Flask}。"
+          },
+          "uniques": [
+            "Uhtred's Chalice"
+          ],
+          "bases": [
+            "Stone Charm",
+            "Thawing Charm",
+            "Silver Charm"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "ringfirst",
+          "text": {
+            "en": "Put on {unique:Berek's Grip}, test a map, and only then take off {unique:Wake of Destruction}.",
+            "zh-rCN": "先戴上 {unique:Berek's Grip} 打一张图，没问题再脱 {unique:Wake of Destruction}。"
+          }
+        },
+        {
+          "id": "blood",
+          "text": {
+            "en": "Put on {unique:Blood Price} together with {gem:Life Leech III}: from then on every press costs life.",
+            "zh-rCN": "{unique:Blood Price} 和 {gem:Life Leech III} 一起上：从此每次按键都扣血。"
+          }
+        }
+      ],
+      "spike": {
+        "en": "{unique:Berek's Grip}: rare boots, and the resistances that come with them.",
+        "zh-rCN": "{unique:Berek's Grip}：能穿稀有鞋了，抗性一下宽裕。"
+      },
+      "ready": {
+        "before": {
+          "en": "The top {term:maps}",
+          "zh-rCN": "最高阶的{term:maps}"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "{unique:Berek's Grip} on, or still in {unique:Wake of Destruction}",
+              "zh-rCN": "戴着 {unique:Berek's Grip}，或者还穿着 {unique:Wake of Destruction}"
+            }
+          },
+          {
+            "text": {
+              "en": "Life leech from {gem:Life Leech III}",
+              "zh-rCN": "有 {gem:Life Leech III} 的生命偷取"
+            }
+          },
+          {
+            "text": {
+              "en": "Fire, cold and lightning {term:resist} 75%",
+              "zh-rCN": "火、冰、电{term:resist} 75%"
+            }
+          },
+          {
+            "text": {
+              "en": "All eight ascendancy points",
+              "zh-rCN": "8 点升华点满"
+            }
+          }
+        ]
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "You changed the boots and the damage is gone.",
+            "zh-rCN": "换了鞋，伤害没了。"
+          },
+          "fix": {
+            "en": "{unique:Wake of Destruction} was your shocked ground. {unique:Berek's Grip} has to be on first.",
+            "zh-rCN": "{unique:Wake of Destruction} 就是你的感电地面。得先戴 {unique:Berek's Grip}。"
+          }
+        },
+        {
+          "problem": {
+            "en": "You kill yourself with {unique:Blood Price}.",
+            "zh-rCN": "用 {unique:Blood Price} 把自己耗死。"
+          },
+          "fix": {
+            "en": "Skills now cost life and {gem:Berserk} drains it too. No leech, no {unique:Blood Price}.",
+            "zh-rCN": "现在技能耗血，{gem:Berserk} 也扣血。没有偷取就别戴 {unique:Blood Price}。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "{passive:Gem Enthusiast} gives nothing.",
+            "zh-rCN": "{passive:Gem Enthusiast} 没效果。"
+          },
+          "fix": {
+            "en": "It counts socketed supports: ten of one colour. Fill {gem:Sword Slash} and {gem:Parry} with cheap green ones.",
+            "zh-rCN": "它数的是插着的辅助，同色要满 10 颗。把便宜的绿色辅助插进 {gem:Sword Slash} 和 {gem:Parry}。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "late",
+      "name": {
+        "en": "Late maps",
+        "zh-rCN": "后期异界"
+      },
+      "from": 90,
+      "to": 97,
+      "acts": [],
+      "goal": {
+        "en": "Two ways from here: one button that clears the screen and more armour, or the fast version that is always surrounded.",
+        "zh-rCN": "这里分两条路：一个键清屏、堆护甲，或者一直算被包围的快刷版。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Cyclone",
+            "Burgeon II",
+            "Heavy Swing",
+            "Medved's Felling",
+            "Heft",
+            "Vorana's Siege"
+          ],
+          "role": {
+            "en": "Main skill.",
+            "zh-rCN": "主技能。"
+          },
+          "why": {
+            "en": "{gem:Vorana's Siege} widens the spin and hits lone targets harder: that is a boss. {gem:Rapid Attacks II} in place of {gem:Medved's Felling} is fine.",
+            "zh-rCN": "{gem:Vorana's Siege} 让范围更大，打落单的目标更疼，首领正是这样。{gem:Medved's Felling} 可以用 {gem:Rapid Attacks II} 代替。"
+          },
+          "set": 1,
+          "only": "start"
+        },
+        {
+          "gems": [
+            "Cyclone",
+            "Burgeon II",
+            "Brutality II",
+            "Medved's Felling",
+            "Heft",
+            "Vorana's Siege"
+          ],
+          "role": {
+            "en": "Main skill.",
+            "zh-rCN": "主技能。"
+          },
+          "why": {
+            "en": "{gem:Brutality II} instead of {gem:Heavy Swing}: more physical damage without slowing the spin.",
+            "zh-rCN": "{gem:Brutality II} 换下 {gem:Heavy Swing}：物理更高，又不拖慢旋转。"
+          },
+          "set": 1,
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "Engage",
+            "Rapid Attacks II",
+            "Rage III",
+            "Ancestral Call II",
+            "Charge Profusion II",
+            "Maim"
+          ],
+          "role": {
+            "en": "Opens a boss fight, from set 3.",
+            "zh-rCN": "打首领起手，用武器组三。"
+          },
+          "why": {
+            "en": "In maps you no longer need it. On a boss: {gem:Engage}, {gem:Gladiator's Prowess}, spin.",
+            "zh-rCN": "刷图用不上了，只在首领身上用：{gem:Engage}，{gem:Gladiator's Prowess}，开转。"
+          }
+        },
+        {
+          "gems": [
+            "Gladiator's Prowess",
+            "Uruk's Smelting",
+            "Eroding Sands",
+            "Ancestral Advantage",
+            "Rapid Attacks II",
+            "Rage III"
+          ],
+          "role": {
+            "en": "Both stances.",
+            "zh-rCN": "进两种姿态。"
+          },
+          "why": {
+            "en": "{gem:Rage III} makes it much faster while your {term:rage} is not full, so the opening gets shorter.",
+            "zh-rCN": "{term:rage}没满时，{gem:Rage III} 让它快很多，起手更短。"
+          },
+          "only": "start"
+        },
+        {
+          "gems": [
+            "Gladiator's Prowess",
+            "Uruk's Smelting",
+            "Eroding Sands",
+            "Ancestral Advantage",
+            "Open Wound II",
+            "Rage III"
+          ],
+          "role": {
+            "en": "Both stances.",
+            "zh-rCN": "进两种姿态。"
+          },
+          "why": {
+            "en": "{gem:Open Wound II}: while the target bleeds it takes more physical damage from everything.",
+            "zh-rCN": "{gem:Open Wound II}：目标流血期间，受到的所有物理伤害都更高。"
+          },
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "Herald of Blood",
+            "Magnified Area II",
+            "Life Leech III",
+            "Sevira's Devotion",
+            "Maim",
+            "Stun II"
+          ],
+          "role": {
+            "en": "The reason one button is enough.",
+            "zh-rCN": "一个键就够的关键。"
+          },
+          "why": {
+            "en": "{gem:Sevira's Devotion} bursts monsters and leaves pools of blood. Spin across one and you have the Blood Stance bonus without any opening.",
+            "zh-rCN": "{gem:Sevira's Devotion} 会炸开怪物，留下血池。从血池上转过去就有血姿态的加成，不用起手。"
+          },
+          "only": "start"
+        },
+        {
+          "gems": [
+            "Herald of Blood",
+            "Magnified Area II",
+            "Life Leech III",
+            "Brutality II",
+            "Amanamu's Tithe",
+            "Culling Strike II"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "This one relies on boots with the idol that drops blood ground as you walk. Without that idol, put {gem:Sevira's Devotion} where {gem:Brutality II} is.",
+            "zh-rCN": "这套要靠鞋子上那颗边走边留血地的神像。没有它，就把 {gem:Brutality II} 换成 {gem:Sevira's Devotion}。"
+          },
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "Berserk",
+            "Vitality II",
+            "Cannibalism I"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "{gem:Vitality II} helps a lot now that every skill costs life.",
+            "zh-rCN": "现在每个技能都耗血，{gem:Vitality II} 很有用。"
+          },
+          "only": "start"
+        },
+        {
+          "gems": [
+            "Berserk",
+            "Vitality I",
+            "Cannibalism I"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          },
+          "why": {
+            "en": "The smaller {gem:Vitality I} leaves Spirit for the banners.",
+            "zh-rCN": "用小一号的 {gem:Vitality I}，把精魂省给旗帜。"
+          },
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "Enduring Legacy"
+          ],
+          "role": {
+            "en": "From {unique:The Fallen Formation}: banners as auras.",
+            "zh-rCN": "{unique:The Fallen Formation} 自带：旗帜变光环。"
+          },
+          "why": {
+            "en": "Put {gem:Defiance Banner} and {gem:War Banner} into it. They then work all the time and you never place one.",
+            "zh-rCN": "把 {gem:Defiance Banner} 和 {gem:War Banner} 放进去，效果一直在，不用插旗。"
+          },
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "Defiance Banner"
+          ],
+          "role": {
+            "en": "Sits inside {gem:Enduring Legacy}.",
+            "zh-rCN": "放在 {gem:Enduring Legacy} 里。"
+          },
+          "why": {
+            "en": "Armour, evasion and movement speed. Quality on the banners is worth buying.",
+            "zh-rCN": "护甲、闪避和移速。旗帜的品质值得买。"
+          },
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "War Banner"
+          ],
+          "role": {
+            "en": "Sits inside {gem:Enduring Legacy}.",
+            "zh-rCN": "放在 {gem:Enduring Legacy} 里。"
+          },
+          "why": {
+            "en": "Attack damage, attack speed and accuracy.",
+            "zh-rCN": "攻击伤害、攻速和命中。"
+          },
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "Intimidate",
+            "Tireless",
+            "Cooldown Recovery II",
+            "Echoing Cry",
+            "Brutality II"
+          ],
+          "role": {
+            "en": "A shout when you want more.",
+            "zh-rCN": "想更猛时喊一声。"
+          },
+          "why": {
+            "en": "{gem:Echoing Cry} repeats it twice, wider each time. Still not needed for every pack.",
+            "zh-rCN": "{gem:Echoing Cry} 让它再喊两次，一次比一次范围大。还是不用每群都喊。"
+          }
+        },
+        {
+          "gems": [
+            "Blood of the Arena"
+          ],
+          "role": {
+            "en": "From {passive:Formative Years}, always on.",
+            "zh-rCN": "{passive:Formative Years} 给的，常开。"
+          },
+          "why": {
+            "en": "Your hits heal you by the blood the target has lost. Nothing to link, nothing to press.",
+            "zh-rCN": "按目标的失血量给你回血。不用连，也不用按。"
+          }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Cyclone"
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Momentum",
+            "Adrenaline Rush"
+          ],
+          "why": {
+            "en": "No more slowing from heavy armour, and speed after every kill. {passive:Colossal Weapon} pays for it.",
+            "zh-rCN": "不再被重甲拖慢，每次击杀后更快。点数从 {passive:Colossal Weapon} 来。"
+          },
+          "drop": [
+            "Colossal Weapon"
+          ],
+          "only": "start"
+        },
+        {
+          "names": [
+            "Defiance"
+          ],
+          "why": {
+            "en": "20% armour, and 80% more while your life is low.",
+            "zh-rCN": "护甲加 20%，残血时再加 80%。"
+          },
+          "only": "start"
+        },
+        {
+          "names": [
+            "Inspiring Leader",
+            "Tactical Retreat",
+            "Paranoia"
+          ],
+          "why": {
+            "en": "For {unique:Constricting Command}, which makes you count as {term:surrounded} by very few enemies: 10% movement speed then, over a wider circle. {passive:Inspiring Leader} has your banners give 25% to all three resistances. {passive:Ripping Blade} and {passive:Heavy Blade} move to weapon set points of set 1; the rest is refunded.",
+            "zh-rCN": "配合 {unique:Constricting Command}，身边没几只怪也算{term:surrounded}：移速加 10%，判定圈还更大。{passive:Inspiring Leader} 让旗帜给三抗各加 25%。{passive:Ripping Blade} 和 {passive:Heavy Blade} 改用组一的武器组天赋点，其余的洗掉。"
+          },
+          "drop": [
+            "Ripping Blade",
+            "Heavy Blade",
+            "Cruel Methods",
+            "Blazing Arms",
+            "Gem Enthusiast",
+            "Saqawal's Talon",
+            "Saqawal's Hide",
+            "Colossal Weapon"
+          ],
+          "only": "rich"
+        },
+        {
+          "names": [
+            "Blood Magic",
+            "Vengeful Fury"
+          ],
+          "why": {
+            "en": "{unique:Blood Price} leaves your head, so the tree has to supply the same rule: skills cost life, not mana. {passive:Vengeful Fury} lies on the way and gives {term:rage} when you are hit, and armour for each point of it.",
+            "zh-rCN": "头上不再是 {unique:Blood Price}，耗血不耗魔这条就得从天赋树拿。{passive:Vengeful Fury} 就在路上，挨打得{term:rage}，每点怒火还加护甲。"
+          },
+          "only": "rich"
+        },
+        {
+          "names": [
+            "Defiance",
+            "Adrenaline Rush"
+          ],
+          "why": {
+            "en": "Armour, then speed after each kill.",
+            "zh-rCN": "先护甲，再是击杀后的速度。"
+          },
+          "only": "rich"
+        },
+        {
+          "names": [
+            "Unerring Impact",
+            "Blurred Motion",
+            "Sanguine Rite",
+            "Vampiric Embrace"
+          ],
+          "set": 1,
+          "why": {
+            "en": "Longer reach and some speed. {passive:Vampiric Embrace} gives onslaught at full {passive:Sanguine Rite}, which fills while you stand on bloody ground.",
+            "zh-rCN": "打得更远，再加点速度。站在血地上，{passive:Sanguine Rite} 会一层层攒饱足，攒满后 {passive:Vampiric Embrace} 给你猛攻。"
+          },
+          "drop": [
+            "Overwhelm",
+            "Crushing Judgement",
+            "Finality",
+            "Mass Hysteria"
+          ],
+          "only": "start"
+        },
+        {
+          "names": [
+            "Ripping Blade",
+            "Heavy Blade",
+            "Momentum",
+            "Blurred Motion",
+            "Thrill of Battle",
+            "In the Thick of It",
+            "Frantic Fighter"
+          ],
+          "set": 1,
+          "why": {
+            "en": "For a build that is always {term:surrounded}: attack speed, life every second, and twice the attack damage. The rest is speed that grows with every kill.",
+            "zh-rCN": "这套一直算{term:surrounded}：攻速、每秒回血、攻击伤害翻倍都常驻。其余是越杀越快的速度。"
+          },
+          "drop": [
+            "Overwhelm",
+            "Crushing Judgement",
+            "Finality",
+            "Mass Hysteria",
+            "Voracious"
+          ],
+          "only": "rich"
+        }
+      ],
+      "gear": [
+        {
+          "at": [
+            "weapon"
+          ],
+          "slot": {
+            "en": "Two-handed sword",
+            "zh-rCN": "双手剑"
+          },
+          "want": {
+            "en": "Levels of melee or attack skills first, then physical damage, then attack speed.",
+            "zh-rCN": "先看近战或攻击技能等级，再看物理，最后攻速。"
+          },
+          "why": {
+            "en": "The order turns round here: on a strong sword, skill levels come first.",
+            "zh-rCN": "顺序在这里反过来了：剑已经够强时，先要技能等级。"
+          },
+          "search": {
+            "category": "weapon.twosword",
+            "stats": [
+              "explicit|# to Level of all Attack Skills",
+              "explicit|#% increased Physical Damage",
+              "explicit|Adds # to # Physical Damage",
+              "explicit|# to Level of all Melee Skills",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 3
+          },
+          "bases": [
+            "Greatsword"
+          ],
+          "set": 1
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Armour, life and resistances on {base:Warlord Cuirass}.",
+            "zh-rCN": "{base:Warlord Cuirass}，护甲、生命、抗性。"
+          },
+          "why": {
+            "en": "The guide's page wants more than 16,000 armour in all to feel safe.",
+            "zh-rCN": "攻略说护甲总共要 16000 以上才觉得硬。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|#% increased Armour (Local)"
+            ],
+            "atLeast": 2
+          },
+          "bases": [
+            "Warlord Cuirass"
+          ],
+          "only": "start"
+        },
+        {
+          "at": [
+            "helmet",
+            "belt"
+          ],
+          "slot": {
+            "en": "Helmet and belt",
+            "zh-rCN": "头盔与腰带"
+          },
+          "want": {
+            "en": "Keep both.",
+            "zh-rCN": "两件都留着。"
+          },
+          "why": {
+            "en": "Mana solved and the top of every hit raised: nothing rare does the same.",
+            "zh-rCN": "一件解决魔力，一件抬高最高伤害，稀有装备替不了。"
+          },
+          "instead": {
+            "en": "Rare helmet and belt with life and resistances, and a mana flask.",
+            "zh-rCN": "带生命抗性的稀有头盔和腰带，加一瓶魔力药剂。"
+          },
+          "uniques": [
+            "Blood Price",
+            "Ryslatha's Coil"
+          ],
+          "only": "start"
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Physical damage, life, life leech, then resistances.",
+            "zh-rCN": "附加物理、生命、生命偷取，最后抗性。"
+          },
+          "why": {
+            "en": "You need leech somewhere: on a ring or on the sword. The other is {unique:Berek's Grip} while you have no other shocked ground.",
+            "zh-rCN": "偷取总得有一处，戒指或剑上都行。没有别的感电地面时，另一枚戴 {unique:Berek's Grip}。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "pseudo|+# total maximum Life",
+              "explicit|Leech #% of Physical Attack Damage as Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "gloves"
+          ],
+          "slot": {
+            "en": "Gloves",
+            "zh-rCN": "手套"
+          },
+          "want": {
+            "en": "Levels of melee skills, physical damage, attack speed, life.",
+            "zh-rCN": "近战技能等级、附加物理、攻速、生命。"
+          },
+          "why": {
+            "en": "Still the armour piece that adds the most damage.",
+            "zh-rCN": "防具里加伤害最多的还是它。"
+          },
+          "search": {
+            "category": "armour.gloves",
+            "stats": [
+              "explicit|# to Level of all Melee Skills",
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "explicit|#% increased Attack Speed",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "With {gem:Enduring Legacy} at level 18 or more. Three sockets if you can pay.",
+            "zh-rCN": "{gem:Enduring Legacy} 至少 18 级，钱够就要三孔。"
+          },
+          "why": {
+            "en": "Both banners as auras: speed, damage and resistances with nothing to press. It also gives 60 Spirit.",
+            "zh-rCN": "两面旗都当光环：速度、伤害、抗性，全不用按。另外还给 60 精魂。"
+          },
+          "instead": {
+            "en": "Stay on the other version: {base:Warlord Cuirass} and {unique:Blood Price}.",
+            "zh-rCN": "先玩另一套：{base:Warlord Cuirass} 加 {unique:Blood Price}。"
+          },
+          "uniques": [
+            "The Fallen Formation"
+          ],
+          "only": "rich"
+        },
+        {
+          "at": [
+            "helmet"
+          ],
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "The roll that asks for 4 fewer enemies.",
+            "zh-rCN": "要“少 4 个敌人”的那种。"
+          },
+          "why": {
+            "en": "Normally five enemies must be near before you count as {term:surrounded}. With this, one is enough.",
+            "zh-rCN": "平时要 5 个敌人围着才算{term:surrounded}，戴它一个就够。"
+          },
+          "instead": {
+            "en": "Do not take the passives for being surrounded; keep {unique:Blood Price}.",
+            "zh-rCN": "别点被包围的天赋，继续戴 {unique:Blood Price}。"
+          },
+          "uniques": [
+            "Constricting Command"
+          ],
+          "only": "rich"
+        },
+        {
+          "at": [
+            "amulet",
+            "boots"
+          ],
+          "slot": {
+            "en": "Amulet and boots",
+            "zh-rCN": "项链与鞋子"
+          },
+          "want": {
+            "en": "Amulet: skill levels, Spirit, life. Boots: movement speed, resistances, life, and the idol that drops blood ground.",
+            "zh-rCN": "项链：技能等级、精魂、生命。鞋子：移速、抗性、生命，再插上留血地的神像。"
+          },
+          "why": {
+            "en": "Blood ground under your feet gives {gem:Cyclone} its blood form without {gem:Sevira's Devotion}.",
+            "zh-rCN": "脚下有血地，不用 {gem:Sevira's Devotion}，{gem:Cyclone} 也有血系加成。"
+          },
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "explicit|# to Level of all Melee Skills",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 2
+          },
+          "only": "rich"
+        }
+      ],
+      "steps": [
+        {
+          "id": "onebutton",
+          "text": {
+            "en": "Map with one key: hold {gem:Cyclone} and steer through the blood. Keep {gem:Engage} and {gem:Gladiator's Prowess} for bosses.",
+            "zh-rCN": "刷图只按一个键：按住 {gem:Cyclone}，从血上转过去。{gem:Engage} 和 {gem:Gladiator's Prowess} 留给首领。"
+          }
+        },
+        {
+          "id": "tough",
+          "text": {
+            "en": "Reach about 3,000 life and 16,000 armour before the hardest maps.",
+            "zh-rCN": "打最难的图之前，生命到 3000 左右，护甲到 16000。"
+          },
+          "only": "start"
+        },
+        {
+          "id": "bloodmagic",
+          "text": {
+            "en": "Take {passive:Blood Magic} before you take off {unique:Blood Price}.",
+            "zh-rCN": "先点 {passive:Blood Magic}，再摘 {unique:Blood Price}。"
+          },
+          "only": "rich"
+        },
+        {
+          "id": "pinpoint",
+          "text": {
+            "en": "Want more speed than damage? Change set 1 from {passive:Weapon Mastery: Conviction} to {passive:Weapon Mastery: Pinpoint}.",
+            "zh-rCN": "想要速度多过伤害，就把组一的 {passive:Weapon Mastery: Conviction} 换成 {passive:Weapon Mastery: Pinpoint}。"
+          },
+          "only": "rich"
+        }
+      ],
+      "spike": {
+        "en": "Blood on the ground: the spin alone clears the screen.",
+        "zh-rCN": "地上有血：光转就能清屏。"
+      },
+      "ready": {
+        "before": {
+          "en": "The hardest bosses",
+          "zh-rCN": "最难的首领"
+        },
+        "have": [
+          {
+            "text": {
+              "en": "About 3,000 life",
+              "zh-rCN": "3000 左右生命"
+            }
+          },
+          {
+            "text": {
+              "en": "16,000 armour",
+              "zh-rCN": "16000 护甲"
+            },
+            "only": "start"
+          },
+          {
+            "text": {
+              "en": "Life leech on a ring, the sword or {gem:Herald of Blood}",
+              "zh-rCN": "戒指、剑或 {gem:Herald of Blood} 上有生命偷取"
+            }
+          },
+          {
+            "text": {
+              "en": "At least one {unique:Greentusk} for bosses",
+              "zh-rCN": "至少一把打首领用的 {unique:Greentusk}"
+            }
+          },
+          {
+            "text": {
+              "en": "{gem:Enduring Legacy} at level 18",
+              "zh-rCN": "{gem:Enduring Legacy} 到 18 级"
+            },
+            "only": "rich"
+          }
+        ]
+      },
+      "targets": {
+        "life": 3000,
+        "source": {
+          "en": "The guide's page: 3,000 life, about 4,500 with leech above the maximum, and more than 16,000 armour.",
+          "zh-rCN": "参考攻略给的数：3000 生命，算上超出上限的偷取约 4500，护甲 16000 以上。"
+        }
+      },
+      "wrong": [
+        {
+          "problem": {
+            "en": "One button does not clear.",
+            "zh-rCN": "一个键清不动。"
+          },
+          "fix": {
+            "en": "There is no blood on the ground. {gem:Sevira's Devotion} must sit in {gem:Herald of Blood}, or the blood ground idol in your boots.",
+            "zh-rCN": "地上没有血。{gem:Herald of Blood} 里要有 {gem:Sevira's Devotion}，或者鞋上插那颗留血地的神像。"
+          }
+        },
+        {
+          "problem": {
+            "en": "You die to single big hits.",
+            "zh-rCN": "被单下重击打死。"
+          },
+          "fix": {
+            "en": "Armour and life before more damage: 3,000 life is the figure the guide's page gives, and leech can carry you above it.",
+            "zh-rCN": "先护甲和生命，再伤害。攻略给的数是 3000 生命，偷取还能让你超过上限。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "You mix the two versions.",
+            "zh-rCN": "两套混着用。"
+          },
+          "fix": {
+            "en": "{unique:Constricting Command} without {passive:Blood Magic} leaves you out of mana; the surrounded passives without {unique:Constricting Command} do nothing on a boss.",
+            "zh-rCN": "有 {unique:Constricting Command} 却没点 {passive:Blood Magic}，会缺魔力；没有 {unique:Constricting Command}，被包围的天赋打首领就没用。"
+          },
+          "only": "rich"
+        },
+        {
+          "problem": {
+            "en": "The boss fight feels slow with one button.",
+            "zh-rCN": "打首领只按一个键，很慢。"
+          },
+          "fix": {
+            "en": "Bosses leave no blood pools for you. Do the opening with {unique:Greentusk} every 6 to 8 seconds.",
+            "zh-rCN": "首领身边没有血池给你踩。每 6 到 8 秒用 {unique:Greentusk} 起手一次。"
+          }
+        }
+      ]
+    }
+  ],
+  "unverified": [
+    {
+      "en": "We have not played it ourselves; it is put together from the guide named above.",
+      "zh-rCN": "我们自己没有实际玩过，内容整理自上面那篇攻略。"
+    },
+    {
+      "en": "When the third and fourth trials can be cleared depends on your gear.",
+      "zh-rCN": "第三、第四次试炼什么时候能过，要看你的装备。"
+    },
+    {
+      "en": "The stage from level 80 to 90 has no explanation by the guide's author: its reasons are read from the game's own texts.",
+      "zh-rCN": "80 到 90 级这一段原作者没有写解释，理由是我们按游戏里的说明整理的。"
+    },
+    {
+      "en": "What the key uniques cost: it changes by the day.",
+      "zh-rCN": "关键传奇的价格，每天都在变。"
+    }
+  ],
+  "ours": [
+    "Stages and levels: the source changes builds at 23, 46 and 65; act limits 15, 32 and 54, and 80, 90, 97 in maps are ours.",
+    "Which act each passive is taken in, and that Effortless Grace waits until act 5 (the source's level 1-23 file has it, its 23-46 file does not, its 46-65 file has it again).",
+    "The order Overwhelm, then Finality is the source's text; its file starts with Guts and Glory and Armed to the Teeth.",
+    "Why each support and passive is taken, where the source gives no reason: from the gems' and passives' own descriptions.",
+    "Stage 'endgame': every why, goal, step and fault. The source's text of it could not be read; links, passives and gear are its Endgame file's. The advice on Medved's Felling, on supports for Gem Enthusiast, on Blood Price for mana and on Berek's Grip in place of the boots is the source's, from its Late Endgame text.",
+    "Earliest levels of the key uniques (Wake of Destruction 16, Hiltless 27, Greentusk 10) and of Cyclone (22) are the game data's; the source says 23 for Cyclone.",
+    "Base swords by level, flask, charm and belt levels: the game data's.",
+    "Bloodied Blade stays linked in acts 4 to 6 for the start variant: the source's 46-65 file leaves it out, its text asks for it.",
+    "Rich variant: Cyclone from level 27 and the uniques bought ahead follow the source's condition for the swap; Greentusk from act 2 is its advice for those who do not want to parry. The Cyclone and Engage links of acts 2 and 3 are from its text: its 23-46 file has neither.",
+    "Rich variant, late maps: the source's Speed (NO JEWEL) file, with its text. Pinpoint is in the file, Conviction is the text's default.",
+    "Cyclone cannot be used with a sword and buckler, Gladiator's Prowess needs two swords: the game data's weapon requirements.",
+    "Hiltless costs 8% of life per attack: the game data's; the warning about dying to it is ours.",
+    "That a weapon's third set (Manifold Master) is named in words only: the format's `set` knows 1 and 2.",
+    "Weapon Mastery: Determination moves off set 1 when Conviction takes it: the source's files hold both, it does not say for which set.",
+    "Steps: quest rewards and bosses from the game's campaign data; choices at Venom Draught, tattoos and the chapel are the source's.",
+    "What kills: Geonor, Jamanra and Doryani by their damage types in the campaign data.",
+    "Difficulty and cost words on the card.",
+    "Weapon set passives: from the source's files, cut to the points a character of each stage's level has. Its files hold more than that: Quick Sand, Sand in the Eyes, Authority, in the fast version Sanguine Rite and Vampiric Embrace, and in early maps Smash, Fortifying Blood and Defiance are left out."
+  ]
+}

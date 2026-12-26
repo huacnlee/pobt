@@ -16,9 +16,12 @@ import nowUrl from "./data/now.json?url";
 import tripleUrl from "./builds/poe1-deadeye-one-arrow-three-links.json?url";
 import iceShotUrl from "./builds/poe2-deadeye-ice-shot.json?url";
 import permafrostUrl from "./builds/poe2-mercenary-permafrost.json?url";
+import sorceressUrl from "./builds/poe2-sorceress-frost-wall.json?url";
+import shadowUrl from "./builds/poe2-shadow-concussive-trap.json?url";
+import duelistUrl from "./builds/poe2-duelist-cyclone.json?url";
 
 /** Every guide shipped, in the order they are listed. */
-const URLS = [tripleUrl, permafrostUrl, iceShotUrl];
+const URLS = [tripleUrl, permafrostUrl, iceShotUrl, sorceressUrl, shadowUrl, duelistUrl];
 
 export const builds = signal<Build[] | null>(null);
 export const refs = signal<Refs | null>(null);
