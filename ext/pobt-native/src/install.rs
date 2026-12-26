@@ -268,29 +268,36 @@ pub fn check_waiting(pob_dir: &Path) -> Result<(), String> {
 }
 
 /// Why the update of the operations file `ops` is not `pob_dir`'s: a file of it out of the folder, or another game's
-/// (by the program its manifest names; by its address where it names none).
+/// (by the program its manifest names; by its address where it names none), or one that cannot be told whose it is.
 fn not_its_own(pob_dir: &Path, ops: &Path) -> Option<String> {
     let text = fs::read_to_string(ops).ok()?;
     let lower = |p: &Path| p.to_string_lossy().replace('\\', "/").to_lowercase();
     let root = PathBuf::from(lower(&std::path::absolute(pob_dir).ok()?));
+    let mut waits = false;
     for line in text.lines().filter(|l| l.starts_with("move ") || l.starts_with("delete ")) {
-        for file in quoted(line.split_once(' ')?.1) {
+        for (i, file) in quoted(line.split_once(' ')?.1).into_iter().enumerate() {
             let path = std::path::absolute(pob_dir.join(&file)).ok()?;
             let up = Path::new(&file).components().any(|c| c == std::path::Component::ParentDir);
             if up || !PathBuf::from(lower(&path)).starts_with(&root) {
                 return Some(format!("{file} is out of the folder"));
             }
+            waits |= i == 0 && line.starts_with("move ") && path.exists();
         }
     }
     let read = |p: PathBuf| fs::read_to_string(p).ok().and_then(|t| crate::pob_update::manifest(&t));
     let here = read(pob_dir.join("manifest.xml"));
-    // moved already when only its runtime is left
-    let update = read(pob_dir.join("Update").join("manifest.xml")).or_else(|| read(pob_dir.join("manifest.xml")))?;
+    // Its manifest goes in last: in place already when only its runtime is left, or nothing of it.
+    let last = !waits || ops.ends_with("opFileRuntime.txt");
+    let update = match pob_dir.join("Update").join("manifest.xml") {
+        own if !own.exists() && last => read(pob_dir.join("manifest.xml")),
+        own => read(own),
+    };
+    let Some(update) = update else { return Some("it has no manifest".into()) };
     match update.game() {
         Some(game) => (!pob_dir.join(game.exe()).is_file()).then(|| format!("it is for {}", game.exe())),
         None => {
-            let (new, old) = (update.address()?, here.as_ref()?.address()?.to_string());
-            (new != old).then(|| format!("it is from {new}"))
+            let (new, old) = (update.address(), here.as_ref().and_then(|m| m.address()));
+            (new.is_none() || new != old).then(|| format!("it is from {}", new.unwrap_or("nowhere named")))
         }
     }
 }
@@ -358,6 +365,11 @@ mod tests {
         }
     }
 
+    /// The manifest of a Path of Building at `version`.
+    fn manifest(version: &str) -> String {
+        format!("<PoBVersion><Version number=\"{version}\"/><Source part=\"default\" url=\"x:/\"/><File name=\"a.lua\" part=\"program\" sha1=\"1\"/></PoBVersion>")
+    }
+
     #[test]
     fn moves_path_of_building_out_of_the_program_folder() {
         let root = temp("rescue");
@@ -386,6 +398,7 @@ mod tests {
         fs::write(dir.join("Update/new.dll"), b"new").unwrap();
         fs::write(dir.join("old.dll"), b"old").unwrap();
         fs::write(dir.join("gone.dll"), b"gone").unwrap();
+        fs::write(dir.join("manifest.xml"), manifest("new")).unwrap();
         let ops = format!(
             "move \"Update/new.dll\" \"{}\"\ndelete \"{}\"\nstart \"{}\"\n",
             dir.join("lua51.dll").display(),
@@ -407,9 +420,9 @@ mod tests {
         let dir = temp("waiting");
         fs::create_dir_all(dir.join("Update")).unwrap();
         fs::write(dir.join("Update/Data{slash}Gems.lua"), b"new gems").unwrap();
-        fs::write(dir.join("Update/manifest.xml"), b"new").unwrap();
+        fs::write(dir.join("Update/manifest.xml"), manifest("new")).unwrap();
         fs::write(dir.join("Update/lua51.dll"), b"new runtime").unwrap();
-        fs::write(dir.join("manifest.xml"), b"old").unwrap();
+        fs::write(dir.join("manifest.xml"), manifest("old")).unwrap();
         // An update cut short: its first file is in place already.
         fs::write(dir.join("Launch.lua"), b"new launch").unwrap();
         let ops = "move \"./Update/Launch.lua\" \"./Launch.lua\"\nmove \"./Update/Data{slash}Gems.lua\" \"./Data/Gems.lua\"\nmove \"./Update/manifest.xml\" \"./manifest.xml\"";
@@ -419,14 +432,14 @@ mod tests {
         // This process runs on this folder's DLLs: nothing goes in.
         apply_waiting(&dir, Some(&dir)).unwrap();
         assert!(pending_update(&dir).is_some() && pending_runtime_update(&dir).is_some());
-        assert_eq!(fs::read(dir.join("manifest.xml")).unwrap(), b"old");
+        assert_eq!(fs::read_to_string(dir.join("manifest.xml")).unwrap(), manifest("old"));
 
         // On the other game's: all of it does.
         apply_waiting(&dir, Some(Path::new("elsewhere"))).unwrap();
         assert!(pending_update(&dir).is_none() && pending_runtime_update(&dir).is_none());
         assert_eq!(fs::read(dir.join("Launch.lua")).unwrap(), b"new launch");
         assert_eq!(fs::read(dir.join("Data/Gems.lua")).unwrap(), b"new gems");
-        assert_eq!(fs::read(dir.join("manifest.xml")).unwrap(), b"new");
+        assert_eq!(fs::read_to_string(dir.join("manifest.xml")).unwrap(), manifest("new"));
         assert_eq!(fs::read(dir.join("lua51.dll")).unwrap(), b"new runtime");
 
         // A file neither downloaded nor there: an error, and the update still waits.
@@ -443,6 +456,9 @@ mod tests {
         fs::write(dir.join("Update/Data/Gems.lua"), b"new gems").unwrap();
         fs::write(dir.join("Update/lua51.dll"), b"new runtime").unwrap();
         fs::write(dir.join("lua51.dll"), b"old runtime").unwrap();
+        for at in ["manifest.xml", "Update/manifest.xml"] {
+            fs::write(dir.join(at), manifest("1")).unwrap();
+        }
         // POB's own operations: relative to its folder, where it runs.
         fs::write(dir.join("Update/opFile.txt"), "move \"Update/Data/Gems.lua\" \"Data/Gems.lua\"\n").unwrap();
         fs::write(dir.join("Update/opFileRuntime.txt"), "move \"Update/lua51.dll\" \"lua51.dll\"\n").unwrap();
@@ -472,6 +488,37 @@ mod tests {
         unpack(&archive, &dir.join("pob")).unwrap();
         assert!(crate::settings::is_pob_dir(&dir.join("pob"), Game::Poe2));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// An update with files to put in and no manifest of its own (a download cut short) may be another game's: none of it
+    /// goes in. One whose files are all in place, its runtime alone left, goes on.
+    #[test]
+    fn an_update_without_a_manifest_is_thrown_away() {
+        let root = temp("no-manifest");
+        // what is in Update/, whether its files are still to go in, whether the runtime goes in
+        for (n, (own, waits, goes)) in [(None, true, false), (Some("cut sho"), true, false), (Some(""), false, false), (None, false, true)].into_iter().enumerate() {
+            let dir = root.join(n.to_string());
+            pob(&dir, Game::Poe1);
+            fs::create_dir_all(dir.join("Update")).unwrap();
+            fs::write(dir.join("manifest.xml"), manifest("1")).unwrap();
+            fs::write(dir.join("a.lua"), "old").unwrap();
+            fs::write(dir.join("Update/new.dll"), "new").unwrap();
+            if waits {
+                fs::write(dir.join("Update/a.lua"), "new").unwrap();
+            }
+            if let Some(text) = own {
+                fs::write(dir.join("Update/manifest.xml"), text).unwrap();
+            }
+            fs::write(dir.join("Update/opFile.txt"), "move \"Update/a.lua\" \"a.lua\"\nmove \"Update/manifest.xml\" \"manifest.xml\"").unwrap();
+            fs::write(dir.join("Update/opFileRuntime.txt"), "move \"Update/new.dll\" \"lua51.dll\"").unwrap();
+            let done = apply_waiting(&dir, None);
+            assert_eq!(done.is_ok(), goes, "{n}: {done:?}");
+            assert_eq!(fs::read_to_string(dir.join("a.lua")).unwrap(), "old", "{n}");
+            assert_eq!(fs::read_to_string(dir.join("manifest.xml")).unwrap(), manifest("1"), "{n}");
+            assert_eq!(fs::read(dir.join("lua51.dll")).unwrap() == b"new", goes, "{n}");
+            assert!(pending_update(&dir).is_none() && pending_runtime_update(&dir).is_none(), "{n}");
+        }
+        let _ = fs::remove_dir_all(&root);
     }
 
     /// An update of another game's Path of Building, or with a file out of the folder, never goes in; its own does.
