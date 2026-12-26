@@ -216,12 +216,12 @@ fn calculate_in(l: Lua, pob_dir: &std::path::Path, shared: &Arc<Shared>, source:
             Ok(done)
         };
         let of_guide = || -> Result<Vec<Json>, String> {
-            step("watch.skills", guide)?;
-            // each time a gem fewer, or lower
-            while step("watch.fit", guide)? == true {}
             mains
                 .iter()
                 .map(|m| {
+                    step("watch.skills", m)?;
+                    // each time a gem fewer, or lower
+                    while step("watch.fit", m)? == true {}
                     let has = step("watch.main", m)?;
                     ask("watch.damage", &serde_json::json!({ "gem": m["gem"], "guide": true, "has": has }))
                 })

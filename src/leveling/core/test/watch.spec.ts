@@ -3,7 +3,10 @@ import type { Campaign } from "../campaign";
 import type { Facts } from "../facts";
 import type { LogEvent } from "../log";
 import { advance, emptyProgress, IDLE, type Progress } from "../progress";
-import { afterAct, againstGuide, APART, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, isStale, type Kind, type Look, NEVER_ASKED, paceLevel, SETTLE, type Snapshot, SNOOZE, shownOf, solvedOf, standing, targetsAt, toSay, type WatchedGuide, withPace } from "../watch";
+import { afterAct, againstGuide, APART, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, isStale, type Kind, type Look, NEVER_ASKED, outdated, paceLevel, SETTLE, type Snapshot, SNOOZE, shownOf, solvedOf, standing, targetsAt, toSay, type WatchedGuide, wayOf, withPace } from "../watch";
+import refs from "../../data/builds-ref.json";
+import arrows from "../../builds/poe1-deadeye-one-arrow-three-links.json";
+import ice from "../../builds/poe2-deadeye-ice-shot.json";
 import facts1 from "../../data/facts-poe1.json";
 import facts2 from "../../data/facts-poe2.json";
 import poe1 from "../../data/poe1.json";
@@ -85,6 +88,43 @@ test("a snapshot the account has not caught up with is said to be old", () => {
   expect(isStale(P1.snapshot, played(P1.campaign, ["1_1_1"], 41))).toBe(false);
 });
 
+test("what a snapshot says is withdrawn at the next level or act, when nothing newer comes of itself", () => {
+  const p = played(P1.campaign, ["1_1_1"], 41);
+  expect(outdated({ level: 41, act: 1 }, p, 1, true)).toBe(false);
+  expect(outdated({ level: 40, act: 1 }, p, 1, true)).toBe(true);
+  expect(outdated({ level: 41, act: 1 }, p, 2, true)).toBe(true);
+  // an area of no act: not known to be another
+  expect(outdated({ level: 41, act: 1 }, p, null, true)).toBe(false);
+  // an account that answers will say
+  expect(outdated({ level: 40, act: 1 }, p, 2, false)).toBe(false);
+});
+
+test("the guides' way: refunds gone, masteries after their stage's passives; each main skill in its own links", () => {
+  const route = { taken: { start: { a: [1, 2, 3], b: [4], c: [2] }, rich: {} }, refunded: { start: { b: [2, 3] }, rich: {} }, masteries: { start: { a: [[9, 1]], b: [[9, 1], [8, 5]], c: [[8, 5]] }, rich: {} } } as unknown as Parameters<typeof wayOf>[1];
+  const guide = { stages: ["a", "b", "c"].map((id) => ({ id })) } as unknown as Parameters<typeof wayOf>[0];
+  expect(wayOf(guide, route, "a", "start")).toEqual([1, 2, 3, [9, 1]]);
+  expect(wayOf(guide, route, "b", "start")).toEqual([1, [9, 1], 4, [8, 5]]);
+  // a mastery refunded later is not taken on the way there
+  expect(wayOf(guide, route, "c", "start")).toEqual([1, 4, [8, 5], 2]);
+
+  // the guides shipped: every stage of either variant says what to calculate, no passive twice, none it refunded
+  for (const g of [arrows, ice]) for (const variant of ["start", "rich"] as const) for (const s of g.stages) {
+    const ref = refs[g.game as "poe1" | "poe2"];
+    const route = ref.routes[g.id as never] as unknown as Parameters<typeof wayOf>[1];
+    const way = wayOf(g as never, route, s.id, variant);
+    expect(new Set(way.map(String)).size).toBe(way.length);
+    for (const id of route.refunded[variant][s.id] ?? []) expect(way).not.toContain(id);
+    const work = guideWork({ guide: g as unknown as WatchedGuide, variant, stage: s.id, gemLevel: () => 1, way })!;
+    for (const m of work.mains) expect(m.links[0]).toContain(m.gem);
+  }
+  const maps = guideWork({ guide: arrows as unknown as WatchedGuide, variant: "start", stage: "t1", gemLevel: () => 1, way: [] })!;
+  expect(maps.mains.map((m) => m.links[0]![0])).toEqual(["Lightning Arrow", "Tornado Shot"]);
+  expect(maps.mains[1]!.links.slice(1)).toEqual(maps.mains[0]!.links.slice(1));
+  // one that has a link of its own keeps the others whole
+  const act2 = guideWork({ guide: ice as unknown as WatchedGuide, variant: "start", stage: "act2", gemLevel: () => 1, way: [] })!;
+  expect(act2.mains.map((m) => m.links.slice(0, 2).map((l) => l[0]))).toEqual([["Ice Shot", "Snipe"], ["Snipe", "Ice Shot"]]);
+});
+
 test("resistances: below nothing now, below nothing after the act, at the cap in maps", () => {
   const five = played(P1.campaign, upTo(P1.campaign, "5"), 41);
   expect(kinds(look(P1, five, { resists: resists(P1, 30) }))).not.toContain("resistNext");
@@ -138,20 +178,20 @@ test("the damage is held against the character's own of the act before, by a mon
   expect(withPace(four, s, null)).toBe(four);
 });
 
-const GUIDE: WatchedGuide = {
+const GUIDE = {
   stages: [
-    { id: "start", from: 1, acts: ["1", "2"], main: { clear: "Fireball" }, links: [{ gems: ["Fireball", "Added Lightning Damage"] }], passives: [{ names: ["Heart and Soul"] }] },
-    { id: "arc", from: 28, acts: ["3", "4", "5"], main: { clear: "Arc", boss: "Fireball" }, links: [{ gems: ["Arc", "Added Lightning Damage", "Spell Echo"] }, { gems: ["Clarity"], optional: true }, { gems: ["Wrath"], only: "rich" }], passives: [{ names: ["Quick Recovery"] }] },
+    { id: "start", from: 1, acts: ["1", "2"], main: [{ clear: "Fireball" }], links: [{ gems: ["Fireball", "Added Lightning Damage"] }], passives: [{ names: ["Heart and Soul"] }] },
+    { id: "arc", from: 28, acts: ["3", "4", "5"], main: [{ clear: "Arc", boss: "Fireball" }], links: [{ gems: ["Arc", "Added Lightning Damage", "Spell Echo"] }, { gems: ["Clarity"], optional: true }, { gems: ["Wrath"], only: "rich" }], passives: [{ names: ["Quick Recovery"] }] },
   ],
   ascend: [{ names: ["Bastion of Elements"], stage: "start" }],
-};
+} as unknown as WatchedGuide;
 const LEVELS: Record<string, number> = { Fireball: 1, Arc: 12, "Added Lightning Damage": 8, "Spell Echo": 38, Wrath: 24, Clarity: 10 };
-const following = (stage: string, variant: "start" | "rich" = "start"): Followed => ({ guide: GUIDE, variant, stage, gemLevel: (n) => LEVELS[n], nodes: [7, 9] });
+const following = (stage: string, variant: "start" | "rich" = "start"): Followed => ({ guide: GUIDE, variant, stage, gemLevel: (n) => LEVELS[n], way: [7, 9] });
 
 test("the damage is held against the guide's stage on the same character first", () => {
   const five = played(P1.campaign, upTo(P1.campaign, "5"), 41);
   // Path of Building's own numbers for the guide "one": five times as much, more with its passives
-  const f: Followed = { guide: { stages: [{ id: "one", from: 1, acts: ["5"], links: [{ gems: ["Fireball", "Added Lightning Damage"] }], passives: [] }], ascend: [] }, variant: "start", stage: "one", gemLevel: () => 1, nodes: [] };
+  const f: Followed = { guide: { stages: [{ id: "one", from: 1, acts: ["5"], links: [{ gems: ["Fireball", "Added Lightning Damage"] }], passives: [] }], ascend: [] }, variant: "start", stage: "one", gemLevel: () => 1, way: [] };
   const g = P1.snapshot.guide!.mains[0]!;
   const only = (...mains: (typeof g)[]) => ({ guide: { stage: "one", mains } });
   const behind = look(P1, five, {}, { followed: f });
@@ -201,7 +241,11 @@ test("the guide moved on and the character did not", () => {
   const young = look(P1, five, { level: 30 }, { followed: following("arc") });
   expect(find(young, "links")?.gems ?? []).not.toContain("Spell Echo");
   // what Path of Building is asked: no optional link, only the variant's, the passives of its way
-  expect(guideWork(following("arc"))).toEqual({ stage: "arc", mains: [{ use: "clear", gem: "Arc" }, { use: "boss", gem: "Fireball" }], links: [["Arc", "Added Lightning Damage", "Spell Echo"]], nodes: [7, 9] });
+  expect(guideWork(following("arc"))).toEqual({ stage: "arc", mains: [
+    { use: "clear", gem: "Arc", links: [["Arc", "Added Lightning Damage", "Spell Echo"]] },
+    // the skill for bosses leads no link: in the first's sockets
+    { use: "boss", gem: "Fireball", links: [["Fireball", "Added Lightning Damage", "Spell Echo"]] },
+  ], way: [7, 9] });
   // at the guide's own stage: nothing to say of its gems
   expect(kinds(look(P1, five, {}, { followed: following("start") }))).not.toContain("links");
   expect(kinds(look(P1, five, {}, { followed: following("start") }))).not.toContain("stage");
@@ -271,6 +315,7 @@ test("what is too old for the act", () => {
 
 test("rewards left in the acts before, by the log and by Path of Exile 2's own tree", () => {
   const all = upTo(P1.campaign, "3");
+  const skippedLate = ["1_4_1", "1_5_1", "1_5_2"];
   const skipped = played(P1.campaign, all.filter((id) => id !== "1_1_4_0"), 30);
   const f = findingsOf({ ...look(P1, skipped), snapshot: null }).find((x) => x.kind === "quest")!;
   expect(f.areas!.map((a) => a.id)).toEqual(["1_1_4_0"]);
@@ -284,6 +329,9 @@ test("rewards left in the acts before, by the log and by Path of Exile 2's own t
   expect(find(look(P2, played(P2.campaign, three, 36)), "quest")?.areas?.map((a) => a.id) ?? []).not.toContain("G1_2");
   // been to every area: Candlemass's is left on the tree
   expect(find(look(P2, played(P2.campaign, upTo(P2.campaign, "3"), 36)), "quest")!.areas!.map((a) => a.id)).toContain("G1_15");
+  // a log that starts after its first area does not say where it has been: nothing is missed by it
+  const late = findingsOf({ ...look(P1, played(P1.campaign, skippedLate, 41)), snapshot: null }).map((x) => x.kind);
+  expect(late).not.toContain("quest");
   // no reward known of the character: the log alone, and it went everywhere
   expect(kinds(look(P2, played(P2.campaign, upTo(P2.campaign, "3"), 36), { rewards: { taken: [], open: P2.snapshot.rewards.open } }))).not.toContain("quest");
 });
@@ -329,6 +377,8 @@ test("said once a stage, the worst first, not in an area with a boss; dismissed 
   // Merveil's, Malachai's, both Kitavas', Candlemass's; not a town, nor an area on the way with a boss in it
   for (const id of ["1_1_11_2", "1_4_6_3", "1_5_8", "2_10_8"]) expect([id, isQuiet(P1.facts, P1.campaign, id)]).toEqual([id, true]);
   for (const id of ["1_5_town", "1_5_2", "1_1_2"]) expect([id, isQuiet(P1.facts, P1.campaign, id)]).toEqual([id, false]);
-  for (const id of ["G1_15", "G2_12", "G3_17", "G5_16", "G6_6_2"]) expect([id, isQuiet(P2.facts, P2.campaign, id)]).toEqual([id, true]);
+  for (const id of ["G1_15", "G2_12", "G3_17", "G4_11_2", "G5_16", "G6_6_2"]) expect([id, isQuiet(P2.facts, P2.campaign, id)]).toEqual([id, true]);
+  // Path of Exile 2 marks one an act: every other area is said in, one with a boss and no way on too
+  expect(P2.campaign.acts.map((a) => a.areas.filter((id) => isQuiet(P2.facts, P2.campaign, id)).length)).toEqual([1, 1, 1, 1, 1, 1]);
   expect(solvedOf(list, list.filter((f) => f.kind !== "resist"))).toEqual(["resist"]);
 });

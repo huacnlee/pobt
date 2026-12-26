@@ -692,16 +692,17 @@ patch:
 
 leveling:
   watch:
-    title: Check-up
-    setting: Check my character
-    refresh: Check now
+    title: My character
+    setting: Check my character as I play
+    refresh: Read it again now
     updated: "Updated %{age}"
     pasted: "From a build code, %{age}"
     justNow: just now
     minutes: "%{n} min ago"
     hours: "%{n} h ago"
     "off": Automatic checks off
-    stale: "This is the character at level %{level}; the game says level %{now}. The site has not caught up yet: numbers may be old."
+    stale: "The site still has your character at level %{level}: advice is by that for now."
+    outdated: "Out of date: this is your character at level %{level}. Read it again under Details."
     needAccount: "No account signed in here has %{name}."
     notFound: "No account signed in here has %{name}: refresh your characters, or sign in to the account that has it."
     noName: "The game's log has not named your character yet: it does at the next level."
@@ -710,8 +711,9 @@ leveling:
     paste: Paste a build code
     pasteHint: "A Path of Building code of your character as it is now. It is checked as it is, not updated by itself."
     check: Check it
-    fine: Nothing wrong for where you are.
-    more: "%{n} more"
+    fine: "All good for now."
+    toDo: "%{n} to improve"
+    more: Details
     less: Show less
     away: "%{n} put away: show again"
     solved: "Solved: %{what}"
@@ -727,10 +729,12 @@ leveling:
       accounts: "As you play, POBT will read %{name}: level, items, gems and passives, nothing else. None of your accounts lists that character yet, so it is looked for in each (%{realm}): %{accounts}."
       share: "As you play, POBT will read %{name} by the WeGame share link you saved: level, items, gems and passives, nothing else."
       unnamed: an account with no name yet
-      when: "Starts in %{n} s. You can turn it off any time with the switch Check my character on this page."
+      when: "Starts in %{n} s. You can turn it off any time on this page."
       start: Start now
-      "off": Turn it off
-      overlay: "The check-up waits: see its notice in POBT."
+      "off": Turn off automatic checks
+      overlay: "POBT will read %{name} (%{realm}) as you play: level, items, gems and passives. The full account is on the Leveling page in POBT."
+      overlayWhen: "Starts in %{n} s."
+      overlayPage: "Starts once you have seen it there."
     goals: "The mark: what the guide you chose asks for by this stage's end."
     use:
       clear: clearing
@@ -753,147 +757,119 @@ leveling:
     f:
       oneShot:
         name: one-hit deaths
-        title: "One boss hit can kill you: %{types}"
+        do: "A boss can kill you in one hit: raise life and %{types} resistance."
         why: "A standard boss at level %{level} hits for %{hit}, more than you survive."
-        next: "Raise life and that resistance before the next boss."
       resist:
         name: resistances
-        title: "%{types} resistance too low: %{value}%"
-        why: "It should be at least %{want}% where you are."
-        whyGuide: "The guide you chose asks for %{want}% by the stage you have finished."
-        next: "Put it on rings, amulet and belt first."
+        do: "%{types} resistance is too low: change a ring or the belt first."
+        why: "It is %{value}%; where you are it should be at least %{want}%."
+        whyGuide: "You have %{value}%; the guide you chose asks for %{want}% by now."
       resistNext:
         name: resistances after the act
-        title: "%{types} resistance falls to %{value}% after this act"
-        why: "Finishing %{act} changes every elemental resistance by %{by}%."
-        next: "Make it up before you fight the act's last boss."
+        do: "Raise %{types} resistance before this act's last boss."
+        why: "Finishing %{act} changes elemental resistances by %{by}%: yours would fall to %{value}%."
       underLevel:
         name: level
-        title: "%{over} levels under this area"
+        do: "You are %{over} levels under this area: clear an area or two fully before going on."
         why: "You are level %{level}, the area is %{area}: you lose experience and hit less often."
-        next: "Clear one or two areas fully before going on."
       deaths:
         name: deaths
-        title: "%{n} deaths in this area"
+        do: "%{n} deaths here: get stronger first, or level elsewhere."
         why: "The same place keeps killing you."
-        next: "Go back to town, fix what is listed here, or level elsewhere first."
       life:
         name: life
-        title: "Life %{has}, the guide asks for %{want}"
-        why: "Asked by the guide you chose for the stage you have finished."
-        next: "Look for life on every piece of armour."
+        do: "Life is too low: look for it on every piece of armour."
+        why: "You have %{has}; the guide you chose asks for %{want} by now."
       energyShield:
         name: energy shield
-        title: "Energy shield %{has}, the guide asks for %{want}"
-        why: "Asked by the guide you chose for the stage you have finished."
-        next: "Look for energy shield on every piece of armour."
+        do: "Energy shield is too low: look for it on every piece of armour."
+        why: "You have %{has}; the guide you chose asks for %{want} by now."
       suppress:
         name: spell suppression
-        title: "Spell suppression %{has}%, the guide asks for %{want}%"
-        why: "Asked by the guide you chose for the stage you have finished."
-        next: "Look for it on evasion armour, or take it on the tree."
+        do: "Too little spell suppression: look for it on evasion armour, or take it on the tree."
+        why: "You have %{has}%; the guide you chose asks for %{want}% by now."
       noSkill:
         name: main skill
-        title: "%{gems} deals no damage"
+        do: "%{gems} deals no damage: check its weapon and the attributes it needs."
         why: "Path of Building cannot use it as it is. %{reason}"
-        next: "Check its weapon and the attributes it needs."
       stage:
         name: main skill
-        title: "Your guide has moved on to %{gem}"
-        why: "You are at its next stage and still use %{old}."
-        next: "Change the main skill, then its supports."
+        do: "Change your main skill to %{gem}, then its supports."
+        why: "Your guide has moved on to it; you still use %{old}."
       damageGuide:
         name: damage
-        title: "Damage is behind your guide"
-        why: "Compared with the guide you chose, %{skill} for %{use}, with this stage's gems and passives on your own items: it deals %{guide}, you deal %{mine} (%{times} times). Yours suits level %{level}; you face %{area}."
-        next: "Change to the guide's gems at the highest level you can use, then its passives."
+        do: "Damage is low: change to your guide's gems, then its passives."
+        why: "%{skill} for %{use}, with the guide's gems and passives of this stage on your own items, deals %{guide}; you deal %{mine}: %{times} times less. Yours suits level %{level}, you face level %{area}."
       damageTarget:
         name: damage
-        title: "Damage %{has}, the guide asks for %{want}"
-        why: "Compared with the number the guide you chose gives for the stage you have finished."
-        next: "Level the main gem, then replace the weapon."
+        do: "Damage is low: level the main gem, then replace the weapon."
+        why: "You deal %{has}; the guide you chose asks for %{want} by now."
       damage:
         name: damage
-        title: "Damage has fallen behind"
-        why: "Compared with yourself in %{act}: it kills as fast as then only up to level %{level}; you face level %{area}."
-        next: "Level the main gem, then replace the weapon."
+        do: "Damage has fallen behind: level the main gem, then replace the weapon."
+        why: "You kill as fast as in %{act} only up to level %{level}; you face level %{area}."
       accuracy:
         name: accuracy
-        title: "Accuracy %{has} is not above your life %{life}"
-        why: "Your build deals more damage only while accuracy is the higher."
-        next: "Look for accuracy on rings, gloves and helmet, or take it on the tree."
+        do: "Accuracy is too low: look for it on rings, gloves and helmet."
+        why: "It is %{has}, your life %{life}: your build deals more damage only while accuracy is the higher."
       mana:
         name: free mana
-        title: "%{has} mana left unreserved, the guide asks for %{want}"
-        why: "Asked by the guide you chose for the stage you have finished: less, and your skills run dry."
-        next: "Turn off an aura, or look for mana."
+        do: "Too little free mana: turn off an aura, or look for mana."
+        why: "%{has} is left unreserved; the guide you chose asks for %{want}."
       manaUses:
         name: free mana
-        title: "%{has} mana left unreserved: under %{want} uses of your main skill"
-        why: "Asked by the guide you chose for the stage you have finished; one use costs %{cost}."
-        next: "Turn off an aura, look for mana, or lower the skill's cost."
+        do: "Too little free mana: turn off an aura, or look for mana."
+        why: "%{has} is left unreserved and one use of your main skill costs %{cost}; the guide you chose asks for %{want} uses."
       needs:
         name: requirements
-        title: "Requirements not met"
+        do: "You lack attributes for what you use: take an attribute passive, or an item that gives it."
         why: "%{text}"
-        next: "Take an attribute passive, or an item that gives it."
       links:
         name: links
-        title: "Not linked yet: %{gems}"
+        do: "Link %{gems} to the skill they belong to."
         why: "Your guide has them at this stage and you can use them."
-        next: "Socket them with the skill they belong to."
       gemLow:
         name: main gem
-        title: "%{gems} is level %{level}, it could be %{could}"
-        why: "Its level is from before level %{from}."
-        next: "Level it up, or get a newer one."
+        do: "%{gems} is too low a level: level it up, or get a newer one."
+        why: "It is level %{level} and could be %{could}: it is from before level %{from}."
       gemReady:
         name: gems to level
-        title: "Ready to level: %{gems}"
+        do: "Level up %{gems}: press the plus beside them in the game."
         why: "Their experience is full."
-        next: "Press the plus beside them in the game."
       points:
         name: passive points
-        title: "%{n} passive points not spent"
-        why: "At least: levels alone give this many more than you took."
-        next: "Spend them in the passive tree."
-        nextGuide: "Your guide goes to %{passives}."
+        do: "Spend your %{n} passive points."
+        doGuide: "Spend your %{n} passive points on %{passives}."
+        why: "At least that many: only the points levels give are counted."
       ascend:
         name: ascendancy
-        title: Ascendancy points not taken
-        why: "The trial for them is behind you."
-        next: "Do the trial: you can go back for it."
-        nextGuide: "Do the trial and take %{passives}."
+        do: "Do the ascendancy trial: you can go back for it."
+        doGuide: "Do the ascendancy trial, then take %{passives}."
+        why: "You have points of it to earn."
       quest:
         name: skipped rewards
-        title: "Permanent rewards skipped: %{areas}"
-        why: "Passive points and bonuses in acts you have finished."
-        next: "Go back by waypoint: they are quick at your level."
+        do: "Go back for permanent rewards: %{areas}."
+        why: "Passive points and bonuses in acts you have finished; they are quick at your level."
       weapon:
         name: weapon
-        title: "Weapon too old: %{items}"
+        do: "Replace your weapon: %{items} is too old."
         why: "It is item level %{level}, from before level %{old}; attacks live off the weapon."
-        next: "Buy or craft the best base you can wear."
       flask:
         name: flasks
-        title: "Flasks too old: %{items}"
-        why: "You can use flasks of level %{level}."
-        next: "Buy the bigger ones from a vendor in town."
+        do: "Replace your flasks: a vendor in town has bigger ones."
+        why: "Too old: %{items}. You can use flasks of level %{level}."
       empty:
         name: empty slots
-        title: "Nothing in: %{slots}"
-        why: "An empty slot is life and resistance given away."
-        next: "Any rare with life or a resistance will do."
+        do: "Put something in: %{slots}."
+        why: "Any rare with life or a resistance will do."
       deadSupport:
         name: supports
-        title: "Does nothing where it is: %{gems}"
+        do: "Swap out %{gems}: it does nothing where it is."
         why: "The support does not work with the skill it is linked to."
-        next: "Swap it for one of the guide's."
       tree:
         name: passive tree
-        title: "Passives of earlier stages not taken: %{passives}"
-        why: "Your guide has them before this stage."
-        next: "Take them next, if you did not leave them on purpose."
+        do: "Take the passives you skipped: %{passives}."
+        why: "Your guide has them before this stage. Leave it if you skipped them on purpose."
   build:
     title: Build guide
     campaign: Campaign

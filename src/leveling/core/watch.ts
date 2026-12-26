@@ -1,10 +1,12 @@
 // The character being played, watched through the campaign: when its account is asked again, what is wrong with it for
 // where it is, and which of it is said when. Every threshold is a guide's, Path of Building's calculation or the game's
 // data; without one, nothing is judged. No NSH in it (`bun test src/leveling/core/test/watch.spec.ts`).
+import { type Build, type Route, shownIn, type Stage, type Targets, type Variant } from "./builds";
 import { type Campaign, FINISH, type Names, placeOf as areaOf, placesOf } from "./campaign";
 import type { Facts, Reward } from "./facts";
+import { linksOf as linksIn, mainGems } from "./guide-page";
 import { PLAZA } from "./lab";
-import { IDLE, type Progress, type Run } from "./progress";
+import { IDLE, type Progress, type Run, runOf } from "./progress";
 import { safeZone } from "./xp";
 
 // ---- what is read
@@ -102,54 +104,43 @@ export type Use = "clear" | "boss";
 
 // ---- the guide, as the checks read it (core/builds.ts's `Build` is one)
 
-type Only = { only?: "start" | "rich" };
-
-export interface GuideStage {
-  id: string;
-  from: number;
-  acts: string[];
-  links: (Only & { gems: string[]; optional?: boolean })[];
-  /** Its main skills, by gem; `boss` only when it is another. Unsaid: no damage is compared with it. */
-  main?: { clear: string; boss?: string };
-  /** `anoint`: got from the amulet, not the tree; `drop`: taken before and refunded here. */
-  passives: (Only & { names: string[]; anoint?: true; drop?: string[] })[];
-  /** The character's level as the stage ends. */
-  to?: number;
-  targets?: Targets;
-}
-
-/** What the guide itself asks of the character by a stage's end; what it does not say is not judged. */
-export interface Targets {
-  resist?: Partial<Record<"fire" | "cold" | "lightning" | "chaos", number>>;
-  life?: number;
-  energyShield?: number;
-  /** Mana left unreserved. */
-  mana?: number;
-  /** Mana left unreserved, as many times what the main skill costs. */
-  manaUses?: number;
-  /** The chance to suppress spells, in percent. */
-  suppress?: number;
-  /** Accuracy above the character's life. */
-  accuracyOverLife?: boolean;
-  /** `stat`: Path of Building's. */
-  dps?: { value: number; stat: string };
-}
+export type GuideStage = Pick<Stage, "id" | "from" | "to" | "acts" | "links" | "main" | "passives" | "targets">;
 
 export interface WatchedGuide {
   stages: GuideStage[];
-  /** `stage`: the one by whose end they are taken; `drop`: what is refunded for them. */
-  ascend: { names: string[]; stage?: string; drop?: string[] }[];
+  ascend: Pick<Build["ascend"][number], "names" | "stage" | "drop">[];
 }
+
+/** A passive the guide's way takes, by id; a mastery with the effect chosen. */
+export type Step = number | [number, number];
+
+/** What a guide asks for, wherever its numbers come from. */
+export type Goals = Omit<Targets, "source">;
 
 /** The guide followed: its variant, the stage the character is at, and the level each gem asks for (undefined: no gem, an
  * ascendancy passive gives the skill). */
 export interface Followed {
   guide: WatchedGuide;
-  variant: "start" | "rich";
+  variant: Variant;
   stage: string;
   gemLevel: (name: string) => number | undefined;
-  /** The passives its way has taken by the stage's end, by id, in order. */
-  nodes: number[];
+  /** The passives its way has by the stage's end, in order. */
+  way: Step[];
+}
+
+/** The passives a guide's way has by the end of `stage`, in the order it takes them: none it refunded by then, each
+ * mastery after the passives of the stage that takes it. */
+export function wayOf(guide: Pick<Build, "stages">, route: Pick<Route, "taken" | "refunded" | "masteries">, stage: string, variant: Variant): Step[] {
+  const by = guide.stages.slice(0, guide.stages.findIndex((s) => s.id === stage) + 1).map((s) => s.id);
+  const held = new Map((route.masteries[variant][stage] ?? []).map((m) => [String(m), m]));
+  let way: Step[] = [];
+  for (const id of by) {
+    const gone = route.refunded[variant][id] ?? [];
+    way = way.filter((x) => typeof x !== "number" || !gone.includes(x));
+    way.push(...(route.taken[variant][id] ?? []));
+    for (const m of route.masteries[variant][id] ?? []) if (held.delete(String(m))) way.push(m);
+  }
+  return way;
 }
 
 // ---- where the character is
@@ -164,9 +155,7 @@ const actsOf = (campaign: Campaign) => campaign.acts.map((a) => a.act);
 
 /** The act of the character's furthest way, else the area's. */
 export function actOf(campaign: Campaign, progress: Progress): string | undefined {
-  const run = progress.runs.at(-1);
-  const own = run && (run.character === null || run.character === progress.character) ? run.splits.at(-1)?.act : undefined;
-  return own ?? campaign.areas[areaOf(campaign, progress.area?.id ?? "")]?.act;
+  return runOf(progress)?.splits.at(-1)?.act ?? campaign.areas[areaOf(campaign, progress.area?.id ?? "")]?.act;
 }
 
 export function standing(campaign: Campaign, progress: Progress): Place {
@@ -175,7 +164,7 @@ export function standing(campaign: Campaign, progress: Progress): Place {
   if (!area) return { act: null, areaLevel: null };
   const known = campaign.areas[area.id];
   const last = Math.max(...campaign.acts.flatMap((a) => a.areas.map((id) => campaign.areas[id]!.level)));
-  const run = progress.runs.at(-1);
+  const run = runOf(progress);
   if (run?.endedAt || area.id === FINISH[campaign.game] || (!known && area.level > last)) return { act: acts.length + 1, areaLevel: Math.max(area.level, last) };
   const act = actOf(campaign, progress);
   const at = acts.indexOf(act ?? "");
@@ -231,6 +220,12 @@ export function afterAct(s: Snapshot, act: number | null): { by: number; of: (r:
 /** Whether a snapshot is behind the character: its account has not said the last level yet, or it was asked before it. */
 export const isStale = (snapshot: Snapshot, progress: Progress) => (progress.level ?? 0) > snapshot.level;
 
+/** Whether what is said by a snapshot no longer holds: the character went up a level or into another act since (`then`:
+ * the log's when it was read) and nothing newer comes of itself (`fixed`: a build code pasted, an account that does not
+ * answer, or the checks turned off). */
+export const outdated = (then: { level: number; act: number | null }, progress: Progress, act: number | null, fixed: boolean) =>
+  fixed && ((progress.level ?? 0) > then.level || (act !== null && act !== then.act));
+
 // ---- the damage of before
 
 /** What the character dealt in an act: the stat its damage was read from, and a boss's level there. */
@@ -257,27 +252,42 @@ export function paceLevel(s: Snapshot, value: number, then: { value: number; lev
   return level;
 }
 
-const ofVariant = <T extends Only>(f: Followed, list: T[]) => list.filter((x) => !x.only || x.only === f.variant);
 /** The links a stage needs, of gems the character can have. */
-const linksOf = (f: Followed, stage: GuideStage) => ofVariant(f, stage.links).filter((l) => !l.optional && f.gemLevel(l.gems[0]!) !== undefined);
+const linksOf = (f: Followed, stage: GuideStage) => linksIn(stage, f.variant).filter((l) => !l.optional && f.gemLevel(l.gems[0]!) !== undefined);
 /** The passives a stage names that are taken on the tree. */
-const treeOf = (f: Followed, stage: GuideStage) => ofVariant(f, stage.passives).filter((p) => !p.anoint).flatMap((p) => p.names);
+const treeOf = (f: Followed, stage: GuideStage) => shownIn(stage.passives, f.variant).filter((p) => !p.anoint).flatMap((p) => p.names);
 
-/** What Path of Building is asked to calculate of the guide's stage: its main skills, its links and the passives its way
- * has by then; null when it does not say which skills are the main ones. */
-export function guideWork(f: Followed): { stage: string; mains: { use: Use; gem: string }[]; links: string[][]; nodes: number[] } | null {
+/** What Path of Building is asked to calculate of a guide's stage: each main skill with the links worn while it is the
+ * one, its own first; and the passives of the guide's way. */
+export interface GuideWork {
+  stage: string;
+  mains: { use: Use; gem: string; links: string[][] }[];
+  way: Step[];
+}
+
+/** That of the guide followed; null when it does not say which skills are the main ones. A main skill that leads no link
+ * takes the place of the first link's (`mainGems`). */
+export function guideWork(f: Followed): GuideWork | null {
   const stage = f.guide.stages.find((s) => s.id === f.stage);
-  const links = stage ? linksOf(f, stage).map((l) => l.gems) : [];
-  const mains = (["clear", "boss"] as const).flatMap((use) => (stage?.main?.[use] ? [{ use, gem: stage.main[use]! }] : []));
-  return links.length && mains.length ? { stage: f.stage, mains, links, nodes: f.nodes } : null;
+  const main = stage && mainGems(stage, f.variant);
+  if (!main) return null;
+  const every = linksIn(stage, f.variant);
+  const needed = linksOf(f, stage);
+  const mains = (["clear", "boss"] as const).flatMap((use) => {
+    const gems = main[use];
+    if (!gems || f.gemLevel(gems[0]!) === undefined) return [];
+    const place = every.find((l) => l.gems[0] === gems[0]) ?? every[0];
+    return [{ use, gem: gems[0]!, links: [gems, ...needed.filter((l) => l !== place).map((l) => l.gems)] }];
+  });
+  return mains.length ? { stage: f.stage, mains, way: f.way } : null;
 }
 
 /** What the guide asks of a character of `level` now: a stage's targets hold by its end, so those of the stages behind it,
  * the last that says each, and its own stage's once it has the level that stage ends at. */
-export function targetsAt(f: Followed, level: number): Targets {
+export function targetsAt(f: Followed, level: number): Goals {
   const at = f.guide.stages.findIndex((s) => s.id === f.stage);
   const past = f.guide.stages.slice(0, at + (level >= (f.guide.stages[at]?.to ?? Infinity) ? 1 : 0));
-  return past.reduce<Targets>((all, { targets: x }) => ({ ...all, ...x, resist: { ...all.resist, ...x?.resist } }), {});
+  return past.reduce<Goals>((all, { targets: x }) => ({ ...all, ...x, resist: { ...all.resist, ...x?.resist } }), {});
 }
 
 /** The character's damage against the guide's stage on it, the better of its tree and the guide's, for the main skill that
@@ -400,8 +410,7 @@ export function findingsOf(look: Look): Finding[] {
   const say = (kind: Kind, args: Finding["args"] = {}, about: Omit<Finding, "kind" | "severity" | "args"> = {}) => out.push({ kind, severity: RANK[kind][1], args, ...about });
   const { act } = standing(campaign, progress);
   const acts = actsOf(campaign);
-  const run = progress.runs.at(-1);
-  const own = run && run.character !== null && run.character === progress.character ? run : undefined;
+  const own = runOf(progress);
 
   // ---- by the log alone
   const area = progress.area;
@@ -496,8 +505,8 @@ export function findingsOf(look: Look): Finding[] {
     if (followed && stage) {
       const links = linksOf(followed, stage);
       const before = followed.guide.stages[followed.guide.stages.indexOf(stage) - 1];
-      const main = stage.main?.clear;
-      const mainBefore = before?.main?.clear;
+      const main = mainGems(stage, followed.variant)?.clear[0];
+      const mainBefore = before && mainGems(before, followed.variant)?.clear[0];
       if (main && mainBefore && main !== mainBefore && !has(main) && has(mainBefore) && usable(main)) {
         moved = true;
         say("stage", {}, { gems: [mainBefore, main] });
@@ -542,11 +551,11 @@ export function findingsOf(look: Look): Finding[] {
       const past = followed.guide.stages.slice(0, followed.guide.stages.indexOf(stage));
       const wants = new Set<string>();
       for (const x of past) {
-        for (const p of ofVariant(followed, x.passives)) p.drop?.forEach((n) => wants.delete(n));
+        for (const p of shownIn(x.passives, followed.variant)) p.drop?.forEach((n) => wants.delete(n));
         for (const n of treeOf(followed, x)) wants.add(n);
       }
       // what the stage it is in refunds may be gone already
-      for (const p of ofVariant(followed, stage.passives)) p.drop?.forEach((n) => wants.delete(n));
+      for (const p of shownIn(stage.passives, followed.variant)) p.drop?.forEach((n) => wants.delete(n));
       const left = [...wants].filter((n) => !s.passives.names.includes(n));
       if (left.length) say("tree", { n: left.length }, { passives: left });
       const taken = followed.guide.ascend.filter((a) => a.stage && past.some((x) => x.id === a.stage));
@@ -600,16 +609,21 @@ export const toSay = (findings: Finding[], memory: Memory, stage: string, now: n
 export const SAY_WITHIN = 90_000;
 export const SAY_FOR = 45_000;
 
-/** Whether nothing is said where the player is: an area with a boss and no way on but back, or on to the next act, where
- * one goes for the boss alone. (Most areas have a boss of some kind: those are met further in.) */
+/** Whether nothing is said where the player is, where one goes for an act's last boss: the area the game marks with it in
+ * Path of Exile 2; in Path of Exile 1, which marks none, one with a boss and no way on but back, or on to the next act.
+ * (Most areas have a boss of some kind: those are met further in.) */
 export function isQuiet(facts: Facts | undefined, campaign: Campaign, at: string | undefined): boolean {
   const id = areaOf(campaign, at ?? "");
   const f = facts?.areas[id];
-  if (!f || !(f.bosses?.length || f.points?.some((p) => /^(Act)?Boss/.test(p.icon)))) return false;
+  if (campaign.game === "poe2") return !!f?.points?.some((p) => p.icon === "ActBoss");
+  if (!f?.bosses?.length) return false;
   const act = campaign.acts.find((a) => a.act === campaign.areas[id]?.act)?.areas ?? [];
   // no way to an area of the act met after it
   return !f.to.some((x) => act.indexOf(x) > act.indexOf(id) && !campaign.areas[x]!.town);
 }
+
+/** How long what was solved is said on the page. */
+export const SOLVED_FOR = 3 * 60_000;
 
 /** The kinds found before that a new look no longer finds. */
 export const solvedOf = (before: Finding[], after: Finding[]): Kind[] => before.map((f) => f.kind).filter((k) => !after.some((f) => f.kind === k));

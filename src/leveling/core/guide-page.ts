@@ -2,7 +2,7 @@
 // is new in a stage, the part of the passive tree to draw, the texts to copy. No NSH in it.
 import { type Build, type GameRef, type Gear, type LinkGroup, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Targets, type Variant, VARIANTS } from "./builds";
 
-export const linksOf = (s: Stage, v: Variant): LinkGroup[] => shownIn(s.links, v);
+export const linksOf = (s: Pick<Stage, "links">, v: Variant): LinkGroup[] => shownIn(s.links, v);
 
 const before = (b: Build, s: Stage) => b.stages.slice(0, b.stages.indexOf(s));
 
@@ -24,7 +24,7 @@ export const mainLink = (s: Stage, v: Variant): LinkGroup => linksOf(s, v)[0]!;
 
 /** The gems of a stage's main skills as they are linked: `clear` for packs and `boss`, null where a stage does not say or
  * they are the same. A skill that leads no link of its own is put in the first link's sockets. */
-export function mainGems(s: Stage, v: Variant): { clear: string[]; boss: string[] | null } | null {
+export function mainGems(s: Pick<Stage, "links" | "main">, v: Variant): { clear: string[]; boss: string[] | null } | null {
   const main = shownIn(s.main ?? [], v)[0];
   if (!main) return null;
   const links = linksOf(s, v);

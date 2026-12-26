@@ -151,6 +151,11 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   bar. Its head says whose guides it is made from and opens them. Three builds so far: a Three-Trigger Deadeye (Path of
   Exile), an Ice Shot Deadeye and a Permafrost Mercenary (Path of Exile 2). [How to add
   one](src/leveling/builds/README.md).
+- **My character**: as you play, how your character stands for where it is, in a line: all good, or what to improve, the
+  most urgent first with a button that takes you there. **Details** has the rest, the reasons and the numbers (resistances
+  now and after the act, a boss's hit, damage beside your build guide's), calculated by Path of Building apart from the
+  build you have open. It reads the character from the account you signed in to in POBT, at a new act, a level and on
+  leaving town, and says so before the first time; or paste a build code. The overlay reminds you too.
 - **Your note** on an area, shown in the overlay too, and **Route presets**: each keeps your notes and the routes
   chosen, copied as text to share, and added from one pasted.
 - **Route**: each act's areas in the order you meet them, where you are and have been, and their levels.

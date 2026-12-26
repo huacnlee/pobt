@@ -102,14 +102,17 @@ icon where the game has a picture; without a client POBT's icon takes the same p
   does not say what was taken.
 - **The route's list** (`RouteCard.tsx`): 48pt rows, a 40pt medallion, the name, its boss, what it gives for good.
 
-**The check-up** (`src/leveling/CheckUp.tsx`): a Card under where the player is; its age is always in the title row, in
-`warning` when the site is behind the game. First how the character stands: a bar for each resistance in its damage
-type's colour (`gem-str`, `gem-int`, `warning`, `chart-3`), its value over its cap and what the act's end makes of it;
-a 2pt mark on the bar where the guide wants it by its stage's end; the numbers beside. Before an account is first read by
-itself, a `primary` box on top says which and why, with Start now and Turn it off. Then what is wrong, the most dangerous first, three at once and the rest a press away: a 40pt
-picture box in the finding's tone and the gems or items it is about, what is wrong in bold, why now muted, the one next
-thing in `primary` after an arrow, its button, then snooze and put away. In the overlay a single line, for 45 s after
-going into an area, once a stage, never where one goes for the boss alone.
+**My character** (`src/leveling/CheckUp.tsx`): a Card between where the player is and the act's map. At rest it is read at
+a glance: one line in 16pt with an icon (all good, or how many things to improve) and the most urgent of them, its 40pt
+picture in its tone and the gems or items it is about, what to do in a sentence, and its button. No number, reason or
+source there. Three things join it only when needed: before an account is first read by itself, a `primary` box that says
+which and why, with Start now and Turn off automatic checks; with nothing read yet, how to connect; one line in `warning`
+when the character read is behind the one played. Details, a press away, has every thing to do with its reason muted under
+it, snooze and put away (never needed: what is solved goes by itself), then how the character stands: a bar for each
+resistance in its damage type's colour (`gem-str`, `gem-int`, `warning`, `chart-3`), its value over its cap and what the
+act's end makes of it, a 2pt mark where the guide wants it by its stage's end, the numbers beside; last its age and what
+the calculation leaves out. In the overlay the sentence alone, for 45 s after going into an area, once a stage, never
+where one goes for an act's last boss; before the first read, what is about to be read, never with an account's name.
 
 **Items and passives.** Wherever an item or a passive is named (a list, a slot, a breakdown's source, the overview),
 pointing at it shows it as the game draws it: an item's `ItemHover` (its card, and beside it what it changes for the

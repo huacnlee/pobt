@@ -281,29 +281,37 @@ return function(s)
 
 	-- What the character would deal with the guide's skills: each step changes the build, POB calculates it in the frames
 	-- after, `damage` reads it. The items stay the character's own: a guide says what to look for, not what they roll.
-	-- `a` = `{ stage, mains, links, nodes }`: the stage's main skills (`{ use, gem }`), the gems linked, by name; the
-	-- passives the guide's way takes by this stage, by id, in order.
+	-- Of the guide's stage `{ stage, mains, way }`: `mains`, its main skills, each `{ use, gem, links }`, the gems linked
+	-- while it is the one, its own first, by name; `way`, the passives by id, in order, a mastery as `{ id, effect }`.
 
 	-- The main group of the character, and the slot of it, before the guide's steps; the guide's gems left out by `fit`.
 	local ownMain, ownSlot
 	local out = { }
 
-	-- Makes the skill of the gem `name` the main one; whether the build has it.
+	-- Makes the skill of the gem `name` the main one; whether the build has it. One used by hand first, where another gem
+	-- of it is triggered.
 	local function select(b, name)
+		local triggered
 		for i, group in ipairs(b.skillsTab.socketGroupList) do
 			if group.enabled ~= false then
 				for n, skill in ipairs(group.displaySkillList or { }) do
 					local gem = skill.activeEffect.srcInstance
 					if gem and gem.enabled ~= false and gem.gemData and gem.gemData.name == name then
-						b.mainSocketGroup = i
-						group.mainActiveSkill = n
-						b.buildFlag = true
-						return true
+						if not skill.skillTypes[SkillType.Triggered] then
+							b.mainSocketGroup, group.mainActiveSkill = i, n
+							b.buildFlag = true
+							return true
+						end
+						triggered = triggered or { i, group, n }
 					end
 				end
 			end
 		end
-		return false
+		if triggered then
+			b.mainSocketGroup, triggered[2].mainActiveSkill = triggered[1], triggered[3]
+			b.buildFlag = true
+		end
+		return triggered ~= nil
 	end
 
 	-- Whether POB says the skill of the gem `name` costs more than the character has.
@@ -348,7 +356,7 @@ return function(s)
 		return false
 	end
 
-	-- The guide's links in place of the character's gems, each gem at the highest level the character can use; one it
+	-- The links of a main skill of the guide's in place of the character's gems, each gem at the highest level the character can use; one it
 	-- cannot use yet is left out.
 	function ops.skills(a)
 		local b = s.build()
@@ -406,8 +414,8 @@ return function(s)
 	end
 
 	-- Of the guide's gems, what the character could not use as POB calculated them: a gem whose attributes are not met is
-	-- lowered to the level they allow, left out at none; then, while a pool is reserved past its end or a main skill's cost
-	-- is not left of it, the last of the guide's that reserves it. Whether anything changed: POB is to calculate again.
+	-- lowered to the level they allow, left out at none; then, while a pool is reserved past its end or the cost of the main
+	-- skill `a.gem` is not left of it, the last of the guide's that reserves it. Whether anything changed: POB is to calculate again.
 	function ops.fit(a)
 		local b = s.build()
 		local env = b.calcsTab.calcsEnv
@@ -467,10 +475,7 @@ return function(s)
 			return true
 		end
 		local main = b.calcsTab.mainEnv.player
-		local short = false
-		for _, m in ipairs(a.mains) do
-			short = short or unpayable(b, m.gem)
-		end
+		local short = unpayable(b, a.gem)
 		for _, pool in ipairs({ "Mana", "Spirit", "Life" }) do
 			local left = main.output[pool .. "Unreserved"]
 			if left and (left < 0 or (pool ~= "Spirit" and short)) then
@@ -502,30 +507,28 @@ return function(s)
 		local spec = b.spec
 		local used = spec:CountAllocNodes()
 		local points = math.max(used, (b.characterLevel or 1) - 1)
-		local ascended, rewards = { }, { }
-		for id, node in pairs(spec.allocNodes) do
-			if node.ascendancyName then
-				ascended[#ascended + 1] = id
-			elseif node.isQuestReward then
-				rewards[#rewards + 1] = id
-			end
-		end
-		spec:ResetNodes()
-		for _, ids in ipairs({ ascended, rewards }) do
-			for _, id in ipairs(ids) do
-				local node = spec.nodes[id]
-				if node and not node.alloc then
-					spec:AllocNode(node)
-				end
+		-- the ascendancy and the quests' rewards stay, with what was chosen of each
+		for id, node in pairs(spec.nodes) do
+			if node.type ~= "ClassStart" and node.type ~= "AscendClassStart" and not node.ascendancyName and not node.isQuestReward then
+				node.alloc = false
+				spec.allocNodes[id] = nil
+				spec.masterySelections[id] = nil
 			end
 		end
 		spec:BuildAllDependsAndPaths()
 		local reached = 0
-		for _, id in ipairs(a.nodes) do
+		for _, step in ipairs(a.way) do
+			local id, effect = step, nil
+			if type(step) == "table" then
+				id, effect = step[1], step[2]
+			end
 			local node = spec.nodes[id]
 			if node and not node.alloc and node.path then
 				if spec:CountAllocNodes() + #node.path > points then
 					break
+				end
+				if effect then
+					spec.masterySelections[id] = effect
 				end
 				spec:AllocNode(node)
 				reached = reached + 1

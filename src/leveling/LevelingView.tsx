@@ -4,7 +4,7 @@
 import { computed, effect, signal, Text, untracked, View } from "nsh";
 import { createNavStack, NavStack } from "nsh/base";
 import { t } from "nsh/i18n";
-import { Button, Empty, IconButton, Popover, Spinner, toast } from "../ui";
+import { Button, Empty, IconButton, Popover, Segmented, Spinner, toast } from "../ui";
 import { isTencent, marketRealm } from "../editor/market-realm";
 import { Page } from "../market/ui/Page";
 import { appGame } from "../app-settings";

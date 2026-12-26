@@ -9,8 +9,7 @@ import { t } from "nsh/i18n";
 import { loadMarket, siteQuery, siteUrl } from "../editor/market-realm";
 import { toast } from "../ui";
 import type { Campaign } from "./core/campaign";
-import type { Progress } from "./core/progress";
-import { actOf, againstGuide, APART, APART_WEGAME, type Asked, type DamageType, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, type Kind, type Memory, NEVER_ASKED, type Pace, resistSearch, SAY_FOR, SAY_WITHIN, shownOf, SNOOZE, type Snapshot, solvedOf, standing, targetsAt, toSay, withPace } from "./core/watch";
+import { actOf, againstGuide, APART, APART_WEGAME, type Asked, type DamageType, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, type Kind, type Memory, NEVER_ASKED, outdated, type Pace, resistSearch, SAY_FOR, SAY_WITHIN, shownOf, SNOOZE, type Snapshot, SOLVED_FOR, solvedOf, standing, targetsAt, toSay, withPace } from "./core/watch";
 import { levelingSettings } from "./settings";
 import { facts, type GameId, now, type Watched } from "./store";
 
@@ -26,8 +25,9 @@ export const guideSource = signal<Partial<Record<GameId, GuideSource>>>({});
 /** What is kept of a character. */
 interface Known {
   snapshot: Snapshot | null;
-  /** When the snapshot is of (ms). */
+  /** When the snapshot is of (ms), and the character's level and act by the log then. */
   at: number;
+  of: { level: number; act: number | null };
   /** It is a build code's the player pasted, not the account's. */
   pasted: boolean;
   asked: Asked;
@@ -38,13 +38,13 @@ interface Known {
 const KEY = "leveling.watch";
 /** The characters kept, the last asked. */
 const KEEP = 6;
-const nothing = (): Known => ({ snapshot: null, at: 0, pasted: false, asked: NEVER_ASKED, paces: [], memory: emptyMemory() });
+const nothing = (): Known => ({ snapshot: null, at: 0, of: { level: 0, act: null }, pasted: false, asked: NEVER_ASKED, paces: [], memory: emptyMemory() });
 
 const known = signal<Record<string, Known>>({});
 /** Why the last time asked gave nothing, by character: the native side's code. */
 const failed = signal<Record<string, string>>({});
-/** What the last look no longer found, by character. */
-const solved = signal<Record<string, Kind[]>>({});
+/** What the last look no longer found, by character, and when that was. */
+const solved = signal<Record<string, { kinds: Kind[]; at: number }>>({});
 /** The character asked for now. */
 export const asking = signal<string | null>(null);
 /** What is said over the game, in which area, and since when. */
@@ -116,15 +116,26 @@ const stageOf = (followed: Followed | null, act: number | null) => followed?.sta
 
 const guideAt = (w: Watched, campaign: Campaign, level: number) => (w.game ? (guideSource()[w.game]?.followed(level, actOf(campaign, w.progress)) ?? null) : null);
 
-function look(w: Watched, campaign: Campaign, key: string | null, progress: Progress = w.progress) {
+/** What is known of the character, while what it says still holds (core/watch.ts `outdated`). */
+function current(w: Watched, campaign: Campaign, key: string | null): Snapshot | null {
   const k = key ? known()[key] : undefined;
+  if (!key || !k?.snapshot) return null;
+  const fixed = k.pasted || !!failed()[key] || !levelingSettings().watch;
+  return outdated(k.of, w.progress, standing(campaign, w.progress).act, fixed) ? null : k.snapshot;
+}
+
+function look(w: Watched, campaign: Campaign, key: string | null) {
+  const k = key ? known()[key] : undefined;
+  const progress = w.progress;
+  const snapshot = current(w, campaign, key);
   const followed = guideAt(w, campaign, progress.level ?? k?.snapshot?.level ?? 1);
   const act = standing(campaign, progress).act;
   return {
     stage: stageOf(followed, act),
     goals: followed ? targetsAt(followed, Infinity) : {},
-    guided: k?.snapshot ? againstGuide(k.snapshot, followed) : null,
-    findings: findingsOf({ campaign, facts: facts()?.[campaign.game], progress, snapshot: k?.snapshot ?? null, followed, paces: k?.paces ?? [] }),
+    snapshot,
+    guided: snapshot ? againstGuide(snapshot, followed) : null,
+    findings: findingsOf({ campaign, facts: facts()?.[campaign.game], progress, snapshot, followed, paces: k?.paces ?? [] }),
   };
 }
 
@@ -146,7 +157,13 @@ export function watchOf(w: () => Watched | undefined, campaign: () => Campaign |
     key,
     known: k,
     error: () => failed()[key() ?? ""],
-    solved: () => solved()[key() ?? ""] ?? [],
+    /** What was solved lately. */
+    solved: () => {
+      const s = solved()[key() ?? ""];
+      return s && now() - s.at < SOLVED_FOR ? s.kinds : [];
+    },
+    /** The character as it was read, while that still holds. */
+    snapshot: () => all()?.snapshot ?? null,
     stage: () => all()?.stage ?? "",
     /** Its damage and the guide's stage's on it, when both are known. */
     guided: () => all()?.guided ?? null,
@@ -184,11 +201,12 @@ export async function askNow(w: Watched, campaign: Campaign, code?: string): Pro
     change(key, (k) => ({
       snapshot: answer,
       at,
+      of: { level: code === undefined ? answer.level : level, act: place.act },
       pasted: code !== undefined,
       asked: { at, level: code === undefined ? answer.level : level, act: place.act, notBefore: 0 },
       paces: withPace(k.paces, answer, place.act),
     }));
-    solved.update((s) => ({ ...s, [key]: solvedOf(before, look(w, campaign, key).findings) }));
+    solved.update((s) => ({ ...s, [key]: { kinds: solvedOf(before, look(w, campaign, key).findings), at } }));
   } catch (e) {
     failed.update((f) => ({ ...f, [key]: `network: ${e instanceof Error ? e.message : String(e)}` }));
     change(key, (k) => ({ asked: { ...k.asked, at } }));

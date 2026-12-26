@@ -45,6 +45,13 @@ fn gem(name: &str, level: u32, support: bool, socket: u32) -> Value {
         "properties": [{ "name": "Level", "values": [[level.to_string(), 0]] }] })
 }
 
+/// The guide's stage "one", as `guideWork` writes it (core/watch.ts): its main skills, each with the links worn with it.
+fn stage(mains: &[(&str, &[&[&str]])], way: Value) -> Value {
+    let uses = ["clear", "boss"];
+    let mains: Vec<Value> = mains.iter().zip(uses).map(|((gem, links), of)| json!({ "use": of, "gem": gem, "links": links })).collect();
+    json!({ "stage": "one", "mains": mains, "way": way })
+}
+
 fn resist<'a>(v: &'a Value, t: &str) -> &'a Value {
     v["resists"].as_array().unwrap().iter().find(|r| r["type"] == t).unwrap()
 }
@@ -74,8 +81,8 @@ fn a_poe1_character() {
         let passives = json!({ "hashes": [], "items": [], "mastery_effects": {}, "jewel_data": {} });
         Source::Character { name: "Tester".into(), character: character.to_string(), items: items.to_string(), passives: passives.to_string() }
     };
-    let main = json!([{ "use": "clear", "gem": "Fireball" }]);
-    let v = calculate(dir.clone(), source(100), json!({ "act": 5, "areaLevel": 43 }), json!({ "stage": "one", "mains": main, "links": [["Fireball", "Added Lightning Damage"]], "nodes": [27203] })).unwrap();
+    let fireball: &[&str] = &["Fireball", "Added Lightning Damage"];
+    let v = calculate(dir.clone(), source(100), json!({ "act": 5, "areaLevel": 43 }), stage(&[("Fireball", &[fireball])], json!([27203]))).unwrap();
     keep("poe1", &v);
     // a spell's: no accuracy asked for
     assert_eq!((&v["suppress"], &v["needsAccuracy"], v["mana"].as_f64().unwrap() > 0.0), (&json!(0), &json!(false), true));
@@ -108,8 +115,9 @@ fn a_poe1_character() {
     assert_eq!(g["skills"]["stat"], g["mine"]["stat"]);
     // the gems it could not use are not in what the guide deals: Grace asks for Dexterity it lacks, and of the auras the
     // last does not fit its mana; the skill for bosses, which it does not have, against its own
-    let more = json!({ "stage": "one", "mains": [{ "use": "clear", "gem": "Fireball" }, { "use": "boss", "gem": "Arc" }],
-        "links": [["Fireball", "Added Lightning Damage"], ["Arc"], ["Grace"], ["Wrath"], ["Discipline"], ["Zealotry"]], "nodes": [] });
+    let auras: [&[&str]; 4] = [&["Grace"], &["Wrath"], &["Discipline"], &["Zealotry"]];
+    // the skill for bosses in the first's place, with its supports
+    let more = stage(&[("Fireball", &[&[fireball], &auras[..]].concat()), ("Arc", &[&[&["Arc", "Added Lightning Damage"][..]], &auras[..]].concat())], json!([]));
     let two = calculate(dir.clone(), source(100), json!({ "act": 5, "areaLevel": 43 }), more.clone()).unwrap();
     let mains = &two["guide"]["mains"];
     assert_eq!(mains[0]["skills"]["left"], json!(["Grace", "Zealotry"]), "{mains}");
@@ -121,7 +129,7 @@ fn a_poe1_character() {
     let weak = &weak["guide"]["mains"][0]["skills"];
     assert!(weak["value"].as_f64() < mains[0]["skills"]["value"].as_f64(), "{weak}");
     // the main skill itself out of reach: nothing to compare with
-    let none = json!({ "stage": "one", "mains": [{ "use": "clear", "gem": "Ice Shot" }], "links": [["Ice Shot"]], "nodes": [] });
+    let none = stage(&[("Ice Shot", &[&["Ice Shot"]])], json!([]));
     let none = calculate(dir.clone(), source(100), json!({ "act": 5, "areaLevel": 43 }), none).unwrap();
     println!("weak: {weak}\nnone: {}", none["guide"]);
     assert_eq!(none["guide"]["mains"][0]["skills"]["value"], 0);
@@ -148,7 +156,7 @@ fn a_poe2_character() {
     });
     let source = Source::Character { name: "Tester".into(), character: character.to_string(), items: String::new(), passives: String::new() };
     let v = calculate(dir, source, json!({ "act": 3, "areaLevel": 36, "quests": ["+10% to [Resistances|Cold Resistance]", "+30 to [Spirit]", "+5 to [Strength]"] }),
-        json!({ "stage": "one", "mains": [{ "use": "clear", "gem": "Spark" }], "links": [["Spark", "Arc"], ["Arc"]], "nodes": [] })).unwrap();
+        stage(&[("Spark", &[&["Spark", "Arc"], &["Arc"]])], json!([]))).unwrap();
     let g = &v["guide"]["mains"][0];
     println!("{g}");
     assert!(g["skills"]["value"].as_f64() > Some(0.0), "{g}");
@@ -168,6 +176,71 @@ fn a_poe2_character() {
     assert_eq!(v["passives"]["used"], 0);
     assert_eq!(resist(&v, "Cold")["value"], 10);
     assert_eq!(v["hits"].as_array().unwrap().len(), 5);
+}
+
+/// A mastery of the guide's way is taken with its effect: Path of Exile 1's guide in the maps, with and without them.
+#[test]
+fn a_guides_masteries() {
+    let Some(dir) = std::env::var_os("POB_DIR").map(PathBuf::from) else { return eprintln!("skipped: no POB_DIR") };
+    let refs = std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src/leveling/data/builds-ref.json")).unwrap();
+    let route = serde_json::from_str::<Value>(&refs).unwrap()["poe1"]["routes"]["poe1-deadeye-one-arrow-three-links"].take();
+    let nodes: Vec<Value> = ["act1", "act2", "act3", "act4", "act6", "t1"].iter().flat_map(|s| route["taken"]["rich"][s].as_array().unwrap().clone()).collect();
+    let masteries = route["masteries"]["rich"]["t1"].as_array().unwrap().clone();
+    assert!(!masteries.is_empty());
+    let source = || Source::Character {
+        name: "Tester".into(),
+        character: json!({ "name": "Tester", "league": "Standard", "classId": 2, "ascendancyClass": 0, "class": "Ranger", "level": 95 }).to_string(),
+        items: json!({ "items": [
+            { "id": "w", "inventoryId": "Weapon", "frameType": 0, "ilvl": 5, "name": "", "typeLine": "Short Bow", "baseType": "Short Bow", "explicitMods": ["Adds 10 to 20 Cold Damage"],
+              "sockets": [{ "group": 0, "sColour": "G" }], "socketedItems": [gem("Lightning Arrow", 1, false, 0)] },
+        ]}).to_string(),
+        passives: json!({ "hashes": [], "items": [], "mastery_effects": {}, "jewel_data": {} }).to_string(),
+    };
+    let deals = |way: Vec<Value>| {
+        let v = calculate(dir.clone(), source(), json!({ "act": 11, "areaLevel": 80 }), stage(&[("Lightning Arrow", &[&["Lightning Arrow"]])], way.into())).unwrap();
+        v["guide"]["mains"][0]["tree"]["value"].as_f64().unwrap()
+    };
+    let without = deals(nodes.clone());
+    let with = deals([nodes, masteries].concat());
+    println!("{without} without its masteries, {with} with them");
+    assert!(with > without);
+}
+
+/// What the guide's gems ask of a Path of Exile 2 character, by its ice shot guide: the skills that reserve Spirit past
+/// what it has are left out, the last first, on either tree; supports past its attributes are, as they are counted together.
+#[test]
+fn a_poe2_guide_past_the_character() {
+    let Some(dir) = std::env::var_os("POB2_DIR").map(PathBuf::from) else { return eprintln!("skipped: no POB2_DIR") };
+    let left = |attributes: u32, quests: Value| {
+        let mods = json!([format!("+{attributes} to Strength"), format!("+{attributes} to Dexterity"), format!("+{attributes} to Intelligence"), "+500 to maximum Mana"]);
+        let character = json!({
+            "name": "Tester", "realm": "poe2", "class": "Ranger", "league": "Standard", "level": 45,
+            "equipment": [
+                { "id": "w", "inventoryId": "Weapon", "frameType": 1, "ilvl": 5, "name": "", "typeLine": "Crude Bow", "baseType": "Crude Bow", "identified": true, "explicitMods": ["Adds 10 to 20 Cold Damage"] },
+                { "id": "b", "inventoryId": "Belt", "frameType": 1, "ilvl": 5, "name": "", "typeLine": "Rawhide Belt", "baseType": "Rawhide Belt", "identified": true, "explicitMods": mods },
+            ],
+            "skills": [gem("Lightning Arrow", 1, false, 0)], "jewels": [],
+            "passives": { "hashes": [], "specialisations": {}, "skill_overrides": {}, "jewel_data": {}, "quest_stats": quests },
+        });
+        let links: &[&[&str]] = &[
+            &["Ice Shot", "Rapid Attacks II", "Elemental Armament II", "Ice Bite I"],
+            &["Herald of Ice", "Magnified Area I", "Elemental Armament II", "Elemental Focus"],
+            &["Combat Frenzy", "Lunar Bombardment"],
+        ];
+        let source = Source::Character { name: "Tester".into(), character: character.to_string(), items: String::new(), passives: String::new() };
+        let v = calculate(dir.clone(), source, json!({ "act": 3, "areaLevel": 45, "quests": quests }), stage(&[("Ice Shot", links)], json!([]))).unwrap();
+        let g = v["guide"]["mains"][0].clone();
+        println!("{attributes} {quests}: {g}");
+        assert!(g["tree"]["value"].as_f64() > Some(0.0), "{g}");
+        assert_eq!(g["skills"]["left"], g["tree"]["left"]);
+        g["skills"]["left"].clone()
+    };
+    let spirit = "+30 to [Spirit]";
+    assert_eq!(left(200, json!([])), json!(["Combat Frenzy", "Herald of Ice"]));
+    assert_eq!(left(200, json!([spirit])), json!(["Combat Frenzy"]));
+    assert_eq!(left(200, json!([spirit, spirit])), json!([]));
+    // Intelligence for one of the two supports that ask for it: the last goes
+    assert_eq!(left(8, json!([spirit, spirit])), json!(["Lunar Bombardment"]));
 }
 
 /// A build of the golden corpus, as its file is.
@@ -207,7 +280,7 @@ fn the_editor_does_not_wait() {
     };
     let alone = longest((0..100).map(ask).collect());
     let place = json!({ "act": 7, "areaLevel": 65 });
-    let guide = json!({ "stage": "one", "mains": [{ "use": "clear", "gem": "Spark" }, { "use": "boss", "gem": "Arc" }], "links": [["Spark"], ["Arc"]], "nodes": [] });
+    let guide = stage(&[("Spark", &[&["Spark"], &["Arc"]]), ("Arc", &[&["Arc"], &["Spark"]])], json!([]));
     let run = {
         let (dir, place, code) = (two.clone(), place.clone(), code.clone());
         std::thread::spawn(move || {

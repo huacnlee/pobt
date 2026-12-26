@@ -6,16 +6,16 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
-- Leveling: a check-up of the character you play. Once its account is on the Characters page, POBT reads it as you play
-  (at a new act, a level, on leaving town, at most every 3 minutes; every 10 with a WeGame link) and says what to fix,
-  the most dangerous first: resistances now and after the act's penalty, a boss hit you would not survive, damage
-  behind your guide's skills on your own items or behind yourself an act ago, old gems, weapon and flasks, unspent passives, ascendancy and permanent rewards left behind. Each says
-  why and what to do next, once a stage, in the overlay too; put one away or have it wait 30 minutes. Your open build
-  is never touched. Without an account it still watches your level, deaths and skipped rewards, or takes a build code.
-  Before an account is first read by itself, the page says which and lets you turn it off there; "Check my character"
-  does so any time. With a build guide chosen, what the guide asks for by each stage's end (resistances, free mana and the like)
-  is checked too, and marked on the resistance bars. Gems you lack the attributes, mana or spirit for are not counted in
-  the guide's damage.
+- Leveling, My character: as you play, POBT looks at your character and says in a line what to improve, the most urgent
+  first, with a button that takes you there: resistances now and after the act, a boss hit you would not survive, damage
+  behind your build guide or behind yourself an act ago, old gems, weapon and flasks, unspent passives, rewards left
+  behind. Details has the rest, the reasons and the numbers. The overlay says it too, once a stage, never at an act's
+  last boss; what is solved goes away by itself, with nothing to press. With a build guide chosen, what it asks for at
+  each stage is checked too.
+- Leveling, My character: sign in to the character's account in POBT once, and it is read as you play (at a new act, a
+  level, on leaving town; at most every 3 minutes, every 10 with a WeGame link). Before the first time, the page or the
+  overlay says what will be read and lets you turn it off; the overlay never shows your account's name. A build code can be
+  pasted instead. Advice from a character that is no longer up to date is withdrawn. Your open build is never changed.
 - Leveling: with the overlay open and GitHub out of reach, the area maps no longer ask again without end.
 - Support gem optimiser: a support that waits for something the configuration has off (Bleed IV while "Is the enemy
   Bleeding?" is off) is no longer swapped out for adding +0%. It is kept unless you untick it, and shows what it adds

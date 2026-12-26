@@ -29,7 +29,7 @@ struct Request {
     name: String,
     /// `watch.prepare`'s: where it is in the campaign.
     place: Value,
-    /// The guide's stage: `watch.lua`'s `{ stage, links, nodes }`.
+    /// The guide's stage: `watch.lua`'s `{ stage, mains, way }`.
     #[serde(default)]
     guide: Value,
     /// A build code in place of the account's character.
