@@ -127,28 +127,28 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 /* what is read in lines: room between them for the pictures of the names */
 :where(.chapter, .more) :is(p, li, dt, dd):not(.from, .key, .quiet, .of-set) { line-height: 2; }
 
-/* ---- a name: its picture, then its word; the border says what kind it is */
+/* ---- a name: its picture, then its word; a picture that is missing is a mark in the colour of its kind */
 .n { --edge: var(--trim); color: var(--bright); font-weight: 600; white-space: nowrap; }
 .scripted .n { cursor: pointer; }
-.n img, .n .mark { display: inline-block; vertical-align: -.36em; width: 1.6em; height: 1.6em; margin-right: .3em; object-fit: contain; border: 1px solid var(--edge); background: #050607; }
+.n img, .n .mark { display: inline-block; vertical-align: -.36em; width: 1.6em; height: 1.6em; margin-right: .3em; object-fit: contain; }
 .n .name { white-space: normal; }
 .n.str { --edge: var(--str); } .n.dex { --edge: var(--dex); } .n.int { --edge: var(--int); } .n.white { --edge: var(--white); }
 .n.support img, .n.support .mark, .n.passive img, .n.passive .mark { border-radius: 50%; }
 .n.unique { --edge: var(--unique); }
-/* dark and tall as the game draws them: on a lighter ground, as tall as the place is */
-.n:is(.base, .unique, .gear) img { background: #1f1d19; filter: brightness(1.8); }
+/* dark and tall as the game draws them: brighter, as tall as the place is */
+.n:is(.base, .unique, .gear) img { filter: brightness(1.9); }
 .n:is(.base, .unique, .gear):not(.big, .bare) img { width: auto; min-width: 1.1em; max-width: 2.2em; height: 2em; vertical-align: -.6em; }
 .n .mark { background: radial-gradient(circle at 35% 30%, #fff8, transparent 30%), var(--edge); }
 .scripted .n:hover .name, .n[aria-expanded='true'] .name { color: #fff6e0; }
-.n:hover img, .n[aria-expanded='true'] img { box-shadow: 0 0 0 2px var(--gold); }
-.n.gem img { border: 0; background: none; box-shadow: none; }
-.n.gem:hover img, .n.gem[aria-expanded='true'] img { filter: brightness(1.25); }
+/* lit, not framed, where the pointer is */
+.n:hover img, .n[aria-expanded='true'] img { filter: brightness(1.25); }
+.n:is(.base, .unique, .gear):is(:hover, [aria-expanded='true']) img { filter: brightness(2.4); }
 .n { position: relative; }
 #said { position: fixed; z-index: 160; transform: translateX(-50%); padding: 2px 14px; background: var(--gold); color: var(--ink); font-weight: 700; white-space: nowrap; pointer-events: none; }
 #said:not(.on) { opacity: 0; }
 .n.term { color: inherit; font-weight: inherit; white-space: normal; text-decoration: underline dotted var(--trim-hi); text-underline-offset: 4px; }
 .n.big { display: inline-flex; flex-direction: column; align-items: center; width: 104px; font-size: 14px; font-weight: 400; line-height: 1.35; text-align: center; vertical-align: top; }
-.n.big img, .n.big .mark { width: 64px; height: 64px; margin: 0 0 8px; border-width: 2px; }
+.n.big img, .n.big .mark { width: 64px; height: 64px; margin: 0 0 8px; }
 .n.bare img, .n.bare .mark { width: 38px; height: 38px; margin: 0; display: block; }
 .n.bare .name { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .area { color: var(--gold-hi); font-weight: 700; }
