@@ -96,6 +96,17 @@ test("the overlay opens over the game, and closes", async () => {
   await app.waitUntil(() => !app.windowIds().includes("leveling-overlay"), { timeout: 5000 });
 });
 
+test("the overlay's pictures and buttons, which drag it too, still take a press", async () => {
+  const app = await start(TENCENT);
+  await app.waitFor("id:layout-1_1", { timeout: 15000 });
+  await app.press("label:Overlay");
+  await app.waitUntil(() => app.windowIds().includes("leveling-overlay") && app.count("id:layout-1_2") === 2, { timeout: 5000 });
+  await app.press("id:layout-1_2 >> nth=1");
+  await app.waitUntil(() => app.count("id:layout-whole") === 2, { timeout: 3000 });
+  await app.press("id:layout-back >> nth=1");
+  await app.waitUntil(() => app.count("id:layout-1_3") === 2, { timeout: 3000 });
+});
+
 test("no log found: says where it looked, and how to add one", async () => {
   const app = await start("[]");
   await app.waitFor("No game log found", { timeout: 15000 });

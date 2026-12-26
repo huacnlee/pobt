@@ -42,7 +42,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Prices show the picture of their currency instead of c, div or ex.
 - Market: prices by category at the left, a choice of the currency they are said in, a star on each row, and your
   watched items as a category of their own.
-- Market: Stash shows every special stash tab of both games as the game lays it out, with what one of each item is worth.
+- Market: Stash shows every special stash tab of both games as the game draws it, with what one of each item is worth
+  and each tab's dearest items.
 - Market: Sales lists what you sold on the trade site by day, with the income in the currency you choose, and exports it
   as CSV.
 - The title bar shows what a Divine Orb is worth, and warns when that price is old.
@@ -56,7 +57,13 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Filters: choose where your item filter comes from. NeverSink now comes in its styles too (15 for Path of Exile, 8 for
   Path of Exile 2). poe2filter.com and poe1filter.com open from the page with the steps to follow, and any `.filter`
   file you have can be imported; an imported filter does not update itself. Installed filters can be removed.
-- POBT Pro: Stash counts your own items, what they are worth in all, and what changed between two readings.
+- POBT Pro: Craft. Choose an item, paste it or take it from your build, tick the modifiers you want, and see the
+  cheapest way to make it, with its average cost, its odds and each step, and other ways beside it.
+- POBT Pro: Reforge shows, for any item you wear, which modifier to replace first and what each one is worth in damage,
+  survival and resistances; press Craft to see how to replace it.
+- POBT Pro: Stash counts your own items (what you have is bright, what you do not is dark), what each tab and all of it
+  is worth, and what changed between two readings.
+- Calls to the game sites are tried again by themselves when the connection breaks, and a failure says so plainly.
 - POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
   and a listing's mods on hover.
 - Path of Exile 2's passive tree takes about 900 MB less memory and opens two to three times as fast; on a PC with 4 GB,
@@ -66,6 +73,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   in the realm menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
   once you are in. POBT reads only that site's sign-in, keeps it on your computer and sends it to that site alone.
   Entering the POESESSID by hand still works, and is the way on macOS and Linux.
+- Campaign overlay: it moves by any point of it, the maps to choose among, the notes and the buttons included, which held it
+  in place before. A click still chooses the map.
 
 ## 0.15.10 — 2026-12-25
 

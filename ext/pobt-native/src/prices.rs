@@ -105,16 +105,6 @@ impl Site {
         self.host.contains("qq.com")
     }
 
-    /// The User-Agent it is asked with: Tencent's and Garena's sites are for browsers (as account.rs asks them); the
-    /// official site and Kakao's are told it is POBT.
-    fn agent(&self) -> String {
-        if self.host.contains("pathofexile.com") || self.host.contains("kakaogames") {
-            format!("POBT/{} (+https://github.com/huacnlee/pobt)", env!("CARGO_PKG_VERSION"))
-        } else {
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36".into()
-        }
-    }
-
     /// The listing status a search of this site takes for `wanted`: Tencent's list only instant buyout ("securable"),
     /// and a status a site does not list finds nothing.
     fn status(&self, wanted: &str) -> String {
@@ -310,21 +300,20 @@ fn call_as(site: &Site, kind: &str, url: &str, body: Option<&Value>, sessid: Opt
         log::info!("prices: waiting {wait:.1} s for {}", site.host);
         std::thread::sleep(Duration::from_secs_f64(wait));
     }
-    let req = if body.is_some() { crate::proxy::post(url) } else { crate::proxy::get(url) };
-    let mut req = req
-        .timeout(Duration::from_secs(30))
-        .set("User-Agent", &site.agent())
-        .set("Accept", "application/json")
-        .set("Referer", &format!("{}{}", site.host, site.api));
-    if let Some(s) = &sessid {
-        req = req.set("Cookie", &format!("POESESSID={s}"));
-    }
+    let request = || {
+        let req = if body.is_some() { crate::proxy::post(url) } else { crate::proxy::get(url) };
+        let req = crate::browser::dress(req.timeout(Duration::from_secs(30)), &format!("{}{}", site.host, site.api));
+        match &sessid {
+            Some(s) => req.set("Cookie", &format!("POESESSID={s}")),
+            None => req,
+        }
+    };
     log::info!("prices: {} {}", if body.is_some() { "POST" } else { "GET" }, url.split('?').next().unwrap_or(""));
     q.sent.push(Instant::now());
-    let answer = match body {
-        Some(b) => req.set("Content-Type", "application/json").send_string(&b.to_string()),
-        None => req.call(),
-    };
+    let answer = crate::browser::patient(|| match body {
+        Some(b) => request().set("Content-Type", "application/json").send_string(&b.to_string()),
+        None => request().call(),
+    });
     let response = match answer {
         Ok(r) => r,
         Err(ureq::Error::Status(code, r)) => {
@@ -342,7 +331,7 @@ fn call_as(site: &Site, kind: &str, url: &str, body: Option<&Value>, sessid: Opt
                 },
             });
         }
-        Err(e) => return Err(format!("network: {e}")),
+        Err(e) => return Err(crate::browser::failure(&e)),
     };
     q.limits = limits_of(|h| response.header(h).map(str::to_string));
     q.answered = Some(Instant::now());
@@ -840,6 +829,18 @@ pub fn history(json: &str) -> String {
     }
 }
 
+/// The name `realm`'s trade site knows the account kept by, as it lists its items: JSON `{ name }`, or `{ error }`.
+pub fn profile(realm: &str) -> String {
+    let name = trade_site(realm).ok_or("unsupported".to_string()).and_then(|site| {
+        let answer = call_signed(&site, "profile", &format!("{}api/profile", site.host))?;
+        answer["name"].as_str().filter(|n| !n.is_empty()).map(str::to_string).ok_or_else(|| "network: no name".to_string())
+    });
+    match name {
+        Ok(name) => json!({ "name": name }).to_string(),
+        Err(e) => json!({ "error": e }).to_string(),
+    }
+}
+
 /// The game's own path of an item's picture (`Art/2DItems/Currency/CurrencyRerollRare`), from the site's url of it:
 /// what tells an item whose name is in a language not known. Empty: not such a url.
 fn art_of(icon: &str) -> String {
@@ -1087,7 +1088,6 @@ mod tests {
         assert!(turned_away(&pc, "network: HTTP 403 "));
         assert!(!turned_away(&site("garena").unwrap(), "network: not JSON"));
         assert_eq!(stand_in(&pc).unwrap().host, "https://poe.kakaogames.com/");
-        assert!(pc.agent().starts_with("POBT/"));
     }
 
     #[test]
@@ -1211,6 +1211,7 @@ mod tests {
         // no account of Garena's or Kakao's is kept, and no request is made
         for realm in ["garena", "kakao-poe2", "xbox"] {
             assert_eq!(history(&json!({ "realm": realm, "league": "x" }).to_string()), r#"{"error":"unsupported"}"#);
+            assert_eq!(profile(realm), r#"{"error":"unsupported"}"#);
         }
         // Path of Exile 2 has no stash to ask for
         assert_eq!(stash(r#"{ "realm": "poe2", "league": "x", "index": 0 }"#), r#"{"error":"unsupported"}"#);

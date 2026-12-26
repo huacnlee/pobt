@@ -3,6 +3,7 @@
 // the pages' other controls); `default` (and `outline`, which draws as it) the bordered secondary.
 import { type JSX, Text, View } from "nsh";
 import { Button as BaseButton, type Placement, Toolbar, Tooltip } from "nsh/base";
+import { windowDrag } from "./drag";
 import { Icon, type IconName, type Tone } from "./icon";
 import { POPUP, POPUP_END, POPUP_START, PRESS, WASH } from "./motion";
 import { Spinner } from "./spinner";
@@ -53,8 +54,10 @@ export function Button(props: {
 }) {
   const v = () => VARIANT[props.variant ?? "default"];
   const s = () => SIZE[props.size ?? "md"];
+  const desktop = windowDrag();
   return (
     <BaseButton
+      desktop={desktop}
       onPress={props.onPress}
       disabled={props.disabled || props.busy}
       busy={props.busy}
@@ -87,8 +90,10 @@ export function IconButton(props: {
   selected?: boolean;
   testID?: string;
 }) {
+  const desktop = windowDrag();
   return (
     <BaseButton
+      desktop={desktop}
       onPress={props.onPress}
       disabled={props.disabled}
       selected={props.selected}
