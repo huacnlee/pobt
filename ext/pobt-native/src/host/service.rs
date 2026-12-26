@@ -33,6 +33,9 @@ fn source(file: &str, embedded: &'static str) -> std::borrow::Cow<'static, str> 
 
 /// The pages' operations (`<page>.<op>`), each a module of its own; more are added at run time (`register`).
 const MODULES: &[(&str, &str)] = &[
+    // what the other modules share (`s.conditions`, `s.budget`), before them
+    ("conditions", include_str!("../service/conditions.lua")),
+    ("budget", include_str!("../service/budget.lua")),
     ("skills", include_str!("../service/skills.lua")),
     ("items", include_str!("../service/items.lua")),
     ("config", include_str!("../service/config.lua")),

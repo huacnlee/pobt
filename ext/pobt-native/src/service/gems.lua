@@ -84,17 +84,7 @@ return function(s)
 		return (field == "FullDPS" and out[field] ~= nil and out[field]) or (out.Minion and out.Minion.CombinedDPS) or (out[field] ~= nil and out[field]) or 0
 	end
 
-	-- The skill's costs POB calculated (`<resource>Cost` of each resource it `HasCost` for).
-	local function costsOf(out)
-		local list = { }
-		for k, v in pairs(out) do
-			local res = type(k) == "string" and k:match("^(.+)HasCost$")
-			if res and v and type(out[res .. "Cost"]) == "number" then
-				list[res] = out[res .. "Cost"]
-			end
-		end
-		return list
-	end
+	local costsOf = s.budget.costs
 
 	local function costChanges(base, out)
 		local a, b = costsOf(base), costsOf(out)
@@ -421,10 +411,8 @@ return function(s)
 	-- EHP) and the best one that keeps the build's budget and gains enough is kept. Every full calculation is a whole
 	-- link: the best few of them are the alternatives offered.
 	--
-	-- The budget (pob-redux's passesBudget, MIT, Copyright (c) 2026 Judd; its descent and conflicts ported too): no attribute
-	-- requirement further from met, no reserved pool (mana, life, spirit) further below zero, no cost POB would warn the
-	-- pool cannot pay (calcs.buildOutput's rule) that it did not warn of before, and no cost up by more than
-	-- `maxCostIncrease` percent. Conflicts POB applies itself: the same support twice, an awakened gem with its plain one
+	-- The budget is budget.lua's, costs up by at most `maxCostIncrease` percent (the descent and the conflicts are
+	-- pob-redux's too, MIT, Copyright (c) 2026 Judd). Conflicts POB applies itself: the same support twice, an awakened gem with its plain one
 	-- (plusVersionOf), supports of one family (PoE2's gemFamily), more of a lineage support than the build may socket
 	-- (MaxLineageCount, counted across its groups as SkillsTab:UpdateGlobalGemCountAssignments does). A support that
 	-- changes how the skill is used (a trigger, totem, trap, mine, brand, aura, reservation) only takes the place of such a
@@ -487,52 +475,7 @@ return function(s)
 		return (ok and tonumber(n) and n > 0) and n or 1
 	end
 
-	-- What the budget reads of an output, taken at once (an accelerated calculation's output is reused by the next).
-	local POOLS = { Mana = "ManaUnreserved", Life = "LifeUnreserved", Rage = "Rage", ES = "EnergyShield" }
-	local function budgetOf(out)
-		local b = { req = { }, pools = { }, costs = costsOf(out), warn = { } }
-		for _, attr in ipairs({ "Str", "Dex", "Int" }) do
-			b.req[attr] = math.max(0, (out["Req" .. attr] or 0) - (out[attr] or 0))
-		end
-		for _, pool in ipairs({ "Mana", "Life", "Spirit" }) do
-			b.pools[pool] = out[pool .. "Unreserved"]
-		end
-		for res, cost in pairs(b.costs) do
-			local pool = POOLS[res]
-			if pool and type(out[pool]) == "number" and out[pool] < cost then
-				b.warn[res] = true
-			end
-		end
-		return b
-	end
-
-	-- Whether `now` keeps the budget of `was` (the build's own); a reason when not.
-	local function keepsBudget(now, was, cfg)
-		for attr, short in pairs(now.req) do
-			if short > (was.req[attr] or 0) + 1e-6 then
-				return false, "attributes"
-			end
-		end
-		for pool, v in pairs(now.pools) do
-			if type(v) == "number" and v < 0 and v < (was.pools[pool] or 0) - 1e-6 then
-				return false, "reservation"
-			end
-		end
-		for res in pairs(now.warn) do
-			if not was.warn[res] then
-				return false, "cost"
-			end
-		end
-		if cfg.maxCostIncrease then
-			for res, cost in pairs(now.costs) do
-				local before = was.costs[res] or 0
-				if before > 0 and (cost - before) / before * 100 > cfg.maxCostIncrease + 1e-6 then
-					return false, "cost"
-				end
-			end
-		end
-		return true
-	end
+	local budgetOf, keepsBudget = s.budget.of, s.budget.keeps
 
 	local function gemEntry(st, gemData, gem)
 		return {
