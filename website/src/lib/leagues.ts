@@ -1,5 +1,6 @@
-// The trade sites the guides' links open, and the leagues of each: the current one first, which is the one they open in
-// until the reader picks another, then the permanent one (leagues.json, by scripts/guide-leagues.mjs).
+// The trade sites the guides' links open, and the leagues of each: the current one first, which is the one they open in,
+// then the permanent one (leagues.json, by scripts/guide-leagues.mjs, read again before each build). Between two
+// leagues the permanent one is first, so a link always opens.
 import list from "./leagues.json";
 
 export type Game = "poe1" | "poe2";

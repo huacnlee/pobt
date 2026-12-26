@@ -17,6 +17,7 @@ import { type Build, shownIn, type Stage, treeOf, type Variant, variantsOf } fro
 import { ascendIn, boardOf, goalsOf, linksOf, newGems, pointsOf, readyOf, setsOf, stepOf, takenBy, targetsOf, turnsOf } from '../../../src/leveling/core/guide-page';
 import type { Language } from '../lib/copy';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
+import { LEAGUES } from '../lib/leagues';
 import { picture } from '../lib/pictures';
 
 interface Props {
@@ -102,8 +103,8 @@ const ld = [
   </head>
   <body class="guide" data-guide={b.id} data-game={b.game}>
     <a class="skip" href="#main">{language === 'en' ? 'Skip to content' : '跳到正文'}</a>
-    <Header language={language} otherHref={guidePath(language === 'en' ? 'zh-CN' : 'en', b.id)} />
-    <GuideBar language={language} game={b.game} one={!b.variants.rich} />
+    <Header language={language} paths={paths} guides="true" />
+    <GuideBar g={g} />
     <main id="main">
       <div class="head">
         {art && <img class="head-art" src={art.src} width={art.w} height={art.h} alt="" />}
@@ -195,8 +196,9 @@ const ld = [
                   {treeNote && <p class="quiet" set:html={rich(treeNote)} />}
                   <div class="tree-row">
                     <div class="tree-slot" data-stage={s.id} data-variant={v}>{i === 0 && v === 'start' && <TreeView g={g} />}</div>
+                    <p class="key"><span class="now">{t.treeKey[0]}</span>{i > 0 && <span class="had">{t.treeKey[1]}</span>}{value.sets.map((x, n) => x.length > 0 && <span class={`s${n + 1}`}>{t.set(n + 1)}</span>)}</p>
                     <div class="points">
-                      <ol>
+                      <ol class="named">
                         {value.goals.map((p) => (
                           <li>
                             {p.set && <p class={`of-set s${p.set}`}>{t.set(p.set)}</p>}
@@ -227,7 +229,6 @@ const ld = [
                           </ol>
                         </div>
                       )}
-                      <p class="key"><span class="now">{t.treeKey[0]}</span>{i > 0 && <span class="had">{t.treeKey[1]}</span>}{value.sets.map((x, n) => x.length > 0 && <span class={`s${n + 1}`}>{t.set(n + 1)}</span>)}</p>
                     </div>
                   </div>
                 </div>
@@ -299,7 +300,7 @@ const ld = [
         </details>
 
         <div class="colophon">
-          <p>{t.checked(b.patch, b.checked)} {b.unverified.map((x) => <span set:html={rich(x)} />)}</p>
+          <p>{t.checked(b.patch, b.checked)} {t.league} <span data-league>{LEAGUES[language === 'en' ? 'official' : 'tencent'][b.game][0]}</span>{language === 'en' ? '.' : '。'} {b.unverified.map((x) => <span set:html={rich(x)} />)}</p>
           <ul>{b.credits.map((c) => <li><a href={c.link} target="_blank" rel="noopener">{c.author}{language === 'en' ? ': ' : '：'}{c.title}</a> {c.note && <span set:html={rich(c.note)} />}</li>)}</ul>
           <p>{t.other}{language === 'en' ? ': ' : '：'}{others.map((x, i) => <Fragment>{i > 0 && t.sep}<a href={guidePath(language, x.id)}>{new Guide(x, language).words(x.name)}</a></Fragment>)}{t.sep}<a href={indexPath(language)}>{t.all}</a></p>
           <p><a href={homePath(language)}>{t.app}{language === 'en' ? ': ' : '：'}{t.appButton}</a></p>

@@ -3,6 +3,7 @@
 import '@fontsource/cinzel/600.css';
 import '@fontsource/cinzel/700.css';
 import '../styles/global.css';
+import Header from '../components/Header.astro';
 import { REPO } from '../lib/copy';
 import { privacy as t } from '../lib/privacy';
 
@@ -19,17 +20,7 @@ const base = import.meta.env.BASE_URL;
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header>
-      <div class="shell nav-row">
-        <a class="brand" href={base}>
-          <img src={`${base}favicon.png`} width="40" height="40" alt="" />
-          <span>POBT</span>
-        </a>
-        <nav aria-label="Primary">
-          <a href={base}>{t.back}</a>
-        </nav>
-      </div>
-    </header>
+    <Header language="en" />
 
     <main id="main" class="shell prose">
       <h1>Privacy</h1>

@@ -4,9 +4,10 @@
   --str: #e0604a; --dex: #7cc47f; --int: #6f9be8; --white: #bdb6a8; --unique: #d07a3c;
   --line: #2b261c; --bright: #f1e9d8;
 }
-.guide > header { position: static; background: var(--bg); }
+.guide > header { position: relative; z-index: 70; background: var(--bg); }
 .guide .nav-row { min-height: 60px; }
-.guide .shell { width: min(1120px, calc(100% - 32px)); }
+.guide .shell { width: min(1600px, calc(100% - 48px)); }
+.guide main p, .guide main dd, .guide main li > span { max-width: 48em; }
 :where(.guide main, #card) :is(p, ol, ul, dl, dd) { margin: 0; }
 :where(.guide main) :is(ol, ul) { padding: 0; list-style: none; }
 .guide h1, .guide h2, .guide h3, .guide h4 { margin: 0; letter-spacing: 0; font-family: var(--body); text-wrap: balance; }
@@ -18,17 +19,37 @@ html:not(.scripted) .guide .js { display: none; }
 /* The radio buttons show one variant; without :has both would show, which reads too. */
 html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-only='start'] { display: none !important; }
 
-/* ---- what every guide follows: under the header, and at the top of the page once that is scrolled away */
+/* ---- the guide's bar: under the header, and at the top of the page once that is scrolled away. It and the chapters
+   are all that stays there: 102px, on a phone 94. */
 .bar { position: sticky; top: 0; z-index: 60; background: #1b1812; border-block: 1px solid var(--trim); }
-.bar .shell { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 50px; }
+.bar .shell { display: flex; align-items: center; gap: 10px; height: 50px; }
+.to-list { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--gold); }
+.to-list svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.to-list:hover { color: #fff6e0; }
+.menu.guides { flex: 0 1 auto; min-width: 0; }
+.guides > summary { gap: 10px; height: 44px; padding: 0 12px 0 4px; border: 1px solid var(--trim); background: #0f1013; font: 700 18px var(--body); color: #fff6e0; }
+.guides > summary b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guides > summary img { flex: none; width: 36px; height: 36px; }
+.guides > summary .down { flex: none; width: 14px; height: 14px; fill: none; stroke: var(--gold); stroke-width: 2; transition: transform .15s; }
+.guides[open] > summary .down { transform: rotate(180deg); }
+.guides > .menu-list { left: 0; display: grid; grid-template-columns: 1fr 1fr; width: min(760px, calc(100vw - 120px)); max-height: calc(100vh - 80px); overflow-y: auto; }
+.guides section { padding: 10px; }
+.guides section + section { border-left: 1px solid var(--line); }
+.guides h2 { padding: 0 8px 6px; font-size: 14px; font-weight: 400; color: var(--gold); }
+.guides ul { margin: 0; padding: 0; list-style: none; }
+.guides li a { gap: 12px; padding: 0 8px; min-height: 52px; }
+.guides li img { flex: none; width: 40px; height: 40px; }
+.guides li b { flex: 1; color: var(--bright); }
+.guides li [aria-current] b { color: var(--gold-hi); }
+.choices { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.bar .short { display: none; }
 .seg { display: flex; }
 .seg input { position: absolute; opacity: 0; }
-.seg span { display: block; padding: 0 20px; line-height: 34px; border: 1px solid var(--trim); cursor: pointer; font-weight: 700; color: var(--muted); }
-.seg label + label span { border-left: 0; }
+.seg input + span { display: block; padding: 0 18px; line-height: 34px; border: 1px solid var(--trim); cursor: pointer; font-weight: 700; color: var(--muted); }
+.seg label + label input + span { border-left: 0; }
 .seg input:checked + span { background: #6e1610; border-color: var(--trim-hi); color: #f6e6c2; }
 .seg input:focus-visible + span { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
-.market { display: flex; gap: 8px; min-width: 0; }
-.market select { height: 36px; min-width: 0; padding: 0 8px; background: #0c0d11; border: 1px solid var(--line); border-radius: 0; color: var(--text); font: 14px var(--body); }
+#realm { height: 36px; min-width: 0; padding: 0 8px; background: #0c0d11; border: 1px solid var(--line); border-radius: 0; color: var(--text); font: 14px var(--body); }
 
 /* ---- the choice */
 .choose { padding: 22px 0 80px; }
@@ -59,7 +80,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 
 /* ---- a guide's head */
 .head { position: relative; isolation: isolate; overflow: hidden; background: #0a0b0e; border-bottom: 1px solid var(--line); }
-.head-art { position: absolute; z-index: -1; right: max(0px, calc(50% - 600px)); top: -115px; width: 560px; height: auto; -webkit-mask: linear-gradient(90deg, transparent 4%, #000 45%); mask: linear-gradient(90deg, transparent 4%, #000 45%); }
+.head-art { position: absolute; z-index: -1; right: max(0px, calc(50% - 800px)); top: -115px; width: 560px; height: auto; -webkit-mask: linear-gradient(90deg, transparent 4%, #000 45%); mask: linear-gradient(90deg, transparent 4%, #000 45%); }
 .head > div { display: flex; align-items: center; gap: 24px; padding: 26px 0 10px; }
 .head-icon { flex: none; width: 104px; height: 104px; filter: drop-shadow(0 6px 14px #000); }
 .guide .head h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.15; color: #fff6e0; }
@@ -84,14 +105,14 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .chapters { position: sticky; top: 52px; z-index: 50; display: block; background: #0f1013; border-bottom: 1px solid var(--trim); letter-spacing: 0; text-transform: none; font: 16px var(--body); }
 .chapters .shell { display: flex; align-items: center; gap: 16px; }
 .tabs { display: flex; flex: 1; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.guide .tabs a { flex: none; margin: 8px 0 0; padding: 0 16px 6px; line-height: 36px; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+.guide .tabs a { flex: none; margin: 4px 0 0; padding: 0 16px 4px; line-height: 38px; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
 .guide .tabs a:hover { color: var(--bright); }
 .guide .tabs a[aria-current] { color: var(--gold-hi); font-weight: 700; border-color: var(--gold); }
 .tabs small { font-size: 12px; }
 .steps { display: flex; gap: 6px; padding-left: 16px; border-left: 1px solid var(--line); }
 .guide .steps button { width: 36px; height: 36px; padding: 0 0 4px; border: 1px solid var(--trim); background: #1b1812; font-size: 24px; line-height: 1; color: var(--gold-hi); }
 .guide .steps button:disabled { opacity: .35; cursor: default; }
-.guide [id] { scroll-margin-top: 110px; }
+.guide :is([id], .chapter > section) { scroll-margin-top: 112px; }
 .scripted .chapter:not(.on) { display: none; }
 .chapter { padding: 30px 0 60px; }
 .goal h2 { font-size: 30px; color: var(--gold-hi); }
@@ -121,7 +142,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .area { color: var(--gold-hi); font-weight: 700; }
 
 /* ---- the skills */
-.groups { display: grid; gap: 12px; }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(560px, 100%), 1fr)); gap: 12px; }
 .group { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: 8px 28px; align-items: center; padding: 16px 20px 14px 8px; background: #101114; border: 1px solid var(--line); }
 .group .role { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 18px; font-weight: 700; color: var(--bright); }
 .fold { margin-top: 14px; }
@@ -140,13 +161,15 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .fresh em { position: absolute; top: -8px; right: 12px; padding: 0 7px; background: var(--gold); color: var(--ink); font: 700 12px/18px var(--body); }
 
 /* ---- the passives */
-.tree-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.tree-row > .key { margin: 12px 0 22px; max-width: none; }
+.points :is(.named, .ascendancy ol) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 6px 32px; }
 .points li { padding: 0 0 18px; }
 .points h4 { margin-bottom: 14px; font-size: 17px; color: var(--gold); }
 .point { display: flex; align-items: center; gap: 12px; margin-bottom: 8px !important; }
 .point .n.big { flex-direction: row; gap: 12px; width: auto; font-size: 17px; font-weight: 700; text-align: left; }
 .point .n.big img, .point .n.big .mark { width: 52px; height: 52px; margin: 0; }
 .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: var(--ink); font-size: 16px; line-height: 28px; text-align: center; }
+.way ul { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .way { margin-bottom: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; }
 .guide .way li { padding: 0 0 6px; color: var(--muted); }
 .way b { color: var(--gold); }
@@ -241,9 +264,9 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 #card .card-names { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 10px; font-size: 13px; }
 .card-names button { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--trim); }
 
+@media (min-width: 1400px) { .builds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 960px) {
   .builds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tree-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .whole-rows section { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .whole-head { display: none; }
 }
@@ -251,12 +274,17 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
   .guide .shell { width: calc(100% - 24px); }
   .guide .nav-row { min-height: 52px; }
   .bar .shell { height: 46px; gap: 8px; }
-  .seg span { padding: 0 11px; font-size: 14px; }
-  .market { gap: 6px; }
-  .market select { padding: 0 2px; font-size: 13px; }
-  #league { max-width: 108px; }
+  .to-list { width: 34px; }
+  .guides > summary { gap: 7px; padding-right: 8px; font-size: 16px; }
+  .guides > summary img { width: 30px; height: 30px; }
+  .guides > .menu-list { position: fixed; top: auto; left: 12px; right: 12px; width: auto; grid-template-columns: minmax(0, 1fr); max-height: calc(100vh - 140px); }
+  .guides section + section { border: 0; border-top: 1px solid var(--line); }
+  .choices { flex: none; gap: 6px; }
+  .bar .long { display: none; } .bar .short { display: inline; }
+  .seg input + span { padding: 0 8px; font-size: 14px; }
+  #realm { padding: 0; font-size: 13px; }
   .chapters { top: 48px; }
-  .guide .tabs a { padding-inline: 12px; font-size: 15px; }
+  .guide .tabs a { margin-top: 1px; padding: 0 12px 2px; font-size: 15px; }
   .tabs { gap: 0; }
   .steps { gap: 4px; padding-left: 8px; }
   .group { grid-template-columns: minmax(0, 1fr); padding: 14px 12px; }

@@ -70,6 +70,35 @@ describe("every page", () => {
   });
 });
 
+describe("the way through the site", () => {
+  for (const { path } of [...pages, { path: "privacy.html" }])
+    test(path, () => {
+      const html = read(path);
+      const [head, foot] = [html.slice(html.indexOf("<header"), html.indexOf("</header>")), html.slice(html.indexOf("<footer"))];
+      const zh = path.startsWith("zh-CN");
+      expect(head).toContain(`class="to-guides" href="${base}/${zh ? "zh-CN/" : ""}guides/"`);
+      expect(/class="to-guides"[^>]*aria-current/.test(head)).toBe(path.includes("guides/"));
+      // the source is linked at the foot alone, and once
+      expect(head).not.toMatch(/github\.com\/(?!sponsors)/);
+      expect(foot.match(/>GitHub</g)).toHaveLength(1);
+      // the page in each language, this one's marked
+      const languages = [...head.matchAll(/<a href="([^"]+)" hreflang="([^"]+)"([^>]*)>/g)].map((m) => [m[2], m[1], m[3]!.includes("aria-current")]);
+      const own = path.replace(/^zh-CN\//, "").replace(/index\.html$/, "");
+      expect(languages).toEqual(path.startsWith("privacy") ? [] : [["en", `${base}/${own}`, !zh], ["zh-CN", `${base}/zh-CN/${own}`, zh]]);
+    });
+  for (const { dir } of LANGS)
+    test(`every guide leads to every other, at the same chapter: ${dir}`, () => {
+      for (const b of builds) {
+        const html = read(`${dir}/${b.id}/index.html`);
+        const list = [...html.matchAll(/<a href="([^"]+)" data-chapters="([^"]+)"( aria-current="page")?>/g)].map((m) => [m[1], m[2], !!m[3]]);
+        expect(list.sort()).toEqual(builds.map((x) => [`${base}/${dir}/${x.id}/`, x.stages.map((s) => s.id).join(" "), x.id === b.id]).sort());
+        // the trade links are the league's now, with none to choose
+        expect(html).not.toContain('id="league"');
+        expect(JSON.parse(/id="leagues">([^<]+)/.exec(html)![1]!)).toEqual({ official: LEAGUES.official[b.game][0], tencent: LEAGUES.tencent[b.game][0] });
+      }
+    });
+});
+
 describe("a guide's page", () => {
   for (const b of builds)
     for (const { lang, dir, words } of LANGS)

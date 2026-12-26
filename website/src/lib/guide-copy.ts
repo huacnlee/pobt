@@ -35,7 +35,11 @@ export interface GuideCopy {
   todo: string;
   richHint: string;
   realmHint: string;
-  leagueHint: string;
+  /** The bar's words of the variants, and shorter for a phone. */
+  barStart: [string, string];
+  barRich: [string, string];
+  currency: string;
+  switchGuide: (now: string) => string;
   games: string;
   classes: string;
   every: string;
@@ -93,6 +97,7 @@ export interface GuideCopy {
   art: string;
   official: string;
   tencent: string;
+  /** Before the name of the league the trade links open in. */
   league: string;
   copyCode: string;
   copyLinks: string;
@@ -164,7 +169,10 @@ export const guideCopy: Record<Language, GuideCopy> = {
     startHint: "What drops and vendors give, for a first character",
     richHint: "With currency to spend",
     realmHint: "Where names are copied for, and the trade links go",
-    leagueHint: "The league the trade links open in",
+    barStart: ["League start", "Start"],
+    barRich: ["With currency", "Rich"],
+    currency: "How much currency you have",
+    switchGuide: (now) => `${now}: choose another guide`,
     games: "Game",
     classes: "Class",
     every: "All classes",
@@ -216,9 +224,9 @@ export const guideCopy: Record<Language, GuideCopy> = {
     credit: "From the guides of",
     ascendAlt: (names) => `The ascendancy passives: ${names}`,
     art: "The game's icons, art and passive tree pictures are the copyright of Grinding Gear Games. POBT is an unofficial fan project.",
-    official: "Official site",
+    official: "Global",
     tencent: "Tencent",
-    league: "League",
+    league: "Trade links are for",
     copyCode: "Copy Path of Building code",
     copyLinks: "Copy gem links",
     plannerWhole: "Download for the in-game Build Planner",
@@ -287,7 +295,10 @@ export const guideCopy: Record<Language, GuideCopy> = {
     startHint: "第一个号，靠掉落和商人",
     richHint: "有通货可花",
     realmHint: "复制的名称和交易链接用哪个服",
-    leagueHint: "交易链接打开的赛季",
+    barStart: ["开荒", "开荒"],
+    barRich: ["有通货", "有通货"],
+    currency: "通货多少",
+    switchGuide: (now) => `${now}：换一份攻略`,
     games: "游戏",
     classes: "职业",
     every: "全部职业",
@@ -341,7 +352,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     art: "游戏图标、美术和天赋树图片版权归 Grinding Gear Games 所有。POBT 是非官方的爱好者项目。",
     official: "国际服",
     tencent: "腾讯服",
-    league: "赛季",
+    league: "交易链接对应",
     copyCode: "复制 Path of Building 代码",
     copyLinks: "复制宝石连线",
     plannerWhole: "下载到游戏内 BuildPlanner",

@@ -1,0 +1,17 @@
+---
+// A button that opens a list of links: the language, and the guide shown (styles/global.css). It opens with no script;
+// with one (scripts/menu.ts) Escape, a press elsewhere and leaving it close it, and the arrow keys go through it.
+interface Props {
+  label: string;
+  class?: string;
+}
+const { label, class: cls } = Astro.props;
+---
+<details class:list={['menu', cls]}>
+  <summary aria-label={label} title={label}><slot name="button" /></summary>
+  <div class="menu-list"><slot /></div>
+</details>
+<script>
+  import { startMenus } from '../scripts/menu';
+  startMenus();
+</script>
