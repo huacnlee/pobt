@@ -134,6 +134,9 @@ jobs:
       - name: Compare with the baselines
         run: bun scripts/golden.mjs check
 
+      - name: Check what must hold of every build
+        run: cargo test --test invariants --manifest-path ext/pobt-native/Cargo.toml
+
       - name: Keep the report
         if: failure()
         uses: actions/upload-artifact@v4

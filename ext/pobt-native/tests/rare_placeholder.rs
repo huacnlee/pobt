@@ -42,8 +42,7 @@ fn rare_placeholder() {
 
     // written again and read back: the same item, the same numbers
     let saved = call("export", json!({}))["xml"].as_str().unwrap().to_string();
-    assert!(saved.contains("Cobalt Jewel\nCobalt Jewel"), "its base on both lines");
-    assert!(!saved.contains("\nItem\n"));
+    assert!(saved.contains("\nItem\nCobalt Jewel"), "the name it was read with, which its skills' settings are kept by");
     call("open", json!({ "xml": saved }));
     let again = jewel(&call("items.read", json!({})));
     assert_eq!(again["name"], "Cobalt Jewel", "{again}");

@@ -108,6 +108,16 @@ bun scripts/fetch-pob.mjs v2.69.1 <dir> --builds          # a POB release that o
 bun scripts/fetch-pob.mjs v0.27.0 <dir> --builds --poe2   # Path of Building for Path of Exile 2's
 ```
 
+The same builds check what must hold whatever the build is (`ext/pobt-native/tests/invariants.rs`): saved over and over,
+or saved and opened again, a build is the same and calculates the same; an item taken off, a passive refunded or a gem
+turned off is one step, and undone, redone and undone again gives back every number POB calculates. A new kind of change
+to the build belongs there. What a build's damage is read from is `service/damage.lua`'s alone: choose the stat once, of
+the build as it is, and read every output compared with it by that stat.
+
+```sh
+cargo test --test invariants --manifest-path ext/pobt-native/Cargo.toml   # INVARIANTS_GAME=poe1, INVARIANTS_PART=0/3: a part
+```
+
 CI compares on the POB version each baseline names (`bun scripts/golden.mjs version poe1`), so a change of POBT's is
 all that moves a number there: accept a change it makes on purpose. The nightly Golden workflow
 (`.github/workflows/golden.yml`) compares the same baselines with POB's latest releases; when one moves numbers it

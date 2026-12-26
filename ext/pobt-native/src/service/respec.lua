@@ -174,9 +174,8 @@ return function(s)
 		-- the numbers a plan is judged by, taken at once
 		local function numbers(out)
 			local minion = out.Minion
-			local dps = job.dpsStat == "Minion" and minion and minion.CombinedDPS or out[job.dpsStat]
 			return {
-				dps = finite(dps) or 0,
+				dps = s.damage.of(out, job.dpsStat),
 				ehp = finite(out.TotalEHP) or 0,
 				minionLife = minion and finite(minion.Life) or nil,
 				budget = s.budget.of(out),
@@ -864,16 +863,6 @@ return function(s)
 		end
 	end
 
-	-- What a build's damage is read from: Full DPS when it has one, its minions' when the main skill deals none itself.
-	local function dpsStat(out)
-		if (out.FullDPS or 0) > 0 then
-			return "FullDPS"
-		elseif (out.CombinedDPS or 0) == 0 and out.Minion and (out.Minion.CombinedDPS or 0) > 0 then
-			return "Minion"
-		end
-		return "CombinedDPS"
-	end
-
 	-- Starts looking for a respec of up to `points` (1 to 20) points for `goal`: "no_loss" (the same damage and effective HP,
 	-- or more, with points to spare), "dps" or "ehp". `floors` false: the budget is not kept; `refundWaiting`: passives that
 	-- wait for a condition may go too; `seconds`: how long it may calculate (30); `calculations`:
@@ -886,8 +875,8 @@ return function(s)
 		assert(a.goal == "no_loss" or a.goal == "dps" or a.goal == "ehp", "no such goal")
 		job = nil
 		local base = b.calcsTab.mainOutput
-		local stat = dpsStat(base)
-		if a.goal ~= "ehp" and stat == "CombinedDPS" and (base.CombinedDPS or 0) == 0 then
+		local stat = s.damage.pick(base, s.damage.average())
+		if a.goal ~= "ehp" and s.damage.of(base, stat) == 0 then
 			return { noDamage = true }
 		end
 		job = {
@@ -981,7 +970,7 @@ return function(s)
 				local option = e.attribute and sp.tree.nodes[e.id].options[e.attribute]
 				add[i] = { id = e.id, name = option and option.dn or node.dn or "", type = node.type or "", set = e.mode, attribute = e.attribute }
 			end
-			local dps = mine.dpsStat == "Minion" and "CombinedDPS" or mine.dpsStat
+			local dps = s.damage.shown(mine.dpsStat)
 			local sets = { }
 			for i, st in ipairs(res.sets) do
 				sets[i] = { set = st.set, dps = change(b, dps, st.before.dps, st.after.dps), ehp = change(b, "TotalEHP", st.before.ehp, st.after.ehp) }
@@ -1002,6 +991,7 @@ return function(s)
 				ehp = change(b, "TotalEHP", res.before.ehp, res.after.ehp),
 				minion = mine.dpsStat == "Minion",
 				full = mine.full,
+				stat = mine.dpsStat,
 				sets = sets,
 				lines = lines,
 			}

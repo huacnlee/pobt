@@ -18,7 +18,7 @@ const MODULE: &str = r#"return function(s)
 		end
 		table.sort(alloc)
 		local stats = { }
-		for _, k in ipairs({ "FullDPS", "CombinedDPS", "TotalEHP", "FireResist", "ColdResist", "LightningResist", "ChaosResist",
+		for _, k in ipairs({ "FullDPS", "CombinedDPS", "CombinedAvg", "TotalEHP", "FireResist", "ColdResist", "LightningResist", "ChaosResist",
 			"Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt", "LifeUnreserved", "ManaUnreserved", "SpiritUnreserved" }) do
 			stats[k] = tonumber(out[k])
 		end
@@ -162,7 +162,7 @@ pub fn respec(game: &str, build: &str, goal: &str, points: usize, calculations: 
     call("settle", json!({}));
     let after = call("respectest.read", json!({}));
     let (was, is) = (&before.0["stats"], &after["stats"]);
-    let dps_stat = if plan["minion"] == true { "MinionDPS" } else if plan["full"] == true { "FullDPS" } else { "CombinedDPS" };
+    let dps_stat = if plan["minion"] == true { "MinionDPS" } else { plan["stat"].as_str().unwrap() };
     assert!(close(num(&was[dps_stat]), num(&plan["dps"]["before"])), "{build}: {} {}", was[dps_stat], plan["dps"]);
     assert!(close(num(&is[dps_stat]), num(&plan["dps"]["after"])), "{build}: {} {}", is[dps_stat], plan["dps"]);
     assert!(close(num(&is["TotalEHP"]), num(&plan["ehp"]["after"])), "{build}: {} {}", is["TotalEHP"], plan["ehp"]);

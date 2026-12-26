@@ -121,6 +121,8 @@ fn plan_points_poe2() {
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
     call("new", json!({}));
+    // a level of its own: the build's otherwise goes up with the points spent, and its life with it
+    call("act", json!({ "path": ["controls", "characterLevel"], "value": "1" }));
     call("settle", json!({}));
 
     let stats = call("power.read", json!({}))["stats"].as_array().unwrap().clone();

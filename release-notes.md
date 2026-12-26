@@ -64,6 +64,18 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   in the realm menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
   once you are in. POBT reads only that site's sign-in, keeps it on your computer and sends it to that site alone.
   Entering the POESESSID by hand still works, and is the way on macOS and Linux.
+- Undo and redo put the whole build back as it was: jewels in the tree's sockets, the skills your items grant, the main
+  skill, cluster jewel passives and a bloodline ascendancy. The first undo after opening a build no longer empties the
+  tree's jewel sockets.
+- Saving, copying or undoing a Path of Exile 2 build no longer raises the values of runes on items with "increased
+  effect of Socketed Augment Items" a little more each time.
+- The minion you chose for a skill is no longer replaced while Path of Building ranks gems for it, and skills granted by
+  an unnamed rare item keep their settings when the build is saved.
+- Respec, Runes, support gems that wait for a condition and Configuration sets all read a build's damage the same way:
+  Full DPS when it has one, a minion's when the character deals none, and with bleeding, ignite and poison for skills
+  shown by their average hit.
+- Numbers shown after a change are the finished calculation, also when the change takes Path of Building two passes (a
+  level that goes up with the points spent).
 
 ## 0.15.10 — 2026-12-25
 
