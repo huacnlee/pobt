@@ -618,6 +618,58 @@ leveling:
   overlaySmaller: "Smaller (Alt + -)"
   overlayLarger: "Larger (Alt + =)"
   overlayClear: Clear map
+  overlaySettings: Overlay settings
+  overlayFollow: Only over the game
+  overlayFollowHint: Hidden while another program's window is in front of the game.
+  actMap: Act map
+  area: Area
+  noActMap: "The ways between these areas are not known: choose one from the route."
+  backHere: Where I am
+  notBeen: "Not been to yet, before this area:"
+  laterVisit: "On visit %{n}"
+  laterArea: After going into
+  laterSpeaker: "After %{name}"
+  quests: Quests
+  actQuests: The act's quests
+  optional: Optional
+  bosses: Bosses
+  points: On the world map
+  recipe: Crafting recipe
+  leadsTo: Leads to
+  note: Your note
+  noteHint: What you want to remember here; shown in the overlay too.
+  factsCredit: "Quests, rewards, bosses and ways between areas are the game's data, from %{site}."
+  rewards: Rewards to show
+  marks:
+    boss: Boss
+    treasure: Treasure
+    passive: Passive points
+    gem: Gems
+    bonus: Permanent bonuses
+    trial: Ascendancy trials
+    unlock: Unlocks
+    item: Items
+    currency: Currency
+    gold: Gold
+    recipe: Crafting recipes
+  preset:
+    title: Route presets
+    hint: Each keeps your notes on areas and the route chosen of an act that has two. Copy one to share it.
+    used: Preset in use
+    unnamed: "Preset %{n}"
+    add: New
+    name: Name
+    holds: "Notes on areas: %{n}"
+    copy: Copy to share
+    copied: Preset copied
+    remove: Delete
+    removeAsk: "Delete %{name}?"
+    removeHint: Its notes go with it.
+    paste: Paste a preset shared with you
+    import: Add it
+    read: "Preset added, notes on areas: %{n}"
+    notOne: This is not a POBT route preset.
+    otherGame: This preset is for the other Path of Exile.
   legend:
     entrance: Where you come in
     point: A place to go (the dots are the order)

@@ -20,6 +20,11 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Market: prices by category at the left, a choice of the currency they are said in, a star on each row, and your
   watched items as a category of their own.
 - The title bar shows what a Divine Orb is worth, and warns when that price is old.
+- Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
+  Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
+- Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to
+  show.
+- Leveling: the overlay shows an area's rewards and your note, and on Windows can show only over the game.
 - POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
   and a listing's mods on hover.
 - Sign in to Tencent in POBT, with no POESESSID to copy: choose the realm on the Characters page (or the Tencent sign-in

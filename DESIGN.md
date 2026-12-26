@@ -70,6 +70,12 @@ a dialog has a line under its title, fields share one frame.
 | `GameTip`, `GameTipPanel` | The game's own tooltip: `game-tip` near-black with a `game-tip-edge` gold edge, under POB's header art of the item's rarity (Assets/itemsheader*: ends kept, middle stretched) with the name in Cinzel; a panel of the same box beside it (an item's stat comparison) |
 | `Backdrop`, `Rule`, `Framed`, `Jewel` | The launcher's art: the gate dimmed, the gold rule with its jewel, the double trim, the jewel alone |
 
+**The act's map** (`src/leveling/Areas.tsx`): 28pt circles joined by 2pt lines (`border`; `primary` between areas the
+player went through) on `card`, laid out from the ways between areas, never over a picture of the game's. Where the
+player is: filled `primary` with a pin; the area shown: a `primary` ring; a flag for a town, a route for a waypoint.
+Under the name, 12pt muted icons of what is there, each named in the legend. What an area gives is a Badge in `up`
+with the same icon.
+
 **Items and passives.** Wherever an item or a passive is named (a list, a slot, a breakdown's source, the overview),
 pointing at it shows it as the game draws it: an item's `ItemHover` (its card, and beside it what it changes for the
 build: POB's stat comparison, each stat's change in percent and in value, better green, worse red), a passive's

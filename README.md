@@ -126,9 +126,20 @@ found; with several, each is a tab.
 - **Map**: the layouts an area may have (the game picks one), [Exile UI](https://github.com/Lailloken/Exile-UI)'s maps
   made vector paths (a few KB each, in the app): what the map looks like at the start, to tell your layout by, then the
   whole layout with its exits and waypoint. Press one to see it big.
+- **Act map**: the act's areas joined by the ways between them, laid out from where each leads (not the game's own
+  picture): where you are and have been, towns and waypoints, and on each area what is there, its bosses and the kinds
+  of reward you choose to see (passive points, gems, permanent bonuses, ascendancy trials, crafting recipes…). Press an
+  area, or choose it by name, for its page.
+- **An area's page**: the guide above, for any area; what to do there later, under what comes before it ("After going
+  into The Submerged Passage", "On visit 2"); its quests, the optional ones tagged, with what each gives; its bosses,
+  the points of Path of Exile 2's world map, its crafting recipe, and where it leads. The names of areas are ways to
+  their pages; the areas before it you have not been to are said first. A town lists its act's quests.
+- **Your note** on an area, shown in the overlay too, and **Route presets**: each keeps your notes and the routes
+  chosen, copied as text to share, and added from one pasted.
 - **Route**: each act's areas in the order you meet them, where you are and have been, and their levels.
-- **Overlay**: a small see-through window over the game with the area, its short guide and direction, and its map
-  (folded away when you want), to glance at while you run. **Speak the guide** reads each area's short guide aloud as
+- **Overlay**: a small see-through window over the game with the area, its short guide and direction, what the area
+  gives, your note, and its map (folded away when you want), to glance at while you run; on Windows, only over the
+  game if you ask (hidden while another program is in front of it). **Speak the guide** reads each area's short guide aloud as
   you go in, with the system's voice of your language.
 - **Labyrinth** (Path of Exile): the day's layout of a difficulty from [poelab](https://www.poelab.com), the way
   [Exile UI](https://github.com/Lailloken/Exile-UI)'s lab overlay does it. **Open poelab's lab layout** shows poelab's
@@ -151,7 +162,9 @@ Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in
 Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). It reads the
 log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas
 come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and Tencent's client (Path of
-Exile 2), their names in each language from [poedb](https://poedb.tw).
+Exile 2), their names in each language from [poedb](https://poedb.tw); the quests, rewards, bosses and ways between
+areas from poedb and [poe2db](https://poe2db.tw) (`scripts/leveling-facts.mjs`). Path of Exile 2's interludes, which
+only Tencent's client still has, have a route and a guide but no map: poe2db no longer has them.
 
 ## The build editor
 

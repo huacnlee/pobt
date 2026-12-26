@@ -7,10 +7,13 @@ import { signal, Storage } from "nsh";
 import { Pob } from "pobt/native";
 import type { Campaign } from "./core/campaign";
 import type { GuideFile } from "./core/guide";
+import type { Facts } from "./core/facts";
 import { LINE_MARKS, type LogEvent, parseLog } from "./core/log";
 import { advance, emptyProgress, type Progress } from "./core/progress";
 import poe1Url from "./data/poe1.json?url";
 import poe2Url from "./data/poe2.json?url";
+import facts1Url from "./data/facts-poe1.json?url";
+import facts2Url from "./data/facts-poe2.json?url";
 import guide1Url from "./data/guide-poe1.json?url";
 import guide2Url from "./data/guide-poe2.json?url";
 
@@ -40,6 +43,8 @@ export const campaigns = signal<Record<GameId, Campaign> | null>(null);
 
 /** poenavi's guides, translated: by game. */
 export const guides = signal<Record<GameId, GuideFile> | null>(null);
+/** What is in each area (its bosses, quests, where it leads), by game. */
+export const facts = signal<Record<GameId, Facts> | null>(null);
 export const watched = signal<Watched[]>([]);
 /** Set once the logs were looked for. */
 export const searched = signal(false);
@@ -117,7 +122,8 @@ export async function startLeveling() {
   if (started) return;
   started = true;
   const load = (url: string) => fetch(url).then((r) => r.json());
-  const [poe1, poe2, guide1, guide2] = await Promise.all([load(poe1Url), load(poe2Url), load(guide1Url), load(guide2Url)]);
+  const [poe1, poe2, guide1, guide2, facts1, facts2] = await Promise.all([poe1Url, poe2Url, guide1Url, guide2Url, facts1Url, facts2Url].map(load));
+  facts.set({ poe1: facts1, poe2: facts2 } as Record<GameId, Facts>);
   guides.set({ poe1: guide1, poe2: guide2 } as Record<GameId, GuideFile>);
   const speakers = [guide1, guide2].flatMap((g: GuideFile) => Object.values(g.flags.says).flatMap((r) => Object.values(r.speaker))).map((n) => `] ${n}: `);
   MARKS = JSON.stringify([...LINE_MARKS, ...speakers]);

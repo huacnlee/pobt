@@ -303,3 +303,103 @@ test("a compass kept in an older shape is dropped; one kept by its text is read 
   });
   await open2.waitFor("Next: the north-east door, to Izaro", { timeout: 15000 });
 });
+
+// The act's map, and an area's page chosen from it: its steps, what is there, the ways on; back to where the player is.
+test("an area pressed on the act's map shows its page, its links the next one's", async () => {
+  const app = await start(TENCENT);
+  await app.waitFor("id:act-map", { timeout: 15000 });
+  // where the player is, Act 2, each area once and apart from the others
+  expect(app.shows("id:act-area-G2_1")).toBe(true);
+  const a = app.layout("id:act-area-G2_1")!;
+  const b = app.layout("id:act-area-G2_town")!;
+  expect(a.x !== b.x || a.y !== b.y).toBe(true);
+  // another act: its map; an area of it pressed, its page
+  await app.press("text:1 >> nth=0");
+  await app.waitFor("id:act-area-G1_13_1", { timeout: 5000 });
+  await app.press("id:act-area-G1_13_1");
+  await app.waitFor("Guide · Ogham Farmlands", { timeout: 5000 });
+  expect(app.texts()).toContain("The Lost Lute");
+  expect(app.texts()).toContain("Optional");
+  expect(app.texts()).toContain("2 Passive Skill Points");
+  // a way on from it
+  await app.press("label:Ogham Village");
+  await app.waitFor("Guide · Ogham Village", { timeout: 5000 });
+  expect(app.texts()).toContain("Salvage Bench Unlock");
+  await app.press("text:Where I am");
+  await app.waitFor("Guide · Vastiri Outskirts", { timeout: 5000 });
+  expect(app.shows("id:act-area-G2_1")).toBe(true);
+  // the route's rows go to an area too
+  await app.press("id:route-G2_town");
+  await app.waitFor("Guide · The Ardura Caravan", { timeout: 5000 });
+  expect(app.texts()).toContain("The act's quests");
+  expect(app.texts()).toContain("Tradition's Toll");
+});
+
+test("the kinds of reward left out show nowhere", async () => {
+  const app = await start(TENCENT);
+  await app.waitFor("id:act-map", { timeout: 15000 });
+  await app.press("id:route-G2_town");
+  await app.waitUntil(() => app.texts().includes("2 Passive Skill Points"), { timeout: 5000 });
+  await app.press("id:leveling-rewards");
+  await app.press("label:Passive points");
+  await app.waitUntil(() => !app.texts().includes("2 Passive Skill Points"), { timeout: 5000 });
+  expect(app.texts()).toContain("Tradition's Toll");
+});
+
+test("a note on an area is kept, shown in the overlay, and shared with its preset", async () => {
+  const app = await start(TENCENT);
+  await app.waitFor("id:leveling-note", { timeout: 15000 });
+  await app.type("id:leveling-note", "North first");
+  await app.press("label:Overlay");
+  await app.waitUntil(() => app.windowIds().includes("leveling-overlay"), { timeout: 5000 });
+  await app.press("text:Route presets");
+  await app.waitFor("Notes on areas: 1", { timeout: 5000 });
+  await app.press("text:Copy to share");
+  const text = await app.clipboard();
+  const shared = JSON.parse(String(text));
+  expect(shared.notes).toEqual({ G2_1: "North first" });
+  // what is no preset, pasted, is told
+  await app.type("label:Paste a preset shared with you", "hello");
+  await app.press("text:Add it");
+  await app.waitFor("This is not a POBT route preset.", { timeout: 5000 });
+});
+
+test("the overlay only over the game: hidden while another program is in front", async () => {
+  let front = "game";
+  const app = await open("./leveling.fixture.tsx", {
+    locale: "en",
+    storage: { ...TENCENT_REALM, "leveling.settings": JSON.stringify({ overlay: true, overlayFollow: true }) },
+    width: 1280,
+    height: 1400,
+    platform: "windows",
+    network: EXILE_UI,
+    modules: { "pobt/native": { "Pob.levelingFind": () => TENCENT, "Pob.settings": POE2, "Pob.priceFront": () => front } },
+  });
+  await app.waitUntil(() => app.windowIds().includes("leveling-overlay"), { timeout: 15000 });
+  const visible = () => app.window("leveling-overlay").state()?.visible;
+  expect(visible()).toBe(true);
+  front = "";
+  await app.waitUntil(() => visible() === false, { timeout: 5000 });
+  front = "game";
+  await app.waitUntil(() => visible() === true, { timeout: 5000 });
+});
+
+// Path of Exile's guide the same: The Coast's later visit headed by the area gone into before it.
+test("Path of Exile's areas: what to do there later, its links", async () => {
+  const logs = JSON.stringify([{ root: "src/leveling/testdata", log: "src/leveling/testdata/poe1-coast.txt", tencent: false }]);
+  const app = await open("./leveling.fixture.tsx", {
+    locale: "en",
+    width: 1280,
+    height: 1400,
+    platform: "windows",
+    network: EXILE_UI,
+    modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe1", language: null }) } },
+  });
+  await app.waitFor("id:leveling-later", { timeout: 15000 });
+  expect(app.texts()).toContain("After going into");
+  await app.press("text:9 >> nth=0");
+  await app.press("id:act-area-2_9_8");
+  await app.waitFor("Guide · The Quarry", { timeout: 5000 });
+  expect(app.texts()).toContain("Physical Damage");
+  expect(app.texts()).toContain("On visit 2");
+});
