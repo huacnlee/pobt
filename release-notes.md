@@ -13,8 +13,9 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   why and what to do next, once a stage, in the overlay too; put one away or have it wait 30 minutes. Your open build
   is never touched. Without an account it still watches your level, deaths and skipped rewards, or takes a build code.
   Before an account is first read by itself, the page says which and lets you turn it off there; "Check my character"
-  does so any time. With a build guide chosen, what the guide asks for by each stage's end (resistances and the like)
-  is checked too, and marked on the resistance bars.
+  does so any time. With a build guide chosen, what the guide asks for by each stage's end (resistances, free mana and the like)
+  is checked too, and marked on the resistance bars. Gems you lack the attributes, mana or spirit for are not counted in
+  the guide's damage.
 - Leveling: with the overlay open and GitHub out of reach, the area maps no longer ask again without end.
 - Support gem optimiser: a support that waits for something the configuration has off (Bleed IV while "Is the enemy
   Bleeding?" is off) is no longer swapped out for adding +0%. It is kept unless you untick it, and shows what it adds

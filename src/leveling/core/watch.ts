@@ -53,8 +53,9 @@ export interface Snapshot {
   hits: { type: DamageType; hit: number; most?: number }[];
   life: number;
   energyShield: number;
-  /** What nothing reserves. */
+  /** What nothing reserves, and what the main skill costs of it. */
   mana?: number;
+  manaCost?: number;
   /** The chance to suppress spells, in percent; none in Path of Exile 2. */
   suppress?: number;
   /** The main hand's accuracy, of an attack; and whether something the character has works only while it is above its life. */
@@ -74,18 +75,30 @@ export interface Snapshot {
   /** Gems whose experience is full, to be levelled up. */
   ready: string[];
   missing: string[];
-  /** The guide's stage on this character, by Path of Building: what it deals with the guide's skill now (`done`: it has
-   * it; else with its own main skill), with the guide's gems in place of its own at the levels it can use, and with the
-   * passives of the guide's way too. The items are its own in all three. Null without a guide. */
-  guide: { stage: string; mine: Dealt<boolean>; skills: Dealt<number>; tree: Dealt<number> } | null;
+  /** The guide's stage on this character, by Path of Building, for each of its main skills. Null without a guide. */
+  guide: { stage: string; mains: GuideDamage[] } | null;
 }
 
-/** A damage as Path of Building has it, and what the build it is of has of the guide. */
-export interface Dealt<T> {
+/** A damage as Path of Building has it. */
+export interface Dealt {
   stat: string;
   value: number;
-  done: T;
 }
+
+/** What a main skill of the guide's deals: as the character has it now (`done`; else its own main skill), with the guide's
+ * gems in place of its own at the levels it can use, and with the passives of the guide's way too. The items are its own
+ * in all three. The gems whose attributes, reservation or cost it cannot meet are not counted (`left`); 0 when the skill
+ * itself is one. */
+export interface GuideDamage {
+  use: Use;
+  gem: string;
+  mine: Dealt & { done: boolean };
+  skills: Dealt & { left: string[] };
+  tree: Dealt & { left: string[] };
+}
+
+/** What a main skill is for. */
+export type Use = "clear" | "boss";
 
 // ---- the guide, as the checks read it (core/builds.ts's `Build` is one)
 
@@ -96,6 +109,8 @@ export interface GuideStage {
   from: number;
   acts: string[];
   links: (Only & { gems: string[]; optional?: boolean })[];
+  /** Its main skills, by gem; `boss` only when it is another. Unsaid: no damage is compared with it. */
+  main?: { clear: string; boss?: string };
   /** `anoint`: got from the amulet, not the tree. */
   passives: (Only & { names: string[]; anoint?: true })[];
   /** The character's level as the stage ends. */
@@ -110,6 +125,8 @@ export interface Targets {
   energyShield?: number;
   /** Mana left unreserved. */
   mana?: number;
+  /** Mana left unreserved, as many times what the main skill costs. */
+  manaUses?: number;
   /** The chance to suppress spells, in percent. */
   suppress?: number;
   /** Accuracy above the character's life. */
@@ -246,12 +263,13 @@ const linksOf = (f: Followed, stage: GuideStage) => ofVariant(f, stage.links).fi
 /** The passives a stage names that are taken on the tree. */
 const treeOf = (f: Followed, stage: GuideStage) => ofVariant(f, stage.passives).filter((p) => !p.anoint).flatMap((p) => p.names);
 
-/** What Path of Building is asked to calculate of the guide's stage: its links, the skill pressed first, and the passives
- * its way has by then. */
-export function guideWork(f: Followed): { stage: string; links: string[][]; nodes: number[] } | null {
+/** What Path of Building is asked to calculate of the guide's stage: its main skills, its links and the passives its way
+ * has by then; null when it does not say which skills are the main ones. */
+export function guideWork(f: Followed): { stage: string; mains: { use: Use; gem: string }[]; links: string[][]; nodes: number[] } | null {
   const stage = f.guide.stages.find((s) => s.id === f.stage);
   const links = stage ? linksOf(f, stage).map((l) => l.gems) : [];
-  return links.length ? { stage: f.stage, links, nodes: f.nodes } : null;
+  const mains = (["clear", "boss"] as const).flatMap((use) => (stage?.main?.[use] ? [{ use, gem: stage.main[use]! }] : []));
+  return links.length && mains.length ? { stage: f.stage, mains, links, nodes: f.nodes } : null;
 }
 
 /** What the guide asks of a character of `level` now: a stage's targets hold by its end, so those of the stages behind it,
@@ -262,13 +280,16 @@ export function targetsAt(f: Followed, level: number): Targets {
   return past.reduce<Targets>((all, { targets: x }) => ({ ...all, ...x, resist: { ...all.resist, ...x?.resist } }), {});
 }
 
-/** The character's damage against the guide's stage on it, the better of its tree and the guide's; null when there is
- * nothing to compare: another stage, a skill Path of Building gives no damage, a damage of another kind. */
-export function againstGuide(s: Snapshot, f: Followed | null): { mine: number; guide: number } | null {
-  const g = s.guide;
-  if (!g || g.stage !== f?.stage || g.mine.value <= 0) return null;
-  const guide = Math.max(0, ...[g.skills, g.tree].filter((d) => d.stat === g.mine.stat).map((d) => d.value));
-  return guide > 0 ? { mine: g.mine.value, guide } : null;
+/** The character's damage against the guide's stage on it, the better of its tree and the guide's, for the main skill that
+ * is the furthest behind; null when there is nothing to compare: another stage, a skill Path of Building gives no damage or
+ * the character cannot use, a damage of another kind. `left`: the guide's gems not counted. */
+export function againstGuide(s: Snapshot, f: Followed | null): { use: Use; gem: string; mine: number; guide: number; left: string[] } | null {
+  if (!s.guide || s.guide.stage !== f?.stage) return null;
+  const all = s.guide.mains.flatMap(({ use, gem, mine, skills, tree }) => {
+    const best = [skills, tree].filter((d) => d.stat === mine.stat && d.value > 0).sort((a, b) => b.value - a.value)[0];
+    return best && mine.value > 0 ? [{ use, gem, mine: mine.value, guide: best.value, left: best.left }] : [];
+  });
+  return all.sort((a, b) => b.guide / b.mine - a.guide / a.mine)[0] ?? null;
 }
 
 // ---- what is wrong
@@ -289,6 +310,7 @@ export type Kind =
   | "suppress"
   | "accuracy"
   | "mana"
+  | "manaUses"
   | "needs"
   | "links"
   | "gemReady"
@@ -321,6 +343,7 @@ const RANK: Record<Kind, [number, Severity]> = {
   damage: [8, "warning"],
   accuracy: [8, "warning"],
   mana: [8, "warning"],
+  manaUses: [8, "warning"],
   needs: [9, "warning"],
   links: [10, "warning"],
   gemLow: [11, "hint"],
@@ -344,6 +367,8 @@ export interface Finding {
   types?: DamageType[];
   gems?: string[];
   passives?: string[];
+  /** The guide's gems not counted, as the character cannot use them. */
+  left?: string[];
   items?: WornItem[];
   slots?: string[];
   /** Areas to go to, with what each gives. */
@@ -418,14 +443,14 @@ export function findingsOf(look: Look): Finding[] {
     const elements = s.resists.filter((r) => r.type !== "Chaos");
     const targets = followed ? targetsAt(followed, s.level) : {};
     const least = (r: Snapshot["resists"][number]) => {
-      const asked = targets.resist?.[r.type.toLowerCase() as "fire"];
-      if (asked !== undefined) return asked;
-      if (r.type === "Chaos") return null;
+      const asked = targets.resist?.[r.type.toLowerCase() as "fire"] ?? null;
+      if (r.type === "Chaos") return asked;
       // the last penalty taken: nothing lowers it further, so its cap; before: not below nothing
-      return done && act !== null && act >= done.from ? r.max : 0;
+      return Math.max(asked ?? 0, done && act !== null && act >= done.from ? r.max : 0);
     };
     const low = s.resists.filter((r) => least(r) !== null && r.value < least(r)!);
-    if (low.length) say("resist", { value: Math.min(...low.map((r) => r.value)), want: Math.max(...low.map((r) => least(r)!)) }, { types: low.map((r) => r.type) });
+    const byGuide = low.some((r) => least(r) === targets.resist?.[r.type.toLowerCase() as "fire"]);
+    if (low.length) say("resist", { value: Math.min(...low.map((r) => r.value)), want: Math.max(...low.map((r) => least(r)!)), ...(byGuide && { asked: "guide" }) }, { types: low.map((r) => r.type) });
     // the penalty the end of this act brings
     const next = afterAct(s, act);
     if (next.by) {
@@ -448,7 +473,7 @@ export function findingsOf(look: Look): Finding[] {
     const reach = guided && paceLevel(s, guided.mine, { value: guided.guide, level: s.enemyLevel });
     const then = act === null ? undefined : paces.filter((p) => p.act < act && p.stat === s.damage.stat).at(-1);
     if (guided && reach !== null && s.enemyLevel - reach > safeZone(s.level)) {
-      say("damageGuide", { mine: Math.round(guided.mine), guide: Math.round(guided.guide), times: (guided.guide / guided.mine).toFixed(1), level: reach, area: s.enemyLevel });
+      say("damageGuide", { mine: Math.round(guided.mine), guide: Math.round(guided.guide), times: (guided.guide / guided.mine).toFixed(1), level: reach, area: s.enemyLevel, use: guided.use, skill: guided.gem }, { left: guided.left });
     } else if (targets.dps && targets.dps.stat === s.damage.stat && s.damage.value > 0 && s.damage.value < targets.dps.value) {
       say("damageTarget", { has: Math.round(s.damage.value), want: Math.round(targets.dps.value) });
     } else if (then && s.damage.value > 0) {
@@ -458,6 +483,9 @@ export function findingsOf(look: Look): Finding[] {
 
     if ((s.needsAccuracy || targets.accuracyOverLife) && s.accuracy !== undefined && s.accuracy <= s.life) say("accuracy", { has: Math.round(s.accuracy), life: s.life });
     short("mana", s.mana);
+    if (targets.manaUses && s.mana !== undefined && s.manaCost && s.mana < targets.manaUses * s.manaCost) {
+      say("manaUses", { has: Math.round(s.mana), cost: Math.round(s.manaCost), want: targets.manaUses });
+    }
 
     // ---- the guide's gems
     const worn = s.groups.map((g) => g.gems.map((x) => x.name));
@@ -468,8 +496,8 @@ export function findingsOf(look: Look): Finding[] {
     if (followed && stage) {
       const links = linksOf(followed, stage);
       const before = followed.guide.stages[followed.guide.stages.indexOf(stage) - 1];
-      const main = links[0]?.gems[0];
-      const mainBefore = before && linksOf(followed, before)[0]?.gems[0];
+      const main = stage.main?.clear;
+      const mainBefore = before?.main?.clear;
       if (main && mainBefore && main !== mainBefore && !has(main) && has(mainBefore) && usable(main)) {
         moved = true;
         say("stage", {}, { gems: [mainBefore, main] });

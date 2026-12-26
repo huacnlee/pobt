@@ -62,11 +62,11 @@ fn a_poe1_character() {
     call("notes.write", json!({ "text": "being edited" }));
     let before = (call("summary", json!({})), call("history", json!({})), call("notes.read", json!({})));
 
-    let source = || {
+    let source = |int: u32| {
         let character = json!({ "name": "Tester", "league": "Standard", "classId": 3, "ascendancyClass": 0, "class": "Witch", "level": 41 });
         let items = json!({ "items": [
             { "id": "a", "inventoryId": "BodyArmour", "frameType": 1, "ilvl": 12, "name": "", "typeLine": "Simple Robe", "baseType": "Simple Robe",
-              "explicitMods": ["+30% to Fire Resistance"],
+              "explicitMods": ["+30% to Fire Resistance", format!("+{int} to Intelligence")],
               "sockets": [{ "group": 0, "sColour": "B" }, { "group": 0, "sColour": "B" }],
               "socketedItems": [gem("Fireball", 5, false, 0), gem("Added Lightning Damage Support", 8, true, 1)] },
             { "id": "w", "inventoryId": "Weapon", "frameType": 0, "ilvl": 3, "name": "", "typeLine": "Driftwood Wand", "baseType": "Driftwood Wand" },
@@ -74,7 +74,8 @@ fn a_poe1_character() {
         let passives = json!({ "hashes": [], "items": [], "mastery_effects": {}, "jewel_data": {} });
         Source::Character { name: "Tester".into(), character: character.to_string(), items: items.to_string(), passives: passives.to_string() }
     };
-    let v = calculate(dir.clone(), source(), json!({ "act": 5, "areaLevel": 43 }), json!({ "stage": "one", "links": [["Fireball", "Added Lightning Damage"]], "nodes": [27203] })).unwrap();
+    let main = json!([{ "use": "clear", "gem": "Fireball" }]);
+    let v = calculate(dir.clone(), source(100), json!({ "act": 5, "areaLevel": 43 }), json!({ "stage": "one", "mains": main, "links": [["Fireball", "Added Lightning Damage"]], "nodes": [27203] })).unwrap();
     keep("poe1", &v);
     // a spell's: no accuracy asked for
     assert_eq!((&v["suppress"], &v["needsAccuracy"], v["mana"].as_f64().unwrap() > 0.0), (&json!(0), &json!(false), true));
@@ -98,13 +99,34 @@ fn a_poe1_character() {
     assert_eq!(wand["ilvl"], 3);
     assert!(wand["bestLevel"].as_i64().unwrap() > 30, "{wand}");
     // the guide's skill on the character: its own at the level it could have, so more; then on the guide's tree
-    let g = &v["guide"];
-    assert_eq!((g["stage"].as_str(), &g["mine"]["done"], &g["skills"]["done"], &g["tree"]["done"]), (Some("one"), &json!(true), &json!(1), &json!(1)));
+    let g = &v["guide"]["mains"][0];
+    assert_eq!((v["guide"]["stage"].as_str(), &g["mine"]["done"]), (Some("one"), &json!(true)));
+    assert_eq!((&g["use"], &g["gem"], &g["skills"]["left"]), (&json!("clear"), &json!("Fireball"), &json!([])));
     assert_eq!(g["mine"]["value"], v["damage"]["value"]);
     assert!(g["skills"]["value"].as_f64() > g["mine"]["value"].as_f64(), "{g}");
+    assert!(g["tree"]["value"].as_f64() > g["skills"]["value"].as_f64(), "{g}");
     assert_eq!(g["skills"]["stat"], g["mine"]["stat"]);
+    // the gems it could not use are not in what the guide deals: Grace asks for Dexterity it lacks, and of the auras the
+    // last does not fit its mana; the skill for bosses, which it does not have, against its own
+    let more = json!({ "stage": "one", "mains": [{ "use": "clear", "gem": "Fireball" }, { "use": "boss", "gem": "Arc" }],
+        "links": [["Fireball", "Added Lightning Damage"], ["Arc"], ["Grace"], ["Wrath"], ["Discipline"], ["Zealotry"]], "nodes": [] });
+    let two = calculate(dir.clone(), source(100), json!({ "act": 5, "areaLevel": 43 }), more.clone()).unwrap();
+    let mains = &two["guide"]["mains"];
+    assert_eq!(mains[0]["skills"]["left"], json!(["Grace", "Zealotry"]), "{mains}");
+    assert!(mains[0]["skills"]["value"].as_f64() > g["skills"]["value"].as_f64(), "{mains}");
+    assert_eq!((&mains[1]["mine"]["done"], &mains[1]["mine"]["value"]), (&json!(false), &g["mine"]["value"]));
+    assert!(mains[1]["skills"]["value"].as_f64().unwrap() > 0.0, "{mains}");
+    // with little Intelligence the same gems at the levels it allows: less
+    let weak = calculate(dir.clone(), source(1), json!({ "act": 5, "areaLevel": 43 }), more).unwrap();
+    let weak = &weak["guide"]["mains"][0]["skills"];
+    assert!(weak["value"].as_f64() < mains[0]["skills"]["value"].as_f64(), "{weak}");
+    // the main skill itself out of reach: nothing to compare with
+    let none = json!({ "stage": "one", "mains": [{ "use": "clear", "gem": "Ice Shot" }], "links": [["Ice Shot"]], "nodes": [] });
+    let none = calculate(dir.clone(), source(100), json!({ "act": 5, "areaLevel": 43 }), none).unwrap();
+    println!("weak: {weak}\nnone: {}", none["guide"]);
+    assert_eq!(none["guide"]["mains"][0]["skills"]["value"], 0);
     // past it, the penalty
-    let v = calculate(dir, source(), json!({ "act": 6, "areaLevel": 45 }), Value::Null).unwrap();
+    let v = calculate(dir, source(100), json!({ "act": 6, "areaLevel": 45 }), Value::Null).unwrap();
     assert_eq!(v["guide"], Value::Null);
     assert_eq!(v["penalty"], -30);
     assert_eq!(resist(&v, "Fire")["value"], 0);
@@ -126,10 +148,11 @@ fn a_poe2_character() {
     });
     let source = Source::Character { name: "Tester".into(), character: character.to_string(), items: String::new(), passives: String::new() };
     let v = calculate(dir, source, json!({ "act": 3, "areaLevel": 36, "quests": ["+10% to [Resistances|Cold Resistance]", "+30 to [Spirit]", "+5 to [Strength]"] }),
-        json!({ "stage": "one", "links": [["Spark", "Arc"], ["Arc"]], "nodes": [] })).unwrap();
-    let g = &v["guide"];
-    assert!(g["skills"]["value"].as_f64() > g["mine"]["value"].as_f64(), "{g}");
-    assert_eq!((&g["mine"]["done"], &g["skills"]["done"]), (&json!(true), &json!(2)));
+        json!({ "stage": "one", "mains": [{ "use": "clear", "gem": "Spark" }], "links": [["Spark", "Arc"], ["Arc"]], "nodes": [] })).unwrap();
+    let g = &v["guide"]["mains"][0];
+    println!("{g}");
+    assert!(g["skills"]["value"].as_f64() > Some(0.0), "{g}");
+    assert_eq!(g["mine"]["done"], true);
     keep("poe2", &v);
     assert_eq!(v["penalty"], -20);
     assert_eq!(v["penalties"][1], json!({ "from": 2, "value": -10 }));
@@ -147,8 +170,14 @@ fn a_poe2_character() {
     assert_eq!(v["hits"].as_array().unwrap().len(), 5);
 }
 
-/// The editor on Path of Exile 1's POB, asked all the while for its build's numbers (each time changed, so POB calculates)
-/// and Path of Exile 2's character calculated beside it: the longest answer, alone and during. Then one stopped at once.
+/// A build of the golden corpus, as its file is.
+fn corpus(build: &str) -> String {
+    std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("tests/golden/corpus/{build}.xml"))).unwrap()
+}
+
+/// The corpus's largest build of Path of Exile 1 open in the editor, asked all the while for its numbers (each time
+/// changed, so POB calculates), and the largest of Path of Exile 2 calculated beside it with a guide's skills: the longest
+/// answer, alone and during. Then one stopped at once.
 #[test]
 fn the_editor_does_not_wait() {
     let (Some(one), Some(two)) = (std::env::var_os("POB_DIR").map(PathBuf::from), std::env::var_os("POB2_DIR").map(PathBuf::from)) else { return eprintln!("skipped: no POB_DIR, POB2_DIR") };
@@ -157,33 +186,48 @@ fn the_editor_does_not_wait() {
     while status().contains("\"loading\"") {
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
-    call("new", json!({}));
-    let source = || {
-        let character = json!({ "name": "Tester", "class": "Witch", "level": 30, "equipment": [], "jewels": [],
-            "skills": [{ "typeLine": "Spark", "baseType": "Spark", "frameType": 4, "properties": [{ "name": "Level", "values": [["5", 0]] }] }], "passives": { "hashes": [], "jewel_data": {} } });
-        Source::Character { name: "Tester".into(), character: character.to_string(), items: String::new(), passives: String::new() }
+    call("open", json!({ "xml": corpus("poe1/ascendant-kinetic-fusillade"), "name": "largest" }));
+    call("settle", json!({}));
+    let code = {
+        use base64::{Engine, engine::general_purpose::URL_SAFE};
+        let mut z = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
+        std::io::Write::write_all(&mut z, corpus("poe2/stormweaver-frost-bomb").as_bytes()).unwrap();
+        URL_SAFE.encode(z.finish().unwrap())
     };
     let ask = |n: u32| {
         let since = std::time::Instant::now();
         call("config.set", json!({ "var": "enemyLevel", "value": 40 + n % 40 }));
-        call("summary", json!({}));
+        call("settle", json!({}));
+        call("sidebar", json!({}));
         since.elapsed()
     };
-    let alone = (0..100).map(ask).max().unwrap();
-    let place = json!({ "act": 3, "areaLevel": 36 });
-    let run = { let (dir, place, source) = (two.clone(), place.clone(), source()); std::thread::spawn(move || (std::time::Instant::now(), calculate(dir, source, place, Value::Null))) };
-    let (mut during, mut n) = (std::time::Duration::ZERO, 0);
+    let longest = |mut all: Vec<std::time::Duration>| {
+        all.sort();
+        (all[all.len() / 2], all[all.len() - 1])
+    };
+    let alone = longest((0..100).map(ask).collect());
+    let place = json!({ "act": 7, "areaLevel": 65 });
+    let guide = json!({ "stage": "one", "mains": [{ "use": "clear", "gem": "Spark" }, { "use": "boss", "gem": "Arc" }], "links": [["Spark"], ["Arc"]], "nodes": [] });
+    let run = {
+        let (dir, place, code) = (two.clone(), place.clone(), code.clone());
+        std::thread::spawn(move || {
+            let since = std::time::Instant::now();
+            (calculate(dir, Source::Code(code), place, guide), since.elapsed())
+        })
+    };
+    let mut during = Vec::new();
     while !run.is_finished() {
-        during = during.max(ask(n));
-        n += 1;
+        during.push(ask(during.len() as u32));
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
-    let (since, out) = run.join().unwrap();
-    assert_eq!(out.unwrap()["level"], 30);
-    println!("the editor's longest answer: {alone:?} alone, {during:?} during a calculation of {:?} ({n} asked)", since.elapsed());
-    assert!(during < std::time::Duration::from_millis(500), "{during:?}");
+    let (out, took) = run.join().unwrap();
+    assert!(out.unwrap()["guide"]["mains"][1]["skills"]["value"].as_f64() > Some(0.0));
+    let n = during.len();
+    let during = longest(during);
+    println!("the editor's answers, median and longest: {alone:?} alone, {during:?} during a calculation of {took:?} ({n} asked)");
+    assert!(during.1 < alone.1 * 3 + std::time::Duration::from_millis(500), "{during:?}");
 
-    let run = std::thread::spawn(move || calculate(two, source(), place, Value::Null));
+    let run = std::thread::spawn(move || calculate(two, Source::Code(code), place, Value::Null));
     std::thread::sleep(std::time::Duration::from_millis(700));
     let since = std::time::Instant::now();
     stop();

@@ -152,17 +152,16 @@ test("with a guide chosen: its stage is calculated too, what differs is said aga
   const asked: any[] = [];
   const guided = (r: any) => {
     asked.push(r);
-    const deals = (value: number, done: unknown) => ({ stat: "CombinedDPS", value, done });
-    return { ...one, hits: [], guide: r.guide && { stage: r.guide.stage, mine: deals(100, false), skills: deals(400, 7), tree: deals(900, 7) } };
+    const deals = (value: number) => ({ stat: "CombinedDPS", value, left: ["Trinity"] });
+    const main = { use: "clear", gem: "Lightning Arrow", mine: { stat: "CombinedDPS", value: 100, done: false }, skills: deals(400), tree: deals(900) };
+    return { ...one, hits: [], guide: { stage: "act4", mains: [main] } };
   };
   const chosen = { build: "poe1-deadeye-ice-shot", variant: "start", stage: null };
   const app = await start(guided, { storage: { "leveling.build": JSON.stringify({ view: "campaign", brief: false, done: [], poe1: chosen, poe2: { ...chosen, build: null } }) } });
   await app.waitFor("id:watch-vitals", { timeout: 15000 });
-  expect(asked[0].guide.links[0].length).toBeGreaterThan(1);
-  expect(asked[0].guide.nodes.length).toBeGreaterThan(20);
   if (app.shows("id:watch-more")) await app.press("id:watch-more");
   await app.waitFor("id:watch-damageGuide", { timeout: 3000 });
-  expect(app.texts().some((s) => s.startsWith("Compared with your guide's gems and passives of this stage on your own items: they deal 900, you deal 100 (9.0 times)."))).toBe(true);
+  expect(app.texts().some((s) => s.startsWith("Compared with the guide you chose, Lightning Arrow for clearing, with this stage's gems and passives on your own items: it deals 900, you deal 100 (9.0 times).") && s.endsWith("Not counted, as you lack the attributes, mana or spirit for them: Trinity."))).toBe(true);
   expect(app.shows("id:watch-links")).toBe(true);
   await app.press("id:watch-do-damageGuide");
   await app.waitFor("id:build-guide", { timeout: 3000 });

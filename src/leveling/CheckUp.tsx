@@ -10,7 +10,7 @@ import { language, tr } from "../editor/i18n";
 import { Pob } from "pobt/native";
 import { actName } from "./Areas";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
-import { afterAct, type DamageType, type Finding, isStale, type Kind, SAY_FOR, type Severity, standing } from "./core/watch";
+import { afterAct, type DamageType, type Finding, isStale, type Kind, SAY_FOR, type Severity, standing, type Use } from "./core/watch";
 import { changeLevelingSettings, levelingSettings } from "./settings";
 import { now, type Watched } from "./store";
 import { agree, asking, askNow, buyResists, dismiss, guideSource, notice, realmOf, saying, showAgain, snooze, watchOf } from "./watch";
@@ -35,6 +35,7 @@ const ICON: Record<Kind, IconName> = {
   damage: "trending-down",
   accuracy: "circle-dot",
   mana: "flask-conical",
+  manaUses: "flask-conical",
   needs: "lock",
   links: "link",
   gemLow: "gem",
@@ -81,13 +82,16 @@ function wordsOf(f: Finding, game: "poe1" | "poe2", campaign: Campaign) {
     gems: listed(named(game, f.gems ?? [], "gem")),
     gem: named(game, f.gems ?? [], "gem").at(-1) ?? "",
     old: named(game, f.gems ?? [], "gem")[0] ?? "",
+    skill: f.args.skill ? named(game, [String(f.args.skill)], "gem")[0]! : "",
+    use: f.args.use ? t(`leveling.watch.use.${f.args.use as Use}`) : "",
     passives: listed((f.passives ?? []).slice(0, 3).map((p) => tr(p))),
     items: listed(named(game, (f.items ?? []).map((i) => i.base), "base")),
     slots: listed((f.slots ?? []).map((s) => tr(s))),
     areas: listed((f.areas ?? []).slice(0, 3).map((a) => nameIn(campaign.areas[a.id]!.name, lang()))),
   };
   const guided = (f.kind === "points" || f.kind === "ascend") && f.passives?.length ? t(`leveling.watch.f.${f.kind}.nextGuide`, args) : null;
-  return { title: t(`leveling.watch.f.${f.kind}.title`, args), why: t(`leveling.watch.f.${f.kind}.why`, args), next: guided ?? t(`leveling.watch.f.${f.kind}.next`) };
+  const left = f.left?.length ? ` ${t("leveling.watch.left", { gems: listed(named(game, [...new Set(f.left)].slice(0, 5), "gem")) })}` : "";
+  return { title: t(`leveling.watch.f.${f.kind}.title`, args), why: (f.args.asked ? t("leveling.watch.f.resist.whyGuide", { want: f.args.want! }) : t(`leveling.watch.f.${f.kind}.why`, args)) + left, next: guided ?? t(`leveling.watch.f.${f.kind}.next`) };
 }
 
 /** What a finding is about, drawn: the gems, the items, the resistances; else its icon. */
@@ -108,7 +112,7 @@ function Picture(props: { f: Finding; game: "poe1" | "poe2" }) {
 function Action(props: { f: Finding; w: Watched; campaign: Campaign; stage: string; level: number; onArea: (id: string) => void }) {
   const game = props.campaign.game;
   const kind = () => props.f.kind;
-  const guide = () => (["stage", "links", "tree", "points", "ascend", "life", "energyShield", "suppress", "mana", "damageGuide", "damageTarget"].includes(kind()) ? guideSource()[game] : undefined);
+  const guide = () => (["stage", "links", "tree", "points", "ascend", "life", "energyShield", "suppress", "mana", "manaUses", "damageGuide", "damageTarget"].includes(kind()) ? guideSource()[game] : undefined);
   return (
     <>
       <If when={kind() === "resist" || kind() === "resistNext"}>

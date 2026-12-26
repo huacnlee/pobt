@@ -3,7 +3,7 @@ import type { Campaign } from "../campaign";
 import type { Facts } from "../facts";
 import type { LogEvent } from "../log";
 import { advance, emptyProgress, IDLE, type Progress } from "../progress";
-import { afterAct, APART, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, isStale, type Kind, type Look, NEVER_ASKED, paceLevel, SETTLE, type Snapshot, SNOOZE, shownOf, solvedOf, standing, targetsAt, toSay, type WatchedGuide, withPace } from "../watch";
+import { afterAct, againstGuide, APART, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, isStale, type Kind, type Look, NEVER_ASKED, paceLevel, SETTLE, type Snapshot, SNOOZE, shownOf, solvedOf, standing, targetsAt, toSay, type WatchedGuide, withPace } from "../watch";
 import facts1 from "../../data/facts-poe1.json";
 import facts2 from "../../data/facts-poe2.json";
 import poe1 from "../../data/poe1.json";
@@ -140,8 +140,8 @@ test("the damage is held against the character's own of the act before, by a mon
 
 const GUIDE: WatchedGuide = {
   stages: [
-    { id: "start", from: 1, acts: ["1", "2"], links: [{ gems: ["Fireball", "Added Lightning Damage"] }], passives: [{ names: ["Heart and Soul"] }] },
-    { id: "arc", from: 28, acts: ["3", "4", "5"], links: [{ gems: ["Arc", "Added Lightning Damage", "Spell Echo"] }, { gems: ["Clarity"], optional: true }, { gems: ["Wrath"], only: "rich" }], passives: [{ names: ["Quick Recovery"] }] },
+    { id: "start", from: 1, acts: ["1", "2"], main: { clear: "Fireball" }, links: [{ gems: ["Fireball", "Added Lightning Damage"] }], passives: [{ names: ["Heart and Soul"] }] },
+    { id: "arc", from: 28, acts: ["3", "4", "5"], main: { clear: "Arc", boss: "Fireball" }, links: [{ gems: ["Arc", "Added Lightning Damage", "Spell Echo"] }, { gems: ["Clarity"], optional: true }, { gems: ["Wrath"], only: "rich" }], passives: [{ names: ["Quick Recovery"] }] },
   ],
   ascend: [{ names: ["Bastion of Elements"], stage: "start" }],
 };
@@ -152,22 +152,38 @@ test("the damage is held against the guide's stage on the same character first",
   const five = played(P1.campaign, upTo(P1.campaign, "5"), 41);
   // Path of Building's own numbers for the guide "one": five times as much, more with its passives
   const f: Followed = { guide: { stages: [{ id: "one", from: 1, acts: ["5"], links: [{ gems: ["Fireball", "Added Lightning Damage"] }], passives: [] }], ascend: [] }, variant: "start", stage: "one", gemLevel: () => 1, nodes: [] };
-  const g = P1.snapshot.guide!;
+  const g = P1.snapshot.guide!.mains[0]!;
+  const only = (...mains: (typeof g)[]) => ({ guide: { stage: "one", mains } });
   const behind = look(P1, five, {}, { followed: f });
   const found = find(behind, "damageGuide")!;
-  expect(found.args).toMatchObject({ mine: Math.round(g.mine.value), guide: Math.round(g.tree.value), times: "6.5", area: 43 });
+  expect(found.args).toMatchObject({ mine: Math.round(g.mine.value), guide: Math.round(g.tree.value), times: "6.5", area: 43, use: "clear", skill: "Fireball" });
   expect(found.args.level).toBeLessThan(43 - 5);
   // one of the two at most, the guide's before the character's own past
   const past = [{ act: 4, stat: P1.snapshot.damage.stat, value: P1.snapshot.damage.value, level: 33 }];
   expect(kinds({ ...behind, paces: past }).filter((k) => k.startsWith("damage"))).toEqual(["damageGuide"]);
   // as good as the guide's: its own past is still looked at
-  const even = { guide: { ...g, mine: { ...g.mine, value: g.tree.value } } };
+  const even = only({ ...g, mine: { ...g.mine, value: g.tree.value } });
   expect(kinds(look(P1, five, even, { followed: f })).filter((k) => k.startsWith("damage"))).toEqual([]);
   expect(kinds(look(P1, five, even, { followed: f, paces: past })).filter((k) => k.startsWith("damage"))).toEqual(["damage"]);
   // calculated for another stage, no damage of its own, or another kind of damage: not compared
-  expect(kinds(look(P1, five, { guide: { ...g, stage: "two" } }, { followed: f }))).not.toContain("damageGuide");
-  expect(kinds(look(P1, five, { guide: { ...g, mine: { ...g.mine, value: 0 } } }, { followed: f }))).not.toContain("damageGuide");
-  expect(kinds(look(P1, five, { guide: { ...g, mine: { ...g.mine, stat: "FullDPS" } } }, { followed: f }))).not.toContain("damageGuide");
+  expect(kinds(look(P1, five, { guide: { stage: "two", mains: [g] } }, { followed: f }))).not.toContain("damageGuide");
+  expect(kinds(look(P1, five, only({ ...g, mine: { ...g.mine, value: 0 } }), { followed: f }))).not.toContain("damageGuide");
+  expect(kinds(look(P1, five, only({ ...g, mine: { ...g.mine, stat: "FullDPS" } }), { followed: f }))).not.toContain("damageGuide");
+});
+
+test("the damage: the main skill the furthest behind, without what the character cannot use", () => {
+  const f = following("arc");
+  const deals = (value: number, left: string[] = []) => ({ stat: "CombinedDPS", value, left });
+  const mine = { stat: "CombinedDPS", value: 100, done: true };
+  const guide = (clear: number, boss: number) => ({ ...P1.snapshot, guide: { stage: "arc", mains: [{ use: "clear" as const, gem: "Arc", mine, skills: deals(clear), tree: deals(0) }, { use: "boss" as const, gem: "Fireball", mine, skills: deals(boss, ["Wrath"]), tree: deals(0) }] } });
+  expect(againstGuide(guide(300, 900), f)).toEqual({ use: "boss", gem: "Fireball", mine: 100, guide: 900, left: ["Wrath"] });
+  // the skill for bosses out of the character's reach: the other alone; both: nothing
+  expect(againstGuide(guide(300, 0), f)).toMatchObject({ use: "clear", guide: 300 });
+  expect(againstGuide(guide(0, 0), f)).toBe(null);
+  // main skills not marked: nothing is calculated, and the skill is not said to have changed
+  const unmarked: Followed = { ...f, guide: { ...GUIDE, stages: GUIDE.stages.map(({ main: _, ...s }) => s) } };
+  expect(guideWork(unmarked)).toBe(null);
+  expect(kinds(look(P1, played(P1.campaign, upTo(P1.campaign, "5"), 41), {}, { followed: unmarked }))).not.toContain("stage");
 });
 
 test("the guide moved on and the character did not", () => {
@@ -185,7 +201,7 @@ test("the guide moved on and the character did not", () => {
   const young = look(P1, five, { level: 30 }, { followed: following("arc") });
   expect(find(young, "links")?.gems ?? []).not.toContain("Spell Echo");
   // what Path of Building is asked: no optional link, only the variant's, the passives of its way
-  expect(guideWork(following("arc"))).toEqual({ stage: "arc", links: [["Arc", "Added Lightning Damage", "Spell Echo"]], nodes: [7, 9] });
+  expect(guideWork(following("arc"))).toEqual({ stage: "arc", mains: [{ use: "clear", gem: "Arc" }, { use: "boss", gem: "Fireball" }], links: [["Arc", "Added Lightning Damage", "Spell Echo"]], nodes: [7, 9] });
   // at the guide's own stage: nothing to say of its gems
   expect(kinds(look(P1, five, {}, { followed: following("start") }))).not.toContain("links");
   expect(kinds(look(P1, five, {}, { followed: following("start") }))).not.toContain("stage");
@@ -199,7 +215,7 @@ test("the guide moved on and the character did not", () => {
 test("what the guide asks for holds by a stage's end, and only what it says", () => {
   const five = played(P1.campaign, upTo(P1.campaign, "5"), 41);
   const [one, two] = GUIDE.stages;
-  const guide: WatchedGuide = { ...GUIDE, stages: [{ ...one!, to: 28, targets: { resist: { fire: 30 }, suppress: 20 } }, { ...two!, to: 45, targets: { resist: { cold: 75 }, mana: 60, energyShield: 50, dps: { value: 1e9, stat: P1.snapshot.damage.stat } } }] };
+  const guide: WatchedGuide = { ...GUIDE, stages: [{ ...one!, to: 28, targets: { resist: { fire: 30 }, suppress: 20 } }, { ...two!, to: 45, targets: { resist: { cold: 75 }, mana: 60, manaUses: 5, energyShield: 50, dps: { value: 1e9, stat: P1.snapshot.damage.stat } } }] };
   const f: Followed = { ...following("arc"), guide };
   expect(targetsAt(f, 41)).toEqual({ resist: { fire: 30 }, suppress: 20 });
   expect(targetsAt(f, 45)).toMatchObject({ resist: { fire: 30, cold: 75 }, suppress: 20, mana: 60 });
@@ -211,6 +227,13 @@ test("what the guide asks for holds by a stage's end, and only what it says", ()
   expect(find(at({ level: 45 }), "mana")!.args).toEqual({ has: 50, want: 60 });
   expect(find(at({ level: 45 }), "energyShield")!.args).toEqual({ has: 0, want: 50 });
   expect(kinds(at({ level: 45 }))).toContain("damageTarget");
+  // 50 mana is five uses of 10, not of 11
+  expect(kinds(at({ level: 45, manaCost: 10 }))).not.toContain("manaUses");
+  expect(find(at({ level: 45, manaCost: 11 }), "manaUses")!.args).toEqual({ has: 50, cost: 11, want: 5 });
+  // a guide that asks for less does not lower the cap past the campaign, and says so when it is its number
+  expect(find(at({ level: 45 }), "resist")!.args.asked).toBe("guide");
+  const maps = played(P1.campaign, [...upTo(P1.campaign, "10"), "2_11_endgame_town"], 70);
+  expect(find(look(P1, maps, { resists: resists(P1, 40) }, { followed: f }), "resist")!.args.want).toBe(75);
   // Path of Building has no number for it: not judged
   expect(kinds(at({ suppress: undefined }))).not.toContain("suppress");
   // passives refunded, and one the amulet gives

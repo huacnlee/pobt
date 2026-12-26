@@ -264,6 +264,7 @@ return function(s)
 			life = num(out.Life) or 0,
 			energyShield = num(out.EnergyShield) or 0,
 			mana = num(out.ManaUnreserved),
+			manaCost = num(out.ManaCost),
 			suppress = num(out.SpellSuppressionChance),
 			accuracy = out.MainHand and num(out.MainHand.Accuracy),
 			needsAccuracy = needsAccuracy(env.player.modDB),
@@ -280,36 +281,70 @@ return function(s)
 
 	-- What the character would deal with the guide's skills: each step changes the build, POB calculates it in the frames
 	-- after, `damage` reads it. The items stay the character's own: a guide says what to look for, not what they roll.
-	-- `a` = `{ stage, links, nodes }`: the gems linked, by name, the skill pressed first; the passives the guide's way
-	-- takes by this stage, by id, in order.
+	-- `a` = `{ stage, mains, links, nodes }`: the stage's main skills (`{ use, gem }`), the gems linked, by name; the
+	-- passives the guide's way takes by this stage, by id, in order.
 
-	-- The build's damage as it is now.
-	function ops.damage()
-		local b = s.build()
-		local out = b.calcsTab.mainOutput
-		local stat = s.damage.pick(out, s.damage.average(b.calcsTab.mainEnv.player.mainSkill))
-		return { stat = stat, value = s.damage.of(out, stat) }
-	end
+	-- The main group of the character, and the slot of it, before the guide's steps; the guide's gems left out by `fit`.
+	local ownMain, ownSlot
+	local out = { }
 
-	local function active(group)
-		for _, gem in ipairs(group.gemList) do
-			if gem.enabled ~= false and gem.gemData and not gem.gemData.grantedEffect.support then
-				return gem.gemData.name
+	-- Makes the skill of the gem `name` the main one; whether the build has it.
+	local function select(b, name)
+		for i, group in ipairs(b.skillsTab.socketGroupList) do
+			if group.enabled ~= false then
+				for n, skill in ipairs(group.displaySkillList or { }) do
+					local gem = skill.activeEffect.srcInstance
+					if gem and gem.enabled ~= false and gem.gemData and gem.gemData.name == name then
+						b.mainSocketGroup = i
+						group.mainActiveSkill = n
+						b.buildFlag = true
+						return true
+					end
+				end
 			end
 		end
+		return false
 	end
 
-	-- The character's own group with the guide's skill the main one, if it has it: whether it does.
+	-- Whether POB says the skill of the gem `name` costs more than the character has.
+	local function unpayable(b, name)
+		local main = b.calcsTab.mainOutput
+		for _, list in ipairs({ "ManaCostWarningList", "LifeCostWarningList", "ESCostWarningList" }) do
+			for _, skill in ipairs(main[list] or { }) do
+				if skill == name then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	-- The damage of the skill of the gem `a.gem`, chosen before; of the guide's (`a.guide`), 0 when the character could
+	-- not use it, and the gems left out.
+	function ops.damage(a)
+		local b = s.build()
+		local main = b.calcsTab.mainOutput
+		local stat = s.damage.pick(main, s.damage.average(b.calcsTab.mainEnv.player.mainSkill))
+		local value = s.damage.of(main, stat)
+		if a.guide and (not a.has or unpayable(b, a.gem)) then
+			value = 0
+		end
+		return { stat = stat, value = value, left = a.guide and out or nil }
+	end
+
+	-- The character's own group of the guide's skill `a.gem` the main one, else its own main skill: whether it has it.
 	function ops.mine(a)
 		local b = s.build()
-		local skill = a.links[1] and a.links[1][1]
-		for i, group in ipairs(b.skillsTab.socketGroupList) do
-			if group.enabled ~= false and active(group) == skill then
-				b.mainSocketGroup = i
-				b.buildFlag = true
-				return true
-			end
+		if not ownMain then
+			ownMain = b.mainSocketGroup
+			local group = b.skillsTab.socketGroupList[ownMain]
+			ownSlot = group and { slot = group.slot, set1 = group.set1, set2 = group.set2 } or { }
 		end
+		if select(b, a.gem) then
+			return true
+		end
+		b.mainSocketGroup = ownMain
+		b.buildFlag = true
 		return false
 	end
 
@@ -318,13 +353,10 @@ return function(s)
 	function ops.skills(a)
 		local b = s.build()
 		local tab, level = b.skillsTab, b.characterLevel or 1
-		local main = tab.socketGroupList[b.mainSocketGroup]
+		out = { }
 		local list = { }
 		for i, names in ipairs(a.links) do
-			local group = { label = "", enabled = true, gemList = { }, slot = i == 1 and main and main.slot or nil }
-			for _, set in ipairs({ "set1", "set2" }) do
-				group[set] = main and main[set]
-			end
+			local group = { label = "", enabled = true, gemList = { }, slot = i == 1 and ownSlot.slot or nil, set1 = ownSlot.set1, set2 = ownSlot.set2 }
 			for _, name in ipairs(names) do
 				group.gemList[#group.gemList + 1] = { nameSpec = name, level = 1, quality = 0, enabled = true, count = 1, enableGlobal1 = true, enableGlobal2 = true }
 			end
@@ -350,6 +382,117 @@ return function(s)
 		b.mainSocketGroup = 1
 		b.buildFlag = true
 		return #list
+	end
+
+	-- Takes `gem` from the guide's gems.
+	local function leaveOut(b, gem)
+		local list = b.skillsTab.socketGroupList
+		for i, group in ipairs(list) do
+			for n, x in ipairs(group.gemList) do
+				if x == gem then
+					table.remove(group.gemList, n)
+					out[#out + 1] = gem.gemData.name
+					if #group.gemList == 0 then
+						table.remove(list, i)
+						b.mainSocketGroup = 1
+					else
+						b.skillsTab:ProcessSocketGroup(group)
+					end
+					b.buildFlag = true
+					return
+				end
+			end
+		end
+	end
+
+	-- Of the guide's gems, what the character could not use as POB calculated them: a gem whose attributes are not met is
+	-- lowered to the level they allow, left out at none; then, while a pool is reserved past its end or a main skill's cost
+	-- is not left of it, the last of the guide's that reserves it. Whether anything changed: POB is to calculate again.
+	function ops.fit(a)
+		local b = s.build()
+		local env = b.calcsTab.calcsEnv
+		local changed = false
+		local mine = { }
+		for _, group in ipairs(b.skillsTab.socketGroupList) do
+			for _, gem in ipairs(group.gemList) do
+				mine[gem] = group
+			end
+		end
+		for color, attr in ipairs({ "Str", "Dex", "Int" }) do
+			-- a row for each of POB's requirements that has the attribute, in order; red, with its colour, when not met
+			local rows = env.player.breakdown["Req" .. attr]
+			local n = 0
+			for _, source in ipairs((env.player.output["Req" .. attr] or 0) > 0 and rows and env.requirementsTable or { }) do
+				if source[attr] and source[attr] > 0 then
+					n = n + 1
+					local row = rows.rowList[n]
+					local gem = source.sourceGem
+					if row and type(row.req) == "string" then
+						if gem and mine[gem] then
+							local has, times = env.player.output[attr] or 0, row.reqNum / source[attr]
+							local group = mine[gem]
+							local before = gem.level
+							while gem.level > 1 and (gem["req" .. attr] or 0) * times > has do
+								gem.level = gem.level - 1
+								b.skillsTab:ProcessSocketGroup(group)
+							end
+							if (gem["req" .. attr] or 0) * times > has then
+								leaveOut(b, gem)
+								mine[gem] = nil
+								changed = true
+							elseif gem.level < before then
+								b.buildFlag = true
+								changed = true
+							end
+						elseif source.source == "Support Gems" then
+							-- the supports of a colour together: the last goes
+							local last
+							for _, group in ipairs(b.skillsTab.socketGroupList) do
+								for _, x in ipairs(group.gemList) do
+									if x.supportEffect and x.supportEffect.grantedEffect.color == color then
+										last = x
+									end
+								end
+							end
+							if last then
+								leaveOut(b, last)
+								changed = true
+							end
+						end
+					end
+				end
+			end
+		end
+		if changed then
+			return true
+		end
+		local main = b.calcsTab.mainEnv.player
+		local short = false
+		for _, m in ipairs(a.mains) do
+			short = short or unpayable(b, m.gem)
+		end
+		for _, pool in ipairs({ "Mana", "Spirit", "Life" }) do
+			local left = main.output[pool .. "Unreserved"]
+			if left and (left < 0 or (pool ~= "Spirit" and short)) then
+				local last
+				for _, skill in ipairs(main.activeSkillList) do
+					local gem = skill.activeEffect.srcInstance
+					if gem and mine[gem] and ((skill.skillData[pool .. "ReservedBase"] or 0) > 0 or (skill.skillData[pool .. "ReservedPercent"] or 0) > 0) then
+						last = gem
+					end
+				end
+				if last then
+					leaveOut(b, last)
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	-- The guide's skill `a.gem` the main one: whether it is among those left.
+	function ops.main(a)
+		return select(s.build(), a.gem)
 	end
 
 	-- The guide's passives in place of the character's, in the guide's order, as long as the points the character has

@@ -4,9 +4,9 @@
     "stat": "CombinedDPS",
     "value": 124.58133727157
   },
-  "ehp": 586.36900901411,
+  "ehp": 588.48373464791,
   "enemyLevel": 43,
-  "energyShield": 21,
+  "energyShield": 23,
   "groups": [
     {
       "gems": [
@@ -31,42 +31,48 @@
     }
   ],
   "guide": {
-    "mine": {
-      "done": true,
-      "stat": "CombinedDPS",
-      "value": 124.58133727157
-    },
-    "skills": {
-      "done": 1,
-      "stat": "CombinedDPS",
-      "value": 633.41136962685
-    },
-    "stage": "one",
-    "tree": {
-      "done": 1,
-      "stat": "CombinedDPS",
-      "value": 810.62967705564
-    }
+    "mains": [
+      {
+        "gem": "Fireball",
+        "mine": {
+          "done": true,
+          "stat": "CombinedDPS",
+          "value": 124.58133727157
+        },
+        "skills": {
+          "left": [],
+          "stat": "CombinedDPS",
+          "value": 633.41136962685
+        },
+        "tree": {
+          "left": [],
+          "stat": "CombinedDPS",
+          "value": 810.62967705564
+        },
+        "use": "clear"
+      }
+    ],
+    "stage": "one"
   },
   "hits": [
     {
       "hit": 138.04,
-      "most": 558,
+      "most": 560,
       "type": "Physical"
     },
     {
       "hit": 138.04,
-      "most": 797,
+      "most": 800,
       "type": "Fire"
     },
     {
       "hit": 138.04,
-      "most": 558,
+      "most": 560,
       "type": "Cold"
     },
     {
       "hit": 138.04,
-      "most": 558,
+      "most": 560,
       "type": "Lightning"
     },
     {
@@ -104,7 +110,8 @@
   ],
   "level": 41,
   "life": 537,
-  "mana": 296,
+  "mana": 346,
+  "manaCost": 8,
   "missing": [],
   "monsterLife": [
     22,
@@ -274,29 +281,17 @@
       "severity": "high"
     },
     {
-      "area": "requirements",
-      "args": [
-        "You do not meet the Intelligence requirement of Added Lightning Damage"
-      ],
-      "code": "pob",
-      "fix": "Add that attribute on gear or passives, or use what needs less of it.",
-      "fixCode": "pobRequirements",
-      "id": "pob:You do not meet the Intelligence requirement of Added Lightning Damage",
-      "message": "You do not meet the Intelligence requirement of Added Lightning Damage",
-      "severity": "high"
-    },
-    {
       "area": "defence",
       "args": [
         "537",
-        "21",
+        "23",
         41
       ],
       "code": "poolLow",
       "fix": "Add maximum life (or energy shield) on gear and passives before more damage.",
       "fixCode": "poolLow",
       "id": "pool:low",
-      "message": "Life 537 and energy shield 21 are low for level 41",
+      "message": "Life 537 and energy shield 23 are low for level 41",
       "severity": "high"
     },
     {

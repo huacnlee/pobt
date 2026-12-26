@@ -207,21 +207,38 @@ fn calculate_in(l: Lua, pob_dir: &std::path::Path, shared: &Arc<Shared>, source:
     out["review"] = ask("review.read", &Json::Null)?["findings"].take();
     out["missing"] = missing.into();
     if guide.is_object() {
-        // each step changes this POB's build, then it is calculated: the character's own use of the guide's skill, the
-        // guide's skills on its tree, and on the guide's tree
-        let damage = |step: &str| -> Result<Json, String> {
-            let done = ask(step, guide)?;
+        // each step changes this POB's build, then it is calculated: for each main skill of the stage, the character's own
+        // use of it, the guide's gems on its tree, and on the guide's tree
+        let mains = guide["mains"].as_array().cloned().unwrap_or_default();
+        let step = |op: &str, args: &Json| -> Result<Json, String> {
+            let done = ask(op, args)?;
             frames("calculating the guide")?;
-            let mut d = ask("watch.damage", &Json::Null)?;
-            d["done"] = done;
-            Ok(d)
+            Ok(done)
         };
-        out["guide"] = serde_json::json!({
-            "stage": guide["stage"],
-            "mine": damage("watch.mine")?,
-            "skills": damage("watch.skills")?,
-            "tree": damage("watch.tree")?,
-        });
+        let of_guide = || -> Result<Vec<Json>, String> {
+            step("watch.skills", guide)?;
+            // each time a gem fewer, or lower
+            while step("watch.fit", guide)? == true {}
+            mains
+                .iter()
+                .map(|m| {
+                    let has = step("watch.main", m)?;
+                    ask("watch.damage", &serde_json::json!({ "gem": m["gem"], "guide": true, "has": has }))
+                })
+                .collect()
+        };
+        let mut mine = Vec::new();
+        for m in &mains {
+            let done = step("watch.mine", m)?;
+            let mut d = ask("watch.damage", m)?;
+            d["done"] = done;
+            mine.push(d);
+        }
+        let skills = of_guide()?;
+        step("watch.tree", guide)?;
+        let tree = of_guide()?;
+        let of = |i: usize| serde_json::json!({ "use": mains[i]["use"], "gem": mains[i]["gem"], "mine": mine[i], "skills": skills[i], "tree": tree[i] });
+        out["guide"] = serde_json::json!({ "stage": guide["stage"], "mains": (0..mains.len()).map(of).collect::<Vec<_>>() });
     }
     Ok(out)
 }

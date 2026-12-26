@@ -732,7 +732,11 @@ leveling:
       start: 现在开始
       "off": 关闭自动检查
       overlay: "角色体检还没开始：请到 POBT 看一下说明。"
-    goals: "竖线：攻略本阶段结束前的目标。"
+    goals: "竖线：所选攻略本阶段结束前的目标。"
+    use:
+      clear: 刷图
+      boss: 打首领
+    left: "你的属性、魔力或精魂还不够用的宝石没有计入：%{gems}。"
     suppress: 法术压制
     life: 生命
     es: 能量护盾
@@ -757,6 +761,7 @@ leveling:
         name: 抗性
         title: "%{types}抗性太低：%{value}%"
         why: "以现在的进度，至少要有 %{want}%。"
+        whyGuide: "目标 %{want}% 来自所选攻略里你已完成的阶段。"
         next: "先从戒指、项链和腰带上补。"
       resistNext:
         name: 章节后的抗性
@@ -776,17 +781,17 @@ leveling:
       life:
         name: 生命
         title: "生命 %{has}，攻略要求 %{want}"
-        why: "这是攻略里你已完成阶段的要求。"
+        why: "目标来自所选攻略里你已完成的阶段。"
         next: "每件防具都尽量带生命。"
       energyShield:
         name: 能量护盾
         title: "能量护盾 %{has}，攻略要求 %{want}"
-        why: "这是攻略里你已完成阶段的要求。"
+        why: "目标来自所选攻略里你已完成的阶段。"
         next: "每件防具都尽量带能量护盾。"
       suppress:
         name: 法术压制
         title: "法术压制 %{has}%，攻略要求 %{want}%"
-        why: "这是攻略里你已完成阶段的要求。"
+        why: "目标来自所选攻略里你已完成的阶段。"
         next: "在闪避防具上找，或在天赋树上点。"
       noSkill:
         name: 主技能
@@ -801,12 +806,12 @@ leveling:
       damageGuide:
         name: 伤害
         title: 伤害落后于攻略
-        why: "对比的是攻略本阶段的宝石和天赋，用你自己的装备计算：攻略 %{guide}，你 %{mine}，相差 %{times} 倍。你的伤害适合 %{level} 级，你面对的是 %{area} 级。"
+        why: "对比的是所选攻略本阶段%{use}用的 %{skill}，把攻略的宝石和天赋放到你自己的装备上计算：攻略 %{guide}，你 %{mine}，相差 %{times} 倍。你的伤害适合 %{level} 级，你面对的是 %{area} 级。"
         next: "换上攻略的宝石，升到你能用的最高等级，再补天赋。"
       damageTarget:
         name: 伤害
         title: "伤害 %{has}，攻略要求 %{want}"
-        why: "对比的是攻略为你已完成的阶段给出的数值。"
+        why: "目标来自所选攻略里你已完成的阶段。"
         next: "先升主技能宝石，再换武器。"
       damage:
         name: 伤害
@@ -821,8 +826,13 @@ leveling:
       mana:
         name: 剩余魔力
         title: "未保留的魔力只有 %{has}，攻略要求 %{want}"
-        why: "这是攻略里你已完成阶段的要求：太少会放不出技能。"
+        why: "目标来自所选攻略里你已完成的阶段：太少会放不出技能。"
         next: "关掉一个光环，或补魔力。"
+      manaUses:
+        name: 剩余魔力
+        title: "未保留的魔力只有 %{has}，不够放 %{want} 次主技能"
+        why: "目标来自所选攻略里你已完成的阶段；现在每次消耗 %{cost}。"
+        next: "关掉一个光环、补魔力，或降低技能消耗。"
       needs:
         name: 需求
         title: 需求没有满足

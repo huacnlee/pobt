@@ -732,7 +732,11 @@ leveling:
       start: Start now
       "off": Turn it off
       overlay: "The check-up waits: see its notice in POBT."
-    goals: "The mark: what your guide asks for by this stage's end."
+    goals: "The mark: what the guide you chose asks for by this stage's end."
+    use:
+      clear: clearing
+      boss: bosses
+    left: "Not counted, as you lack the attributes, mana or spirit for them: %{gems}."
     suppress: Spell suppression
     life: Life
     es: Energy shield
@@ -757,6 +761,7 @@ leveling:
         name: resistances
         title: "%{types} resistance too low: %{value}%"
         why: "It should be at least %{want}% where you are."
+        whyGuide: "The guide you chose asks for %{want}% by the stage you have finished."
         next: "Put it on rings, amulet and belt first."
       resistNext:
         name: resistances after the act
@@ -776,17 +781,17 @@ leveling:
       life:
         name: life
         title: "Life %{has}, the guide asks for %{want}"
-        why: "By the stage of your guide you have finished."
+        why: "Asked by the guide you chose for the stage you have finished."
         next: "Look for life on every piece of armour."
       energyShield:
         name: energy shield
         title: "Energy shield %{has}, the guide asks for %{want}"
-        why: "By the stage of your guide you have finished."
+        why: "Asked by the guide you chose for the stage you have finished."
         next: "Look for energy shield on every piece of armour."
       suppress:
         name: spell suppression
         title: "Spell suppression %{has}%, the guide asks for %{want}%"
-        why: "By the stage of your guide you have finished."
+        why: "Asked by the guide you chose for the stage you have finished."
         next: "Look for it on evasion armour, or take it on the tree."
       noSkill:
         name: main skill
@@ -801,12 +806,12 @@ leveling:
       damageGuide:
         name: damage
         title: "Damage is behind your guide"
-        why: "Compared with your guide's gems and passives of this stage on your own items: they deal %{guide}, you deal %{mine} (%{times} times). Yours suits level %{level}; you face %{area}."
+        why: "Compared with the guide you chose, %{skill} for %{use}, with this stage's gems and passives on your own items: it deals %{guide}, you deal %{mine} (%{times} times). Yours suits level %{level}; you face %{area}."
         next: "Change to the guide's gems at the highest level you can use, then its passives."
       damageTarget:
         name: damage
         title: "Damage %{has}, the guide asks for %{want}"
-        why: "Compared with the number your guide gives for the stage you have finished."
+        why: "Compared with the number the guide you chose gives for the stage you have finished."
         next: "Level the main gem, then replace the weapon."
       damage:
         name: damage
@@ -821,8 +826,13 @@ leveling:
       mana:
         name: free mana
         title: "%{has} mana left unreserved, the guide asks for %{want}"
-        why: "By the stage of your guide you have finished: less, and your skills run dry."
+        why: "Asked by the guide you chose for the stage you have finished: less, and your skills run dry."
         next: "Turn off an aura, or look for mana."
+      manaUses:
+        name: free mana
+        title: "%{has} mana left unreserved: under %{want} uses of your main skill"
+        why: "Asked by the guide you chose for the stage you have finished; one use costs %{cost}."
+        next: "Turn off an aura, look for mana, or lower the skill's cost."
       needs:
         name: requirements
         title: "Requirements not met"
