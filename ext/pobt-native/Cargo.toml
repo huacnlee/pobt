@@ -16,7 +16,7 @@ nsmetry = "0.1.1"
 # the nsh CLI of. To build with NSH's nightly instead, declare it here from the `nightly` tag, not with a patch alone:
 # nsh reads where the app takes nsh from in its declared dependencies, and builds the release runner's other crates
 # (nsh-js, ...) from there.
-nsh-core = "0.11.0"
+nsh-core = "0.11.1"
 log = "0.4"
 ab_glyph = "0.2"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"] }
