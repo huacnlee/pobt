@@ -26,3 +26,14 @@ test("a row under a hover card is chosen by the first press where the pointer re
   await app.press("id:row2");
   await app.waitFor("text:chosen 2", { timeout: 2000 });
 });
+
+// The backdrop's clock (launcher.tsx) runs in every screen that loads it, the editor's too. It is a loop, which a step
+// does not wait for; as one long timing, each step waited its longest for it to end, twice: 4 s a press.
+test("a press does not wait for the backdrop's clock", async () => {
+  const app = await open("./launcher.fixture.tsx");
+  await app.waitFor("text:pressed 0");
+  const from = Date.now();
+  await app.press("label:Press");
+  expect(app.texts()).toContain("pressed 1");
+  expect(Date.now() - from < 3500).toBe(true);
+});
