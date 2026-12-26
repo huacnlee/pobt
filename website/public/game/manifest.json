@@ -3140,11 +3140,6 @@
     "w": 108,
     "h": 108
    },
-   "Amphora Trap": {
-    "file": "poe2/items/amphora-trap.webp",
-    "w": 212,
-    "h": 212
-   },
    "Arced Blade": {
     "file": "poe2/items/arced-blade.webp",
     "w": 157,
@@ -3170,30 +3165,20 @@
     "w": 209,
     "h": 312
    },
-   "Baroque Gloves": {
-    "file": "poe2/items/baroque-gloves.webp",
-    "w": 212,
-    "h": 212
-   },
-   "Basket Trap": {
-    "file": "poe2/items/basket-trap.webp",
-    "w": 212,
-    "h": 212
-   },
    "Bastard Sword": {
     "file": "poe2/items/bastard-sword.webp",
     "w": 157,
     "h": 312
    },
+   "Beira's Anguish": {
+    "file": "poe2/items/beira-s-anguish.webp",
+    "w": 108,
+    "h": 108
+   },
    "Berek's Grip": {
     "file": "poe2/items/berek-s-grip.webp",
     "w": 108,
     "h": 108
-   },
-   "Bladed Trap": {
-    "file": "poe2/items/bladed-trap.webp",
-    "w": 212,
-    "h": 212
    },
    "Bleak Crossbow": {
     "file": "poe2/items/bleak-crossbow.webp",
@@ -3209,11 +3194,6 @@
     "file": "poe2/items/bloodstone-amulet.webp",
     "w": 108,
     "h": 108
-   },
-   "Bone Wand": {
-    "file": "poe2/items/bone-wand.webp",
-    "w": 107,
-    "h": 312
    },
    "Broadhead Quiver": {
     "file": "poe2/items/broadhead-quiver.webp",
@@ -3242,11 +3222,6 @@
    },
    "Clay Trap": {
     "file": "poe2/items/clay-trap.webp",
-    "w": 212,
-    "h": 212
-   },
-   "Clockwork Trap": {
-    "file": "poe2/items/clockwork-trap.webp",
     "w": 212,
     "h": 212
    },
@@ -3305,11 +3280,6 @@
     "w": 157,
     "h": 312
    },
-   "Face Mask": {
-    "file": "poe2/items/face-mask.webp",
-    "w": 212,
-    "h": 212
-   },
    "Flourished Longsword": {
     "file": "poe2/items/flourished-longsword.webp",
     "w": 157,
@@ -3344,11 +3314,6 @@
     "file": "poe2/items/giant-mana-flask.webp",
     "w": 105,
     "h": 212
-   },
-   "Glass Shank": {
-    "file": "poe2/items/glass-shank.webp",
-    "w": 107,
-    "h": 312
    },
    "Goldrim": {
     "file": "poe2/items/goldrim.webp",
@@ -3400,6 +3365,11 @@
     "w": 212,
     "h": 212
    },
+   "Hexer's Robe": {
+    "file": "poe2/items/hexer-s-robe.webp",
+    "w": 209,
+    "h": 312
+   },
    "Hiltless": {
     "file": "poe2/items/hiltless.webp",
     "w": 157,
@@ -3420,11 +3390,6 @@
     "w": 80,
     "h": 312
    },
-   "Imperial Robe": {
-    "file": "poe2/items/imperial-robe.webp",
-    "w": 209,
-    "h": 312
-   },
    "Iron Ring": {
     "file": "poe2/items/iron-ring.webp",
     "w": 108,
@@ -3435,13 +3400,8 @@
     "w": 108,
     "h": 108
    },
-   "Jaw Trap": {
-    "file": "poe2/items/jaw-trap.webp",
-    "w": 212,
-    "h": 212
-   },
-   "Lead Trap": {
-    "file": "poe2/items/lead-trap.webp",
+   "Laced Sandals": {
+    "file": "poe2/items/laced-sandals.webp",
     "w": 212,
     "h": 212
    },
@@ -3454,16 +3414,6 @@
     "file": "poe2/items/lithe-blade.webp",
     "w": 157,
     "h": 312
-   },
-   "Marabout Garb": {
-    "file": "poe2/items/marabout-garb.webp",
-    "w": 209,
-    "h": 312
-   },
-   "Medallion Trap": {
-    "file": "poe2/items/medallion-trap.webp",
-    "w": 212,
-    "h": 212
    },
    "Medium Life Flask": {
     "file": "poe2/items/medium-life-flask.webp",
@@ -3485,11 +3435,6 @@
     "w": 157,
     "h": 312
    },
-   "Noble Circlet": {
-    "file": "poe2/items/noble-circlet.webp",
-    "w": 212,
-    "h": 212
-   },
    "Obliterator Bow": {
     "file": "poe2/items/obliterator-bow.webp",
     "w": 157,
@@ -3510,11 +3455,6 @@
     "w": 209,
     "h": 312
    },
-   "Prismatic Ring": {
-    "file": "poe2/items/prismatic-ring.webp",
-    "w": 108,
-    "h": 108
-   },
    "Pyrophyte Staff": {
     "file": "poe2/items/pyrophyte-staff.webp",
     "w": 80,
@@ -3523,11 +3463,6 @@
    "Rampart Raptor": {
     "file": "poe2/items/rampart-raptor.webp",
     "w": 157,
-    "h": 312
-   },
-   "Ravenous Staff": {
-    "file": "poe2/items/ravenous-staff.webp",
-    "w": 80,
     "h": 312
    },
    "Rawhide Belt": {
@@ -3580,11 +3515,6 @@
     "w": 80,
     "h": 312
    },
-   "Sapphire Ring": {
-    "file": "poe2/items/sapphire-ring.webp",
-    "w": 108,
-    "h": 108
-   },
    "Saw Blade": {
     "file": "poe2/items/saw-blade.webp",
     "w": 157,
@@ -3605,30 +3535,10 @@
     "w": 108,
     "h": 108
    },
-   "Simple Dagger": {
-    "file": "poe2/items/simple-dagger.webp",
-    "w": 107,
-    "h": 312
-   },
-   "Skycrown Tiara": {
-    "file": "poe2/items/skycrown-tiara.webp",
-    "w": 212,
-    "h": 212
-   },
-   "Snare Trap": {
-    "file": "poe2/items/snare-trap.webp",
-    "w": 212,
-    "h": 212
-   },
    "Solar Amulet": {
     "file": "poe2/items/solar-amulet.webp",
     "w": 108,
     "h": 108
-   },
-   "Spike Trap": {
-    "file": "poe2/items/spike-trap.webp",
-    "w": 212,
-    "h": 212
    },
    "Splinterheart": {
     "file": "poe2/items/splinterheart.webp",
@@ -3639,6 +3549,11 @@
     "file": "poe2/items/stellar-amulet.webp",
     "w": 108,
     "h": 108
+   },
+   "Stitched Gloves": {
+    "file": "poe2/items/stitched-gloves.webp",
+    "w": 212,
+    "h": 212
    },
    "Stone Charm": {
     "file": "poe2/items/stone-charm.webp",
@@ -3735,11 +3650,6 @@
     "w": 212,
     "h": 212
    },
-   "Vile Robe": {
-    "file": "poe2/items/vile-robe.webp",
-    "w": 209,
-    "h": 312
-   },
    "Voltaic Staff": {
     "file": "poe2/items/voltaic-staff.webp",
     "w": 80,
@@ -3769,11 +3679,6 @@
     "file": "poe2/items/warlord-cuirass.webp",
     "w": 209,
     "h": 312
-   },
-   "Wide Belt": {
-    "file": "poe2/items/wide-belt.webp",
-    "w": 212,
-    "h": 108
    },
    "Yoke of Suffering": {
     "file": "poe2/items/yoke-of-suffering.webp",
@@ -3817,6 +3722,11 @@
     "w": 128,
     "h": 128
    },
+   "Authority": {
+    "file": "poe2/passives/authority.webp",
+    "w": 64,
+    "h": 64
+   },
    "Backup Plan": {
     "file": "poe2/passives/backup-plan.webp",
     "w": 64,
@@ -3844,6 +3754,11 @@
    },
    "Blighted Barbs": {
     "file": "poe2/passives/blighted-barbs.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Blinding Strike": {
+    "file": "poe2/passives/blinding-strike.webp",
     "w": 128,
     "h": 128
    },
@@ -4072,6 +3987,11 @@
     "w": 128,
     "h": 128
    },
+   "Fortifying Blood": {
+    "file": "poe2/passives/fortifying-blood.webp",
+    "w": 128,
+    "h": 128
+   },
    "Frantic Fighter": {
     "file": "poe2/passives/frantic-fighter.webp",
     "w": 64,
@@ -4297,6 +4217,11 @@
     "w": 128,
     "h": 128
    },
+   "Quick Sand": {
+    "file": "poe2/passives/quick-sand.webp",
+    "w": 128,
+    "h": 128
+   },
    "Quicksand Hourglass": {
     "file": "poe2/passives/quicksand-hourglass.webp",
     "w": 128,
@@ -4352,6 +4277,11 @@
     "w": 64,
     "h": 64
    },
+   "Sand in the Eyes": {
+    "file": "poe2/passives/sand-in-the-eyes.webp",
+    "w": 64,
+    "h": 64
+   },
    "Sanguine Rite": {
     "file": "poe2/passives/sanguine-rite.webp",
     "w": 128,
@@ -4374,6 +4304,11 @@
    },
    "Shadewalk": {
     "file": "poe2/passives/shadewalk.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Smash": {
+    "file": "poe2/passives/smash.webp",
     "w": 128,
     "h": 128
    },
@@ -4431,6 +4366,11 @@
     "file": "poe2/passives/tactical-retreat.webp",
     "w": 64,
     "h": 64
+   },
+   "Target: Maligaro's Workshop": {
+    "file": "poe2/passives/target-maligaro-s-workshop.webp",
+    "w": 128,
+    "h": 128
    },
    "Target: The Lord's Labyrinth": {
     "file": "poe2/passives/target-the-lord-s-labyrinth.webp",
@@ -4570,7 +4510,7 @@
      "file": "poe2/tree/poe2-duelist-cyclone.webp",
      "w": 1600,
      "h": 900,
-     "of": "1cfzs05"
+     "of": "z5goqh"
     },
     "poe2-mercenary-permafrost": {
      "file": "poe2/tree/poe2-mercenary-permafrost.webp",
@@ -4582,13 +4522,13 @@
      "file": "poe2/tree/poe2-shadow-concussive-trap.webp",
      "w": 1600,
      "h": 900,
-     "of": "mud95x"
+     "of": "qmoc0k"
     },
     "poe2-sorceress-frost-wall": {
      "file": "poe2/tree/poe2-sorceress-frost-wall.webp",
      "w": 1600,
      "h": 900,
-     "of": "12xmsui"
+     "of": "1xokq3o"
     }
    }
   }

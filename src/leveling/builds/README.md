@@ -91,7 +91,8 @@ words with their picture, an area as a way to its page. A word a new player does
 
 - It has credits, each with an author, a title and a link.
 - Every name is in the game's data; every text is in both languages.
-- Each stage starts at the level the one before ends at, from 1; every act has a stage; maps have at least two.
+- Each stage starts at the level the one before ends at, from 1; every act has a stage; maps have
+  one too, unless the author's `tree` ends with the campaign.
 - No gem, unique or base before its level. A Path of Exile gem used before the act in which a quest gives
   it to the class or a vendor sells it is only noted: the author bought it.
 - A link has at most six gems, none twice, and one skill; a Path of Exile character has 24 sockets, and those of the

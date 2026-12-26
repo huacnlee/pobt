@@ -473,6 +473,11 @@ export function refOf(game, data, builds, collect) {
       const n = seenBy(nodes.find((x) => Number(x?.skill) === id), b.class);
       if (!named.has(id)) r.way[id] = { ...(n.isNotable || n.isKeystone ? { name: n.name } : {}), stats: lines(n.stats) };
     }
+    // of the ascendancy only what gives points to spend in the tree
+    for (const id of new Set(Object.values(r.ascended).flat())) {
+      const said = lines(nodes.find((x) => Number(x?.skill) === id).stats);
+      if (!named.has(id) && said.some((l) => /^Grants \d+ Passive Skill Points?$/.test(l))) r.way[id] = { stats: said };
+    }
   }
   if (game === "poe2") {
     const own = new Map(nodes.filter((n) => n?.stringId).map((n) => [Number(n.skill), n.stringId]));

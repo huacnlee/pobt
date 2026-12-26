@@ -300,77 +300,15 @@
         "en": "Of its three options choose {gem:Cadigan's Masterwork}: a companion that gives you random bonuses, new ones in each area.",
         "zh-rCN": "三个选项里选 {gem:Cadigan's Masterwork}：一个跟着你的哨卫，给随机加成，每进一张图换一批。"
       },
-      "stage": "maps"
+      "stage": "act5"
     }
   ],
   "variants": {
     "start": {
-      "en": "A league's first character: what drops, vendors, and one trap made with your own orbs.",
-      "zh-rCN": "赛季第一个号：靠掉落和商人，自己用通货做一把陷阱。"
-    },
-    "rich": {
-      "en": "A character with currency: a good rare trap bought each time a better base opens.",
-      "zh-rCN": "手上有通货：每次能用更好的底子，就买一把好的稀有陷阱。"
+      "en": "A league's first character, as the author levels it.",
+      "zh-rCN": "赛季第一个号，按作者的升级过程写。"
     }
   },
-  "compare": [
-    {
-      "what": {
-        "en": "Trap weapon",
-        "zh-rCN": "陷阱武器"
-      },
-      "start": {
-        "en": "One made at level 16, the rest from drops and vendors",
-        "zh-rCN": "16 级自己做一把，其余靠掉落和商人"
-      },
-      "rich": {
-        "en": "Bought at 5, 11, 16, 26, 33, 48, 57 and 72",
-        "zh-rCN": "5、11、16、26、33、48、57、72 级各买一把"
-      }
-    },
-    {
-      "what": {
-        "en": "Your orbs",
-        "zh-rCN": "通货"
-      },
-      "start": {
-        "en": "Saved until level 16",
-        "zh-rCN": "攒到 16 级再用"
-      },
-      "rich": {
-        "en": "Spent on the next trap",
-        "zh-rCN": "用来买下一把陷阱"
-      }
-    },
-    {
-      "what": {
-        "en": "Other gear",
-        "zh-rCN": "其他装备"
-      },
-      "start": {
-        "en": "Movement speed, life, resistances",
-        "zh-rCN": "移速、生命、抗性"
-      },
-      "rich": {
-        "en": "The same: no unique is part of this build",
-        "zh-rCN": "一样，这套构筑不用传奇"
-      }
-    },
-    {
-      "what": {
-        "en": "What it changes",
-        "zh-rCN": "差别在哪"
-      },
-      "start": {
-        "en": "A boss may take a second round of traps",
-        "zh-rCN": "首领可能要打第二轮陷阱"
-      },
-      "rich": {
-        "en": "The same buttons, fewer rounds",
-        "zh-rCN": "按键一样，轮数更少"
-      }
-    }
-  ],
   "first": [
     {
       "text": {
@@ -388,22 +326,13 @@
       "text": {
         "en": "The highest damage trap you can find at 5 and 11, without spending orbs at 11.",
         "zh-rCN": "5 级和 11 级各换一把伤害最高的陷阱，11 级那把不花通货。"
-      },
-      "only": "start"
+      }
     },
     {
       "text": {
         "en": "An {base:Urn Trap} with six modifiers at 16.",
         "zh-rCN": "16 级做一把六词缀的 {base:Urn Trap}。"
-      },
-      "only": "start"
-    },
-    {
-      "text": {
-        "en": "The next trap, bought before you reach its level.",
-        "zh-rCN": "下一把陷阱，等级到之前就买好。"
-      },
-      "only": "rich"
+      }
     },
     {
       "text": {
@@ -541,6 +470,10 @@
           }
         }
       ],
+      "tree": {
+        "nodes": [7576, 10364, 33866, 36479, 36778, 42857, 49220],
+        "unordered": true
+      },
       "gear": [
         {
           "at": [
@@ -552,25 +485,17 @@
             "zh-rCN": "陷阱武器"
           },
           "want": {
-            "en": "At level 5 a {base:Clay Trap}. Use an Orb of Transmutation and an Orb of Augmentation on it.",
+            "en": "A {base:Clay Trap} at level 5. Use an Orb of Transmutation and an Orb of Augmentation on it.",
             "zh-rCN": "5 级换 {base:Clay Trap}，用一颗蜕变石、一颗增幅石。"
           },
           "why": {
-            "en": "Every trap hits for what this weapon has. Nothing else in these levels adds as much.",
-            "zh-rCN": "所有陷阱的伤害都按这把武器算，前几级没有比它提升更大的。"
-          },
-          "when": {
-            "en": "At level 5, before the Rust King. Open the rusted weapons in {area:G1_5}: opening all of them gives at least one weapon of nearly every type.",
-            "zh-rCN": "5 级，打锈污之王之前。{area:G1_5} 里那些锈蚀的武器都点开，全开一遍，几乎每种武器至少出一把。"
+            "en": "Have it in hand before the Rust King. The rusted weapons in {area:G1_5} drop it.",
+            "zh-rCN": "打锈污之王之前就要拿到。{area:G1_5} 里的锈蚀武器会掉。"
           },
           "instead": {
-            "en": "None found: any trap with more physical damage than yours, from the vendor.",
-            "zh-rCN": "没出就去商人那里买一把物理伤害更高的陷阱。"
+            "en": "A vendor's trap with a high roll of increased physical damage is worth buying.",
+            "zh-rCN": "商人那里有物理伤害提高数值高的，就买下来。"
           },
-          "bases": [
-            "Basket Trap",
-            "Clay Trap"
-          ],
           "search": {
             "category": "weapon.trap",
             "stats": [
@@ -583,89 +508,53 @@
             ],
             "atLeast": 1
           },
-          "only": "start"
-        },
-        {
-          "at": [
-            "weapon"
-          ],
-          "set": 1,
-          "slot": {
-            "en": "Trap",
-            "zh-rCN": "陷阱武器"
-          },
-          "want": {
-            "en": "A {base:Clay Trap} with physical damage, bought before you reach level 5.",
-            "zh-rCN": "提前买好带物理伤害的 {base:Clay Trap}，5 级换上。"
-          },
-          "why": {
-            "en": "Every trap hits for what this weapon has.",
-            "zh-rCN": "所有陷阱的伤害都按这把武器算。"
-          },
-          "when": {
-            "en": "At level 5.",
-            "zh-rCN": "5 级换上。"
-          },
           "bases": [
             "Clay Trap"
-          ],
-          "search": {
-            "category": "weapon.trap",
-            "stats": [
-              "explicit|#% increased Physical Damage",
-              "explicit|Adds # to # Physical Damage",
-              "explicit|# to Level of all Trap Skills",
-              "explicit|Adds # to # Fire Damage",
-              "explicit|Adds # to # Cold Damage",
-              "explicit|Adds # to # Lightning Damage"
-            ],
-            "atLeast": 2
-          },
-          "only": "rich"
-        },
-        {
-          "at": [
-            "weapon",
-            "offhand"
-          ],
-          "set": 2,
-          "slot": {
-            "en": "Dagger",
-            "zh-rCN": "匕首"
-          },
-          "want": {
-            "en": "Two daggers, any two.",
-            "zh-rCN": "两把匕首，什么样的都行。"
-          },
-          "why": {
-            "en": "{gem:Shroud}, {gem:Ethereal Knives} and {gem:Viper Strike} work only with a dagger. With one in each hand {gem:Ethereal Knives} throws about a third more knives.",
-            "zh-rCN": "{gem:Shroud}、{gem:Ethereal Knives}、{gem:Viper Strike} 都必须用匕首。两手各拿一把，{gem:Ethereal Knives} 飞出的匕首多三分之一左右。"
-          },
-          "bases": [
-            "Glass Shank",
-            "Crone Knife"
           ]
         },
         {
           "at": [
-            "gloves",
-            "ring"
+            "amulet"
           ],
           "slot": {
-            "en": "Gloves and rings",
-            "zh-rCN": "手套和戒指"
+            "en": "Amulet",
+            "zh-rCN": "项链"
           },
           "want": {
-            "en": "Any damage added to attacks: physical, cold, fire or lightning.",
-            "zh-rCN": "攻击附加伤害，物理、冰、火、电都行。"
+            "en": "Skill levels, then attributes, life, resistances, Spirit.",
+            "zh-rCN": "技能等级，然后是属性、生命、抗性、精魂。"
           },
           "why": {
-            "en": "Early weapons hit for little, so a line of added damage counts for a lot. An {base:Iron Ring} has one from the start.",
-            "zh-rCN": "前期武器伤害低，一条附加伤害就很明显。{base:Iron Ring} 自带一条。"
+            "en": "A good one is rare: expect two or three amulets in the whole campaign.",
+            "zh-rCN": "好项链很少见，整个剧情大概只见到两三条。"
           },
-          "when": {
-            "en": "Look at the town's vendor every level or two.",
-            "zh-rCN": "每升一两级看一次城里的商人。"
+          "search": {
+            "category": "accessory.amulet",
+            "stats": [
+              "pseudo|+# total to all Attributes",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance",
+              "explicit|# to Level of all Skills"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "ring",
+            "gloves"
+          ],
+          "slot": {
+            "en": "Rings and gloves",
+            "zh-rCN": "戒指和手套"
+          },
+          "want": {
+            "en": "Damage added to attacks, physical or elemental. Then attack speed on gloves, life, resistances.",
+            "zh-rCN": "攻击附加伤害，物理和元素都行。然后是手套上的攻速、生命、抗性。"
+          },
+          "why": {
+            "en": "It counts for most in act 1. Keep rings of other resistances for bosses.",
+            "zh-rCN": "第 1 章最明显。不同抗性的戒指留着打首领。"
           },
           "bases": [
             "Iron Ring",
@@ -691,16 +580,12 @@
             "zh-rCN": "鞋子"
           },
           "want": {
-            "en": "Movement speed. Nothing else on them matters yet.",
-            "zh-rCN": "移动速度，别的词缀先不管。"
-          },
-          "why": {
-            "en": "You save time in every area, and you get out of more hits. Blue boots with it beat yellow ones without.",
-            "zh-rCN": "每张图都省时间，躲技能也更容易。带移速的蓝鞋，比没移速的黄鞋好。"
+            "en": "Movement speed. A magic pair with it beats a rare one without.",
+            "zh-rCN": "要移速。带移速的魔法鞋比没移速的稀有鞋好。"
           },
           "when": {
-            "en": "The first pair you see. Look at the vendor each time you are in town.",
-            "zh-rCN": "见到第一双就穿，每次回城都看一眼商人。"
+            "en": "Look at the vendor every level or two, and only change to another pair with movement speed.",
+            "zh-rCN": "每升一两级看一次商人，只换成同样带移速的。"
           },
           "search": {
             "category": "armour.boots",
@@ -712,6 +597,28 @@
         },
         {
           "at": [
+            "weapon",
+            "offhand"
+          ],
+          "set": 2,
+          "slot": {
+            "en": "Dagger",
+            "zh-rCN": "匕首"
+          },
+          "want": {
+            "en": "Any dagger. One in each hand while you use {gem:Ethereal Knives}.",
+            "zh-rCN": "随便什么匕首。还在用 {gem:Ethereal Knives} 时两手各拿一把。"
+          },
+          "why": {
+            "en": "{gem:Shroud} works only with a dagger.",
+            "zh-rCN": "{gem:Shroud} 必须用匕首。"
+          },
+          "bases": [
+            "Crone Knife"
+          ]
+        },
+        {
+          "at": [
             "flask"
           ],
           "slot": {
@@ -719,21 +626,21 @@
             "zh-rCN": "药剂"
           },
           "want": {
-            "en": "One of life, one of mana, of the largest size you can use.",
-            "zh-rCN": "一瓶生命，一瓶魔力，用当前能用的最大号。"
+            "en": "Life: part of the recovery applied instantly. Mana: more recovered, or charges by themselves.",
+            "zh-rCN": "生命药剂要“立即回复”，魔力药剂要回复量提高，或自己回充能。"
           },
           "why": {
-            "en": "Through the campaign almost all your recovery comes from flasks.",
-            "zh-rCN": "剧情里回血几乎全靠药剂。"
-          },
-          "when": {
-            "en": "The next size comes at level 4.",
-            "zh-rCN": "4 级能用大一号的。"
+            "en": "All your recovery in the campaign comes from flasks.",
+            "zh-rCN": "剧情里的回复全靠药剂。"
           },
           "bases": [
             "Medium Life Flask",
             "Medium Mana Flask"
-          ]
+          ],
+          "when": {
+            "en": "At level 4.",
+            "zh-rCN": "4 级换。"
+          }
         }
       ],
       "steps": [
@@ -791,46 +698,6 @@
         "en": "{gem:Freezing Trap} from the Devourer, then the {base:Clay Trap} at level 5.",
         "zh-rCN": "暴噬虫给的 {gem:Freezing Trap}，然后是 5 级的 {base:Clay Trap}。"
       },
-      "ready": {
-        "before": {
-          "en": "The Rust King, in {area:G1_5}",
-          "zh-rCN": "{area:G1_5} 的锈污之王"
-        },
-        "have": [
-          {
-            "text": {
-              "en": "Level 5",
-              "zh-rCN": "5 级"
-            }
-          },
-          {
-            "text": {
-              "en": "A {base:Clay Trap} with one or two modifiers on it",
-              "zh-rCN": "一把 {base:Clay Trap}，上面有一两条词缀"
-            },
-            "only": "start"
-          },
-          {
-            "text": {
-              "en": "The {base:Clay Trap} you bought",
-              "zh-rCN": "买好的 {base:Clay Trap}"
-            },
-            "only": "rich"
-          },
-          {
-            "text": {
-              "en": "{gem:Shroud}, {gem:Ethereal Knives} and {gem:Freezing Trap} on keys",
-              "zh-rCN": "{gem:Shroud}、{gem:Ethereal Knives}、{gem:Freezing Trap} 都绑好键"
-            }
-          },
-          {
-            "text": {
-              "en": "A dagger in weapon set 2",
-              "zh-rCN": "武器组二里有匕首"
-            }
-          }
-        ]
-      },
       "wrong": [
         {
           "problem": {
@@ -861,17 +728,6 @@
             "en": "No impales on the target. Knives from stealth or {gem:Shrapnel Trap} first.",
             "zh-rCN": "目标身上没有穿刺。先潜行放匕首，或者先扔 {gem:Shrapnel Trap}。"
           }
-        },
-        {
-          "problem": {
-            "en": "A boss catches you between traps.",
-            "zh-rCN": "陷阱冷却时被首领打死。"
-          },
-          "fix": {
-            "en": "Keep moving and wait for the traps. {gem:Shroud} is also your way out: do not spend it only on damage.",
-            "zh-rCN": "先走位，等陷阱转好。{gem:Shroud} 也是保命技能，别光拿它打伤害。"
-          },
-          "kills": true
         }
       ]
     },
@@ -1034,6 +890,10 @@
           }
         }
       ],
+      "tree": {
+        "nodes": [7576, 10364, 12925, 14725, 27910, 33866, 34233, 36479, 36778, 36931, 38676, 42857, 49220, 53938, 56045, 61196],
+        "unordered": true
+      },
       "gear": [
         {
           "at": [
@@ -1045,24 +905,17 @@
             "zh-rCN": "陷阱武器"
           },
           "want": {
-            "en": "At level 11 the {base:Clamping Trap} with the highest damage per second you can find. Spend no orbs on it.",
-            "zh-rCN": "11 级换 {base:Clamping Trap}，挑每秒伤害最高的，别在它身上花通货。"
+            "en": "At level 11 the {base:Clamping Trap} with the highest damage per second, dropped or from the vendor. Spend nothing on it.",
+            "zh-rCN": "11 级换每秒伤害最高的 {base:Clamping Trap}，捡的买的都行，别在它身上花通货。"
           },
           "why": {
-            "en": "You wear it for five levels. The orbs belong to the {base:Urn Trap} at 16.",
-            "zh-rCN": "它只用五级。通货要留给 16 级的 {base:Urn Trap}。"
-          },
-          "when": {
-            "en": "Level 11, from the vendor or the ground.",
-            "zh-rCN": "11 级，商人那里买或者捡。"
+            "en": "Save artificer's, exalted, regal and alchemy orbs for the trap at level 16.",
+            "zh-rCN": "工匠石、崇高石、富豪石和点金石都留给 16 级那把陷阱。"
           },
           "instead": {
-            "en": "Keep the {base:Clay Trap} and look again at the next level.",
-            "zh-rCN": "先用着 {base:Clay Trap}，下一级再去看。"
+            "en": "A vendor's trap with a high roll of increased physical damage is worth buying.",
+            "zh-rCN": "商人那里有物理伤害提高数值高的，就买下来。"
           },
-          "bases": [
-            "Clamping Trap"
-          ],
           "search": {
             "category": "weapon.trap",
             "stats": [
@@ -1075,79 +928,60 @@
             ],
             "atLeast": 1
           },
-          "only": "start"
-        },
-        {
-          "at": [
-            "weapon"
-          ],
-          "set": 1,
-          "slot": {
-            "en": "Trap",
-            "zh-rCN": "陷阱武器"
-          },
-          "want": {
-            "en": "A bought {base:Clamping Trap} with increased physical damage.",
-            "zh-rCN": "买一把带物理伤害提高的 {base:Clamping Trap}。"
-          },
-          "why": {
-            "en": "A high roll of increased physical damage is the best single line a trap can have.",
-            "zh-rCN": "物理伤害提高的数值高，就是陷阱武器最好的一条词缀。"
-          },
-          "when": {
-            "en": "Level 11.",
-            "zh-rCN": "11 级。"
-          },
           "bases": [
             "Clamping Trap"
-          ],
-          "search": {
-            "category": "weapon.trap",
-            "stats": [
-              "explicit|#% increased Physical Damage",
-              "explicit|Adds # to # Physical Damage",
-              "explicit|# to Level of all Trap Skills",
-              "explicit|Adds # to # Fire Damage",
-              "explicit|Adds # to # Cold Damage",
-              "explicit|Adds # to # Lightning Damage"
-            ],
-            "atLeast": 2
-          },
-          "only": "rich"
+          ]
         },
         {
           "at": [
-            "gloves",
-            "ring"
+            "helmet",
+            "belt"
           ],
           "slot": {
-            "en": "Gloves and rings",
-            "zh-rCN": "手套和戒指"
+            "en": "Helmet and belt",
+            "zh-rCN": "头盔和腰带"
           },
           "want": {
-            "en": "Added damage to attacks still; attack speed on gloves.",
-            "zh-rCN": "还是攻击附加伤害，手套可以要攻速。"
+            "en": "High life, then resistances. On the belt also Strength.",
+            "zh-rCN": "先要高生命，再要抗性。腰带带力量也好。"
+          },
+          "search": {
+            "category": "armour.helmet",
+            "stats": [
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "ring",
+            "gloves"
+          ],
+          "slot": {
+            "en": "Rings and gloves",
+            "zh-rCN": "戒指和手套"
+          },
+          "want": {
+            "en": "Damage added to attacks, physical or elemental. Then attack speed on gloves, life, resistances.",
+            "zh-rCN": "攻击附加伤害，物理和元素都行。然后是手套上的攻速、生命、抗性。"
           },
           "why": {
-            "en": "All of act 1 it is worth more here than life or resistance.",
-            "zh-rCN": "整个第 1 章，这两个位置放附加伤害都比生命和抗性划算。"
-          },
-          "when": {
-            "en": "Look at the vendor every level or two.",
-            "zh-rCN": "每升一两级看一次商人。"
+            "en": "It counts for most in act 1. Keep rings of other resistances for bosses.",
+            "zh-rCN": "第 1 章最明显。不同抗性的戒指留着打首领。"
           },
           "bases": [
             "Iron Ring",
             "Gauze Wraps"
           ],
           "search": {
-            "category": "armour.gloves",
+            "category": "accessory.ring",
             "stats": [
               "explicit|Adds # to # Physical Damage to Attacks",
               "explicit|Adds # to # Cold damage to Attacks",
               "explicit|Adds # to # Fire damage to Attacks",
-              "explicit|Adds # to # Lightning damage to Attacks",
-              "explicit|#% increased Attack Speed"
+              "explicit|Adds # to # Lightning damage to Attacks"
             ],
             "atLeast": 1
           }
@@ -1161,16 +995,12 @@
             "zh-rCN": "鞋子"
           },
           "want": {
-            "en": "Movement speed, always.",
-            "zh-rCN": "一定要有移速。"
-          },
-          "why": {
-            "en": "Never trade it away for other modifiers.",
-            "zh-rCN": "再好的词缀也不换掉移速。"
+            "en": "Movement speed. A magic pair with it beats a rare one without.",
+            "zh-rCN": "要移速。带移速的魔法鞋比没移速的稀有鞋好。"
           },
           "when": {
-            "en": "Only for a faster pair.",
-            "zh-rCN": "有更快的才换。"
+            "en": "Look at the vendor every level or two, and only change to another pair with movement speed.",
+            "zh-rCN": "每升一两级看一次商人，只换成同样带移速的。"
           },
           "search": {
             "category": "armour.boots",
@@ -1182,42 +1012,8 @@
         },
         {
           "at": [
-            "helmet",
-            "body",
-            "belt"
-          ],
-          "slot": {
-            "en": "Helmet, body armour and belt",
-            "zh-rCN": "头盔、胸甲和腰带"
-          },
-          "want": {
-            "en": "Life first, then resistance, of cold above all; strength on a belt helps with the support gems.",
-            "zh-rCN": "先要生命，再要抗性，优先冰抗。腰带带力量也不错，辅助宝石要用。"
-          },
-          "why": {
-            "en": "The act's last boss deals physical and cold damage. Evasion and energy shield bases suit you, but life matters more now.",
-            "zh-rCN": "章末首领打物理和冰霜。底子选闪避加能量护盾的最合适，不过现在生命更要紧。"
-          },
-          "when": {
-            "en": "As they drop.",
-            "zh-rCN": "掉什么换什么。"
-          },
-          "bases": [
-            "Face Mask",
-            "Wide Belt"
-          ],
-          "search": {
-            "category": "armour.helmet",
-            "stats": [
-              "pseudo|+# total maximum Life",
-              "pseudo|+#% total Elemental Resistance"
-            ],
-            "atLeast": 2
-          }
-        },
-        {
-          "at": [
-            "weapon"
+            "weapon",
+            "offhand"
           ],
           "set": 2,
           "slot": {
@@ -1225,16 +1021,15 @@
             "zh-rCN": "匕首"
           },
           "want": {
-            "en": "Any dagger. A second one only while you still throw knives.",
-            "zh-rCN": "随便一把匕首。还在放匕首技能才需要第二把。"
+            "en": "Any dagger. One in each hand while you use {gem:Ethereal Knives}.",
+            "zh-rCN": "随便什么匕首。还在用 {gem:Ethereal Knives} 时两手各拿一把。"
           },
           "why": {
-            "en": "It is only there so that {gem:Shroud} works.",
-            "zh-rCN": "它就是为了让 {gem:Shroud} 能按。"
+            "en": "{gem:Shroud} works only with a dagger.",
+            "zh-rCN": "{gem:Shroud} 必须用匕首。"
           },
           "bases": [
-            "Crone Knife",
-            "Simple Dagger"
+            "Crone Knife"
           ]
         },
         {
@@ -1246,27 +1041,40 @@
             "zh-rCN": "药剂"
           },
           "want": {
-            "en": "Life with part of the recovery applied instantly; mana with more recovery or charges over time.",
-            "zh-rCN": "生命药剂要“部分回复立即生效”；魔力药剂要回复量，或者每秒得充能。"
+            "en": "Life: part of the recovery applied instantly. Mana: more recovered, or charges by themselves.",
+            "zh-rCN": "生命药剂要“立即回复”，魔力药剂要回复量提高，或自己回充能。"
           },
           "why": {
-            "en": "With the instant part you can press it again and again when it gets tight.",
-            "zh-rCN": "立即生效的那部分，危急时连着按就能救命。"
-          },
-          "when": {
-            "en": "Level 10, the next size.",
-            "zh-rCN": "10 级换大一号。"
+            "en": "All your recovery in the campaign comes from flasks.",
+            "zh-rCN": "剧情里的回复全靠药剂。"
           },
           "bases": [
             "Greater Life Flask",
             "Greater Mana Flask"
           ],
-          "search": {
-            "category": "flask.life",
-            "stats": [
-              "explicit|#% of Recovery applied Instantly"
-            ],
-            "atLeast": 1
+          "when": {
+            "en": "At level 10.",
+            "zh-rCN": "10 级换。"
+          }
+        },
+        {
+          "at": [
+            "charm"
+          ],
+          "slot": {
+            "en": "Charm",
+            "zh-rCN": "咒符"
+          },
+          "want": {
+            "en": "Ends a freeze on you.",
+            "zh-rCN": "被冻住时自动解冻。"
+          },
+          "bases": [
+            "Thawing Charm"
+          ],
+          "when": {
+            "en": "From level 12.",
+            "zh-rCN": "12 级起能用。"
           }
         }
       ],
@@ -1318,57 +1126,7 @@
         "en": "{gem:Concussive Trap} at level 6: a frozen boss loses a large part of its life at once.",
         "zh-rCN": "6 级的 {gem:Concussive Trap}：首领一冻住，血就掉一大截。"
       },
-      "ready": {
-        "before": {
-          "en": "Count Geonor, in {area:G1_15}",
-          "zh-rCN": "{area:G1_15} 的吉恩诺伯爵"
-        },
-        "have": [
-          {
-            "text": {
-              "en": "A {base:Clamping Trap}",
-              "zh-rCN": "一把 {base:Clamping Trap}"
-            }
-          },
-          {
-            "text": {
-              "en": "Some cold {term:resist}: Beira's reward and a ring or an armour piece",
-              "zh-rCN": "一些冰霜{term:resist}：贝拉的奖励，加一枚戒指或一件防具"
-            }
-          },
-          {
-            "text": {
-              "en": "{gem:Thunderstorm} and {gem:Frost Bomb} on keys",
-              "zh-rCN": "{gem:Thunderstorm} 和 {gem:Frost Bomb} 绑好键"
-            }
-          },
-          {
-            "text": {
-              "en": "The orbs for level 16 still unspent",
-              "zh-rCN": "留给 16 级的通货还没花"
-            },
-            "only": "start"
-          },
-          {
-            "text": {
-              "en": "The trap for level 16 already bought",
-              "zh-rCN": "16 级的陷阱已经买好"
-            },
-            "only": "rich"
-          }
-        ]
-      },
       "wrong": [
-        {
-          "problem": {
-            "en": "{gem:Concussive Trap} hardly hurts the boss.",
-            "zh-rCN": "{gem:Concussive Trap} 打首领不疼。"
-          },
-          "fix": {
-            "en": "It was not frozen. Hold it back until you see the ice.",
-            "zh-rCN": "首领没冻住。忍一下，看到结冰再扔。"
-          }
-        },
         {
           "problem": {
             "en": "Two {gem:Freezing Trap} and the boss still moves.",
@@ -1378,27 +1136,6 @@
             "en": "Too few impales. Throw two more {gem:Shrapnel Trap} between the first and the second, and have {gem:Thunderstorm} on it.",
             "zh-rCN": "穿刺不够。两个之间再补两个 {gem:Shrapnel Trap}，并且让它一直在 {gem:Thunderstorm} 的雨里。"
           }
-        },
-        {
-          "problem": {
-            "en": "Everything is on cooldown.",
-            "zh-rCN": "全都在冷却。"
-          },
-          "fix": {
-            "en": "Press {gem:Shroud}: each trap gets a use back. But do not stay in stealth, cooldowns stand still there.",
-            "zh-rCN": "按 {gem:Shroud}，每种陷阱都还一次。但别一直潜行着，潜行时冷却是停的。"
-          }
-        },
-        {
-          "problem": {
-            "en": "Count Geonor kills you.",
-            "zh-rCN": "被吉恩诺伯爵打死。"
-          },
-          "fix": {
-            "en": "Cold resistance and life on what you wear, and a life flask that works at once. Dodge first, throw after.",
-            "zh-rCN": "补冰抗和生命，带一瓶立即回复的生命药剂。先躲技能，再扔陷阱。"
-          },
-          "kills": true
         }
       ]
     },
@@ -1639,6 +1376,14 @@
           }
         }
       ],
+      "tree": {
+        "nodes": [7576, 10364, 11604, 12925, 14725, 16387, 17088, 20380, 24647, 24958, 29474, 29726, 30643, 33866, 34233, 35304, 36479, 36778, 37691, 42750, 42857, 49220, 49652, 53287, 55114, 56045, 56453, 61196],
+        "unordered": true,
+        "sets": [
+          [27910, 32683, 36931, 38676, 53149, 53938],
+          [30634, 48198, 63064, 65437]
+        ]
+      },
       "gear": [
         {
           "at": [
@@ -1650,25 +1395,17 @@
             "zh-rCN": "陷阱武器"
           },
           "want": {
-            "en": "An {base:Urn Trap} at level 16 with two sockets and six modifiers. Everything you saved goes into it.",
-            "zh-rCN": "16 级做一把两个孔、六条词缀的 {base:Urn Trap}，攒的通货全花在它身上。"
+            "en": "An {base:Urn Trap} at level 16 with six modifiers and two sockets: everything you saved goes into it. In order: increased physical damage, added physical damage, levels of all trap skills, added elemental damage.",
+            "zh-rCN": "16 级做一把六条词缀、两个孔的 {base:Urn Trap}，攒的通货全花在它身上。词缀依次看：物理伤害提高、附加物理伤害、所有陷阱技能等级、附加元素伤害。"
           },
           "why": {
-            "en": "Lines worth having, best first: increased physical damage, added physical damage, levels of trap skills, added elemental damage. Physical runes in the sockets.",
-            "zh-rCN": "词缀好坏的顺序：物理伤害提高、附加物理、陷阱技能等级、附加元素伤害。孔里放加物理的符文。"
-          },
-          "when": {
-            "en": "Level 16. At 26 a {base:Bladed Trap} only if its damage per second is really higher: runes and quality on the old one count for a lot.",
-            "zh-rCN": "16 级。26 级能用 {base:Bladed Trap}，每秒伤害确实更高才换：旧的上面有符文和品质，差距会很大。"
+            "en": "Runes and quality add a lot: count them when you compare. Iron runes go here.",
+            "zh-rCN": "比较的时候别忘了符文和品质，差距很大。加物理的符文都镶在这里。"
           },
           "instead": {
-            "en": "Few orbs: take a vendor's trap with a high roll of increased physical damage and put into that one what you have.",
-            "zh-rCN": "通货不够：买一把物理伤害提高数值高的商人货，把手上的都用上去。"
+            "en": "A vendor's trap with a high roll of increased physical damage is worth buying.",
+            "zh-rCN": "商人那里有物理伤害提高数值高的，就买下来。"
           },
-          "bases": [
-            "Urn Trap",
-            "Bladed Trap"
-          ],
           "search": {
             "category": "weapon.trap",
             "stats": [
@@ -1681,134 +1418,23 @@
             ],
             "atLeast": 1
           },
-          "only": "start"
-        },
-        {
-          "at": [
-            "weapon"
-          ],
-          "set": 1,
-          "slot": {
-            "en": "Trap",
-            "zh-rCN": "陷阱武器"
-          },
-          "want": {
-            "en": "A rare {base:Urn Trap} at 16, a {base:Bladed Trap} at 26.",
-            "zh-rCN": "16 级买稀有 {base:Urn Trap}，26 级换 {base:Bladed Trap}。"
-          },
-          "why": {
-            "en": "Increased and added physical damage on the same trap is worth more than any other two lines.",
-            "zh-rCN": "同一把上既有物理伤害提高又有附加物理，比别的两条组合都强。"
-          },
-          "when": {
-            "en": "Levels 16 and 26.",
-            "zh-rCN": "16 级和 26 级。"
-          },
           "bases": [
-            "Urn Trap",
-            "Bladed Trap"
-          ],
-          "search": {
-            "category": "weapon.trap",
-            "stats": [
-              "explicit|#% increased Physical Damage",
-              "explicit|Adds # to # Physical Damage",
-              "explicit|# to Level of all Trap Skills",
-              "explicit|Adds # to # Fire Damage",
-              "explicit|Adds # to # Cold Damage",
-              "explicit|Adds # to # Lightning Damage"
-            ],
-            "atLeast": 2
-          },
-          "only": "rich"
-        },
-        {
-          "at": [
-            "boots"
-          ],
-          "slot": {
-            "en": "Boots",
-            "zh-rCN": "鞋子"
-          },
-          "want": {
-            "en": "Movement speed.",
-            "zh-rCN": "移速。"
-          },
-          "why": {
-            "en": "Every area is quicker with them.",
-            "zh-rCN": "每张图都更快。"
-          },
-          "when": {
-            "en": "When you find faster ones.",
-            "zh-rCN": "有更快的就换。"
-          },
-          "search": {
-            "category": "armour.boots",
-            "stats": [
-              "explicit|#% increased Movement Speed"
-            ],
-            "atLeast": 1
-          }
-        },
-        {
-          "at": [
-            "gloves",
-            "ring"
-          ],
-          "slot": {
-            "en": "Gloves and rings",
-            "zh-rCN": "手套和戒指"
-          },
-          "want": {
-            "en": "Added damage to attacks, attack speed on gloves, then life.",
-            "zh-rCN": "攻击附加伤害，手套可以带攻速，然后是生命。"
-          },
-          "why": {
-            "en": "Keep old rings with a resistance on them: against a boss with one kind of damage you put them on.",
-            "zh-rCN": "带抗性的旧戒指别卖，碰到只打一种伤害的首领时戴上。"
-          },
-          "when": {
-            "en": "When something clearly better drops.",
-            "zh-rCN": "掉了明显更好的再换。"
-          },
-          "search": {
-            "category": "armour.gloves",
-            "stats": [
-              "explicit|Adds # to # Physical Damage to Attacks",
-              "explicit|Adds # to # Cold damage to Attacks",
-              "explicit|Adds # to # Fire damage to Attacks",
-              "explicit|Adds # to # Lightning damage to Attacks",
-              "explicit|#% increased Attack Speed"
-            ],
-            "atLeast": 1
-          }
+            "Urn Trap"
+          ]
         },
         {
           "at": [
             "helmet",
-            "body",
             "belt"
           ],
           "slot": {
-            "en": "Helmet, body armour and belt",
-            "zh-rCN": "头盔、胸甲和腰带"
+            "en": "Helmet and belt",
+            "zh-rCN": "头盔和腰带"
           },
           "want": {
-            "en": "Life and resistances; strength on the belt.",
-            "zh-rCN": "生命和抗性，腰带带点力量更好。"
+            "en": "High life, then resistances. On the belt also Strength.",
+            "zh-rCN": "先要高生命，再要抗性。腰带带力量也好。"
           },
-          "why": {
-            "en": "Do not wear poor pieces only to reach 75% resistance: the campaign does not ask for it.",
-            "zh-rCN": "不用为了凑满 75% 抗性去穿烂装备，剧情不要求这个。"
-          },
-          "when": {
-            "en": "Each time you find more life.",
-            "zh-rCN": "有生命更高的就换。"
-          },
-          "bases": [
-            "Marabout Garb",
-            "Wide Belt"
-          ],
           "search": {
             "category": "armour.helmet",
             "stats": [
@@ -1827,16 +1453,12 @@
             "zh-rCN": "项链"
           },
           "want": {
-            "en": "Attributes, then life.",
-            "zh-rCN": "先要属性，再要生命。"
+            "en": "Skill levels, then attributes, life, resistances, Spirit.",
+            "zh-rCN": "技能等级，然后是属性、生命、抗性、精魂。"
           },
           "why": {
-            "en": "Your gems ask for strength and intelligence too, and no other slot covers them so easily. Good ones are rare: do not wait for one.",
-            "zh-rCN": "宝石还要力量和智慧，这个位置补属性最方便。好项链很难出，别专门等。"
-          },
-          "when": {
-            "en": "When one drops.",
-            "zh-rCN": "掉了就戴。"
+            "en": "A good one is rare: expect two or three amulets in the whole campaign.",
+            "zh-rCN": "好项链很少见，整个剧情大概只见到两三条。"
           },
           "bases": [
             "Stellar Amulet"
@@ -1854,6 +1476,83 @@
         },
         {
           "at": [
+            "ring",
+            "gloves"
+          ],
+          "slot": {
+            "en": "Rings and gloves",
+            "zh-rCN": "戒指和手套"
+          },
+          "want": {
+            "en": "Damage added to attacks, physical or elemental. Then attack speed on gloves, life, resistances.",
+            "zh-rCN": "攻击附加伤害，物理和元素都行。然后是手套上的攻速、生命、抗性。"
+          },
+          "why": {
+            "en": "It counts for most in act 1. Keep rings of other resistances for bosses.",
+            "zh-rCN": "第 1 章最明显。不同抗性的戒指留着打首领。"
+          },
+          "bases": [
+            "Iron Ring",
+            "Gauze Wraps"
+          ],
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "explicit|Adds # to # Cold damage to Attacks",
+              "explicit|Adds # to # Fire damage to Attacks",
+              "explicit|Adds # to # Lightning damage to Attacks"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed. A magic pair with it beats a rare one without.",
+            "zh-rCN": "要移速。带移速的魔法鞋比没移速的稀有鞋好。"
+          },
+          "when": {
+            "en": "Look at the vendor every level or two, and only change to another pair with movement speed.",
+            "zh-rCN": "每升一两级看一次商人，只换成同样带移速的。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "set": 2,
+          "slot": {
+            "en": "Dagger",
+            "zh-rCN": "匕首"
+          },
+          "want": {
+            "en": "Any dagger.",
+            "zh-rCN": "随便什么匕首。"
+          },
+          "why": {
+            "en": "{gem:Shroud} works only with a dagger.",
+            "zh-rCN": "{gem:Shroud} 必须用匕首。"
+          },
+          "bases": [
+            "Crone Knife"
+          ]
+        },
+        {
+          "at": [
             "flask"
           ],
           "slot": {
@@ -1861,28 +1560,24 @@
             "zh-rCN": "药剂"
           },
           "want": {
-            "en": "The next size each time, life with instant recovery.",
-            "zh-rCN": "每次都换大一号，生命药剂要立即回复。"
+            "en": "Life: part of the recovery applied instantly. Mana: more recovered, or charges by themselves.",
+            "zh-rCN": "生命药剂要“立即回复”，魔力药剂要回复量提高，或自己回充能。"
           },
           "why": {
-            "en": "Still nearly all of your healing.",
-            "zh-rCN": "回血还是几乎全靠它。"
-          },
-          "when": {
-            "en": "At levels 16, 23 and 30.",
-            "zh-rCN": "16、23、30 级。"
+            "en": "All your recovery in the campaign comes from flasks.",
+            "zh-rCN": "剧情里的回复全靠药剂。"
           },
           "bases": [
             "Grand Life Flask",
+            "Grand Mana Flask",
             "Giant Life Flask",
-            "Colossal Life Flask"
+            "Giant Mana Flask",
+            "Colossal Life Flask",
+            "Colossal Mana Flask"
           ],
-          "search": {
-            "category": "flask.life",
-            "stats": [
-              "explicit|#% of Recovery applied Instantly"
-            ],
-            "atLeast": 1
+          "when": {
+            "en": "At levels 16, 23 and 30.",
+            "zh-rCN": "16、23、30 级各换一次。"
           }
         }
       ],
@@ -1892,6 +1587,13 @@
           "text": {
             "en": "{area:G2_1}: the quest begun here gives a level 5 uncut gem. Make {gem:Fire Trap}.",
             "zh-rCN": "{area:G2_1}：这里开始的任务会给一颗 5 级未切割宝石，做 {gem:Fire Trap}。"
+          }
+        },
+        {
+          "id": "runes",
+          "text": {
+            "en": "Save runes for the trap and for armour you will keep: life and resistance runes there.",
+            "zh-rCN": "符文先留着，给陷阱和确定要长期穿的防具用，防具上镶生命和抗性。"
           }
         },
         {
@@ -1941,46 +1643,6 @@
         "en": "The {base:Urn Trap} at 16, then {gem:Freezing Mark} at 22: bosses freeze sooner and take more while frozen.",
         "zh-rCN": "16 级的 {base:Urn Trap}，再是 22 级的 {gem:Freezing Mark}：首领冻得更快，冻住时也更疼。"
       },
-      "ready": {
-        "before": {
-          "en": "Jamanra, in {area:G2_12}",
-          "zh-rCN": "{area:G2_12} 的亚曼拉"
-        },
-        "have": [
-          {
-            "text": {
-              "en": "{passive:Expert Planning} taken",
-              "zh-rCN": "点好 {passive:Expert Planning}"
-            }
-          },
-          {
-            "text": {
-              "en": "{gem:Freezing Mark}, {gem:Frost Bomb} and {gem:Elemental Weakness} on keys",
-              "zh-rCN": "{gem:Freezing Mark}、{gem:Frost Bomb}、{gem:Elemental Weakness} 都绑好键"
-            }
-          },
-          {
-            "text": {
-              "en": "Lightning {term:resist}: the Sisters' reward and one item",
-              "zh-rCN": "闪电{term:resist}：姐妹的奖励加一件装备"
-            }
-          },
-          {
-            "text": {
-              "en": "Your six-modifier trap",
-              "zh-rCN": "那把六词缀的陷阱"
-            },
-            "only": "start"
-          },
-          {
-            "text": {
-              "en": "A {base:Bladed Trap}",
-              "zh-rCN": "一把 {base:Bladed Trap}"
-            },
-            "only": "rich"
-          }
-        ]
-      },
       "wrong": [
         {
           "problem": {
@@ -2011,30 +1673,20 @@
             "en": "You compared a bare one with one that has runes and quality. Add both to the new one before you judge.",
             "zh-rCN": "你拿没上符文、没做品质的新武器去比旧的。两样都补上再看。"
           }
-        },
-        {
-          "problem": {
-            "en": "Jamanra's lightning kills you.",
-            "zh-rCN": "被亚曼拉的闪电打死。"
-          },
-          "fix": {
-            "en": "Put on the rings with lightning resistance you kept, and press {gem:Shroud} to leave, not only to attack.",
-            "zh-rCN": "把留着的闪电抗性戒指戴上。{gem:Shroud} 也要用来跑，不光是打伤害。"
-          },
-          "kills": true
         }
       ]
     },
     {
       "id": "act3",
       "name": {
-        "en": "Act 3",
-        "zh-rCN": "第 3 章"
+        "en": "Acts 3 and 4",
+        "zh-rCN": "第 3、4 章"
       },
       "from": 31,
-      "to": 46,
+      "to": 52,
       "acts": [
-        "3"
+        "3",
+        "4"
       ],
       "goal": {
         "en": "Longer freezes and four shatters in each. At level 41 {gem:Null Trap} takes the place of {gem:Fire Trap}.",
@@ -2267,8 +1919,34 @@
             "en": "One level for every trap skill, and one more trap may lie on the ground: seven are the limit without it.",
             "zh-rCN": "所有陷阱技能加 1 级，地上还能多放一个陷阱，不点它的话最多七个。"
           }
+        },
+        {
+          "names": [
+            "Frantic Reach"
+          ],
+          "why": {
+            "en": "More area for attacks. The accuracy it takes is the price, but the traps catch a pack from the edge.",
+            "zh-rCN": "攻击范围更大。代价是命中降一些，换来陷阱在怪堆边上也能炸到。"
+          }
+        },
+        {
+          "names": [
+            "Blighted Barbs"
+          ],
+          "why": {
+            "en": "Curses grow stronger with each impale on the enemy, and on a boss you have plenty. The way there gives stronger impales and room for more of them.",
+            "zh-rCN": "敌人身上每多一层穿刺，诅咒就更强，打首领时你有的是穿刺。路上的小点还让穿刺更疼、上限更高。"
+          }
         }
       ],
+      "tree": {
+        "nodes": [1420, 4664, 7054, 7576, 10364, 11252, 11604, 12925, 14725, 16109, 16387, 17088, 20380, 24647, 24958, 25070, 27834, 29474, 29726, 30643, 31765, 32443, 33866, 34233, 34449, 34912, 35304, 36479, 36778, 37250, 37688, 37691, 39911, 42750, 42857, 43938, 47009, 47976, 49220, 49652, 50359, 51741, 53287, 55114, 56045, 56453, 57538, 57821, 59538, 61196, 63659],
+        "unordered": true,
+        "sets": [
+          [27910, 32683, 36931, 38676, 53149, 53938],
+          [30634, 48198, 63064, 65437]
+        ]
+      },
       "gear": [
         {
           "at": [
@@ -2280,25 +1958,17 @@
             "zh-rCN": "陷阱武器"
           },
           "want": {
-            "en": "The highest damage per second: first a {base:Spike Trap} at 33, then compare with a {base:Snare Trap} at 45.",
-            "zh-rCN": "还是看每秒伤害：33 级先换 {base:Spike Trap}，45 级再和 {base:Snare Trap} 比一比。"
+            "en": "The highest damage per second. In order: increased physical damage, added physical damage, levels of all trap skills, added elemental damage.",
+            "zh-rCN": "每秒伤害最高的。词缀依次看：物理伤害提高、附加物理伤害、所有陷阱技能等级、附加元素伤害。"
           },
           "why": {
-            "en": "Your {base:Urn Trap} is 15 levels old by now. A {base:Spike Trap} hits far harder and adds one more impale to each hit that impales.",
-            "zh-rCN": "{base:Urn Trap} 这时已经老了十几级。{base:Spike Trap} 底子高很多，每次穿刺还多上一层。"
-          },
-          "when": {
-            "en": "Level 33, and 45. Add runes and quality before you compare.",
-            "zh-rCN": "33 级，然后 45 级。比较之前先把符文和品质补上。"
+            "en": "Runes and quality add a lot: count them when you compare. Iron runes go here.",
+            "zh-rCN": "比较的时候别忘了符文和品质，差距很大。加物理的符文都镶在这里。"
           },
           "instead": {
-            "en": "Buy any with a high roll of increased physical damage from the vendor.",
+            "en": "A vendor's trap with a high roll of increased physical damage is worth buying.",
             "zh-rCN": "商人那里有物理伤害提高数值高的，就买下来。"
           },
-          "bases": [
-            "Spike Trap",
-            "Snare Trap"
-          ],
           "search": {
             "category": "weapon.trap",
             "stats": [
@@ -2308,103 +1978,6 @@
               "explicit|Adds # to # Fire Damage",
               "explicit|Adds # to # Cold Damage",
               "explicit|Adds # to # Lightning Damage"
-            ],
-            "atLeast": 1
-          },
-          "only": "start"
-        },
-        {
-          "at": [
-            "weapon"
-          ],
-          "set": 1,
-          "slot": {
-            "en": "Trap",
-            "zh-rCN": "陷阱武器"
-          },
-          "want": {
-            "en": "A bought {base:Spike Trap} with increased and added physical damage.",
-            "zh-rCN": "买一把 {base:Spike Trap}，要物理伤害提高加附加物理。"
-          },
-          "why": {
-            "en": "Its base impales once more with each hit, and impales are what freezes the boss for you.",
-            "zh-rCN": "这个底子每次多上一层穿刺，首领能不能冻住就看穿刺。"
-          },
-          "when": {
-            "en": "Level 33.",
-            "zh-rCN": "33 级。"
-          },
-          "bases": [
-            "Spike Trap"
-          ],
-          "search": {
-            "category": "weapon.trap",
-            "stats": [
-              "explicit|#% increased Physical Damage",
-              "explicit|Adds # to # Physical Damage",
-              "explicit|# to Level of all Trap Skills",
-              "explicit|Adds # to # Fire Damage",
-              "explicit|Adds # to # Cold Damage",
-              "explicit|Adds # to # Lightning Damage"
-            ],
-            "atLeast": 2
-          },
-          "only": "rich"
-        },
-        {
-          "at": [
-            "body"
-          ],
-          "slot": {
-            "en": "Body armour",
-            "zh-rCN": "胸甲"
-          },
-          "want": {
-            "en": "High evasion and energy shield; life and resistances if there are any.",
-            "zh-rCN": "闪避和能量护盾要高，有生命和抗性更好。"
-          },
-          "why": {
-            "en": "From about level 30 to 40 a good roll of these protects you better here than life.",
-            "zh-rCN": "30 到 40 级左右，这一件上数值高的话，比生命还管用。"
-          },
-          "when": {
-            "en": "Between levels 30 and 40.",
-            "zh-rCN": "30 到 40 级之间。"
-          },
-          "search": {
-            "category": "armour.chest",
-            "stats": [
-              "explicit|#% increased Evasion and Energy Shield",
-              "pseudo|+# total maximum Life",
-              "pseudo|+#% total Elemental Resistance"
-            ],
-            "atLeast": 1
-          }
-        },
-        {
-          "at": [
-            "boots"
-          ],
-          "slot": {
-            "en": "Boots",
-            "zh-rCN": "鞋子"
-          },
-          "want": {
-            "en": "Movement speed.",
-            "zh-rCN": "移速。"
-          },
-          "why": {
-            "en": "Never without it.",
-            "zh-rCN": "不能没有。"
-          },
-          "when": {
-            "en": "When you find faster ones.",
-            "zh-rCN": "有更快的再换。"
-          },
-          "search": {
-            "category": "armour.boots",
-            "stats": [
-              "explicit|#% increased Movement Speed"
             ],
             "atLeast": 1
           }
@@ -2412,24 +1985,15 @@
         {
           "at": [
             "helmet",
-            "belt",
-            "gloves"
+            "belt"
           ],
           "slot": {
-            "en": "Helmet, belt and gloves",
-            "zh-rCN": "头盔、腰带和手套"
+            "en": "Helmet and belt",
+            "zh-rCN": "头盔和腰带"
           },
           "want": {
-            "en": "Life on each, then resistances.",
-            "zh-rCN": "每件都要生命，然后是抗性。"
-          },
-          "why": {
-            "en": "The act's last boss deals fire, cold and lightning, so you want some of each.",
-            "zh-rCN": "章末首领火、冰、电都打，每种抗性都要有一点。"
-          },
-          "when": {
-            "en": "Sell rare items for gold and gamble it here or in act 4.",
-            "zh-rCN": "黄装卖掉换金币，在这一章或第 4 章拿去赌装备。"
+            "en": "High life, then resistances. On the belt also Strength.",
+            "zh-rCN": "先要高生命，再要抗性。腰带带力量也好。"
           },
           "search": {
             "category": "armour.helmet",
@@ -2442,19 +2006,20 @@
         },
         {
           "at": [
-            "ring"
+            "ring",
+            "gloves"
           ],
           "slot": {
-            "en": "Rings",
-            "zh-rCN": "戒指"
+            "en": "Rings and gloves",
+            "zh-rCN": "戒指和手套"
           },
           "want": {
-            "en": "Added damage to attacks, life.",
-            "zh-rCN": "攻击附加伤害，加生命。"
+            "en": "Damage added to attacks, physical or elemental. Then attack speed on gloves, life, resistances.",
+            "zh-rCN": "攻击附加伤害，物理和元素都行。然后是手套上的攻速、生命、抗性。"
           },
           "why": {
-            "en": "And one spare of each resistance in the stash.",
-            "zh-rCN": "另外仓库里每种抗性留一枚备用。"
+            "en": "It counts for most in act 1. Keep rings of other resistances for bosses.",
+            "zh-rCN": "第 1 章最明显。不同抗性的戒指留着打首领。"
           },
           "search": {
             "category": "accessory.ring",
@@ -2469,6 +2034,77 @@
         },
         {
           "at": [
+            "boots"
+          ],
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed. A magic pair with it beats a rare one without.",
+            "zh-rCN": "要移速。带移速的魔法鞋比没移速的稀有鞋好。"
+          },
+          "when": {
+            "en": "Look at the vendor every level or two, and only change to another pair with movement speed.",
+            "zh-rCN": "每升一两级看一次商人，只换成同样带移速的。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "High evasion and energy shield; well rolled it beats life. Else life and resistances.",
+            "zh-rCN": "闪避和能量护盾要高，数值好的话比生命更优。没有就要生命和抗性。"
+          },
+          "when": {
+            "en": "Around level 30 to 40.",
+            "zh-rCN": "大约 30 到 40 级。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "explicit|#% increased Evasion and Energy Shield",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "set": 2,
+          "slot": {
+            "en": "Dagger",
+            "zh-rCN": "匕首"
+          },
+          "want": {
+            "en": "Any dagger.",
+            "zh-rCN": "随便什么匕首。"
+          },
+          "why": {
+            "en": "{gem:Shroud} works only with a dagger.",
+            "zh-rCN": "{gem:Shroud} 必须用匕首。"
+          },
+          "bases": [
+            "Crone Knife"
+          ]
+        },
+        {
+          "at": [
             "flask"
           ],
           "slot": {
@@ -2476,27 +2112,22 @@
             "zh-rCN": "药剂"
           },
           "want": {
-            "en": "Life with instant recovery, mana with more recovery.",
-            "zh-rCN": "生命药剂带立即回复，魔力药剂带回复量。"
+            "en": "Life: part of the recovery applied instantly. Mana: more recovered, or charges by themselves.",
+            "zh-rCN": "生命药剂要“立即回复”，魔力药剂要回复量提高，或自己回充能。"
           },
           "why": {
-            "en": "You press more skills now: the mana flask counts as much as the other.",
-            "zh-rCN": "现在按的技能多，魔力药剂和生命药剂一样要紧。"
-          },
-          "when": {
-            "en": "Level 40.",
-            "zh-rCN": "40 级。"
+            "en": "All your recovery in the campaign comes from flasks.",
+            "zh-rCN": "剧情里的回复全靠药剂。"
           },
           "bases": [
             "Gargantuan Life Flask",
-            "Gargantuan Mana Flask"
+            "Gargantuan Mana Flask",
+            "Transcendent Life Flask",
+            "Transcendent Mana Flask"
           ],
-          "search": {
-            "category": "flask.mana",
-            "stats": [
-              "explicit|#% increased Mana Recovery from Flasks"
-            ],
-            "atLeast": 1
+          "when": {
+            "en": "At levels 40 and 50.",
+            "zh-rCN": "40、50 级各换一次。"
           }
         }
       ],
@@ -2549,517 +2180,7 @@
             "en": "{area:G3_16}: the Blood Sacrifice, two weapon set passive points.",
             "zh-rCN": "{area:G3_16}：生命的奉献，得 2 点武器组天赋。"
           }
-        }
-      ],
-      "spike": {
-        "en": "{gem:Null Trap} at level 41, together with {gem:Scrap Collector}: packs explode, and there is always a trap to throw.",
-        "zh-rCN": "41 级的 {gem:Null Trap}，加上 {gem:Scrap Collector}：小怪成片爆炸，陷阱也一直有得扔。"
-      },
-      "ready": {
-        "before": {
-          "en": "Doryani, in {area:G3_17}",
-          "zh-rCN": "{area:G3_17} 的多里亚尼"
         },
-        "have": [
-          {
-            "text": {
-              "en": "{gem:Null Trap} made, {gem:Fire Trap} gone",
-              "zh-rCN": "{gem:Null Trap} 做好，{gem:Fire Trap} 拿掉"
-            }
-          },
-          {
-            "text": {
-              "en": "Both Spirit gems on: 60 Spirit",
-              "zh-rCN": "两个精魂技能都开着，共 60 精魂"
-            }
-          },
-          {
-            "text": {
-              "en": "Some fire, cold and lightning {term:resist}",
-              "zh-rCN": "火、冰、电{term:resist}都有一些"
-            }
-          },
-          {
-            "text": {
-              "en": "A {base:Spike Trap}, or any trap that beats your old one",
-              "zh-rCN": "{base:Spike Trap}，或者比旧的强的陷阱"
-            },
-            "only": "start"
-          },
-          {
-            "text": {
-              "en": "A {base:Spike Trap} with both physical lines",
-              "zh-rCN": "两条物理词缀都有的 {base:Spike Trap}"
-            },
-            "only": "rich"
-          }
-        ]
-      },
-      "wrong": [
-        {
-          "problem": {
-            "en": "The freeze ends before the shatter.",
-            "zh-rCN": "还没炸，冰冻就结束了。"
-          },
-          "fix": {
-            "en": "{gem:Deep Freeze} is missing on {gem:Freezing Trap}, or you lay the traps too late. Press {gem:Shroud} as soon as you see the ice.",
-            "zh-rCN": "{gem:Freezing Trap} 没连 {gem:Deep Freeze}，或者陷阱放晚了。一看到结冰就按 {gem:Shroud}。"
-          }
-        },
-        {
-          "problem": {
-            "en": "{gem:Null Trap} feels weaker than {gem:Fire Trap} on packs.",
-            "zh-rCN": "感觉 {gem:Null Trap} 清怪不如 {gem:Fire Trap}。"
-          },
-          "fix": {
-            "en": "It needs a freeze or a kill to explode. Throw {gem:Freezing Trap} into the same spot.",
-            "zh-rCN": "它要靠冻住或打死才会爆炸。往同一个地方再扔个 {gem:Freezing Trap}。"
-          }
-        },
-        {
-          "problem": {
-            "en": "Out of mana in a long fight.",
-            "zh-rCN": "打久了没魔力。"
-          },
-          "fix": {
-            "en": "A mana flask of your level that gains charges by itself, and throw {gem:Shrapnel Trap}: it costs nothing.",
-            "zh-rCN": "带一瓶当前等级、能自己回充能的魔力药剂，空档扔不耗魔的 {gem:Shrapnel Trap}。"
-          }
-        },
-        {
-          "problem": {
-            "en": "You are frozen, and that is the end.",
-            "zh-rCN": "自己被冻住，然后就没了。"
-          },
-          "fix": {
-            "en": "A {base:Thawing Charm} on the belt.",
-            "zh-rCN": "腰带上带一个 {base:Thawing Charm}。"
-          },
-          "kills": true
-        }
-      ]
-    },
-    {
-      "id": "act4",
-      "name": {
-        "en": "Act 4",
-        "zh-rCN": "第 4 章"
-      },
-      "from": 46,
-      "to": 52,
-      "acts": [
-        "4"
-      ],
-      "goal": {
-        "en": "No new skill here: catch up. The trap, the flasks and {gem:Frost Bomb} should all be of your level when act 5 begins.",
-        "zh-rCN": "这一章没有新技能，用来补课。进第 5 章之前，陷阱、药剂和 {gem:Frost Bomb} 的等级都要跟上。"
-      },
-      "links": [
-        {
-          "gems": [
-            "Concussive Trap",
-            "Concentrated Area",
-            "Elemental Armament II",
-            "Elemental Focus"
-          ],
-          "role": {
-            "en": "The damage on bosses.",
-            "zh-rCN": "打首领的伤害。"
-          },
-          "why": {
-            "en": "Four on each freeze now, thrown together from {gem:Shroud}: they wait while you are in stealth and go off one after another when it ends.",
-            "zh-rCN": "现在每次冻住扔四个。按 {gem:Shroud} 以后一起放：潜行时陷阱不会炸，潜行一结束就挨个炸开。"
-          },
-          "set": 1
-        },
-        {
-          "gems": [
-            "Freezing Trap",
-            "Ice Bite II",
-            "Elemental Armament II",
-            "Deep Freeze"
-          ],
-          "role": {
-            "en": "Freezes, and clears.",
-            "zh-rCN": "冻住，也用来清怪。"
-          },
-          "why": {
-            "en": "{gem:Deep Freeze} keeps the boss frozen longer: time to press {gem:Shroud} and lay all four {gem:Concussive Trap}.",
-            "zh-rCN": "{gem:Deep Freeze} 让首领冻得更久，来得及按 {gem:Shroud}，把四个 {gem:Concussive Trap} 摆好。"
-          },
-          "set": 1
-        },
-        {
-          "gems": [
-            "Shrapnel Trap",
-            "Brutality II",
-            "Rearm I",
-            "Concentrated Area"
-          ],
-          "role": {
-            "en": "Impales before the fight.",
-            "zh-rCN": "开打前铺穿刺。"
-          },
-          "why": {
-            "en": "You lay them where the boss will stand, so the smaller circle of {gem:Concentrated Area} costs nothing, and the harder hit stores more in each impale.",
-            "zh-rCN": "陷阱就摆在首领脚下，{gem:Concentrated Area} 范围变小没关系，打得更疼，每层穿刺存的伤害也更多。"
-          },
-          "set": 1
-        },
-        {
-          "gems": [
-            "Null Trap",
-            "Chaos Attunement",
-            "Magnified Area II",
-            "Rearm I"
-          ],
-          "role": {
-            "en": "On packs, with {gem:Freezing Trap}.",
-            "zh-rCN": "清怪时和 {gem:Freezing Trap} 一起扔。"
-          },
-          "why": {
-            "en": "What it hits is engulfed in darkness and explodes when it dies or is held still, and a freeze does hold it. The remains give Darkness, which your next attack from stealth spends for damage.",
-            "zh-rCN": "被打中的怪会陷入黑暗，死掉或动不了时就会爆炸，冻住也算。炸完留下的东西能捡黑暗，下次从潜行出手时加伤害。"
-          },
-          "set": 1
-        },
-        {
-          "gems": [
-            "Freezing Mark",
-            "Prolonged Duration I",
-            "Eternal Mark"
-          ],
-          "role": {
-            "en": "Every boss, every rare.",
-            "zh-rCN": "首领和精英都挂。"
-          },
-          "why": {
-            "en": "With {gem:Eternal Mark} it stays after the first freeze, and helps with the second as well.",
-            "zh-rCN": "有 {gem:Eternal Mark}，第一次冻住后印记还在，第二次冻也能用上。"
-          },
-          "set": 1
-        },
-        {
-          "gems": [
-            "Frost Bomb",
-            "Potent Exposure"
-          ],
-          "role": {
-            "en": "Before the freeze.",
-            "zh-rCN": "冻住之前放。"
-          },
-          "why": {
-            "en": "Tie it to weapon set 2: that set's passives are the ones that later make {term:exposure} stronger.",
-            "zh-rCN": "绑在武器组二：之后加强{term:exposure}的天赋都点在这一组。"
-          },
-          "set": 2
-        },
-        {
-          "gems": [
-            "Elemental Weakness",
-            "Heightened Curse",
-            "Efficiency I"
-          ],
-          "role": {
-            "en": "The curse for bosses.",
-            "zh-rCN": "打首领的诅咒。"
-          },
-          "why": {
-            "en": "It comes on after a short delay: before the first {gem:Freezing Trap}, not after.",
-            "zh-rCN": "过一小会儿才生效，要放在第一个 {gem:Freezing Trap} 之前。"
-          },
-          "set": 2
-        },
-        {
-          "gems": [
-            "Shroud",
-            "Conceal"
-          ],
-          "role": {
-            "en": "Movement, traps back, and more damage.",
-            "zh-rCN": "赶路、还陷阱，还加伤害。"
-          },
-          "why": {
-            "en": "{gem:Conceal} gives Darkness each time you enter stealth, and the attack that breaks stealth spends it for more damage: 60% more with a full 30.",
-            "zh-rCN": "有 {gem:Conceal}，每次进潜行都会得到黑暗，打破潜行的那次攻击会用掉它来加伤害，攒满 30 层就是总伤害多 60%。"
-          },
-          "set": 2
-        },
-        {
-          "gems": [
-            "Herald of Ice",
-            "Magnified Area I",
-            "Elemental Armament I"
-          ],
-          "role": {
-            "en": "Always on.",
-            "zh-rCN": "常开。"
-          },
-          "why": {
-            "en": "30 Spirit. The bursts clear what the traps leave.",
-            "zh-rCN": "占 30 精魂。陷阱漏掉的小怪靠它炸。"
-          }
-        },
-        {
-          "gems": [
-            "Scrap Collector",
-            "Harmonic Remnants II"
-          ],
-          "role": {
-            "en": "Always on, once you have 60 Spirit.",
-            "zh-rCN": "精魂够 60 后常开。"
-          },
-          "why": {
-            "en": "Traps leave scrap behind; four pieces make one more use for a trap. {gem:Harmonic Remnants II} picks it up from further away.",
-            "zh-rCN": "陷阱炸完会留下废料，捡四个换一次陷阱。{gem:Harmonic Remnants II} 让你隔得远也能捡到。"
-          }
-        },
-        {
-          "gems": [
-            "Dart Traps",
-            "Living Lightning II",
-            "Chain II",
-            "Fork"
-          ],
-          "role": {
-            "en": "Goes off by itself, from the second trial.",
-            "zh-rCN": "第二次试炼给的，自己触发。"
-          },
-          "why": {
-            "en": "Every trap that goes off also shoots four darts. {gem:Fork} and {gem:Chain II} send them on to more enemies, and {gem:Living Lightning II} adds bolts of lightning if a weapon or ring gives you lightning damage. Nothing to press.",
-            "zh-rCN": "每个陷阱炸开时还会射四支镖。{gem:Fork} 和 {gem:Chain II} 让镖打到更多怪，武器或戒指带闪电伤害时，{gem:Living Lightning II} 再加几道闪电。不用按键。"
-          }
-        }
-      ],
-      "main": [
-        {
-          "clear": "Freezing Trap",
-          "boss": "Concussive Trap"
-        }
-      ],
-      "passives": [
-        {
-          "names": [
-            "Frantic Reach"
-          ],
-          "why": {
-            "en": "More area for attacks. The accuracy it takes is the price, but the traps catch a pack from the edge.",
-            "zh-rCN": "攻击范围更大。代价是命中降一些，换来陷阱在怪堆边上也能炸到。"
-          }
-        },
-        {
-          "names": [
-            "Blighted Barbs"
-          ],
-          "why": {
-            "en": "Curses grow stronger with each impale on the enemy, and on a boss you have plenty. The way there gives stronger impales and room for more of them.",
-            "zh-rCN": "敌人身上每多一层穿刺，诅咒就更强，打首领时你有的是穿刺。路上的小点还让穿刺更疼、上限更高。"
-          }
-        }
-      ],
-      "gear": [
-        {
-          "at": [
-            "weapon"
-          ],
-          "set": 1,
-          "slot": {
-            "en": "Trap",
-            "zh-rCN": "陷阱武器"
-          },
-          "want": {
-            "en": "A {base:Snare Trap} or a {base:Lead Trap}, whichever shows more damage per second.",
-            "zh-rCN": "{base:Snare Trap} 或 {base:Lead Trap}，哪把每秒伤害高用哪把。"
-          },
-          "why": {
-            "en": "The {base:Lead Trap} is slower, but every trap you lay goes off a second time after four seconds.",
-            "zh-rCN": "{base:Lead Trap} 攻速慢，不过每个陷阱过四秒都会再炸一次。"
-          },
-          "when": {
-            "en": "Now, if you still wear the one from level 33.",
-            "zh-rCN": "如果还在用 33 级那把，现在就换。"
-          },
-          "instead": {
-            "en": "Keep yours, and raise its quality and runes.",
-            "zh-rCN": "继续用旧的，把品质和符文补满。"
-          },
-          "bases": [
-            "Snare Trap",
-            "Lead Trap"
-          ],
-          "search": {
-            "category": "weapon.trap",
-            "stats": [
-              "explicit|#% increased Physical Damage",
-              "explicit|Adds # to # Physical Damage",
-              "explicit|# to Level of all Trap Skills",
-              "explicit|Adds # to # Fire Damage",
-              "explicit|Adds # to # Cold Damage",
-              "explicit|Adds # to # Lightning Damage"
-            ],
-            "atLeast": 1
-          },
-          "only": "start"
-        },
-        {
-          "at": [
-            "weapon"
-          ],
-          "set": 1,
-          "slot": {
-            "en": "Trap",
-            "zh-rCN": "陷阱武器"
-          },
-          "want": {
-            "en": "A bought {base:Lead Trap} with physical damage and trap skill levels.",
-            "zh-rCN": "买一把 {base:Lead Trap}，要物理伤害和陷阱技能等级。"
-          },
-          "why": {
-            "en": "The second explosion comes with the base; you only pay for the damage.",
-            "zh-rCN": "再炸一次是底子自带的，花钱只买伤害词缀。"
-          },
-          "when": {
-            "en": "Level 48.",
-            "zh-rCN": "48 级。"
-          },
-          "bases": [
-            "Lead Trap"
-          ],
-          "search": {
-            "category": "weapon.trap",
-            "stats": [
-              "explicit|#% increased Physical Damage",
-              "explicit|Adds # to # Physical Damage",
-              "explicit|# to Level of all Trap Skills",
-              "explicit|Adds # to # Fire Damage",
-              "explicit|Adds # to # Cold Damage",
-              "explicit|Adds # to # Lightning Damage"
-            ],
-            "atLeast": 2
-          },
-          "only": "rich"
-        },
-        {
-          "at": [
-            "body",
-            "helmet",
-            "belt"
-          ],
-          "slot": {
-            "en": "Helmet, body armour and belt",
-            "zh-rCN": "头盔、胸甲和腰带"
-          },
-          "want": {
-            "en": "Evasion and energy shield on the body, life and resistances on the others.",
-            "zh-rCN": "胸甲看闪避和能量护盾，另外两件看生命和抗性。"
-          },
-          "why": {
-            "en": "Gold from sold rares buys gambles for exactly these slots.",
-            "zh-rCN": "卖黄装的金币，就拿来赌这几个部位。"
-          },
-          "when": {
-            "en": "Whenever you have the gold.",
-            "zh-rCN": "金币够了就赌。"
-          },
-          "search": {
-            "category": "armour.helmet",
-            "stats": [
-              "pseudo|+# total maximum Life",
-              "pseudo|+#% total Elemental Resistance"
-            ],
-            "atLeast": 2
-          }
-        },
-        {
-          "at": [
-            "boots"
-          ],
-          "slot": {
-            "en": "Boots",
-            "zh-rCN": "鞋子"
-          },
-          "want": {
-            "en": "Movement speed, now with life or a resistance as well.",
-            "zh-rCN": "移速，现在可以再要生命或抗性。"
-          },
-          "why": {
-            "en": "The speed stays; the rest is what you improve.",
-            "zh-rCN": "移速不能丢，提升的是其他词缀。"
-          },
-          "when": {
-            "en": "Only for a pair with at least the same speed.",
-            "zh-rCN": "移速不低于现在这双才换。"
-          },
-          "search": {
-            "category": "armour.boots",
-            "stats": [
-              "explicit|#% increased Movement Speed"
-            ],
-            "atLeast": 1
-          }
-        },
-        {
-          "at": [
-            "ring",
-            "gloves"
-          ],
-          "slot": {
-            "en": "Gloves and rings",
-            "zh-rCN": "手套和戒指"
-          },
-          "want": {
-            "en": "Life and resistances may now take the place of added damage.",
-            "zh-rCN": "现在可以用生命和抗性替掉附加伤害。"
-          },
-          "why": {
-            "en": "Your weapon has grown; an old line of added damage no longer counts for much.",
-            "zh-rCN": "武器强了，老的附加伤害词缀就不明显了。"
-          },
-          "search": {
-            "category": "accessory.ring",
-            "stats": [
-              "pseudo|+# total maximum Life",
-              "pseudo|+#% total Elemental Resistance",
-              "explicit|Adds # to # Physical Damage to Attacks",
-              "explicit|Adds # to # Cold damage to Attacks"
-            ],
-            "atLeast": 2
-          }
-        },
-        {
-          "at": [
-            "flask"
-          ],
-          "slot": {
-            "en": "Flasks",
-            "zh-rCN": "药剂"
-          },
-          "want": {
-            "en": "Life with instant recovery.",
-            "zh-rCN": "生命药剂带立即回复。"
-          },
-          "why": {
-            "en": "The Lady of Justice in {area:G4_5_1} makes it heal 30% more.",
-            "zh-rCN": "{area:G4_5_1} 的正义女神还能让它多回 30%。"
-          },
-          "when": {
-            "en": "Level 50.",
-            "zh-rCN": "50 级。"
-          },
-          "bases": [
-            "Transcendent Life Flask",
-            "Transcendent Mana Flask"
-          ],
-          "search": {
-            "category": "flask.life",
-            "stats": [
-              "explicit|#% of Recovery applied Instantly"
-            ],
-            "atLeast": 1
-          }
-        }
-      ],
-      "steps": [
         {
           "id": "shark",
           "text": {
@@ -3087,84 +2208,22 @@
             "en": "{area:G4_5_1}: monsters drop the chapel key. Inside, choose 30% more life from flasks.",
             "zh-rCN": "{area:G4_5_1}：教堂钥匙由怪物随机掉落。进去选药剂生命回复提高 30%。"
           }
-        },
-        {
-          "id": "levels",
-          "text": {
-            "en": "{area:G4_town}: raise {gem:Concussive Trap} first, then {gem:Freezing Trap}, and look at {gem:Frost Bomb} before each boss.",
-            "zh-rCN": "{area:G4_town}：未切割宝石先升 {gem:Concussive Trap}，再升 {gem:Freezing Trap}。每次打首领前看一眼 {gem:Frost Bomb} 的等级。"
-          }
         }
       ],
       "spike": {
-        "en": "A trap of level 45 or 48: the largest jump between {gem:Null Trap} and the third trial.",
-        "zh-rCN": "45 或 48 级的陷阱：{gem:Null Trap} 之后，第三次试炼之前，提升最大的就是它。"
-      },
-      "ready": {
-        "before": {
-          "en": "Act 5",
-          "zh-rCN": "进第 5 章"
-        },
-        "have": [
-          {
-            "text": {
-              "en": "A trap of level 45 or more",
-              "zh-rCN": "45 级以上的陷阱"
-            },
-            "only": "start"
-          },
-          {
-            "text": {
-              "en": "A {base:Lead Trap} with physical damage",
-              "zh-rCN": "带物理伤害的 {base:Lead Trap}"
-            },
-            "only": "rich"
-          },
-          {
-            "text": {
-              "en": "Flasks of level 50",
-              "zh-rCN": "50 级的药剂"
-            }
-          },
-          {
-            "text": {
-              "en": "{gem:Shroud}, then four {gem:Concussive Trap}, without looking at the keys",
-              "zh-rCN": "不看键盘也能按出 {gem:Shroud} 接四个 {gem:Concussive Trap}"
-            }
-          }
-        ]
+        "en": "{gem:Null Trap} at level 41, together with {gem:Scrap Collector}: packs explode, and there is always a trap to throw.",
+        "zh-rCN": "41 级的 {gem:Null Trap}，加上 {gem:Scrap Collector}：小怪成片爆炸，陷阱也一直有得扔。"
       },
       "wrong": [
         {
           "problem": {
-            "en": "The oldest traps vanish while you lay more.",
-            "zh-rCN": "放新陷阱时，先放的不见了。"
+            "en": "The freeze ends before the shatter.",
+            "zh-rCN": "还没炸，冰冻就结束了。"
           },
           "fix": {
-            "en": "The limit: seven on the ground, eight with {passive:Clever Construction}. Let the {gem:Shrapnel Trap} go off before you lay the rest.",
-            "zh-rCN": "到上限了：地上最多七个，点了 {passive:Clever Construction} 是八个。等 {gem:Shrapnel Trap} 炸完再放后面的。"
+            "en": "{gem:Deep Freeze} is missing on {gem:Freezing Trap}, or you lay the traps too late. Press {gem:Shroud} as soon as you see the ice.",
+            "zh-rCN": "{gem:Freezing Trap} 没连 {gem:Deep Freeze}，或者陷阱放晚了。一看到结冰就按 {gem:Shroud}。"
           }
-        },
-        {
-          "problem": {
-            "en": "You lay four {gem:Concussive Trap} and only some of them shatter.",
-            "zh-rCN": "放了四个 {gem:Concussive Trap}，只有一部分炸出冰。"
-          },
-          "fix": {
-            "en": "Without {passive:Specialty Sapper} a boss's {term:freeze} is good for three. Check that you still have it.",
-            "zh-rCN": "没点 {passive:Specialty Sapper} 时，首领的一次{term:freeze}只够炸三次。看看天赋还在不在。"
-          }
-        },
-        {
-          "problem": {
-            "en": "You die to groups, with full traps.",
-            "zh-rCN": "陷阱还没扔完就被一群怪围死。"
-          },
-          "fix": {
-            "en": "Throw first, then go in. One {gem:Freezing Trap} ahead of you at every corner.",
-            "zh-rCN": "先扔再进。每个拐角都先往前扔一个 {gem:Freezing Trap}。"
-          },
-          "kills": true
         }
       ]
     },
@@ -3181,8 +2240,8 @@
         "6"
       ],
       "goal": {
-        "en": "Weapon set points are plentiful now. Move the trap passives into set 1, {term:exposure} into set 2, and spend what comes free on frozen enemies.",
-        "zh-rCN": "武器组天赋点越来越多。陷阱相关的挪到组一，{term:exposure}相关的点在组二，省出来的普通点拿去加强打冰冻敌人的伤害。"
+        "en": "Weapon set points are plentiful now: the trap passives move into set 1, {term:exposure} into set 2. The author ends here and changes to an endgame build after the campaign.",
+        "zh-rCN": "武器组天赋点够多了：陷阱相关的挪到组一，{term:exposure}相关的点在组二。作者写到这里为止，打完剧情就换后期构筑。"
       },
       "links": [
         {
@@ -3411,6 +2470,16 @@
         },
         {
           "names": [
+            "Blinding Strike"
+          ],
+          "set": 1,
+          "why": {
+            "en": "20% attack damage for the traps, and a little stun buildup.",
+            "zh-rCN": "陷阱吃到 20% 攻击伤害，外加一点晕眩积累。"
+          }
+        },
+        {
+          "names": [
             "Stripped Defences"
           ],
           "set": 2,
@@ -3418,8 +2487,35 @@
             "en": "{gem:Frost Bomb} is in set 2 now: its {term:exposure} takes 5% more off resistances.",
             "zh-rCN": "{gem:Frost Bomb} 现在放组二，它的{term:exposure}多降 5% 抗性。"
           }
+        },
+        {
+          "names": [
+            "Tenfold Attacks"
+          ],
+          "why": {
+            "en": "Attack speed, so the traps leave your hand sooner inside one freeze, and 10 strength for the support gems.",
+            "zh-rCN": "加攻速，一次冰冻里陷阱扔得更快。还给 10 点力量，辅助宝石用得上。"
+          }
+        },
+        {
+          "names": [
+            "Overexposure"
+          ],
+          "set": 2,
+          "why": {
+            "en": "{term:exposure} is 40% stronger.",
+            "zh-rCN": "{term:exposure}效果强 40%。"
+          }
         }
       ],
+      "tree": {
+        "nodes": [4664, 4959, 7576, 10364, 11604, 12925, 14446, 14725, 16387, 17088, 19722, 20380, 22713, 24647, 24958, 25971, 27834, 30643, 31765, 33866, 34233, 34449, 34912, 36479, 36778, 37688, 42750, 42857, 43938, 47976, 49220, 49652, 50121, 50635, 51741, 53287, 56045, 57821, 59538, 61196, 63659],
+        "unordered": true,
+        "sets": [
+          [1420, 7054, 11252, 20916, 21746, 25070, 27910, 29474, 29726, 32683, 35304, 36931, 37250, 37691, 38676, 39911, 43691, 46782, 47009, 53149, 53698, 53938, 55114, 56453],
+          [5936, 6950, 8569, 8616, 11672, 14543, 22439, 24035, 25101, 30634, 31950, 33922, 40783, 44498, 46819, 47177, 48198, 49512, 49804, 52199, 57710, 58329, 63064, 65437]
+        ]
+      },
       "gear": [
         {
           "at": [
@@ -3431,25 +2527,17 @@
             "zh-rCN": "陷阱武器"
           },
           "want": {
-            "en": "A new one at level 54 or 57, by damage per second.",
-            "zh-rCN": "54 或 57 级换一把，还是看每秒伤害。"
+            "en": "The highest damage per second. In order: increased physical damage, added physical damage, levels of all trap skills, added elemental damage.",
+            "zh-rCN": "每秒伤害最高的。词缀依次看：物理伤害提高、附加物理伤害、所有陷阱技能等级、附加元素伤害。"
           },
           "why": {
-            "en": "The {base:Clockwork Trap} holds one more use of every trap skill. That helps clearing and bosses alike.",
-            "zh-rCN": "{base:Clockwork Trap} 让每种陷阱技能多存一次，清怪和打首领都有用。"
-          },
-          "when": {
-            "en": "{base:Medallion Trap} from 54, {base:Clockwork Trap} from 57.",
-            "zh-rCN": "54 级能用 {base:Medallion Trap}，57 级能用 {base:Clockwork Trap}。"
+            "en": "Runes and quality add a lot: count them when you compare. Iron runes go here.",
+            "zh-rCN": "比较的时候别忘了符文和品质，差距很大。加物理的符文都镶在这里。"
           },
           "instead": {
-            "en": "Stay with the one from act 4, with its quality at 20%.",
-            "zh-rCN": "先用第 4 章那把，品质做到 20%。"
+            "en": "A vendor's trap with a high roll of increased physical damage is worth buying.",
+            "zh-rCN": "商人那里有物理伤害提高数值高的，就买下来。"
           },
-          "bases": [
-            "Medallion Trap",
-            "Clockwork Trap"
-          ],
           "search": {
             "category": "weapon.trap",
             "stats": [
@@ -3461,68 +2549,20 @@
               "explicit|Adds # to # Lightning Damage"
             ],
             "atLeast": 1
-          },
-          "only": "start"
-        },
-        {
-          "at": [
-            "weapon"
-          ],
-          "set": 1,
-          "slot": {
-            "en": "Trap",
-            "zh-rCN": "陷阱武器"
-          },
-          "want": {
-            "en": "A bought {base:Clockwork Trap}: physical damage and trap skill levels.",
-            "zh-rCN": "买一把 {base:Clockwork Trap}：物理伤害加陷阱技能等级。"
-          },
-          "why": {
-            "en": "It is the one you go into maps with.",
-            "zh-rCN": "进异界就用它。"
-          },
-          "when": {
-            "en": "Level 57.",
-            "zh-rCN": "57 级。"
-          },
-          "bases": [
-            "Clockwork Trap"
-          ],
-          "search": {
-            "category": "weapon.trap",
-            "stats": [
-              "explicit|#% increased Physical Damage",
-              "explicit|Adds # to # Physical Damage",
-              "explicit|# to Level of all Trap Skills",
-              "explicit|Adds # to # Fire Damage",
-              "explicit|Adds # to # Cold Damage",
-              "explicit|Adds # to # Lightning Damage"
-            ],
-            "atLeast": 2
-          },
-          "only": "rich"
+          }
         },
         {
           "at": [
             "helmet",
-            "body",
             "belt"
           ],
           "slot": {
-            "en": "Helmet, body armour and belt",
-            "zh-rCN": "头盔、胸甲和腰带"
+            "en": "Helmet and belt",
+            "zh-rCN": "头盔和腰带"
           },
           "want": {
-            "en": "Resistances now, along with life or energy shield.",
-            "zh-rCN": "现在要认真补抗性，同时带生命或能量护盾。"
-          },
-          "why": {
-            "en": "Through the campaign you could do without. Maps are what you are filling them up for.",
-            "zh-rCN": "剧情里不满也能过，现在补是为了进异界。"
-          },
-          "when": {
-            "en": "In act 6 at the latest.",
-            "zh-rCN": "最晚第 6 章补完。"
+            "en": "High life, then resistances. On the belt also Strength.",
+            "zh-rCN": "先要高生命，再要抗性。腰带带力量也好。"
           },
           "search": {
             "category": "armour.helmet",
@@ -3536,27 +2576,29 @@
         {
           "at": [
             "ring",
-            "amulet"
+            "gloves"
           ],
           "slot": {
-            "en": "Rings and amulet",
-            "zh-rCN": "戒指和项链"
+            "en": "Rings and gloves",
+            "zh-rCN": "戒指和手套"
           },
           "want": {
-            "en": "Whatever attribute and resistance is still missing.",
-            "zh-rCN": "还缺什么属性和抗性就补什么。"
+            "en": "Damage added to attacks, physical or elemental. Then attack speed on gloves, life, resistances.",
+            "zh-rCN": "攻击附加伤害，物理和元素都行。然后是手套上的攻速、生命、抗性。"
           },
           "why": {
-            "en": "These two change without spoiling anything else you wear.",
-            "zh-rCN": "换这两个部位不影响其他装备。"
+            "en": "It counts for most in act 1. Keep rings of other resistances for bosses.",
+            "zh-rCN": "第 1 章最明显。不同抗性的戒指留着打首领。"
           },
           "search": {
             "category": "accessory.ring",
             "stats": [
-              "pseudo|+# total maximum Life",
-              "pseudo|+#% total Elemental Resistance"
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "explicit|Adds # to # Cold damage to Attacks",
+              "explicit|Adds # to # Fire damage to Attacks",
+              "explicit|Adds # to # Lightning damage to Attacks"
             ],
-            "atLeast": 2
+            "atLeast": 1
           }
         },
         {
@@ -3568,16 +2610,12 @@
             "zh-rCN": "鞋子"
           },
           "want": {
-            "en": "Movement speed with a resistance.",
-            "zh-rCN": "移速加抗性。"
-          },
-          "why": {
-            "en": "Speed first, as ever.",
-            "zh-rCN": "还是移速优先。"
+            "en": "Movement speed. A magic pair with it beats a rare one without.",
+            "zh-rCN": "要移速。带移速的魔法鞋比没移速的稀有鞋好。"
           },
           "when": {
-            "en": "When you find better.",
-            "zh-rCN": "有更好的就换。"
+            "en": "Look at the vendor every level or two, and only change to another pair with movement speed.",
+            "zh-rCN": "每升一两级看一次商人，只换成同样带移速的。"
           },
           "search": {
             "category": "armour.boots",
@@ -3589,6 +2627,53 @@
         },
         {
           "at": [
+            "body"
+          ],
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "High evasion and energy shield; well rolled it beats life. Else life and resistances.",
+            "zh-rCN": "闪避和能量护盾要高，数值好的话比生命更优。没有就要生命和抗性。"
+          },
+          "when": {
+            "en": "Around level 30 to 40.",
+            "zh-rCN": "大约 30 到 40 级。"
+          },
+          "search": {
+            "category": "armour.chest",
+            "stats": [
+              "explicit|#% increased Evasion and Energy Shield",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 1
+          }
+        },
+        {
+          "at": [
+            "weapon"
+          ],
+          "set": 2,
+          "slot": {
+            "en": "Dagger",
+            "zh-rCN": "匕首"
+          },
+          "want": {
+            "en": "Any dagger.",
+            "zh-rCN": "随便什么匕首。"
+          },
+          "why": {
+            "en": "{gem:Shroud} works only with a dagger.",
+            "zh-rCN": "{gem:Shroud} 必须用匕首。"
+          },
+          "bases": [
+            "Crone Knife"
+          ]
+        },
+        {
+          "at": [
             "flask"
           ],
           "slot": {
@@ -3596,27 +2681,20 @@
             "zh-rCN": "药剂"
           },
           "want": {
-            "en": "The last size, life with instant recovery.",
-            "zh-rCN": "最大号，生命药剂带立即回复。"
+            "en": "Life: part of the recovery applied instantly. Mana: more recovered, or charges by themselves.",
+            "zh-rCN": "生命药剂要“立即回复”，魔力药剂要回复量提高，或自己回充能。"
           },
           "why": {
-            "en": "These two you take into maps.",
-            "zh-rCN": "这两瓶直接带进异界。"
-          },
-          "when": {
-            "en": "Level 60.",
-            "zh-rCN": "60 级。"
+            "en": "All your recovery in the campaign comes from flasks.",
+            "zh-rCN": "剧情里的回复全靠药剂。"
           },
           "bases": [
             "Ultimate Life Flask",
             "Ultimate Mana Flask"
           ],
-          "search": {
-            "category": "flask.life",
-            "stats": [
-              "explicit|#% of Recovery applied Instantly"
-            ],
-            "atLeast": 1
+          "when": {
+            "en": "At level 60.",
+            "zh-rCN": "60 级换。"
           }
         }
       ],
@@ -3662,51 +2740,18 @@
             "en": "{area:G6_6_2}: the Beast. After it, maps.",
             "zh-rCN": "{area:G6_6_2}：打倒邪兽，之后就进异界。"
           }
+        },
+        {
+          "id": "asc3",
+          "text": {
+            "en": "Third trial: {passive:The Grand Heist}. Of the three it offers choose {gem:Cadigan's Masterwork}.",
+            "zh-rCN": "第三次试炼：{passive:The Grand Heist}。它给的三个里选 {gem:Cadigan's Masterwork}。"
+          }
         }
       ],
       "spike": {
         "en": "{passive:Thin Ice} and {passive:Heavy Frost}: everything you do to a frozen boss counts for more.",
         "zh-rCN": "{passive:Thin Ice} 和 {passive:Heavy Frost}：首领冻住以后，打什么都更疼。"
-      },
-      "ready": {
-        "before": {
-          "en": "The first {term:maps}",
-          "zh-rCN": "第一张{term:maps}"
-        },
-        "have": [
-          {
-            "text": {
-              "en": "Every quest that gives Spirit or passive points",
-              "zh-rCN": "给精魂和天赋点的任务全部做完"
-            }
-          },
-          {
-            "text": {
-              "en": "The {term:weaponset} of each skill checked",
-              "zh-rCN": "每个技能的{term:weaponset}都检查过"
-            }
-          },
-          {
-            "text": {
-              "en": "Fire, cold and lightning {term:resist} as close to 75% as you can",
-              "zh-rCN": "火、冰、电{term:resist}尽量接近 75%"
-            }
-          },
-          {
-            "text": {
-              "en": "A trap of level 54 or more",
-              "zh-rCN": "54 级以上的陷阱"
-            },
-            "only": "start"
-          },
-          {
-            "text": {
-              "en": "The {base:Clockwork Trap}",
-              "zh-rCN": "{base:Clockwork Trap}"
-            },
-            "only": "rich"
-          }
-        ]
       },
       "wrong": [
         {
@@ -3718,569 +2763,38 @@
             "en": "A trap is still tied to {term:weaponset} 2, where those points do not count. Tie all of them to 1.",
             "zh-rCN": "有陷阱还绑在{term:weaponset}二，那边吃不到这些点。全部绑到一。"
           }
-        },
-        {
-          "problem": {
-            "en": "The shattering traps go off, but without the 60%.",
-            "zh-rCN": "陷阱炸了，但没有那 60% 加成。"
-          },
-          "fix": {
-            "en": "You had no Darkness. {gem:Shroud} with {gem:Conceal} comes before {gem:Concussive Trap}, not after.",
-            "zh-rCN": "身上没有黑暗。要先按连了 {gem:Conceal} 的 {gem:Shroud}，再放 {gem:Concussive Trap}。"
-          }
-        },
-        {
-          "problem": {
-            "en": "A boss hits once and you are dead.",
-            "zh-rCN": "首领一下就把你打死。"
-          },
-          "fix": {
-            "en": "Look at what kind of damage it was and wear the ring for it. You only stand still while the boss is frozen.",
-            "zh-rCN": "看清是哪种伤害，换上对应抗性的戒指。只有首领冻着的时候才能站着不动。"
-          },
-          "kills": true
-        }
-      ]
-    },
-    {
-      "id": "maps",
-      "name": {
-        "en": "Early maps",
-        "zh-rCN": "前期异界"
-      },
-      "from": 65,
-      "to": 75,
-      "acts": [],
-      "goal": {
-        "en": "The same buttons. Fill the resistances, take the third ascendancy step, and wear a trap of level 67 or more.",
-        "zh-rCN": "按键不变。补满抗性，拿第三次升华，换上 67 级以上的陷阱。"
-      },
-      "links": [
-        {
-          "gems": [
-            "Concussive Trap",
-            "Concentrated Area",
-            "Elemental Armament II",
-            "Elemental Focus",
-            "Cold Attunement"
-          ],
-          "role": {
-            "en": "The damage on bosses.",
-            "zh-rCN": "打首领的伤害。"
-          },
-          "why": {
-            "en": "A fifth gem: {gem:Cold Attunement} adds cold and takes only from fire and lightning, which you hardly deal.",
-            "zh-rCN": "第五颗宝石：{gem:Cold Attunement} 加冰霜伤害，只扣火和闪电，那两样你本来就没多少。"
-          },
-          "set": 1
-        },
-        {
-          "gems": [
-            "Freezing Trap",
-            "Ice Bite II",
-            "Elemental Armament II",
-            "Deep Freeze"
-          ],
-          "role": {
-            "en": "Freezes, and clears.",
-            "zh-rCN": "冻住，也用来清怪。"
-          },
-          "why": {
-            "en": "{gem:Deep Freeze} keeps the boss frozen longer: time to press {gem:Shroud} and lay all four {gem:Concussive Trap}.",
-            "zh-rCN": "{gem:Deep Freeze} 让首领冻得更久，来得及按 {gem:Shroud}，把四个 {gem:Concussive Trap} 摆好。"
-          },
-          "set": 1
-        },
-        {
-          "gems": [
-            "Shrapnel Trap",
-            "Brutality II",
-            "Rearm I",
-            "Concentrated Area"
-          ],
-          "role": {
-            "en": "Impales before the fight.",
-            "zh-rCN": "开打前铺穿刺。"
-          },
-          "why": {
-            "en": "You lay them where the boss will stand, so the smaller circle of {gem:Concentrated Area} costs nothing, and the harder hit stores more in each impale.",
-            "zh-rCN": "陷阱就摆在首领脚下，{gem:Concentrated Area} 范围变小没关系，打得更疼，每层穿刺存的伤害也更多。"
-          },
-          "set": 1
-        },
-        {
-          "gems": [
-            "Null Trap",
-            "Chaos Attunement",
-            "Magnified Area II",
-            "Rearm II"
-          ],
-          "role": {
-            "en": "On packs, with {gem:Freezing Trap}.",
-            "zh-rCN": "清怪时和 {gem:Freezing Trap} 一起扔。"
-          },
-          "why": {
-            "en": "What it hits is engulfed in darkness and explodes when it dies or is held still, and a freeze does hold it. The remains give Darkness, which your next attack from stealth spends for damage.",
-            "zh-rCN": "被打中的怪会陷入黑暗，死掉或动不了时就会爆炸，冻住也算。炸完留下的东西能捡黑暗，下次从潜行出手时加伤害。"
-          },
-          "set": 1
-        },
-        {
-          "gems": [
-            "Freezing Mark",
-            "Prolonged Duration I",
-            "Eternal Mark"
-          ],
-          "role": {
-            "en": "Every boss, every rare.",
-            "zh-rCN": "首领和精英都挂。"
-          },
-          "why": {
-            "en": "With {gem:Eternal Mark} it stays after the first freeze, and helps with the second as well.",
-            "zh-rCN": "有 {gem:Eternal Mark}，第一次冻住后印记还在，第二次冻也能用上。"
-          },
-          "set": 1
-        },
-        {
-          "gems": [
-            "Frost Bomb",
-            "Potent Exposure"
-          ],
-          "role": {
-            "en": "Before the freeze.",
-            "zh-rCN": "冻住之前放。"
-          },
-          "why": {
-            "en": "Tie it to weapon set 2: that set's passives are the ones that later make {term:exposure} stronger.",
-            "zh-rCN": "绑在武器组二：之后加强{term:exposure}的天赋都点在这一组。"
-          },
-          "set": 2
-        },
-        {
-          "gems": [
-            "Elemental Weakness",
-            "Prolonged Duration I",
-            "Efficiency I"
-          ],
-          "role": {
-            "en": "The curse for bosses.",
-            "zh-rCN": "打首领的诅咒。"
-          },
-          "why": {
-            "en": "Cast it with {gem:Frost Bomb}, before the first {gem:Freezing Trap}.",
-            "zh-rCN": "和 {gem:Frost Bomb} 一起放，在第一个 {gem:Freezing Trap} 之前。"
-          },
-          "set": 2
-        },
-        {
-          "gems": [
-            "Shroud",
-            "Conceal"
-          ],
-          "role": {
-            "en": "Movement, traps back, and more damage.",
-            "zh-rCN": "赶路、还陷阱，还加伤害。"
-          },
-          "why": {
-            "en": "{gem:Conceal} gives Darkness each time you enter stealth, and the attack that breaks stealth spends it for more damage: 60% more with a full 30.",
-            "zh-rCN": "有 {gem:Conceal}，每次进潜行都会得到黑暗，打破潜行的那次攻击会用掉它来加伤害，攒满 30 层就是总伤害多 60%。"
-          },
-          "set": 2
-        },
-        {
-          "gems": [
-            "Herald of Ice",
-            "Magnified Area I",
-            "Elemental Armament I"
-          ],
-          "role": {
-            "en": "Always on.",
-            "zh-rCN": "常开。"
-          },
-          "why": {
-            "en": "30 Spirit. The bursts clear what the traps leave.",
-            "zh-rCN": "占 30 精魂。陷阱漏掉的小怪靠它炸。"
-          }
-        },
-        {
-          "gems": [
-            "Scrap Collector",
-            "Harmonic Remnants II"
-          ],
-          "role": {
-            "en": "Always on, once you have 60 Spirit.",
-            "zh-rCN": "精魂够 60 后常开。"
-          },
-          "why": {
-            "en": "Traps leave scrap behind; four pieces make one more use for a trap. {gem:Harmonic Remnants II} picks it up from further away.",
-            "zh-rCN": "陷阱炸完会留下废料，捡四个换一次陷阱。{gem:Harmonic Remnants II} 让你隔得远也能捡到。"
-          }
-        },
-        {
-          "gems": [
-            "Dart Traps",
-            "Living Lightning II",
-            "Chain II",
-            "Fork"
-          ],
-          "role": {
-            "en": "Goes off by itself, from the second trial.",
-            "zh-rCN": "第二次试炼给的，自己触发。"
-          },
-          "why": {
-            "en": "Every trap that goes off also shoots four darts. {gem:Fork} and {gem:Chain II} send them on to more enemies, and {gem:Living Lightning II} adds bolts of lightning if a weapon or ring gives you lightning damage. Nothing to press.",
-            "zh-rCN": "每个陷阱炸开时还会射四支镖。{gem:Fork} 和 {gem:Chain II} 让镖打到更多怪，武器或戒指带闪电伤害时，{gem:Living Lightning II} 再加几道闪电。不用按键。"
-          }
-        }
-      ],
-      "main": [
-        {
-          "clear": "Freezing Trap",
-          "boss": "Concussive Trap"
-        }
-      ],
-      "passives": [
-        {
-          "names": [
-            "Tenfold Attacks"
-          ],
-          "why": {
-            "en": "Attack speed, so the traps leave your hand sooner inside one freeze, and 10 strength for the support gems.",
-            "zh-rCN": "加攻速，一次冰冻里陷阱扔得更快。还给 10 点力量，辅助宝石用得上。"
-          }
-        },
-        {
-          "names": [
-            "Overexposure"
-          ],
-          "set": 2,
-          "why": {
-            "en": "{term:exposure} is 40% stronger.",
-            "zh-rCN": "{term:exposure}效果强 40%。"
-          }
-        }
-      ],
-      "gear": [
-        {
-          "at": [
-            "helmet",
-            "body",
-            "belt"
-          ],
-          "slot": {
-            "en": "Helmet, body armour and belt",
-            "zh-rCN": "头盔、胸甲和腰带"
-          },
-          "want": {
-            "en": "Fire, cold and lightning resistance at 75%, then life and energy shield.",
-            "zh-rCN": "火、冰、电抗性补到 75%，再堆生命和能量护盾。"
-          },
-          "why": {
-            "en": "Now it comes before damage: the campaign forgave the gap.",
-            "zh-rCN": "现在它比伤害优先，剧情里缺一点还能混过去。"
-          },
-          "when": {
-            "en": "Before you raise the tier of your maps.",
-            "zh-rCN": "打更高阶的图之前。"
-          },
-          "search": {
-            "category": "armour.helmet",
-            "stats": [
-              "pseudo|+# total maximum Life",
-              "pseudo|+#% total Elemental Resistance"
-            ],
-            "atLeast": 2
-          }
-        },
-        {
-          "at": [
-            "weapon"
-          ],
-          "set": 1,
-          "slot": {
-            "en": "Trap",
-            "zh-rCN": "陷阱武器"
-          },
-          "want": {
-            "en": "A {base:Jaw Trap} from 67, with increased physical damage; an {base:Amphora Trap} from 72 if it shows more.",
-            "zh-rCN": "67 级起用 {base:Jaw Trap}，要物理伤害提高；72 级的 {base:Amphora Trap} 每秒伤害更高就换。"
-          },
-          "why": {
-            "en": "The bases from 67 on hit much harder than those of the campaign.",
-            "zh-rCN": "67 级以后的底子，比剧情里的高一大截。"
-          },
-          "when": {
-            "en": "When its damage per second passes yours with the runes counted.",
-            "zh-rCN": "算上符文，每秒伤害超过现在这把再换。"
-          },
-          "instead": {
-            "en": "The {base:Clockwork Trap} is good enough for early maps.",
-            "zh-rCN": "前期异界 {base:Clockwork Trap} 也够用。"
-          },
-          "bases": [
-            "Jaw Trap",
-            "Amphora Trap"
-          ],
-          "search": {
-            "category": "weapon.trap",
-            "stats": [
-              "explicit|#% increased Physical Damage",
-              "explicit|Adds # to # Physical Damage",
-              "explicit|# to Level of all Trap Skills",
-              "explicit|Adds # to # Fire Damage",
-              "explicit|Adds # to # Cold Damage",
-              "explicit|Adds # to # Lightning Damage"
-            ],
-            "atLeast": 1
-          },
-          "only": "start"
-        },
-        {
-          "at": [
-            "weapon"
-          ],
-          "set": 1,
-          "slot": {
-            "en": "Trap",
-            "zh-rCN": "陷阱武器"
-          },
-          "want": {
-            "en": "One bought trap with increased and added physical damage and trap skill levels.",
-            "zh-rCN": "买一把：物理伤害提高、附加物理、陷阱技能等级都有。"
-          },
-          "why": {
-            "en": "Nothing else you can buy adds as much.",
-            "zh-rCN": "花同样的钱，别的部位都没这个提升大。"
-          },
-          "when": {
-            "en": "Level 72.",
-            "zh-rCN": "72 级。"
-          },
-          "bases": [
-            "Amphora Trap"
-          ],
-          "search": {
-            "category": "weapon.trap",
-            "stats": [
-              "explicit|#% increased Physical Damage",
-              "explicit|Adds # to # Physical Damage",
-              "explicit|# to Level of all Trap Skills",
-              "explicit|Adds # to # Fire Damage",
-              "explicit|Adds # to # Cold Damage",
-              "explicit|Adds # to # Lightning Damage"
-            ],
-            "atLeast": 3
-          },
-          "only": "rich"
-        },
-        {
-          "at": [
-            "amulet"
-          ],
-          "slot": {
-            "en": "Amulet",
-            "zh-rCN": "项链"
-          },
-          "want": {
-            "en": "Levels of all skills if you are lucky; else attributes, life and resistances.",
-            "zh-rCN": "运气好有所有技能等级，没有就要属性、生命和抗性。"
-          },
-          "why": {
-            "en": "Skill levels are by far the best line here.",
-            "zh-rCN": "这个位置最好的词缀就是技能等级，差距很大。"
-          },
-          "search": {
-            "category": "accessory.amulet",
-            "stats": [
-              "explicit|# to Level of all Skills",
-              "pseudo|+# total maximum Life",
-              "pseudo|+#% total Elemental Resistance",
-              "pseudo|+# total to all Attributes"
-            ],
-            "atLeast": 2
-          }
-        },
-        {
-          "at": [
-            "boots"
-          ],
-          "slot": {
-            "en": "Boots",
-            "zh-rCN": "鞋子"
-          },
-          "want": {
-            "en": "Movement speed, life, resistance.",
-            "zh-rCN": "移速、生命、抗性。"
-          },
-          "why": {
-            "en": "The last pair of the campaign often lasts a while.",
-            "zh-rCN": "剧情最后那双往往还能穿很久。"
-          },
-          "when": {
-            "en": "Only for the same speed or more.",
-            "zh-rCN": "移速不低于现在的才换。"
-          },
-          "search": {
-            "category": "armour.boots",
-            "stats": [
-              "explicit|#% increased Movement Speed"
-            ],
-            "atLeast": 1
-          }
-        },
-        {
-          "at": [
-            "charm"
-          ],
-          "slot": {
-            "en": "Charm",
-            "zh-rCN": "咒符"
-          },
-          "want": {
-            "en": "One against freezing.",
-            "zh-rCN": "带一个防冰冻的。"
-          },
-          "why": {
-            "en": "For its time you cannot be frozen, and frozen you can neither dodge nor press {gem:Shroud}.",
-            "zh-rCN": "生效期间冻不住你。真被冻住，躲不了，也按不了 {gem:Shroud}。"
-          },
-          "bases": [
-            "Thawing Charm"
-          ]
-        }
-      ],
-      "steps": [
-        {
-          "id": "res",
-          "text": {
-            "en": "Resistances at 75% first, then life and energy shield, then damage.",
-            "zh-rCN": "先把抗性补到 75%，再堆生命和能量护盾，最后才是伤害。"
-          }
-        },
-        {
-          "id": "asc3",
-          "text": {
-            "en": "Third trial: {passive:The Grand Heist}. It offers three things: choose {gem:Cadigan's Masterwork}.",
-            "zh-rCN": "第三次试炼：{passive:The Grand Heist}。它有三个选项，选 {gem:Cadigan's Masterwork}。"
-          }
-        },
-        {
-          "id": "points",
-          "text": {
-            "en": "Fill weapon set 2 up to its 24 points, what strengthens {term:exposure} first. Set 1 has all it needs with 21: put the other three into attack damage beside {passive:Concussive Attack}.",
-            "zh-rCN": "组二的 24 点点满，先点{term:exposure}相关的。组一 21 点就齐了，剩下 3 点点在 {passive:Concussive Attack} 旁边的攻击伤害上。"
-          }
-        },
-        {
-          "id": "end",
-          "text": {
-            "en": "This guide ends at early maps. From here on, choose a build made for later maps.",
-            "zh-rCN": "这篇攻略到前期异界为止，之后换一套专门打高阶图的构筑。"
-          }
-        }
-      ],
-      "spike": {
-        "en": "A trap of level 67 or more, then {gem:Cadigan's Masterwork}.",
-        "zh-rCN": "67 级以上的陷阱，然后是 {gem:Cadigan's Masterwork}。"
-      },
-      "ready": {
-        "before": {
-          "en": "Harder {term:maps}",
-          "zh-rCN": "更高阶的{term:maps}"
-        },
-        "have": [
-          {
-            "text": {
-              "en": "75% fire, cold and lightning {term:resist}",
-              "zh-rCN": "火、冰、电{term:resist} 75%"
-            }
-          },
-          {
-            "text": {
-              "en": "The third ascendancy trial done",
-              "zh-rCN": "第三次升华试炼打完"
-            }
-          },
-          {
-            "text": {
-              "en": "A {base:Thawing Charm}",
-              "zh-rCN": "一个 {base:Thawing Charm}"
-            }
-          },
-          {
-            "text": {
-              "en": "A trap of level 67 or more",
-              "zh-rCN": "67 级以上的陷阱"
-            },
-            "only": "start"
-          },
-          {
-            "text": {
-              "en": "The trap you will keep, bought",
-              "zh-rCN": "准备长期用的陷阱已经买好"
-            },
-            "only": "rich"
-          }
-        ]
-      },
-      "wrong": [
-        {
-          "problem": {
-            "en": "Maps in which nothing freezes.",
-            "zh-rCN": "有的图什么都冻不住。"
-          },
-          "fix": {
-            "en": "Read the map first: avoid monsters with a higher ailment threshold. Without a {term:freeze} most of your damage is gone.",
-            "zh-rCN": "开图前看词缀，避开怪物异常状态门槛提高的。没有{term:freeze}，伤害就没了一大半。"
-          }
-        },
-        {
-          "problem": {
-            "en": "You step out of stealth into a pack and die.",
-            "zh-rCN": "潜行一结束就在怪堆里，然后死了。"
-          },
-          "fix": {
-            "en": "Dash through them with {gem:Shroud}, not into them. The traps you left behind do the work.",
-            "zh-rCN": "用 {gem:Shroud} 要穿过去，别停在怪堆里，身后的陷阱会解决它们。"
-          },
-          "kills": true
-        },
-        {
-          "problem": {
-            "en": "A boss resists the second freeze.",
-            "zh-rCN": "首领第二次冻不上。"
-          },
-          "fix": {
-            "en": "Dodge and lay impales with {gem:Shrapnel Trap} until your traps are back, then the whole opening again.",
-            "zh-rCN": "先躲技能，用 {gem:Shrapnel Trap} 补穿刺，等陷阱转好，再来一遍完整起手。"
-          }
         }
       ]
     }
   ],
   "unverified": [
     {
-      "en": "We could not find how much Spirit {gem:Cadigan's Masterwork} takes. Read it in the game before you choose it.",
-      "zh-rCN": "{gem:Cadigan's Masterwork} 占多少精魂我们没查到，选之前在游戏里看一眼。"
+      "en": "The author's guide ends with the campaign; for maps they change to another build.",
+      "zh-rCN": "作者只写到剧情结束，进异界就换另一套构筑。"
     },
     {
-      "en": "Our source does not say where the last two ascendancy points go. We have not played this build ourselves.",
-      "zh-rCN": "最后两点升华点哪里，我们参考的攻略没写。这套构筑我们也没有亲自打过。"
+      "en": "The author gives one set of links and one passive tree for each range of levels (1-5, 6-14, 15-30, 31-51, 52+), and no order for the points.",
+      "zh-rCN": "作者按等级段（1-5、6-14、15-30、31-51、52+）各给一套连线和一棵天赋树，没有说先点哪些。"
+    },
+    {
+      "en": "For the third trial the author's first section names {passive:Target: Maligaro's Workshop}, the last one {gem:Cadigan's Masterwork}. The files have {passive:The Grand Heist}, so we follow the last.",
+      "zh-rCN": "第三次试炼，作者开头写的是 {passive:Target: Maligaro's Workshop}，最后一段写的是 {gem:Cadigan's Masterwork}。文件里点的是 {passive:The Grand Heist}，这里按最后一段。"
+    },
+    {
+      "en": "The author names no trap base after the one of level 16, only the highest damage per second.",
+      "zh-rCN": "16 级以后用哪种陷阱，作者没有点名，只说看每秒伤害。"
+    },
+    {
+      "en": "We could not find how much Spirit {gem:Cadigan's Masterwork} takes. Read it in the game before you choose it.",
+      "zh-rCN": "{gem:Cadigan's Masterwork} 占多少精魂我们没查到，选之前在游戏里看一眼。"
     }
   ],
   "ours": [
-    "How the source's level ranges (1-5, 6-14, 15-30, 31-51, 52+) are laid on the acts; early maps end at 75.",
-    "Trap bases after level 16 (26, 33, 45, 48, 54, 57, 67, 72): from the game's data; the source only says highest damage per second. Which of them each stage names is ours.",
-    "The rich variant: the source is a league start. Bought traps use its own order of modifiers; no unique trap exists in the data.",
+    "Which acts the source's level ranges are laid on: 1-15 act 1, 15-31 act 2, 31-52 acts 3 and 4, 52-65 acts 5 and 6.",
     "Weapon sets of skills before level 31: traps in set 1, dagger skills in set 2, because Shroud, Ethereal Knives and Viper Strike need a dagger.",
     "Why each support is linked, the stealth and trap limit rules, Darkness, scrap and Null Trap's explosion: from the game's own texts.",
     "Null Trap thrown with Freezing Trap on packs: the source only says that it replaces Fire Trap. The main skill for packs after level 41 is Freezing Trap, which the source names for clearing.",
     "Four Concussive Traps to a freeze explained by Specialty Sapper: the source says three to level 30 and four after.",
-    "Third trial placed in early maps; Tenfold Attacks placed there too. The source has both from level 52.",
-    "The Grand Heist with Cadigan's Masterwork: the source's build files and its last section; its first section names Maligaro's Workshop.",
-    "Which quest gives the uncut gem for Thunderstorm, Fire Trap and Null Trap: the campaign's data.",
-    "Gem level order in act 4, exposure first among the points of weapon set 2, the boss checklists, and 75% resistance in maps.",
-    "Weapon set passives are the source files' (from level 15 and from 52); which act each comes in follows the points the campaign has given by then.",
-    "Blinding Strike, the last of set 1 in the source's file, is left out: with our way through the tree it takes one point more than the 24 of a set."
+    "Which quest gives the uncut gem for Thunderstorm, Fire Trap and Null Trap: the campaign's data."
   ]
 }
