@@ -6,7 +6,7 @@ import { Badge, TextArea } from "../ui";
 import { language } from "../editor/i18n";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
 import { areaLinks, type Facts, missedBefore, questsIn, questsOfAct, type Reward, rewardsIn } from "./core/facts";
-import { type GuideFile, laterGuides, textIn } from "./core/guide";
+import { type GuideFile, laterGuides, textIn, withoutFights } from "./core/guide";
 import { GuideText } from "./GuideText";
 import { BossPanel, hasLast, Medallion, PointPicture, RewardLine } from "./pictures";
 import { noteOn, presetUsed, setNote } from "./presets";
@@ -24,14 +24,14 @@ export const rewardKinds = () => new Set<string>(levelingSettings().rewards);
 export function AreaLink(props: { campaign: Campaign; id: string; onArea: (id: string) => void }) {
   return (
     <View role="link" onPress={() => props.onArea(props.id)} accessibilityLabel={nameIn(props.campaign.areas[props.id].name, lang())} class="cursor-pointer rounded-sm hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring">
-      <Text class="text-sm text-primary underline">{nameIn(props.campaign.areas[props.id].name, lang())}</Text>
+      <Text class="text-sm text-foreground underline">{nameIn(props.campaign.areas[props.id].name, lang())}</Text>
     </View>
   );
 }
 
 /** What something gives, each with its picture, of the kinds the player asks for. */
 export function RewardTags(props: { game: Campaign["game"]; rewards: Reward[]; size?: number }) {
-  return <Each of={props.rewards.filter((r) => rewardKinds().has(r.kind))}>{(r) => <RewardLine game={props.game} reward={r()} size={props.size} class="text-gold" />}</Each>;
+  return <Each of={props.rewards.filter((r) => rewardKinds().has(r.kind))}>{(r) => <RewardLine game={props.game} reward={r()} size={props.size} />}</Each>;
 }
 
 /** An area as a way to go: its medallion, its name. */
@@ -40,7 +40,7 @@ export function AreaWay(props: { campaign: Campaign; facts: Facts; id: string; o
   return (
     <View role="link" onPress={() => props.onArea(props.id)} accessibilityLabel={name()} class="cursor-pointer flex-row items-center gap-2 rounded-sm border border-border bg-muted py-1 pl-1 pr-3 hover:border-trim-hi focus-visible:ring-2 focus-visible:ring-ring">
       <Medallion campaign={props.campaign} facts={props.facts} id={props.id} size={32} />
-      <Text class="text-sm text-primary">{name()}</Text>
+      <Text class="text-sm text-foreground">{name()}</Text>
     </View>
   );
 }
@@ -50,8 +50,8 @@ export function NotBeen(props: { campaign: Campaign; facts: Facts; id: string; v
   const missed = () => missedBefore(props.campaign, props.facts, props.campaign.acts.find((a) => a.areas.includes(props.id))?.areas ?? [], props.id, new Set([...props.visited, props.id]));
   return (
     <If when={missed().length}>
-      <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1 rounded-sm bg-warning/15 px-2 py-1.5" testID="leveling-missed">
-        <Text class="text-sm text-warning">{t("leveling.notBeen")}</Text>
+      <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1 px-1" testID="leveling-missed">
+        <Text class="text-sm text-muted-foreground">{t("leveling.notBeen")}</Text>
         <Each of={missed()} key={(id) => id}>
           {(id) => <AreaLink campaign={props.campaign} id={id()} onArea={props.onArea} />}
         </Each>
@@ -60,7 +60,7 @@ export function NotBeen(props: { campaign: Campaign; facts: Facts; id: string; v
   );
 }
 
-export const Heading = (props: { text: string }) => <Text class="text-sm font-semibold text-primary">{props.text}</Text>;
+export const Heading = (props: { text: string }) => <Text class="text-sm font-semibold text-foreground">{props.text}</Text>;
 
 /** What the guide says to do in an area later, each part headed by what comes before it. */
 export function LaterSteps(props: { campaign: Campaign; facts: Facts | undefined; file: GuideFile; id: string; now: string; onArea: (id: string) => void }) {
@@ -79,7 +79,7 @@ export function LaterSteps(props: { campaign: Campaign; facts: Facts | undefined
               {(id) => <AreaLink campaign={props.campaign} id={id()} onArea={props.onArea} />}
             </Each>
           </View>
-          <GuideText text={textIn(l().text, lang())} link={links()} onArea={props.onArea} campaign={props.campaign} facts={props.facts} />
+          <GuideText text={withoutFights(textIn(l().text, lang()))} link={links()} onArea={props.onArea} campaign={props.campaign} facts={props.facts} />
         </View>
       )}
     </Each>

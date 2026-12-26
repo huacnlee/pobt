@@ -236,6 +236,38 @@ export function pieces(text: string): Piece[] {
   return out;
 }
 
+const SECTION = /^【[^】]*(?:Boss Info|信息|資訊|정보)】/i;
+const FIGHT = /^(?:Damage(?: type)?|Attributes?|Resist(?:s|ances?)|Weak(?:ness| to)|伤害类型|伤害|属性|抗性|弱点|傷害類型|傷害|屬性|弱點|피해 유형|피해|속성|저항|약점)\s*[:：]/;
+
+/** A guide's text without how a boss hits and what it resists, which the boss's own card says: those lines, and the
+ * whole paragraph ("Boss Info") where nothing else but the boss's name is in it. */
+export function withoutFights(text: string): string {
+  const bare = (line: string | undefined) => (line ?? "").replace(/<[^>]+>/g, "").trim();
+  const tags = (lines: string[]) => lines.flatMap((l) => l.match(/<[^>]+>/g) ?? []).join("");
+  const lines = text.split("\n");
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; ) {
+    let end = i;
+    while (end < lines.length && bare(lines[end])) end++;
+    const part = lines.slice(i, end);
+    const fight = part.map((l) => FIGHT.test(bare(l)));
+    // a heading alone, or a name with the fight right under it, says nothing without it
+    const own = (l: string, k: number) => !fight[k] && !fight[k + 1] && bare(l).replace(SECTION, "") !== "";
+    if (fight.filter(Boolean).length < 2) out.push(...part);
+    else {
+      const kept = part.some(own) ? part.filter((_, k) => !fight[k]) : [];
+      // the colours opened and closed in what is left out stay in step
+      out.push(...kept.slice(0, -1), (kept.at(-1) ?? "") + tags(part.filter((l) => !kept.includes(l))));
+    }
+    if (end < lines.length) out.push(lines[end]);
+    i = end + 1;
+  }
+  const all = out.join("\n");
+  if (!bare(all)) return "";
+  // no empty line first or last, whatever colours stand around it
+  return all.replace(/^(?:\s|<[^>]+>)+|(?:\s|<[^>]+>)+$/g, (ends) => tags([ends]));
+}
+
 /** A guide's text as plain words (for speech): no colours, marks or bullets. */
 export const plainText = (text: string) =>
   pieces(text)

@@ -86,7 +86,7 @@ export interface RouteLayout {
 }
 
 /** The least room a station takes across, an area's height at its side, and the room under a row. */
-export const STATION = { width: 156, side: 48, gap: 20 };
+export const STATION = { width: 148, side: 48, gap: 20 };
 
 /** The stations laid in `width`: as many to a row as have room, each row going on from under the end of the one before
  * it (the first to the right, the next back to the left), as tall as its tallest: `tall` says a station's own height. */
@@ -129,8 +129,8 @@ export function lastingIn(facts: Facts, areas: string[]): Lasting[] {
   });
 }
 
-/** An act for a player: its way, where they are on it, where to go next, what they passed by (it is on the way to where
- * they are, or gives what stays), and all it gives that stays. */
+/** An act for a player: its way, where they are on it, where to go next, what they passed by of what stays with the
+ * character, and all it gives that stays. */
 export interface ActPlan {
   act: string;
   areas: string[];
@@ -150,8 +150,8 @@ export function planAct(campaign: Campaign, facts: Facts, act: string, here: str
   const lasting = lastingIn(facts, areas);
   const missed = new Set<string>();
   if (at >= 0 && followed) {
-    for (const id of missedBefore(campaign, facts, areas, here!, new Set([...visited, here!]))) missed.add(id);
     const gives = new Set(lasting.map((l) => l.area));
+    for (const id of missedBefore(campaign, facts, areas, here!, new Set([...visited, here!]))) if (gives.has(id)) missed.add(id);
     // what is entered from where they are is not passed by yet; nor from the town, which they go back to until the act's
     // last area (Act 4's islands, open one after another)
     const last = at === route!.length - 1;
