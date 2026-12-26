@@ -31,6 +31,50 @@ pub fn game_area() -> Value {
     Value::Null
 }
 
+/// Whose window is in front: "game", "pobt" (this program's) or "" (another's), for the hotkey to be held only while the
+/// game is played: held always, it would be taken from every other program. "game" off Windows, where it is not told.
+pub fn front() -> &'static str {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GetClassNameW, GetForegroundWindow, GetWindowThreadProcessId};
+        let mut class = [0u16; 32];
+        let mut pid = 0u32;
+        // SAFETY: plain calls; `class` is of the length given, `pid` is written by the call.
+        let len = unsafe {
+            let hwnd = GetForegroundWindow();
+            GetWindowThreadProcessId(hwnd, &mut pid);
+            GetClassNameW(hwnd, class.as_mut_ptr(), class.len() as i32)
+        };
+        if String::from_utf16_lossy(&class[..len.max(0) as usize]) == "POEWindowClass" {
+            "game"
+        } else if pid == std::process::id() {
+            "pobt"
+        } else {
+            ""
+        }
+    }
+    #[cfg(not(windows))]
+    "game"
+}
+
+/// Puts the game's window in front when this program's is (the price check's, clicked in): the keys pressed next are
+/// the game's. Whether the game is in front after it.
+pub fn to_game() -> bool {
+    #[cfg(windows)]
+    if front() == "pobt" {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowW, SetForegroundWindow};
+        let class: Vec<u16> = "POEWindowClass".encode_utf16().chain([0]).collect();
+        // SAFETY: plain calls; `class` ends with a NUL.
+        unsafe {
+            let hwnd = FindWindowW(class.as_ptr(), std::ptr::null());
+            if !hwnd.is_null() {
+                SetForegroundWindow(hwnd);
+            }
+        }
+    }
+    front() == "game"
+}
+
 /// The pointer on the screen and a mouse button down or not, `{ x, y, pressed }` (pixels); null off Windows.
 pub fn pointer() -> Value {
     #[cfg(windows)]

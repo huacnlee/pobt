@@ -148,7 +148,8 @@ build editor's page tabs: Market (opened first, the dearest items first), Prices
 editor's header (48pt, `card`, the title in gold Cinzel) and ends, where it shows prices, on the line saying they
 change and that POBT is not affiliated with Grinding Gear Games.
 
-**Numbers first**: prices, profits and changes in tabular figures, right-aligned, the unit (`c`, `div`) after them.
+**Numbers first**: prices, profits and changes in tabular figures, right-aligned, the currency's picture after them
+(`Price`, `Amount` of `src/market/ui/Price.tsx`; words only inside a sentence).
 **No promises**: every opportunity has its risk; the exact quote is the game's. **Everything for everyone**: no
 account, no locks.
 

@@ -112,6 +112,18 @@ export function startMods(item: CopiedItem, mods: ModFilter[], totals: PseudoMod
   ];
 }
 
+/** The search of an item as exactly as it is: its base and every mod of its own at its roll, not the totals they make. */
+export const exactFilters = (f: PriceFilters): PriceFilters => ({
+  ...f,
+  byBase: f.rarity === "nonunique" || f.byBase,
+  byCategory: false,
+  mods: f.mods.map((m) => (m.type === "pseudo" ? { ...m, on: false } : { ...m, on: true, min: m.value ?? m.min, max: null })),
+});
+
+/** Whether a search narrows what it finds enough to be asked as the item opens: by a name, a mod or a number, not a
+ * rare's base alone. */
+export const tellsApart = (f: PriceFilters): boolean => f.byName || f.mods.some((m) => m.on) || f.dps.on || f.gemLevel.on || (f.rarity !== "nonunique" && (f.byBase || f.byCategory));
+
 const range = (on: boolean, min: number | null | undefined, max: number | null = null): Range => ({ on, min: min ?? null, max });
 
 /** The search an item starts with: a unique by its name and base; a gem by its level and quality; a rare by its base

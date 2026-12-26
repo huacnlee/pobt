@@ -767,8 +767,13 @@ price:
   hotkey: 快捷键
   shortcut: 按键
   taken: 这个按键已被其他程序占用
-  hotkeyHint: "在游戏里把鼠标指向物品，按 %{keys}：POBT 会替你复制（游戏自己的高级复制 Ctrl+Alt+C，带每条词缀的阶级），并在游戏上方打开查价窗口，选好搜索条件后点搜索。"
-  elevated: "游戏以管理员身份运行（腾讯客户端如此），而 POBT 不是：Windows 不让 POBT 的 Ctrl+C 送到游戏。请关闭 POBT 后用「以管理员身份运行」启动，或在游戏里自己按 Ctrl+C 并打开「复制即查价」。"
+  hotkeyHint: "在游戏里把鼠标指向物品，按 %{keys}：POBT 会替你复制（游戏自己的高级复制 Ctrl+Alt+C，带每条词缀的阶级），并在游戏上方打开查价窗口显示价格。只有游戏在最前面时才占用这个按键，其他程序照常使用。"
+  auto: 打开时直接搜索
+  autoHint: 用默认勾选的条件自动搜一次。关闭后，点「搜索」才会查询。没有勾选任何能区分物品的条件时，总是等你点「搜索」。
+  preset:
+    quick: 快速
+    exact: 精确
+  elevated: "游戏以管理员身份运行（腾讯客户端如此），而 POBT 不是：Windows 不让 POBT 的 Ctrl+C 送到游戏。请关闭 POBT 重新启动，并在 Windows 询问时选「是」，或在游戏里自己按 Ctrl+C 并打开「复制即查价」。"
   watch: 复制即查价
   watchHint: 监视剪贴板：你在游戏里用 Ctrl+C（Ctrl+Alt+C 带词缀阶级）复制的每件物品都会打开查价。
   last: 最近查价

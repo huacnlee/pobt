@@ -4,6 +4,9 @@
 // (POBT Pro's screen offers it), the command palette's entries, and what runs as the build service starts or the accounts change. The free app
 // registers its own pages here too; a group with no page is not shown. Pro registers its parts in `registerPro` (src/pro/index.tsx, a no-op in the free app).
 import { type JSX, signal } from "nsh";
+import type { Listing } from "../pricecheck/core/listing";
+import type { PriceFilters } from "../pricecheck/core/price";
+import type { Checked } from "../pricecheck/store";
 import type { IconName } from "../ui/icon";
 
 /** The build editor's groups of pages, each a tab. */
@@ -159,6 +162,22 @@ export function registerBuildOverlay(o: BuildOverlay | null) {
 }
 
 export const buildOverlay = (): BuildOverlay | null => overlay();
+
+/** What Pro adds to the price check: more ways to search an item at once (`first`: its filters as it opened, `now`: as
+ * they are; null: nothing to search), a summary over its listings, and a listing's item on hover. Each may be null. */
+export type PriceCheckExtras = {
+  presets?: { key: string; label: () => string; make: (first: PriceFilters, now: PriceFilters, c: Checked) => PriceFilters | null }[];
+  summary?: (c: Checked) => JSX.Element | null;
+  listing?: (l: Listing) => JSX.Element | null;
+};
+const priceExtras = signal<PriceCheckExtras | null>(null);
+
+/** Adds Pro's parts to the price check (null: none). */
+export function registerPriceCheck(extras: PriceCheckExtras | null) {
+  priceExtras.set(extras);
+}
+
+export const priceCheckExtras = (): PriceCheckExtras | null => priceExtras();
 
 /** Runs `run` each time the build service is ready (`startService`). */
 export function onServiceReady(run: () => void) {

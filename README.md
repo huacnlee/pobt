@@ -86,9 +86,13 @@ Tencent's Simplified Chinese, Traditional Chinese and Korean.
   with links, item level and corrupted as filters. The window lists them to tick, untick and change, and searches again;
   it shows the cheapest listings, each in its own currency with how many ask it, and opens the search on the site.
   Currency and cards are priced by the site's bulk exchange. Tencent's site needs the POESESSID the Characters page keeps.
-- Tencent's client runs as administrator, and Windows keeps a program's keys from a program above it: for the hotkey,
-  start POBT as administrator too (POBT says so when it happens), or copy the item yourself with the clipboard watched.
-- Both are off until turned on: a hotkey held for POBT is held from every app.
+- An item is searched as it opens, by the filters it opens with (instant buyout listings first); Quick and Exact search
+  it again at once, and searching as it opens can be turned off.
+- Tencent's client runs as administrator, and Windows keeps a program's keys from a program above it: so on Windows an
+  installed POBT starts as administrator too, and Windows asks each time. Say no, or use an account that is not an
+  administrator, and all but the hotkey works: copy the item yourself with the clipboard watched. What POBT opens (your
+  browser, an AI command line) then runs as administrator with it.
+- Both are off until turned on. The hotkey is held only while the game is in front.
 
 ## Price patch
 

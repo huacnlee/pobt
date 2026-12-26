@@ -18,6 +18,11 @@ const STATS = JSON.stringify([
   { id: "pseudo.pseudo_total_elemental_resistance", text: "+#% total Elemental Resistance", type: "pseudo" },
 ]);
 
+/** Whose window is in front, as the native side says it. */
+const front = { now: "" };
+/** An item with mods waits for Search, as the player may choose. */
+const WAITS = { "pricecheck.settings": JSON.stringify({ auto: false }) };
+
 type Search = { realm: string; league: string; search: { query: Record<string, any> } };
 
 /** The page, its searches of the trade site answered by `listings` and kept in `asked`. */
@@ -41,6 +46,8 @@ function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], 
         "Pob.priceClipboardSequence": sequence ?? 0,
         "Pob.pricePointer": "null",
         "Pob.priceGameArea": "null",
+        "Pob.priceFront": () => front.now,
+        "Pob.priceToGame": true,
         "Pob.tradeSiteStats": () => STATS,
         "Pob.tradeSearch": (json: string) => {
           const s = JSON.parse(json) as Search;
@@ -76,20 +83,20 @@ test("a unique copied is searched on the realm's trade site and shows its listin
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "Item Class: Belts|Rarity: Unique|Headhunter|Leather Belt|--------|Item Level: 84|--------|Corrupted");
   await app.press("text:Run check");
-  // each price apart, its currency by its name; a seller's two at one price on one row; how long ago each was listed
+  // each price apart; a seller's two at one price on one row; how long ago each was listed
   await app.waitFor("text:× 2", { timeout: 20000 });
   const texts = app.texts();
   expect(texts).toContain("Headhunter");
   expect(texts).toContain("Leather Belt");
-  for (const text of ["Price", "iLvl", "Seller", "Listed", "5", "Divine Orb", "6", "84", "a", "b", "c", "3 min ago", "5 h ago", "2 d ago"]) expect(texts).toContain(text);
+  for (const text of ["Price", "iLvl", "Seller", "Listed", "5", "6", "84", "a", "b", "c", "3 min ago", "5 h ago", "2 d ago"]) expect(texts).toContain(text);
   expect(texts).toContain("Matched");
   expect(texts).toContain("4");
   expect(app.asked[0]).toMatchObject({ realm: "pc", league: "Keepers", search: { query: { name: "Headhunter", type: "Leather Belt" } } });
   expect(app.asked[0].search.query.filters.misc_filters.filters.corrupted).toEqual({ option: "true" });
 });
 
-test("a rare opens on its filters, not searched: by its base and what is ticked (its pseudo totals in place of their mods) once Search is pressed", async () => {
-  const app = await start();
+test("with search as it opens off, a rare opens on its filters, not searched: by its base and what is ticked (its pseudo totals in place of their mods) once Search is pressed", async () => {
+  const app = await start(undefined, WAITS);
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "Item Class: Rings|Rarity: Rare|Doom Loop|Ruby Ring|--------|Item Level: 81|--------|+78 to maximum Life|+40% to Fire Resistance|25% increased Movement Speed");
   await app.press("text:Run check");
@@ -128,8 +135,38 @@ test("a rare opens on its filters, not searched: by its base and what is ticked 
   expect(q2.stats[0].filters.map((f: { id: string }) => f.id)).toEqual(["pseudo.pseudo_total_life", "explicit.stat_3372524247", "explicit.stat_2250533757"]);
 });
 
-test("a unique with mods opens on them, its explicit mods ticked; searched only by Search", async () => {
+test("a rare is searched as it opens, by its first filters and instant buyout; Exact searches it by its own mods at their rolls", async () => {
   const app = await start();
+  await app.waitFor("Nothing checked yet", { timeout: 15000 });
+  await app.type("label:Copied", "Item Class: Rings|Rarity: Rare|Doom Loop|Ruby Ring|--------|Item Level: 81|--------|+78 to maximum Life|+40% to Fire Resistance");
+  await app.press("text:Run check");
+  await app.waitUntil(() => app.asked.length === 1, { timeout: 20000 });
+  expect(app.asked[0].search.query.status).toEqual({ option: "securable" });
+  expect(app.asked[0].search.query.stats[0].filters.map((f: { id: string }) => f.id)).toEqual(["pseudo.pseudo_total_life", "pseudo.pseudo_total_elemental_resistance"]);
+  await app.press("preset-exact");
+  await app.waitUntil(() => app.asked.length === 2, { timeout: 20000 });
+  expect(app.asked[1].search.query.type).toBe("Ruby Ring");
+  expect(app.asked[1].search.query.stats[0].filters).toEqual([
+    { id: "explicit.stat_3299347043", value: { min: 78 }, disabled: false },
+    { id: "explicit.stat_3372524247", value: { min: 40 }, disabled: false },
+  ]);
+  await app.press("preset-quick");
+  await app.waitUntil(() => app.asked.length === 3, { timeout: 20000 });
+  expect(app.asked[2].search.query).toEqual(app.asked[0].search.query);
+});
+
+test("a rare with nothing ticked waits for Search, its base alone telling nothing", async () => {
+  const app = await start(undefined, { "pricecheck.settings": JSON.stringify({ tick: "none" }) });
+  await app.waitFor("Nothing checked yet", { timeout: 15000 });
+  await app.type("label:Copied", "Item Class: Rings|Rarity: Rare|Doom Loop|Ruby Ring|--------|Item Level: 81|--------|+78 to maximum Life");
+  await app.press("text:Run check");
+  await app.waitFor("text:Tick the mods to search by, then Search.", { timeout: 20000 });
+  await app.wait(300);
+  expect(app.asked).toHaveLength(0);
+});
+
+test("a unique with mods opens on them, its explicit mods ticked; searched only by Search", async () => {
+  const app = await start(undefined, WAITS);
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "Item Class: Belts|Rarity: Unique|Headhunter|Leather Belt|--------|Item Level: 84|--------|{ Unique Modifier — Life }|+60(50-60) to maximum Life");
   await app.press("text:Run check");
@@ -164,9 +201,9 @@ test("a currency is priced by the bulk exchange, cheapest for one first, with wh
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "Item Class: Stackable Currency|Rarity: Currency|Divine Orb|--------|Stack Size: 3/20");
   await app.press("text:Run check");
-  await app.waitFor("text:You have × 3 → 510 Chaos Orb", { timeout: 20000 });
+  await app.waitFor("text:You have × 3 → 510", { timeout: 20000 });
   const texts = app.texts();
-  for (const text of ["Each, Chaos Orb", "Pay / get", "Stock", "Fulfill", "170", "170 / 1", "175", "350 / 2", "30 min ago", "2 h ago", "Stack × 20 → 3400 Chaos Orb"]) expect(texts).toContain(text);
+  for (const text of ["Each, Chaos Orb", "Pay / get", "Stock", "Fulfill", "170", "170 / 1", "175", "350 / 2", "30 min ago", "2 h ago", "Stack × 20 → 3400"]) expect(texts).toContain(text);
   // cheapest first
   expect(texts.indexOf("170 / 1")).toBeLessThan(texts.indexOf("350 / 2"));
   expect(app.bulk[0]).toMatchObject({ realm: "pc", league: "Keepers", want: "divine", have: ["chaos"], status: "online" });
@@ -184,7 +221,7 @@ test("Tencent's site has no bulk exchange: a currency is searched there as an it
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "物品类别: 可堆叠通货|稀 有 度: 通货|神圣石|--------|堆叠数量: 3/20");
   await app.press("text:Run check");
-  await app.waitFor("text:You have × 3 → 510 Chaos Orb", { timeout: 20000 });
+  await app.waitFor("text:You have × 3 → 510", { timeout: 20000 });
   expect(app.asked[0]).toMatchObject({ realm: "tencent", search: { query: { type: "神圣石" } } });
   expect(app.bulk).toHaveLength(0);
 });

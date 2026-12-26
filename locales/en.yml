@@ -767,8 +767,13 @@ price:
   hotkey: Hotkey
   shortcut: Keys
   taken: Another app holds these keys
-  hotkeyHint: "Point at an item in the game and press %{keys}: POBT copies it (the game's own advanced copy, Ctrl+Alt+C, which says each mod's tier) and opens a window over the game with the search's filters to set, then Search."
-  elevated: "The game runs as administrator (Tencent's client does) and POBT does not: Windows keeps POBT's Ctrl+C from reaching it. Close POBT and start it with \"Run as administrator\", or copy the item with Ctrl+C yourself and turn on \"Price every item copied\"."
+  hotkeyHint: "Point at an item in the game and press %{keys}: POBT copies it (the game's own advanced copy, Ctrl+Alt+C, which says each mod's tier) and opens a window over the game with its price. The key is held only while the game is in front; the other programs keep it."
+  auto: Search as an item opens
+  autoHint: "By the filters it opens with, once. Off, nothing is asked until you press Search. An item with nothing ticked that tells it apart always waits for Search."
+  preset:
+    quick: Quick
+    exact: Exact
+  elevated: "The game runs as administrator (Tencent's client does) and POBT does not: Windows keeps POBT's Ctrl+C from reaching it. Close POBT, start it again and allow it when Windows asks, or copy the item with Ctrl+C yourself and turn on \"Price every item copied\"."
   watch: Price every item copied
   watchHint: "Watch the clipboard: every item you copy in the game with Ctrl+C (Ctrl+Alt+C: with its mods' tiers) is checked."
   last: Checked last

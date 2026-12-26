@@ -7,9 +7,9 @@
 // item level, sockets, links, quality, gem level) with their least and most; its mods and pseudo totals a line each,
 // with the kind of stat each is searched as, its tier, its least and most; a bar of the league, the listings' status,
 // the currency prices are asked in, Search, the filters folded, the search on the trade site; then the listings a row
-// each or the bulk exchange's offers. Nothing but Search (or Enter) asks the site, the trade site's limits being few:
-// a currency or a card is searched once as it opens; an item with mods waits for Search; a filter changed leaves the
-// last results there, dimmed, until Search. It stays while the pointer goes about, and closes on a click out of it (in
+// each or the bulk exchange's offers. The site is asked once as an item opens (unless the player chose to press Search
+// first, or its first filters tell too little), by a preset pressed, and by Search (or Enter), the trade site's limits
+// being few; a filter changed leaves the last results there, dimmed, until Search. It stays while the pointer goes about, and closes on a click out of it (in
 // the game), another window taking the keyboard, Escape, its close button, the trade site opened.
 import { computed, effect, type JSX, openUrl, Scroll, signal, Storage, Text, untracked, View } from "nsh";
 import { later } from "../ui/later";
@@ -20,10 +20,12 @@ import { Badge, Button, Card, Checkbox, Empty, IconButton, Input, NumberField, S
 import { t, tx } from "../market/data/i18n";
 import { Page } from "../market/ui/Page";
 import { trim } from "../market/ui/format";
+import { Amount as Money } from "../market/ui/Price";
+import { priceCheckExtras } from "../pro/registry";
 import { followState, leagueLockOf, realmNameOf, realmsOf, siteQuery } from "../editor/market-realm";
 import { currentLeague } from "../editor/leagues";
 import { ageOf, listingRows, offerRows, offerSides, stackValue } from "./core/listing";
-import { type Either, type PriceFilters, priceOptions, type Range, rollFloor, searchOf, type Status } from "./core/price";
+import { type Either, exactFilters, type PriceFilters, priceOptions, type Range, rollFloor, searchOf, type Status } from "./core/price";
 import type { ModFilter } from "./core/stats";
 import { follow, placement, type Point, type Rect, rectToPoints, type ScreenDisplay, toPoints } from "./core/window";
 import {
@@ -59,15 +61,11 @@ const agoText = (indexed: string) => {
   return age ? tx(`price.ago.${age.unit}`, { n: age.n }) : "—";
 };
 
-/** A price: its amount, then its currency by name, apart. */
-function Amount(props: { amount: number; currency: string }) {
-  return (
-    <View class="min-w-0 flex-row items-baseline gap-1">
-      <Text class="font-mono text-xs tabular-nums text-primary">{trim(props.amount)}</Text>
-      <Text class="shrink truncate text-xs text-foreground">{currencyName(props.currency)}</Text>
-    </View>
-  );
-}
+/** A price: its amount, then its currency's picture. */
+const Amount = (props: { amount: number; currency: string }) => <Money amount={trim(props.amount)} currency={props.currency} class="font-mono text-xs text-primary" size={16} />;
+
+/** A listing this old (ms) is likely sold or forgotten: its row is dimmed. */
+const OLD = 3 * 86400_000;
 
 const CHIP = "h-6 flex-row items-center gap-1 rounded-sm border";
 const chipTone = (on: boolean) => (on ? "border-primary/70 bg-primary/15" : "border-border bg-foreground/5");
@@ -315,7 +313,7 @@ function ListingTable(props: { c: Checked }) {
       </View>
       <Each of={rows()} key="index">
         {(r, i) => (
-          <View class={`${ROW} ${stripe(i())}`}>
+          <View class={`${ROW} ${stripe(i())} ${Date.now() - Date.parse(r().indexed) > OLD ? "opacity-60" : ""}`} tooltip={priceCheckExtras()?.listing?.(r()) ?? undefined}>
             <View class="min-w-0 flex-1 flex-row items-center gap-1">
               <Amount amount={r().amount} currency={r().currency} />
               <If when={r().times > 1}>
@@ -342,9 +340,9 @@ function ListingTable(props: { c: Checked }) {
 function Worth(props: { have: { amount: number; total: number }; stack: { amount: number; total: number } | null; currency: string }) {
   return (
     <View class="mt-1 flex-row flex-wrap gap-x-4 rounded-sm border border-dashed border-border px-1.5 py-0.5">
-      <Text class="text-xs tabular-nums text-foreground">{`${t("price.youHave")} × ${trim(props.have.amount)} → ${trim(props.have.total)} ${currencyName(props.currency)}`}</Text>
+      <Money amount={`${t("price.youHave")} × ${trim(props.have.amount)} → ${trim(props.have.total)}`} currency={props.currency} class="text-xs text-foreground" size={16} />
       <If when={props.stack}>
-        {(s) => <Text class="text-xs tabular-nums text-foreground">{`${t("price.stack")} × ${trim(s().amount)} → ${trim(s().total)} ${currencyName(props.currency)}`}</Text>}
+        {(s) => <Money amount={`${t("price.stack")} × ${trim(s().amount)} → ${trim(s().total)}`} currency={props.currency} class="text-xs text-foreground" size={16} />}
       </If>
     </View>
   );
@@ -371,7 +369,9 @@ function OfferTable(props: { c: Checked; have: string }) {
       <Each of={rows()} key="index">
         {(r, i) => (
           <View class={`${ROW} ${stripe(i())}`}>
-            <Text class="flex-1 font-mono text-xs tabular-nums text-primary">{trim(r().each)}</Text>
+            <View class="flex-1">
+              <Amount amount={r().each} currency={props.have} />
+            </View>
             <Text class="w-20 text-right text-xs tabular-nums text-foreground">{`${trim(r().pay)} / ${trim(r().get)}`}</Text>
             <Text class="w-10 text-right text-xs tabular-nums text-foreground">{trim(r().stock)}</Text>
             <Text class={`w-10 text-right text-xs tabular-nums ${r().fulfill ? "text-foreground" : "text-warning"}`}>{String(r().fulfill)}</Text>
@@ -419,20 +419,23 @@ const STATUSES: Status[] = ["securable", "online", "any"];
 
 /** An item checked: its search's filters, a bar of the league, the listings' status, the currency, Search, the filters
  * folded and the search on the trade site; then what the site answered, dimmed while the filters are not those it
- * answered. Nothing but Search (or Enter) asks the site; `onTrade`: the trade site opened. */
+ * answered. Only a preset and Search (or Enter) ask the site again; `onTrade`: the trade site opened. */
 function CheckedView(props: { c: Checked; onTrade?: () => void }) {
   const c = () => props.c;
   const draft = signal<PriceFilters | null>(props.c.filters);
   const bulkOnline = signal(props.c.bulkOnline);
   const league = signal<string | null>(props.c.league);
   const folded = signal(false);
-  // the item's search as it was last asked
+  // the item's search as it was last asked, unless the player changed the filters while the site answered
+  let given = JSON.stringify([props.c.filters, props.c.bulkOnline]);
   effect(() => {
     const kept = props.c.filters;
     const online = props.c.bulkOnline;
     const asked = props.c.league;
     later(() => {
-      if (props.c.asked) {
+      const untouched = JSON.stringify([draft(), bulkOnline()]) === given;
+      given = JSON.stringify([kept, online]);
+      if (props.c.asked && untouched) {
         draft.set(kept);
         bulkOnline.set(online);
       }
@@ -441,8 +444,22 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
   });
   const changed = () =>
     league() !== c().league || (c().filters ? !!draft() && JSON.stringify(draft()) !== JSON.stringify(c().filters) : bulkOnline() !== c().bulkOnline);
+  /** The ways to search it at once: as it opened, exactly as it is, and Pro's. */
+  const first = props.c.filters;
+  const presets = () => [
+    { key: "quick", label: t("price.preset.quick"), make: () => first! },
+    { key: "exact", label: t("price.preset.exact"), make: () => exactFilters(first!) },
+    ...(priceCheckExtras()?.presets ?? []).map((p) => ({ key: p.key, label: p.label(), make: () => p.make(first!, draft()!, c()) })),
+  ];
+  const usePreset = (make: () => PriceFilters | null) => {
+    const f = make();
+    if (!f) return;
+    draft.set({ ...f, status: draft()!.status, currency: draft()!.currency });
+    given = JSON.stringify([draft(), bulkOnline()]);
+    void searchAgain(c().at, draft()!, league());
+  };
   const search = () => {
-    if (c().busy) return;
+    if (c().busy && !changed()) return;
     if (c().filters) void searchAgain(c().at, draft()!, league());
     else void exchangeAgain(c().at, bulkOnline(), league());
   };
@@ -456,6 +473,13 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
   const results = () => c().asked && !c().busy;
   return (
     <View class="gap-2">
+      <If when={first?.mods.length && draft()}>
+        <View class="flex-row flex-wrap gap-1" testID="price-presets">
+          <Each of={presets()} key={(p) => p.key}>
+            {(p) => <Button plain label={p().label} size="sm" variant="outline" onPress={() => usePreset(p().make)} testID={`preset-${p().key}`} />}
+          </Each>
+        </View>
+      </If>
       <If when={!folded()}>
         <If
           when={draft()}
@@ -495,7 +519,7 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
         </If>
       </View>
       <View class="flex-row items-center gap-2">
-        <Button plain label={t("price.search")} variant="primary" size="sm" busy={c().busy} onPress={search} />
+        <Button plain label={t("price.search")} variant="primary" size="sm" busy={c().busy && !changed()} onPress={search} />
         <Button plain label={folded() ? t("price.expand") : t("price.collapse")} size="sm" variant="outline" onPress={() => folded.set(!folded())} />
         <View class="flex-1" />
         <If when={tradeUrl()}>
@@ -538,6 +562,7 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
               <Text class="text-xs tabular-nums text-foreground">{String(c().total)}</Text>
             </View>
             <If when={c().listings.length || c().offers.length} else={<Text class="text-xs text-muted-foreground">{t("price.noListings")}</Text>}>
+              {priceCheckExtras()?.summary?.(c()) ?? <View />}
               <If when={c().filters} else={<Offers c={c()} />}>
                 <ListingTable c={c()} />
               </If>
@@ -716,6 +741,8 @@ export function PriceCheckPage() {
         <If when={copyBlocked()}>
           <Text class="text-sm text-warning">{t("price.elevated")}</Text>
         </If>
+        <Switch label={t("price.auto")} checked={s().auto} onChange={(v: boolean) => changePriceSettings({ auto: v })} />
+        <Text class="text-xs text-muted-foreground">{t("price.autoHint")}</Text>
         <Switch label={t("price.watch")} checked={s().watch} onChange={(v: boolean) => changePriceSettings({ watch: v })} />
         <Text class="text-xs text-muted-foreground">{t("price.watchHint")}</Text>
         <View class="flex-row flex-wrap items-center gap-4">

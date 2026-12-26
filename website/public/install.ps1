@@ -34,6 +34,10 @@ try {
   # A running app locks its files.
   Get-Process -Name POBT -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Dir\*" } | Stop-Process -Force
   Start-Sleep -Milliseconds 500
+  # POBT runs as administrator: a PowerShell that does not can neither stop it nor read where it is.
+  if (Get-Process -Name POBT -ErrorAction SilentlyContinue | Where-Object { -not $_.Path -or $_.Path -like "$Dir\*" }) {
+    throw "POBT is running as administrator: close it, then run this again."
+  }
   if (Test-Path $Dir) { Remove-Item -Recurse -Force $Dir }
   New-Item -ItemType Directory -Force -Path (Split-Path $Dir) | Out-Null
   Move-Item -Path $Exe.Directory.FullName -Destination $Dir

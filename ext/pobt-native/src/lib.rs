@@ -735,6 +735,16 @@ impl Pob {
         price_window::game_area().to_string()
     }
 
+    /// The price check's hotkey: whose window is in front, "game", "pobt" or "" (another program's).
+    pub fn price_front() -> String {
+        price_window::front().into()
+    }
+
+    /// The price check's hotkey pressed in POBT's own window: the game's put in front; whether it is.
+    pub fn price_to_game() -> bool {
+        price_window::to_game()
+    }
+
     /// The price check's window, closed by a click outside it: the pointer on the screen and a mouse button down or
     /// not, JSON `{ x, y, pressed }` in pixels, or `null`.
     pub fn price_pointer() -> String {

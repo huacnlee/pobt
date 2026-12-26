@@ -435,6 +435,35 @@ pub struct Listing {
     /// The item's quality, when it has some.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quality: Option<u32>,
+    /// The item's mods as the site words them, in the order the game shows them.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub mods: Vec<String>,
+}
+
+/// A fetched listing's mods, in the order the game shows them, the site's links (`[Critical|Critical Hit]`) as the
+/// words they show.
+fn mods_of(item: &Value) -> Vec<String> {
+    ["enchantMods", "runeMods", "implicitMods", "fracturedMods", "explicitMods", "craftedMods", "desecratedMods"]
+        .iter()
+        .flat_map(|k| item[*k].as_array().into_iter().flatten())
+        .filter_map(Value::as_str)
+        .map(shown_words)
+        .collect()
+}
+
+/// `[Life]` → `Life`, `[Critical|Critical Hit]` → `Critical Hit`.
+fn shown_words(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(open) = rest.find('[') {
+        let Some(close) = rest[open..].find(']').map(|i| open + i) else { break };
+        out.push_str(&rest[..open]);
+        let inner = &rest[open + 1..close];
+        out.push_str(inner.rsplit('|').next().unwrap_or(inner));
+        rest = &rest[close + 1..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// An item's quality as a fetched listing's properties say it (`{ name: "Quality", values: [["+20%", 1]] }`, Tencent's
@@ -502,6 +531,7 @@ fn listings(r: &PriceRequest) -> Result<Value, Failure> {
                 seller: l["account"]["name"].as_str().unwrap_or("").into(),
                 item_level: hit["item"]["ilvl"].as_u64().map(|n| n as u32),
                 quality: quality_of(&hit["item"]),
+                mods: mods_of(&hit["item"]),
             });
         }
     }
@@ -621,6 +651,7 @@ fn search_on(site: &Site, league: &str, search: &Value, limit: usize) -> Result<
                 seller: l["account"]["name"].as_str().unwrap_or("").into(),
                 item_level: hit["item"]["ilvl"].as_u64().map(|n| n as u32),
                 quality: quality_of(&hit["item"]),
+                mods: mods_of(&hit["item"]),
             });
         }
     }
@@ -803,6 +834,13 @@ pub fn rates_source(realm: &str) -> Option<(String, u64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_listing_s_mods_as_the_game_shows_them() {
+        let item = serde_json::json!({ "explicitMods": ["+[20|20]% to [Critical|Critical Hit] Chance", "+5 to [Life]"], "implicitMods": ["a [b"] });
+        assert_eq!(super::mods_of(&item), ["a [b", "+20% to Critical Hit Chance", "+5 to Life"]);
+        assert!(super::mods_of(&serde_json::json!({})).is_empty());
+    }
 
     #[test]
     fn sites_of_realms() {

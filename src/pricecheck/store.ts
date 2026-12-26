@@ -22,7 +22,7 @@ import type { Game } from "../editor/session";
 import { type Clip, copiedSince } from "./core/clipboard";
 import { type CopiedItem, parseItem, SITE_WORDS, searchedNames, siteNamed } from "./core/item";
 import type { Listing, Offer } from "./core/listing";
-import { bulkCurrencies, defaultFilters, hasBulkExchange, isBulk, type PriceFilters, priceOptions, type PseudoMod, type StartOptions, type Status, searchOf, startMods, staticIdOf } from "./core/price";
+import { bulkCurrencies, defaultFilters, hasBulkExchange, isBulk, type PriceFilters, priceOptions, type PseudoMod, type StartOptions, type Status, searchOf, startMods, staticIdOf, tellsApart } from "./core/price";
 import { totalsOf } from "./core/pseudo";
 import { type SiteStat, StatIndex } from "./core/stats";
 
@@ -31,6 +31,8 @@ export interface PriceCheckSettings {
   hotkey: boolean;
   /** The hotkey, as a menu item's shortcut is written ("ctrl+d"). */
   shortcut: string;
+  /** An item is searched as it opens, by its first filters; else once Search is pressed. */
+  auto: boolean;
   /** Every item copied is priced. */
   watch: boolean;
   /** The currency a search asks prices in, for each game: its site's price option ("chaos", "exalted", "divine"…); ""
@@ -74,7 +76,7 @@ export interface Checked {
 }
 
 const KEY = "pricecheck.settings";
-const DEFAULTS: PriceCheckSettings = { hotkey: false, shortcut: "ctrl+d", watch: false, currency: {}, bulkHave: "", status: "online", tick: "auto", spread: 10 };
+const DEFAULTS: PriceCheckSettings = { hotkey: false, shortcut: "ctrl+d", auto: true, watch: false, currency: {}, bulkHave: "", status: "securable", tick: "auto", spread: 10 };
 
 export const priceSettings = signal<PriceCheckSettings>(DEFAULTS);
 /** The item checked last, for the page (it stays once the window is closed). */
@@ -249,7 +251,8 @@ export async function check(text: string): Promise<Checked | null> {
   if (at !== newest) return c;
   notice.set(null);
   // the first search: at once for what is priced by its name; an item with mods to choose waits for Search
-  if (!searchedAtOnce(item, c.filters?.mods.length ?? 0)) {
+  const auto = priceSettings().auto && !!c.filters && tellsApart(c.filters);
+  if (!auto && !searchedAtOnce(item, c.filters?.mods.length ?? 0)) {
     // Let the player see the item while the league list loads.
     show({ ...c, asked: false }, true);
     // its league, to choose another before Search
@@ -259,8 +262,18 @@ export async function check(text: string): Promise<Checked | null> {
     return waiting;
   }
   show(c, true);
+  const done = await ask(c);
+  return done;
+}
+
+/** The searches asked of the item checked last: only the last one's answer is shown. */
+let asks = 0;
+
+/** Prices `c` and shows the answer, unless the player searched again meanwhile. */
+async function ask(c: Checked): Promise<Checked> {
+  const mine = ++asks;
   const done = await price(c);
-  show(done);
+  if (mine === asks) show(done);
   return done;
 }
 
@@ -277,7 +290,7 @@ export async function searchAgain(at: number, filters: PriceFilters, league?: st
   if (filters.currency !== (s.currency[game] ?? "") || filters.status !== s.status) changePriceSettings({ currency: { ...s.currency, [game]: filters.currency }, status: filters.status });
   const asked: Checked = { ...c, filters, league: league ?? c.league, busy: true, asked: true };
   show(asked);
-  show(await price(asked));
+  await ask(asked);
 }
 
 /** Asks the bulk exchange again for item `at`: of sellers online only, or of any (`online`); as it was, after a
@@ -287,7 +300,7 @@ export async function exchangeAgain(at: number, online: boolean, league?: string
   if (!c) return;
   const asked: Checked = { ...c, bulkOnline: online, league: league ?? c.league, busy: true };
   show(asked);
-  show(await price(asked));
+  await ask(asked);
 }
 
 /** The item checked last, for the price window; null once it is closed. */
@@ -318,6 +331,11 @@ async function onHotkey() {
 
 /** The item copied; else why not, to say; null when the keys could not be sent, which the player can do nothing about. */
 async function copyUnderPointer(): Promise<Clip | string | null> {
+  // pressed in the price window: the item is in the game's
+  if (Pob.priceFront() === "pobt") {
+    if (!Pob.priceToGame()) return null;
+    await new Promise((r) => setTimeout(r, 60));
+  }
   const before = await readClip();
   const why = Pob.priceCopy();
   copyBlocked.set(why === "elevated");
@@ -331,18 +349,59 @@ async function copyUnderPointer(): Promise<Clip | string | null> {
   return t("price.noItem");
 }
 
-/** Applies the choices: the hotkey registered or not, the clipboard watched or not. */
+/** Follows the window in front while the hotkey is on. */
+let following: ReturnType<typeof setInterval> | null = null;
+let holding = false;
+
+/** Holds the hotkey while the game is in front (or the price window, clicked in), and gives it back to the other
+ * programs when it is not. */
+async function holdHotkey() {
+  if (holding) return;
+  holding = true;
+  try {
+    const s = priceSettings();
+    const front = s.hotkey ? Pob.priceFront() : "";
+    const wanted = s.hotkey && (front === "game" || (front === "pobt" && !!lastShown())) ? s.shortcut : null;
+    if (registered && registered !== wanted) {
+      GlobalShortcut.unregister(registered);
+      registered = null;
+    }
+    if (wanted && !registered && refused !== wanted) {
+      const ok = await GlobalShortcut.register(wanted, () => void onHotkey()).catch(() => false);
+      hotkeyTaken.set(ok);
+      if (ok) registered = wanted;
+      // another program has it: tried again once the game comes back to the front
+      else refused = wanted;
+      if (front === "game") prepare();
+    } else if (!wanted) refused = null;
+  } finally {
+    holding = false;
+  }
+}
+let refused: string | null = null;
+
+/** Reads what the first check needs while the player is still playing: the site's stats and its league. */
+let prepared = "";
+function prepare() {
+  const game = appGame();
+  void loadMarketRealm(game).then((realm) => {
+    if (prepared === realm.id) return;
+    prepared = realm.id;
+    void statsOf(game, siteLanguage(realm)).catch(() => {});
+    void leagueOf(realm).catch(() => {});
+  });
+}
+
+/** Applies the choices: the hotkey followed or not, the clipboard watched or not. */
 async function apply() {
   const s = priceSettings();
-  if (registered && (!s.hotkey || registered !== s.shortcut)) {
-    GlobalShortcut.unregister(registered);
-    registered = null;
+  await holdHotkey();
+  if (s.hotkey && !following) following = setInterval(() => void holdHotkey(), 200);
+  else if (!s.hotkey && following) {
+    clearInterval(following);
+    following = null;
+    hotkeyTaken.set(null);
   }
-  if (s.hotkey && !registered) {
-    const ok = await GlobalShortcut.register(s.shortcut, () => void onHotkey()).catch(() => false);
-    hotkeyTaken.set(ok);
-    if (ok) registered = s.shortcut;
-  } else if (!s.hotkey) hotkeyTaken.set(null);
   if (s.watch && !watching) {
     const initial = await readClip();
     if (!priceSettings().watch || watching) return;

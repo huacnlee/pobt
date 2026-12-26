@@ -13,6 +13,8 @@ export interface Listing {
   seller: string;
   itemLevel?: number;
   quality?: number;
+  /** Its item's mods, as the site words them. */
+  mods?: string[];
 }
 
 /** A row of a search's results: a listing, and how many times its seller lists it at its price. */
