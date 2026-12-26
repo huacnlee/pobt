@@ -297,11 +297,12 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .guide .colophon a { color: var(--text); }
 
 /* ---- a name's card */
-#card { position: fixed; z-index: 150; width: 380px; padding: 14px 16px; background: #14120d; border: 1px solid var(--trim-hi); box-shadow: 0 14px 40px #000; font-size: 15px; line-height: 1.6; }
+#card { position: fixed; z-index: 150; width: 410px; padding: 14px 16px; background: #14120d; border: 1px solid var(--trim-hi); box-shadow: 0 14px 40px #000; font-size: 15px; line-height: 1.6; }
 .card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
 .card-head img { flex: none; width: 60px; height: 60px; object-fit: contain; }
 .card-head > div:not(.card-does) { flex: 1; min-width: 0; }
 #card .need { font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--gold-hi); }
+#card .need small { white-space: nowrap; }
 #card .need img { width: 26px; height: 26px; margin-right: 6px; vertical-align: -7px; }
 #card .main { color: var(--bright); font-size: 16px; }
 .card-head .name { display: block; font-size: 18px; line-height: 1.3; color: #fff6e0; }
