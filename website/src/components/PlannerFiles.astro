@@ -2,7 +2,7 @@
 // The guide as a file of Path of Exile 2's own build planner, to download: the whole guide with where the file goes (the
 // page's head), or the chapter `s` alone. Nothing for a Path of Exile guide: that game has no planner.
 import { type Stage, variantsOf } from '../../../src/leveling/core/builds';
-import { PLANNER_FOLDER } from '../../../src/leveling/core/planner-file';
+import { levelsOf, PLANNER_FOLDER } from '../../../src/leveling/core/planner-file';
 import type { Guide } from '../lib/guides';
 import { plannerFile, plannerPath } from '../lib/planner';
 
@@ -12,6 +12,7 @@ interface Props {
 }
 const { g, s } = Astro.props;
 const { t } = g;
+const without = g.b.stages.filter((x) => !levelsOf(g.b, x)).map((x) => g.words(x.name));
 ---
 {g.b.game === 'poe2' && (
   <div class="planner">
@@ -19,5 +20,6 @@ const { t } = g;
       <a class="plaque dark small" data-only={v} href={plannerPath(g, v, s)} download={plannerFile(g, v, s).file}><span>{s ? t.plannerChapter : t.plannerWhole}</span></a>
     ))}
     {!s && <p>{t.plannerWhere(PLANNER_FOLDER)}</p>}
+    {!s && without.length > 0 && <p>{t.plannerWithout(without)}</p>}
   </div>
 )}

@@ -98,6 +98,12 @@ export function startCards(market: Market): Cards {
     names.append(make("b", `name ${c.kind}`, c.title));
     if (c.need) {
       const need = make("p", "need", c.need.text);
+      if (c.need.picture) {
+        const img = make("img");
+        img.src = c.need.picture;
+        img.alt = "";
+        need.prepend(img);
+      }
       if (c.need.more) need.append(" ", make("small", "", c.need.more));
       names.append(need);
     }

@@ -55,6 +55,8 @@ export const guidePath = (l: Language, id: string) => `${indexPath(l)}${id}/`;
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const UNCUT = { skill: "Uncut Skill Gem", support: "Uncut Support Gem", spirit: "Uncut Spirit Gem" };
+
 /** What a name's card says (scripts/guide.ts shows it): in the page once, by the name's `data-ref`. */
 export interface Card {
   kind: NamedRef["kind"] | "gear";
@@ -63,8 +65,8 @@ export interface Card {
   what: string;
   /** What it does, a line each. */
   text: string[];
-  /** What to have to make it or use it, read before all else; `more` small after it. */
-  need?: { text: string; more?: string };
+  /** What to have to make it or use it, read before all else; `more` small after it, `picture` before it. */
+  need?: { text: string; more?: string; picture?: string };
   /** Where it is had, or what to use until then. */
   how: string[];
   /** A unique's stats. */
@@ -251,7 +253,7 @@ export class Guide {
       const level = g.level > 1 ? [t.level(g.level)] : [];
       const given = this.gemless(name);
       // Path of Exile 2 makes a gem of an uncut one; Path of Exile's asks for a level and a place
-      const need = given ? { text: given.from } : g.tier !== undefined ? { text: t.uncut(g.tier, kind), more: t.orMore } : { text: level[0] ?? t.level(1) };
+      const need = given ? { text: given.from } : g.tier !== undefined ? { text: t.uncut(g.tier, kind), more: t.orMore, picture: picture(this.b.game, "items", UNCUT[kind])?.src } : { text: level[0] ?? t.level(1) };
       return { ...out, what: [g.support ? t.support : t.skill, ...(g.tier ? level : [])].join(t.sep), need, text: [this.gemNote(name)], how: g.tier === undefined ? [this.source(name)] : [], search };
     }
     if (kind === "passive") {
