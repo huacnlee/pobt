@@ -40,11 +40,23 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Market: prices by category at the left, a choice of the currency they are said in, a star on each row, and your
   watched items as a category of their own.
 - The title bar shows what a Divine Orb is worth, and warns when that price is old.
+- Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
+  Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
+- Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to
+  show.
+- Leveling: the overlay shows an area's rewards and your note, and on Windows can show only over the game.
+- Filters: choose where your item filter comes from. NeverSink now comes in its styles too (15 for Path of Exile, 8 for
+  Path of Exile 2). poe2filter.com and poe1filter.com open from the page with the steps to follow, and any `.filter`
+  file you have can be imported; an imported filter does not update itself. Installed filters can be removed.
 - POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
   and a listing's mods on hover.
 - Path of Exile 2's passive tree takes about 900 MB less memory and opens two to three times as fast; on a PC with 4 GB,
   opening a build no longer runs out of memory. The first time you open the tree after this update, its pictures are
   prepared again.
+- Sign in to Tencent in POBT, with no POESESSID to copy: choose the realm on the Characters page (or the Tencent sign-in
+  in the realm menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
+  once you are in. POBT reads only that site's sign-in, keeps it on your computer and sends it to that site alone.
+  Entering the POESESSID by hand still works, and is the way on macOS and Linux.
 
 ## 0.15.10 — 2026-12-25
 

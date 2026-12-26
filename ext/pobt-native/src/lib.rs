@@ -31,6 +31,7 @@ pub mod prices;
 pub mod proxy;
 pub mod reverse;
 pub mod settings;
+pub mod signin;
 pub mod tencent_query;
 pub mod text;
 pub mod trade_stats;
@@ -434,6 +435,27 @@ impl Pob {
         rx.await.unwrap_or_else(|_| "network: stopped".into())
     }
 
+    /// Whether Tencent's site can be signed in to in a window of POBT's (`signin.rs`): on Windows with WebView2.
+    pub fn tencent_sign_in_available() -> bool {
+        signin::available()
+    }
+
+    /// Opens Tencent's sign-in in a window titled `title`, and keeps the POESESSID it ends with once the site takes it:
+    /// "" when kept, `cancelled` when the user closed it, `busy` when it is open already (now in front), `unavailable`,
+    /// or as `keep_tencent_session`. The POESESSID itself is not told.
+    pub async fn tencent_sign_in(title: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(signin::sign_in(&title).err().unwrap_or_default());
+        });
+        rx.await.unwrap_or_else(|_| "unavailable".into())
+    }
+
+    /// Closes the sign-in window, if it is open.
+    pub fn tencent_sign_in_cancel() {
+        signin::cancel();
+    }
+
     /// Starts the official Path of Building of `game` (`"poe1"` or `"poe2"`) with no window, for POBT's own build
     /// screens; "" once it starts loading (`service_status`), or why not.
     pub fn service_start(game: String) -> String {
@@ -658,9 +680,19 @@ impl Pob {
         }
     }
 
-    /// Inspect, install or refresh a NeverSink filter. Returns JSON status or an error.
-    pub async fn loot_filter(game: String, action: String, language: String) -> String {
-        bridge::off_thread(move || filters::api(&game, &action, &language)).await.unwrap_or_default()
+    /// The Filters page (`filters.rs`): `action` on `source`'s item filters of `game`. Returns JSON status or an error.
+    pub async fn loot_filter(game: String, source: String, action: String, language: String) -> String {
+        bridge::off_thread(move || filters::api(&game, &source, &action, &language)).await.unwrap_or_default()
+    }
+
+    /// The Filters page: asks for the player's own `.filter` file and adds it to `game`'s filters, with POBT's drop
+    /// sounds when `custom`. JSON status with `added`, or an error; "" when cancelled.
+    pub async fn loot_filter_pick(game: String, custom: bool) -> String {
+        let dialog = nsh_core::file_dialog::FileDialog::new().filter(nsh_core::file_dialog::FileFilter::new("Item filter", ["filter"]));
+        match dialog.open_file().await {
+            Ok(Some(path)) => bridge::off_thread(move || filters::add(&game, &path, custom)).await.unwrap_or_default(),
+            _ => String::new(),
+        }
     }
 
     /// The price patch (`patch/`): the folders where a game of Path of Exile is installed, of the usual ones, as JSON

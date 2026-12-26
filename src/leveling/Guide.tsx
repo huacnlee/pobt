@@ -1,17 +1,21 @@
-// The guide to the area the player is in (poenavi's, translated), the player's own note on it, and the overlay: a small
+// The guide to the area the player is in or chose (poenavi's, translated), what is there (Areas.tsx), and the overlay: a small
 // window over the game with the area, the experience, the run's time and the guide's short form (poenavi's みになび).
-import { computed, effect, Image, type JSX, resource, signal, Text, untracked, View } from "nsh";
+import { computed, effect, Image, type JSX, cleanup, platform, resource, signal, Text, untracked, View } from "nsh";
 import { later } from "../ui/later";
 import { GlobalShortcut, Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
-import { Badge, Button, Card, IconButton, Modal, Segmented, Slider, Spinner, Switch as Toggle } from "../ui";
+import { Badge, Button, Card, FieldRow, IconButton, Modal, Popover, Segmented, Slider, Spinner, Switch as Toggle } from "../ui";
 import { tx } from "../market/data/i18n";
 import { language } from "../editor/i18n";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
-import { ARROWS, type Guide, type GuideFile, guideFor, MARKS, pieces, plainText, ROUTES, textIn } from "./core/guide";
+import { areaLinks, type Facts, rewardsIn } from "./core/facts";
+import { ARROWS, type Guide, type GuideFile, guideFor, plainText, ROUTES, textIn } from "./core/guide";
+import { AreaFactsList, AreaNote, LaterSteps, NotBeen, RewardTags } from "./Areas";
+import { GuideText } from "./GuideText";
+import { changePreset, noteOn, presetUsed } from "./presets";
 import { changeLevelingSettings, levelingSettings, type MapTurn } from "./settings";
-import type { Watched } from "./store";
+import { facts, type Watched } from "./store";
 import { backOf, type LayoutGame, type LayoutStep, pickOf, stepOf } from "./core/layouts";
 import { areaLayouts, clearLayoutPicture, dropLayoutPicture, layoutPicture, layoutsFailure, layoutsLoading, loadLayouts, prefetchArea } from "./layouts";
 import { labAreaName } from "./compass";
@@ -39,47 +43,33 @@ export function hereOf(w: Watched, campaign: Campaign, file: GuideFile | undefin
   const act = run?.splits.at(-1)?.act ?? campaign.areas[area.id]?.act;
   const visit = run?.visits[area.id] ?? 1;
   const ownAct = campaign.areas[area.id]?.act;
-  const route = ownAct ? levelingSettings().routes[ownAct] : undefined;
+  const route = ownAct ? presetUsed(campaign.game).routes[ownAct] : undefined;
   const guide = file ? guideFor(file, area.id, act, visit, new Set(run?.flags ?? []), route) : null;
   return { id: area.id, level: area.level, seed: area.seed, act, visit, guide };
 }
 
-/** A guide's text: its lines, colours (poenavi's, game-like on the dark theme) and marks. */
-export function GuideText(props: { text: string; class?: string }) {
-  const lines = () => {
-    const out: ReturnType<typeof pieces>[] = [[]];
-    for (const p of pieces(props.text)) {
-      if ("br" in p) out.push([]);
-      else out.at(-1)!.push(p);
-    }
-    return out;
-  };
-  return (
-    <View class={`gap-0.5 ${props.class ?? ""}`}>
-      <Each of={lines()}>
-        {(line) => (
-          <Text class="text-sm text-foreground">
-            <Each of={line()}>
-              {(p) => {
-                const x = p();
-                return "mark" in x ? (
-                  <Text class="text-primary">{`${MARKS[x.mark]} `}</Text>
-                ) : (
-                  <Text style={"color" in x && x.color && x.color.toLowerCase() !== "#ffffff" ? { color: x.color } : undefined}>{"text" in x ? x.text : ""}</Text>
-                );
-              }}
-            </Each>
-            {line().length ? "" : " "}
-          </Text>
-        )}
-      </Each>
-    </View>
-  );
+/** Area `id` as `hereOf` gives the one the player is in: its guide as it would be there now. */
+export function thereOf(w: Watched, campaign: Campaign, file: GuideFile | undefined, id: string): Here {
+  const { act, level } = campaign.areas[id];
+  const run = w.progress.runs.at(-1);
+  const visit = Math.max(1, run?.visits[id] ?? 1);
+  return { id, level, seed: 0, act, visit, guide: file ? guideFor(file, id, act, visit, new Set(run?.flags ?? []), presetUsed(campaign.game).routes[act]) : null };
 }
 
-/** The guide to the area the player is in: what to do, which way, the layout, tips; the route of an act with two. */
-export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFile | undefined }) {
-  const here = computed(() => hereOf(props.w, props.campaign, props.file));
+/** An area's page, the one the player is in or the one chosen (`area`): what to do, which way, the layout, tips, what to
+ * do there later, what is there; the route of an act with two. */
+export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFile | undefined; facts: Facts | undefined; area: string | null; onArea: (id: string | null) => void }) {
+  const here = computed(() => (props.area ? thereOf(props.w, props.campaign, props.file, props.area) : hereOf(props.w, props.campaign, props.file)));
+  const known = () => {
+    const h = here();
+    return h && props.campaign.areas[h.id];
+  };
+  const visited = () => props.w.progress.runs.at(-1)?.visited ?? [];
+  const links = computed(() => areaLinks(props.campaign, here()?.act));
+  const objective = () => {
+    const g = here()?.guide;
+    return textIn(g?.objective ?? g?.summary, lang());
+  };
   const ownAct = () => {
     const h = here();
     return h ? props.campaign.areas[h.id]?.act : undefined;
@@ -90,18 +80,23 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
       {(s) => (
         <View class="gap-1">
           <Text class="text-xs font-semibold text-primary">{title}</Text>
-          <GuideText text={s()} />
+          <GuideText text={s()} link={links()} onArea={props.onArea} />
         </View>
       )}
     </If>
   );
   return (
     <Card
-      title={t("leveling.guide")}
+      title={known() ? `${t("leveling.guide")} · ${nameIn(known()!.name, lang())}` : t("leveling.guide")}
       bodyClass="p-4 gap-3"
       testID="leveling-guide"
       actions={
-        <If when={here()}>{(h) => <Badge label={h().visit > 1 ? t("leveling.visitN", { n: h().visit }) : t("leveling.visit1")} tone={h().visit > 1 ? "warning" : "neutral"} />}</If>
+        <>
+          <If when={props.area}>
+            <Button label={t("leveling.backHere")} icon="map-pin" size="sm" onPress={() => props.onArea(null)} />
+          </If>
+          <If when={here()}>{(h) => <Badge label={h().visit > 1 ? t("leveling.visitN", { n: h().visit }) : t("leveling.visit1")} tone={h().visit > 1 ? "warning" : "neutral"} />}</If>
+        </>
       }
     >
       <If when={routes()}>
@@ -111,16 +106,19 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
             <Segmented
               label={t("leveling.routeChoice")}
               items={list().map((r) => ({ value: r, label: tx(`leveling.routes.${r}`) }))}
-              value={levelingSettings().routes[ownAct()!] ?? "standard"}
-              onChange={(v) => changeLevelingSettings({ routes: { ...levelingSettings().routes, [ownAct()!]: v } })}
+              value={presetUsed(props.campaign.game).routes[ownAct()!] ?? "standard"}
+              onChange={(v) => changePreset(props.campaign.game, { routes: { ...presetUsed(props.campaign.game).routes, [ownAct()!]: v } })}
             />
           </View>
         )}
       </If>
+      <If when={props.facts && known()}>
+        <NotBeen campaign={props.campaign} facts={props.facts!} id={here()!.id} visited={visited()} onArea={props.onArea} />
+      </If>
       <If when={here()?.guide} else={<Text class="text-sm text-muted-foreground">{here() ? t("leveling.noGuide") : t("leveling.noArea")}</Text>}>
         {(g) => (
           <View class="gap-3">
-            {section(t("leveling.objective"), () => textIn(g().objective ?? g().summary, lang()))}
+            {section(t("leveling.objective"), objective)}
             <If when={g().direction && g().direction !== "none" ? ARROWS[g().direction!] : null}>
               {(arrow) => (
                 <View class="flex-row items-center gap-2">
@@ -134,7 +132,15 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
           </View>
         )}
       </If>
+      <If when={known()}>
+        <If when={props.file}>{(file) => <LaterSteps campaign={props.campaign} file={file()} id={here()!.id} now={objective()} onArea={props.onArea} />}</If>
+        <If when={props.facts}>{(f) => <AreaFactsList campaign={props.campaign} facts={f()} id={here()!.id} onArea={props.onArea} />}</If>
+        <AreaNote campaign={props.campaign} id={here()!.id} />
+      </If>
       <Text class="text-xs text-muted-foreground">{here()?.guide?.own ? t("leveling.guideCreditPoe2db") : t("leveling.guideCredit")}</Text>
+      <If when={props.facts?.areas[here()?.id ?? ""]}>
+        <Text class="text-xs text-muted-foreground">{t("leveling.factsCredit", { site: props.campaign.game === "poe2" ? "poe2db" : "poedb" })}</Text>
+      </If>
     </Card>
   );
 }
@@ -185,6 +191,18 @@ function OverlayContent(props: {
     const d = g?.mini?.direction ?? g?.direction;
     return d && d !== "none" ? ARROWS[d] : "";
   };
+  // what the area gives, of the kinds asked for, and the player's note on it
+  const gives = () => {
+    const h = props.here();
+    const c = props.campaign();
+    const f = c && facts()?.[c.game];
+    return h && f ? rewardsIn(f, h.id, new Set(levelingSettings().rewards)) : [];
+  };
+  const note = () => {
+    const h = props.here();
+    const c = props.campaign();
+    return h && c ? noteOn(c.game, h.id) : "";
+  };
   return (
     <View class="flex-1 gap-1.5 p-2.5" desktop={{ windowDrag: true }}>
       {/* the backdrop alone fades: the text and the map stay as they are over the game */}
@@ -212,6 +230,12 @@ function OverlayContent(props: {
           </View>
         )}
       </If>
+      <If when={gives().length}>
+        <View class="flex-row flex-wrap gap-1.5">
+          <RewardTags rewards={gives()} />
+        </View>
+      </If>
+      <If when={note()}>{(n) => <Text class="text-sm text-foreground">{n()}</Text>}</If>
       <If when={lab.inside()}>
         <LabWhere lab={lab} />
       </If>
@@ -240,6 +264,9 @@ const SCALE_STEP = 1.2;
 /** The overlay's hotkeys, held while it is open: larger, smaller (the game's own keys rarely use Alt with these). */
 export const OVERLAY_LARGER = "alt+=";
 export const OVERLAY_SMALLER = "alt+-";
+
+/** How often the window in front is asked for, while the overlay follows the game. */
+const FRONT_MS = 500;
 
 /** The overlay window, open while the setting says: always above the game, where the player left it. */
 export function Overlay(props: { here: () => Here | null; w: () => Watched | undefined; campaign: () => Campaign | undefined }): JSX.Element {
@@ -314,6 +341,33 @@ export function Overlay(props: { here: () => Here | null; w: () => Watched | und
       }
     });
   });
+  // hidden while another program is in front of the game, when asked; POBT's own windows leave it as it is over the game
+  let hidden = false;
+  const show = (on: boolean) => {
+    if (on !== hidden) return;
+    hidden = !on;
+    if (on) win?.show();
+    else win?.hide();
+  };
+  effect(() => {
+    const { overlay, overlayFollow } = levelingSettings();
+    if (!overlay) hidden = false;
+    if (!overlay || !overlayFollow) {
+      show(true);
+      return;
+    }
+    let on = true;
+    const look = async () => {
+      const front = await Pob.priceFront();
+      if (on) show(front !== "");
+    };
+    void look();
+    const timer = setInterval(look, FRONT_MS);
+    cleanup(() => {
+      on = false;
+      clearInterval(timer);
+    });
+  });
   return <View />;
 }
 
@@ -322,17 +376,22 @@ export function LevelingSwitches() {
   return (
     <View class="flex-row items-center gap-4">
       <Toggle label={t("leveling.overlay")} checked={levelingSettings().overlay} onChange={(v: boolean) => changeLevelingSettings({ overlay: v })} />
-      <If when={levelingSettings().overlay}>
-        <View class="w-48 flex-row items-center gap-2">
-          <Text class="text-xs text-muted-foreground">{t("leveling.opacity")}</Text>
-          <View class="flex-1">
+      <Popover trigger={<IconButton icon="settings" size="sm" label={t("leveling.overlaySettings")} testID="leveling-overlay-settings" />} align="end" class="w-80 gap-3 p-4">
+        <FieldRow label={t("leveling.opacity")}>
+          <View class="w-32">
             <Slider label={t("leveling.opacity")} min={0} max={1} step={0.05} value={levelingSettings().overlayOpacity} onChange={(v) => changeLevelingSettings({ overlayOpacity: v })} />
           </View>
-        </View>
-      </If>
-      <If when={levelingSettings().overlay}>
-        <Toggle label={t("leveling.overlayClear")} checked={levelingSettings().overlayClear} onChange={(v: boolean) => changeLevelingSettings({ overlayClear: v })} />
-      </If>
+        </FieldRow>
+        <FieldRow label={t("leveling.overlayClear")}>
+          <Toggle hideLabel label={t("leveling.overlayClear")} checked={levelingSettings().overlayClear} onChange={(v: boolean) => changeLevelingSettings({ overlayClear: v })} />
+        </FieldRow>
+        {/* only Windows tells whose window is in front */}
+        <If when={platform.os === "windows"}>
+          <FieldRow label={t("leveling.overlayFollow")} hint={t("leveling.overlayFollowHint")}>
+            <Toggle hideLabel label={t("leveling.overlayFollow")} checked={levelingSettings().overlayFollow} onChange={(v: boolean) => changeLevelingSettings({ overlayFollow: v })} />
+          </FieldRow>
+        </If>
+      </Popover>
       <Toggle label={t("leveling.voice")} checked={levelingSettings().voice} onChange={(v: boolean) => changeLevelingSettings({ voice: v })} />
     </View>
   );
@@ -599,8 +658,8 @@ export function MapLegend() {
 }
 
 /** The area's map, on the page: Exile UI's pictures, and the same big in a window of its own when asked. */
-export function MapCard(props: { w: Watched; campaign: Campaign }) {
-  const area = () => props.w.progress.area;
+export function MapCard(props: { w: Watched; campaign: Campaign; area: string | null }) {
+  const area = () => (props.area ? { id: props.area, seed: 0 } : props.w.progress.area);
   const big = signal(false);
   return (
     <Card title={t("leveling.map")} bodyClass="p-4 gap-3" testID="leveling-map">

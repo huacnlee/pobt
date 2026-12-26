@@ -618,6 +618,58 @@ leveling:
   overlaySmaller: "缩小（Alt + -）"
   overlayLarger: "放大（Alt + =）"
   overlayClear: 地图透明
+  overlaySettings: 悬浮窗设置
+  overlayFollow: 仅在游戏上显示
+  overlayFollowHint: 其他程序的窗口在游戏前面时隐藏。
+  actMap: 章节地图
+  area: 区域
+  noActMap: 不清楚这些区域之间怎么相连：请从路线中选择。
+  backHere: 回到当前区域
+  notBeen: 在此之前还没去过：
+  laterVisit: "第 %{n} 次到达时"
+  laterArea: 进入以下区域后
+  laterSpeaker: "%{name}之后"
+  quests: 任务
+  actQuests: 本章任务
+  optional: 可选
+  bosses: 首领
+  points: 世界地图标记
+  recipe: 工艺配方
+  leadsTo: 通往
+  note: 我的笔记
+  noteHint: 想在这里记住的事；悬浮窗也会显示。
+  factsCredit: "任务、奖励、首领与区域相连来自游戏数据（%{site}）。"
+  rewards: 显示的奖励
+  marks:
+    boss: 首领
+    treasure: 宝箱
+    passive: 天赋点
+    gem: 宝石
+    bonus: 永久增益
+    trial: 升华试炼
+    unlock: 解锁
+    item: 物品
+    currency: 通货
+    gold: 金币
+    recipe: 工艺配方
+  preset:
+    title: 路线预设
+    hint: 每个预设保存你的区域笔记，以及有两条路线的章节所选的路线。复制即可分享。
+    used: 使用中的预设
+    unnamed: "预设 %{n}"
+    add: 新建
+    name: 名称
+    holds: "区域笔记：%{n}"
+    copy: 复制分享
+    copied: 预设已复制
+    remove: 删除
+    removeAsk: "删除「%{name}」？"
+    removeHint: 其中的笔记会一并删除。
+    paste: 粘贴别人分享的预设
+    import: 添加
+    read: "预设已添加，区域笔记：%{n}"
+    notOne: 这不是 POBT 的路线预设。
+    otherGame: 这个预设属于另一款《流放之路》。
   legend:
     entrance: 进入点（从上一区进来的地方）
     point: 要去的点（点数是建议顺序）
@@ -908,7 +960,7 @@ price:
     transmute: "蜕变石"
     aug: "增幅石"
   failed: "没有价格：%{error}"
-  needsLogin: 腾讯服的交易网站只回应已登录的账号：请在角色页添加 POESESSID。
+  needsLogin: 腾讯服的交易网站只回应已登录的账号：请先在「角色导入」页登录腾讯服。
   unsupported: 这个服务器没有 POBT 能搜索的交易网站
   rateLimited: "交易网站要求等待 %{seconds} 秒后再搜索"
   unknownName: "%{site} 不认识这个物品的名称"

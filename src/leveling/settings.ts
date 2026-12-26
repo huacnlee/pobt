@@ -1,10 +1,10 @@
-// What the player chose on the Leveling tab, kept for the next runs (Storage): the route of each act that has two
-// (Path of Exile 1's Act 3 and 8), the overlay and its look, speaking the guide, and how each area's map is turned.
+// What the player chose on the Leveling tab, kept for the next runs (Storage): the overlay and its look,
+// speaking the guide, the rewards shown, and how each area's map is turned. The routes chosen are a preset's
+// (presets.ts).
 import { signal, Storage } from "nsh";
+import { REWARDS, type RewardKind } from "./core/facts";
 
 export interface LevelingSettings {
-  /** The route of an act, by act ("standard" when not chosen). */
-  routes: Record<string, string>;
   /** The overlay is open. */
   overlay: boolean;
   /** How solid the overlay's backdrop is, 0 (the game seen through) to 1. */
@@ -13,6 +13,10 @@ export interface LevelingSettings {
   overlayMap: boolean;
   /** The overlay's height with its map, kept while it is folded. */
   overlayHeight: number;
+  /** The overlay hides while another program's window is in front of the game (Windows). */
+  overlayFollow: boolean;
+  /** The kinds of reward shown on the act's map, an area's page and the overlay. */
+  rewards: RewardKind[];
   /** Speak each area's short guide as the player goes in. */
   voice: boolean;
   /** The overlay's map is clear where it is black: the game shows through it. */
@@ -29,7 +33,7 @@ export interface MapTurn {
 }
 
 const KEY = "leveling.settings";
-const DEFAULTS: LevelingSettings = { routes: {}, overlay: false, overlayOpacity: 0.1, overlayMap: true, overlayHeight: 480, voice: false, overlayClear: true, mapTurns: {} };
+const DEFAULTS: LevelingSettings = { overlay: false, overlayOpacity: 0.1, overlayMap: true, overlayHeight: 480, overlayFollow: false, rewards: [...REWARDS], voice: false, overlayClear: true, mapTurns: {} };
 
 export const levelingSettings = signal<LevelingSettings>(DEFAULTS);
 

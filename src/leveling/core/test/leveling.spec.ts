@@ -49,7 +49,8 @@ test("a run: its character, its acts, its deaths, the game's closed time left ou
   expect(run.character).toBe("阿布锐眼");
   expect(run.level).toBe(3);
   expect(run.deaths).toBe(1);
-  expect(run.splits.map((s) => s.act)).toEqual(["1", "2"]);
+  // the town past the campaign's end is Act 6's
+  expect(run.splits.map((s) => s.act)).toEqual(["1", "2", "6"]);
   expect(run.pauses).toEqual([[at(20, 17, 48), at(20, 21, 39)]]);
   expect(run.endedAt).toBe(at(21, 0));
   // 20:08:30 to 21:00, less the 3 min 51 s closed
@@ -113,7 +114,7 @@ test("the experience penalty: none in the safe zone, less beyond it", () => {
 test("the campaign: its acts' areas in their names, each language", () => {
   expect(POE1.acts.map((a) => a.act)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
   expect(POE1.areas["1_1_1"].name).toEqual({ en: "The Twilight Strand", "zh-rCN": "绝望岩滩", "zh-rTW": "絕望岩灘", "ko-KR": "황혼의 해안" });
-  expect(POE2.acts.map((a) => a.act)).toEqual(["1", "2", "3", "4", "I1", "I2", "I3"]);
+  expect(POE2.acts.map((a) => a.act)).toEqual(["1", "2", "3", "4", "5", "6", "I1", "I2", "I3"]);
   expect(POE2.areas.G1_1.name["zh-rCN"]).toBe("污流河畔");
   for (const c of [POE1, POE2]) for (const a of Object.values(c.areas)) for (const l of ["zh-rCN", "zh-rTW", "ko-KR"] as const) expect(a.name[l]).toBeTruthy();
 });

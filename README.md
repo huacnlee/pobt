@@ -38,6 +38,7 @@ Chinese, Traditional Chinese and Korean are included.
 - **Market** (Path of Exile and Path of Exile 2, the official realm and Tencent's): the prices dearest first and their search, what the market is doing, each item's history, the trades worth making, a watchlist with alerts and a ledger of your trades. See below.
 - **Price check** (in the Market tab): point at an item in the game and press a hotkey (Ctrl+D, once turned on), or just copy it: the cheapest live listings of the realm's trade site show in a small window over the game, with the search's filters (its mods, links, levels) to change and search again. See below.
 - **Price patch** (Path of Exile and Path of Exile 2): a tab of its own, today's prices written into the game's own item names, so the game shows them on the ground, in tooltips and in the stash (`Divine Orb ‹172C›`). See below.
+- **Filters** (Path of Exile and Path of Exile 2): a tab of its own for the game's item filters. NeverSink's seven strictness levels are installed together and kept up to date, in its default look or one of its styles; or import a `.filter` file of your own, such as one saved from [poe2filter.com](https://poe2filter.com/presets) or [poe1filter.com](https://poe1filter.com/presets) (an imported filter does not update itself). Item names your installed game does not have yet are left out, so the game loads the filter.
 - **Leveling** (Path of Exile and Path of Exile 2, the official clients and Tencent's): a tab of its own that follows your way through the campaign from the game's log, as you play: the area you are in and the experience it gives you, the time of each act against your best run, the act's route, and where the open build's gems are got. See below.
 
 <p align="center"><img src="website/public/screenshots/ai-en.webp" alt="AI build analysis" width="800"></p>
@@ -48,7 +49,7 @@ Open the **Import characters** tab, list an account's characters, and copy
 a character's build code or save it among Path of Building's builds.
 
 - **Path of Exile**: the official site's realms (PC, Xbox, PlayStation): the account name, and its POESESSID for a
-  private profile. Tencent's realm: its POESESSID. Tencent's Chinese items go back to English first.
+  private profile. Tencent's realm: signed in to by QQ or WeChat in a window of POBT's (Windows), or its POESESSID. Tencent's Chinese items go back to English first.
 - **Path of Exile 2**: the official site's characters once signed in to pathofexile.com in the browser, as Path of
   Building 2 does. Tencent's, by a WeGame share link: in WeGame's Path of Exile 2 helper, open the character's data and
   press Share (一键分享).
@@ -85,7 +86,8 @@ Tencent's Simplified Chinese, Traditional Chinese and Korean.
   its level and quality, a rare by its type and its mods (read as the site's stats, at nine tenths of their rolls),
   with links, item level and corrupted as filters. The window lists them to tick, untick and change, and searches again;
   it shows the cheapest listings, each in its own currency with how many ask it, and opens the search on the site.
-  Currency and cards are priced by the site's bulk exchange. Tencent's site needs the POESESSID the Characters page keeps.
+  Currency and cards are priced by the site's bulk exchange. Tencent's site needs you signed in to it, as the
+  Characters page does.
 - An item is searched as it opens, by the filters it opens with (instant buyout listings first); Quick and Exact search
   it again at once, and searching as it opens can be turned off.
 - Tencent's client runs as administrator, and Windows keeps a program's keys from a program above it: so on Windows an
@@ -125,9 +127,20 @@ found; with several, each is a tab.
 - **Map**: the layouts an area may have (the game picks one), [Exile UI](https://github.com/Lailloken/Exile-UI)'s maps
   made vector paths (a few KB each, in the app): what the map looks like at the start, to tell your layout by, then the
   whole layout with its exits and waypoint. Press one to see it big.
+- **Act map**: the act's areas joined by the ways between them, laid out from where each leads (not the game's own
+  picture): where you are and have been, towns and waypoints, and on each area what is there, its bosses and the kinds
+  of reward you choose to see (passive points, gems, permanent bonuses, ascendancy trials, crafting recipes…). Press an
+  area, or choose it by name, for its page.
+- **An area's page**: the guide above, for any area; what to do there later, under what comes before it ("After going
+  into The Submerged Passage", "On visit 2"); its quests, the optional ones tagged, with what each gives; its bosses,
+  the points of Path of Exile 2's world map, its crafting recipe, and where it leads. The names of areas are ways to
+  their pages; the areas before it you have not been to are said first. A town lists its act's quests.
+- **Your note** on an area, shown in the overlay too, and **Route presets**: each keeps your notes and the routes
+  chosen, copied as text to share, and added from one pasted.
 - **Route**: each act's areas in the order you meet them, where you are and have been, and their levels.
-- **Overlay**: a small see-through window over the game with the area, its short guide and direction, and its map
-  (folded away when you want), to glance at while you run. **Speak the guide** reads each area's short guide aloud as
+- **Overlay**: a small see-through window over the game with the area, its short guide and direction, what the area
+  gives, your note, and its map (folded away when you want), to glance at while you run; on Windows, only over the
+  game if you ask (hidden while another program is in front of it). **Speak the guide** reads each area's short guide aloud as
   you go in, with the system's voice of your language.
 - **Labyrinth** (Path of Exile): the day's layout of a difficulty from [poelab](https://www.poelab.com), the way
   [Exile UI](https://github.com/Lailloken/Exile-UI)'s lab overlay does it. **Open poelab's lab layout** shows poelab's
@@ -150,7 +163,9 @@ Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in
 Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). It reads the
 log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas
 come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and Tencent's client (Path of
-Exile 2), their names in each language from [poedb](https://poedb.tw).
+Exile 2), their names in each language from [poedb](https://poedb.tw); the quests, rewards, bosses and ways between
+areas from poedb and [poe2db](https://poe2db.tw) (`scripts/leveling-facts.mjs`). Path of Exile 2's interludes, which
+only Tencent's client still has, have a route and a guide but no map: poe2db no longer has them.
 
 ## The build editor
 

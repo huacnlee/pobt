@@ -144,6 +144,46 @@ export function guideFor(file: GuideFile, id: string, act: string | undefined, v
   return null;
 }
 
+/** What to do in an area when the player comes back to it: on a later visit, or once something was done. */
+export interface Later {
+  /** The visit it is of (the second on). */
+  visit?: number;
+  /** The areas gone into before it. */
+  areas: string[];
+  /** Who has spoken before it (a boss met), in each language. */
+  speakers: Partial<Record<Lang, string>>[];
+  text: Texts;
+}
+
+/** What the guide says of area `id` for later: each visit's after the first and each flag's, in the guide's order. */
+export function laterGuides(file: GuideFile, id: string, act: string | undefined, route?: string): Later[] {
+  const area = (act && file.byAct[act]?.[id]) || file.areas[id];
+  if (!isObject(area)) return [];
+  const routes = isObject(area.routes) ? area.routes : {};
+  const entry = route && route !== "standard" && isObject(routes[route]) ? (routes[route] as Raw) : area;
+  const visits: [string, unknown][] = isObject(entry.visits) ? Object.entries(entry.visits).sort((a, b) => Number(a[0]) - Number(b[0])) : [["1", entry]];
+  const out: Later[] = [];
+  const add = (raw: Raw, of: Omit<Later, "text">) => {
+    const g = shape(raw, file);
+    const text = [g.objective, g.summary, g.mini?.text].find((x) => x?.ja.trim());
+    if (text && !out.some((l) => l.text.ja === text.ja)) out.push({ ...of, text });
+  };
+  for (const [visit, e] of visits) {
+    if (!isObject(e)) continue;
+    const base = isObject(e.default) ? e.default : e;
+    if (Number(visit) > 1) add(base, { visit: Number(visit), areas: [], speakers: [] });
+    for (const [flag, raw] of Object.entries(isObject(e.flags) ? e.flags : {})) {
+      if (!isObject(raw)) continue;
+      const needs = flag.split("+").map((f) => f.trim());
+      const areas = needs.flatMap((f) => (file.flags.enter[f] ?? file.flags.first[f] ?? []).slice(0, 1));
+      const speakers = needs.flatMap((f) => (file.flags.says[f] ? [file.flags.says[f].speaker] : []));
+      // a flag nothing sets is never shown
+      if (areas.length + speakers.length) add(raw, { areas, speakers });
+    }
+  }
+  return out;
+}
+
 /** A raw guide's texts looked up, its shape POBT's. */
 function shape(g: Raw, file: GuideFile): Guide {
   const text = (v: unknown): Texts | undefined => (typeof v === "string" && v.startsWith("@") ? file.texts[v.slice(1)] : undefined);

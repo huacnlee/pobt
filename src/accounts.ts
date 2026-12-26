@@ -65,7 +65,10 @@ export interface AccountStrings {
   sessidHint: (realm: Realm) => string;
   /** How to get the POESESSID, step by step, for those who never opened a browser's tools. */
   guide: { link: string; title: string; steps: (realm: Realm) => string[]; warn: string; close: string };
+  /** Opens the site, in the browser. */
   signIn: string;
+  /** Signs in to an account, its realm chosen first. */
+  signInAccount: string;
   fetch: string;
   refresh: string;
   /** When the characters were got, from seconds since 1970. */
@@ -130,6 +133,7 @@ const STRINGS: Record<string, AccountStrings> = {
       close: "Got it",
     },
     signIn: "Open the site",
+    signInAccount: "Sign in…",
     fetch: "Get characters",
     refresh: "Update",
     updated: (s) => `Updated ${new Date(s * 1000).toLocaleString()}`,
@@ -181,7 +185,7 @@ const STRINGS: Record<string, AccountStrings> = {
       (wait ? `. Try again in ${wait} s` : ". Try again in a while"),
     login: (r) =>
       r === "tencent"
-        ? "The POESESSID has expired or is wrong: sign in to the site again and copy it"
+        ? "The POESESSID has expired or is wrong: sign in again"
         : "The site asked for a browser check: try again later, or enter the POESESSID",
     network: (e) => `Network error: ${e}`,
   },
@@ -220,6 +224,7 @@ const STRINGS: Record<string, AccountStrings> = {
       close: "知道了",
     },
     signIn: "打开官网",
+    signInAccount: "登录账号…",
     fetch: "获取角色",
     refresh: "更新",
     updated: (s) => `更新于 ${new Date(s * 1000).toLocaleString()}`,
@@ -268,7 +273,7 @@ const STRINGS: Record<string, AccountStrings> = {
       (r === "tencent" ? "请求太频繁：腾讯限制每个账号每分钟 10 次、每 30 分钟 50 次请求" : "请求太频繁：Path of Exile 官网限制了每个账号的请求次数") +
       (wait ? `，请 ${wait} 秒后再试` : "，请稍后再试"),
     login: (r) =>
-      r === "tencent" ? "POESESSID 无效或已过期，请重新登录官网后复制" : "官网要求浏览器验证，请稍后再试或填写 POESESSID",
+      r === "tencent" ? "POESESSID 无效或已过期，请重新登录" : "官网要求浏览器验证，请稍后再试或填写 POESESSID",
     network: (e) => `网络错误：${e}`,
   },
   "zh-rTW": {
@@ -306,6 +311,7 @@ const STRINGS: Record<string, AccountStrings> = {
       close: "知道了",
     },
     signIn: "打開官網",
+    signInAccount: "登入帳號…",
     fetch: "取得角色",
     refresh: "更新",
     updated: (s) => `更新於 ${new Date(s * 1000).toLocaleString()}`,
@@ -354,7 +360,7 @@ const STRINGS: Record<string, AccountStrings> = {
       (r === "tencent" ? "請求太頻繁：騰訊限制每個帳號每分鐘 10 次、每 30 分鐘 50 次請求" : "請求太頻繁：Path of Exile 官網限制了每個帳號的請求次數") +
       (wait ? `，請 ${wait} 秒後再試` : "，請稍後再試"),
     login: (r) =>
-      r === "tencent" ? "POESESSID 無效或已過期，請重新登入官網後複製" : "官網要求瀏覽器驗證，請稍後再試或填寫 POESESSID",
+      r === "tencent" ? "POESESSID 無效或已過期，請重新登入" : "官網要求瀏覽器驗證，請稍後再試或填寫 POESESSID",
     network: (e) => `網路錯誤：${e}`,
   },
   "ko-KR": {
@@ -392,6 +398,7 @@ const STRINGS: Record<string, AccountStrings> = {
       close: "알겠습니다",
     },
     signIn: "사이트 열기",
+    signInAccount: "로그인…",
     fetch: "캐릭터 불러오기",
     refresh: "새로 고침",
     updated: (s) => `${new Date(s * 1000).toLocaleString()} 업데이트`,
@@ -441,7 +448,7 @@ const STRINGS: Record<string, AccountStrings> = {
       (wait ? `. ${wait}초 후 다시 시도하세요` : ". 잠시 후 다시 시도하세요"),
     login: (r) =>
       r === "tencent"
-        ? "POESESSID가 만료되었거나 잘못되었습니다: 사이트에 다시 로그인해 복사하세요"
+        ? "POESESSID가 만료되었거나 잘못되었습니다: 다시 로그인하세요"
         : "사이트가 브라우저 확인을 요구했습니다: 나중에 다시 시도하거나 POESESSID를 입력하세요",
     network: (e) => `네트워크 오류: ${e}`,
   },

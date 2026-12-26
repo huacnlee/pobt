@@ -1,27 +1,27 @@
 // The Leveling tab (a main tab): the player's way through the campaign, the area they are in as the game's log tells
 // it, as poenavi (buri34/poenavi) follows it: the guide to the area, its map, and the act's route. Every name is the
 // language's, Tencent's in Simplified Chinese.
-import { computed, signal, Text, View } from "nsh";
+import { computed, effect, signal, Text, untracked, View } from "nsh";
 import { createNavStack, NavStack } from "nsh/base";
 import { t } from "nsh/i18n";
-import { Badge, Button, Card, Empty, Icon, IconButton, Popover, Segmented, Spinner, toast } from "../ui";
+import { Badge, Button, Card, Empty, Icon, IconButton, Popover, Row, Spinner, toast } from "../ui";
 import { isTencent, marketRealm } from "../editor/market-realm";
 import { Page } from "../market/ui/Page";
 import { appGame } from "../app-settings";
 import { language } from "../editor/i18n";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
 import { type Run } from "./core/progress";
-import { addLog, campaigns, guides, searched, startLeveling, type Watched, watched } from "./store";
+import { addLog, campaigns, facts, guides, searched, startLeveling, type Watched, watched } from "./store";
 import { followVoice, GuideCard, hereOf, LevelingSwitches, MapCard, Overlay } from "./Guide";
+import { ActCard, actName } from "./Areas";
+import { RoutePresets } from "./RoutePresets";
+import { loadPresets } from "./presets";
 import { loadLevelingSettings } from "./settings";
 import { inLab } from "./core/lab";
 import { labAreaName } from "./compass";
 import { LabCard } from "./Lab";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
-
-/** An act's name: "Act 3", Path of Exile 2's interludes "Interlude 1". */
-const actName = (act: string) => (act.startsWith("I") ? t("leveling.interlude", { n: act.slice(1) }) : t("leveling.act", { act }));
 
 const gameName = (game: "poe1" | "poe2") => (game === "poe2" ? "POE2" : "POE1");
 
@@ -63,40 +63,21 @@ function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undefined })
   );
 }
 
-/** An act's areas in the order the player meets them: where they are, where they went, each one's level. */
-function RouteCard(props: { w: Watched; campaign: Campaign; run: Run | undefined }) {
-  const here = () => props.w.progress.area?.id;
-  const currentAct = () => {
-    const id = here();
-    return (id && props.campaign.areas[id]?.act) || props.run?.splits.at(-1)?.act || props.campaign.acts[0].act;
-  };
-  const picked = signal<string | null>(null);
-  const act = () => picked() ?? currentAct();
-  const areas = () => props.campaign.acts.find((a) => a.act === act())?.areas ?? [];
-  // Path of Exile 2's 1.0 made Acts 5 and 6 of what were the interludes: Tencent's client, not on 1.0 yet, has the
-  // interludes still and the others Acts 5 and 6 only. The act the player is in always shows.
-  const acts = () =>
-    props.campaign.acts.filter(
-      (a) => props.campaign.game !== "poe2" || a.act === currentAct() || (props.w.tencent ? !["5", "6"].includes(a.act) : !a.act.startsWith("I")),
-    );
+/** The act chosen's areas in the order the player meets them: where they are, where they went, each one's level; one
+ * pressed shows its page. */
+function RouteCard(props: { campaign: Campaign; run: Run | undefined; act: string; here: string | undefined; shown: string | undefined; onArea: (id: string) => void }) {
+  const areas = () => props.campaign.acts.find((a) => a.act === props.act)?.areas ?? [];
   return (
-    <Card title={t("leveling.route")} bodyClass="p-4 gap-3" testID="leveling-route">
-      <Segmented
-        label={t("leveling.acts")}
-        items={acts().map((a) => ({ value: a.act, label: a.act.startsWith("I") ? `${t("leveling.interlude", { n: a.act.slice(1) })}` : a.act }))}
-        value={act()}
-        onChange={(v) => picked.set(v === currentAct() ? null : v)}
-        class="self-start"
-      />
+    <Card title={`${t("leveling.route")} · ${actName(props.act)}`} bodyClass="p-4 gap-3" testID="leveling-route">
       <Text class="text-xs text-muted-foreground">{t("leveling.routeHint")}</Text>
       <View class="gap-0.5">
         <Each of={areas()} key={(id) => id}>
           {(id) => {
             const area = () => props.campaign.areas[id()];
-            const isHere = () => here() === id();
+            const isHere = () => props.here === id();
             const visited = () => props.run?.visited.includes(id()) ?? false;
             return (
-              <View class={`min-h-8 flex-row items-center gap-3 rounded-sm px-2 ${isHere() ? "bg-accent" : ""}`}>
+              <Row selected={props.shown === id()} onPress={() => props.onArea(id())} class="gap-3 px-2" testID={`route-${id()}`}>
                 <View class="w-4 items-center">
                   <If when={isHere()} else={<If when={visited()}>{<Icon name="check" size="xs" tone="muted" label={t("leveling.visited")} />}</If>}>
                     <Icon name="map-pin" size="xs" tone="primary" label={t("leveling.here")} />
@@ -110,7 +91,7 @@ function RouteCard(props: { w: Watched; campaign: Campaign; run: Run | undefined
                   <Icon name="route" size="xs" tone="muted" label={t("leveling.waypoint")} />
                 </If>
                 <Text class="w-10 text-right font-mono text-sm tabular-nums text-muted-foreground">{area().town ? "" : String(area().level)}</Text>
-              </View>
+              </Row>
             );
           }}
         </Each>
@@ -126,24 +107,53 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
   // in its plaza, under the route elsewhere
   const lab = () => props.campaign.game === "poe1";
   const inside = () => lab() && inLab(props.w.progress.area?.id);
+  const here = () => props.w.progress.area?.id;
+  const currentAct = () => {
+    const id = here();
+    return (id && props.campaign.areas[id]?.act) || run()?.splits.at(-1)?.act || props.campaign.acts[0].act;
+  };
+  // the area whose page shows and the act whose map does, where the player is until they choose; going into another
+  // area shows that one
+  const chosen = signal<string | null>(null);
+  const picked = signal<string | null>(null);
+  const area = () => (chosen() === here() ? null : chosen());
+  const act = () => picked() ?? (chosen() ? props.campaign.areas[chosen()!].act : currentAct());
+  const go = (id: string | null) => {
+    chosen.set(id);
+    picked.set(null);
+  };
+  const entered = computed(() => `${here()}:${props.w.progress.area?.seed}`);
+  effect(() => {
+    entered();
+    untracked(() => go(null));
+  });
+  // Path of Exile 2's 1.0 made Acts 5 and 6 of what were the interludes: Tencent's client, not on 1.0 yet, has the
+  // interludes still and the others Acts 5 and 6 only. The act the player is in always shows.
+  const acts = () =>
+    props.campaign.acts
+      .map((a) => a.act)
+      .filter((a) => props.campaign.game !== "poe2" || a === currentAct() || (props.w.tencent ? !["5", "6"].includes(a) : !a.startsWith("I")));
+  const known = () => facts()?.[props.campaign.game];
+  const shown = () => area() ?? here();
   return (
     <View class="gap-4" testID="leveling-log">
       <If when={props.w.error}>{(e) => <Text class="text-sm text-destructive">{e()}</Text>}</If>
       <If when={props.w.ready} else={<View class="flex-row items-center gap-2"><Spinner size="sm" /><Text class="text-sm text-muted-foreground">{t("leveling.reading")}</Text></View>}>
         <NowBar w={props.w} campaign={props.campaign} run={run()} />
+        <ActCard campaign={props.campaign} facts={known()} act={act()} acts={acts()} here={here()} shown={shown()} visited={run()?.visited ?? []} onAct={(a) => picked.set(a)} onArea={go} />
         <View class="flex-row flex-wrap items-start gap-4">
           <View class="min-w-[440px] flex-[3] gap-4">
             <If when={inside()}>
               <LabCard w={props.w} />
             </If>
             {/* the plaza is an area of the campaign too (Act 3's), with its guide */}
-            <If when={!inside() || props.campaign.areas[props.w.progress.area?.id ?? ""]}>
-              <GuideCard w={props.w} campaign={props.campaign} file={guides()?.[props.campaign.game]} />
-              <MapCard w={props.w} campaign={props.campaign} />
+            <If when={!inside() || area() || props.campaign.areas[here() ?? ""]}>
+              <GuideCard w={props.w} campaign={props.campaign} file={guides()?.[props.campaign.game]} facts={known()} area={area()} onArea={go} />
+              <MapCard w={props.w} campaign={props.campaign} area={area()} />
             </If>
           </View>
           <View class="min-w-80 flex-[2] gap-4">
-            <RouteCard w={props.w} campaign={props.campaign} run={run()} />
+            <RouteCard campaign={props.campaign} run={run()} act={act()} here={here()} shown={shown()} onArea={go} />
             <If when={lab() && !inside()}>
               <LabCard w={props.w} />
             </If>
@@ -168,6 +178,7 @@ export function LevelingView() {
 function LevelingPage() {
   void startLeveling();
   void loadLevelingSettings();
+  void loadPresets();
   const chosen = signal<string | null>(null);
   // the logs of the game and realm chosen in the title bar (Tencent's client's, or the others'; those whose game no
   // area has said yet too), the latest played first
@@ -206,6 +217,7 @@ function LevelingPage() {
       actions={
         <>
           <LevelingSwitches />
+          <If when={campaigns()}>{(all) => <RoutePresets campaign={all()[appGame()]} />}</If>
           <Popover trigger={<IconButton icon="info" size="sm" label={t("leveling.title")} testID="leveling-about" />} align="end" class="w-96 gap-3 p-4">
             <Text class="text-sm text-popover-foreground">{t("leveling.intro")}</Text>
           </Popover>
