@@ -77,6 +77,9 @@ cargo test --lib --manifest-path ext/pobt-native/Cargo.toml  # the Rust tests (d
 nsh package --target windows  # POBT.zip
 ```
 
+A test that opens the whole app (`App.tsx`) gives its options through `safe` (`tests/safe.ts`): the native side is real,
+and the app updates the installed item filters as it starts, which would be your own.
+
 The tests of POB's Lua (the prelude, POB's edit boxes with input methods, Chinese text and translations) need a
 Path of Building and skip without one: set `POB_DIR` to its folder, as CI does with its latest portable release
 (`node scripts/fetch-pob.mjs <tag> <dir>` fetches the 17 MB of it they need).

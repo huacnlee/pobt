@@ -41,7 +41,7 @@ fn live_bases() {
         let clients = client_bases(game);
         println!("{game}: {} clients in {:?}", clients.len(), start.elapsed());
         for level in 0..LEVELS.len() {
-            let source = fetch(game, level).unwrap();
+            let source = fetch(game, "", level).unwrap();
             let body = compatible(&source, &clients);
             println!("{game} {level}: {} -> {} lines", source.lines().count(), body.lines().count());
             assert_eq!(body, compatible(&body, &clients));
@@ -78,8 +78,8 @@ fn subscription() {
     for game in ["poe1", "poe2"] {
         let skip = |_: &str, _| panic!("unexpected download");
         let silent = || panic!("unexpected audio download");
-        run("zh-rCN", &root, game, "startup", skip, silent).unwrap();
-        let folder = run("zh-rCN", &root, game, "directory", skip, silent).unwrap();
+        run(&NEVERSINK, "zh-rCN", &root, game, "startup", skip, silent).unwrap();
+        let folder = run(&NEVERSINK, "zh-rCN", &root, game, "directory", skip, silent).unwrap();
         let expected = root.join(if game == "poe1" {
             "Path of Exile"
         } else {
@@ -88,6 +88,7 @@ fn subscription() {
         assert_eq!(folder["path"], json!(expected));
         assert!(expected.is_dir());
         let first = run(
+            &NEVERSINK,
             "zh-rCN",
             &root,
             game,
@@ -105,6 +106,7 @@ fn subscription() {
         });
         assert!(dir.join("POBT-2-开荒通用.filter").exists());
         let check = run(
+            &NEVERSINK,
             "zh-rCN",
             &root,
             game,
@@ -123,6 +125,7 @@ fn subscription() {
         assert!(!fs::read_to_string(&paths[4]).unwrap().contains("# new"));
         assert!(
             run(
+                &NEVERSINK,
                 "zh-rCN",
                 &root,
                 game,
@@ -142,6 +145,7 @@ fn subscription() {
         }
         fs::remove_file(&paths[1]).unwrap();
         run(
+            &NEVERSINK,
             "zh-rCN",
             &root,
             game,
@@ -156,6 +160,7 @@ fn subscription() {
             assert!(data.contains("# updated") && data.contains("CustomAlertSound"));
         }
         run(
+            &NEVERSINK,
             "zh-rCN",
             &root,
             game,
@@ -164,7 +169,7 @@ fn subscription() {
             silent,
         )
         .unwrap();
-        run("zh-rCN", &root, game, "startup", skip, silent).unwrap();
+        run(&NEVERSINK, "zh-rCN", &root, game, "startup", skip, silent).unwrap();
         for path in &paths {
             assert!(
                 !fs::read_to_string(path)
@@ -175,6 +180,7 @@ fn subscription() {
         let old = dir.join("POBT-半严格.filter");
         fs::rename(&paths[2], &old).unwrap();
         let english = run(
+            &NEVERSINK,
             "en",
             &root,
             game,
@@ -187,6 +193,7 @@ fn subscription() {
         assert_eq!(english["names"][2], "POBT-2-League Start");
         assert!(!paths[2].exists());
         run(
+            &NEVERSINK,
             "zh-rCN",
             &root,
             game,
@@ -198,10 +205,68 @@ fn subscription() {
         assert!(!dir.join("POBT-2-League Start.filter").exists());
         assert!(paths[2].is_file());
         fs::write(&paths[3], "user edit").unwrap();
-        assert!(run("zh-rCN", &root, game, CUSTOM, skip, silent).is_err());
+        assert!(run(&NEVERSINK, "zh-rCN", &root, game, CUSTOM, skip, silent).is_err());
         assert_eq!(fs::read_to_string(&paths[3]).unwrap(), "user edit");
     }
     fs::remove_dir_all(root).unwrap();
+}
+
+/// Another author's: two presets of one game, installed beside NeverSink's, updated and removed apart.
+#[test]
+fn another_source() {
+    const OTHER: Source = Source {
+        id: "other",
+        name: "Other",
+        author: "Someone",
+        licence: "MIT",
+        homes: &[("poe2", "https://example.com")],
+        header: "# POBT-Other ",
+        variants: &["Leveling", "Endgame"],
+        names: |s, _| s.variants.iter().map(|v| format!("POBT-{}-{v}", s.name)).collect(),
+        renamed: Vec::new,
+        styles: |_| &["dark"],
+        fetch: |_, _, _| Err("offline".into()),
+    };
+    let root = std::env::temp_dir().join(format!("pobt-other-filters-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    let plain = r#"{"custom":false,"auto":true}"#;
+    let silent = || panic!("unexpected audio download");
+    let of = |source, action: &str, text: &'static str| run(source, "en", &root, "poe2", action, |_, _| Ok(text.into()), silent);
+    of(&NEVERSINK, plain, RULE).unwrap();
+    let first = of(&OTHER, plain, RULE).unwrap();
+    assert_eq!(first["names"], json!(["POBT-Other-Leveling", "POBT-Other-Endgame"]));
+    assert_eq!((&first["count"], &first["total"]), (&json!(2), &json!(2)));
+    assert_eq!(of(&OTHER, "check", "Show\n").unwrap()["updates"], first["names"]);
+    of(&OTHER, "startup", "Show\n").unwrap();
+    let file = root.join("Path of Exile 2/POBT-Other-Endgame.filter");
+    assert!(fs::read_to_string(&file).unwrap().ends_with("\nShow\n"));
+    // the other game is not its own
+    assert!(run(&OTHER, "en", &root, "poe1", "status", |_, _| Ok(RULE.into()), silent).is_err());
+    // a style: the same files, asked for in it from then on
+    let styled = |action: &str| run(&OTHER, "en", &root, "poe2", action, |style, _| Ok(format!("Show # {style}\n")), silent);
+    assert_eq!(styled(r#"{"custom":false,"auto":true,"style":"dark"}"#).unwrap()["options"]["style"], "dark");
+    assert_eq!(styled("check").unwrap()["updates"], json!([]));
+    assert!(fs::read_to_string(&file).unwrap().ends_with("Show # dark\n"));
+    assert!(styled(r#"{"custom":false,"auto":true,"style":"../x"}"#).is_err());
+    // one changed stops the removal whole
+    let kept = fs::read_to_string(&file).unwrap();
+    fs::write(&file, "mine").unwrap();
+    assert!(of(&OTHER, "remove", RULE).is_err());
+    assert!(root.join("Path of Exile 2/POBT-Other-Leveling.filter").exists());
+    fs::write(&file, kept).unwrap();
+    assert_eq!(of(&OTHER, "remove", RULE).unwrap()["count"], 0);
+    assert!(!file.exists());
+    assert_eq!(of(&NEVERSINK, "status", RULE).unwrap()["count"], 7);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn sources_of_each_game() {
+    for game in ["poe1", "poe2"] {
+        let list = sources(game);
+        assert_eq!(list["sources"][0]["id"], "neversink");
+    }
+    assert_eq!(sources("poe3")["sources"], json!([]));
 }
 
 #[test]
@@ -210,10 +275,10 @@ fn live() {
     let root = std::env::temp_dir().join(format!("pobt-live-{}", std::process::id()));
     fs::create_dir(&root).unwrap();
     for game in ["poe1", "poe2"] {
-        let first = run("zh-rCN", &root, game, CUSTOM, fetch, download_sounds).unwrap();
+        let first = run(&NEVERSINK, "zh-rCN", &root, game, CUSTOM, |style, level| fetch(game, style, level), download_sounds).unwrap();
         let cached = crate::images::cache_dir().join("filters/sounds.cache");
         let modified = fs::metadata(&cached).unwrap().modified().unwrap();
-        let check = run("zh-rCN", &root, game, "check", fetch, || {
+        let check = run(&NEVERSINK, "zh-rCN", &root, game, "check", |style, level| fetch(game, style, level), || {
             panic!("check downloaded audio")
         })
         .unwrap();
@@ -229,7 +294,7 @@ fn live() {
         let mut hashes = BTreeSet::new();
         for (level, label) in NAMES[1].1.iter().enumerate() {
             let path = dir.join(format!("POBT-{level}-{label}.filter"));
-            hashes.insert(installed(&path).unwrap().unwrap().hash);
+            hashes.insert(installed(&NEVERSINK, &path).unwrap().unwrap().hash);
             let body = fs::read_to_string(path).unwrap();
             println!(
                 "{game} level {level}: {} rules",
@@ -250,9 +315,22 @@ fn live() {
         assert_eq!(hashes.len(), 7);
         assert_eq!(
             first,
-            run("zh-rCN", &root, game, "startup", fetch, download_sounds).unwrap()
+            run(&NEVERSINK, "zh-rCN", &root, game, "startup", |style, level| fetch(game, style, level), download_sounds).unwrap()
         );
         assert_eq!(modified, fs::metadata(&cached).unwrap().modified().unwrap());
     }
     fs::remove_dir_all(root).unwrap();
+}
+
+/// Every style of NeverSink's is where `fetch` looks for it.
+#[test]
+#[ignore = "requires GitHub"]
+fn live_styles() {
+    for game in ["poe1", "poe2"] {
+        for style in (NEVERSINK.styles)(game) {
+            for level in [0, 6] {
+                fetch(game, style, level).unwrap_or_else(|e| panic!("{game} {style} {level}: {e}"));
+            }
+        }
+    }
 }

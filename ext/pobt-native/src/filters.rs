@@ -1,4 +1,7 @@
-//! Install all strictness levels together. Each file records its update preferences.
+//! The Filters page's item filters. A `Source` is one author's: its variants (NeverSink's strictness levels, another's
+//! presets) are installed together, for the player to switch among in the game, and each file records its update
+//! preferences. Several sources can be installed side by side. The player's own files are `own.rs`'s. To add a source,
+//! describe it in `SOURCES`, and what it is like in src/Filters.tsx.
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -6,11 +9,95 @@ use std::{
     collections::{BTreeSet, HashMap, HashSet},
     fs,
     io::{Read, Write},
-    path::Path,
+    path::{Path, PathBuf},
     time::Duration,
 };
 
-const HEADER: &str = "# POBT-NeverSink ";
+mod own;
+
+/// Where a source's filters come from, and what the Filters page says of it.
+struct Source {
+    id: &'static str,
+    name: &'static str,
+    author: &'static str,
+    licence: &'static str,
+    /// Its page for each game it covers: a game without one is not offered.
+    homes: &'static [(&'static str, &'static str)],
+    /// What a file POBT made of it starts with, its `Installed` after it.
+    header: &'static str,
+    /// Its variants, as its author names them.
+    variants: &'static [&'static str],
+    /// Its variants' files in a language, without ".filter".
+    names: fn(&Source, &str) -> Vec<String>,
+    /// The files POBT named otherwise before (or in another language), and the variant each is.
+    renamed: fn() -> Vec<(usize, String)>,
+    /// The looks its variants come in for a game, besides its own ("").
+    styles: fn(&str) -> &'static [&'static str],
+    /// A variant's filter for a game in a style, as its author publishes it.
+    fetch: fn(&str, &str, usize) -> Result<String, String>,
+}
+
+const SOURCES: &[Source] = &[NEVERSINK];
+
+const NEVERSINK: Source = Source {
+    id: "neversink",
+    name: "NeverSink",
+    author: "NeverSink",
+    licence: "MIT",
+    homes: &[
+        ("poe1", "https://github.com/NeverSinkDev/NeverSink-Filter"),
+        ("poe2", "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2"),
+    ],
+    header: "# POBT-NeverSink ",
+    variants: &LEVELS,
+    names: |_, language| {
+        let list = NAMES.iter().find(|(lang, _)| *lang == language).unwrap_or(&NAMES[0]).1;
+        list.iter().enumerate().map(|(level, name)| format!("POBT-{level}-{name}")).collect()
+    },
+    renamed: || {
+        let mut out = Vec::new();
+        for (level, label) in LEVELS.iter().enumerate() {
+            out.extend(NAMES.iter().map(|(_, list)| (level, format!("POBT-{level}-{}.filter", list[level]))));
+            out.extend(OLD_NAMES.iter().map(|list| (level, format!("POBT-{}.filter", list[level]))));
+            out.push((level, format!("POBT-NeverSink-{level}-{label}.filter")));
+        }
+        out.push((2, "POBT-NeverSink.filter".into()));
+        out
+    },
+    styles: |game| if game == "poe2" { &STYLES_POE2 } else { &STYLES },
+    fetch,
+};
+
+/// NeverSink's styles, as its repositories' "(STYLE) …" folders are named. Not "customsounds": its sound files are not
+/// in the filter.
+#[rustfmt::skip]
+const STYLES: [&str; 15] = [
+    "abyss", "alloy", "azurite", "cobalt", "crimson", "elder", "gaia", "krangled", "lunaris", "necros", "purple",
+    "tabula rasa", "vaal", "velvet", "wow",
+];
+const STYLES_POE2: [&str; 8] = ["aura", "cobalt", "darkmode", "mythic", "nebula", "sunprism", "vaal", "zen"];
+
+/// The sources of `game`, as the Filters page shows them.
+fn sources(game: &str) -> Value {
+    let list: Vec<Value> = SOURCES
+        .iter()
+        .filter_map(|s| {
+            let home = s.homes.iter().find(|(g, _)| *g == game)?.1;
+            Some(json!({ "id": s.id, "name": s.name, "author": s.author, "licence": s.licence, "home": home, "styles": (s.styles)(game) }))
+        })
+        .collect();
+    json!({ "sources": list })
+}
+
+/// The folder a game reads its filters from.
+fn game_dir(root: &Path, game: &str) -> Result<PathBuf, String> {
+    Ok(root.join(match game {
+        "poe1" => "Path of Exile",
+        "poe2" => "Path of Exile 2",
+        _ => return Err("Invalid game".into()),
+    }))
+}
+
 const LEVELS: [&str; 7] = [
     "SOFT",
     "REGULAR",
@@ -25,6 +112,9 @@ const LEVELS: [&str; 7] = [
 struct Options {
     custom: bool,
     auto: bool,
+    /// The source's style ("" its own look).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    style: String,
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
@@ -77,19 +167,30 @@ fn cached_download(path: &Path, url: &str, limit: u64) -> Result<Vec<u8>, String
     Ok(bytes)
 }
 
-fn fetch(game: &str, level: usize) -> Result<String, String> {
+fn fetch(game: &str, style: &str, level: usize) -> Result<String, String> {
     let label = LEVELS.get(level).ok_or("Invalid strictness")?;
     let (suffix, number) = if game == "poe2" {
         ("-for-PoE2", "%202")
     } else {
         ("", "")
     };
+    // "(STYLE) ZEN/… (zen) .filter", the space before the extension theirs
+    let (folder, mark, kept) = if style.is_empty() {
+        Default::default()
+    } else {
+        let word = |s: String| s.replace(' ', "%20");
+        (
+            format!("(STYLE)%20{}/", word(style.to_uppercase())),
+            format!("%20({})%20", word(style.into())),
+            format!("{}-", style.replace(' ', "-")),
+        )
+    };
     let url = crate::settings::github_url(&format!(
-        "https://raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter{suffix}/HEAD/NeverSink%27s%20filter{number}%20-%20{level}-{label}.filter"
+        "https://raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter{suffix}/HEAD/{folder}NeverSink%27s%20filter{number}%20-%20{level}-{label}{mark}.filter"
     ));
     let path = crate::images::cache_dir()
         .join("filters")
-        .join(format!("{game}-{level}.cache"));
+        .join(format!("{game}-{kept}{level}.cache"));
     let data = String::from_utf8(cached_download(&path, &url, 16 * 1024 * 1024)?)
         .map_err(|e| e.to_string())?;
     if data.len() < 10000
@@ -450,7 +551,7 @@ fn digest(s: &str) -> String {
     format!("{:x}", Sha256::digest(s.as_bytes()))
 }
 
-fn installed(path: &Path) -> Result<Option<Installed>, String> {
+fn installed(source: &Source, path: &Path) -> Result<Option<Installed>, String> {
     let data = match fs::read_to_string(path) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         other => other.map_err(|e| e.to_string())?,
@@ -462,7 +563,7 @@ fn installed(path: &Path) -> Result<Option<Installed>, String> {
     let (header, body) = data.split_once('\n').ok_or_else(|| conflict.clone())?;
     let info: Installed = serde_json::from_str(
         header
-            .strip_prefix(HEADER)
+            .strip_prefix(source.header)
             .ok_or_else(|| conflict.clone())?,
     )
     .map_err(|_| conflict.clone())?;
@@ -505,6 +606,7 @@ const OLD_NAMES: [[&str; 7]; 4] = [
 ];
 
 fn run(
+    source: &Source,
     language: &str,
     root: &Path,
     game: &str,
@@ -512,51 +614,45 @@ fn run(
     download: impl Fn(&str, usize) -> Result<String, String>,
     audio: impl FnOnce() -> Result<Vec<u8>, String>,
 ) -> Result<Value, String> {
-    let dir = root.join(match game {
-        "poe1" => "Path of Exile",
-        "poe2" => "Path of Exile 2",
-        _ => return Err("Invalid game".into()),
-    });
+    let dir = game_dir(root, game)?;
+    if !source.homes.iter().any(|(g, _)| *g == game) {
+        return Err(format!("{} has no filter for this game", source.name));
+    }
     if action == "directory" {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         return Ok(json!({"path":dir}));
     }
-    let labels = &NAMES
+    let names = (source.names)(source, language);
+    let paths: Vec<PathBuf> = names
         .iter()
-        .find(|(lang, _)| *lang == language)
-        .unwrap_or(&NAMES[0])
-        .1;
-    let names: [String; 7] = std::array::from_fn(|level| format!("POBT-{level}-{}", labels[level]));
-    let paths = names
-        .each_ref()
-        .map(|name| dir.join(format!("{name}.filter")));
+        .map(|name| dir.join(format!("{name}.filter")))
+        .collect();
     // A language switch must not lose the subscription. Only migrate intact managed files.
     let mut obsolete = Vec::new();
-    for (level, label) in LEVELS.iter().enumerate() {
-        let legacy = format!("POBT-NeverSink-{level}-{label}.filter");
-        let variants = NAMES
-            .iter()
-            .map(|(_, list)| format!("POBT-{level}-{}.filter", list[level]));
-        let old = OLD_NAMES
-            .iter()
-            .map(|list| format!("POBT-{}.filter", list[level]));
-        for file in variants.chain(old).chain([legacy]).collect::<BTreeSet<_>>() {
-            let path = dir.join(file);
-            if path != paths[level]
-                && let Ok(Some(info)) = installed(&path)
-            {
-                obsolete.push((level, path, info));
-            }
+    for (level, file) in (source.renamed)().into_iter().collect::<BTreeSet<_>>() {
+        let path = dir.join(file);
+        if path != paths[level]
+            && let Ok(Some(info)) = installed(source, &path)
+        {
+            obsolete.push((level, path, info));
         }
-    }
-    let single = dir.join("POBT-NeverSink.filter");
-    if let Ok(Some(info)) = installed(&single) {
-        obsolete.push((2, single, info));
     }
     let mut current = paths
         .iter()
-        .map(|path| installed(path))
+        .map(|path| installed(source, path))
         .collect::<Result<Vec<_>, _>>()?;
+    if action == "remove" {
+        // Its own files only: one the player changed stopped above. The sounds stay, for the player's filters may
+        // play them.
+        for path in paths.iter().chain(obsolete.iter().map(|(_, path, _)| path)) {
+            match fs::remove_file(path) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.to_string()),
+                _ => {}
+            }
+        }
+        obsolete.clear();
+        current.iter_mut().for_each(|c| *c = None);
+    }
     let previous = current
         .iter()
         .flatten()
@@ -564,7 +660,7 @@ fn run(
         .or_else(|| obsolete.first().map(|(_, _, info)| info))
         .map(|i| i.options.clone());
     let options = match action {
-        "status" => None,
+        "status" | "remove" => None,
         "check" => previous,
         "startup" => previous.filter(|o| o.auto),
         _ => Some(serde_json::from_str::<Options>(action).map_err(|e| e.to_string())?),
@@ -578,14 +674,17 @@ fn run(
     });
     let shared = dir.join(&PACK.folder);
     if let Some(options) = options {
+        if !options.style.is_empty() && !(source.styles)(game).contains(&options.style.as_str()) {
+            return Err(format!("{} has no style {}", source.name, options.style));
+        }
         // No partial install on network failure, even if the last level fails.
         let mut pending = Vec::new();
         for (level, path) in paths.iter().enumerate() {
-            let source = download(game, level).map_err(|e| format!("{}: {e}", LEVELS[level]))?;
+            let text = download(&options.style, level).map_err(|e| format!("{}: {e}", source.variants[level]))?;
             let (body, sounds) = if options.custom {
-                render(&source)
+                render(&text)
             } else {
-                (source, BTreeSet::new())
+                (text, BTreeSet::new())
             };
             let next = Installed {
                 options: options.clone(),
@@ -594,7 +693,7 @@ fn run(
             };
             if current[level].as_ref() != Some(&next) {
                 let header = serde_json::to_string(&next).map_err(|e| e.to_string())?;
-                pending.push((level, path, next, format!("{HEADER}{header}\n{body}")));
+                pending.push((level, path, next, format!("{}{header}\n{body}", source.header)));
             }
         }
         if action == "check" {
@@ -606,7 +705,7 @@ fn run(
         }
         let pack = if options.custom { Some(audio()?) } else { None };
         for (level, path, _, _) in &pending {
-            if installed(path)? != current[*level] {
+            if installed(source, path)? != current[*level] {
                 return Err(format!("{} changed during download", path.display()));
             }
         }
@@ -618,7 +717,7 @@ fn run(
             current[level] = Some(next);
         }
         for (_, path, info) in obsolete {
-            if installed(&path)?.as_ref() == Some(&info) {
+            if installed(source, &path)?.as_ref() == Some(&info) {
                 fs::remove_file(path).map_err(|e| e.to_string())?;
             }
         }
@@ -630,36 +729,73 @@ fn run(
     let count = current.iter().flatten().count();
     let options = current.iter().flatten().next().map(|i| &i.options);
     Ok(
-        json!({"names":names,"options":options,"count":count,"total":LEVELS.len(),"path":dir,"shared":shared}),
+        json!({"names":names,"options":options,"count":count,"total":names.len(),"path":dir,"shared":shared}),
     )
 }
 
-pub fn api(game: &str, action: &str, language: &str) -> String {
+/// One at a time for each game; reads can use the last installed files while a startup download is in progress.
+fn lock(game: &str) -> std::sync::MutexGuard<'static, ()> {
     static LOCKS: [std::sync::Mutex<()>; 2] =
         [std::sync::Mutex::new(()), std::sync::Mutex::new(())];
-    // Reads can use the last installed files while a startup download is in progress.
-    let _guard = (!matches!(action, "status" | "directory")).then(|| {
-        LOCKS[usize::from(game == "poe2")]
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-    });
-    // Read only when a filter is downloaded, once for all its levels.
-    let bases = std::cell::LazyCell::new(|| client_bases(game));
-    let result = dirs::document_dir()
-        .ok_or_else(|| "Documents unavailable".to_string())
-        .and_then(|dir| {
-            run(
-                language,
-                &dir.join("My Games"),
-                game,
-                action,
-                |game, level| fetch(game, level).map(|source| compatible(&source, &bases)),
-                download_sounds,
-            )
-        });
+    LOCKS[usize::from(game == "poe2")]
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+}
+
+fn said(result: Result<Value, String>) -> String {
     result
         .unwrap_or_else(|error| json!({"error":error}))
         .to_string()
+}
+
+/// `action` on `source`'s filters of `game`: "status", "directory", "check", "remove", or its options to install or
+/// update it. "own" is the player's own files ("status", "remove:<name>"); "" is all of them: "sources" lists those of
+/// the game, "startup" updates what is installed.
+pub fn api(game: &str, source: &str, action: &str, language: &str) -> String {
+    let _guard = (!matches!(action, "status" | "directory" | "sources")).then(|| lock(game));
+    // Read only when a filter is downloaded, once for all its levels.
+    let bases = std::cell::LazyCell::new(|| client_bases(game));
+    let of = |source: &Source| {
+        let root = dirs::document_dir().ok_or("Documents unavailable")?.join("My Games");
+        run(
+            source,
+            language,
+            &root,
+            game,
+            action,
+            |style, level| (source.fetch)(game, style, level).map(|text| compatible(&text, &bases)),
+            download_sounds,
+        )
+    };
+    said(match (source, action) {
+        ("", "sources") => Ok(sources(game)),
+        ("", "startup") => {
+            // One source that fails keeps no other from its update.
+            let covers = |s: &&Source| s.homes.iter().any(|(g, _)| *g == game);
+            let mut failed: Vec<String> = SOURCES
+                .iter()
+                .filter(covers)
+                .filter_map(|s| of(s).err().map(|e| format!("{}: {e}", s.name)))
+                .collect();
+            failed.extend(own::on(game, |own| own.refresh()).err());
+            if failed.is_empty() { Ok(json!({})) } else { Err(failed.join(" · ")) }
+        }
+        ("own", "status") => own::on(game, |own| Ok(own.status())),
+        ("own", _) => match action.strip_prefix("remove:") {
+            Some(name) => own::on(game, |own| own.remove(name)),
+            None => Err("Invalid action".into()),
+        },
+        _ => match SOURCES.iter().find(|s| s.id == source) {
+            Some(s) => of(s),
+            None => Err("Invalid source".into()),
+        },
+    })
+}
+
+/// Adds the player's own filter at `path` to `game`'s, with POBT's drop sounds when `custom`.
+pub fn add(game: &str, path: &Path, custom: bool) -> String {
+    let _guard = lock(game);
+    said(own::on(game, |own| own.add(path, custom)))
 }
 
 #[cfg(test)]

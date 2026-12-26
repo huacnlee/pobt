@@ -25,6 +25,9 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to
   show.
 - Leveling: the overlay shows an area's rewards and your note, and on Windows can show only over the game.
+- Filters: choose where your item filter comes from. NeverSink now comes in its styles too (15 for Path of Exile, 8 for
+  Path of Exile 2). poe2filter.com and poe1filter.com open from the page with the steps to follow, and any `.filter`
+  file you have can be imported; an imported filter does not update itself. Installed filters can be removed.
 - POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
   and a listing's mods on hover.
 - Sign in to Tencent in POBT, with no POESESSID to copy: choose the realm on the Characters page (or the Tencent sign-in
