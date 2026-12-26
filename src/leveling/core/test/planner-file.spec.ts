@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { type Build, piecesOf, type Refs, shownIn, type Terms, VARIANTS, wordsIn } from "../builds";
 import type { Campaign } from "../campaign";
 import { takenBy } from "../guide-page";
-import { chapterFile, type Entry, fnv, levelsOf, type PlannerWords, wholeFile } from "../planner-file";
+import { chapterFile, type Entry, fnv, giverOf, levelsOf, type PlannerWords, wholeFile } from "../planner-file";
 
 const leveling = join(import.meta.dir, "../..");
 const json = <T>(file: string) => JSON.parse(readFileSync(join(leveling, file), "utf8")) as T;
@@ -101,6 +101,15 @@ describe("a guide's files", () => {
         expect(chapter.passives.map((e) => e.id!).sort()).toEqual([...new Set(taken)].sort());
         const linked = Object.fromEntries(Object.entries(refs.gems).map(([n, g]) => [g.id, n]));
         expect(chapter.skills.map((e) => [e.id!, ...(e.support_skills ?? []).map((x) => x.id)].map((id) => linked[id]!))).toEqual(shownIn(s.links, v).map((l) => l.gems));
+        // a skill of the ascendancy's is said to be one, and only once its passive is taken; a gem never is
+        for (const [k, l] of shownIn(s.links, v).entries()) {
+          const giver = giverOf(refs, l.gems[0]!);
+          const text = chapter.skills[k]!.additional_text!;
+          expect(/ascendancy passive|升华天赋「/.test(text)).toBe(!!giver);
+          if (!giver) continue;
+          expect(text).toContain(w.passive(giver));
+          expect(refs.routes[b.id]!.ascended[s.id]!).toContain(refs.passives[giver]!.node);
+        }
         // a place has one entry at a level
         const places = chapter.inventory_slots.map((e) => `${e.inventory_id}/${e.slot_x}`);
         expect(new Set(places).size).toBe(places.length);

@@ -25,8 +25,8 @@ export interface PlannerFile {
 
 const GUIDES = { en: "https://huacnlee.github.io/pobt/guides/", "zh-rCN": "https://huacnlee.github.io/pobt/zh-CN/guides/" };
 const SAY = {
-  en: { rich: " (currency)", set: (n: number) => `Weapon set ${n}. `, optional: "Optional. ", when: "Change: ", instead: "Without it: ", anoint: "Anoint: ", colon: ": ", list: ", " },
-  "zh-rCN": { rich: "（有通货）", set: (n: number) => `武器组 ${n}。`, optional: "可选。", when: "何时换：", instead: "没有的话：", anoint: "涂油：", colon: "：", list: "、" },
+  en: { rich: " (currency)", set: (n: number) => `Weapon set ${n}. `, optional: "Optional. ", when: "Change: ", instead: "Without it: ", anoint: "Anoint: ", given: (n: string) => `Given by your ascendancy passive ${n}: there is no gem of it to find. `, colon: ": ", list: ", " },
+  "zh-rCN": { rich: "（有通货）", set: (n: number) => `武器组 ${n}。`, optional: "可选。", when: "何时换：", instead: "没有的话：", anoint: "涂油：", given: (n: string) => `升华天赋「${n}」给的技能，不用找宝石。`, colon: "：", list: "、" },
 };
 
 /** The planner's slots of a place, as the game's own table of them names them (Path of Building's
@@ -59,9 +59,18 @@ function gearText(x: Gear, w: PlannerWords): string {
   ].join("\n");
 }
 
-function linkText(l: LinkGroup, w: PlannerWords): string {
+/** The ascendancy passive that gives a skill; none: it is a gem. */
+export function giverOf(refs: GameRef, gem: string): string | undefined {
+  if (refs.gems[gem]!.tier !== 0) return undefined;
+  const giver = Object.entries(refs.passives).find(([, p]) => p.kind === "ascendancy" && p.stats.includes(`Grants Skill: ${gem}`));
+  if (!giver) throw new Error(`${gem}: no gem, and no ascendancy passive the guides name gives it`);
+  return giver[0];
+}
+
+function linkText(refs: GameRef, l: LinkGroup, w: PlannerWords): string {
   const say = SAY[w.lang];
-  return bare(`${l.set ? say.set(l.set) : ""}${l.optional ? say.optional : ""}${w.plain(l.role)}${l.why ? `\n${w.plain(l.why)}` : ""}`);
+  const giver = giverOf(refs, l.gems[0]!);
+  return bare(`${giver ? say.given(w.passive(giver)) : ""}${l.set ? say.set(l.set) : ""}${l.optional ? say.optional : ""}${w.plain(l.role)}${l.why ? `\n${w.plain(l.why)}` : ""}`);
 }
 
 /** A thing of the planner's: a passive, a skill or a piece of gear, `level_interval` the levels it is shown at. */
@@ -93,7 +102,7 @@ function entriesOf(b: Build, refs: GameRef, v: Variant, s: Stage, w: PlannerWord
   const passives = [...had, ...now, ...route.ascended[s.id]!].map((id) => ({ id: key(id), ...(why.has(id) ? { additional_text: why.get(id) } : {}) }));
   const skills = shownIn(s.links, v).map((l) => ({
     id: refs.gems[l.gems[0]!]!.id,
-    additional_text: linkText(l, w),
+    additional_text: linkText(refs, l, w),
     ...(l.gems.length > 1 ? { support_skills: l.gems.slice(1).map((n) => ({ id: refs.gems[n]!.id })) } : {}),
   }));
   // what a place wants holds until a later chapter says another
