@@ -6,6 +6,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+## 0.16.0 — 2026-12-26
+
 - Support gem optimiser: a support that waits for something the configuration has off (Bleed IV while "Is the enemy
   Bleeding?" is off) is no longer swapped out for adding +0%. It is kept unless you untick it, and shows what it adds
   now and with the condition met. Supports Path of Building does not calculate say "value unknown". AI agents using
