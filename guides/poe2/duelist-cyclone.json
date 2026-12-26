@@ -1806,15 +1806,15 @@
     {
       "id": "maps",
       "name": {
-        "en": "Early Endgame",
-        "zh-rCN": "异界前期"
+        "en": "Early Endgame, usually from level 70",
+        "zh-rCN": "异界前期，一般 70 级以后"
       },
       "from": 65,
       "to": 95,
       "acts": [],
       "goal": {
-        "en": "Usually from level 70. Swap to {gem:Cyclone} only with {unique:Wake of Destruction} and {unique:Greentusk}; until then play {gem:Bloodied Blade} and {gem:Charged Slash}.",
-        "zh-rCN": "一般 70 级以后用。有 {unique:Wake of Destruction} 和 {unique:Greentusk} 才换 {gem:Cyclone}，没有就继续用 {gem:Bloodied Blade} 和 {gem:Charged Slash}。"
+        "en": "Swap to {gem:Cyclone} only with {unique:Wake of Destruction} and {unique:Greentusk}; until then play {gem:Bloodied Blade} and {gem:Charged Slash}.",
+        "zh-rCN": "有 {unique:Wake of Destruction} 和 {unique:Greentusk} 才换 {gem:Cyclone}，没有就继续用 {gem:Bloodied Blade} 和 {gem:Charged Slash}。"
       },
       "links": [
         {
