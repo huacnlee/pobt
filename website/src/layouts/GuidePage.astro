@@ -109,18 +109,20 @@ const ld = [
             <h1>{name}</h1>
             <p class="promise">{words(b.promise)}</p>
             <ul class="tags"><li>{t.difficulty[b.tags.difficulty]}</li><li>{t.cost[b.tags.cost]}</li><li>{t.keys(b.tags.keys)}</li></ul>
+            {g.behind && <p class="behind">{t.behind(g.behind)}</p>}
             <p class="credit">{t.credit} {authors.map((c, i) => <Fragment>{i > 0 && t.sep}<a href={c.link} target="_blank" rel="noopener">{c.author}</a></Fragment>)}</p>
           </div>
         </div>
         <details class="shell whole">
           <summary>{t.whole}</summary>
           <div class="whole-rows">
+            <div class="whole-head" aria-hidden="true"><span /><b>{t.skills}</b><b>{t.passives}</b><b>{t.gear}</b></div>
             {chapters.map(({ s, links, tree, ascend, gear }) => (
               <section>
                 <h2>{words(s.name)}</h2>
-                {links.map(({ only, value }) => <div class="whole-links" data-only={only}>{value.map(({ l }) => <span class="line" set:html={l.gems.map((n) => g.chip({ kind: 'gem', name: n }, 'bare')).join('')} />)}</div>)}
-                {tree.map(({ only, value }) => <div class="whole-tree" data-only={only} set:html={[...value.goals.flatMap((p) => p.names), ...ascend.flatMap((a) => a.names)].map((n) => g.chip({ kind: 'passive', name: n }, 'bare')).join('')} />)}
-                {gear.map(({ only, value }) => <div class="whole-gear" data-only={only} set:html={value.flatMap((x) => (gearNames(x).length ? gearNames(x).map((r) => g.chip(r, 'bare')) : [g.gearChip(x, s, 'bare')])).join('')} />)}
+                {links.map(({ only, value }) => <div class="whole-links" data-only={only}>{value.map(({ l }) => <span class="line" set:html={l.gems.map((n, k) => g.chip({ kind: 'gem', name: n }, k ? 'bare' : '')).join('')} />)}</div>)}
+                {tree.map(({ only, value }) => <div class="whole-tree" data-only={only} set:html={[...value.goals.flatMap((p) => p.names), ...ascend.flatMap((a) => a.names)].map((n) => g.chip({ kind: 'passive', name: n })).join('')} />)}
+                {gear.map(({ only, value }) => <div class="whole-gear" data-only={only} set:html={value.flatMap((x) => (gearNames(x).length ? gearNames(x).map((r) => g.chip(r)) : [g.gearChip(x, s)])).join('')} />)}
               </section>
             ))}
             <p class="copies js">
@@ -199,6 +201,12 @@ const ld = [
                           </li>
                         ))}
                       </ol>
+                      {g.way(value.taken.now).length > 0 && (
+                        <div class="way">
+                          <h4>{t.way}</h4>
+                          <ul>{g.way(value.taken.now).map((w) => <li>{w.count > 1 && <b>{w.count}×</b>} {w.name && <strong>{w.name}</strong>} {w.stats.join(t.sep)}</li>)}</ul>
+                        </div>
+                      )}
                       <p class="key"><span class="now">{t.treeKey[0]}</span>{i > 0 && <span class="had">{t.treeKey[1]}</span>}</p>
                     </div>
                   </div>
@@ -228,6 +236,7 @@ const ld = [
               {gear.map(({ only, v, value }) => (
                 <div data-only={only}>
                   <Board g={g} s={s} v={v} />
+                  {g.merchant(value) && <p class="vendor js"><button type="button" title={t.merchantHint} data-merchant={JSON.stringify(g.merchant(value))}><span>{t.merchantStage}</span></button></p>}
                   <details class="fold">
                     <summary>{t.priority} <span class="turns">{value.map((x) => words(x.slot)).join(' › ')}</span></summary>
                     <ol class="turn-list">
@@ -293,7 +302,7 @@ const ld = [
           <p><a href={homePath(language)}>{t.app}{language === 'en' ? ': ' : '：'}{t.appButton}</a></p>
         </div>
       </div>
-      <div id="card" role="dialog" hidden data-copy={t.copyName} data-copied={t.copied} data-others={t.otherNames} data-search={t.search} data-close={t.close}></div>
+      <div id="card" role="dialog" hidden data-copy={t.copyName} data-copied={t.copied} data-others={t.otherNames} data-search={t.search} data-close={t.close} data-merchant={t.merchant} data-merchant-hint={t.merchantHint}></div>
       <script is:inline type="application/json" id="cards" set:html={JSON.stringify({ cards: g.cardsShown(), tencent: g.tencent }).replace(/</g, '\\u003c')} />
     </main>
     <Footer language={language} art />

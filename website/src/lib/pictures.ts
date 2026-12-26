@@ -23,7 +23,7 @@ export interface TreePicture {
   spots: Record<string, [number, number]>;
 }
 type Kind = "gems" | "items" | "passives" | "classes";
-type Manifest = Record<string, Record<Kind, Record<string, Picture>> & { trees: Record<string, Record<string, Partial<Record<TreeKind, Record<Variant, TreePicture>>>>> }>;
+type Manifest = Record<string, Record<Kind, Record<string, Picture>> & { trees: Record<string, Record<string, Partial<Record<TreeKind, Record<Variant, TreePicture>>>>>; whole: Record<string, Record<Variant, TreePicture>> }>;
 
 const FILE = join(process.env.GAME_PICTURES ?? join(process.cwd(), "public/game"), "manifest.json");
 const manifest = existsSync(FILE) ? (JSON.parse(readFileSync(FILE, "utf8")) as Manifest) : null;
@@ -39,17 +39,18 @@ export function picture(game: string, kind: Kind, name: string): { src: string; 
   return { src: url(p.file), w: p.w, h: p.h };
 }
 
-/** The passive tree of a stage: its own part, the whole way so far, or the ascendancy's; null where it has none. */
+/** The passive tree of a stage: its own part, the whole way to the last, or the ascendancy's; null where it has none. */
 export function treePicture(b: Build, route: Route, s: Stage, v: Variant, kind: TreeKind) {
   if (!manifest) return null;
-  const p = manifest[b.game]?.trees[b.id]?.[s.id]?.[kind]?.[v];
+  const p = kind === "whole" ? manifest[b.game]?.whole[b.id]?.[v] : manifest[b.game]?.trees[b.id]?.[s.id]?.[kind]?.[v];
   if (!p) {
     if (kind === "ascend") return null;
     throw new Error(`no picture of the tree of ${b.id}, ${s.id}: ${AGAIN}`);
   }
   if (kind !== "ascend") {
-    const { had, now } = takenBy(b, route, s, v);
-    if (p.of !== treeKey({ had: [route.start, ...had], now })) throw new Error(`the picture of the tree of ${b.id}, ${s.id} is behind the guide: ${AGAIN}`);
+    // the whole is all that is had in the end
+    const { had, now } = takenBy(b, route, kind === "whole" ? b.stages.at(-1)! : s, v);
+    if (p.of !== treeKey(kind === "whole" ? { had: [route.start], now: [...had, ...now] } : { had: [route.start, ...had], now })) throw new Error(`the picture of the tree of ${b.id}, ${s.id} is behind the guide: ${AGAIN}`);
   }
   const at = (w: number) => url(`${p.file}@${w}.webp`);
   return { src: at(p.widths.at(-1)!), srcset: p.widths.map((w) => `${at(w)} ${w}w`).join(", "), w: p.widths.at(-1)!, h: p.h, spots: p.spots };

@@ -20,8 +20,9 @@ Pictures, colours, gem levels, where each gem comes from, passives' stats, local
 the names: do not write them down. The types, each field described, are in `src/leveling/core/builds.ts`.
 
 The website makes the guide's page in both languages, its preview picture, its entry in the index and in the sitemap from
-the same file, with nothing to add there: `bun run test` in `website/` builds it and checks it. When a league starts, the
-league its trade links open is `website/src/lib/leagues.ts`.
+the same file, with nothing to add there: `bun run test` in `website/` builds it and checks it. When a league starts,
+run `bun scripts/guide-leagues.mjs` for the leagues its trade links open, and put the new version in
+`src/leveling/data/now.json`: a guide whose `patch` is older then says that it is not checked for it, on the site and in the app.
 
 ## Fields
 
@@ -34,7 +35,7 @@ league its trade links open is `website/src/lib/leagues.ts`.
 | `name`, `promise`, `summary`, `suits` | What it is called, the build in one line, how it works in two sentences, who it is for |
 | `facts` | A sentence each: `difficulty`, `cost`, `online` (when it comes together) |
 | `ours` | Optional, English, not shown: each fact and choice that is ours and no source's |
-| `tags` | The same on its card: `difficulty` (`easy`, `medium`, `hard`), `cost` (`low`, `medium`, `high`), `keys` (how many buttons are pressed) |
+| `tags` | The same on its card: `difficulty` (`easy`, `medium`, `hard`), `cost` (`low`, `medium`, `high`; `later`: cheap through the campaign, dear to finish), `keys` (how many buttons are pressed) |
 | `why` | Why it is built this way: `what` was chosen, and `because` |
 | `strengths`, `weaknesses` | A line each |
 | `rotation` | What is pressed: `when`, `gems`, `how` |
@@ -94,4 +95,5 @@ POB_DIR=… POB2_DIR=… bun scripts/guide-pictures.mjs
 
 They are all in `website/public/game`. Without that folder the pages draw their own marks.
 
-The leagues the trade links open are in `website/src/lib/leagues.ts`: put the new one first when a league starts.
+The leagues the trade links open are in `website/src/lib/leagues.json`, by `bun scripts/guide-leagues.mjs`; the site's tests
+fail when they were read more than 90 days ago. The website's workflow reads them again before each build.

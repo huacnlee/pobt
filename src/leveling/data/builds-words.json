@@ -205,6 +205,139 @@
         "text": "施放一个临时光环，为你和友军提供额外的攻击闪避几率，并使你受到的被压制法术伤害为厄运。"
       }
     },
+    "lines": {
+      "(150-200)% increased Armour and Evasion": "该装备的护甲与闪避提高 (150-200)%",
+      "(20-40)% increased Mana Regeneration Rate": "魔力再生速度提高 (20-40)%",
+      "(30-40)% increased Elemental Damage with Hits and Ailments for\neach type of Elemental Ailment on Enemy": "敌人身上每有一种元素异常状态，击中和异常状态的元素伤害提高 (30-40)%",
+      "(30-50)% increased Projectile Damage": "投射物伤害提高 (30-50)%",
+      "(30-50)% increased Projectile Speed": "投射物速度加快 (30-50)%",
+      "(36-50)% increased Attack Speed": "攻击速度加快 (36-50)%",
+      "(80-100)% increased Physical Damage": "物理伤害提高 (80-100)%",
+      "+(10-20) to maximum Energy Shield": "+(10-20) 最大能量护盾",
+      "+(20-30) to Dexterity": "+(20-30) 敏捷",
+      "+(20-30)% to all Elemental Resistances": "++(20-30)% 所有元素抗性",
+      "+(25-50)% to Global Critical Strike Multiplier": "++(25-50)% 全域暴击伤害加成",
+      "+(30-40)% to all Elemental Resistances": "++(30-40)% 所有元素抗性",
+      "+(30-50) to Evasion Rating": "++(30-50) 点闪避值",
+      "+(40-60) to Dexterity": "+(40-60) 敏捷",
+      "+(40-60) to Strength": "+(40-60) 力量",
+      "+(40-80) to Dexterity": "+(40-80) 敏捷",
+      "+(8-10)% to all Elemental Resistances": "++(8-10)% 所有元素抗性",
+      "+1 to Level of Socketed Bow Gems": "此物品上装备的弓技能石等级 ++1",
+      "+10 to Dexterity": "+10 敏捷",
+      "+10 to Intelligence": "+10 智慧",
+      "+10% to Item Rarity": "物品稀有度 ++10%",
+      "+12% to Critical Strike Multiplier with Bows": "弓类攻击 ++12% 暴击伤害加成",
+      "+3% chance to Suppress Spell Damage": "法术伤害压制率 ++3%",
+      "+30 to Accuracy Rating": "++30 命中值",
+      "+5 to Dexterity": "+5 敏捷",
+      "+5% chance to Suppress Spell Damage": "法术伤害压制率 ++5%",
+      "+8% chance to Suppress Spell Damage": "法术伤害压制率 ++8%",
+      "10% chance to Freeze, Shock and Ignite": "10% 的几率使敌人受到冻结，感电与点燃",
+      "10% increased Accuracy Rating": "命中值提高 10%",
+      "10% increased Attack Speed": "攻击速度加快 10%",
+      "10% increased Damage Over Time with Bow Skills": "弓类技能的持续伤害效果提高 10%",
+      "10% increased Damage with Bows": "弓类伤害提高 10%",
+      "10% increased Effect of Non-Damaging Ailments": "非伤害型异常状态效果提高 10%",
+      "10% increased Elemental Damage with Attack Skills": "攻击技能的元素伤害提高 10%",
+      "10% increased Evasion Rating": "该装备的闪避值提高 10%",
+      "10% increased Evasion Rating and Armour": "闪避值与护甲提高 10%",
+      "10% increased Projectile Damage": "投射物伤害提高 10%",
+      "10% increased Projectile Speed": "投射物速度加快 10%",
+      "12% increased Damage Over Time with Bow Skills": "弓类技能的持续伤害效果提高 12%",
+      "12% increased Damage with Bows": "弓类伤害提高 12%",
+      "12% increased Elemental Damage with Attack Skills": "攻击技能的元素伤害提高 12%",
+      "12% increased Life Recovery from Flasks": "药剂给予的生命恢复提高 12%",
+      "12% increased Projectile Damage": "投射物伤害提高 12%",
+      "15% increased Cost Efficiency of Attacks": "攻击的消耗效能提高 15%",
+      "15% increased Critical Strike Chance for Attacks": "攻击暴击率提高 15%",
+      "15% increased Effect of Onslaught on you": "你受到的猛攻效果增强 15%",
+      "16% increased Projectile Damage": "投射物伤害提高 16%",
+      "18% increased Critical Strike Chance with Bows": "弓类攻击的暴击率提高 18%",
+      "20% increased Damage with Hits and Ailments against Marked Enemy": "对抗标记的敌人时，击中和异常状态伤害提高 20%",
+      "20% increased Movement Speed": "移动速度加快 20%",
+      "25% increased Critical Strike Chance": "该装备的攻击暴击率提高 25%",
+      "3% increased Attack Speed with Bows": "弓类攻击的攻击速度加快 3%",
+      "3% increased Movement Speed": "移动速度加快 3%",
+      "4% chance to Avoid Elemental Ailments": "4% 几率避免元素异常状态",
+      "4% increased Attack Speed": "攻击速度加快 4%",
+      "4% increased maximum Life": "生命上限提高 4%",
+      "40% reduced Movement Speed when on Low Life": "低血时移动速度减慢 40%",
+      "5% increased Attack Speed with Bows": "弓类攻击的攻击速度加快 5%",
+      "5% increased maximum Life": "生命上限提高 5%",
+      "6% increased maximum Life": "生命上限提高 6%",
+      "8% chance to Avoid being Stunned": "8% 几率避免被晕眩",
+      "8% increased Accuracy Rating with Bows": "弓类攻击的命中值提高 8%",
+      "8% increased maximum Mana": "魔力上限提高 8%",
+      "Adds 1 to 85 Lightning Damage": "该装备附加 1 - 85 基础闪电伤害",
+      "Adds 12 to 24 Fire Damage to Attacks": "攻击附加 12 至 24 火焰伤害",
+      "Attacks have 10% chance to cause Bleeding": "攻击有 10% 的几率导致流血",
+      "Bow Attacks have Culling Strike": "弓类攻击带终结效果",
+      "Cannot be Frozen": "无法被冻结",
+      "Far Shot": "远射",
+      "Flasks applied to you have 5% increased Effect": "你身上的药剂效果提高 5%",
+      "Gain 10 Mana per Enemy Killed": "每击败一名敌人获得10点魔力",
+      "Gain 2 Mana per Enemy Hit with Attacks": "攻击每击中一名敌人获得2点魔力",
+      "Gain 4 Life per Enemy Hit with Attacks": "你的攻击击中每个敌人会回复 4 生命",
+      "Grants Level 30 Precision": "赋予 30 级 精准",
+      "No Physical Damage": "没有物理伤害",
+      "Precision has 100% increased Mana Reservation Efficiency": "精准的魔力保留效能提高 100%",
+      "Projectile Attack Skills have 20% increased Critical Strike Chance": "投射物攻击技能的暴击率提高 20%",
+      "Projectile Attack Skills have 25% increased Critical Strike Chance": "投射物攻击技能的暴击率提高 25%",
+      "Projectiles cannot collide with Enemies in Close Range": "投射物无视近距离的敌人",
+      "Reflects 4 Physical Damage to Melee Attackers": "反射 4 物理伤害给近战攻击者",
+      "Trigger Level 5 Rain of Arrows when you Attack with a Bow": "当你使用弓箭攻击时触发 5 级的箭雨"
+    },
+    "merchant": {
+      "explicit|#% increased Attack Speed (Local)": {
+        "cn": "攻击速度加快",
+        "en": "increased Attack Speed"
+      },
+      "explicit|#% increased Critical Strike Chance": {
+        "cn": "全域暴击率提高|该装备的攻击暴击率提高",
+        "en": "increased Critical Strike Chance"
+      },
+      "explicit|#% increased Movement Speed": {
+        "cn": "移动速度加快|移动速度提高",
+        "en": "increased Movement Speed"
+      },
+      "explicit|Adds # to # Cold Damage (Local)": {
+        "cn": "增加.*冰霜伤害|该装备附加.*基础冰霜伤害",
+        "en": "Adds.*to.*Cold Damage"
+      },
+      "explicit|Adds # to # Cold Damage to Attacks": {
+        "cn": "攻击附加.*冰霜伤害|攻击附加.*基础冰霜伤害",
+        "en": "Adds.*to.*Cold Damage to Attacks"
+      },
+      "explicit|Adds # to # Fire Damage (Local)": {
+        "cn": "增加.*火焰伤害|该装备附加.*基础火焰伤害",
+        "en": "Adds.*to.*Fire Damage"
+      },
+      "explicit|Adds # to # Fire Damage to Attacks": {
+        "cn": "攻击附加.*基础火焰伤害|攻击附加.*火焰伤害",
+        "en": "Adds.*to.*Fire Damage to Attacks"
+      },
+      "explicit|Adds # to # Lightning Damage (Local)": {
+        "cn": "增加.*闪电伤害|该装备附加.*基础闪电伤害",
+        "en": "Adds.*to.*Lightning Damage"
+      },
+      "explicit|Adds # to # Lightning Damage to Attacks": {
+        "cn": "攻击附加.*基础闪电伤害|攻击附加.*闪电伤害",
+        "en": "Adds.*to.*Lightning Damage to Attacks"
+      },
+      "explicit|Bow Attacks fire # additional Arrows": {
+        "cn": "弓类攻击发射.*支额外箭矢",
+        "en": "Bow Attacks fire.*additional Arrows"
+      },
+      "pseudo|+# total maximum Life": {
+        "cn": "最大生命",
+        "en": "to maximum Life"
+      },
+      "pseudo|+#% total Elemental Resistance": {
+        "cn": "冰霜抗性|火焰抗性|闪电抗性",
+        "en": "to Fire Resistance|to Cold Resistance|to Lightning Resistance"
+      }
+    },
     "passives": {
       "Acuity": {
         "name": "心眼",
@@ -1045,6 +1178,159 @@
       "Window of Opportunity I": {
         "name": "大好时机 I",
         "text": null
+      }
+    },
+    "lines": {
+      "(100-150)% increased Evasion Rating": "闪避值提高 (100-150)%",
+      "(120-160)% increased Physical Damage": "物理伤害提高 (120-160)%",
+      "(15-30)% increased Elemental Damage": "元素伤害提高 (15-30)%",
+      "(20-30)% increased Bolt Speed": "弩箭速度提高 (20-30)%",
+      "(20-30)% increased Magnitude of Chill you inflict": "你造成的冰缓强度提高 (20-30)%",
+      "(20-30)% increased Projectile Speed": "投射物速度提高 (20-30)%",
+      "(20-30)% increased Stun Threshold": "晕眩阈值提高 (20-30)%",
+      "(30-40)% increased Attack Speed": "攻击速度提高 (30-40)%",
+      "(30-40)% reduced Duration of Ignite, Shock and Chill on Enemies": "敌人受到的点燃、感电和冰缓持续时间缩短 (30-40)%",
+      "(30-50)% increased Evasion Rating": "闪避值提高 (30-50)%",
+      "(30-50)% increased Freeze Buildup": "冻结积蓄值提高 (30-50)%",
+      "(40-50)% increased Freeze Buildup": "冻结积蓄值提高 (40-50)%",
+      "(40-60)% increased Physical Damage": "物理伤害提高 (40-60)%",
+      "(50-70)% increased Evasion Rating": "闪避值提高 (50-70)%",
+      "(8-12) Life Regeneration per second": "生命每秒再生 (8-12)",
+      "+(10-15) to Intelligence": "+(10-15) 智慧",
+      "+(10-15) to all Attributes": "全属性 +(10-15)",
+      "+(10-15)% to all Elemental Resistances": "所有元素抗性 +(10-15)%",
+      "+(10-20) to Dexterity": "+(10-20) 敏捷",
+      "+(10-20) to Strength": "+(10-20) 力量",
+      "+(10-20) to maximum Energy Shield": "+(10-20) 能量护盾上限",
+      "+(20-30)% to Cold Resistance": "冰霜抗性 +(20-30)%",
+      "+(20-30)% to Fire Resistance": "火焰抗性 +(20-30)%",
+      "+(25-35)% to all Elemental Resistances": "所有元素抗性 +(25-35)%",
+      "+(30-40) to Dexterity": "+(30-40) 敏捷",
+      "+(30-40) to maximum Life": "+(30-40) 生命上限",
+      "+(30-50) to Evasion Rating": "+(30-50) 点闪避值",
+      "+(40-60) to maximum Life": "+(40-60) 生命上限",
+      "+(50-100)% to Cold Resistance": "冰霜抗性 +(50-100)%",
+      "+(50-70) to Accuracy Rating": "+(50-70) 命中值",
+      "+(60-100) to maximum Mana": "+(60-100) 魔力上限",
+      "+(80-120) to maximum Life": "+(80-120) 生命上限",
+      "+10 to Armour": "+10 护甲",
+      "+2 to Maximum Rage": "+2 怒火上限",
+      "+5 to Dexterity": "+5 敏捷",
+      "+5 to Dexterity and Intelligence": "+5 敏捷和智慧",
+      "+5 to any Attribute": "任何能力值+5",
+      "+8 to Evasion Rating": "+8 点闪避值",
+      "1% increased Movement Speed": "移动速度提高 1%",
+      "10% increased Accuracy Rating with Bows": "弓类攻击的命中值提高 10%",
+      "10% increased Attack Damage": "攻击伤害提高 10%",
+      "10% increased Damage with Bows": "弓类伤害提高 10%",
+      "10% increased Damage with Two Handed Weapons": "双手武器的攻击伤害提高 10%",
+      "10% increased Effect of your Mark Skills": "你的印记技能效果提高 10%",
+      "10% increased Projectile Damage": "投射物伤害提高 10%",
+      "10% increased Rarity of Items found": "物品稀有度提高 10%",
+      "12% increased Armour and Evasion Rating": "护甲和闪避值提高 12%",
+      "12% increased Attack Cold Damage": "攻击造成的冰霜伤害提高 12%",
+      "12% increased Attack Damage while moving": "移动时攻击伤害提高 12%",
+      "12% increased Damage while affected by a Herald": "受捷影响时，伤害提高 12%",
+      "12% increased Damage with Crossbows": "战弩的伤害提高 12%",
+      "12% increased Elemental Damage with Attacks": "攻击技能的元素伤害提高 12%",
+      "12% increased Evasion Rating": "闪避值提高 12%",
+      "12% increased maximum Energy Shield": "能量护盾上限提高 12%",
+      "15% increased Crossbow Reload speed": "战弩装填速度提高 15%",
+      "15% increased Evasion Rating": "闪避值提高 15%",
+      "15% increased Freeze Buildup": "冻结积蓄值提高 15%",
+      "15% increased Mana Regeneration Rate": "魔力再生率提高 15%",
+      "2% increased Attack Speed": "攻击速度提高 2%",
+      "2% increased Movement Speed": "移动速度提高 2%",
+      "2% reduced Movement Speed Penalty from using Skills while moving": "移动时使用技能的移动速度惩罚降低 2%",
+      "20% increased Armour while Surrounded": "被包围时护甲提高 20%",
+      "20% increased Evasion Rating if you have Hit an Enemy Recently": "若你近期内击中过敌人，则闪避值提高 20%",
+      "20% increased Evasion Rating while Surrounded": "被包围时闪避值提高 20%",
+      "20% increased Evasion Rating while moving": "移动时闪避值提高 20%",
+      "20% increased Movement Speed": "移动速度提高 20%",
+      "25% increased Attack Damage while Surrounded": "被包围时攻击伤害提高 25%",
+      "25% increased Freeze Duration on Enemies": "敌人被冻结的持续时间延长 25%",
+      "3% increased Attack Speed": "攻击速度提高 3%",
+      "3% increased Skill Speed": "技能速度提高 3%",
+      "30% increased Armour while Surrounded": "被包围时护甲提高 30%",
+      "30% increased Chill Duration on Enemies": "敌人被冰缓的持续时间延长 30%",
+      "30% reduced Reload speed": "装填速度降低 30%",
+      "4% increased Movement Speed": "移动速度提高 4%",
+      "5% increased Accuracy Rating": "命中值提高 5%",
+      "8% increased Attack Damage while moving": "移动时攻击伤害提高 8%",
+      "8% increased Evasion Rating": "闪避值提高 8%",
+      "8% increased Projectile Damage": "投射物伤害提高 8%",
+      "Adds (3-5) to (6-8) Cold damage to Attacks": "攻击附加 (3-5) - (6-8) 基础冰霜伤害",
+      "Adds (8-10) to (13-15) Cold Damage": "附加 (8-10) - (13-15) 基础冰霜伤害",
+      "Attacks Chain 2 additional times": "攻击有额外 2 次连锁弹射",
+      "Blind Chilled enemies on Hit": "击中冰缓的敌人时使其致盲",
+      "Bolts fired by Crossbow Attacks have 100% chance to not\nexpend Ammunition if you've Reloaded Recently": "若你近期内装填过弹药，战弩攻击有 100% 几率不消耗弹药",
+      "Enemies take (15-20)% increased Damage for each Elemental Ailment type among\nyour Ailments on them": "敌人身上每有一种由你施加的元素异常状态，其受到的伤害提高 (15-20)%",
+      "Evasion Rating is doubled if you have not been Hit Recently": "若你近期没有被击中，闪避值翻倍",
+      "Gain (10-20)% of Damage as Extra Cold Damage": "获得等同于(10-20)%伤害的额外冰霜伤害",
+      "Gain 1% of Cold damage as Extra Fire damage per 1% Chill Magnitude on enemy": "敌人身上每有 1% 的冰缓强度，获得相当于 1% 冰霜伤害的额外火焰伤害",
+      "Gain 5 Mana per enemy killed": "每击败一名敌人获得 5 点魔力",
+      "Gain Deflection Rating equal to 4% of Evasion Rating": "获得相当于闪避值 4% 的偏转值",
+      "Grants Skill: Level (1-20) Heart of Ice": "获得技能: 等级 (1-20) 冰雪之心",
+      "Has (1-2) Charm Slot": "具有 (1-2) 个咒符栏",
+      "Hits treat Frozen Enemy Monster Elemental Resistance values as inverted": "击中将被冰冻的敌方怪物的元素抗性视作反转",
+      "Mark Skills have 10% increased Use Speed": "印记技能的施法速度提高 10%",
+      "Mark Skills have 25% increased Skill Effect Duration": "印记技能的技能效果持续时间延长 25%",
+      "Projectiles Split towards +2 targets": "投射物的分裂目标 +2",
+      "Projectiles deal 15% increased Damage with Hits against Enemies further than 6m": "投射物对 6 米外的敌人造成的击中伤害提高 15%",
+      "Require (2-4) fewer enemies to be Surrounded": "被包围需要的敌人减少 (2-4) 名",
+      "Step Like Mist": "迷踪步履",
+      "When you kill a Rare monster, you gain its Modifiers for 60 seconds": "当你击败稀有怪物时，获得它的词缀，持续 60 秒",
+      "You are Immune to Bleeding": "免疫流血",
+      "Your speed is unaffected by Slows": "你的速度不受减速效果影响"
+    },
+    "merchant": {
+      "explicit|# to Level of all Projectile Skills": {
+        "cn": "所有投射物技能等级",
+        "en": "to Level of all Projectile Skills"
+      },
+      "explicit|#% increased Attack Speed": {
+        "cn": "攻击速度提高",
+        "en": "increased Attack Speed"
+      },
+      "explicit|#% increased Attack Speed (Local)": {
+        "cn": "攻击速度提高",
+        "en": "increased Attack Speed"
+      },
+      "explicit|#% increased Damage with Bow Skills": {
+        "cn": "弓类技能伤害提高",
+        "en": "increased Damage with Bow Skills"
+      },
+      "explicit|#% increased Movement Speed": {
+        "cn": "移动速度提高",
+        "en": "increased Movement Speed"
+      },
+      "explicit|#% increased Physical Damage": {
+        "cn": "物理伤害提高",
+        "en": "increased Physical Damage"
+      },
+      "explicit|Adds # to # Cold Damage": {
+        "cn": "附加.*冰霜伤害|附加.*基础冰霜伤害",
+        "en": "Adds.*to.*Cold Damage"
+      },
+      "explicit|Adds # to # Cold damage to Attacks": {
+        "cn": "攻击附加.*基础冰霜伤害",
+        "en": "Adds.*to.*Cold damage to Attacks"
+      },
+      "explicit|Adds # to # Physical Damage": {
+        "cn": "附加.*基础物理伤害|附加.*物理伤害",
+        "en": "Adds.*to.*Physical Damage"
+      },
+      "explicit|Adds # to # Physical Damage to Attacks": {
+        "cn": "攻击附加.*物理伤害",
+        "en": "Adds.*to.*Physical Damage to Attacks"
+      },
+      "pseudo|+# total maximum Life": {
+        "cn": "生命上限",
+        "en": "to maximum Life"
+      },
+      "pseudo|+#% total Elemental Resistance": {
+        "cn": "冰霜抗性|火焰抗性|闪电抗性",
+        "en": "to Fire Resistance|to Cold Resistance|to Lightning Resistance"
       }
     },
     "passives": {

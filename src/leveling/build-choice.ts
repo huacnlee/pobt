@@ -7,11 +7,12 @@ import { chooseAppGame } from "../app-settings";
 import { language, tr } from "../editor/i18n";
 import { loadMarket, siteQuery, siteUrl } from "../editor/market-realm";
 import { toast } from "../ui";
-import { type Build, gemItem, type GemNotes, type Refs, searchJson, type Terms, type Variant } from "./core/builds";
+import { behind, type Build, gemItem, type GemNotes, type Now, type Refs, searchJson, type Terms, type Variant } from "./core/builds";
 import type { GameId } from "./store";
 import refsUrl from "./data/builds-ref.json?url";
 import termsUrl from "./data/terms.json?url";
 import notesUrl from "./data/gem-notes.json?url";
+import nowUrl from "./data/now.json?url";
 import tripleUrl from "./builds/poe1-deadeye-one-arrow-three-links.json?url";
 import iceShotUrl from "./builds/poe2-deadeye-ice-shot.json?url";
 import permafrostUrl from "./builds/poe2-mercenary-permafrost.json?url";
@@ -24,13 +25,17 @@ export const refs = signal<Refs | null>(null);
 /** The game's words explained, and each gem in plain words. */
 export const terms = signal<Terms | null>(null);
 export const gemNotes = signal<GemNotes | null>(null);
+const now = signal<Now | null>(null);
+/** The game's version now, for a guide checked for an earlier one. */
+export const notCheckedFor = (b: Build): string | null => (now() ? behind(b, now()!) : null);
 
 let asked: Promise<void> | undefined;
 
 export function loadBuilds(): Promise<void> {
   asked ??= (async () => {
     const load = (url: string) => fetch(url).then((r) => r.json());
-    const [all, ref, words, notes] = await Promise.all([Promise.all(URLS.map(load)), load(refsUrl), load(termsUrl), load(notesUrl)]);
+    const [all, ref, words, notes, patches] = await Promise.all([Promise.all(URLS.map(load)), load(refsUrl), load(termsUrl), load(notesUrl), load(nowUrl)]);
+    now.set(patches as Now);
     terms.set(words as Terms);
     gemNotes.set(notes as GemNotes);
     refs.set(ref as Refs);

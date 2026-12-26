@@ -56,7 +56,7 @@ async function keep(file, name, most, quality = 82) {
   return { file: `${name}.webp`, w: width, h: height };
 }
 for (const game of games) {
-  const of = { gems: {}, items: {}, passives: {}, classes: {}, trees: {} };
+  const of = { gems: {}, items: {}, passives: {}, classes: {}, trees: {}, whole: {} };
   for (const kind of ["gems", "items", "passives"]) for (const [name, file] of Object.entries(had[game][kind])) of[kind][name] = await keep(file, `${game}/${kind}/${slug(name)}`, kind === "items" ? 312 : 156);
   for (const [name, file] of Object.entries(had[game].classes)) of.classes[name] = await keep(file, `${game}/classes/${slug(name)}`, 900, 78);
   manifest[game] = of;
@@ -99,17 +99,20 @@ for (const b of builds) {
       const at = [((x - box.x) / box.w) * 100, ((y - box.y) / box.h) * 100].map((p) => Math.round(p * 100) / 100);
       if (([...picture.had, ...picture.now].includes(node) || (kind === "ascend" && of === ascId)) && at.every((p) => p > 0 && p < 100)) spots[n] = at;
     }
-    ((trees[stage] ??= {})[kind] ??= {})[variant] = { file, widths, h: Math.round((box.h * widths.at(-1)) / box.w), of: treeKey(picture), spots };
+    const to = kind === "whole" ? (manifest[b.game].whole[b.id] ??= {}) : ((trees[stage] ??= {})[kind] ??= {});
+    to[variant] = { file, widths, h: Math.round((box.h * widths.at(-1)) / box.w), of: treeKey(picture), spots };
   };
   const [pad, least] = b.game === "poe2" ? [520, 2700] : [380, 1900];
   for (const v of VARIANTS) {
+    // one for the guide: all that is had in the end
+    const end = takenBy(b, route, b.stages.at(-1), v);
+    add("", v, "whole", { had: [route.start], now: [...end.had, ...end.now] }, frame(b.game, [route.start, ...VARIANTS.flatMap((w) => Object.values(route.taken[w]).flat())], pad, least, 1.25), [1600]);
     let asc = [];
     for (const s of b.stages) {
       const t = takenBy(b, route, s, v);
       const all = { had: [route.start, ...t.had], now: t.now };
       const joints = route.edges.filter(([x, z]) => t.now.includes(x) !== t.now.includes(z)).flat().filter((id) => all.had.includes(id));
       add(s.id, v, "part", all, frame(b.game, t.now.length ? [...t.now, ...joints] : all.had, pad, least, 1.25), [720, 1280]);
-      add(s.id, v, "whole", all, frame(b.game, [route.start, ...VARIANTS.flatMap((w) => Object.values(route.taken[w]).flat())], pad, least, 1.25), [1600]);
       const mine = route.ascended[s.id];
       if (mine.some((id) => !asc.includes(id))) {
         const ids = [...places[b.game]].filter(([, p]) => p[2] === ascId).map(([id]) => id);

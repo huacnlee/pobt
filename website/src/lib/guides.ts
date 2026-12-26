@@ -4,9 +4,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
-import { baseSearch, type Build, type GameRef, type Gear, gearSearch, type GemNotes, gemOffers, gemSearch, type NamedRef, piecesOf, type Refs, searchJson, type Slot, type Stage, type Terms, uniqueSearch, type Variant, type Words, wordsIn } from "../../../src/leveling/core/builds";
+import { baseSearch, behind, type Build, type GameRef, type Gear, gearSearch, type GemNotes, gemOffers, gemSearch, type NamedRef, type Now, piecesOf, type Refs, searchJson, type Slot, type Stage, type Terms, uniqueSearch, type Variant, type Words, wordsIn } from "../../../src/leveling/core/builds";
 import { type Campaign, nameIn } from "../../../src/leveling/core/campaign";
-import { type BoardCell, linksText, pobXml, sheetOf, statLines, treePart } from "../../../src/leveling/core/guide-page";
+import { type BoardCell, linksText, merchantSearch, onTheWay, pobXml, sheetOf, statLines, treePart } from "../../../src/leveling/core/guide-page";
 import type { Language } from "./copy";
 import { guideCopy } from "./guide-copy";
 import type { RealmId } from "./leagues";
@@ -22,6 +22,10 @@ interface GameWords {
   passives: Record<string, { name: string; stats: (string | null)[] }>;
   uniques: Record<string, string>;
   bases: Record<string, string>;
+  /** The uniques' stats, and what the passives on the way give. */
+  lines: Record<string, string | null>;
+  /** What finds a stat in a vendor's window, in each of the game's clients. */
+  merchant: Record<string, { en: string; cn: string }>;
   tencent: Omit<TencentWords, "uniques">;
   /** The names in Traditional Chinese, those the dictionary has. */
   tw: Record<"gems" | "passives" | "uniques" | "bases", Record<string, string>>;
@@ -32,6 +36,7 @@ const refs = json<Refs>("data/builds-ref.json");
 const words = json<AllWords>("data/builds-words.json");
 const terms = json<Terms>("data/terms.json");
 const notes = json<GemNotes>("data/gem-notes.json");
+const now = json<Now>("data/now.json");
 const campaigns = { poe1: json<Campaign>("data/poe1.json"), poe2: json<Campaign>("data/poe2.json") };
 
 /** Every guide, the first game's first, by class and name. */
@@ -58,6 +63,10 @@ export interface Card {
   text: string[];
   /** Where it is had, or what to use until then. */
   how: string[];
+  /** A unique's stats. */
+  mods?: string[];
+  /** What finds such an item in a vendor's window. */
+  merchant?: { en: string; cn: string };
   /** Its name in each of the game's clients; none: not a name of the game's. */
   names?: { en: string; cn: string; tw?: string };
   /** The official trade site's search for it; none: not traded. */
@@ -101,6 +110,24 @@ export class Guide {
   private get lang() {
     return this.language === "en" ? ("en" as const) : ("zh-rCN" as const);
   }
+  /** The game's version now, when the guide was checked for an earlier one. */
+  get behind() {
+    return behind(this.b, now);
+  }
+  private line = (en: string): string => {
+    if (this.language === "en") return en;
+    const own = this.own.lines[en];
+    if (!own) throw new Error(`no Chinese for "${en}": add it to trs/zh-rCN`);
+    return own;
+  };
+  /** What the chapter's passives give beside those it names. */
+  way = (ids: number[]) => onTheWay(this.refs, ids).map((w) => ({ count: w.count, name: w.name && this.line(w.name), stats: w.stats.map(this.line) }));
+  /** The vendor's search for the stats of all of `gear`; none: it asks for none. */
+  merchant = (gear: Gear[]) => {
+    const parts = gear.flatMap((x) => x.search?.stats ?? []).map((k) => this.own.merchant[k]!);
+    if (!parts.length) return undefined;
+    return { en: merchantSearch(parts.map((p) => p.en)), cn: merchantSearch(parts.map((p) => p.cn)) };
+  };
   words = (w: Words) => wordsIn(w, this.lang);
   cls = (name: string) => (this.language === "en" ? name : (words.classes[name] ?? name));
   gem = (name: string) => (this.language === "en" ? name : this.own.gems[name]!.name);
@@ -181,13 +208,18 @@ export class Guide {
     const picture = shown ? this.picture({ kind: shown.unique ? "unique" : "base", name: shown.name }) : first && this.picture(first);
     const own = named && shown ? this.card({ kind: shown.unique ? "unique" : "base", name: shown.name }) : null;
     const wanted = x.search && searchJson(gearSearch(this.refs, { ...x.search, category: (at && CATEGORY[at]) ?? x.search.category }, s.acts.length ? s.to : null));
+    // a base for each level it is worn from, where one place has several one after the other
+    const bases = (x.bases ?? []).filter((n) => !at || this.refs.bases[n]!.at === at);
+    const steps = bases.length > 1 && new Set(bases.map((n) => this.refs.bases[n]!.level)).size === bases.length ? bases : [];
     return {
       kind: shown?.unique ? "unique" : "gear",
       title: own?.title ?? (at ? t.slot[at] : this.words(x.slot)),
       what: own?.what ?? t.levels(s.from, s.to),
       text: [this.plain(x.want), ...(x.why ? [this.plain(x.why)] : [])],
-      how: [...(x.when ? [`${t.change} ${this.plain(x.when)}`] : []), ...(x.instead ? [`${t.instead} ${this.plain(x.instead)}`] : []), ...(at && shown && !named ? [t.example] : [])],
+      how: [...(steps.length ? [t.byLevel(steps.map((n) => [this.refs.bases[n]!.level, this.item(n)]))] : []), ...(x.when ? [`${t.change} ${this.plain(x.when)}`] : []), ...(x.instead ? [`${t.instead} ${this.plain(x.instead)}`] : []), ...(at && shown && !named ? [t.example] : [])],
       names: own?.names,
+      mods: own?.mods,
+      merchant: shown?.unique ? undefined : this.merchant([x]),
       // a named base is found by the stats wanted of it, a unique by its name
       search: shown?.unique ? own?.search : (wanted ?? own?.search),
       picture: picture?.src,
@@ -214,7 +246,7 @@ export class Guide {
       const what = [t.slot[(u ?? this.refs.bases[name]!).at], t.level((u ?? this.refs.bases[name]!).level)].join(t.sep);
       // what the guide wants it for, in the first stage that does
       const wanted = this.b.stages.flatMap((s) => s.gear).find((g) => (g.uniques ?? g.bases)?.includes(name));
-      return { ...out, what, text: wanted ? [this.plain(wanted.want)] : [], how: [u ? t.traded : t.dropped], search: searchJson(u ? uniqueSearch(this.refs, name) : baseSearch(name)) };
+      return { ...out, what, text: wanted ? [this.plain(wanted.want)] : [], ...(u ? { mods: u.mods.map(this.line) } : {}), how: [u ? t.traded : t.dropped], search: searchJson(u ? uniqueSearch(this.refs, name) : baseSearch(name)) };
     }
     return { ...out, what: "", text: [this.termText(name)], how: [] };
   }

@@ -17,7 +17,7 @@ export function startCards(market: Market) {
   const { cards, tencent } = JSON.parse(document.getElementById("cards")!.textContent!) as { cards: Record<string, Card>; tencent: TencentWords };
   const game = document.body.dataset.game as Game;
   const box = document.getElementById("card")!;
-  const words = box.dataset as { copy: string; copied: string; others: string; search: string; close: string };
+  const words = box.dataset as { copy: string; copied: string; others: string; search: string; close: string; merchant: string; merchantHint: string };
   let of: HTMLElement | null = null;
   let pinned = false;
   let leaving = 0;
@@ -30,6 +30,12 @@ export function startCards(market: Market) {
     box.hidden = true;
     of = null;
     pinned = false;
+  };
+
+  const mods = (list: string[]) => {
+    const ul = make("ul", "card-mods");
+    ul.append(...list.map((m) => make("li", "", m)));
+    return ul;
   };
 
   function fill(c: Card) {
@@ -48,7 +54,7 @@ export function startCards(market: Market) {
     close.setAttribute("aria-label", words.close);
     close.addEventListener("click", hide);
     head.append(close);
-    const parts: HTMLElement[] = [head, ...c.text.map((t) => make("p", "", t)), ...c.how.map((t) => make("p", "how", t))];
+    const parts: HTMLElement[] = [head, ...(c.mods?.length ? [mods(c.mods)] : []), ...c.text.map((t) => make("p", "", t)), ...c.how.map((t) => make("p", "how", t))];
     if (c.names) {
       const { en, cn, tw } = c.names;
       const own = market.realm() === "tencent" ? cn : en;
@@ -73,6 +79,16 @@ export function startCards(market: Market) {
     } else if (c.search) {
       const row = make("div", "card-does");
       row.append(trade(c.search));
+      parts.push(row);
+    }
+    if (c.merchant) {
+      const { en, cn } = c.merchant;
+      const own = make("button", "card-merchant", words.merchant);
+      own.type = "button";
+      own.title = words.merchantHint;
+      own.addEventListener("click", () => copy(own, market.realm() === "tencent" ? cn : en, words.copied));
+      const row = make("p", "card-names");
+      row.append(own);
       parts.push(row);
     }
     box.replaceChildren(...parts);
@@ -154,6 +170,11 @@ export function startCards(market: Market) {
     }
   });
   addEventListener("scroll", () => pinned || hide(), { passive: true });
+  for (const b of all<HTMLButtonElement>("[data-merchant]"))
+    b.addEventListener("click", () => {
+      const text = JSON.parse(b.dataset.merchant!) as { en: string; cn: string };
+      void copy(b, market.realm() === "tencent" ? text.cn : text.en, words.copied);
+    });
   // the scales of the equipment board go straight there
   market.follow(() => {
     hide();

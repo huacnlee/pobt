@@ -134,6 +134,38 @@ export function boardOf(b: Build, refs: GameRef, s: Stage, v: Variant, set: 1 | 
   });
 }
 
+/** What a stage's passives give beside those it names, on the way to them: how many have the same stats; the notables
+ * first. */
+export function onTheWay(refs: GameRef, now: number[]): { count: number; name?: string; stats: string[] }[] {
+  const out = new Map<string, { count: number; name?: string; stats: string[] }>();
+  for (const id of now) {
+    const n = refs.way[id];
+    if (!n?.stats.length) continue;
+    const key = (n.name ?? "") + n.stats.join("\n");
+    const had = out.get(key);
+    if (had) had.count++;
+    else out.set(key, { count: 1, ...n });
+  }
+  return [...out.values()].sort((a, b) => Number(!!b.name) - Number(!!a.name) || b.count - a.count);
+}
+
+const ELEMENT = /Fire|Cold|Lightning|火焰|冰霜|闪电/;
+/** What a vendor's or a stash's window takes to light the items with one of `parts` (each a stat's words in the game's
+ * language, `.*` where the rolls are). */
+export function merchantSearch(parts: string[]): string {
+  const all = [...new Set(parts.flatMap((p) => p.split("|")))];
+  // one that another finds as well is left out: the box takes 250 letters
+  const own = all.filter((p) => !all.some((o) => o !== p && new RegExp(o).test(p)));
+  // the same of several elements is said once
+  const same = new Map<string, string[]>();
+  for (const p of own) {
+    const element = ELEMENT.exec(p)?.[0] ?? "";
+    const key = p.replace(ELEMENT, "\n");
+    same.set(key, [...(same.get(key) ?? []), element]);
+  }
+  return `"${[...same].map(([key, of]) => key.replace("\n", of.length > 1 ? `(${of.join("|")})` : of[0]!)).join("|")}"`;
+}
+
 // ---- the tree
 
 /** The passives a character has by a stage's end: those of the stages before that it does not refund, and those it adds. */

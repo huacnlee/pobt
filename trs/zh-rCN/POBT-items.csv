@@ -51,3 +51,8 @@
 "Notable Passive Skills in Radius also grant {0}% increased Critical Hit Chance for Attacks","范围内的核心天赋还会使攻击暴击率提高 {0}%"
 "Notable Passive Skills in Radius also grant {0}% increased Critical Damage Bonus for Attack Damage","范围内的核心天赋还会使攻击伤害的暴击伤害加成 {0}%"
 "Notable Passive Skills in Radius also grant {0}% increased Critical Damage Bonus with Spears","范围内的核心天赋还会使战矛的暴击伤害加成提高 {0}%"
+"Grants Level {0} Precision","获得 {0} 级的【精准】"
+"Hits treat Frozen Enemy Monster Elemental Resistance values as inverted","击中将被冰冻的敌方怪物的元素抗性视作反转"
+"Bolts fired by Crossbow Attacks have {0}% chance to not expend Ammunition if you've Reloaded Recently","若你近期内装填过弹药，战弩攻击有 {0}% 几率不消耗弹药"
+"Enemies take {0}% increased Damage for each Elemental Ailment type among your Ailments on them","敌人身上每有一种由你施加的元素异常状态，其受到的伤害提高 {0}%"
+"{0}% increased Elemental Damage with Hits and Ailments for each type of Elemental Ailment on Enemy","敌人身上每有一种元素异常状态，击中和异常状态的元素伤害提高 {0}%"

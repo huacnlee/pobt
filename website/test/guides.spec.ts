@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import type { Build, Refs } from "../../src/leveling/core/builds";
 import type { Card } from "../src/lib/guides";
-import { LEAGUES } from "../src/lib/leagues";
+import { LEAGUE_DAYS, LEAGUES, LEAGUES_CHECKED } from "../src/lib/leagues";
 import { inTencent, type TencentWords, tradeHref } from "../src/lib/trade";
 
 const root = join(import.meta.dir, "..");
@@ -91,7 +91,7 @@ describe("a guide's page", () => {
         }
         // nothing of the site's or the game's data as it is stored
         const text = decode(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " "));
-        expect(text).not.toMatch(/[{}[\]]|核对|未核实/);
+        expect(text).not.toMatch(/[{}[\]]|(?<!尚未按 [\d.]+ )核对|未核实/);
         // every name has its card, and its picture where the site has the game's
         const { cards, tencent } = JSON.parse(/id="cards">([\s\S]+?)<\/script>/.exec(html)![1]!) as { cards: Record<string, Card>; tencent: TencentWords };
         const shown = [...html.matchAll(/<span class="n ([^"]+)" data-ref="([^"]+)">(<img [^>]+>)?/g)];
@@ -165,4 +165,35 @@ describe("the choice of a guide", () => {
 test("no picture for a phone or a page is heavy", () => {
   if (!pictures) return;
   for (const f of readdirSync(join(dist, "game"), { recursive: true, withFileTypes: true })) if (f.name.endsWith(".webp")) expect(statSync(join(f.parentPath, f.name)).size, f.name).toBeLessThan(200 * 1024);
+});
+
+test("the leagues of the trade links are not old", () => {
+  const days = (Date.now() - Date.parse(LEAGUES_CHECKED)) / 86_400_000;
+  expect(days, `read on ${LEAGUES_CHECKED}: run bun scripts/guide-leagues.mjs`).toBeLessThan(LEAGUE_DAYS);
+});
+
+describe("the vendor's search", () => {
+  type Search = { en: string; cn: string };
+  const words = JSON.parse(readFileSync(join(leveling, "data/builds-words.json"), "utf8")) as Record<string, { merchant: Record<string, Search> }>;
+  const finds = (search: string, line: string) => new RegExp(search.slice(1, -1), "i").test(line);
+  test("finds the lines it is for, at any roll, and no other", () => {
+    const { merchant } = words.poe2!;
+    const q = (k: string, l: keyof Search) => `"${merchant[k]![l]}"`;
+    expect(finds(q("explicit|#% increased Movement Speed", "en"), "15% increased Movement Speed")).toBe(true);
+    expect(finds(q("explicit|#% increased Movement Speed", "cn"), "移动速度提高 15%")).toBe(true);
+    expect(finds(q("explicit|Adds # to # Physical Damage to Attacks", "en"), "Adds 2 to 5 Physical Damage to Attacks")).toBe(true);
+    expect(finds(q("explicit|Adds # to # Physical Damage to Attacks", "en"), "12% increased Physical Damage")).toBe(false);
+    for (const [l, line] of [["en", "+12% to Cold Resistance"], ["cn", "+12% 冰霜抗性"]] as const) expect(finds(q("pseudo|+#% total Elemental Resistance", l), line)).toBe(true);
+    expect(finds(q("pseudo|+# total maximum Life", "en"), "+30 to maximum Mana")).toBe(false);
+  });
+  test("is on every guide, and fits the game's box", () => {
+    for (const b of builds) {
+      const list = all(read(`guides/${b.id}/index.html`), /data-merchant="(\{[^"]+\})"/g).map((x) => JSON.parse(x) as Search);
+      expect(list.length).toBeGreaterThan(0);
+      for (const s of list) for (const text of Object.values(s)) {
+        expect(text).toMatch(/^"[^"]+"$/);
+        expect(text.length).toBeLessThanOrEqual(250);
+      }
+    }
+  });
 });

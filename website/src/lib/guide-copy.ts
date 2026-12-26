@@ -21,6 +21,12 @@ export interface GuideCopy {
   oneWeapon: string;
   example: string;
   priority: string;
+  way: string;
+  byLevel: (list: [number, string][]) => string;
+  merchant: string;
+  merchantHint: string;
+  merchantStage: string;
+  behind: (patch: string) => string;
   before: string;
   after: string;
   todo: string;
@@ -33,7 +39,7 @@ export interface GuideCopy {
   count: (n: number) => string;
   /** The three tags of a build. */
   difficulty: Record<"easy" | "medium" | "hard", string>;
-  cost: Record<"low" | "medium" | "high", string>;
+  cost: Record<"low" | "medium" | "high" | "later", string>;
   keys: (n: number) => string;
   whole: string;
   chapters: string;
@@ -129,6 +135,12 @@ export const guideCopy: Record<Language, GuideCopy> = {
     checked: (patch, date) => `Made for ${patch}, ${date}.`,
     oneWeapon: "The same weapon goes in both weapon sets.",
     example: "The picture is an example: any base of your level will do.",
+    way: "On the way",
+    byLevel: (l) => `By level: ${l.map(([n, x]) => `${x} at ${n}`).join(", ")}.`,
+    merchant: "Copy vendor search",
+    merchantHint: "Paste it in a vendor's or your stash's search box: items with one of these stats light up.",
+    merchantStage: "Copy the vendor search of this chapter",
+    behind: (p) => `Not checked for ${p} yet.`,
     priority: "What to change first, and why",
     before: "The chapter before",
     after: "The next chapter",
@@ -142,7 +154,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     every: "All classes",
     count: (n) => `${n} ${n === 1 ? "build" : "builds"}`,
     difficulty: { easy: "Easy to play", medium: "Takes some practice", hard: "Hard to play" },
-    cost: { low: "Cheap", medium: "Mid-priced", high: "Expensive" },
+    cost: { low: "Cheap", medium: "Mid-priced", high: "Expensive", later: "Cheap to level, dear to finish" },
     keys: (n) => `${n} ${n === 1 ? "button" : "buttons"}`,
     whole: "The whole build at a glance",
     chapters: "Chapters",
@@ -235,6 +247,12 @@ export const guideCopy: Record<Language, GuideCopy> = {
     checked: (patch, date) => `按 ${patch} 整理，${date}。`,
     oneWeapon: "两个武器组放同一把武器。",
     example: "图只是举例，这个等级段的底子都行。",
+    way: "路上还会点到",
+    byLevel: (l) => `按等级换：${l.map(([n, x]) => `${n} 级${x}`).join("，")}。`,
+    merchant: "复制商人搜索",
+    merchantHint: "粘贴到商人或仓库的搜索框，带有其中任意一条词缀的物品会亮起。",
+    merchantStage: "复制这一章的商人搜索",
+    behind: (p) => `尚未按 ${p} 核对。`,
     priority: "先换哪件，为什么",
     before: "上一章",
     after: "下一章",
@@ -248,7 +266,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     every: "全部职业",
     count: (n) => `${n} 个流派`,
     difficulty: { easy: "上手简单", medium: "需要练练", hard: "操作较难" },
-    cost: { low: "花费低", medium: "花费中等", high: "花费高" },
+    cost: { low: "花费低", medium: "花费中等", high: "花费高", later: "剧情便宜，毕业贵" },
     keys: (n) => `${n} 个键`,
     whole: "看整套配置",
     chapters: "章节",

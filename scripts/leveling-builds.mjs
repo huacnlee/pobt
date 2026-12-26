@@ -44,6 +44,23 @@ const gemLevels = (levels) => {
   return out;
 };
 
+/** What a unique's text says of it besides its lines of stats. */
+const ABOUT = /^(Variant|Version|League|Requires|Implicits|Source|Sockets|LevelReq|Limited to|Radius|Has Alt Variant.*|Selected.*|Upgrade|Quality|Rarity|Unreleased|Catalyst|Has Variants?)\b.*/;
+/** The stats of a unique as it drops now: those of its last variant. */
+function modsOf(rows) {
+  const nowOf = (kind) => {
+    const all = rows.filter((l) => l.startsWith(`${kind}:`));
+    return String(all.findIndex((l) => l === `${kind}: Current`) + 1 || all.length);
+  };
+  const now = { variant: nowOf("Variant"), version: nowOf("Version") };
+  return rows
+    .filter((l) => !ABOUT.test(l) && [...l.matchAll(/\{(variant|version):([\d,]+)\}/g)].every(([, kind, of]) => of.split(",").includes(now[kind])))
+    .map((l) => l.replace(/\{[^}]*\}/g, "").trim())
+    .filter(Boolean)
+    // a stat written on two lines goes on in small letters
+    .reduce((out, l) => (/^[a-z]/.test(l) && out.length ? [...out.slice(0, -1), `${out.at(-1)}\n${l}`] : [...out, l]), []);
+}
+
 /** The uniques of Data/Uniques by name, with their base and the level their text asks for. */
 function uniquesOf(dir) {
   const out = {};
@@ -52,7 +69,7 @@ function uniquesOf(dir) {
     for (const block of readFileSync(join(dir, "Data/Uniques", String(f)), "utf8").replaceAll("\r", "").split("[[").slice(1)) {
       const [name, base, ...rest] = block.split("]]")[0].trim().split("\n");
       const level = rest.map((l) => /^Requires Level (\d+)/.exec(l)?.[1]).find(Boolean);
-      if (name && base) out[name] = { base, level: level ? Number(level) : null };
+      if (name && base) out[name] = { base, level: level ? Number(level) : null, mods: modsOf(rest) };
     }
   }
   return out;
@@ -208,8 +225,8 @@ function routeOf(b, map, own, passives, masteryOf, miss) {
   return { start, places, edges, around, taken, refunded, masteries, ascended };
 }
 
-function refOf(game, dir, builds) {
-  const missing = [];
+/** What Path of Building's files in `dir` hold of all a guide can name. */
+export function dataOf(game, dir) {
   const pob = /<Version[^>]*number="([^"]+)"/.exec(readFileSync(join(dir, "manifest.xml"), "utf8"))[1];
   const version = (v) => v.split("_").map(Number);
   const tree = readdirSync(join(dir, "TreeData"))
@@ -219,11 +236,19 @@ function refOf(game, dir, builds) {
   const read = (f) => readFileSync(join(dir, f), "utf8");
   const gems = Object.values(luaTable(read("Data/Gems.lua")));
   const treeData = game === "poe2" ? JSON.parse(read(`TreeData/${tree}/tree.json`)) : luaTable(read(`TreeData/${tree}/tree.lua`));
-  const nodes = Object.values(treeData.nodes);
-  const map = mapOf(game, treeData);
   const [skills, uniques, bases] = [skillsOf(dir), uniquesOf(dir), basesOf(dir)];
   const stats = new Map();
   for (const g of luaTable(read("Data/TradeSiteStats.lua"))) for (const e of g.entries) stats.set(`${e.type}|${e.text}`, [...(stats.get(`${e.type}|${e.text}`) ?? []), e.id]);
+  return { pob, tree, treeData, gems, skills, uniques, bases, stats };
+}
+
+/** What the game's data `data` says of all `builds` name. It throws at a name the game does not have, unless `collect` is
+ * given: that is called with each ({ id, kind, name, why }), and a guide with one has no route. */
+export function refOf(game, data, builds, collect) {
+  const missing = [];
+  const { pob, tree, treeData, gems, skills, uniques, bases, stats } = data;
+  const nodes = Object.values(treeData.nodes);
+  const map = mapOf(game, treeData);
 
   /** The mastery of the group a notable is in, with its effect of these stats: their ids. */
   const masteryOf = (name, stat) => {
@@ -240,10 +265,14 @@ function refOf(game, dir, builds) {
   /** A Path of Exile gem's id in the campaign's offers, which keep the id a gem had before it was made anew. */
   const offered = (g) => (!TRANSFIGURED.test(g.variantId) ? [g.gameId, g.gameId.replace("/SkillGemNew", "/SkillGem")].find((id) => campaign.gems?.[id]) : undefined);
 
-  const out = { pob, tree, gems: {}, passives: {}, uniques: {}, bases: {}, stats: {}, classes: {}, routes: {} };
+  const out = { pob, tree, gems: {}, passives: {}, uniques: {}, bases: {}, stats: {}, way: {}, classes: {}, routes: {} };
   for (const b of builds) {
     const names = namesOf(b);
-    const miss = (kind, name, why = "not in the game's data") => missing.push(`${b.id}: ${kind} ${name}: ${why}`);
+    const before = missing.length;
+    const miss = (kind, name, why = "not in the game's data") => {
+      missing.push(`${b.id}: ${kind} ${name}: ${why}`);
+      collect?.({ id: b.id, kind, name, why });
+    };
     for (const n of names.gem) {
       const g = gems.find((x) => x.name === n);
       const skill = g && skills[g.grantedEffectId];
@@ -271,7 +300,7 @@ function refOf(game, dir, builds) {
     for (const n of names.unique) {
       const u = uniques[n];
       if (!u || !bases[u.base]) miss("unique", n);
-      else out.uniques[n] = { base: u.base, level: Math.max(u.level ?? 1, bases[u.base].level), at: bases[u.base].at };
+      else out.uniques[n] = { base: u.base, level: Math.max(u.level ?? 1, bases[u.base].level), at: bases[u.base].at, mods: u.mods };
     }
     for (const n of [...names.base, ...Object.values(SLOT_BASES[game])]) {
       if (!bases[n]) miss("base", n);
@@ -287,9 +316,17 @@ function refOf(game, dir, builds) {
     const asc = ascendancies.findIndex((a) => a.name === b.ascendancy);
     if (asc < 0) miss("ascendancy", b.ascendancy);
     else out.classes[b.ascendancy] = { class: treeData.classes[cls].integerId ?? cls, ascendancy: asc + 1, id: ascendancies[asc].internalId ?? ascendancies[asc].id };
-    if (!missing.length) out.routes[b.id] = routeOf(b, map, mapOf(game, treeData, b.ascendancy), out.passives, masteryOf, miss);
+    if (missing.length === before) out.routes[b.id] = routeOf(b, map, mapOf(game, treeData, b.ascendancy), out.passives, masteryOf, miss);
   }
-  if (missing.length) throw new Error(missing.join("\n"));
+  // what the passives on the way give
+  const named = new Set(Object.values(out.passives).map((p) => p.node));
+  for (const r of Object.values(out.routes)) {
+    for (const id of new Set(VARIANTS.flatMap((v) => Object.values(r.taken[v]).flat()))) {
+      const n = nodes.find((x) => Number(x?.skill) === id);
+      if (!named.has(id)) out.way[id] = { ...(n.isNotable || n.isKeystone ? { name: n.name } : {}), stats: lines(n.stats) };
+    }
+  }
+  if (missing.length && !collect) throw new Error(missing.join("\n"));
   for (const k of ["gems", "passives", "uniques", "bases", "stats"]) out[k] = Object.fromEntries(Object.entries(out[k]).sort(([a], [b]) => (a < b ? -1 : 1)));
   return out;
 }
@@ -297,7 +334,7 @@ function refOf(game, dir, builds) {
 /** builds-ref.json as Path of Building's files in `dirs` ({ poe1, poe2 }) make it. */
 export function makeRefs(dirs) {
   const all = guides().map((g) => g.build);
-  return Object.fromEntries(["poe1", "poe2"].map((game) => [game, refOf(game, dirs[game], all.filter((b) => b.game === game))]));
+  return Object.fromEntries(["poe1", "poe2"].map((game) => [game, refOf(game, dataOf(game, dirs[game]), all.filter((b) => b.game === game))]));
 }
 
 /** The file's text: a line per entry, the ways through the trees on one line each. */

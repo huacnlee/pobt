@@ -39,12 +39,70 @@ fn words_of(game: &str, refs: &Value, dict: &crate::translate::Dictionary) -> Va
         bases.insert(name.clone(), named(&name, "base").into());
         trade.insert(name.clone(), named(&name, "type").into());
     }
+    // the uniques' stats, and the passives' on the way to those a guide names
+    let mut lines = Map::new();
+    let mods = refs["uniques"].as_object().unwrap().values().flat_map(|u| u["mods"].as_array().unwrap());
+    let way = refs["way"].as_object().unwrap().values();
+    for line in mods.chain(way.clone().flat_map(|w| w["stats"].as_array().unwrap())).chain(way.filter_map(|w| w.get("name"))) {
+        let line = line.as_str().unwrap();
+        lines.insert(line.into(), line_of(game, line, tr).into());
+    }
+    lines.sort_keys();
     let listed = crate::trade_stats::tencent_stat_ids(game).unwrap();
     let unlisted: Vec<&Value> = refs["stats"].as_object().unwrap().values().filter(|id| !listed.contains(id.as_str().unwrap())).collect();
     json!({
-        "gems": gems, "passives": passives, "uniques": uniques, "bases": bases,
+        "gems": gems, "passives": passives, "uniques": uniques, "bases": bases, "lines": lines,
         "tencent": { "types": trade, "unlisted": unlisted, "status": crate::trade_stats::tencent_status(game, "securable") },
     })
+}
+
+/// An item's or a passive's line in Tencent's words: its rolls put back in the client's own wording of it, which is
+/// the last the lists have; else the dictionary's.
+fn line_of(game: &str, line: &str, tr: impl Fn(&str) -> Option<String>) -> Option<String> {
+    let line = line.replace('\n', " ");
+    let (mut shape, mut rolls) = (String::new(), Vec::new());
+    let mut rest = line.as_str();
+    while let Some(c) = rest.chars().next() {
+        let signed = rest.strip_prefix('+').unwrap_or(rest);
+        let number = |s: &str| s.chars().take_while(|c| c.is_ascii_digit() || *c == '.').count();
+        let long = match signed.strip_prefix('(') {
+            Some(range) if number(range) > 0 => range.find(')').map_or(0, |end| end + 2),
+            _ => number(signed),
+        };
+        if long > 0 {
+            let whole = rest.len() - signed.len() + long;
+            rolls.push(&rest[..whole]);
+            shape.push('#');
+            rest = &rest[whole..];
+        } else {
+            shape.push(c);
+            rest = &rest[c.len_utf8()..];
+        }
+    }
+    let own = crate::trade_stats::tencent_texts(game, &shape).into_iter().filter(|t| t.matches('#').count() == rolls.len()).next_back();
+    own.map(|t| rolls.iter().fold(t, |t, r| t.replacen('#', r, 1))).or_else(|| tr(&line))
+}
+
+/// What finds a line in a vendor's window, whatever it rolled: its words, `.*` where the rolls are.
+fn pattern(line: &str) -> String {
+    let words: Vec<&str> = line.split('#').map(|w| w.trim_matches(|c: char| " +-%()~至到".contains(c))).filter(|w| !w.is_empty()).collect();
+    words.join(".*")
+}
+
+/// The same of a stat of the trade site's list, in English and in each wording Tencent has of it.
+fn merchant(game: &str, stat: &str) -> Value {
+    let text = stat.split_once('|').unwrap().1.trim_end_matches(" (Local)");
+    // the site's sums are of these lines
+    let lines: Vec<String> = match text {
+        "+# total maximum Life" => vec!["# to maximum Life".into()],
+        "+#% total Elemental Resistance" => ["Fire", "Cold", "Lightning"].iter().map(|e| format!("#% to {e} Resistance")).collect(),
+        own => vec![own.into()],
+    };
+    let mut own: Vec<String> = lines.iter().flat_map(|l| crate::trade_stats::tencent_texts(game, l)).map(|t| pattern(&t)).collect();
+    own.sort();
+    own.dedup();
+    assert!(!own.is_empty(), "Tencent has no words for {stat} ({game})");
+    json!({ "en": lines.iter().map(|l| pattern(l)).collect::<Vec<_>>().join("|"), "cn": own.join("|") })
 }
 
 /// Each name as the international client writes it in Traditional Chinese, which is what a player there searches by; one
@@ -76,6 +134,8 @@ fn guide_words() {
     for game in ["poe1", "poe2"] {
         let mut own = words_of(game, &refs[game], &dict);
         own["tw"] = traditional(game, &refs[game], &tw);
+        let search: Map<String, Value> = refs[game]["stats"].as_object().unwrap().keys().map(|s| (s.clone(), merchant(game, s))).collect();
+        own["merchant"] = search.into();
         words.insert(game.into(), own);
     }
     // the classes and ascendancies of the guides

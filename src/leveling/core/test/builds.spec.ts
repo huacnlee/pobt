@@ -4,8 +4,8 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import { type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, VARIANTS, wordsIn } from "../builds";
-import { authorsOf, BOARD, boardOf, gemLevel, goneGems, mainGems, newGems, pobCode, pobXml, sheetOf, statLines, stepOf, takenBy, targetsOf, treePart } from "../guide-page";
+import { behind, type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, VARIANTS, wordsIn } from "../builds";
+import { authorsOf, BOARD, boardOf, gemLevel, goneGems, mainGems, merchantSearch, newGems, pobCode, pobXml, sheetOf, statLines, stepOf, takenBy, targetsOf, treePart } from "../guide-page";
 import type { Campaign } from "../campaign";
 
 const leveling = join(import.meta.dir, "../..");
@@ -215,6 +215,19 @@ test("a build code holds its text as zlib reads it, also past one block of it", 
     expect(inflateSync(Buffer.from(pobCode(text), "base64url")).toString("utf8")).toBe(text);
   expect(gemLevel(refs.poe1, "Lightning Arrow", 1)).toBe(1);
   expect(gemLevel(refs.poe1, "Lightning Arrow", 100)).toBe(20);
+});
+
+test("the vendor's search says each thing once", () => {
+  expect(merchantSearch(["to Fire Resistance|to Cold Resistance", "Adds.*to.*Cold Damage", "to Cold Resistance", "increased Speed"])).toBe('"to (Fire|Cold) Resistance|Adds.*to.*Cold Damage|increased Speed"');
+  expect(merchantSearch(["附加.*物理伤害|附加.*基础物理伤害", "火焰抗性|冰霜抗性"])).toBe('"附加.*物理伤害|(火焰|冰霜)抗性"');
+});
+
+test("a guide checked for an earlier version says so by itself", () => {
+  const now = { poe1: { patch: "3.31" }, poe2: { patch: "1.1" } };
+  expect(behind({ game: "poe1", patch: "3.30" }, now)).toBe("3.31");
+  expect(behind({ game: "poe1", patch: "3.31.0" }, now)).toBe(null);
+  expect(behind({ game: "poe2", patch: "1.0.10" }, now)).toBe("1.1");
+  expect(behind({ game: "poe2", patch: "1.2" }, now)).toBe(null);
 });
 
 describe("the equipment board", () => {
