@@ -77,7 +77,8 @@ package.loaders[2] = function(name)
 	return table.concat(tried)
 end
 
--- POB's native modules (lcurl, lua-utf8…): the system is given their whole path, in its own separators.
+-- POB's native modules (lcurl, lua-utf8…): the system is given their whole path, in its own separators. It is UTF-8,
+-- whatever the system's code page: POB's lua51.dll makes it wide itself (LoadLibraryW), as it does a file's (_wfopen).
 package.cpath = package.cpath:gsub("[^;]+", function(template)
 	return (at(template:gsub("^%.[/\\]", "")):gsub("[/\\]", separator))
 end)
