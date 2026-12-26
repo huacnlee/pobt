@@ -41,10 +41,10 @@ test("Path of Exile 2's six acts, on the official realm and Tencent's", async ()
   expect(app.texts()).toContain("Act 5");
   expect(app.texts()).toContain("Area level 54");
   expect(app.texts()).toContain("The Hideaway");
-  // the guide poenavi's has not yet, made of poe2db's: its boss and its quest
+  // poenavi's guide to it: the boss, the steps
   await app.waitUntil(() => app.texts().some((s) => s.includes("Kill the boss “Odyg, the Watch Sergeant”")), { timeout: 15000 });
-  expect(app.texts().some((s) => s.includes("The Siege of Oriath"))).toBe(true);
-  expect(app.texts().some((s) => s.startsWith("poenavi's guide has no word on this area yet"))).toBe(true);
+  expect(app.texts().some((s) => s.includes("A layout stretching far to the left"))).toBe(true);
+  expect(app.texts().some((s) => s.startsWith("The guide is poenavi's"))).toBe(true);
   // the acts to choose from, a digit each, in a row
   const acts = (texts: string[]) => texts.join("|").includes("|1|2|3|4|5|6|") && !texts.join("|").includes("|6|7|");
   expect(acts(app.texts())).toBe(true);
