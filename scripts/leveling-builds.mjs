@@ -208,8 +208,8 @@ function routeOf(b, map, own, passives, masteryOf, miss) {
   return { start, places, edges, around, taken, refunded, masteries, ascended };
 }
 
-function refOf(game, dir, builds) {
-  const missing = [];
+/** What Path of Building's files in `dir` hold of all a guide can name. */
+export function dataOf(game, dir) {
   const pob = /<Version[^>]*number="([^"]+)"/.exec(readFileSync(join(dir, "manifest.xml"), "utf8"))[1];
   const version = (v) => v.split("_").map(Number);
   const tree = readdirSync(join(dir, "TreeData"))
@@ -219,11 +219,19 @@ function refOf(game, dir, builds) {
   const read = (f) => readFileSync(join(dir, f), "utf8");
   const gems = Object.values(luaTable(read("Data/Gems.lua")));
   const treeData = game === "poe2" ? JSON.parse(read(`TreeData/${tree}/tree.json`)) : luaTable(read(`TreeData/${tree}/tree.lua`));
-  const nodes = Object.values(treeData.nodes);
-  const map = mapOf(game, treeData);
   const [skills, uniques, bases] = [skillsOf(dir), uniquesOf(dir), basesOf(dir)];
   const stats = new Map();
   for (const g of luaTable(read("Data/TradeSiteStats.lua"))) for (const e of g.entries) stats.set(`${e.type}|${e.text}`, [...(stats.get(`${e.type}|${e.text}`) ?? []), e.id]);
+  return { pob, tree, treeData, gems, skills, uniques, bases, stats };
+}
+
+/** What the game's data `data` says of all `builds` name. It throws at a name the game does not have, unless `collect` is
+ * given: that is called with each ({ id, kind, name, why }), and a guide with one has no route. */
+export function refOf(game, data, builds, collect) {
+  const missing = [];
+  const { pob, tree, treeData, gems, skills, uniques, bases, stats } = data;
+  const nodes = Object.values(treeData.nodes);
+  const map = mapOf(game, treeData);
 
   /** The mastery of the group a notable is in, with its effect of these stats: their ids. */
   const masteryOf = (name, stat) => {
@@ -243,7 +251,11 @@ function refOf(game, dir, builds) {
   const out = { pob, tree, gems: {}, passives: {}, uniques: {}, bases: {}, stats: {}, classes: {}, routes: {} };
   for (const b of builds) {
     const names = namesOf(b);
-    const miss = (kind, name, why = "not in the game's data") => missing.push(`${b.id}: ${kind} ${name}: ${why}`);
+    const before = missing.length;
+    const miss = (kind, name, why = "not in the game's data") => {
+      missing.push(`${b.id}: ${kind} ${name}: ${why}`);
+      collect?.({ id: b.id, kind, name, why });
+    };
     for (const n of names.gem) {
       const g = gems.find((x) => x.name === n);
       const skill = g && skills[g.grantedEffectId];
@@ -287,9 +299,9 @@ function refOf(game, dir, builds) {
     const asc = ascendancies.findIndex((a) => a.name === b.ascendancy);
     if (asc < 0) miss("ascendancy", b.ascendancy);
     else out.classes[b.ascendancy] = { class: treeData.classes[cls].integerId ?? cls, ascendancy: asc + 1, id: ascendancies[asc].internalId ?? ascendancies[asc].id };
-    if (!missing.length) out.routes[b.id] = routeOf(b, map, mapOf(game, treeData, b.ascendancy), out.passives, masteryOf, miss);
+    if (missing.length === before) out.routes[b.id] = routeOf(b, map, mapOf(game, treeData, b.ascendancy), out.passives, masteryOf, miss);
   }
-  if (missing.length) throw new Error(missing.join("\n"));
+  if (missing.length && !collect) throw new Error(missing.join("\n"));
   for (const k of ["gems", "passives", "uniques", "bases", "stats"]) out[k] = Object.fromEntries(Object.entries(out[k]).sort(([a], [b]) => (a < b ? -1 : 1)));
   return out;
 }
@@ -297,7 +309,7 @@ function refOf(game, dir, builds) {
 /** builds-ref.json as Path of Building's files in `dirs` ({ poe1, poe2 }) make it. */
 export function makeRefs(dirs) {
   const all = guides().map((g) => g.build);
-  return Object.fromEntries(["poe1", "poe2"].map((game) => [game, refOf(game, dirs[game], all.filter((b) => b.game === game))]));
+  return Object.fromEntries(["poe1", "poe2"].map((game) => [game, refOf(game, dataOf(game, dirs[game]), all.filter((b) => b.game === game))]));
 }
 
 /** The file's text: a line per entry, the ways through the trees on one line each. */
