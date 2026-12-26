@@ -1,7 +1,7 @@
 // The launcher's own art (the first screen of POBT), shared with the screens that wear it (the Builds list, the
 // launcher's overlays): Path of Exile 2's palette and faces, plaques cut from the atlas, the jewelled rule, its buttons,
 // fields, segmented choices and build trees, and the gate behind.
-import { createAnimatedValue, Easing, Image, Shader, signal, Text, View, type ViewStyle } from "nsh";
+import { Animated, createAnimatedValue, Easing, Image, Shader, signal, Text, View, type ViewStyle } from "nsh";
 import { Checkbox, Input } from "nsh/base";
 import { Icon } from "nsh-icon";
 import { Check } from "nsh-icon-lucide";
@@ -182,9 +182,10 @@ export function BrassButton(props: { label: string; onPress: () => void; dark?: 
 }
 
 // The backdrop's motion runs on its own clock at 24 frames a second: the drift is slow, and the screen's full rate
-// would redraw the whole window for nothing. (A day of seconds; then it stops.)
+// would redraw the whole window for nothing. A loop of a day of seconds, not one long timing: it has no end, and says so
+// (a window test's step waits for the animations that end by themselves, so it waited its longest at every press).
 export const motionTime = createAnimatedValue(0);
-motionTime.timing(86400, { duration: 86400 * 1000, easing: Easing.linear, frameRate: 24 });
+Animated.loop(Animated.timing(motionTime, { toValue: 86400, duration: 86400 * 1000, easing: Easing.linear, frameRate: 24 })).start();
 
 
 /** The gate, lit and drifting, filling its parent behind what follows. */
