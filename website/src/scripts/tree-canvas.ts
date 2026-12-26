@@ -29,8 +29,6 @@ interface Sheet {
 
 /** How long the view rests before it is drawn again at its scale, in ms: the app's. */
 const REST = 120;
-/** A drawing made in less than this is made for each step of a zoom. */
-const QUICK = 7;
 /** What the sheet has beyond the view, each side, of the view's width and height. */
 const BEYOND = 0.25;
 /** The width of the whole tree's small drawing, in pixels. */
@@ -84,8 +82,6 @@ export class TreeCanvas {
   ratio = 1;
   /** Draws over the tree after each drawing of it, in points. */
   over: (cx: CanvasRenderingContext2D) => void = () => {};
-  /** How long the drawings took, in ms: for the tests' measurements. */
-  readonly took: number[] = [];
 
   readonly model: TreeModel;
   private readonly art: Art;
@@ -273,8 +269,9 @@ export class TreeCanvas {
     const same = !!sheet && Math.abs(sheet.at.s / at.s - 1) < 1e-6;
     const covers = same && at.x <= sheet.at.x && at.y <= sheet.at.y && at.x - sheet.at.x + sheet.canvas.width >= width && at.y - sheet.at.y + sheet.canvas.height >= height;
     clearTimeout(this.resting);
-    if (!sheet || this.stale || (same && !covers) || (!same && (this.took.at(-1) ?? 0) < QUICK)) this.make(at);
+    if (!sheet || this.stale || (same && !covers)) this.make(at);
     else if (!same) {
+      // drawn at each step of a zoom, the glow alone keeps the graphics card behind, for frames of 50 to 100 ms
       this.resting = window.setTimeout(() => {
         this.stale = true;
         this.draw();
@@ -312,9 +309,7 @@ export class TreeCanvas {
     const [w, h] = [width + mx * 2, height + my * 2];
     if (this.sheet?.canvas.width !== w || this.sheet.canvas.height !== h) this.sheet = sheetOf(w, h);
     this.sheet.at = { x: at.x + mx, y: at.y + my, s: at.s };
-    const from = performance.now();
     this.tree(this.sheet);
-    this.took.push(performance.now() - from);
     this.stale = false;
     this.images.tidy();
   }

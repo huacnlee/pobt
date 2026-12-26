@@ -9,7 +9,7 @@ import { appGame, chooseAppGame } from "../app-settings";
 import { GameArt, needArt } from "../editor/art";
 import { tr } from "../editor/i18n";
 import { Badge, Button, Card, Checkbox, Empty, Framed, HoverCard, Icon, type IconName, Row, Rule, Segmented, Spinner, toast } from "../ui";
-import { baseSearch, type Build, type Gear, gearSearch, type LinkGroup, type Sample, saysPassives, shownIn, type Stage, stageAt, type Step, stepsIn, uniqueSearch, treeOf, variantIn, VARIANTS, type Words } from "./core/builds";
+import { baseSearch, type Build, type Gear, gearSearch, type LinkGroup, type Sample, saysLevels, saysPassives, shownIn, type Stage, stageAt, type Step, stepsIn, uniqueSearch, treeOf, variantIn, VARIANTS, type Words } from "./core/builds";
 import type { Campaign } from "./core/campaign";
 import { ascendIn, authorsOf, goalsOf, goneGems, linksOf, linksText, mainLink, newGems, pobCode, pobXml, readyOf, sheetOf, type TargetKey, targetsOf } from "./core/guide-page";
 import { askedStage, buildOf, builds, buy, choose, gameName, keep, kept, notCheckedFor, refs, stepKey, tick, tradeUrl, untickAll } from "./build-choice";
@@ -245,7 +245,10 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
           </Part>
           <Part title={t("leveling.build.passives")} hint={saysPassives(props.c.build) ? t("leveling.build.passivesHint") : undefined} testID="build-passives">
             <If when={!saysPassives(props.c.build)}>
-              <Text class="text-sm text-muted-foreground">{t("leveling.build.noPassives")}</Text>
+              <View class="flex-row flex-wrap items-center gap-1" testID="build-no-passives">
+                <Text class="text-sm text-muted-foreground">{t("leveling.build.noPassives")}</Text>
+                <Button label={t("leveling.build.original")} icon="external-link" size="sm" variant="ghost" onPress={() => openUrl(props.c.build.credits[0]!.link)} />
+              </View>
             </If>
             <If when={note()}>{(n) => <Rich c={props.c} text={n()} class="text-sm text-muted-foreground" />}</If>
             <Each of={passives()}>
@@ -597,7 +600,11 @@ const factName = (k: keyof Build["facts"]) => t(k === "difficulty" ? "leveling.b
 /** The page's head: the ascendancy's art, the build's name and promise, its main skills, what it asks for. */
 function Head(props: { c: Context }) {
   const b = () => props.c.build;
-  const skills = () => [...new Set(b().rotation.flatMap((r) => r.gems))];
+  // those the build ends with: a chapter's own way to play may be of a skill long gone
+  const skills = () => {
+    const last = new Set(b().stages.at(-1)!.links.flatMap((l) => l.gems));
+    return [...new Set(b().rotation.flatMap((r) => r.gems))].filter((n) => last.has(n));
+  };
   const facts = () => FACTS.map((f) => ({ ...f, text: b().facts[f.key] as Words }));
   return (
     <Framed>
@@ -732,7 +739,9 @@ function Shown(props: { build: Build; w: Watched | undefined; campaign: Campaign
       />
       <View class="flex-row flex-wrap items-center gap-2">
         <Text class="font-display text-2xl text-foreground">{words(stage().name)}</Text>
-        <Badge label={t("leveling.build.levels", { from: stage().from, to: stage().to })} />
+        <If when={saysLevels(stage()) || stage().when}>
+          <Badge label={stage().when ? words(stage().when!) : t("leveling.build.levels", { from: stage().from, to: stage().to })} />
+        </If>
         <If when={stage().id === here()}>
           <Badge label={t("leveling.build.here")} icon="map-pin" tone="primary" />
         </If>

@@ -4143,6 +4143,14 @@
         "name": "废料回收",
         "text": null
       },
+      "Searing Flame II": {
+        "name": "焚躯烈焰 II",
+        "text": null
+      },
+      "Searing Flame III": {
+        "name": "焚躯烈焰 III",
+        "text": null
+      },
       "Sevira's Devotion": {
         "name": "塞维拉的虔诚",
         "text": null
@@ -5713,6 +5721,8 @@
         "Sanctuary Sword": "庇护之剑",
         "Sapphire Charm": "蓝玉咒符",
         "Scrap Collector": "废料回收",
+        "Searing Flame II": "焚躯烈焰 II",
+        "Searing Flame III": "焚躯烈焰 III",
         "Secured Leggings": "牢靠绑腿",
         "Sevira's Devotion": "塞维拉的虔诚",
         "Shabby Hood": "破旧兜帽",
@@ -5987,6 +5997,7 @@
         "Rearm II": "重新佈署 II",
         "Rising Tempest": "崛起風暴",
         "Ritualistic Curse": "儀式詛咒",
+        "Searing Flame II": "燒灼烈焰 II",
         "Shard Scavenger": "碎片清除者",
         "Short Fuse I": "易怒 I",
         "Shrapnel Trap": "彈片陷阱",

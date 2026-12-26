@@ -7,7 +7,7 @@ import { Pob } from "pobt/native";
 import { Button } from "../ui";
 import { gameName, passiveName } from "./build-choice";
 import { type Context, lang, plain } from "./build-parts";
-import { type PlannerFile, type PlannerWords, wholeFile } from "./core/planner-file";
+import { type PlannerFile, type PlannerWords, filesOf } from "./core/planner-file";
 
 /** What came of the last press. */
 type Put = { folder: string; files: string[] } | { folder: string; error: string };
@@ -19,8 +19,8 @@ const wordsOf = (c: Context): PlannerWords => ({
   passive: passiveName,
 });
 
-/** The guide's file for the game, of the variant chosen. */
-export const plannerFiles = (c: Context): PlannerFile[] => [wholeFile(c.build, c.data, c.variant, wordsOf(c))];
+/** The guide's files for the game, of the variant chosen. */
+export const plannerFiles = (c: Context): PlannerFile[] => filesOf(c.build, c.data, c.variant, wordsOf(c));
 
 /** Writes the guide in the game's folder. */
 export async function putInGame(c: Context): Promise<Put> {

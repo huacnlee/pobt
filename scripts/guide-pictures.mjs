@@ -1,7 +1,7 @@
 // The pictures of the website's build guides, made again by one command after a guide or the game's tree changed:
 //   POB_DIR=<Path of Building> POB2_DIR=<Path of Building for PoE2> bun scripts/guide-pictures.mjs
 // Gems, items, passives and ascendancies come from where the app's own come from (ext/pobt-native: art.rs, tree_icons.rs,
-// by tests/guide_pictures.rs), only those the guides name; each game's passive tree from Path of Building's art, packed for
+// by tests/guide_pictures.rs), only those the guides name, Path of Exile's skills as skill-icons.mjs has them; each game's passive tree from Path of Building's art, packed for
 // the pages to draw (guide-tree.mjs); and a picture of each guide's way through it, for a reader without scripts, painted
 // as the pages do (guide-pictures.page.ts) in a Chrome or Edge without a window (BROWSER: another's path). All of it
 // goes to website/public/game with manifest.json, which the pages read: that folder is the game's art and nothing else
@@ -16,6 +16,7 @@ import { saysPassives, SLOT_BASES } from "../src/leveling/core/builds.ts";
 import { guides } from "./leveling-builds.mjs";
 import { pobCode, pobXml, treeKey, wholeWay } from "../src/leveling/core/guide-page.ts";
 import { packTree } from "./guide-tree.mjs";
+import { putSkillIcons } from "./skill-icons.mjs";
 
 const root = join(import.meta.dir, "..");
 const out = join(root, "website/public/game");
@@ -25,6 +26,9 @@ const refs = json(join(root, "src/leveling/data/builds-ref.json"));
 const builds = guides().map((g) => g.build);
 const games = [...new Set(builds.map((b) => b.game))];
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** What a gem of Path of Exile 2 is made of, shown on its card. */
+const UNCUT = ["Uncut Skill Gem", "Uncut Support Gem", "Uncut Spirit Gem"];
 
 const browser = [
   process.env.BROWSER,
@@ -45,7 +49,7 @@ for (const game of games) {
   writeFileSync(join(temp, "builds.json"), JSON.stringify(Object.fromEntries(codes)));
   const ran = spawnSync("cargo", ["test", "--test", "guide_pictures"], {
     cwd: join(root, "ext/pobt-native"),
-    env: { ...process.env, GUIDE_PICTURES: temp, GUIDE_BUILDS: join(temp, "builds.json"), GAME: game, PLAIN_BASES: Object.values(SLOT_BASES[game]).join("|") },
+    env: { ...process.env, GUIDE_PICTURES: temp, GUIDE_BUILDS: join(temp, "builds.json"), GAME: game, PLAIN_BASES: [...Object.values(SLOT_BASES[game]), ...(game === "poe2" ? UNCUT : [])].join("|") },
     encoding: "utf8",
   });
   if (ran.status !== 0) throw new Error(ran.stdout + ran.stderr);
@@ -67,6 +71,7 @@ for (const game of games) {
   for (const [name, file] of Object.entries(had[game].classes)) of.classes[name] = await keep(file, `${game}/classes/${slug(name)}`, 900, 78);
   manifest[game] = of;
 }
+if (manifest.poe1) await putSkillIcons(out, manifest.poe1.gems, refs.poe1);
 
 // ---- the trees
 const jobs = [];

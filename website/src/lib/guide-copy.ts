@@ -57,7 +57,8 @@ export interface GuideCopy {
   points: (n: number) => string;
   noPoints: string;
   noTree: string;
-  noPassives: string;
+  /** Before the link to the author's page, on it and after it. */
+  noPassives: [string, string, string];
   /** The author's own guide to go on with. */
   goesOn: (author: string) => string;
   ascend: string;
@@ -208,7 +209,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     points: (n) => `${n} points in this chapter`,
     noPoints: "No points in this chapter: refund and swap only",
     noTree: "The author lists none for this chapter",
-    noPassives: "The author's guide does not say which passives to take, so there is no tree here.",
+    noPassives: ["For the passive tree, see ", "the author's own guide", "."],
     goesOn: (author) => `${author} goes on with`,
     ascend: "Ascendancy",
     anoint: "Anoint your amulet with it",
@@ -348,7 +349,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     points: (n) => `这一章点 ${n} 点`,
     noPoints: "这一章不加新点，只洗点换点",
     noTree: "作者没写这一章点哪些",
-    noPassives: "作者的攻略没写点哪些天赋，所以这里没有天赋树。",
+    noPassives: ["天赋树请看", "作者原文", "。"],
     goesOn: (author) => `${author} 的后续攻略`,
     ascend: "升华",
     anoint: "用项链涂油获得",

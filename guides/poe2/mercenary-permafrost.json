@@ -1208,6 +1208,21 @@
         },
         {
           "gems": [
+            "Herald of Ash",
+            "Searing Flame III"
+          ],
+          "optional": true,
+          "role": {
+            "en": "Added by POBT: packs burn as you kill.",
+            "zh-rCN": "POBT 补充：清怪时连带点燃周围的怪。"
+          },
+          "why": {
+            "en": "A kill with damage to spare explodes and ignites the enemies nearby. It takes 30 {term:spirit}: turn it on when you have 90, or in place of {gem:Shard Scavenger}. {gem:Searing Flame III} makes the ignite much stronger; until you have it, use {gem:Searing Flame II}.",
+            "zh-rCN": "打死怪时伤害溢出够多，就会爆炸并点燃周围的敌人。它占 30 {term:spirit}：有 90 时再开，或者用它换下 {gem:Shard Scavenger}。{gem:Searing Flame III} 让点燃强很多；还没有时先用 {gem:Searing Flame II}。"
+          }
+        },
+        {
+          "gems": [
             "Thunderstorm",
             "Prolonged Duration II",
             "Blazing Critical"
@@ -1990,6 +2005,13 @@
           "text": {
             "en": "{base:Bleak Crossbow} drops from level 62. The act 3 crossbow is enough into the first maps.",
             "zh-rCN": "{base:Bleak Crossbow} 从 62 级起掉落。第 3 章那把弩够用到刚进异界。"
+          }
+        },
+        {
+          "id": "attributes",
+          "text": {
+            "en": "By the game's data, this chapter's skills ask for about 82 Strength ({gem:Overwhelming Presence} at level 12), 51 Dexterity ({gem:Plasma Blast} at level 13) and 65 Intelligence (all the blue supports). The class and the fixed passives give 26, 16 and 7. The 19 small attribute passives add 5 each, to the attribute you pick. Get what is still missing, about 55 in all, from rings, amulet and belt.",
+            "zh-rCN": "按游戏数据，这一阶段的技能大约要 82 力量（12 级的 {gem:Overwhelming Presence}）、51 敏捷（13 级的 {gem:Plasma Blast}）和 65 智慧（所有蓝色辅助加起来）。职业和固定天赋给 26、16、7；19 个任选属性的小天赋每个再加 5 点。还差的总共约 55 点，从戒指、项链和腰带上补。"
           }
         }
       ],
@@ -2913,6 +2935,8 @@
     "The levels each stage covers: areas' levels, and the points and base levels of the author's files.",
     "By which stage each ascendancy passive is had; the author gives only the order.",
     "The tags, facts and each stage's `spike`, put together from the author's text.",
-    "What passives, uniques and skills do: the game's data."
+    "What passives, uniques and skills do: the game's data.",
+    "Act 4, Herald of Ash with Searing Flame III: POBT's own addition, asked for by the user; what they do is the game's data.",
+    "Acts 5 and 6, the attributes needed and had: worked out from the game's data. Which attribute the small passives take is not said: the author's file does not show it."
   ]
 }

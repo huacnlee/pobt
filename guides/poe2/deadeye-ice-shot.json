@@ -94,6 +94,33 @@
   "rotation": [
     {
       "when": {
+        "en": "Packs, to level 14",
+        "zh-rCN": "清怪，14 级前"
+      },
+      "gems": [
+        "Lightning Arrow"
+      ],
+      "how": {
+        "en": "Shoot {gem:Lightning Arrow}: it jumps from one enemy to the next by itself.",
+        "zh-rCN": "射 {gem:Lightning Arrow}，它会自己在怪之间连锁。"
+      }
+    },
+    {
+      "when": {
+        "en": "Bosses, to level 14",
+        "zh-rCN": "首领，14 级前"
+      },
+      "gems": [
+        "Lightning Rod",
+        "Lightning Arrow"
+      ],
+      "how": {
+        "en": "Put down 3 or 4 {gem:Lightning Rod}, then keep shooting {gem:Lightning Arrow} at the boss: it jumps on to every {gem:Lightning Rod}.",
+        "zh-rCN": "先放 3 到 4 个 {gem:Lightning Rod}，再对着首领一直射 {gem:Lightning Arrow}，它会从首领连锁到每个 {gem:Lightning Rod} 上。"
+      }
+    },
+    {
+      "when": {
         "en": "Packs",
         "zh-rCN": "清怪"
       },
@@ -1854,8 +1881,8 @@
   ],
   "unverified": [
     {
-      "en": "Which passives to take: the guide's text does not say, so this page shows no tree.",
-      "zh-rCN": "点哪些天赋：攻略文字没有写，所以这里没有天赋树。"
+      "en": "The passive tree: this page has none. It is in the author's own guide.",
+      "zh-rCN": "天赋树：这里没有，请看作者原文。"
     }
   ]
 }

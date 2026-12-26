@@ -2305,6 +2305,10 @@
       },
       "from": 95,
       "to": 96,
+      "when": {
+        "en": "When you can pay for it",
+        "zh-rCN": "买得起就换"
+      },
       "acts": [],
       "goal": {
         "en": "Change over when you can pay for the gear, not at a level. {unique:Berek's Grip} takes the place of {unique:Wake of Destruction}, and {unique:Blood Price} solves mana.",
@@ -2869,6 +2873,10 @@
       },
       "from": 96,
       "to": 97,
+      "when": {
+        "en": "When you can pay for it",
+        "zh-rCN": "买得起就换"
+      },
       "acts": [],
       "goal": {
         "en": "One button clears the screen: blood pools give {gem:Cyclone} its Blood Stance. Keep the combo for bosses. Finish the stage before first.",
@@ -3484,6 +3492,10 @@
       },
       "from": 97,
       "to": 98,
+      "when": {
+        "en": "When you can pay for it",
+        "zh-rCN": "买得起就换"
+      },
       "acts": [],
       "goal": {
         "en": "Being {term:surrounded} makes you faster, tougher and stronger. This is the version without Flesh Crucible or Megalomaniac; the guide's page has a dearer one with them.",

@@ -767,7 +767,7 @@ leveling:
     online: 什么时候成型
     linksHint: 带圆点的是这个阶段新加的宝石，点宝石可到交易网站搜索。
     passivesHint: 金色是这个阶段要点的。
-    noPassives: 作者的攻略没写点哪些天赋。
+    noPassives: 天赋树请看作者原文。
     after: "%{author} 的后续攻略"
     gone: "不再需要：%{names}"
     optional: 有空插槽时再放

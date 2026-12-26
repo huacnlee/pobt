@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { type Build, piecesOf, type Refs, shownIn, type Terms, variantsOf, wordsIn } from "../builds";
 import type { Campaign } from "../campaign";
 import { setsOf, takenBy } from "../guide-page";
-import { chapterFile, type Entry, fnv, giverOf, levelsOf, type PlannerWords, wholeFile } from "../planner-file";
+import { chapterFile, type Entry, filesOf, fnv, giverOf, levelsOf, type PlannerWords, wholeFile } from "../planner-file";
 
 const leveling = join(import.meta.dir, "../..");
 const json = <T>(file: string) => JSON.parse(readFileSync(join(leveling, file), "utf8")) as T;
@@ -94,9 +94,10 @@ describe("a guide's files", () => {
       const order = (list: Entry[]) => list.map((e) => JSON.stringify(e)).sort();
       b.stages.forEach((s, i) => {
         const chapter = JSON.parse(chapters[i]!.text) as Planner;
-        const [from, to] = levelsOf(b, s);
-        expect(from).toBeLessThanOrEqual(to);
-        for (const level of [from, to]) for (const list of LISTS) expect(order(shownAt(p, level)[list])).toEqual(order(chapter[list]));
+        const levels = levelsOf(b, s);
+        expect(!levels).toBe(!!s.when);
+        if (levels) expect(levels[0]).toBeLessThanOrEqual(levels[1]);
+        for (const level of levels ?? []) for (const list of LISTS) expect(order(shownAt(p, level)[list])).toEqual(order(chapter[list]));
         const { had, now } = takenBy(b, refs.routes[b.id]!, s, v);
         const taken = [...had, ...now, ...refs.routes[b.id]!.ascended[s.id]!].map((id) => refs.keys![id]!);
         const inSet = (n?: number) => chapter.passives.filter((e) => e.weapon_set === n).map((e) => e.id!).sort();
@@ -127,7 +128,10 @@ describe("a guide's files", () => {
           for (const u of g.uniques ?? []) expect(said).toContain(w.item(u, true));
         }
       });
-      expect(levelsOf(b, b.stages.at(-1)!)[1]).toBe(100);
+      // the last with levels stays to the end; those with none are files of their own beside the whole guide's
+      const timed = b.stages.filter((s) => !s.when);
+      expect(levelsOf(b, timed.at(-1)!)![1]).toBe(100);
+      expect(filesOf(b, refs, v, w).map((f) => f.file)).toEqual([whole.file, ...chapters.slice(timed.length).map((f) => f.file)]);
     });
 });
 
@@ -141,7 +145,7 @@ test.skipIf(!process.env.POB2_DIR)("read back, they are the guide", async () => 
     const whole = wholeFile(b, refs, v, words(lang));
     stagesOfGuide(b, v, refs.routes[b.id], data).forEach((was: object, i: number) => {
       const s = b.stages[i]!;
-      for (const read of [stageOfPlanner(chapterFile(b, refs, v, words(lang), s).text, index, s.id), stageOfPlanner(whole.text, index, s.id, s.from)]) {
+      for (const read of [stageOfPlanner(chapterFile(b, refs, v, words(lang), s).text, index, s.id), ...(s.when ? [] : [stageOfPlanner(whole.text, index, s.id, s.from)])]) {
         expect(read.unknown).toEqual([]);
         // a unique's name is in the text, tested above; links that differ by nothing but their order pair as they are
         expect(stageChanges(was, read).filter((l: string) => !/ unique /.test(l))).toEqual([]);

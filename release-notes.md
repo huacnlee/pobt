@@ -61,7 +61,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   Chinese is Tencent's.
 - Build guides for Path of Exile 2 can be put in the game's own Build Planner: one press in POBT writes the guide where
   the game reads it, or download it from the website. One file has the whole guide, its passives, gems and gear by
-  level, and the website has each chapter alone too. POBT replaces only files it wrote itself.
+  level; a stage whose author names no level is a file of its own. The website has each chapter alone too. POBT replaces
+  only files it wrote itself.
 - Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
   Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to

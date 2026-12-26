@@ -208,6 +208,11 @@ export class Guide {
     return { key, title, searched: !!search, picture: c.item && this.picture({ kind, name: c.item.name }), look: c.item?.unique ? "unique" : x.search ? "rare" : "plain" };
   };
 
+  /** When a chapter is: its levels, or what its author says in place of them. */
+  when(s: Stage): string {
+    return s.when ? this.words(s.when) : this.t.levels(s.from, s.to);
+  }
+
   private gearCard({ gear: x, stage: s, at, item, named }: GearShown): Card {
     const { t } = this;
     const shown = item ?? null;
@@ -221,7 +226,7 @@ export class Guide {
     return {
       kind: shown?.unique ? "unique" : "gear",
       title: own?.title ?? (at ? t.slot[at] : this.words(x.slot)),
-      what: own?.what ?? t.levels(s.from, s.to),
+      what: own?.what ?? this.when(s),
       text: [this.plain(x.want), ...(x.why ? [this.plain(x.why)] : [])],
       how: [...(steps.length ? [t.byLevel(steps.map((n) => [this.refs.bases[n]!.level, this.item(n)]))] : []), ...(x.when ? [`${t.change} ${this.plain(x.when)}`] : []), ...(x.instead ? [`${t.instead} ${this.plain(x.instead)}`] : []), ...(at && shown && !named ? [t.example] : [])],
       names: own?.names,

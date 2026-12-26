@@ -112,11 +112,11 @@ test("credits with nothing to say are whole; a guide to go on with needs its aut
   expect(changed(deadeye, (b) => (b.next = { ...next, link: "b" }))).toContain("next: an author, a title and a link");
 });
 
-test("a guide whose author does not say which passives to take, and ends with the campaign, is whole", () => {
+test("a guide with no passives, that ends with the campaign, is whole", () => {
   const b = guides.find((g) => !saysPassives(g.b))!.b;
   expect(b.stages.at(-1)!.acts.length).toBeGreaterThan(0);
   expect(faults(b)).toBe("");
-  expect(notesOf(b, refs[b.game], campaigns[b.game]).join()).toContain("does not say which");
+  expect(notesOf(b, refs[b.game], campaigns[b.game]).join()).toContain("no passives");
 });
 
 test("what an author's guide does not say is no fault, and is not shown", () => {
