@@ -3,7 +3,7 @@
 //! `PobCanvas` component draws its frames and sends it the mouse and keys.
 //! The rest of the UI is `App.tsx`, over the `Pob` module.
 
-mod art;
+pub mod art;
 pub mod elevate;
 mod filters;
 pub mod account;

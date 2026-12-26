@@ -93,6 +93,11 @@
       "zh-rCN": "14 级有 {gem:Ice Shot}，31 级起顺手。"
     }
   },
+  "tags": {
+    "difficulty": "medium",
+    "cost": "medium",
+    "keys": 3
+  },
   "why": [
     {
       "what": {

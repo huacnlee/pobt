@@ -33,6 +33,7 @@ league its trade links open is `website/src/lib/leagues.ts`.
 | `class`, `ascendancy`, `icon` | In English; `icon` is the gem that stands for the build |
 | `name`, `promise`, `summary`, `suits` | What it is called, the build in one line, how it works in two sentences, who it is for |
 | `facts` | A sentence each: `difficulty`, `cost`, `online` (when it comes together) |
+| `tags` | The same on its card: `difficulty` (`easy`, `medium`, `hard`), `cost` (`low`, `medium`, `high`), `keys` (how many buttons are pressed) |
 | `why` | Why it is built this way: `what` was chosen, and `because` |
 | `strengths`, `weaknesses` | A line each |
 | `rotation` | What is pressed: `when`, `gems`, `how` |
@@ -80,3 +81,16 @@ words with their picture, an area as a way to its page. A word a new player does
 
 The test cannot tell whether a build is good. Leave out what you do not know, and put what you judged yourself under
 `unverified`.
+
+## The website's pictures and leagues
+
+The website shows the game's icons and passive tree. After a guide or the game's tree changed, make them again and commit
+them; the site does not build with one missing or a tree behind its guide:
+
+```sh
+POB_DIR=… POB2_DIR=… bun scripts/guide-pictures.mjs
+```
+
+They are all in `website/public/game`. Without that folder the pages draw their own marks.
+
+The leagues the trade links open are in `website/src/lib/leagues.ts`: put the new one first when a league starts.

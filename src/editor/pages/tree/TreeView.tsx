@@ -7,7 +7,7 @@ import { GameTip, later, Separator, Peek, Text, ZoomControls } from "../../../ui
 import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
 import { tr } from "../../i18n";
-import { ART_SCALE, type Art, drawConnector, drawSized, drawSprite, drawTinted, loadTinted, type NodeSprites, spriteExtent } from "./art";
+import { ART_SCALE, type Art, drawConnector, drawSized, drawSprite, drawTinted, loadTinted, type NodeSprites, paintTree } from "./art";
 import { type Detail, detailOf, type ImageUse, imageUses, sameDetail } from "./detail";
 import { type AscShift, type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
 import { wheelAction } from "./wheel";
@@ -398,83 +398,29 @@ export function TreeView(props: TreeViewProps) {
     const alloc = props.alloc;
     const tint = props.tint;
     const tints = tint?.size ? tinted() : undefined;
-    // a node's base art, in its colour where POB tints it
-    const base = (n: PlacedNode, sprite: number) => {
-      const c = tint?.get(n.id);
-      if (!c || !drawTinted(cx, art, tints, sprite, c, n.x, n.y)) drawSprite(cx, art, sprite, n.x, n.y);
-    };
     const own = new Set(props.ascendancies);
-
-    // the background, tiled from the tree's origin (bg.width × 1.33 × 2.5 a tile), over the tree only
-    const bg = art.data.sprites[art.data.background - 1];
-    if (bg) {
-      const tile = bg[5] * (art.data.artScale ?? ART_SCALE) * 2.5;
-      const b = m.bounds;
-      for (let tx = Math.floor(b.x0 / tile) * tile; tx < b.x1; tx += tile) {
-        for (let ty = Math.floor(b.y0 / tile) * tile; ty < b.y1; ty += tile) {
-          drawSized(cx, art, art.data.background, tx + tile / 2, ty + tile / 2, tile, tile);
-        }
-      }
-    }
-    // PoE2: an ascendancy's background in place of its class's ("*"), and the lit ring turned
-    const mine = art.data.classArt.filter((a) => a[0] === props.classId);
-    const ascShown = mine.some((a) => a[4] && a[4] !== "*" && own.has(a[4]));
-    for (const [, s, x, y, who, angle] of mine) {
-      if (who === "*" ? ascShown : who && !own.has(who)) continue;
-      if (angle) {
-        cx.save();
-        cx.translate(x, y);
-        cx.rotate(angle);
-        drawSprite(cx, art, s, 0, 0);
-        cx.restore();
-      } else drawSprite(cx, art, s, x, y);
-    }
-    // the alpha is set only where it changes: the whole tree is thousands of operations, recorded at once
-    let alpha = 1;
-    const setAlpha = (a: number) => {
-      if (a !== alpha) cx.globalAlpha = alpha = a;
-    };
-    for (const g of art.data.groups) {
-      if (!spriteExtent(art, g[2])) continue;
-      const asc = art.groupAsc(g);
-      setAlpha(asc && !own.has(asc) ? 0.5 : 1);
-      atAsc(cx, asc, () => drawSprite(cx, art, g[2], g[0], g[1], g[3] === 1));
-    }
-    setAlpha(1);
-
-    const nodes = artNodes(m, art);
-
-    // layer 15: masteries, and effect art
-    for (const { n, s } of nodes) {
-      const on = shownOn(n);
-      if (s.effect > 0 || (s.effect < 0 && on)) drawSprite(cx, art, Math.abs(s.effect), n.x, n.y);
-      if (s.under) base(n, on ? s.baseOn : s.baseOff);
-    }
-
-    // layer 20: connectors, Active between allocated nodes; other ascendancies' greyed (POB tints them 0.75)
-    for (const k of art.data.connectors) {
-      const a = m.byId.get(k[0]!);
-      const b = m.byId.get(k[1]!);
-      if (!a || !b) continue;
-      const foreign = !!a.ascendancy && !own.has(a.ascendancy);
-      setAlpha(foreign ? 0.75 : 1);
-      atAsc(cx, a.ascendancy, () => drawConnector(cx, art, k, alloc.has(k[0]!) && alloc.has(k[1]!) ? 2 : 0));
-    }
-    setAlpha(1);
-
-    // layer 25: the other nodes (icon, then frame), a socket's frame and its jewel
     const jewels = jewelsById();
-    for (const { n, s } of nodes) {
-      if (s.under) continue;
-      const on = shownOn(n);
-      base(n, on ? s.baseOn : s.baseOff);
-      drawSprite(cx, art, on ? s.frameOn : s.frameOff, n.x, n.y);
-      const j = jewels.get(n.id);
-      if (j && j[1]) {
-        const overlay = art.data.named[j[1]];
-        if (overlay) drawSprite(cx, art, overlay, n.x, n.y);
-      }
-    }
+    paintTree(cx, art, {
+      classId: props.classId,
+      own,
+      bounds: m.bounds,
+      nodes: artNodes(m, art),
+      on: (id) => shownOn(m.byId.get(id)!),
+      connector: (k) => {
+        const a = m.byId.get(k[0]!);
+        return a && m.byId.has(k[1]!) ? { ascendancy: a.ascendancy, taken: alloc.has(k[0]!) && alloc.has(k[1]!) } : undefined;
+      },
+      at: (asc, draw) => atAsc(cx, asc, draw),
+      // a node's base art, in its colour where POB tints it
+      base: (id, sprite, x, y) => {
+        const c = tint?.get(id);
+        return !!c && drawTinted(cx, art, tints, sprite, c, x, y);
+      },
+      over: (id) => {
+        const j = jewels.get(id);
+        return j?.[1] ? art.data.named[j[1]] : undefined;
+      },
+    });
 
     // jewel radius rings (drawJewelRadius), tinted 0.7, drawn still where POB turns them slowly
     cx.globalAlpha = 0.7;

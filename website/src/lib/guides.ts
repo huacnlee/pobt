@@ -4,13 +4,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
-import { baseSearch, type Build, type GameRef, gearSearch, type GearSearch, type GemNotes, gemOffers, gemSearch, type NamedRef, namesOf, piecesOf, type Refs, searchJson, type Slot, type Stage, type Terms, uniqueSearch, type Variant, type Words, wordsIn } from "../../../src/leveling/core/builds";
+import { baseSearch, type Build, type GameRef, type Gear, gearSearch, type GemNotes, gemOffers, gemSearch, type NamedRef, piecesOf, type Refs, searchJson, type Stage, type Terms, uniqueSearch, type Variant, type Words, wordsIn } from "../../../src/leveling/core/builds";
 import { type Campaign, nameIn } from "../../../src/leveling/core/campaign";
-import { linksText, pobXml, treePart } from "../../../src/leveling/core/guide-page";
+import { linksText, pobXml, sheetOf, statLines, treePart } from "../../../src/leveling/core/guide-page";
 import type { Language } from "./copy";
 import { guideCopy } from "./guide-copy";
-import { LEAGUES, type RealmId } from "./leagues";
-import { type TencentWords, tradeHref } from "./trade";
+import type { RealmId } from "./leagues";
+import { picture } from "./pictures";
+import type { TencentWords } from "./trade";
 
 /** The app's Leveling folder; another one's for a test of many guides. */
 const ROOT = process.env.LEVELING_DIR ?? join(process.cwd(), "../src/leveling");
@@ -22,6 +23,8 @@ interface GameWords {
   uniques: Record<string, string>;
   bases: Record<string, string>;
   tencent: Omit<TencentWords, "uniques">;
+  /** The names in Traditional Chinese, those the dictionary has. */
+  tw: Record<"gems" | "passives" | "uniques" | "bases", Record<string, string>>;
 }
 type AllWords = Record<"poe1" | "poe2", GameWords> & { classes: Record<string, string> };
 
@@ -44,8 +47,23 @@ export const indexPath = (l: Language) => `${homePath(l)}guides/`;
 export const guidePath = (l: Language, id: string) => `${indexPath(l)}${id}/`;
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-export const anchor = (kind: NamedRef["kind"], name: string) => `${kind === "base" || kind === "unique" ? "item" : kind}-${slug(name)}`;
+
+/** What a name's card says (scripts/guide.ts shows it): in the page once, by the name's `data-ref`. */
+export interface Card {
+  kind: NamedRef["kind"] | "gear";
+  title: string;
+  /** What it is, in a few words. */
+  what: string;
+  /** What it does, a line each. */
+  text: string[];
+  /** Where it is had, or what to use until then. */
+  how: string[];
+  /** Its name in each of the game's clients; none: not a name of the game's. */
+  names?: { en: string; cn: string; tw?: string };
+  /** The official trade site's search for it; none: not traded. */
+  search?: string;
+  picture?: string;
+}
 
 /** A guide in one language: its words, names, links and sources. */
 export class Guide {
@@ -82,7 +100,7 @@ export class Guide {
   termText = (key: string) => this.words(terms[key]!.text);
   gemNote = (name: string) => this.words(notes[this.b.game][name]!);
   /** A passive's stats; one the dictionary has no Chinese for stays as the game words it in English. */
-  stats = (name: string) => this.refs.passives[name]!.stats.map((s, i) => (this.language === "en" ? s : (this.own.passives[name]!.stats[i] ?? s)));
+  stats = (name: string) => statLines(this.refs.passives[name]!.stats, this.language === "en" ? [] : this.own.passives[name]!.stats);
 
   name = (r: NamedRef): string => {
     if (r.kind === "gem") return this.gem(r.name);
@@ -95,16 +113,86 @@ export class Guide {
   /** A text without its marks. */
   plain = (w: Words) => piecesOf(this.words(w)).map((p) => (typeof p === "string" ? p : this.name(p))).join("");
 
-  /** A named thing in a line: a link to what it is, further down the page, with its drawn mark. */
-  chip = (r: NamedRef): string => {
-    if (r.kind === "area") return `<b class="area">${escape(this.name(r))}</b>`;
-    const color = r.kind === "gem" ? ` ${this.refs.gems[r.name]!.color}${this.refs.gems[r.name]!.support ? " support" : ""}` : "";
-    return `<a class="n ${r.kind}${color}" href="#${anchor(r.kind, r.name)}">${escape(this.name(r))}</a>`;
+  /** A named thing's picture, by the kind of thing; null without the game's pictures, and for a word or an area. */
+  picture(r: { kind: Card["kind"]; name: string }) {
+    if (r.kind === "gem") return picture(this.b.game, "gems", r.name);
+    if (r.kind === "passive") return picture(this.b.game, "passives", r.name);
+    if (r.kind === "unique" || r.kind === "base") return picture(this.b.game, "items", r.name);
+    return null;
+  }
+
+  /** A named thing in a line: its picture and its name, with its card behind it (`data-ref`). Every name of the pages is
+   * made here; `big`: over its name, `bare`: its picture only. */
+  chip = (r: NamedRef, look: "" | "big" | "bare" = ""): string => {
+    const name = escape(this.name(r));
+    if (r.kind === "area") return `<b class="area">${name}</b>`;
+    const gem = r.kind === "gem" ? this.refs.gems[r.name]! : null;
+    const p = this.picture(r);
+    this.cards.set(`${r.kind}:${r.name}`, r);
+    const mark = r.kind === "term" ? "" : p ? `<img src="${p.src}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">` : '<i class="mark" aria-hidden="true"></i>';
+    return `<span class="n ${r.kind}${gem ? ` ${gem.color}${gem.support ? " support" : ""}` : ""}${look && ` ${look}`}" data-ref="${escape(`${r.kind}:${r.name}`)}">${mark}<span class="name">${name}</span></span>`;
   };
-  gemChip = (name: string) => this.chip({ kind: "gem", name });
+  /** Gear a stage asks for by its stats, which has no name of its own: the place it is for, as a name is shown. */
+  gearChip = (x: Gear, s: Stage, look: "" | "big" | "bare" = ""): string => {
+    const key = `gear:${s.id}/${s.gear.indexOf(x)}`;
+    const item = this.gearItem(x, s);
+    const p = item && this.picture(item);
+    this.cards.set(key, { gear: x, stage: s });
+    return `<span class="n gear${look && ` ${look}`}" data-ref="${key}">${p ? `<img src="${p.src}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">` : '<i class="mark" aria-hidden="true"></i>'}<span class="name">${escape(this.words(x.slot))}</span></span>`;
+  };
+  /** The item whose picture stands for a place. */
+  private gearItem(x: Gear, s: Stage): NamedRef | null {
+    const places = sheetOf(this.b, this.refs, s, x.only ?? "start").flat();
+    const item = x.at.map((at) => places.find((p) => p.at === at)?.item).find((i) => i);
+    return item ? { kind: item.unique ? "unique" : "base", name: item.name } : null;
+  }
+
+  private readonly cards = new Map<string, NamedRef | { gear: Gear; stage: Stage }>();
+  /** The cards of every name shown so far: ask for them when the page is written. */
+  cardsShown = (): Record<string, Card> => Object.fromEntries([...this.cards].map(([key, r]) => [key, "gear" in r ? this.gearCard(r.gear, r.stage) : this.card(r)]));
+
+  private gearCard(x: Gear, s: Stage): Card {
+    const item = this.gearItem(x, s);
+    const { t } = this;
+    return {
+      kind: "gear",
+      title: this.words(x.slot),
+      what: t.levels(s.from, s.to),
+      text: [this.plain(x.want)],
+      how: [...(x.when ? [`${t.change} ${this.plain(x.when)}`] : []), ...(x.instead ? [`${t.instead} ${this.plain(x.instead)}`] : [])],
+      search: x.search && searchJson(gearSearch(this.refs, x.search, s.acts.length ? s.to : null)),
+      picture: (item && this.picture(item)?.src) ?? undefined,
+    };
+  }
+
+  private card(r: NamedRef): Card {
+    const { t, own } = this;
+    const { kind, name } = r;
+    const list = ({ gem: "gems", passive: "passives", unique: "uniques", base: "bases" } as Record<string, keyof GameWords["tw"]>)[kind];
+    const cn = kind === "gem" ? own.gems[name]!.name : kind === "passive" ? own.passives[name]!.name : (own.uniques[name] ?? own.bases[name]);
+    const out = { kind, title: this.name(r), ...(list && { names: { en: name, cn: cn!, tw: own.tw[list][name] } }), picture: this.picture(r)?.src };
+    if (kind === "gem") {
+      const g = this.refs.gems[name]!;
+      const search = g.tier === 0 ? undefined : searchJson(gemSearch(this.b.game, name, g));
+      return { ...out, what: [g.support ? t.support : t.skill, ...(g.level > 1 ? [t.level(g.level)] : [])].join(t.sep), text: [this.gemNote(name)], how: [this.source(name)], search };
+    }
+    if (kind === "passive") {
+      const p = this.refs.passives[name]!;
+      return { ...out, what: t.passiveKind[p.kind], text: this.stats(name), how: [] };
+    }
+    if (kind === "unique" || kind === "base") {
+      const u = this.refs.uniques[name];
+      const what = [t.slot[(u ?? this.refs.bases[name]!).at], t.level((u ?? this.refs.bases[name]!).level)].join(t.sep);
+      // what the guide wants it for, in the first stage that does
+      const wanted = this.b.stages.flatMap((s) => s.gear).find((g) => (g.uniques ?? g.bases)?.includes(name));
+      return { ...out, what, text: wanted ? [this.plain(wanted.want)] : [], how: [u ? t.traded : t.dropped], search: searchJson(u ? uniqueSearch(this.refs, name) : baseSearch(name)) };
+    }
+    return { ...out, what: "", text: [this.termText(name)], how: [] };
+  }
 
   /** A guide's text as HTML. */
-  rich = (w: Words) => piecesOf(this.words(w)).map((p) => (typeof p === "string" ? escape(p) : this.chip(p))).join("");
+  rich = (w: Words) => this.richText(this.words(w));
+  richText = (text: string) => piecesOf(text).map((p) => (typeof p === "string" ? escape(p) : this.chip(p))).join("");
 
   source = (name: string): string => {
     const { t, refs: r, campaign: c } = this;
@@ -117,31 +205,12 @@ export class Guide {
     return g.transfigured ? t.transfigured : t.traded;
   };
 
-  // ---- buying
-
-  private trade(query: object) {
-    const search = searchJson(query);
-    return { href: tradeHref(this.b.game, this.realm, LEAGUES[this.realm][this.b.game], search, this.tencent), "data-q": search, rel: "noopener nofollow", target: "_blank" };
-  }
-  /** The attributes of a link that buys a gem; null for one an ascendancy passive gives. */
-  buyGem = (name: string) => (this.refs.gems[name]!.tier === 0 ? null : this.trade(gemSearch(this.b.game, name, this.refs.gems[name]!)));
-  buyItem = (name: string) => this.trade(name in this.refs.uniques ? uniqueSearch(this.refs, name) : baseSearch(name));
-  buyGear = (s: GearSearch, stage: Stage) => this.trade(gearSearch(this.refs, s, stage.acts.length ? stage.to : null));
-
   // ---- what is copied
 
   code(v: Variant): string {
     return deflateSync(pobXml(this.b, this.refs, v, this.b.stages[0]!, (s) => this.words(s.name)), { level: 9 }).toString("base64").replace(/\+/g, "-").replace(/\//g, "_");
   }
   linksText = (v: Variant) => this.b.stages.map((s) => `${this.words(s.name)}\n${linksText(s, v, this.gem)}`).join("\n\n");
-
-  /** Everything the guide names, for the list at the page's end; in no text twice. */
-  named() {
-    const n = namesOf(this.b);
-    return { gems: n.gem, passives: n.passive, items: [...n.unique, ...n.base], terms: n.term };
-  }
-  level = (item: string) => (this.refs.uniques[item] ?? this.refs.bases[item]!).level;
-  slotOf = (item: string): Slot => (this.refs.uniques[item] ?? this.refs.bases[item]!).at;
 
   /** The part of the tree a stage takes (or the whole way) as SVG shapes. */
   tree(s: Stage | null, v: Variant, width: number, tall: number) {

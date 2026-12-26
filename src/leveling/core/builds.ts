@@ -173,6 +173,8 @@ export interface Build {
   suits: Words;
   /** At a glance: how hard it is to play, what it costs, when it comes together. */
   facts: { difficulty: Words; cost: Words; online: Words };
+  /** The same on its card, in a word each; `keys`: the buttons pressed to clear and against a boss. */
+  tags: { difficulty: "easy" | "medium" | "hard"; cost: "low" | "medium" | "high"; keys: number };
   /** Why this and not another: each choice, and its reason. */
   why: { what: Words; because: Words }[];
   strengths: Words[];
@@ -425,7 +427,7 @@ export const searchJson = (query: object): string => JSON.stringify({ query: { s
 // ---- its faults
 
 const KEYS: Record<string, string[]> = {
-  build: ["format", "id", "game", "patch", "checked", "credits", "class", "ascendancy", "icon", "name", "promise", "summary", "suits", "facts", "why", "strengths", "weaknesses", "rotation", "mechanics", "ascend", "variants", "compare", "first", "stages", "unverified"],
+  build: ["format", "id", "game", "patch", "checked", "credits", "class", "ascendancy", "icon", "name", "promise", "summary", "suits", "facts", "tags", "why", "strengths", "weaknesses", "rotation", "mechanics", "ascend", "variants", "compare", "first", "stages", "unverified"],
   stage: ["id", "name", "from", "to", "acts", "goal", "links", "passives", "gear", "steps", "spike", "ready", "wrong"],
 };
 /** The keys a stage may leave out. */
@@ -451,6 +453,9 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
   keys("guide", b, KEYS.build!);
   if (out.length) return out;
   if (b.format !== 1) say("format", "not 1");
+  if (!["easy", "medium", "hard"].includes(b.tags.difficulty)) say("tags", "difficulty is easy, medium or hard");
+  if (!["low", "medium", "high"].includes(b.tags.cost)) say("tags", "cost is low, medium or high");
+  if (!(b.tags.keys >= 1)) say("tags", "no number of keys");
   if (!b.id.startsWith(`${b.game}-`)) say("id", `does not start with "${b.game}-"`);
   if (!/^\d+\.\d+(\.\d+)?$/.test(b.patch)) say("patch", "not a version");
   if (!/^\d{4}-\d\d-\d\d$/.test(b.checked)) say("checked", "not a date");
