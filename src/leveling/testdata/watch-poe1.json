@@ -208,6 +208,7 @@
     39450,
     41817
   ],
+  "needsAccuracy": false,
   "passives": {
     "ascendancy": 0,
     "names": [],
@@ -407,5 +408,6 @@
     "attack": false,
     "disabled": false,
     "name": "Fireball"
-  }
+  },
+  "suppress": 0
 }

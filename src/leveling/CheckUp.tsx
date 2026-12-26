@@ -1,6 +1,6 @@
 // The character's check-up on the campaign page: how it stands (resistances, life, a boss's hit, damage), what is wrong
 // with it for where it is, the worst first, each with the one next thing to do; and its line in the overlay.
-import { computed, type JSX, signal, Text, View } from "nsh";
+import { computed, effect, type JSX, lifecycle, signal, Text, View } from "nsh";
 import { t } from "nsh/i18n";
 import { Badge, Button, Card, Icon, IconButton, type IconName, Modal, Spinner, TextArea } from "../ui";
 import { accountStrings, errorText, type Realm } from "../accounts";
@@ -10,10 +10,10 @@ import { language, tr } from "../editor/i18n";
 import { Pob } from "pobt/native";
 import { actName } from "./Areas";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
-import { afterAct, type DamageType, type Finding, isStale, type Kind, placeOf, SAY_FOR, type Severity } from "./core/watch";
-import { levelingSettings } from "./settings";
+import { afterAct, type DamageType, type Finding, isStale, type Kind, SAY_FOR, type Severity, standing } from "./core/watch";
+import { changeLevelingSettings, levelingSettings } from "./settings";
 import { now, type Watched } from "./store";
-import { asking, askNow, buyResists, dismiss, guideSource, realmOf, saying, showAgain, snooze, watchOf } from "./watch";
+import { agree, asking, askNow, buyResists, dismiss, guideSource, notice, realmOf, saying, showAgain, snooze, watchOf } from "./watch";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
 /** The findings shown before the rest is asked for. */
@@ -26,10 +26,15 @@ const ICON: Record<Kind, IconName> = {
   underLevel: "trending-up",
   deaths: "skull",
   life: "shield",
+  energyShield: "shield",
+  suppress: "shield",
   noSkill: "triangle-alert",
   stage: "route",
   damageGuide: "trending-down",
+  damageTarget: "trending-down",
   damage: "trending-down",
+  accuracy: "circle-dot",
+  mana: "flask-conical",
   needs: "lock",
   links: "link",
   gemLow: "gem",
@@ -103,7 +108,7 @@ function Picture(props: { f: Finding; game: "poe1" | "poe2" }) {
 function Action(props: { f: Finding; w: Watched; campaign: Campaign; stage: string; level: number; onArea: (id: string) => void }) {
   const game = props.campaign.game;
   const kind = () => props.f.kind;
-  const guide = () => (["stage", "links", "tree", "points", "ascend", "life", "damageGuide"].includes(kind()) ? guideSource()[game] : undefined);
+  const guide = () => (["stage", "links", "tree", "points", "ascend", "life", "energyShield", "suppress", "mana", "damageGuide", "damageTarget"].includes(kind()) ? guideSource()[game] : undefined);
   return (
     <>
       <If when={kind() === "resist" || kind() === "resistNext"}>
@@ -141,6 +146,40 @@ function FindingRow(props: { f: Finding; w: Watched; campaign: Campaign; charact
   );
 }
 
+/** How long the notice is in view, POBT's window in front, before an account is asked (seconds). */
+const NOTICE = 15;
+
+/** Before the first time an account is asked by itself: which, for what, and the way out of it. */
+function Notice(props: { w: Watched; accounts: { name: string }[]; onStart: () => void }) {
+  const left = signal(NOTICE);
+  effect(() => {
+    const timer = setInterval(() => {
+      if (lifecycle() !== "active") return;
+      left.set(left() - 1);
+      if (left() <= 0) agree();
+    }, 1000);
+    return () => clearInterval(timer);
+  });
+  const words = () => {
+    const strings = accountStrings(language());
+    const name = props.w.progress.character ?? "";
+    if (realmOf(props.w) === "wegame") return t("leveling.watch.notice.share", { name });
+    const accounts = props.accounts.map((a) => a.name || t("leveling.watch.notice.unnamed"));
+    return t(accounts.length > 1 ? "leveling.watch.notice.accounts" : "leveling.watch.notice.account", { name, realm: strings.realms[realmOf(props.w) as Realm], accounts: accounts.join(t("leveling.watch.and")) });
+  };
+  return (
+    <View class="flex-row flex-wrap items-center gap-3 rounded-sm border border-primary p-3" testID="watch-notice">
+      <Icon name="users" size="md" tone="primary" />
+      <View class="min-w-60 flex-1 gap-1">
+        <Text class="text-sm text-foreground">{words()}</Text>
+        <Text class="text-xs text-muted-foreground">{t("leveling.watch.notice.when", { n: left() })}</Text>
+      </View>
+      <Button size="sm" variant="primary" label={t("leveling.watch.notice.start")} testID="watch-notice-start" onPress={props.onStart} />
+      <Button size="sm" variant="outline" label={t("leveling.watch.notice.off")} testID="watch-notice-off" onPress={() => changeLevelingSettings({ watch: false })} />
+    </View>
+  );
+}
+
 const whole = (n: number) => Math.round(n).toLocaleString("en-US");
 
 const Stat = (props: { label: string; value: string; bad?: boolean; children?: JSX.Element }) => (
@@ -172,9 +211,15 @@ export function WatchPanel(props: { w: Watched; campaign: Campaign; onArea: (id:
   };
   const findings = c.findings;
   const shown = () => (all() ? findings() : findings().slice(0, FIRST));
-  const next = computed(() => (snapshot() ? afterAct(snapshot()!, placeOf(props.campaign, props.w.progress).act) : null));
+  const next = computed(() => (snapshot() ? afterAct(snapshot()!, standing(props.campaign, props.w.progress).act) : null));
   // the hit nearest to killing
   const worst = () => [...(snapshot()?.hits ?? [])].filter((h) => h.most !== undefined).sort((a, b) => a.most! / a.hit - b.most! / b.hit)[0];
+  const told = () => (levelingSettings().watch && notice()?.key === c.key() ? notice() : null);
+  const check = () => {
+    if (told()) agree();
+    void askNow(props.w, props.campaign);
+  };
+  const goal = (type: DamageType) => c.goals().resist?.[type.toLowerCase() as "fire"];
   const paste = () => {
     pasting.set(false);
     void askNow(props.w, props.campaign, code().trim());
@@ -193,12 +238,13 @@ export function WatchPanel(props: { w: Watched; campaign: Campaign; onArea: (id:
           <If when={!levelingSettings().watch}>
             <Badge label={t("leveling.watch.off")} />
           </If>
-          <If when={busy()} else={<IconButton icon="refresh-cw" size="sm" label={t("leveling.watch.refresh")} testID="watch-refresh" onPress={() => void askNow(props.w, props.campaign)} />}>
+          <If when={busy()} else={<IconButton icon="refresh-cw" size="sm" label={t("leveling.watch.refresh")} testID="watch-refresh" onPress={check} />}>
             <Spinner size="sm" />
           </If>
         </View>
       }
     >
+      <If when={told()}>{(n) => <Notice w={props.w} accounts={n().accounts} onStart={check} />}</If>
       <If when={stale()}>
         <Text class="text-xs text-warning" testID="watch-stale">
           {t("leveling.watch.stale", { level: snapshot()!.level, now: props.w.progress.level ?? 0 })}
@@ -227,6 +273,9 @@ export function WatchPanel(props: { w: Watched; campaign: Campaign; onArea: (id:
                     <Text class={`w-16 text-xs font-medium ${TYPE[r().type].text}`}>{typeName(r().type)}</Text>
                     <View class="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                       <View class={`h-full rounded-full ${TYPE[r().type].bar}`} style={{ width: `${Math.max(0, Math.min(100, (r().value / (r().max || 1)) * 100))}%` }} />
+                      <If when={goal(r().type)}>
+                        {(g) => <View class="absolute top-0 h-full w-0.5 bg-foreground" testID={`watch-goal-${r().type}`} style={{ left: `${Math.min(99, (g() / (r().max || 1)) * 100)}%` }} />}
+                      </If>
                     </View>
                     <Text class={`w-20 text-right font-mono text-sm tabular-nums ${r().value < 0 ? "text-destructive" : "text-foreground"}`}>{`${r().value}/${r().max}%`}</Text>
                     <If when={next()?.by}>
@@ -238,9 +287,13 @@ export function WatchPanel(props: { w: Watched; campaign: Campaign; onArea: (id:
               <If when={next()?.by}>
                 <Text class="text-right text-xs text-muted-foreground">{t("leveling.watch.afterAct", { by: next()!.by })}</Text>
               </If>
+              <If when={s().resists.some((r) => goal(r.type))}>
+                <Text class="text-right text-xs text-muted-foreground">{t("leveling.watch.goals")}</Text>
+              </If>
             </View>
             <View class="flex-row flex-wrap gap-x-6 gap-y-3">
               <Stat label={t("leveling.watch.life")} value={whole(s().life)} />
+              <If when={s().suppress}>{(n) => <Stat label={t("leveling.watch.suppress")} value={`${whole(n())}%`} />}</If>
               <If when={s().energyShield > 0}>
                 <Stat label={t("leveling.watch.es")} value={whole(s().energyShield)} />
               </If>
@@ -293,7 +346,13 @@ export function WatchPanel(props: { w: Watched; campaign: Campaign; onArea: (id:
 export function WatchLine(props: { w: () => Watched | undefined; campaign: () => Campaign | undefined }) {
   const c = watchOf(props.w, props.campaign);
   const f = () => (saying()?.key === c.key() && now() - saying()!.at < SAY_FOR ? c.findings().find((x) => x.kind === saying()?.kind) : undefined);
+  const area = () => props.w()?.progress.area;
+  const waits = () => levelingSettings().watch && !f() && notice()?.key === c.key() && !!area() && now() - area()!.at < SAY_FOR;
   return (
+    <>
+    <If when={waits()}>
+      <Text class="text-sm text-primary" testID="overlay-notice">{t("leveling.watch.notice.overlay")}</Text>
+    </If>
     <If when={f() && props.campaign()}>
       <View class="flex-row items-start gap-2" testID="overlay-watch">
         <Icon name={ICON[f()!.kind]} size="sm" tone={TONE[f()!.severity].icon} />
@@ -303,5 +362,6 @@ export function WatchLine(props: { w: () => Watched | undefined; campaign: () =>
         <IconButton icon="x" size="sm" label={t("leveling.watch.dismiss")} onPress={() => dismiss(c.key()!, f()!.kind, c.stage())} />
       </View>
     </If>
+    </>
   );
 }

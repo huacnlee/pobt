@@ -1,8 +1,9 @@
 // The character being played, watched through the campaign: when its account is asked again, what is wrong with it for
 // where it is, and which of it is said when. Every threshold is a guide's, Path of Building's calculation or the game's
 // data; without one, nothing is judged. No NSH in it (`bun test src/leveling/core/test/watch.spec.ts`).
-import { type Campaign, FINISH, type Names } from "./campaign";
+import { type Campaign, FINISH, type Names, placeOf as areaOf, placesOf } from "./campaign";
 import type { Facts, Reward } from "./facts";
+import { PLAZA } from "./lab";
 import { IDLE, type Progress, type Run } from "./progress";
 import { safeZone } from "./xp";
 
@@ -52,6 +53,13 @@ export interface Snapshot {
   hits: { type: DamageType; hit: number; most?: number }[];
   life: number;
   energyShield: number;
+  /** What nothing reserves. */
+  mana?: number;
+  /** The chance to suppress spells, in percent; none in Path of Exile 2. */
+  suppress?: number;
+  /** The main hand's accuracy, of an attack; and whether something the character has works only while it is above its life. */
+  accuracy?: number;
+  needsAccuracy?: boolean;
   ehp?: number;
   damage: { stat: string; value: number };
   skill?: { name: string; attack: boolean; disabled: boolean };
@@ -68,7 +76,7 @@ export interface Snapshot {
   missing: string[];
   /** The guide's stage on this character, by Path of Building: what it deals with the guide's skill now (`done`: it has
    * it; else with its own main skill), with the guide's gems in place of its own at the levels it can use, and with the
-   * guide's passives too. The items are its own in all three. Null without a guide. */
+   * passives of the guide's way too. The items are its own in all three. Null without a guide. */
   guide: { stage: string; mine: Dealt<boolean>; skills: Dealt<number>; tree: Dealt<number> } | null;
 }
 
@@ -88,55 +96,74 @@ export interface GuideStage {
   from: number;
   acts: string[];
   links: (Only & { gems: string[]; optional?: boolean })[];
-  passives: (Only & { names: string[] })[];
-  /** What the guide itself asks of the character by the stage's end, where it says so. */
-  targets?: { resist?: Partial<Record<"fire" | "cold" | "lightning" | "chaos", number>>; life?: number; energyShield?: number };
+  /** `anoint`: got from the amulet, not the tree. */
+  passives: (Only & { names: string[]; anoint?: true })[];
+  /** The character's level as the stage ends. */
+  to?: number;
+  targets?: Targets;
+}
+
+/** What the guide itself asks of the character by a stage's end; what it does not say is not judged. */
+export interface Targets {
+  resist?: Partial<Record<"fire" | "cold" | "lightning" | "chaos", number>>;
+  life?: number;
+  energyShield?: number;
+  /** Mana left unreserved. */
+  mana?: number;
+  /** The chance to suppress spells, in percent. */
+  suppress?: number;
+  /** Accuracy above the character's life. */
+  accuracyOverLife?: boolean;
+  /** `stat`: Path of Building's. */
+  dps?: { value: number; stat: string };
 }
 
 export interface WatchedGuide {
   stages: GuideStage[];
-  /** `stage`: the one by whose end they are taken, where the guide says so. */
-  ascend: { names: string[]; stage?: string }[];
+  /** `stage`: the one by whose end they are taken; `drop`: what is refunded for them. */
+  ascend: { names: string[]; stage?: string; drop?: string[] }[];
 }
 
-/** The guide followed: its variant, the stage the character is at, and the level each gem asks for. */
+/** The guide followed: its variant, the stage the character is at, and the level each gem asks for (undefined: no gem, an
+ * ascendancy passive gives the skill). */
 export interface Followed {
   guide: WatchedGuide;
   variant: "start" | "rich";
   stage: string;
   gemLevel: (name: string) => number | undefined;
+  /** The passives its way has taken by the stage's end, by id, in order. */
+  nodes: number[];
 }
 
 // ---- where the character is
 
 export interface Place {
-  /** The act's number, from 1; one past the last once the campaign is done; null when not known (the interludes of a client
-   * not on 1.0, an area of no campaign). */
+  /** The act's number, from 1; one past the last once the campaign is done; null when not known (an area of no act). */
   act: number | null;
   areaLevel: number | null;
 }
 
-const mainActs = (campaign: Campaign) => campaign.acts.map((a) => a.act).filter((a) => !a.startsWith("I"));
+const actsOf = (campaign: Campaign) => campaign.acts.map((a) => a.act);
 
 /** The act of the character's furthest way, else the area's. */
 export function actOf(campaign: Campaign, progress: Progress): string | undefined {
   const run = progress.runs.at(-1);
   const own = run && (run.character === null || run.character === progress.character) ? run.splits.at(-1)?.act : undefined;
-  return own ?? campaign.areas[progress.area?.id ?? ""]?.act;
+  return own ?? campaign.areas[areaOf(campaign, progress.area?.id ?? "")]?.act;
 }
 
-export function placeOf(campaign: Campaign, progress: Progress): Place {
-  const acts = mainActs(campaign);
+export function standing(campaign: Campaign, progress: Progress): Place {
+  const acts = actsOf(campaign);
   const area = progress.area;
   if (!area) return { act: null, areaLevel: null };
   const known = campaign.areas[area.id];
-  const last = Math.max(...Object.values(campaign.areas).map((a) => a.level));
+  const last = Math.max(...campaign.acts.flatMap((a) => a.areas.map((id) => campaign.areas[id]!.level)));
   const run = progress.runs.at(-1);
   if (run?.endedAt || area.id === FINISH[campaign.game] || (!known && area.level > last)) return { act: acts.length + 1, areaLevel: Math.max(area.level, last) };
   const act = actOf(campaign, progress);
   const at = acts.indexOf(act ?? "");
   // what it faces: the furthest it came in its act, not the town or the old area it stands in
-  const levels = (run?.visited ?? []).map((id) => campaign.areas[id]).filter((a) => a && a.act === act && !a.town).map((a) => a!.level);
+  const levels = (run?.visited ?? []).map((id) => campaign.areas[id]).filter((a) => a && a.act === act && !a.town && !a.mission && !a.gone).map((a) => a!.level);
   return { act: at < 0 ? null : at + 1, areaLevel: levels.length ? Math.max(...levels) : area.level };
 }
 
@@ -170,7 +197,7 @@ export function dueWhy(campaign: Campaign, progress: Progress, lastAt: number, a
   if (!area || !progress.character || now - lastAt > IDLE || now - area.at < SETTLE || now < asked.notBefore) return null;
   if (asked.at === null) return "first";
   if (now - asked.at < apart || area.at <= asked.at) return null;
-  const { act } = placeOf(campaign, progress);
+  const { act } = standing(campaign, progress);
   if (act !== null && act !== asked.act) return "act";
   if ((progress.level ?? 0) > asked.level) return "level";
   return !campaign.areas[area.id]?.town && progress.townAt > asked.at ? "gear" : null;
@@ -213,14 +240,26 @@ export function paceLevel(s: Snapshot, value: number, then: { value: number; lev
   return level;
 }
 
-/** What Path of Building is asked to calculate of the guide's stage: its links, the skill pressed first, and its passives
- * by then, in its order. */
-export function guideWork(f: Followed): { stage: string; links: string[][]; passives: string[] } | null {
+const ofVariant = <T extends Only>(f: Followed, list: T[]) => list.filter((x) => !x.only || x.only === f.variant);
+/** The links a stage needs, of gems the character can have. */
+const linksOf = (f: Followed, stage: GuideStage) => ofVariant(f, stage.links).filter((l) => !l.optional && f.gemLevel(l.gems[0]!) !== undefined);
+/** The passives a stage names that are taken on the tree. */
+const treeOf = (f: Followed, stage: GuideStage) => ofVariant(f, stage.passives).filter((p) => !p.anoint).flatMap((p) => p.names);
+
+/** What Path of Building is asked to calculate of the guide's stage: its links, the skill pressed first, and the passives
+ * its way has by then. */
+export function guideWork(f: Followed): { stage: string; links: string[][]; nodes: number[] } | null {
+  const stage = f.guide.stages.find((s) => s.id === f.stage);
+  const links = stage ? linksOf(f, stage).map((l) => l.gems) : [];
+  return links.length ? { stage: f.stage, links, nodes: f.nodes } : null;
+}
+
+/** What the guide asks of a character of `level` now: a stage's targets hold by its end, so those of the stages behind it,
+ * the last that says each, and its own stage's once it has the level that stage ends at. */
+export function targetsAt(f: Followed, level: number): Targets {
   const at = f.guide.stages.findIndex((s) => s.id === f.stage);
-  const of = <T extends Only>(list: T[]) => list.filter((x) => !x.only || x.only === f.variant);
-  const links = at < 0 ? [] : of(f.guide.stages[at]!.links).filter((l) => !l.optional).map((l) => l.gems);
-  if (!links.length) return null;
-  return { stage: f.stage, links, passives: [...new Set(f.guide.stages.slice(0, at + 1).flatMap((s) => of(s.passives).flatMap((p) => p.names)))] };
+  const past = f.guide.stages.slice(0, at + (level >= (f.guide.stages[at]?.to ?? Infinity) ? 1 : 0));
+  return past.reduce<Targets>((all, { targets: x }) => ({ ...all, ...x, resist: { ...all.resist, ...x?.resist } }), {});
 }
 
 /** The character's damage against the guide's stage on it, the better of its tree and the guide's; null when there is
@@ -243,8 +282,13 @@ export type Kind =
   | "stage"
   | "noSkill"
   | "damageGuide"
+  | "damageTarget"
   | "damage"
   | "life"
+  | "energyShield"
+  | "suppress"
+  | "accuracy"
+  | "mana"
   | "needs"
   | "links"
   | "gemReady"
@@ -268,10 +312,15 @@ const RANK: Record<Kind, [number, Severity]> = {
   underLevel: [3, "warning"],
   deaths: [4, "warning"],
   life: [5, "warning"],
+  energyShield: [5, "warning"],
+  suppress: [5, "warning"],
   noSkill: [6, "warning"],
   stage: [7, "warning"],
   damageGuide: [8, "warning"],
+  damageTarget: [8, "warning"],
   damage: [8, "warning"],
+  accuracy: [8, "warning"],
+  mana: [8, "warning"],
   needs: [9, "warning"],
   links: [10, "warning"],
   gemLow: [11, "hint"],
@@ -314,7 +363,7 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
 
 /** The lowest level of an act's areas, its towns aside. */
 function actFrom(campaign: Campaign, n: number): number | null {
-  const act = campaign.acts.find((a) => a.act === mainActs(campaign)[n - 1]);
+  const act = campaign.acts.find((a) => a.act === actsOf(campaign)[n - 1]);
   const levels = (act?.areas ?? []).filter((id) => !campaign.areas[id]!.town).map((id) => campaign.areas[id]!.level);
   return levels.length ? Math.min(...levels) : null;
 }
@@ -324,8 +373,8 @@ export function findingsOf(look: Look): Finding[] {
   const { campaign, facts, progress, snapshot: s, followed, paces } = look;
   const out: Finding[] = [];
   const say = (kind: Kind, args: Finding["args"] = {}, about: Omit<Finding, "kind" | "severity" | "args"> = {}) => out.push({ kind, severity: RANK[kind][1], args, ...about });
-  const { act } = placeOf(campaign, progress);
-  const acts = mainActs(campaign);
+  const { act } = standing(campaign, progress);
+  const acts = actsOf(campaign);
   const run = progress.runs.at(-1);
   const own = run && run.character !== null && run.character === progress.character ? run : undefined;
 
@@ -342,8 +391,7 @@ export function findingsOf(look: Look): Finding[] {
     const taken = s?.rewards.taken ?? [];
     const open = s?.rewards.open ?? [];
     const missed: NonNullable<Finding["areas"]> = [];
-    // the route's areas; another version of one (Deshar's second) is the same place, by its name
-    const been = new Set(run.visited.map((id) => campaign.areas[id]).filter((a) => a).map((a) => `${a!.act}:${a!.name.en}`));
+    const been = placesOf(campaign, run.visited);
     for (const { act: name, areas } of campaign.acts) for (const id of areas) {
       const f = facts.areas[id];
       const n = acts.indexOf(name) + 1;
@@ -354,7 +402,7 @@ export function findingsOf(look: Look): Finding[] {
         // the character's own tree says, where it has any reward; two that give the same tell nothing apart: then the log
         const has = taken.some((x) => same(x, t.en));
         const lacks = taken.length > 0 && open.some((x) => same(x, t.en));
-        return has === lacks ? !been.has(`${name}:${campaign.areas[id]!.name.en}`) : lacks;
+        return has === lacks ? !been.has(id) : lacks;
       });
       if (left.length) missed.push({ id, gives: left });
     }
@@ -368,9 +416,9 @@ export function findingsOf(look: Look): Finding[] {
 
     const done = s.penalties.at(-1);
     const elements = s.resists.filter((r) => r.type !== "Chaos");
-    const targets = stageNow()?.targets;
+    const targets = followed ? targetsAt(followed, s.level) : {};
     const least = (r: Snapshot["resists"][number]) => {
-      const asked = targets?.resist?.[r.type.toLowerCase() as "fire"];
+      const asked = targets.resist?.[r.type.toLowerCase() as "fire"];
       if (asked !== undefined) return asked;
       if (r.type === "Chaos") return null;
       // the last penalty taken: nothing lowers it further, so its cap; before: not below nothing
@@ -384,7 +432,13 @@ export function findingsOf(look: Look): Finding[] {
       const after = elements.map((r) => ({ ...r, value: next.of(r) })).filter((r) => r.value < 0 && !low.some((l) => l.type === r.type));
       if (after.length) say("resistNext", { act: acts[act! - 1] ?? "", by: next.by, value: Math.min(...after.map((r) => r.value)) }, { types: after.map((r) => r.type) });
     }
-    if (targets?.life && s.life < targets.life) say("life", { life: s.life, want: targets.life });
+    const short = (kind: "life" | "energyShield" | "suppress" | "mana", has: number | undefined) => {
+      const want = targets[kind];
+      if (want !== undefined && has !== undefined && has < want) say(kind, { has: Math.round(has), want });
+    };
+    short("life", s.life);
+    short("energyShield", s.energyShield);
+    short("suppress", s.suppress);
 
     // ---- killing
     const damageless = s.review.find((f) => f.code === "mainDisabled" || f.code === "mainNoDamage");
@@ -395,10 +449,15 @@ export function findingsOf(look: Look): Finding[] {
     const then = act === null ? undefined : paces.filter((p) => p.act < act && p.stat === s.damage.stat).at(-1);
     if (guided && reach !== null && s.enemyLevel - reach > safeZone(s.level)) {
       say("damageGuide", { mine: Math.round(guided.mine), guide: Math.round(guided.guide), times: (guided.guide / guided.mine).toFixed(1), level: reach, area: s.enemyLevel });
+    } else if (targets.dps && targets.dps.stat === s.damage.stat && s.damage.value > 0 && s.damage.value < targets.dps.value) {
+      say("damageTarget", { has: Math.round(s.damage.value), want: Math.round(targets.dps.value) });
     } else if (then && s.damage.value > 0) {
       const level = paceLevel(s, s.damage.value, then);
       if (s.enemyLevel - level > safeZone(s.level)) say("damage", { act: acts[then.act - 1] ?? "", level, area: s.enemyLevel });
     }
+
+    if ((s.needsAccuracy || targets.accuracyOverLife) && s.accuracy !== undefined && s.accuracy <= s.life) say("accuracy", { has: Math.round(s.accuracy), life: s.life });
+    short("mana", s.mana);
 
     // ---- the guide's gems
     const worn = s.groups.map((g) => g.gems.map((x) => x.name));
@@ -407,10 +466,10 @@ export function findingsOf(look: Look): Finding[] {
     const stage = stageNow();
     let moved = false;
     if (followed && stage) {
-      const links = needed(stage);
+      const links = linksOf(followed, stage);
       const before = followed.guide.stages[followed.guide.stages.indexOf(stage) - 1];
       const main = links[0]?.gems[0];
-      const mainBefore = before && needed(before)[0]?.gems[0];
+      const mainBefore = before && linksOf(followed, before)[0]?.gems[0];
       if (main && mainBefore && main !== mainBefore && !has(main) && has(mainBefore) && usable(main)) {
         moved = true;
         say("stage", {}, { gems: [mainBefore, main] });
@@ -450,12 +509,13 @@ export function findingsOf(look: Look): Finding[] {
 
     // ---- the tree: a level gives a point each, whatever the quests gave
     const points = s.level - 1 - s.passives.used;
-    if (points > 0) say("points", { n: points }, { passives: stage ? treeOf(stage).filter((n) => !s.passives.names.includes(n)) : [] });
+    if (points > 0) say("points", { n: points }, { passives: followed && stage ? treeOf(followed, stage).filter((n) => !s.passives.names.includes(n)) : [] });
     if (followed && stage) {
       const past = followed.guide.stages.slice(0, followed.guide.stages.indexOf(stage));
-      const left = [...new Set(past.flatMap(treeOf))].filter((n) => !s.passives.names.includes(n));
+      const left = [...new Set(past.flatMap((x) => treeOf(followed, x)))].filter((n) => !s.passives.names.includes(n));
       if (left.length) say("tree", { n: left.length }, { passives: left });
-      const due = followed.guide.ascend.filter((a) => a.stage && past.some((x) => x.id === a.stage)).flatMap((a) => a.names);
+      const taken = followed.guide.ascend.filter((a) => a.stage && past.some((x) => x.id === a.stage));
+      const due = taken.flatMap((a, i) => a.names.filter((n) => !taken.slice(i + 1).some((b) => b.drop?.includes(n))));
       const untaken = due.filter((n) => !s.passives.names.includes(n));
       if (untaken.length) say("ascend", { n: untaken.length }, { passives: untaken });
     }
@@ -469,19 +529,13 @@ export function findingsOf(look: Look): Finding[] {
   function stageNow() {
     return followed?.guide.stages.find((x) => x.id === followed.stage);
   }
-  function needed(stage: GuideStage) {
-    return stage.links.filter((l) => !l.optional && (!l.only || l.only === followed!.variant));
-  }
-  function treeOf(stage: GuideStage) {
-    return stage.passives.filter((p) => !p.only || p.only === followed!.variant).flatMap((p) => p.names);
-  }
 }
 
 /** The number of the act a character can first ascend in: the Labyrinth's plaza's, the first trial's in Path of Exile 2. */
 function firstTrial(campaign: Campaign, facts: Facts): number | null {
-  const acts = mainActs(campaign);
+  const acts = actsOf(campaign);
   const gives = (id: string) => (facts.areas[id]?.quests ?? []).some((q) => facts.quests[q]?.rewards?.some((r) => r.kind === "trial"));
-  const id = campaign.game === "poe1" ? "Labyrinth_Airlock" : campaign.acts.flatMap((a) => a.areas).find(gives);
+  const id = campaign.game === "poe1" ? PLAZA : campaign.acts.flatMap((a) => a.areas).find(gives);
   const n = id ? acts.indexOf(campaign.areas[id]?.act ?? "") + 1 : 0;
   return n || null;
 }
@@ -513,12 +567,13 @@ export const SAY_FOR = 45_000;
 
 /** Whether nothing is said where the player is: an area with a boss and no way on but back, or on to the next act, where
  * one goes for the boss alone. (Most areas have a boss of some kind: those are met further in.) */
-export function isQuiet(facts: Facts | undefined, campaign: Campaign, id: string | undefined): boolean {
-  const f = facts?.areas[id ?? ""];
+export function isQuiet(facts: Facts | undefined, campaign: Campaign, at: string | undefined): boolean {
+  const id = areaOf(campaign, at ?? "");
+  const f = facts?.areas[id];
   if (!f || !(f.bosses?.length || f.points?.some((p) => /^(Act)?Boss/.test(p.icon)))) return false;
-  const act = campaign.acts.find((a) => a.act === campaign.areas[id!]?.act)?.areas ?? [];
+  const act = campaign.acts.find((a) => a.act === campaign.areas[id]?.act)?.areas ?? [];
   // no way to an area of the act met after it
-  return !f.to.some((x) => act.indexOf(x) > act.indexOf(id!) && !campaign.areas[x]!.town);
+  return !f.to.some((x) => act.indexOf(x) > act.indexOf(id) && !campaign.areas[x]!.town);
 }
 
 /** The kinds found before that a new look no longer finds. */

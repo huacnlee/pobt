@@ -74,8 +74,10 @@ fn a_poe1_character() {
         let passives = json!({ "hashes": [], "items": [], "mastery_effects": {}, "jewel_data": {} });
         Source::Character { name: "Tester".into(), character: character.to_string(), items: items.to_string(), passives: passives.to_string() }
     };
-    let v = calculate(dir.clone(), source(), json!({ "act": 5, "areaLevel": 43 }), json!({ "stage": "one", "links": [["Fireball", "Added Lightning Damage"]], "passives": ["Heart and Soul"] })).unwrap();
+    let v = calculate(dir.clone(), source(), json!({ "act": 5, "areaLevel": 43 }), json!({ "stage": "one", "links": [["Fireball", "Added Lightning Damage"]], "nodes": [27203] })).unwrap();
     keep("poe1", &v);
+    // a spell's: no accuracy asked for
+    assert_eq!((&v["suppress"], &v["needsAccuracy"], v["mana"].as_f64().unwrap() > 0.0), (&json!(0), &json!(false), true));
     assert_eq!(v["level"], 41);
     // Act 5: no penalty yet; its end brings the first, the campaign's the second
     assert_eq!(v["penalty"], 0);
@@ -124,7 +126,7 @@ fn a_poe2_character() {
     });
     let source = Source::Character { name: "Tester".into(), character: character.to_string(), items: String::new(), passives: String::new() };
     let v = calculate(dir, source, json!({ "act": 3, "areaLevel": 36, "quests": ["+10% to [Resistances|Cold Resistance]", "+30 to [Spirit]", "+5 to [Strength]"] }),
-        json!({ "stage": "one", "links": [["Spark", "Arc"], ["Arc"]], "passives": [] })).unwrap();
+        json!({ "stage": "one", "links": [["Spark", "Arc"], ["Arc"]], "nodes": [] })).unwrap();
     let g = &v["guide"];
     assert!(g["skills"]["value"].as_f64() > g["mine"]["value"].as_f64(), "{g}");
     assert_eq!((&g["mine"]["done"], &g["skills"]["done"]), (&json!(true), &json!(2)));

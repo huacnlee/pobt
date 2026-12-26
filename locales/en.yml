@@ -723,6 +723,17 @@ leveling:
     openGuide: Open the guide
     noLeague: "The trade site's league is not known yet: choose one in the title bar."
     limits: "Calculated by Path of Building with its default configuration: charges, curses and conditions you use in fights are not counted. The boss is its standard one, of the furthest area's level. The guide's damage is its gems and passives of this stage on your own items. How soon each site shows a change of your character is not known."
+    notice:
+      account: "As you play, POBT will read %{name} of the account %{accounts} (%{realm}) you signed in to here: level, items, gems and passives, nothing else."
+      accounts: "As you play, POBT will read %{name}: level, items, gems and passives, nothing else. None of your accounts lists that character yet, so it is looked for in each (%{realm}): %{accounts}."
+      share: "As you play, POBT will read %{name} by the WeGame share link you saved: level, items, gems and passives, nothing else."
+      unnamed: an account with no name yet
+      when: "Starts in %{n} s. You can turn it off any time with the switch Check my character on this page."
+      start: Start now
+      "off": Turn it off
+      overlay: "The check-up waits: see its notice in POBT."
+    goals: "The mark: what your guide asks for by this stage's end."
+    suppress: Spell suppression
     life: Life
     es: Energy shield
     hit: "Boss hit / you survive (%{type})"
@@ -764,9 +775,19 @@ leveling:
         next: "Go back to town, fix what is listed here, or level elsewhere first."
       life:
         name: life
-        title: "Life %{life}, the guide asks for %{want}"
-        why: "By the end of this stage of your guide."
+        title: "Life %{has}, the guide asks for %{want}"
+        why: "By the stage of your guide you have finished."
         next: "Look for life on every piece of armour."
+      energyShield:
+        name: energy shield
+        title: "Energy shield %{has}, the guide asks for %{want}"
+        why: "By the stage of your guide you have finished."
+        next: "Look for energy shield on every piece of armour."
+      suppress:
+        name: spell suppression
+        title: "Spell suppression %{has}%, the guide asks for %{want}%"
+        why: "By the stage of your guide you have finished."
+        next: "Look for it on evasion armour, or take it on the tree."
       noSkill:
         name: main skill
         title: "%{gems} deals no damage"
@@ -782,11 +803,26 @@ leveling:
         title: "Damage is behind your guide"
         why: "Compared with your guide's gems and passives of this stage on your own items: they deal %{guide}, you deal %{mine} (%{times} times). Yours suits level %{level}; you face %{area}."
         next: "Change to the guide's gems at the highest level you can use, then its passives."
+      damageTarget:
+        name: damage
+        title: "Damage %{has}, the guide asks for %{want}"
+        why: "Compared with the number your guide gives for the stage you have finished."
+        next: "Level the main gem, then replace the weapon."
       damage:
         name: damage
         title: "Damage has fallen behind"
         why: "Compared with yourself in %{act}: it kills as fast as then only up to level %{level}; you face level %{area}."
         next: "Level the main gem, then replace the weapon."
+      accuracy:
+        name: accuracy
+        title: "Accuracy %{has} is not above your life %{life}"
+        why: "Your build deals more damage only while accuracy is the higher."
+        next: "Look for accuracy on rings, gloves and helmet, or take it on the tree."
+      mana:
+        name: free mana
+        title: "%{has} mana left unreserved, the guide asks for %{want}"
+        why: "By the stage of your guide you have finished: less, and your skills run dry."
+        next: "Turn off an aura, or look for mana."
       needs:
         name: requirements
         title: "Requirements not met"

@@ -188,6 +188,7 @@
     54472,
     56106
   ],
+  "needsAccuracy": false,
   "passives": {
     "ascendancy": 0,
     "names": [],
@@ -450,5 +451,5 @@
     "disabled": false,
     "name": "Spark"
   },
-  "spirit": 30
+  "suppress": 0
 }

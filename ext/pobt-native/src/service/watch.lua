@@ -181,6 +181,19 @@ return function(s)
 		return out
 	end
 
+	-- Whether something the character has works only while its accuracy is above its life (a passive's or an item's mod,
+	-- by POB's condition).
+	local function needsAccuracy(modDB)
+		for _, mod in ipairs(modDB.mods.Damage or { }) do
+			for _, tag in ipairs(mod) do
+				if tag.type == "Condition" and tag.var == "MainHandAccRatingHigherThanMaxLife" and not tag.neg then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
 	-- The snapshot.
 	function ops.read()
 		local b = s.build()
@@ -250,8 +263,10 @@ return function(s)
 			hits = hits,
 			life = num(out.Life) or 0,
 			energyShield = num(out.EnergyShield) or 0,
-			mana = num(out.Mana) or 0,
-			spirit = num(out.Spirit),
+			mana = num(out.ManaUnreserved),
+			suppress = num(out.SpellSuppressionChance),
+			accuracy = out.MainHand and num(out.MainHand.Accuracy),
+			needsAccuracy = needsAccuracy(env.player.modDB),
 			ehp = num(out.TotalEHP),
 			damage = { stat = stat, value = s.damage.of(out, stat) },
 			skill = skill and skill.activeEffect and { name = skill.activeEffect.grantedEffect.name, attack = flags.attack and true or false, disabled = flags.disable and true or false } or nil,
@@ -265,8 +280,8 @@ return function(s)
 
 	-- What the character would deal with the guide's skills: each step changes the build, POB calculates it in the frames
 	-- after, `damage` reads it. The items stay the character's own: a guide says what to look for, not what they roll.
-	-- `a` = `{ stage, links, passives }`: the gems linked, by name, the skill pressed first; the passives the guide has
-	-- by this stage, by name.
+	-- `a` = `{ stage, links, nodes }`: the gems linked, by name, the skill pressed first; the passives the guide's way
+	-- takes by this stage, by id, in order.
 
 	-- The build's damage as it is now.
 	function ops.damage()
@@ -337,8 +352,8 @@ return function(s)
 		return #list
 	end
 
-	-- The guide's passives in place of the character's, by the shortest way in the guide's order, as long as the points
-	-- the character has taken or could have by its level last. How many of them it reached.
+	-- The guide's passives in place of the character's, in the guide's order, as long as the points the character has
+	-- taken or could have by its level last. How many of them it took.
 	function ops.tree(a)
 		local b = s.build()
 		local spec = b.spec
@@ -363,17 +378,13 @@ return function(s)
 		end
 		spec:BuildAllDependsAndPaths()
 		local reached = 0
-		for _, name in ipairs(a.passives) do
-			local best
-			for _, node in pairs(spec.nodes) do
-				if (node.dn or node.name) == name and not node.alloc and not node.ascendancyName and node.path and (not best or #node.path < #best.path or (#node.path == #best.path and node.id < best.id)) then
-					best = node
+		for _, id in ipairs(a.nodes) do
+			local node = spec.nodes[id]
+			if node and not node.alloc and node.path then
+				if spec:CountAllocNodes() + #node.path > points then
+					break
 				end
-			end
-			local spent = spec:CountAllocNodes()
-			if best and spent + #best.path <= points then
-				spec:AllocNode(best)
-				spec:BuildAllDependsAndPaths()
+				spec:AllocNode(node)
 				reached = reached + 1
 			end
 		end

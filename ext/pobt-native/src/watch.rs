@@ -29,7 +29,7 @@ struct Request {
     name: String,
     /// `watch.prepare`'s: where it is in the campaign.
     place: Value,
-    /// The guide's stage: `watch.lua`'s `{ stage, links, passives }`.
+    /// The guide's stage: `watch.lua`'s `{ stage, links, nodes }`.
     #[serde(default)]
     guide: Value,
     /// A build code in place of the account's character.
@@ -86,6 +86,17 @@ fn ask(realm: &str, name: &str) -> Result<account::Now, String> {
         }
     }
     Err(why)
+}
+
+/// The accounts that are asked for a character, for the player to see before the first time: `[{ name, id }]`, `id` one
+/// that says nothing of the account. Asks no site.
+pub fn asked(game: &str, tencent: bool, name: &str) -> Value {
+    let one = |a: &Account| {
+        let mut hash = DefaultHasher::new();
+        a.key().hash(&mut hash);
+        serde_json::json!({ "name": a.name, "id": format!("{:x}", hash.finish()) })
+    };
+    account::accounts_with(realm(game, tencent), name).iter().map(one).collect()
 }
 
 /// The gems whose experience is full for their next level, by name: an item's `socketedItems`, as the site has them.

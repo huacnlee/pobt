@@ -94,7 +94,8 @@ plain `game-tip`.
 **The check-up** (`src/leveling/CheckUp.tsx`): a Card under where the player is; its age is always in the title row, in
 `warning` when the site is behind the game. First how the character stands: a bar for each resistance in its damage
 type's colour (`gem-str`, `gem-int`, `warning`, `chart-3`), its value over its cap and what the act's end makes of it;
-the numbers beside. Then what is wrong, the most dangerous first, three at once and the rest a press away: a 40pt
+a 2pt mark on the bar where the guide wants it by its stage's end; the numbers beside. Before an account is first read by
+itself, a `primary` box on top says which and why, with Start now and Turn it off. Then what is wrong, the most dangerous first, three at once and the rest a press away: a 40pt
 picture box in the finding's tone and the gems or items it is about, what is wrong in bold, why now muted, the one next
 thing in `primary` after an arrow, its button, then snooze and put away. In the overlay a single line, for 45 s after
 going into an area, once a stage, never where one goes for the boss alone.

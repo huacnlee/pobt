@@ -771,12 +771,17 @@ impl Now {
     }
 }
 
-/// The accounts kept of `realm` that may have a character, those whose list had `name` first.
+/// The accounts of `realm` that may have the character `name`: those that list it, else, for a character newer than their
+/// lists, all of them. A share link of WeGame's is one character's.
 pub fn accounts_with(realm: &str, name: &str) -> Vec<Account> {
+    with_character(accounts(), realm, name)
+}
+
+fn with_character(accounts: Vec<Account>, realm: &str, name: &str) -> Vec<Account> {
     let has = |a: &Account| a.characters.as_ref().and_then(Value::as_array).is_some_and(|l| l.iter().any(|c| c["name"] == name));
-    let mut list: Vec<Account> = accounts().into_iter().filter(|a| a.realm == realm).collect();
-    list.sort_by_key(|a| !has(a));
-    list
+    let of = accounts.into_iter().filter(|a| a.realm == realm && (!a.wegame() || a.name == name));
+    let (listed, others): (Vec<_>, Vec<_>) = of.partition(has);
+    if listed.is_empty() { others } else { listed }
 }
 
 /// The character `name` of `account` as its site has it now, asked in the background: never signing in. `notFound` when
@@ -915,6 +920,18 @@ mod tests {
         assert_eq!(name(j(r#"[{"name":"A"},{"name":"B","lastActive":true}]"#)).as_deref(), Some("B"));
         assert_eq!(name(j(r#"[{"name":"A","lastLoginTime":5},{"name":"B","lastLoginTime":"7"}]"#)).as_deref(), Some("B"));
         assert_eq!(name(j(r#"[{"name":"A"},{"name":"B","current":false}]"#)), None);
+    }
+
+    #[test]
+    fn the_accounts_asked_for_a_character() {
+        let account = |realm: &str, name: &str, characters: Option<Value>| Account { realm: realm.into(), name: name.into(), characters, ..Default::default() };
+        let list = vec![account("pc", "one", Some(serde_json::json!([{ "name": "Old" }]))), account("pc", "two", None), account("tencent", "three", None), account("wegame", "Old", None), account("wegame", "Other", None)];
+        let asked = |realm: &str, name: &str| with_character(list.clone(), realm, name).into_iter().map(|a| a.name).collect::<Vec<_>>();
+        assert_eq!(asked("pc", "Old"), ["one"]);
+        assert_eq!(asked("pc", "New"), ["one", "two"]);
+        assert_eq!(asked("wegame", "Old"), ["Old"]);
+        assert!(asked("wegame", "New").is_empty());
+        assert!(asked("poe2", "Old").is_empty());
     }
 
     #[test]

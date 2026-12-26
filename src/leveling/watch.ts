@@ -1,7 +1,8 @@
 // The character being played, watched while the tab follows its log: its account asked for it in the background when the
 // log says something may have changed (core/watch.ts `dueWhy`) or by the button, Path of Building's answer
 // (`Pob.watchCharacter`, on one of its own) checked, and the worst of it said over the game once a stage. What was last
-// known of each character, what was said and what was put away are kept in Storage; nothing of an account is.
+// known of each character, what was said and what was put away are kept in Storage. No account is asked by itself before
+// the page has said which (`notice`).
 import { computed, effect, openUrl, signal, Storage, untracked } from "nsh";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
@@ -9,7 +10,7 @@ import { loadMarket, siteQuery, siteUrl } from "../editor/market-realm";
 import { toast } from "../ui";
 import type { Campaign } from "./core/campaign";
 import type { Progress } from "./core/progress";
-import { actOf, againstGuide, APART, APART_WEGAME, type Asked, type DamageType, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, type Kind, type Memory, NEVER_ASKED, type Pace, placeOf, resistSearch, SAY_FOR, SAY_WITHIN, shownOf, SNOOZE, type Snapshot, solvedOf, toSay, withPace } from "./core/watch";
+import { actOf, againstGuide, APART, APART_WEGAME, type Asked, type DamageType, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, type Kind, type Memory, NEVER_ASKED, type Pace, resistSearch, SAY_FOR, SAY_WITHIN, shownOf, SNOOZE, type Snapshot, solvedOf, standing, targetsAt, toSay, withPace } from "./core/watch";
 import { levelingSettings } from "./settings";
 import { facts, type GameId, now, type Watched } from "./store";
 
@@ -49,6 +50,18 @@ export const asking = signal<string | null>(null);
 /** What is said over the game, in which area, and since when. */
 export const saying = signal<{ key: string; kind: Kind; seed: number; at: number } | null>(null);
 
+/** An account kept that a character is asked of (`Pob.watchAccounts`). */
+interface Account {
+  name: string;
+  id: string;
+}
+/** The accounts about to be asked for a character by themselves for the first time: nothing is asked until the page has
+ * said so (CheckUp.tsx `Notice`). */
+export const notice = signal<{ key: string; accounts: Account[] } | null>(null);
+const TOLD = "leveling.watch.told";
+/** The ids of the accounts the player was told of. */
+const told = signal<string[]>([]);
+
 let loaded: Promise<void> | undefined;
 let ready = false;
 
@@ -60,6 +73,8 @@ export function loadWatch(): Promise<void> {
     } catch (e) {
       console.error("leveling: what was known of the characters could not be read", e);
     }
+    const t = await Storage.getItem(TOLD).catch(() => null);
+    if (t) told.set(JSON.parse(t) as string[]);
     ready = true;
   })();
   return loaded;
@@ -78,6 +93,24 @@ export const realmOf = (w: Watched) => (w.game === "poe2" ? (w.tencent ? "wegame
 
 const keyOf = (w: Watched) => (w.progress.character && w.game ? `${realmOf(w)}:${w.progress.character}` : null);
 
+/** The player has seen the notice, or asked for the character themselves with it in view. */
+export function agree() {
+  const n = notice();
+  if (!n) return;
+  told.set([...told(), ...n.accounts.map((a) => a.id)]);
+  notice.set(null);
+  void Storage.setItem(TOLD, JSON.stringify(told())).catch(() => {});
+}
+
+/** Whether the accounts of `w`'s character may be asked by themselves; when not, the notice says which they are. */
+function mayAsk(w: Watched, key: string): boolean {
+  if (notice()?.key === key) return false;
+  const accounts = JSON.parse(Pob.watchAccounts(w.game!, w.tencent, w.progress.character!)) as Account[];
+  const all = accounts.every((a) => told().includes(a.id));
+  notice.set(all ? null : { key, accounts });
+  return all;
+}
+
 /** The stage reminders are counted by: the guide's, else the act. */
 const stageOf = (followed: Followed | null, act: number | null) => followed?.stage ?? `act${act ?? ""}`;
 
@@ -86,9 +119,10 @@ const guideAt = (w: Watched, campaign: Campaign, level: number) => (w.game ? (gu
 function look(w: Watched, campaign: Campaign, key: string | null, progress: Progress = w.progress) {
   const k = key ? known()[key] : undefined;
   const followed = guideAt(w, campaign, progress.level ?? k?.snapshot?.level ?? 1);
-  const act = placeOf(campaign, progress).act;
+  const act = standing(campaign, progress).act;
   return {
     stage: stageOf(followed, act),
+    goals: followed ? targetsAt(followed, Infinity) : {},
     guided: k?.snapshot ? againstGuide(k.snapshot, followed) : null,
     findings: findingsOf({ campaign, facts: facts()?.[campaign.game], progress, snapshot: k?.snapshot ?? null, followed, paces: k?.paces ?? [] }),
   };
@@ -116,6 +150,8 @@ export function watchOf(w: () => Watched | undefined, campaign: () => Campaign |
     stage: () => all()?.stage ?? "",
     /** Its damage and the guide's stage's on it, when both are known. */
     guided: () => all()?.guided ?? null,
+    /** What the guide asks for by its stage's end. */
+    goals: () => all()?.goals ?? {},
     findings: () => (all()?.findings ?? []).filter((f) => shown().split(",").includes(f.kind)),
     /** Put away for the stage or for a while. */
     away: () => (all()?.findings.length ?? 0) - (shown() ? shown().split(",").length : 0),
@@ -129,7 +165,7 @@ export async function askNow(w: Watched, campaign: Campaign, code?: string): Pro
   if (!key || asking()) return;
   asking.set(key);
   const at = Date.now();
-  const place = placeOf(campaign, w.progress);
+  const place = standing(campaign, w.progress);
   const level = w.progress.level ?? 0;
   const followed = guideAt(w, campaign, level || 1);
   const guide = followed && guideWork(followed);
@@ -181,7 +217,7 @@ export function followWatch(w: () => Watched | undefined, campaign: () => Campai
       }
       const k = known()[key] ?? nothing();
       const apart = realmOf(x) === "wegame" ? APART_WEGAME : APART;
-      if (!asking() && !k.pasted && !NEEDS_PLAYER.test(failed()[key] ?? "") && dueWhy(c, x.progress, x.lastAt, k.asked, apart, at)) void askNow(x, c);
+      if (!asking() && !k.pasted && !NEEDS_PLAYER.test(failed()[key] ?? "") && dueWhy(c, x.progress, x.lastAt, k.asked, apart, at) && mayAsk(x, key)) void askNow(x, c);
       say(x, c, key, overlay, at);
     });
   });

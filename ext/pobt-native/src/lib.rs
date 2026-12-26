@@ -1104,6 +1104,12 @@ impl Pob {
         rx.await.unwrap_or_default()
     }
 
+    /// The accounts kept that `watch_character` would ask for the character `name`, as JSON
+    /// `[{ name, id }]` (`watch::asked`): nothing is asked.
+    pub fn watch_accounts(game: String, tencent: bool, name: String) -> String {
+        watch::asked(&game, tencent, &name).to_string()
+    }
+
     /// Keeps the accounts given as the JSON `accounts()` returns.
     pub fn save_accounts(json: String) {
         if let Ok(list) = serde_json::from_str::<Vec<account::Account>>(&json) {

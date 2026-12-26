@@ -3,7 +3,7 @@ import type { Campaign } from "../campaign";
 import type { Facts } from "../facts";
 import type { LogEvent } from "../log";
 import { advance, emptyProgress, IDLE, type Progress } from "../progress";
-import { afterAct, APART, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, isStale, type Kind, type Look, NEVER_ASKED, paceLevel, placeOf, SETTLE, type Snapshot, SNOOZE, shownOf, solvedOf, toSay, type WatchedGuide, withPace } from "../watch";
+import { afterAct, APART, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, isStale, type Kind, type Look, NEVER_ASKED, paceLevel, SETTLE, type Snapshot, SNOOZE, shownOf, solvedOf, standing, targetsAt, toSay, type WatchedGuide, withPace } from "../watch";
 import facts1 from "../../data/facts-poe1.json";
 import facts2 from "../../data/facts-poe2.json";
 import poe1 from "../../data/poe1.json";
@@ -45,13 +45,15 @@ const find = (l: Look, kind: Kind) => findingsOf(l).find((f) => f.kind === kind)
 const resists = (g: typeof P1, value: number) => g.snapshot.resists.map((r) => ({ ...r, value: Math.min(value, 75), total: value, max: 75 }));
 
 test("where the character is: its act, and past the campaign", () => {
-  expect(placeOf(P1.campaign, played(P1.campaign, upTo(P1.campaign, "5"), 41)).act).toBe(5);
+  expect(standing(P1.campaign, played(P1.campaign, upTo(P1.campaign, "5"), 41)).act).toBe(5);
   // back in an act before: still where it got to
-  expect(placeOf(P1.campaign, played(P1.campaign, [...upTo(P1.campaign, "5"), "1_1_2"], 41)).act).toBe(5);
-  expect(placeOf(P2.campaign, played(P2.campaign, upTo(P2.campaign, "3"), 36)).act).toBe(3);
-  expect(placeOf(P2.campaign, played(P2.campaign, [...upTo(P2.campaign, "6"), "G_Endgame_Town"], 66)).act).toBe(7);
-  // Tencent's interludes have no number
-  expect(placeOf(P2.campaign, played(P2.campaign, ["G1_1", "P1_1"], 54)).act).toBe(null);
+  expect(standing(P1.campaign, played(P1.campaign, [...upTo(P1.campaign, "5"), "1_1_2"], 41)).act).toBe(5);
+  expect(standing(P2.campaign, played(P2.campaign, upTo(P2.campaign, "3"), 36)).act).toBe(3);
+  expect(standing(P2.campaign, played(P2.campaign, [...upTo(P2.campaign, "6"), "G_Endgame_Town"], 66)).act).toBe(7);
+  // an area of an old log the campaign has no more: still the act it got to
+  expect(standing(P2.campaign, played(P2.campaign, ["G1_1", "P1_1"], 54)).act).toBe(1);
+  // the same place under the story's other id
+  expect(standing(P2.campaign, played(P2.campaign, ["G1_1", "G2_8a"], 25)).act).toBe(2);
 });
 
 test("the account is asked at moments of play only, apart, and not while the site refuses", () => {
@@ -144,12 +146,12 @@ const GUIDE: WatchedGuide = {
   ascend: [{ names: ["Bastion of Elements"], stage: "start" }],
 };
 const LEVELS: Record<string, number> = { Fireball: 1, Arc: 12, "Added Lightning Damage": 8, "Spell Echo": 38, Wrath: 24, Clarity: 10 };
-const following = (stage: string, variant: "start" | "rich" = "start"): Followed => ({ guide: GUIDE, variant, stage, gemLevel: (n) => LEVELS[n] });
+const following = (stage: string, variant: "start" | "rich" = "start"): Followed => ({ guide: GUIDE, variant, stage, gemLevel: (n) => LEVELS[n], nodes: [7, 9] });
 
 test("the damage is held against the guide's stage on the same character first", () => {
   const five = played(P1.campaign, upTo(P1.campaign, "5"), 41);
   // Path of Building's own numbers for the guide "one": five times as much, more with its passives
-  const f: Followed = { guide: { stages: [{ id: "one", from: 1, acts: ["5"], links: [{ gems: ["Fireball", "Added Lightning Damage"] }], passives: [] }], ascend: [] }, variant: "start", stage: "one", gemLevel: () => 1 };
+  const f: Followed = { guide: { stages: [{ id: "one", from: 1, acts: ["5"], links: [{ gems: ["Fireball", "Added Lightning Damage"] }], passives: [] }], ascend: [] }, variant: "start", stage: "one", gemLevel: () => 1, nodes: [] };
   const g = P1.snapshot.guide!;
   const behind = look(P1, five, {}, { followed: f });
   const found = find(behind, "damageGuide")!;
@@ -182,16 +184,50 @@ test("the guide moved on and the character did not", () => {
   // a gem it cannot use yet is not asked for
   const young = look(P1, five, { level: 30 }, { followed: following("arc") });
   expect(find(young, "links")?.gems ?? []).not.toContain("Spell Echo");
-  // what Path of Building is asked: no optional link, only the variant's, the passives of the stages before too
-  expect(guideWork(following("arc"))).toEqual({ stage: "arc", links: [["Arc", "Added Lightning Damage", "Spell Echo"]], passives: ["Heart and Soul", "Quick Recovery"] });
+  // what Path of Building is asked: no optional link, only the variant's, the passives of its way
+  expect(guideWork(following("arc"))).toEqual({ stage: "arc", links: [["Arc", "Added Lightning Damage", "Spell Echo"]], nodes: [7, 9] });
   // at the guide's own stage: nothing to say of its gems
   expect(kinds(look(P1, five, {}, { followed: following("start") }))).not.toContain("links");
   expect(kinds(look(P1, five, {}, { followed: following("start") }))).not.toContain("stage");
   // what the guide asks for, only where it says so
   const asks = { ...GUIDE, stages: GUIDE.stages.map((s) => ({ ...s, targets: { life: 900, resist: { fire: 60 } } })) };
   const strict = look(P1, five, {}, { followed: { ...following("arc"), guide: asks } });
-  expect(find(strict, "life")!.args).toEqual({ life: P1.snapshot.life, want: 900 });
+  expect(find(strict, "life")!.args).toEqual({ has: P1.snapshot.life, want: 900 });
   expect(find(strict, "resist")!.args.want).toBe(60);
+});
+
+test("what the guide asks for holds by a stage's end, and only what it says", () => {
+  const five = played(P1.campaign, upTo(P1.campaign, "5"), 41);
+  const [one, two] = GUIDE.stages;
+  const guide: WatchedGuide = { ...GUIDE, stages: [{ ...one!, to: 28, targets: { resist: { fire: 30 }, suppress: 20 } }, { ...two!, to: 45, targets: { resist: { cold: 75 }, mana: 60, energyShield: 50, dps: { value: 1e9, stat: P1.snapshot.damage.stat } } }] };
+  const f: Followed = { ...following("arc"), guide };
+  expect(targetsAt(f, 41)).toEqual({ resist: { fire: 30 }, suppress: 20 });
+  expect(targetsAt(f, 45)).toMatchObject({ resist: { fire: 30, cold: 75 }, suppress: 20, mana: 60 });
+  const at = (change: Partial<Snapshot>) => look(P1, five, { resists: resists(P1, 40), suppress: 10, mana: 50, energyShield: 0, ...change }, { followed: f });
+  expect(find(at({}), "suppress")!.args).toEqual({ has: 10, want: 20 });
+  // the stage it is in still has time
+  for (const kind of ["resist", "mana", "energyShield", "damageTarget"] as const) expect(kinds(at({}))).not.toContain(kind);
+  expect(find(at({ level: 45 }), "resist")).toMatchObject({ types: ["Cold"], args: { want: 75 } });
+  expect(find(at({ level: 45 }), "mana")!.args).toEqual({ has: 50, want: 60 });
+  expect(find(at({ level: 45 }), "energyShield")!.args).toEqual({ has: 0, want: 50 });
+  expect(kinds(at({ level: 45 }))).toContain("damageTarget");
+  // Path of Building has no number for it: not judged
+  expect(kinds(at({ suppress: undefined }))).not.toContain("suppress");
+  // passives refunded, and one the amulet gives
+  const later: WatchedGuide = { stages: [{ ...one!, passives: [{ names: ["Heart and Soul"], anoint: true }] }, two!, { ...two!, id: "end" }], ascend: [{ names: ["A", "B"], stage: "start" }, { names: ["C"], stage: "arc", drop: ["A"] }] };
+  const end = look(P1, five, {}, { followed: { ...f, guide: later, stage: "end" } });
+  expect(find(end, "ascend")!.passives).toEqual(["B", "C"]);
+  expect(find(end, "tree")!.passives).toEqual(["Quick Recovery"]);
+});
+
+test("accuracy above life, where a passive or the guide needs it", () => {
+  const five = played(P1.campaign, upTo(P1.campaign, "5"), 41);
+  const life = P1.snapshot.life;
+  expect(find(look(P1, five, { needsAccuracy: true, accuracy: life }), "accuracy")!.args).toEqual({ has: life, life });
+  expect(kinds(look(P1, five, { needsAccuracy: true, accuracy: life + 1 }))).not.toContain("accuracy");
+  expect(kinds(look(P1, five, { needsAccuracy: false, accuracy: 1 }))).not.toContain("accuracy");
+  const guide = { ...GUIDE, stages: GUIDE.stages.map((x) => ({ ...x, targets: { accuracyOverLife: true } })) };
+  expect(kinds(look(P1, five, { accuracy: 1 }, { followed: { ...following("arc"), guide } }))).toContain("accuracy");
 });
 
 test("what is too old for the act", () => {
@@ -215,6 +251,9 @@ test("rewards left in the acts before, by the log and by Path of Exile 2's own t
   expect(f.areas!.map((a) => a.id)).toEqual(["1_1_4_0"]);
   expect(f.areas![0]!.gives[0]!.en).toBe("1 Passive Skill Points");
   expect(findingsOf({ ...look(P1, played(P1.campaign, all, 30)), snapshot: null }).map((x) => x.kind)).not.toContain("quest");
+  // the second Deshar is the first's place, and an area the campaign has no more is never missed
+  const again = upTo(P2.campaign, "3").map((id) => (id === "G2_8" ? "G2_8a" : id));
+  expect(findingsOf({ ...look(P2, played(P2.campaign, again, 36)), snapshot: null }).map((x) => x.kind)).not.toContain("quest");
   // Beira's area never seen, but the character has her reward
   const three = upTo(P2.campaign, "3").filter((id) => id !== "G1_2");
   expect(find(look(P2, played(P2.campaign, three, 36)), "quest")?.areas?.map((a) => a.id) ?? []).not.toContain("G1_2");
