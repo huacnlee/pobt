@@ -31588,7 +31588,7 @@ Divined,命运所示
 "Freeze Buildup modifier@{0}%",冻结积蓄修正@{0}%
 "{0}% more Freeze Buildup","冻结积蓄总增 {0}%"
 "{0}% less Freeze Buildup","冻结积蓄总降 {0}%"
-"Cannot cause Stun buildup",无法造成[晕眩]积蓄值
+"Cannot cause Stun buildup",无法造成晕眩积蓄值
 "{0}% more Stun buildup","晕眩积蓄总增 {0}%"
 "{0}% less Stun buildup","晕眩积蓄总降 {0}%"
 "Inflicts {0}% more Flammability Magnitude","易燃强度总增 {0}%"
@@ -31947,8 +31947,8 @@ Cooldown@{0}s,"冷却时间@{0} 秒"
 "Less Damage per {1} second of remaining duration on removed Curse@{0}%","被移除的诅咒剩余持续时间每有 {1} 秒，伤害总降@{0}%"
 "{0}% more Damage per {1} second of remaining duration on removed Curse","被移除的诅咒剩余持续时间每有 {1} 秒，伤害总增 {0}%"
 "{0}% less Damage per {1} second of remaining duration on removed Curse","被移除的诅咒剩余持续时间每有 {1} 秒，伤害总降 {0}%"
-"{0}% increased Stun buildup","[晕眩]积蓄值提高 {0}%"
-"{0}% reduced Stun buildup","[晕眩]积蓄值降低 {0}%"
+"{0}% increased Stun buildup","晕眩积蓄值提高 {0}%"
+"{0}% reduced Stun buildup","晕眩积蓄值降低 {0}%"
 "Hits Stun Enemies with Fully Broken Armour as if dealing {0}% more Damage","击中对护甲完全破损的敌人造成相当于伤害总增 {0}% 的晕眩效果"
 "Daze Buildup chance@{0}%",恍惚积蓄几率@{0}%
 "{0}% chance for Hits to cause Daze Buildup","击中有 {0}% 的几率造成恍惚积蓄"
@@ -34260,13 +34260,13 @@ Bursts@{0},爆发次数@{0}
 "Energy Shield Recharge begins immediately and is not interrupted by Damage for {0} seconds when Stunned while using Supported Skills","使用被辅助技能期间被晕眩时能量护盾立即开始充能，在 {0} 秒内不会被伤害打断"
 "Supported Skills have {0}% more Critical Damage Bonus","被辅助技能的暴击伤害加成总增 {0}%"
 "Supported Skills have {0}% less Critical Damage Bonus","被辅助技能的暴击伤害加成总降 {0}%"
-"Hits with Supported Skills cause {0}% more Stun buildup","被辅助技能的击中造成的[晕眩]积蓄值总增 {0}%"
+"Hits with Supported Skills cause {0}% more Stun buildup","被辅助技能的击中造成的晕眩积蓄值总增 {0}%"
 "Hits with Supported Skills cause {0}% less Stun buildup","被辅助技能的击中造成的晕眩积蓄值总降 {0}%"
 "Supported Attacks cause Daze buildup equal to {0}% of Physical Damage dealt","被辅助的攻击造成相当于物理伤害 {0}% 的恍惚积蓄值"
 "Projectiles from Supported Skills deal {0}% more Damage if they've Pierced an enemy","若被辅助技能的投射物穿透过敌人，造成的伤害总增 {0}%"
 "Projectiles from Supported Skills deal {0}% less Damage if they've Pierced an enemy","若被辅助技能的投射物穿透过敌人，造成的伤害总降 {0}%"
-"Supported Skills do not cause Stun buildup",被辅助技能无法造成[晕眩]积蓄值
-"Supported Skills have {0}% more Stun buildup","被辅助技能的[晕眩]积蓄值总增 {0}%"
+"Supported Skills do not cause Stun buildup",被辅助技能无法造成晕眩积蓄值
+"Supported Skills have {0}% more Stun buildup","被辅助技能的晕眩积蓄值总增 {0}%"
 "Supported Skills have {0}% less Stun buildup","被辅助技能的晕眩积蓄值总降 {0}%"
 "Physical Damage from Supported Skill is Pinning",被辅助技能的物理伤害造成定身
 "{0}% Increased Accuracy Rating while a Supported Skill is active","被辅助技能激活时，命中值提高 {0}%"
@@ -34575,8 +34575,8 @@ Bursts@{0},爆发次数@{0}
 "Leech {0}% of Physical Attack Damage as Mana","物理攻击伤害的 {0}% 转化为魔力偷取"
 "{0}% increased Flask and Charm Charges gained","获得的药剂和咒符充能提高 {0}%"
 "{0}% reduced Flask and Charm Charges gained","获得的药剂和咒符充能降低 {0}%"
-"{0}% increased Stun Buildup","[晕眩]积蓄值提高 {0}%"
-"{0}% reduced Stun Buildup","[晕眩]积蓄值降低 {0}%"
+"{0}% increased Stun Buildup","晕眩积蓄值提高 {0}%"
+"{0}% reduced Stun Buildup","晕眩积蓄值降低 {0}%"
 "Causes {0}% increased Stun Buildup","造成的晕眩积蓄值提高 {0}%"
 "Causes {0}% reduced Stun Buildup","造成的晕眩积蓄值降低 {0}%"
 "{0}% increased Stun Duration","晕眩持续时间提高 {0}%"
@@ -40779,8 +40779,8 @@ Passage,通途
 "{0}% chance to gain Onslaught for {1} seconds on kill","击败敌人时有 {0}% 的几率获得猛攻状态，持续 {1} 秒"
 "Gain Onslaught for {0} seconds on kill","击败敌人时获得猛攻状态，持续 {0} 秒"
 "{1}% increased Critical Damage Bonus per {0} current Life","每 {0} 点当前生命使暴击伤害加成提高 {1}%"
-"Bolts fired by Crossbow Attacks have {0}% chance to not",若你近期内装填过弹药则获得
-"expend Ammunition if you've Reloaded Recently","战弩攻击有 {0}% 几率不消耗弹药"
+"Bolts fired by Crossbow Attacks have {0}% chance to not","若你近期内装填过弹药，战弩攻击有 {0}% 几率"
+"expend Ammunition if you've Reloaded Recently",不消耗弹药
 "Cursed enemies you kill are destroyed",你击败的被诅咒的敌人会被毁灭
 "{0}% increased Damage against Immobilised Enemies","对不可移动敌人的伤害提高 {0}%"
 "{0}% reduced Damage against Immobilised Enemies","对不可移动敌人的伤害降低 {0}%"
@@ -41393,6 +41393,7 @@ Passage,通途
 "Body Armour grants {0}% reduced Thorns damage","胸甲使[Throns|荆棘]伤害降低 {0}%"
 "Body Armour grants Unaffected by Damaging Ailments",胸甲使伤害性异常状态对你不产生影响
 "Cannot be Light Stunned by Deflected Hits",被偏转的击中无法造成轻度晕眩
+"{0}% Surpassing chance to Pierce a target","{0}% 的溢出几率穿透目标"
 "{0}% Surpassing chance to fire an additional Projectile","{0}% 的溢出几率发射一个额外投射物"
 "{0}% Surpassing chance to fire an additional Arrow","{0}% 的溢出几率发射一支额外箭矢"
 "{0}% chance to gain an additional random Charge when you gain a Charge","获得一个能量球时，有 {0}% 的几率随机获得一个额外的能量球"

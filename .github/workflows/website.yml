@@ -7,6 +7,18 @@ on:
     branches: [main]
     paths:
       - "website/**"
+      # what the build guides' pages are made of
+      - "src/leveling/builds/**"
+      - "src/leveling/core/builds.ts"
+      - "src/leveling/core/guide-page.ts"
+      - "src/leveling/core/campaign.ts"
+      - "src/leveling/data/builds-ref.json"
+      - "src/leveling/data/builds-words.json"
+      - "src/leveling/data/now.json"
+      - "src/leveling/data/terms.json"
+      - "src/leveling/data/gem-notes.json"
+      - "src/leveling/data/poe1.json"
+      - "src/leveling/data/poe2.json"
       - ".github/workflows/website.yml"
   workflow_dispatch:
 
@@ -34,6 +46,9 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Install
         run: bun install --frozen-lockfile
+      # the leagues as they are today; the committed ones when a site does not answer
+      - name: Leagues
+        run: bun ../scripts/guide-leagues.mjs || echo "::warning::The leagues of the guides' trade links could not all be read"
       - name: Build
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}

@@ -4,8 +4,8 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import { type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, VARIANTS, wordsIn } from "../builds";
-import { authorsOf, gemLevel, goneGems, mainGems, newGems, pobCode, pobXml, sheetOf, takenBy, targetsOf, treePart } from "../guide-page";
+import { behind, type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, VARIANTS, wordsIn } from "../builds";
+import { authorsOf, BOARD, boardOf, gemLevel, goneGems, mainGems, merchantSearch, newGems, pobCode, pobXml, sheetOf, statLines, stepOf, takenBy, targetsOf, treePart } from "../guide-page";
 import type { Campaign } from "../campaign";
 
 const leveling = join(import.meta.dir, "../..");
@@ -14,6 +14,7 @@ const files = readdirSync(join(leveling, "builds")).filter((f) => f.endsWith(".j
 const refs = json<Refs>("data/builds-ref.json");
 const campaigns = { poe1: json<Campaign>("data/poe1.json"), poe2: json<Campaign>("data/poe2.json") };
 const terms = json<Terms>("data/terms.json");
+const words = json<Record<"poe1" | "poe2", { passives: Record<string, { name: string; stats: (string | null)[] }> }>>("data/builds-words.json");
 const guides = files.map((f) => ({ f, b: json<Build>(`builds/${f}`) }));
 const deadeye = guides.find((g) => g.b.id === "poe1-deadeye-one-arrow-three-links")!.b;
 const permafrost = guides.find((g) => g.b.id === "poe2-mercenary-permafrost")!.b;
@@ -214,4 +215,53 @@ test("a build code holds its text as zlib reads it, also past one block of it", 
     expect(inflateSync(Buffer.from(pobCode(text), "base64url")).toString("utf8")).toBe(text);
   expect(gemLevel(refs.poe1, "Lightning Arrow", 1)).toBe(1);
   expect(gemLevel(refs.poe1, "Lightning Arrow", 100)).toBe(20);
+});
+
+test("the vendor's search says each thing once", () => {
+  expect(merchantSearch(["to Fire Resistance|to Cold Resistance", "Adds.*to.*Cold Damage", "to Cold Resistance", "increased Speed"])).toBe('"to (Fire|Cold) Resistance|Adds.*to.*Cold Damage|increased Speed"');
+  expect(merchantSearch(["附加.*物理伤害|附加.*基础物理伤害", "火焰抗性|冰霜抗性"])).toBe('"附加.*物理伤害|(火焰|冰霜)抗性"');
+});
+
+test("a guide checked for an earlier version says so by itself", () => {
+  const now = { poe1: { patch: "3.31" }, poe2: { patch: "1.1" } };
+  expect(behind({ game: "poe1", patch: "3.30" }, now)).toBe("3.31");
+  expect(behind({ game: "poe1", patch: "3.31.0" }, now)).toBe(null);
+  expect(behind({ game: "poe2", patch: "1.0.10" }, now)).toBe("1.1");
+  expect(behind({ game: "poe2", patch: "1.2" }, now)).toBe(null);
+});
+
+describe("the equipment board", () => {
+  test("no place lies over another, and each has what the stage wants there, by its turn", () => {
+    for (const { b } of guides)
+      for (const s of b.stages)
+        for (const v of VARIANTS) {
+          const cells = boardOf(b, refs[b.game], s, v);
+          for (const [i, c] of cells.entries()) {
+            expect(c.x >= 0 && c.y >= 0 && c.x + c.w <= BOARD.w && c.y + c.h <= BOARD.h).toBe(true);
+            for (const o of cells.slice(i + 1)) expect(c.x < o.x + o.w && o.x < c.x + c.w && c.y < o.y + o.h && o.y < c.y + c.h).toBe(false);
+            if (c.gear) expect(shownIn(s.gear, v)[c.order - 1]).toBe(c.gear);
+            else expect([c.order, c.item]).toEqual([0, null]);
+          }
+          // nothing the stage asks for is left off it but jewels, which are worn in the tree
+          for (const g of shownIn(s.gear, v)) if (g.at.some((x) => x !== "jewel")) expect(cells.some((c) => c.gear === g) || shownIn(s.gear, v).some((o) => o !== g && o.at.some((x) => g.at.includes(x)))).toBe(true);
+        }
+  });
+});
+
+describe("the game's words a guide shows", () => {
+  test("no line of a passive has a place left to fill in, or the data's marks", () => {
+    for (const game of ["poe1", "poe2"] as const)
+      for (const [name, p] of Object.entries(words[game].passives))
+        for (const line of [p.name, ...statLines(refs[game].passives[name]!.stats, p.stats)]) expect(/[{}[\]]/.test(line) ? `${name}: ${line}` : "").toBe("");
+  });
+
+  test("a stat the tree wraps over two lines is read as one", () => {
+    expect(statLines(["Bolts have 30% chance to not", "expend Ammunition", "10% increased Damage"], ["有 30% 几率", "不消耗弹药", null])).toEqual(["有 30% 几率不消耗弹药", "10% increased Damage"]);
+    expect(statLines(["Bolts have 30% chance to not", "expend Ammunition"], [])).toEqual(["Bolts have 30% chance to not expend Ammunition"]);
+  });
+
+  test("a step starts with its area, when it names one first", () => {
+    expect(stepOf("{area:G1_2}：击败贝拉。")).toEqual({ area: "G1_2", text: "击败贝拉。" });
+    expect(stepOf("打 {area:G1_2} 前")).toEqual({ area: null, text: "打 {area:G1_2} 前" });
+  });
 });

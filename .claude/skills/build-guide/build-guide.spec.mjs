@@ -113,7 +113,7 @@ test.skipIf(!POB2_DIR)("what a league changed is found, stage by stage", async (
   expect(said).toMatch(/! act2 .*passive "Deep Freeze": no way to it on the tree/);
 
   next.data.gems = next.data.gems.filter((g) => g.name !== "Ice Shot");
-  expect(triageOf(guide, findingsOf(guide, now(), next, terms), next.data.tree)).toStartWith("REPLACE?");
+  expect(triageOf(guide, findingsOf(guide, now(), next, terms), null)).toStartWith("REPLACE?");
 });
 
 test.skipIf(!POB2_DIR)("an area's level and rewards that changed are found", async () => {
@@ -121,8 +121,11 @@ test.skipIf(!POB2_DIR)("an area's level and rewards that changed are found", asy
   const next = { ...now(), data: dataOf("poe2", POB2_DIR) };
   const named = guide.stages[0].steps.map((s) => /\{area:([^}]+)\}/.exec(s.text.en)?.[1]).find(Boolean);
   next.campaign.areas[named].level += 2;
+  const unique = guide.stages.flatMap((s) => s.gear.flatMap((g) => g.uniques ?? []))[0];
+  next.data.uniques[unique].mods = ["Other than before"];
   next.facts.areas.G1_2.points[0].gives[0].text.en = "+5% to Cold Resistance";
   const said = sayFindings(guide, findingsOf(guide, now(), next, json("data/terms.json"))).join("\n");
   expect(said).toMatch(/act1 .*: level \d+ -> \d+/);
+  expect(said).toMatch(new RegExp(`unique "${unique}": mods: .* -> Other than before`));
   expect(said).toContain("gives now: Beira of the Rotten Pack: +5% to Cold Resistance");
 });

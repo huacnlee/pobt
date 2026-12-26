@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { dataOf, guides, refOf } from "../../../scripts/leveling-builds.mjs";
-import { faultsOf, gemAct, namesOf, textsOf, VARIANTS } from "../../../src/leveling/core/builds.ts";
+import { behind, faultsOf, gemAct, namesOf, textsOf, VARIANTS } from "../../../src/leveling/core/builds.ts";
 
 const root = join(import.meta.dir, "../../..");
 const NONE = { en: "", "zh-rCN": "" };
@@ -96,6 +96,7 @@ function changesOf(kind, was, now) {
   } else if (kind === "unique") {
     say("base", was.base, now.base);
     say("level", was.level, now.level);
+    if (was.mods) say("mods", was.mods, now.mods);
   } else if (kind === "base") say("level", was.level, now.level);
   return out;
 }
@@ -200,17 +201,14 @@ export function findingsOf(b, was, now, terms) {
 }
 
 /** What to do with a guide, by its findings: the first guess, a person decides. */
-export function triageOf(b, findings, tree) {
+export function triageOf(b, findings, stale) {
   const lead = new Set(b.stages.flatMap((s) => [...s.links.slice(0, 1).map((l) => l.gems[0]), ...(s.main ?? []).flatMap((m) => [m.clear, m.boss])]).filter(Boolean));
   const lost = findings.some((f) => f.weight === 2 && [...lead].some((g) => f.text === `gem "${g}" is gone`)) || findings.some((f) => /^ascendancy .* is gone$/.test(f.text));
   if (lost) return "REPLACE?  a main skill or the ascendancy is gone";
   if (findings.some((f) => f.weight === 2)) return "EDIT      something it names is gone, renamed or no longer fits";
   if (findings.some((f) => f.weight === 1)) return "LOOK      nothing broke; read what changed and edit where it matters";
-  return `VALID     nothing it names changed${findings.length ? " but words" : ""}${isBehind(b, tree) ? '; read the patch notes, then bump "patch" and "checked"' : ""}`;
+  return `VALID     nothing it names changed${findings.length ? " but words" : ""}${stale ? '; read the patch notes, then bump "patch" and "checked"' : ""}`;
 }
-
-/** The guide was checked for another version than the data's passive tree is of. */
-export const isBehind = (b, tree) => b.patch.split(".").slice(0, 2).join(".") !== tree.replace("_", ".");
 
 /** The findings as lines, the worst first: each once, with the stages it is in. What a gem reads now only with `words`. */
 export function sayFindings(b, findings, words = false) {
@@ -231,10 +229,8 @@ export function sayFindings(b, findings, words = false) {
 /** The league names a guide's own words say: they are a league's, so they go stale. */
 export const leaguesIn = (b, leagues) => leagues.filter((l) => textsOf(b).some(([, w]) => Object.values(w).some((t) => t.includes(l))) || b.credits.some((c) => c.title.includes(l)));
 
-const leaguesOf = (source) => {
-  const part = source.slice(source.indexOf("LEAGUES", source.indexOf("export const LEAGUES"))).replace(/\/\/.*$/gm, "");
-  return Object.fromEntries([...part.matchAll(/(poe[12]):\s*(\[[^\]]*\]|"[^"]*"|'[^']*')/g)].reduce((m, [, game, v]) => m.set(game, [...(m.get(game) ?? []), ...[...v.matchAll(/["']([^"']+)["']/g)].map((x) => x[1])]), new Map()));
-};
+/** The leagues of leagues.json by game, without the permanent ones, which are words of their own. */
+const leaguesOf = (list) => (game) => Object.values(list?.leagues ?? {}).flatMap((r) => r[game].slice(0, -1));
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
@@ -249,13 +245,20 @@ if (import.meta.main) {
     console.error('bun .claude/skills/build-guide/check-league.mjs "<Path of Building Community>" "<Path of Building Community-PoE2>" [--since <commit>] [--guide <id>] [--words]');
     process.exit(2);
   }
-  const before = (f) => execFileSync("git", ["show", `${since}:${f}`], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).replaceAll("\r", "");
+  const before = (f) => execFileSync("git", ["show", `${since}:${f}`], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] }).replaceAll("\r", "");
   const here = (f) => readFileSync(join(root, f), "utf8").replaceAll("\r", "");
   const data = "src/leveling/data";
   const wasRefs = JSON.parse(before(`${data}/builds-ref.json`));
   const terms = JSON.parse(here(`${data}/terms.json`));
-  const leagues = "website/src/lib/leagues.ts";
-  const [oldLeagues, newLeagues] = [leaguesOf(before(leagues)), leaguesOf(here(leagues))];
+  const versions = JSON.parse(here(`${data}/now.json`));
+  const file = "website/src/lib/leagues.json";
+  const leagues = JSON.parse(here(file));
+  let oldLeagues = null;
+  try {
+    oldLeagues = JSON.parse(before(file));
+  } catch {
+    // the commit is from before there was the file
+  }
   for (const [game, dir] of [["poe1", poe1], ["poe2", poe2]]) {
     const list = guides().map((g) => g.build).filter((b) => b.game === game && (!only || b.id === only));
     if (!list.length) continue;
@@ -265,13 +268,16 @@ if (import.meta.main) {
     now.data = dataOf(game, dir);
     console.log(`# ${game === "poe1" ? "Path of Exile" : "Path of Exile 2"}: Path of Building ${was.ref.pob}, tree ${was.ref.tree} -> ${now.data.pob}, tree ${now.data.tree}`);
     if (files.every((f) => before(f) === here(f))) console.log(`The campaign's data is that of ${since}: if the league changed the campaign, make it again first (scripts/leveling-data.mjs, leveling-facts.mjs).`);
-    console.log(`The website's trade links open: ${(newLeagues[game] ?? []).join(", ")}. If a league has started since, change ${leagues}.`);
+    console.log(`The website's trade links open: ${leaguesOf(leagues)(game).join(", ")}, read on ${leagues.checked}. If a league has started since: bun scripts/guide-leagues.mjs`);
+    const tree = now.data.tree.replace("_", ".");
+    if (behind({ game, patch: versions[game].patch }, { [game]: { patch: tree } })) console.log(`${data}/now.json says ${versions[game].patch}, the passive tree is ${tree}'s: put the new version there first.`);
     for (const b of list) {
       const found = findingsOf(b, was, now, terms);
       console.log(`\n## ${b.id}\nchecked for ${b.patch} on ${b.checked}; follows ${b.credits[0].author}, ${b.credits[0].updated ? `updated ${b.credits[0].updated}` : "no update date noted"}: ${b.credits[0].link}`);
-      if (isBehind(b, now.data.tree)) console.log(`NOT YET CHECKED for ${now.data.tree.replace("_", ".")}`);
-      console.log(triageOf(b, found, now.data.tree));
-      const named = leaguesIn(b, [...new Set([oldLeagues, newLeagues].flatMap((l) => l[game] ?? []))]);
+      const stale = behind(b, versions);
+      if (stale) console.log(`NOT YET CHECKED for ${stale}, as its page says`);
+      console.log(triageOf(b, found, stale));
+      const named = leaguesIn(b, [...new Set([oldLeagues, leagues].flatMap((l) => leaguesOf(l)(game)))]);
       if (named.length) console.log(`its words name a league: ${named.join(", ")}`);
       for (const o of b.ours ?? []) console.log(`ours, to check again ourselves: ${o}`);
       for (const line of sayFindings(b, found, words)) console.log(line);

@@ -1,0 +1,41 @@
+---
+// What a character wears in a stage, laid out as on the game's own screen: each place with the item's picture, the
+// number of its turn, and the way to the trade site; the rest is on its card. A place the guide asks nothing of is empty.
+import { boardOf, BOARD } from '../../../src/leveling/core/guide-page';
+import type { Stage, Variant } from '../../../src/leveling/core/builds';
+import type { Guide } from '../lib/guides';
+
+interface Props {
+  g: Guide;
+  s: Stage;
+  v: Variant;
+}
+const { g, s, v } = Astro.props;
+const { t } = g;
+const both = s.links.some((l) => l.set === 2);
+const boards = ([1, 2] as const).map((set) => boardOf(g.b, g.refs, s, v, set));
+const differ = both && JSON.stringify(boards[0]) !== JSON.stringify(boards[1]);
+const pct = (n: number, of: number) => `${Math.round((n / of) * 10000) / 100}%`;
+---
+<div class="board-of">
+  {differ && <div class="sets js" role="group">{[1, 2].map((n) => <button type="button" data-set={n} aria-pressed={n === 1 ? 'true' : 'false'}>{t.set(n)}</button>)}</div>}
+  {(differ ? boards : [boards[0]!]).map((cells, i) => (
+    <div class="board" data-set={i + 1} hidden={i > 0} style={`aspect-ratio:${BOARD.w}/${BOARD.h}`}>
+      {cells.map((c) => {
+        const cell = c.gear && g.gearCell(c, s);
+        return (
+          <div class:list={['cell', c.at, cell ? cell.look : 'empty']} style={`left:${pct(c.x, BOARD.w)};top:${pct(c.y, BOARD.h)};width:${pct(c.w, BOARD.w)};height:${pct(c.h, BOARD.h)}`}>
+            {cell && (
+              <Fragment>
+                <span class="item" data-ref={cell.key}>{cell.picture ? <img src={cell.picture.src} width={cell.picture.w} height={cell.picture.h} alt="" loading="lazy" decoding="async" /> : <i class="mark" aria-hidden="true" />}<span class="name">{cell.title}</span></span>
+                {cell.searched && <a class="scale js" data-search={cell.key} aria-label={`${t.search}: ${cell.title}`} title={t.search}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v17M7 21h10M5 6h14M5 6l-3 8h6zM19 6l-3 8h6zM2 14a3 3 0 0 0 6 0M16 14a3 3 0 0 0 6 0" /></svg></a>}
+                <b class="turn" aria-hidden="true">{c.order}</b>
+              </Fragment>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  ))}
+  {both && !differ && <p class="quiet">{t.oneWeapon}</p>}
+</div>

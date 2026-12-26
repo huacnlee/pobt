@@ -12,7 +12,7 @@ import { Badge, Button, Card, Checkbox, Empty, Framed, HoverCard, Icon, type Ico
 import { baseSearch, type Build, type Gear, gearSearch, type LinkGroup, type Sample, shownIn, type Stage, stageAt, type Step, stepsIn, uniqueSearch, VARIANTS, type Words } from "./core/builds";
 import type { Campaign } from "./core/campaign";
 import { ascendIn, authorsOf, goneGems, linksOf, linksText, mainLink, newGems, pobCode, pobXml, sheetOf, type TargetKey, targetsOf } from "./core/guide-page";
-import { askedStage, buildOf, builds, buy, choose, gameName, keep, kept, refs, stepKey, tick, tradeUrl, untickAll } from "./build-choice";
+import { askedStage, buildOf, builds, buy, choose, gameName, keep, kept, notCheckedFor, refs, stepKey, tick, tradeUrl, untickAll } from "./build-choice";
 import { type Context, GemCard, gemName, ItemTile, Lines, PassiveTile, plain, Rich, Sheet, Sockets, sourceOf, TreeArt, TreePicture, words } from "./build-parts";
 import type { GameId, Watched } from "./store";
 
@@ -519,6 +519,7 @@ function BuildPicker(props: { game: GameId }) {
                   <Badge label={props.game === "poe1" ? "POE1" : "POE2"} tone="primary" />
                   <Badge label={tr(b().ascendancy)} />
                   <Badge label={b().patch} />
+                  <If when={notCheckedFor(b())}>{(p) => <Badge label={t("leveling.build.behind", { patch: p() })} tone="warning" />}</If>
                 </View>
                 <Text class="text-sm text-foreground">{words(b().promise)}</Text>
                 <Text class="text-sm text-muted-foreground">{words(b().suits)}</Text>
@@ -581,6 +582,7 @@ function Head(props: { c: Context }) {
             <Badge label={b().game === "poe1" ? "POE1" : "POE2"} tone="primary" />
             <Badge label={`${tr(b().class)} · ${tr(b().ascendancy)}`} tone="primary" />
             <Badge label={t("leveling.build.checked", { patch: b().patch, date: b().checked })} />
+            <If when={notCheckedFor(b())}>{(p) => <Badge label={t("leveling.build.behind", { patch: p() })} tone="warning" />}</If>
           </View>
           <Text class="font-display text-4xl text-foreground" testID="build-name">
             {words(b().name)}

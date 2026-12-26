@@ -67,7 +67,7 @@ Reading an open page with a script:
 - **Not every tab has a file, not every file a build**: one may be empty, or only a link to a character.
 - **Names in other languages come from the game's data** by the README's step 5. Never translate one yourself.
 - **What the source lacks, the guide lacks.** Make up no resistance, damage number, reason or level. Say the gap in
-  `unverified`; where you worked something out yourself, say that it is ours.
+  `unverified`; where you worked something out yourself, write it down in `ours`.
 
 ### 4. Write
 
@@ -103,8 +103,8 @@ builds and checks the site.
 | --- | --- |
 | Whose it is, and the link | `credits` |
 | The version it was checked on, and the day | `patch`, `checked` |
-| The day the source says it was last updated | that credit's `updated`, if [the format](../../../src/leveling/core/builds.ts) has it; else in its `note` |
-| Which facts and choices are ours | `ours`, if the format has it; else said where they stand ("we computed it") |
+| The day the source says it was last updated | that credit's `updated`; left out where the source gives none |
+| Which facts and choices are ours | `ours`: a line in English for each, not shown to readers |
 | What nobody could check | `unverified` |
 
 A guide without these can still be updated, but add them while you are there.
@@ -120,16 +120,18 @@ do not compare damage numbers.
 1. Update both Path of Buildings; wait for the versions with the league's passive tree.
 2. If the campaign changed, make its data again: `scripts/leveling-data.mjs`, then `leveling-facts.mjs` (each file's
    head says what it needs; without the game client it asks for, leave this to a maintainer and say so).
-3. Change the leagues in `website/src/lib/leagues.ts`.
+3. Put the new version in `src/leveling/data/now.json`: the site and the app then say of each guide with an older `patch`
+   that it is not checked for it. Run `bun scripts/guide-leagues.mjs` for the leagues the trade links open; it ends with
+   an error, and keeps what it had, where a source does not answer.
 4. Run the report **before** `leveling-builds.mjs` writes the new data (after that, give `--since <the commit before>`):
 
    ```sh
    bun .claude/skills/build-guide/check-league.mjs "$POB1" "$POB2" [--guide <id>] [--words]
    ```
 
-   It says per guide and stage what is gone or renamed, asks another level, reads otherwise; ways through the tree that
-   broke or cost other points; areas, acts and rewards that changed; a league's name in the guide's words. `!` breaks the
-   guide, `*` wants a look, `-` is only worth knowing.
+   It says per guide and stage what is gone or renamed, asks another level, reads otherwise or has other mods; ways
+   through the tree that broke or cost other points; areas, acts and rewards that changed; a league's name in the guide's
+   words; and the guide's own `ours`, to check again. `!` breaks the guide, `*` wants a look, `-` is only worth knowing.
 5. Sort each guide by [the triage](#triage) and act on it.
 
 **After about a week**, from the author: open each credit's link and compare its date with the one recorded. Where it is
@@ -152,16 +154,15 @@ The report's word is a first guess from the data. The patch notes and the author
 | Still valid | `VALID`, and nothing of it in the patch notes | Set `patch` and `checked`. Nothing else |
 | Small edits | `LOOK` or `EDIT` | Change the stages named, in both languages; then `patch` and `checked` |
 | Replace | `REPLACE?`, the build was nerfed out of a league's start, or the author plays another | [Replace](#replace) |
-| Not yet checked | Nobody has done the above | Leave `patch` and `checked`, and make the page say so |
+| Not yet checked | Nobody has done the above | Leave `patch` and `checked`: the page says so |
 
-**A guide nobody checked must not look current.** Until the page says it by itself, put this first in `unverified`, which
-shows beside the version: "Not checked for 3.31 yet: written for 3.30." and "尚未按 3.31 核对：本攻略写于 3.30。" Take it out
-when the guide is checked. Never set `patch` for a guide that was only run through the report.
+**A guide nobody checked must not look current.** Its page says so by itself from its `patch` and `now.json`: never set
+`patch` for a guide that was only run through the report.
 
 ### Edit
 
-- Keep the `id` of the guide, its stages and its steps: the address, the reader's choice and their ticks are kept by them. A
-  new step gets a new `id`.
+- Keep the `id` of the guide, its stages and its steps: addresses and the reader's choice are kept by them. A new step
+  gets a new `id`.
 - A renamed thing changes in the structured fields and in `{gem:…}` marks of both languages: search the whole file.
 - A gem that comes later may move a stage's limits or its `main` skill. A longer way through the tree may need a passive
   less: ask the source, not the shortest way.
@@ -169,8 +170,8 @@ when the guide is checked. Never set `patch` for a guide that was only run throu
 
 ### Replace
 
-- The new guide is a new file with a new `id`. Never give an old `id` to another build: links and ticks would mean something
-  else.
+- The new guide is a new file with a new `id`. Never give an old `id` to another build: links to it would show
+  something else.
 - Remove the old file and its entry in `build-choice.ts`. In the app, who had chosen it chooses again.
 - Its address must not become a 404: in `website/astro.config.mjs`, send both languages to the new guide of the class,
   or to `/pobt/guides/` if there is none. Keep the entry for good, and point older ones at the newest guide too.
@@ -187,16 +188,16 @@ when the guide is checked. Never set `patch` for a guide that was only run throu
 ### Checklist
 
 - [ ] Patch notes read for every guide; both Path of Buildings updated
-- [ ] Campaign data made again, or the campaign did not change; leagues changed on the website
+- [ ] Campaign data made again, or the campaign did not change; `now.json` and the leagues changed
 - [ ] Report run and kept until the end; every guide sorted
 - [ ] Every `!` gone, every `*` read
-- [ ] `patch` and `checked` set only where checked; the others say they are not
+- [ ] `patch` and `checked` set only where checked; the pages of the others say they are not
 - [ ] Source dates compared; newer sources read; dates recorded
 - [ ] README steps 4 to 6 run, 0 faults; `bun run test` in `website/`; changed pages looked at in both languages
 - [ ] Nothing of an author's, and no scratch file, in `git status`
 
 Commit a guide's changes with the data they made (`builds-ref.json`, `builds-words.json`, `gem-notes.json`, `terms.json`);
-the campaign's data and the leagues are commits of their own. In `release-notes.md` and `release-notes.zh-CN.md`, in the
+the campaign's data, `now.json` and the leagues are commits of their own. In `release-notes.md` and `release-notes.zh-CN.md`, in the
 same commit, say what a player notices: which guides are checked for the new version, which build replaces which, what is
 not checked yet. Leave out the data and the scripts.
 

@@ -1,0 +1,25 @@
+{
+  "checked": "2026-12-26",
+  "leagues": {
+    "official": {
+      "poe1": [
+        "Covens",
+        "Standard"
+      ],
+      "poe2": [
+        "Conquerors of Wraeclast",
+        "Standard"
+      ]
+    },
+    "tencent": {
+      "poe1": [
+        "S31赛季",
+        "永久"
+      ],
+      "poe2": [
+        "瓦尔克拉斯征服者",
+        "永久"
+      ]
+    }
+  }
+}

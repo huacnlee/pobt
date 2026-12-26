@@ -23,6 +23,8 @@ export interface LinkGroup extends Only {
   gems: string[];
   /** What it is for. */
   role: Words;
+  /** How it is used, and why these supports. */
+  why?: Words;
   /** Path of Exile 2's weapon set it is used with. */
   set?: 1 | 2;
   /** Not needed to go on: when there is a socket left. */
@@ -51,6 +53,10 @@ export interface Gear extends Only {
   at: Slot[];
   slot: Words;
   want: Words;
+  /** What makes it worth getting; a stage lists its gear in the order to get it. */
+  why?: Words;
+  /** Path of Exile 2's weapon set it is for; none: both. */
+  set?: 1 | 2;
   /** Uniques to look for, by name. */
   uniques?: string[];
   /** Bases to look for, by name. */
@@ -112,6 +118,8 @@ export interface Credit {
   link: string;
   /** What is from it. */
   note: Words;
+  /** When the source says it was last updated ("2026-12-22"); none: it does not say. */
+  updated?: string;
 }
 
 export interface Step extends Only {
@@ -173,6 +181,8 @@ export interface Build {
   suits: Words;
   /** At a glance: how hard it is to play, what it costs, when it comes together. */
   facts: { difficulty: Words; cost: Words; online: Words };
+  /** The same on its card, in a word each; `later`: cheap through the campaign and dear to finish; `keys`: the buttons pressed to clear and against a boss. */
+  tags: { difficulty: "easy" | "medium" | "hard"; cost: "low" | "medium" | "high" | "later"; keys: number };
   /** Why this and not another: each choice, and its reason. */
   why: { what: Words; because: Words }[];
   strengths: Words[];
@@ -191,6 +201,18 @@ export interface Build {
   stages: Stage[];
   /** What could not be checked, said to the reader. */
   unverified: Words[];
+  /** For who keeps the guide, in English, not shown: each fact and choice that is ours and no source's. */
+  ours?: string[];
+}
+
+/** Each game's version now (data/now.json): the one place to change when a league or a patch comes. */
+export type Now = Record<Build["game"], { patch: string }>;
+
+/** The game's version now, when the guide was checked for an earlier one; null when it is up to date. */
+export function behind(b: Pick<Build, "game" | "patch">, now: Now): string | null {
+  const [was, is] = [b.patch, now[b.game].patch].map((p) => p.split(".").map(Number)) as [number[], number[]];
+  for (let i = 0; i < Math.max(was.length, is.length); i++) if ((was[i] ?? 0) !== (is[i] ?? 0)) return (was[i] ?? 0) < (is[i] ?? 0) ? now[b.game].patch : null;
+  return null;
 }
 
 // ---- what the game's data says
@@ -248,11 +270,13 @@ export interface GameRef {
   tree: string;
   gems: Record<string, GemRef>;
   passives: Record<string, PassiveRef>;
-  /** By name: the base, and the level it is worn at. */
-  uniques: Record<string, { base: string; level: number; at: Slot }>;
+  /** By name: the base, the level it is worn at, and its stats as it drops now. */
+  uniques: Record<string, { base: string; level: number; at: Slot; mods: string[] }>;
   bases: Record<string, { level: number; at: Slot }>;
   /** The trade site's id of each stat searched, by `type|text`. */
   stats: Record<string, string>;
+  /** The passives on the guides' ways that no guide names, by id; `name`: of a notable. */
+  way: Record<string, { name?: string; stats: string[] }>;
   /** By ascendancy: Path of Building's numbers of its class and of it, and its id. */
   classes: Record<string, { class: number; ascendancy: number; id: string }>;
   /** By guide. */
@@ -333,9 +357,9 @@ export function textsOf(b: Build): [string, Words][] {
     ...b.stages.flatMap((s): [string, Words][] => [
       [`${s.id}.name`, s.name],
       [`${s.id}.goal`, s.goal],
-      ...list(`${s.id}.links`, s.links.map((l) => l.role)),
+      ...list(`${s.id}.links`, s.links.flatMap((l) => [l.role, ...(l.why ? [l.why] : [])])),
       ...list(`${s.id}.passives`, s.passives.flatMap((p) => [p.why, ...(p.masteries ?? []).map((m) => m.text)])),
-      ...list(`${s.id}.gear`, s.gear.flatMap((g) => [g.slot, g.want, ...(g.instead ? [g.instead] : []), ...(g.when ? [g.when] : [])])),
+      ...list(`${s.id}.gear`, s.gear.flatMap((g) => [g.slot, g.want, ...(g.why ? [g.why] : []), ...(g.instead ? [g.instead] : []), ...(g.when ? [g.when] : [])])),
       ...list(`${s.id}.steps`, s.steps.map((x) => x.text)),
       [`${s.id}.spike`, s.spike],
       [`${s.id}.ready`, s.ready.before],
@@ -425,11 +449,11 @@ export const searchJson = (query: object): string => JSON.stringify({ query: { s
 // ---- its faults
 
 const KEYS: Record<string, string[]> = {
-  build: ["format", "id", "game", "patch", "checked", "credits", "class", "ascendancy", "icon", "name", "promise", "summary", "suits", "facts", "why", "strengths", "weaknesses", "rotation", "mechanics", "ascend", "variants", "compare", "first", "stages", "unverified"],
+  build: ["format", "id", "game", "patch", "checked", "credits", "class", "ascendancy", "icon", "name", "promise", "summary", "suits", "facts", "tags", "why", "strengths", "weaknesses", "rotation", "mechanics", "ascend", "variants", "compare", "first", "stages", "unverified"],
   stage: ["id", "name", "from", "to", "acts", "goal", "links", "passives", "gear", "steps", "spike", "ready", "wrong"],
 };
-/** The keys a stage may leave out. */
-const MAY = ["targets", "sample", "main"];
+/** The keys that may be left out. */
+const MAY = ["targets", "sample", "main", "ours"];
 /** Sockets a character has: a body armour's and a two handed weapon's six, four in each of the helmet, gloves, boots. */
 const SOCKETS = 24;
 /** The passive points a campaign's quests give in all, on top of one a level. */
@@ -451,11 +475,15 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
   keys("guide", b, KEYS.build!);
   if (out.length) return out;
   if (b.format !== 1) say("format", "not 1");
+  if (!["easy", "medium", "hard"].includes(b.tags.difficulty)) say("tags", "difficulty is easy, medium or hard");
+  if (!["low", "medium", "high", "later"].includes(b.tags.cost)) say("tags", "cost is low, medium, high or later");
+  if (!(b.tags.keys >= 1)) say("tags", "no number of keys");
   if (!b.id.startsWith(`${b.game}-`)) say("id", `does not start with "${b.game}-"`);
   if (!/^\d+\.\d+(\.\d+)?$/.test(b.patch)) say("patch", "not a version");
   if (!/^\d{4}-\d\d-\d\d$/.test(b.checked)) say("checked", "not a date");
   if (!b.credits.length) say("credits", "whose guides is it made from?");
   for (const c of b.credits) if (!c.author?.trim() || !c.title?.trim() || !/^https:\/\/\S+$/.test(c.link ?? "") || !c.note) say("credits", `${c.author || "one"}: an author, a title, a link and a note`);
+  for (const c of b.credits) if (c.updated !== undefined && !/^\d{4}-\d\d-\d\d$/.test(c.updated)) say("credits", `${c.author}: "updated" is not a date`);
   for (const s of b.stages) keys(s.id ?? "a stage", s, KEYS.stage!);
   if (out.length) return out;
 

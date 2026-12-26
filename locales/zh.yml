@@ -706,6 +706,7 @@ leveling:
     weaknesses: 缺点
     unverified: 未核实
     checked: "按 %{patch} 核对，%{date}"
+    behind: "尚未按 %{patch} 核对"
     set: "武器组 %{n}"
     again: 清除所有勾选
     open: 打开攻略

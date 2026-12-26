@@ -706,6 +706,7 @@ leveling:
     weaknesses: Weaknesses
     unverified: Not verified
     checked: "Checked for %{patch} on %{date}"
+    behind: "Not checked for %{patch} yet"
     set: "Weapon set %{n}"
     again: Untick all steps
     open: Open the guide

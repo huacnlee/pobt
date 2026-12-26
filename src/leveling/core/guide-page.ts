@@ -86,6 +86,86 @@ export function sheetOf(b: Build, refs: GameRef, s: Stage, v: Variant): SheetPla
   return SHEET.map((row) => row.filter(has).map(place)).filter((row) => row.length > 0);
 }
 
+/** A place of the equipment as the game's own screen lays it out, in the squares of the inventory. */
+export interface BoardCell {
+  at: Slot;
+  /** Which of its kind: the second ring, the third flask. */
+  nth: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** What the stage wants there, and its number in the order to get things; null: nothing of its own. */
+  gear: Gear | null;
+  order: number;
+  item: { name: string; unique: boolean } | null;
+}
+
+/** The size of the board, in squares. */
+export const BOARD = { w: 8.875, h: 8.375 };
+const TOP: Omit<BoardCell, "gear" | "order" | "item">[] = [
+  { at: "weapon", nth: 0, x: 0.1875, y: 0.125, w: 2, h: 4 },
+  { at: "helmet", nth: 0, x: 3.4375, y: 0, w: 2, h: 2 },
+  { at: "offhand", nth: 0, x: 6.6875, y: 0.125, w: 2, h: 4 },
+  { at: "body", nth: 0, x: 3.4375, y: 2.125, w: 2, h: 3 },
+  { at: "amulet", nth: 0, x: 5.5625, y: 2, w: 1, h: 1 },
+  { at: "ring", nth: 0, x: 2.3125, y: 3.125, w: 1, h: 1 },
+  { at: "ring", nth: 1, x: 5.5625, y: 3.125, w: 1, h: 1 },
+  { at: "gloves", nth: 0, x: 1.3125, y: 4.25, w: 2, h: 2 },
+  { at: "belt", nth: 0, x: 3.4375, y: 5.25, w: 2, h: 1 },
+  { at: "boots", nth: 0, x: 5.5625, y: 4.25, w: 2, h: 2 },
+];
+const row = (at: Slot, from: number, y: number, h: number, n: number) => Array.from({ length: n }, (_, nth) => ({ at, nth, x: from + nth * 1.125, y, w: 1, h }));
+const FOOT = {
+  // a life flask, the charms, a mana flask
+  poe2: [...row("flask", 0.1875, 6.375, 2, 1), ...row("charm", 2.8125, 6.875, 1, 3), { at: "flask" as const, nth: 1, x: 7.6875, y: 6.375, w: 1, h: 2 }],
+  poe1: row("flask", 1.6875, 6.375, 2, 5),
+};
+
+/** What a character wears in a stage, place by place. `set`: Path of Exile 2's weapon set shown. */
+export function boardOf(b: Build, refs: GameRef, s: Stage, v: Variant, set: 1 | 2 = 1): BoardCell[] {
+  const list = shownIn(s.gear, v);
+  return [...TOP, ...FOOT[b.game]].map((c) => {
+    const order = list.findIndex((g) => g.at.includes(c.at) && (!g.set || g.set === set));
+    const gear = list[order] ?? null;
+    const own = [...(gear?.uniques ?? []).map((name) => ({ name, unique: true })), ...(gear?.bases ?? []).map((name) => ({ name, unique: false }))].filter((i) => (refs.uniques[i.name] ?? refs.bases[i.name]!).at === c.at);
+    const plain = SLOT_BASES[b.game][c.at] ?? sheetOf(b, refs, s, v).flat().find((p) => p.at === c.at)?.item?.name;
+    return { ...c, gear, order: order + 1, item: !gear ? null : (own[c.nth] ?? own[0] ?? (plain ? { name: plain, unique: false } : null)) };
+  });
+}
+
+/** What a stage's passives give beside those it names, on the way to them: how many have the same stats; the notables
+ * first. */
+export function onTheWay(refs: GameRef, now: number[]): { count: number; name?: string; stats: string[] }[] {
+  const out = new Map<string, { count: number; name?: string; stats: string[] }>();
+  for (const id of now) {
+    const n = refs.way[id];
+    if (!n?.stats.length) continue;
+    const key = (n.name ?? "") + n.stats.join("\n");
+    const had = out.get(key);
+    if (had) had.count++;
+    else out.set(key, { count: 1, ...n });
+  }
+  return [...out.values()].sort((a, b) => Number(!!b.name) - Number(!!a.name) || b.count - a.count);
+}
+
+const ELEMENT = /Fire|Cold|Lightning|火焰|冰霜|闪电/;
+/** What a vendor's or a stash's window takes to light the items with one of `parts` (each a stat's words in the game's
+ * language, `.*` where the rolls are). */
+export function merchantSearch(parts: string[]): string {
+  const all = [...new Set(parts.flatMap((p) => p.split("|")))];
+  // one that another finds as well is left out: the box takes 250 letters
+  const own = all.filter((p) => !all.some((o) => o !== p && new RegExp(o).test(p)));
+  // the same of several elements is said once
+  const same = new Map<string, string[]>();
+  for (const p of own) {
+    const element = ELEMENT.exec(p)?.[0] ?? "";
+    const key = p.replace(ELEMENT, "\n");
+    same.set(key, [...(same.get(key) ?? []), element]);
+  }
+  return `"${[...same].map(([key, of]) => key.replace("\n", of.length > 1 ? `(${of.join("|")})` : of[0]!)).join("|")}"`;
+}
+
 // ---- the tree
 
 /** The passives a character has by a stage's end: those of the stages before that it does not refund, and those it adds. */
@@ -224,4 +304,29 @@ export function pobCode(xml: string): string {
     out += B64[x >> 2]! + B64[((x & 3) << 4) | ((y ?? 0) >> 4)]! + (y === undefined ? "=" : B64[((y & 15) << 2) | ((w ?? 0) >> 6)]!) + (w === undefined ? "=" : B64[w & 63]!);
   }
   return out;
+}
+
+/** What a picture of the tree was made of, to tell one that is behind its guide (scripts/guide-pictures.mjs). */
+export function treeKey(p: { had: number[]; now: number[] }): string {
+  let h = 5381;
+  for (const c of `${[...p.had].sort((a, b) => a - b)}|${[...p.now].sort((a, b) => a - b)}`) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+  return h.toString(36);
+}
+
+/** A passive's stats as they are read, by its English lines: one that starts in small letters goes on from the line before
+ * it (the tree wraps a long stat). `own`: the lines in the reader's language, null where it has none. */
+export function statLines(en: string[], own: (string | null)[]): string[] {
+  const out: string[] = [];
+  en.forEach((line, i) => {
+    const text = own[i] ?? line;
+    if (i > 0 && /^[a-z]/.test(line)) out[out.length - 1] += /[\u4e00-\u9fff]$/.test(out.at(-1)!) && /^[\u4e00-\u9fff]/.test(text) ? text : ` ${text}`;
+    else out.push(text);
+  });
+  return out;
+}
+
+/** A step's area, when it starts by naming it ("{area:G1_2}: ..."), and what is done there. */
+export function stepOf(text: string): { area: string | null; text: string } {
+  const m = /^\{area:([^{}]+)\}[:：]\s*/.exec(text);
+  return m ? { area: m[1]!, text: text.slice(m[0].length) } : { area: null, text };
 }
