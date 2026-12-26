@@ -326,6 +326,11 @@ export function refOf(game, data, builds, collect) {
       if (!named.has(id)) out.way[id] = { ...(n.isNotable || n.isKeystone ? { name: n.name } : {}), stats: lines(n.stats) };
     }
   }
+  if (game === "poe2") {
+    const own = new Map(nodes.filter((n) => n?.stringId).map((n) => [Number(n.skill), n.stringId]));
+    const taken = Object.values(out.routes).flatMap((r) => [...VARIANTS.flatMap((v) => Object.values(r.taken[v])), ...Object.values(r.ascended)].flat());
+    out.keys = Object.fromEntries([...new Set(taken)].sort((a, b) => a - b).map((id) => [id, own.get(id)]));
+  }
   if (missing.length && !collect) throw new Error(missing.join("\n"));
   for (const k of ["gems", "passives", "uniques", "bases", "stats"]) out[k] = Object.fromEntries(Object.entries(out[k]).sort(([a], [b]) => (a < b ? -1 : 1)));
   return out;

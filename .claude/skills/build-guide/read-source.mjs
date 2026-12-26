@@ -53,9 +53,13 @@ function passivesOf(list, index, unknown) {
   return { names, points: main.size, sets: [sets[1].size, sets[2].size], ascendancy: ascendancy.size };
 }
 
-/** A stage of a .build file's text. */
-export function stageOfPlanner(text, index, title) {
+/** A stage of a .build file's text; `level`: only what the file shows a character of that level. */
+export function stageOfPlanner(text, index, title, level) {
   const b = JSON.parse(text);
+  if (level) {
+    const shown = ({ level_interval: l }) => !l || ((l[0] ?? 0) <= level && level <= (l[1] ?? 100));
+    for (const k of ["passives", "skills", "inventory_slots"]) b[k] = (b[k] ?? []).filter(shown);
+  }
   const unknown = [];
   const gem = (id) => {
     const name = index.gem.get(id);

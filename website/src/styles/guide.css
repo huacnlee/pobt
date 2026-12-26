@@ -77,6 +77,8 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .whole-tree, .whole-gear { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
 .guide .whole-rows .n img { width: 26px; height: 26px; }
 .copies { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 14px; }
+.planner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.planner p { flex: 1 1 320px; margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 
 /* ---- the chapters */
 .chapters { position: sticky; top: 52px; z-index: 50; display: block; background: #0f1013; border-bottom: 1px solid var(--trim); letter-spacing: 0; text-transform: none; font: 16px var(--body); }

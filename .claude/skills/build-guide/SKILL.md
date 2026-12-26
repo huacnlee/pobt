@@ -87,6 +87,10 @@ $ bun .claude/skills/build-guide/compare-source.mjs "$POB2" <id> <source>
 … only differences you made on purpose
 ```
 
+The files for the game's build planner are made from the guide's JSON, for a new guide and for each league: write none by
+hand, and never offer an author's own. With `POB2_DIR` set, `bun test src/leveling/core` reads them back and compares them
+with the guide.
+
 An unknown name stops the first with `<id>: gem <name>: not in the game's data`: look for the game's spelling, take no
 other gem for it. `BLESS=1 cargo test …` changes `builds-words.json` only. `bun test src/leveling/core` has 0 fail; a gem or
 a term with no plain words fails it.

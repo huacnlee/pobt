@@ -25,6 +25,7 @@ pub mod modules;
 pub mod mod_texts;
 pub mod names;
 pub mod patch;
+mod planner_files;
 mod oauth;
 pub mod pob_update;
 pub mod preset;
@@ -972,6 +973,16 @@ impl Pob {
                 String::new()
             }
         }
+    }
+
+    /// Writes a build guide's `files` (`[{ file, text }]`) where Path of Exile 2 reads its build planner's:
+    /// `{ folder, files }` or `{ folder, error }` ("noGame": the game has no folder in Documents).
+    pub async fn planner_put(files: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(planner_files::write(dirs::document_dir(), &files).to_string());
+        });
+        rx.await.unwrap_or_else(|e| serde_json::json!({ "folder": "", "error": e.to_string() }).to_string())
     }
 
     /// Opens `dir` in Explorer, off the UI thread as `open_url`.

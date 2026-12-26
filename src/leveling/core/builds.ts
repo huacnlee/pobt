@@ -277,6 +277,8 @@ export interface GameRef {
   stats: Record<string, string>;
   /** The passives on the guides' ways that no guide names, by id; `name`: of a notable. */
   way: Record<string, { name?: string; stats: string[] }>;
+  /** Path of Exile 2: the game's own id of each passive on the guides' ways, for its build planner. */
+  keys?: Record<string, string>;
   /** By ascendancy: Path of Building's numbers of its class and of it, and its id. */
   classes: Record<string, { class: number; ascendancy: number; id: string }>;
   /** By guide. */

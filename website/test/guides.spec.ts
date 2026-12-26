@@ -197,3 +197,17 @@ describe("the vendor's search", () => {
     }
   });
 });
+
+describe("the game's build planner", () => {
+  const files = readdirSync(join(dist, "guides/planner")).sort();
+  test("a file for each Path of Exile 2 guide, its variants and chapters, in both languages; none of Path of Exile's", () => {
+    const want = builds.filter((b) => b.game === "poe2").flatMap((b) => ["start", "rich"].flatMap((v) => [[], ...b.stages.map((s) => [s.id])].flatMap((s) => ["en", "zh-CN"].map((l) => `${[b.id, v, ...s, l].join(".")}.build`))));
+    expect(files).toEqual(want.sort());
+    for (const f of files) {
+      const p = JSON.parse(read(`guides/planner/${f}`)) as { name: string; passives: unknown[]; skills: unknown[] };
+      expect(p.name).toStartWith("POBT ");
+      expect(/[\u4e00-\u9fff]/.test(p.name), f).toBe(f.includes(".zh-CN."));
+      expect(p.passives.length && p.skills.length).toBeGreaterThan(0);
+    }
+  });
+});
