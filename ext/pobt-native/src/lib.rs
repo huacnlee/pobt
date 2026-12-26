@@ -36,6 +36,7 @@ pub mod tencent_query;
 pub mod text;
 pub mod trade_stats;
 pub mod translate;
+pub mod tree_icons;
 pub mod tree_layer;
 pub mod trfill;
 pub mod trs;
@@ -232,6 +233,21 @@ impl Pob {
     pub fn art_size(uri: String) -> String {
         let (w, h) = image::image_dimensions(&uri).unwrap_or((0, 0));
         format!("[{w},{h}]")
+    }
+
+    /// The pictures of passives, cut out of the tree art of `game`'s Path of Building (its tree `version`, "3_30"), for
+    /// a JSON array of their icons as the tree's data names them: a JSON array of URIs for an `Image`, "" for one with
+    /// none (or with no Path of Building).
+    pub async fn passive_pictures(game: String, version: String, json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let icons: Vec<String> = serde_json::from_str(&json).unwrap_or_default();
+            let game = if game == "poe2" { settings::Game::Poe2 } else { settings::Game::Poe1 };
+            let files = settings::Settings::load().dir(game).map(|d| tree_icons::pictures(d, &version, &icons)).unwrap_or_default();
+            let uris: Vec<String> = files.iter().map(|f| f.as_deref().map(|p| images::uri_of(p).to_string()).unwrap_or_default()).collect();
+            let _ = tx.send(serde_json::to_string(&uris).unwrap_or_default());
+        });
+        rx.await.unwrap_or_default()
     }
 
     /// Parts of POB's tree art multiplied by a colour each (the node power heat map, the trees compared), as

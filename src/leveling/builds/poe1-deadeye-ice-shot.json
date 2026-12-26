@@ -1,0 +1,1941 @@
+{
+  "format": 1,
+  "id": "poe1-deadeye-ice-shot",
+  "game": "poe1",
+  "patch": "3.30",
+  "checked": "2026-12-26",
+  "class": "Ranger",
+  "ascendancy": "Deadeye",
+  "icon": "Ice Shot",
+  "name": {
+    "en": "Ice Shot Deadeye, one button",
+    "zh-rCN": "锐眼冰射 · 一箭三连"
+  },
+  "summary": {
+    "en": "Press one bow skill; the mana it spends sets off up to three groups of other bow skills by itself. Levels with {gem:Lightning Arrow}, then presses {gem:Ice Shot} in maps.",
+    "zh-rCN": "只按一个弓技能，它花掉的魔力会自动触发最多三组别的弓技能。剧情用 {gem:Lightning Arrow} 开荒，进异界后主按 {gem:Ice Shot}。"
+  },
+  "suits": {
+    "en": "Anyone who wants to clear fast at range with very few buttons, and will keep upgrading a bow.",
+    "zh-rCN": "想远程快速清图、又不想按很多键的玩家；愿意一路换弓。"
+  },
+  "strengths": [
+    {
+      "en": "One button for packs and bosses; the triggered skills need no key.",
+      "zh-rCN": "清图打王都是一个键，触发的技能不占按键。"
+    },
+    {
+      "en": "Quests or vendors give a Ranger every campaign gem.",
+      "zh-rCN": "剧情里用到的宝石，游侠都能从任务或商人拿到。"
+    },
+    {
+      "en": "Fast and at range from the first act.",
+      "zh-rCN": "第一章起就是远程、节奏快。"
+    }
+  ],
+  "weaknesses": [
+    {
+      "en": "Damage follows the bow: an old bow is felt at once.",
+      "zh-rCN": "伤害跟着弓走，弓一旧马上感觉得到。"
+    },
+    {
+      "en": "Little life; it survives by evasion, distance and killing first.",
+      "zh-rCN": "血不厚，靠闪避、距离和先手击杀活着。"
+    },
+    {
+      "en": "The triggers depend on mana spent: the wrong mana gear stops them.",
+      "zh-rCN": "触发靠花掉的魔力，减耗装备用错就不触发。"
+    }
+  ],
+  "rotation": [
+    {
+      "when": {
+        "en": "Packs",
+        "zh-rCN": "清小怪"
+      },
+      "gems": [
+        "Ice Shot"
+      ],
+      "how": {
+        "en": "Shoot into the pack and keep moving. Do not wait for the triggers, they come as you shoot.",
+        "zh-rCN": "朝怪堆射，边射边走。不用等触发，射着射着就来了。"
+      }
+    },
+    {
+      "when": {
+        "en": "Rares and bosses",
+        "zh-rCN": "精英与首领"
+      },
+      "gems": [
+        "Sniper's Mark",
+        "Ice Shot"
+      ],
+      "how": {
+        "en": "Mark first, then stand still and hold the attack: more shots, more mana spent, more triggers.",
+        "zh-rCN": "先上印记，再站定按住攻击：射得越多，花的魔力越多，触发越多。"
+      }
+    },
+    {
+      "when": {
+        "en": "Moving",
+        "zh-rCN": "位移"
+      },
+      "gems": [
+        "Dash",
+        "Blink Arrow"
+      ],
+      "how": {
+        "en": "Keep one for getting out of ground effects, not for speed.",
+        "zh-rCN": "留一个用来躲地面技能，不要都拿来赶路。"
+      }
+    }
+  ],
+  "mechanics": [
+    {
+      "en": "{gem:Manaforged Arrows} fires the bow skills linked to it once the mana spent on other bow attacks passes 300% of their own cost, at most every half second.",
+      "zh-rCN": "{gem:Manaforged Arrows} 连着的弓技能，会在你用其他弓技能花掉的魔力超过它自身消耗的 300% 时自动射出，最快半秒一次。"
+    },
+    {
+      "en": "So the pressed skill must cost mana. Do not pay it with life and do not bring its cost to zero.",
+      "zh-rCN": "所以主按的技能必须花魔力：不能改成用生命支付，也不能把消耗减到零。"
+    },
+    {
+      "en": "A cheap triggered skill goes off more often: keep {gem:Frenzy} at a low level. A dear one hits harder and goes off less.",
+      "zh-rCN": "被触发的技能越便宜，触发越勤，{gem:Frenzy} 就留低等级。贵的伤害高但触发慢。"
+    },
+    {
+      "en": "Any gem fits a socket of any colour; the matching colour only adds quality. Links count, colours do not.",
+      "zh-rCN": "任何颜色的孔都能放任何宝石，颜色对上只是加品质。先看连线，不用洗颜色。"
+    }
+  ],
+  "ascend": [
+    {
+      "names": [
+        "Ricochet"
+      ],
+      "when": {
+        "en": "First Labyrinth",
+        "zh-rCN": "第一次升华"
+      },
+      "why": {
+        "en": "On the way to the extra arrows.",
+        "zh-rCN": "去拿额外箭矢的必经之路。"
+      }
+    },
+    {
+      "names": [
+        "Endless Munitions"
+      ],
+      "when": {
+        "en": "Second Labyrinth",
+        "zh-rCN": "第二次升华"
+      },
+      "why": {
+        "en": "More projectiles for the pressed skill and every triggered one.",
+        "zh-rCN": "主技能和所有触发技能都多投射物。"
+      }
+    },
+    {
+      "names": [
+        "Gathering Winds"
+      ],
+      "when": {
+        "en": "Third Labyrinth",
+        "zh-rCN": "第三次升华"
+      },
+      "why": {
+        "en": "Speed for you and your shots.",
+        "zh-rCN": "提升行动和射击的速度。"
+      }
+    },
+    {
+      "names": [
+        "Focal Point"
+      ],
+      "when": {
+        "en": "Fourth Labyrinth",
+        "zh-rCN": "第四次升华"
+      },
+      "why": {
+        "en": "Makes the mark count for more against bosses.",
+        "zh-rCN": "强化印记，打首领更疼。"
+      }
+    }
+  ],
+  "variants": {
+    "start": {
+      "en": "A league's first character: gems from quests and vendors, gear from drops, no currency.",
+      "zh-rCN": "赛季第一个号：宝石靠任务和商人，装备靠掉落，没有通货。"
+    },
+    "rich": {
+      "en": "A later character: uniques bought for levelling, links ready, crit as soon as maps begin.",
+      "zh-rCN": "有通货的第二个号：先买好开荒传奇和连线，进异界就转暴击。"
+    }
+  },
+  "stages": [
+    {
+      "id": "act1",
+      "name": {
+        "en": "Act 1",
+        "zh-rCN": "第 1 章"
+      },
+      "from": 1,
+      "to": 12,
+      "acts": [
+        "1"
+      ],
+      "goal": {
+        "en": "Get {gem:Manaforged Arrows} from the prison and reach level 12 for {gem:Lightning Arrow}.",
+        "zh-rCN": "进监狱拿到 {gem:Manaforged Arrows}，升到 12 级换 {gem:Lightning Arrow}。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Galvanic Arrow",
+            "Mirage Archer",
+            "Momentum"
+          ],
+          "role": {
+            "en": "The skill you press. Two links are enough at first.",
+            "zh-rCN": "主按技能，开始两连就够。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Burning Arrow"
+          ],
+          "role": {
+            "en": "The first group that fires by itself, from level 8.",
+            "zh-rCN": "第一组自动触发，8 级开始用。"
+          }
+        },
+        {
+          "gems": [
+            "Shrapnel Ballista"
+          ],
+          "role": {
+            "en": "Put down against bosses.",
+            "zh-rCN": "打首领时放。"
+          },
+          "optional": true
+        },
+        {
+          "gems": [
+            "Sniper's Mark"
+          ],
+          "role": {
+            "en": "On bosses.",
+            "zh-rCN": "首领用。"
+          }
+        },
+        {
+          "gems": [
+            "Dash"
+          ],
+          "role": {
+            "en": "To get out of the way.",
+            "zh-rCN": "躲技能。"
+          }
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Master Fletcher"
+          ],
+          "why": {
+            "en": "Go straight here: an extra arrow.",
+            "zh-rCN": "直奔这里：多一支箭。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "Any bow with added elemental damage; look at the vendor each time you are in town.",
+            "zh-rCN": "带附加元素伤害的弓都行，每次回城看一眼商人。"
+          },
+          "bases": [
+            "Short Bow",
+            "Long Bow"
+          ],
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "Buy both before you start and change as the level allows.",
+            "zh-rCN": "开号前两把都买好，到等级就换。"
+          },
+          "uniques": [
+            "Silverbranch",
+            "Storm Cloud",
+            "Quill Rain"
+          ],
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "Three linked sockets on any piece matter more than its stats.",
+            "zh-rCN": "任意部位的三连孔，比属性更重要。"
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "Six linked sockets from level 1, resistances and speed.",
+            "zh-rCN": "1 级就有六连，再补抗性和移速。"
+          },
+          "uniques": [
+            "Tabula Rasa",
+            "Goldrim",
+            "Wanderlust",
+            "Karui Ward"
+          ],
+          "only": "rich"
+        }
+      ],
+      "steps": [
+        {
+          "id": "gem1",
+          "text": {
+            "en": "{area:1_1_1}: kill Hillock and take {gem:Galvanic Arrow}; buy {gem:Momentum}.",
+            "zh-rCN": "{area:1_1_1}：击败西拉克，选 {gem:Galvanic Arrow}，再买 {gem:Momentum}。"
+          }
+        },
+        {
+          "id": "tidal",
+          "text": {
+            "en": "{area:1_1_2a}: kill Hailrake for {gem:Mirage Archer}.",
+            "zh-rCN": "{area:1_1_2a}：击败严寒之使，拿 {gem:Mirage Archer}。"
+          }
+        },
+        {
+          "id": "depths",
+          "text": {
+            "en": "{area:1_1_4_0}: kill the Dweller of the Deep for a passive point.",
+            "zh-rCN": "{area:1_1_4_0}：击败深渊巨蟹，得 1 天赋点。"
+          }
+        },
+        {
+          "id": "prison",
+          "text": {
+            "en": "Entering {area:1_1_7_1} opens the quest for {gem:Manaforged Arrows}. Link {gem:Burning Arrow} to it.",
+            "zh-rCN": "进入 {area:1_1_7_1} 后可领 {gem:Manaforged Arrows}，连上 {gem:Burning Arrow}。"
+          }
+        },
+        {
+          "id": "fairgraves",
+          "text": {
+            "en": "{area:1_1_9}: finish Fairgraves' quest for a passive point.",
+            "zh-rCN": "{area:1_1_9}：完成费尔船长的任务，得 1 天赋点。"
+          }
+        },
+        {
+          "id": "la",
+          "text": {
+            "en": "{area:1_1_11_1}: take {gem:Lightning Arrow}, press it from level 12.",
+            "zh-rCN": "{area:1_1_11_1}：领 {gem:Lightning Arrow}，12 级起主按它。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "Out of mana after a few shots.",
+            "zh-rCN": "射几下就没魔力。"
+          },
+          "fix": {
+            "en": "Carry a mana flask and take off a support until you level.",
+            "zh-rCN": "带一瓶魔力药剂，或先拿掉一个辅助。"
+          }
+        },
+        {
+          "problem": {
+            "en": "The triggered arrow never comes.",
+            "zh-rCN": "触发箭一直不出。"
+          },
+          "fix": {
+            "en": "Its group needs {gem:Manaforged Arrows} linked to a bow skill, and you must spend mana on another one.",
+            "zh-rCN": "检查 {gem:Manaforged Arrows} 是否和弓技能连着，并且你在用另一个弓技能花魔力。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act2",
+      "name": {
+        "en": "Act 2",
+        "zh-rCN": "第 2 章"
+      },
+      "from": 12,
+      "to": 23,
+      "acts": [
+        "2"
+      ],
+      "goal": {
+        "en": "Two groups that trigger, and the first herald.",
+        "zh-rCN": "凑出两组自动触发，开第一个捷。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Lightning Arrow",
+            "Mirage Archer",
+            "Multiple Projectiles"
+          ],
+          "role": {
+            "en": "The skill you press.",
+            "zh-rCN": "主按技能。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Burning Arrow",
+            "Galvanic Arrow"
+          ],
+          "role": {
+            "en": "Triggers by itself.",
+            "zh-rCN": "自动触发。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Frenzy"
+          ],
+          "role": {
+            "en": "Keeps your frenzy charges up without a key.",
+            "zh-rCN": "不按键也能维持狂怒球。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ice"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Sniper's Mark"
+          ],
+          "role": {
+            "en": "On bosses.",
+            "zh-rCN": "首领用。"
+          }
+        },
+        {
+          "gems": [
+            "Dash"
+          ],
+          "role": {
+            "en": "To get out of the way.",
+            "zh-rCN": "躲技能。"
+          }
+        },
+        {
+          "gems": [
+            "Blink Arrow"
+          ],
+          "role": {
+            "en": "A second way to move.",
+            "zh-rCN": "第二个位移。"
+          },
+          "optional": true
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Multishot"
+          ],
+          "why": {
+            "en": "The second extra arrow or projectile. With both, {gem:Multiple Projectiles} can go.",
+            "zh-rCN": "又一个额外投射物。两个都点了，就可以拿掉 {gem:Multiple Projectiles}。"
+          }
+        },
+        {
+          "names": [
+            "Herbalism"
+          ],
+          "why": {
+            "en": "Life and flasks.",
+            "zh-rCN": "生命与药剂。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "Flat elemental damage first, attack speed second.",
+            "zh-rCN": "先看附加元素伤害，再看攻速。"
+          },
+          "bases": [
+            "Composite Bow"
+          ],
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|Adds # to # Cold Damage (Local)",
+              "explicit|Adds # to # Lightning Damage (Local)",
+              "explicit|Adds # to # Fire Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "Keep the unique bow with the most damage for your level.",
+            "zh-rCN": "用当前等级伤害最高的传奇弓。"
+          },
+          "uniques": [
+            "Storm Cloud",
+            "Quill Rain"
+          ],
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Rings and amulet",
+            "zh-rCN": "戒指与项链"
+          },
+          "want": {
+            "en": "Added cold or lightning damage to attacks on both rings.",
+            "zh-rCN": "两个戒指都要攻击附加冰霜或闪电伤害。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Cold Damage to Attacks",
+              "explicit|Adds # to # Lightning Damage to Attacks",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "west",
+          "text": {
+            "en": "{area:1_2_9}: help Alira, for the resistances.",
+            "zh-rCN": "{area:1_2_9}：帮助阿莉亚，拿抗性。"
+          }
+        },
+        {
+          "id": "wet",
+          "text": {
+            "en": "{area:1_2_12}: a passive point after the bandits.",
+            "zh-rCN": "{area:1_2_12}：完成“与盗贼们打交道”，得 1 天赋点。"
+          }
+        },
+        {
+          "id": "frenzy",
+          "text": {
+            "en": "{area:1_2_6_2}: kill Fidelitas; take {gem:Herald of Ice} or {gem:Frenzy} and buy the other.",
+            "zh-rCN": "{area:1_2_6_2}：击败费德利塔斯，{gem:Herald of Ice} 和 {gem:Frenzy} 选一个，另一个买。"
+          }
+        },
+        {
+          "id": "second",
+          "text": {
+            "en": "Buy a second {gem:Manaforged Arrows} in {area:1_1_town} for the {gem:Frenzy} group.",
+            "zh-rCN": "回 {area:1_1_town} 再买一颗 {gem:Manaforged Arrows}，给 {gem:Frenzy} 那组。"
+          }
+        },
+        {
+          "id": "weaver",
+          "text": {
+            "en": "{area:1_2_10}: kill the Weaver; take {gem:Trinity}, or {gem:Elemental Damage with Attacks} if you deal one element.",
+            "zh-rCN": "{area:1_2_10}：击败巨蛛之母，拿 {gem:Trinity}；只有一种元素伤害就拿 {gem:Elemental Damage with Attacks}。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "Bosses take long.",
+            "zh-rCN": "打首领慢。"
+          },
+          "fix": {
+            "en": "Change the bow before anything else: the vendor and an essence are enough here.",
+            "zh-rCN": "先换弓，这时候商人的弓加一颗精髓就够。"
+          }
+        },
+        {
+          "problem": {
+            "en": "{gem:Trinity} does nothing.",
+            "zh-rCN": "{gem:Trinity} 没效果。"
+          },
+          "fix": {
+            "en": "It wants different elements dealing similar damage: have cold or fire beside the lightning.",
+            "zh-rCN": "它要几种元素伤害接近：除了闪电，再补冰霜或火焰。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act3",
+      "name": {
+        "en": "Act 3",
+        "zh-rCN": "第 3 章"
+      },
+      "from": 23,
+      "to": 33,
+      "acts": [
+        "3"
+      ],
+      "goal": {
+        "en": "The set you keep to the end of the campaign.",
+        "zh-rCN": "凑齐能一直用到剧情结束的一套。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Lightning Arrow",
+            "Mirage Archer",
+            "Multiple Projectiles",
+            "Trinity"
+          ],
+          "role": {
+            "en": "The skill you press, four links.",
+            "zh-rCN": "主按技能，四连。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Storm Rain",
+            "Blast Rain"
+          ],
+          "role": {
+            "en": "The strongest group that triggers, from level 28.",
+            "zh-rCN": "最强的一组触发，28 级开始。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Frenzy"
+          ],
+          "role": {
+            "en": "Charges.",
+            "zh-rCN": "球。"
+          }
+        },
+        {
+          "gems": [
+            "Anger"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ice"
+          ],
+          "role": {
+            "en": "Always on, if the mana allows.",
+            "zh-rCN": "魔力够就常开。"
+          }
+        },
+        {
+          "gems": [
+            "Sniper's Mark"
+          ],
+          "role": {
+            "en": "On bosses.",
+            "zh-rCN": "首领用。"
+          }
+        },
+        {
+          "gems": [
+            "Dash"
+          ],
+          "role": {
+            "en": "To get out of the way.",
+            "zh-rCN": "躲技能。"
+          }
+        },
+        {
+          "gems": [
+            "Grace"
+          ],
+          "role": {
+            "en": "Level it in a spare socket until you need it.",
+            "zh-rCN": "先放在空孔里练级。"
+          },
+          "optional": true
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Heart of Oak",
+            "Thick Skin"
+          ],
+          "why": {
+            "en": "Life before more damage: Act 4 hits harder.",
+            "zh-rCN": "先补生命再补伤害，第四章开始疼。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "A new bow before the end of the act.",
+            "zh-rCN": "这一章结束前换把新弓。"
+          },
+          "bases": [
+            "Recurve Bow",
+            "Royal Bow"
+          ],
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|Adds # to # Cold Damage (Local)",
+              "explicit|Adds # to # Lightning Damage (Local)",
+              "explicit|Adds # to # Fire Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "A rare bow of your level with three elemental damages beats any unique from here.",
+            "zh-rCN": "从这里起，三条元素附加的稀有弓比传奇弓强。"
+          },
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|Adds # to # Cold Damage (Local)",
+              "explicit|Adds # to # Lightning Damage (Local)",
+              "explicit|Adds # to # Fire Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 3
+          },
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed, then resistances.",
+            "zh-rCN": "先移速，再抗性。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "anger",
+          "text": {
+            "en": "{area:1_3_3_1}: finish Lost in Love; Clarissa then sells {gem:Anger}.",
+            "zh-rCN": "{area:1_3_3_1}：完成“迷失的爱情”，之后卡尔莉萨卖 {gem:Anger}。"
+          }
+        },
+        {
+          "id": "sewers",
+          "text": {
+            "en": "{area:1_3_10_1}: Victario's Secrets, for a passive point.",
+            "zh-rCN": "{area:1_3_10_1}：完成“维多里奥的秘宝”，得 1 天赋点。"
+          }
+        },
+        {
+          "id": "rain",
+          "text": {
+            "en": "{area:1_3_13}: kill Gravicius for {gem:Storm Rain}, and buy {gem:Blast Rain}.",
+            "zh-rCN": "{area:1_3_13}：击败格拉维奇，拿 {gem:Storm Rain}，再买 {gem:Blast Rain}。"
+          }
+        },
+        {
+          "id": "library",
+          "text": {
+            "en": "{area:1_3_17_1}: open Siosa's shop. He sells the gems you could not choose.",
+            "zh-rCN": "{area:1_3_17_1}：打开萨欧赛的商店，没选到的宝石在他这里买。"
+          }
+        },
+        {
+          "id": "lab",
+          "text": {
+            "en": "{area:Labyrinth_Airlock}: with the six trials done, run the first Labyrinth.",
+            "zh-rCN": "{area:Labyrinth_Airlock}：做完六个试炼，打第一次帝王试炼。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "{gem:Anger} leaves no mana to shoot.",
+            "zh-rCN": "开了 {gem:Anger} 没魔力射箭。"
+          },
+          "fix": {
+            "en": "Turn {gem:Herald of Ice} off first; do not turn to paying with life.",
+            "zh-rCN": "先关 {gem:Herald of Ice}，不要改用生命支付。"
+          }
+        },
+        {
+          "problem": {
+            "en": "You die to packs that reach you.",
+            "zh-rCN": "被近身的怪打死。"
+          },
+          "fix": {
+            "en": "Shoot from further, and swap {gem:Anger} for {gem:Grace}.",
+            "zh-rCN": "站远一点射；把 {gem:Anger} 换成 {gem:Grace}。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act4",
+      "name": {
+        "en": "Acts 4 and 5",
+        "zh-rCN": "第 4、5 章"
+      },
+      "from": 33,
+      "to": 45,
+      "acts": [
+        "4",
+        "5"
+      ],
+      "goal": {
+        "en": "{gem:Returning Projectiles}, resistances, and no level lost to deaths.",
+        "zh-rCN": "拿 {gem:Returning Projectiles}，补抗性，少死。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Lightning Arrow",
+            "Mirage Archer",
+            "Returning Projectiles",
+            "Trinity"
+          ],
+          "role": {
+            "en": "The skill you press. Before Malachai: {gem:Multiple Projectiles} in place of {gem:Returning Projectiles}.",
+            "zh-rCN": "主按技能。击败玛拉凯前，{gem:Returning Projectiles} 的位置先用 {gem:Multiple Projectiles}。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Storm Rain",
+            "Blast Rain"
+          ],
+          "role": {
+            "en": "Triggers by itself.",
+            "zh-rCN": "自动触发。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Frenzy"
+          ],
+          "role": {
+            "en": "Charges.",
+            "zh-rCN": "球。"
+          }
+        },
+        {
+          "gems": [
+            "Sniper's Mark",
+            "Mark On Hit"
+          ],
+          "role": {
+            "en": "The mark goes on by itself.",
+            "zh-rCN": "印记自动上。"
+          }
+        },
+        {
+          "gems": [
+            "Anger"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Grace"
+          ],
+          "role": {
+            "en": "Turn it on when you are being hit.",
+            "zh-rCN": "挨打就开。"
+          }
+        },
+        {
+          "gems": [
+            "Dash"
+          ],
+          "role": {
+            "en": "To get out of the way.",
+            "zh-rCN": "躲技能。"
+          }
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Thrill of Battle",
+            "Quickstep"
+          ],
+          "why": {
+            "en": "Evasion and staying alive as you move up the tree.",
+            "zh-rCN": "往上走的路上补闪避和生存。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "Replace it once more around level 40.",
+            "zh-rCN": "40 级左右再换一把。"
+          },
+          "bases": [
+            "Reflex Bow",
+            "Compound Bow"
+          ],
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|Adds # to # Cold Damage (Local)",
+              "explicit|Adds # to # Lightning Damage (Local)",
+              "explicit|Adds # to # Fire Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "slot": {
+            "en": "Quiver",
+            "zh-rCN": "箭袋"
+          },
+          "want": {
+            "en": "Added damage to attacks and life.",
+            "zh-rCN": "攻击附加伤害和生命。"
+          },
+          "search": {
+            "category": "armour.quiver",
+            "stats": [
+              "explicit|Adds # to # Cold Damage to Attacks",
+              "explicit|Adds # to # Lightning Damage to Attacks",
+              "explicit|Adds # to # Fire Damage to Attacks",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "Fire, cold and lightning resistance on every piece you change.",
+            "zh-rCN": "换的每一件都要带火、冰、电抗性。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "kaom",
+          "text": {
+            "en": "Be level 32 before {area:1_4_4_3}.",
+            "zh-rCN": "进 {area:1_4_4_3} 前升到 32 级。"
+          }
+        },
+        {
+          "id": "malachai",
+          "text": {
+            "en": "{area:1_4_6_3}: kill Malachai; Dialla gives {gem:Returning Projectiles}.",
+            "zh-rCN": "{area:1_4_6_3}：击败玛拉凯，达拉夫人给 {gem:Returning Projectiles}。"
+          }
+        },
+        {
+          "id": "miasmeter",
+          "text": {
+            "en": "{area:1_5_2}: In Service to Science, for a passive point.",
+            "zh-rCN": "{area:1_5_2}：完成“为科学服务”，得 1 天赋点。"
+          }
+        },
+        {
+          "id": "torments",
+          "text": {
+            "en": "{area:1_5_7}: Kitava's Torments, for a passive point.",
+            "zh-rCN": "{area:1_5_7}：完成“奇塔弗的受难”，得 1 天赋点。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "Kitava takes your resistances.",
+            "zh-rCN": "打完奇塔弗后抗性掉了。"
+          },
+          "fix": {
+            "en": "Killing Kitava lowers every elemental resistance for good: have spare resistance before {area:1_5_8}.",
+            "zh-rCN": "击败奇塔弗会永久降低元素抗性，进 {area:1_5_8} 前先多备一些。"
+          }
+        },
+        {
+          "problem": {
+            "en": "The bow no longer kills packs at once.",
+            "zh-rCN": "一箭清不掉小怪了。"
+          },
+          "fix": {
+            "en": "Two acts with one bow is too long. Change it.",
+            "zh-rCN": "一把弓别用超过两章，换。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act6",
+      "name": {
+        "en": "Acts 6 to 10",
+        "zh-rCN": "第 6 到 10 章"
+      },
+      "from": 45,
+      "to": 68,
+      "acts": [
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "goal": {
+        "en": "All the passive points, the second Labyrinth, resistances at 75% for maps.",
+        "zh-rCN": "拿齐天赋点，打第二次帝王试炼，进异界前三抗到 75%。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Lightning Arrow",
+            "Mirage Archer",
+            "Returning Projectiles",
+            "Trinity",
+            "Elemental Damage with Attacks"
+          ],
+          "role": {
+            "en": "The skill you press; the fifth when you have the link.",
+            "zh-rCN": "主按技能，有五连再加第五颗。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Storm Rain",
+            "Blast Rain"
+          ],
+          "role": {
+            "en": "Triggers by itself.",
+            "zh-rCN": "自动触发。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Frenzy"
+          ],
+          "role": {
+            "en": "Charges.",
+            "zh-rCN": "球。"
+          }
+        },
+        {
+          "gems": [
+            "Sniper's Mark",
+            "Mark On Hit"
+          ],
+          "role": {
+            "en": "The mark goes on by itself.",
+            "zh-rCN": "印记自动上。"
+          }
+        },
+        {
+          "gems": [
+            "Grace"
+          ],
+          "role": {
+            "en": "Always on from here.",
+            "zh-rCN": "从这里开始常开。"
+          }
+        },
+        {
+          "gems": [
+            "Anger"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Dash"
+          ],
+          "role": {
+            "en": "To get out of the way.",
+            "zh-rCN": "躲技能。"
+          }
+        },
+        {
+          "gems": [
+            "Ice Shot"
+          ],
+          "role": {
+            "en": "Level it in a spare socket for maps.",
+            "zh-rCN": "放空孔里练级，进异界用。"
+          },
+          "optional": true
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "King of the Hill",
+            "Longshot"
+          ],
+          "why": {
+            "en": "Bow damage at range.",
+            "zh-rCN": "远距离弓伤害。"
+          }
+        },
+        {
+          "names": [
+            "Fervour",
+            "Frenetic"
+          ],
+          "why": {
+            "en": "Frenzy charges, which the {gem:Frenzy} group keeps up.",
+            "zh-rCN": "狂怒球，由 {gem:Frenzy} 那组维持。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "One good bow for acts 8 to 10 and the first maps.",
+            "zh-rCN": "给 8 到 10 章和前几张图准备一把好弓。"
+          },
+          "bases": [
+            "Ivory Bow",
+            "Thicket Bow",
+            "Spine Bow"
+          ],
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|Adds # to # Cold Damage (Local)",
+              "explicit|Adds # to # Lightning Damage (Local)",
+              "explicit|Adds # to # Fire Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "slot": {
+            "en": "Armour",
+            "zh-rCN": "防具"
+          },
+          "want": {
+            "en": "Life and resistances on every piece.",
+            "zh-rCN": "每件都要生命和抗性。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "slot": {
+            "en": "Flasks",
+            "zh-rCN": "药剂"
+          },
+          "want": {
+            "en": "Quests give a Jade, a Diamond and a Silver Flask. Keep a Quicksilver.",
+            "zh-rCN": "任务会给翠玉、宝钻、真银药剂，再留一瓶水银。"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "a6",
+          "text": {
+            "en": "{area:2_6_5} and {area:2_6_8}: a passive point each.",
+            "zh-rCN": "{area:2_6_5}、{area:2_6_8}：各 1 天赋点。"
+          }
+        },
+        {
+          "id": "pantheon",
+          "text": {
+            "en": "{area:2_6_15}: kill the Brine King for the major god of the campaign.",
+            "zh-rCN": "{area:2_6_15}：击败惊海之王，主神先用它。"
+          }
+        },
+        {
+          "id": "a7",
+          "text": {
+            "en": "{area:2_7_7}, {area:2_7_9} and {area:2_7_10}: a passive point each.",
+            "zh-rCN": "{area:2_7_7}、{area:2_7_9}、{area:2_7_10}：各 1 天赋点。"
+          }
+        },
+        {
+          "id": "a8",
+          "text": {
+            "en": "{area:2_8_4}, {area:2_8_8} and {area:2_8_9}: a passive point each.",
+            "zh-rCN": "{area:2_8_4}、{area:2_8_8}、{area:2_8_9}：各 1 天赋点。"
+          }
+        },
+        {
+          "id": "a9",
+          "text": {
+            "en": "{area:2_9_4} and {area:2_9_8}: a passive point each.",
+            "zh-rCN": "{area:2_9_4}、{area:2_9_8}：各 1 天赋点。"
+          }
+        },
+        {
+          "id": "lab2",
+          "text": {
+            "en": "Run the second Labyrinth before act 10 for {passive:Endless Munitions}.",
+            "zh-rCN": "第十章前打第二次帝王试炼，拿 {passive:Endless Munitions}。"
+          }
+        },
+        {
+          "id": "a10",
+          "text": {
+            "en": "{area:2_10_6}: two passive points. {area:2_10_7}: one.",
+            "zh-rCN": "{area:2_10_6}：2 天赋点；{area:2_10_7}：1 点。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "Under-levelled in act 9.",
+            "zh-rCN": "第九章等级不够。"
+          },
+          "fix": {
+            "en": "Clear {area:2_9_1} a few times: it is quick and gives good drops.",
+            "zh-rCN": "在 {area:2_9_1} 多刷几次，快，掉落也不错。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Resistances fall again after act 10.",
+            "zh-rCN": "打完第十章抗性又掉了。"
+          },
+          "fix": {
+            "en": "The last Kitava lowers them once more. Count that in when you buy.",
+            "zh-rCN": "最后的奇塔弗会再降一次，买装备时把它算进去。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "maps",
+      "name": {
+        "en": "Early maps",
+        "zh-rCN": "前期异界"
+      },
+      "from": 68,
+      "to": 80,
+      "acts": [],
+      "goal": {
+        "en": "Press {gem:Ice Shot}, three groups trigger, resistances stay at 75%.",
+        "zh-rCN": "改按 {gem:Ice Shot}，三组触发，三抗保持 75%。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Ice Shot",
+            "Mirage Archer",
+            "Trinity",
+            "Elemental Damage with Attacks",
+            "Added Cold Damage"
+          ],
+          "role": {
+            "en": "The skill you press, five links. A sixth: {gem:Inspiration}.",
+            "zh-rCN": "主按技能，五连。第六颗放 {gem:Inspiration}。"
+          },
+          "only": "start"
+        },
+        {
+          "gems": [
+            "Ice Shot",
+            "Mirage Archer",
+            "Trinity",
+            "Elemental Damage with Attacks",
+            "Increased Critical Damage",
+            "Inspiration"
+          ],
+          "role": {
+            "en": "The skill you press, six links, on a crit bow.",
+            "zh-rCN": "主按技能，六连，用暴击弓。"
+          },
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Frenzy",
+            "Power Charge On Critical"
+          ],
+          "role": {
+            "en": "Both kinds of charge. {gem:Frenzy} at a low level.",
+            "zh-rCN": "两种球一起维持，{gem:Frenzy} 用低等级。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Lightning Arrow",
+            "Ensnaring Arrow"
+          ],
+          "role": {
+            "en": "Clears what is around the pack.",
+            "zh-rCN": "补清周围的怪。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Rain of Arrows",
+            "Burning Arrow"
+          ],
+          "role": {
+            "en": "The third group; which bow skills fill it matters little.",
+            "zh-rCN": "第三组，填哪几个弓技能影响不大。"
+          }
+        },
+        {
+          "gems": [
+            "Sniper's Mark",
+            "Mark On Hit"
+          ],
+          "role": {
+            "en": "The mark goes on by itself.",
+            "zh-rCN": "印记自动上。"
+          }
+        },
+        {
+          "gems": [
+            "Grace"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Anger"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Dash"
+          ],
+          "role": {
+            "en": "To get out of the way.",
+            "zh-rCN": "躲技能。"
+          }
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Acuity",
+            "Heartseeker"
+          ],
+          "why": {
+            "en": "Start of crit; take them with a bow that crits.",
+            "zh-rCN": "开始转暴击，弓带暴击再点。"
+          }
+        },
+        {
+          "names": [
+            "Charisma"
+          ],
+          "why": {
+            "en": "Room for the auras.",
+            "zh-rCN": "腾出光环保留。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "Elemental damage and attack speed. Crit chance once you turn to crit.",
+            "zh-rCN": "元素附加加攻速；转暴击时再要暴击率。"
+          },
+          "bases": [
+            "Spine Bow",
+            "Imperial Bow"
+          ],
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|Adds # to # Cold Damage (Local)",
+              "explicit|Adds # to # Lightning Damage (Local)",
+              "explicit|Adds # to # Fire Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)"
+            ],
+            "atLeast": 3
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "A crit bow with elemental damage, the first thing to spend on.",
+            "zh-rCN": "带元素附加的暴击弓，钱先花在这里。"
+          },
+          "bases": [
+            "Spine Bow"
+          ],
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|Adds # to # Cold Damage (Local)",
+              "explicit|Adds # to # Lightning Damage (Local)",
+              "explicit|Adds # to # Fire Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)",
+              "explicit|#% increased Critical Strike Chance"
+            ],
+            "atLeast": 4
+          },
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Quiver",
+            "zh-rCN": "箭袋"
+          },
+          "want": {
+            "en": "Added damage and life.",
+            "zh-rCN": "附加伤害和生命。"
+          },
+          "search": {
+            "category": "armour.quiver",
+            "stats": [
+              "explicit|Adds # to # Cold Damage to Attacks",
+              "explicit|Adds # to # Lightning Damage to Attacks",
+              "explicit|Adds # to # Fire Damage to Attacks",
+              "pseudo|+# total maximum Life"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Five or six links before stats.",
+            "zh-rCN": "先要五连或六连，再看属性。"
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Body armour",
+            "zh-rCN": "胸甲"
+          },
+          "want": {
+            "en": "Evasion, suppression and cold damage in one.",
+            "zh-rCN": "闪避、法术压制、冰霜伤害都有。"
+          },
+          "uniques": [
+            "Hyrri's Ire"
+          ],
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Rings and amulet",
+            "zh-rCN": "戒指与项链"
+          },
+          "want": {
+            "en": "Fill resistances first, then added damage.",
+            "zh-rCN": "先补抗性，再补附加伤害。"
+          },
+          "search": {
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Cold Damage to Attacks",
+              "explicit|Adds # to # Lightning Damage to Attacks",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "res",
+          "text": {
+            "en": "Fire, cold and lightning resistance at 75% before the first yellow maps.",
+            "zh-rCN": "打黄图前火、冰、电抗性到 75%。"
+          }
+        },
+        {
+          "id": "swap",
+          "text": {
+            "en": "Swap to {gem:Ice Shot} when its level has caught up and the five links are there. Until then stay on {gem:Lightning Arrow}.",
+            "zh-rCN": "{gem:Ice Shot} 等级跟上、五连到手再换，之前继续用 {gem:Lightning Arrow}。"
+          }
+        },
+        {
+          "id": "lab3",
+          "text": {
+            "en": "Run the third Labyrinth for {passive:Gathering Winds}.",
+            "zh-rCN": "打第三次帝王试炼，拿 {passive:Gathering Winds}。"
+          }
+        },
+        {
+          "id": "trigger",
+          "text": {
+            "en": "Shoot at a wall for a few seconds: all three groups should go off.",
+            "zh-rCN": "对空地射几秒，三组都应该触发。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "A group stopped triggering after a ring change.",
+            "zh-rCN": "换了戒指后有一组不触发了。"
+          },
+          "fix": {
+            "en": "A lower cost on the pressed skill spends less mana. Put the cost back, or use cheaper triggered skills.",
+            "zh-rCN": "主技能消耗降了，花的魔力就少。把消耗加回来，或换便宜的触发技能。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Sudden deaths.",
+            "zh-rCN": "突然暴毙。"
+          },
+          "fix": {
+            "en": "Life and {gem:Grace} first; stop swapping defence for damage.",
+            "zh-rCN": "先补生命，开着 {gem:Grace}，别再拿防御换伤害。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "late",
+      "name": {
+        "en": "Red maps on",
+        "zh-rCN": "红图以后"
+      },
+      "from": 80,
+      "to": 95,
+      "acts": [],
+      "goal": {
+        "en": "Full crit, the last Labyrinth, evasion and suppression.",
+        "zh-rCN": "全暴击，第四次帝王试炼，堆闪避和法术压制。"
+      },
+      "links": [
+        {
+          "gems": [
+            "Ice Shot",
+            "Mirage Archer",
+            "Trinity",
+            "Elemental Damage with Attacks",
+            "Increased Critical Damage",
+            "Inspiration"
+          ],
+          "role": {
+            "en": "The skill you press.",
+            "zh-rCN": "主按技能。"
+          },
+          "only": "start"
+        },
+        {
+          "gems": [
+            "Vaal Ice Shot",
+            "Mirage Archer",
+            "Trinity",
+            "Elemental Damage with Attacks",
+            "Increased Critical Damage",
+            "Inspiration"
+          ],
+          "role": {
+            "en": "The same, with the Vaal skill for bosses.",
+            "zh-rCN": "同上，瓦尔技能留给首领。"
+          },
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Frenzy",
+            "Power Charge On Critical"
+          ],
+          "role": {
+            "en": "Both kinds of charge.",
+            "zh-rCN": "两种球。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Lightning Arrow",
+            "Ensnaring Arrow"
+          ],
+          "role": {
+            "en": "Triggers by itself.",
+            "zh-rCN": "自动触发。"
+          }
+        },
+        {
+          "gems": [
+            "Manaforged Arrows",
+            "Rain of Arrows",
+            "Burning Arrow"
+          ],
+          "role": {
+            "en": "Triggers by itself.",
+            "zh-rCN": "自动触发。"
+          },
+          "only": "start"
+        },
+        {
+          "gems": [
+            "Sniper's Mark",
+            "Mark On Hit"
+          ],
+          "role": {
+            "en": "The mark goes on by itself.",
+            "zh-rCN": "印记自动上。"
+          },
+          "only": "start"
+        },
+        {
+          "gems": [
+            "Sniper's Mark",
+            "Mark On Hit",
+            "Cast when Damage Taken",
+            "Immortal Call"
+          ],
+          "role": {
+            "en": "The mark, and a guard skill when you are hit.",
+            "zh-rCN": "印记自动上，挨打自动开守护。"
+          },
+          "only": "rich"
+        },
+        {
+          "gems": [
+            "Precision"
+          ],
+          "role": {
+            "en": "For crit; at the level the mana allows.",
+            "zh-rCN": "补暴击，等级看魔力。"
+          }
+        },
+        {
+          "gems": [
+            "Grace"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Anger"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Dash"
+          ],
+          "role": {
+            "en": "To get out of the way.",
+            "zh-rCN": "躲技能。"
+          }
+        }
+      ],
+      "passives": [
+        {
+          "names": [
+            "Lethality",
+            "Ballistics"
+          ],
+          "why": {
+            "en": "Damage once crit is there.",
+            "zh-rCN": "暴击成型后补伤害。"
+          }
+        },
+        {
+          "names": [
+            "Revenge of the Hunted",
+            "Blood Drinker"
+          ],
+          "why": {
+            "en": "To finish the tree.",
+            "zh-rCN": "天赋树收尾。"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slot": {
+            "en": "Bow",
+            "zh-rCN": "弓"
+          },
+          "want": {
+            "en": "Three elemental damages, attack speed and crit chance on one bow.",
+            "zh-rCN": "一把弓上有三条元素附加、攻速和暴击率。"
+          },
+          "bases": [
+            "Spine Bow"
+          ],
+          "search": {
+            "category": "weapon.bow",
+            "stats": [
+              "explicit|Adds # to # Cold Damage (Local)",
+              "explicit|Adds # to # Lightning Damage (Local)",
+              "explicit|Adds # to # Fire Damage (Local)",
+              "explicit|#% increased Attack Speed (Local)",
+              "explicit|#% increased Critical Strike Chance"
+            ],
+            "atLeast": 4
+          }
+        },
+        {
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "Life, evasion and suppression.",
+            "zh-rCN": "生命、闪避、法术压制。"
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "One more level on the gems in it.",
+            "zh-rCN": "里面的宝石多 1 级。"
+          },
+          "uniques": [
+            "Black Sun Crest"
+          ],
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Life, resistances and added damage.",
+            "zh-rCN": "生命、抗性、附加伤害。"
+          },
+          "only": "start"
+        },
+        {
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "Attributes become resistances and penetration. Every other piece must then bring attributes: change them together.",
+            "zh-rCN": "属性变成抗性和穿透。其他部位都要改堆属性，要换就一起换。"
+          },
+          "uniques": [
+            "Crystallised Omniscience"
+          ],
+          "only": "rich"
+        },
+        {
+          "slot": {
+            "en": "Boots",
+            "zh-rCN": "鞋子"
+          },
+          "want": {
+            "en": "Movement speed, life, resistances.",
+            "zh-rCN": "移速、生命、抗性。"
+          },
+          "search": {
+            "category": "armour.boots",
+            "stats": [
+              "explicit|#% increased Movement Speed",
+              "pseudo|+# total maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "lab4",
+          "text": {
+            "en": "Run the last Labyrinth for {passive:Focal Point}.",
+            "zh-rCN": "打第四次帝王试炼，拿 {passive:Focal Point}。"
+          }
+        },
+        {
+          "id": "chaos",
+          "text": {
+            "en": "Bring chaos resistance up from below zero.",
+            "zh-rCN": "把混沌抗性从负数补上来。"
+          }
+        },
+        {
+          "id": "reflect",
+          "text": {
+            "en": "Read a map before you open it: do not run elemental reflect.",
+            "zh-rCN": "开图前看词缀，不打元素反射。"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "problem": {
+            "en": "Much damage on paper, little in fights.",
+            "zh-rCN": "面板高，实战低。"
+          },
+          "fix": {
+            "en": "Check the charges and the mark are up; both come from triggers.",
+            "zh-rCN": "看球和印记有没有挂上，它们都靠触发。"
+          }
+        },
+        {
+          "problem": {
+            "en": "Nothing left to buy but damage does not rise.",
+            "zh-rCN": "买了一圈伤害不涨。"
+          },
+          "fix": {
+            "en": "Compare bows in the build editor before you buy the next one.",
+            "zh-rCN": "买下一把弓前，先在构筑编辑器里比较。"
+          }
+        }
+      ]
+    }
+  ],
+  "unverified": [
+    {
+      "en": "The level and moment to swap from {gem:Lightning Arrow} to {gem:Ice Shot} are our own judgement; swap later if it feels weak.",
+      "zh-rCN": "什么时候从 {gem:Lightning Arrow} 换到 {gem:Ice Shot} 是我们自己的判断，觉得弱就晚点换。"
+    },
+    {
+      "en": "That each {gem:Manaforged Arrows} group counts the mana on its own follows from its wording, but we have not tested it.",
+      "zh-rCN": "每组 {gem:Manaforged Arrows} 各自计算魔力，是按宝石描述推断的，没有实测。"
+    },
+    {
+      "en": "The order of the ascendancy and passives is ours: the characters it is based on show what they took, not when.",
+      "zh-rCN": "升华和天赋的先后是我们排的：参考的角色只能看到点了什么，看不到顺序。"
+    },
+    {
+      "en": "The three-group setup is an earlier league's, put together with a 3.30 character's gear and passives.",
+      "zh-rCN": "三组触发的搭配来自更早的赛季，装备和天赋参考的是 3.30 的角色。"
+    }
+  ]
+}

@@ -678,6 +678,54 @@ patch:
     resetAsk: The colours and marks you changed are replaced by the defaults.
 
 leveling:
+  build:
+    title: Build guide
+    campaign: Campaign
+    choose: Choose a build
+    chooseHint: One guide from the first area to maps, with the links, gear and passives of each stage.
+    game: Game
+    class: Class
+    none: No guide for this game yet.
+    other: Another build
+    variant: Variant
+    start: League start
+    rich: With currency
+    show: Show
+    full: Full guide
+    brief: Setup only
+    stages: Stages
+    levels: "Level %{from} to %{to}"
+    here: You are here
+    links: Gem links
+    steps: What to do
+    gear: Gear
+    passives: Passives
+    wrong: What goes wrong
+    about: The build
+    rotation: Buttons
+    mechanics: How it works
+    ascendancy: Ascendancy
+    judge: Is it for you
+    strengths: Strengths
+    weaknesses: Weaknesses
+    unverified: Not verified
+    checked: "Checked for %{patch} on %{date}"
+    tencent: "This guide is for %{patch}. Tencent's client may not have all of it yet; its names and trade links are Tencent's."
+    set: "Weapon set %{n}"
+    again: Untick all steps
+    open: Open the guide
+    nowHint: Pick a build to see what it wants in each act, beside the campaign.
+    fromLevel: "From level %{level}"
+    buy: "Find %{name} on the trade site"
+    search: Search
+    noLeague: The trade site's league is not known yet. Choose one in the title bar.
+    given: "reward of %{quest}, %{act}"
+    sold: "%{npc} sells it after %{quest}, %{act}"
+    traded: from other players
+    uncutSkill: "uncut skill gem of level %{n} or more"
+    uncutSpirit: "uncut Spirit gem of level %{n} or more"
+    uncutSupport: "uncut support gem of level %{n} or more"
+    fromAscendancy: given by the ascendancy
   map: Map
   noMap: No map of this area's layout.
   mapHint: "The maps are Exile UI's (Lailloken, MIT), as the game draws its map. The game makes one of an area's layouts: press the picture that looks like your map (the in-game map, Tab) where you came in, then further in if asked, down to the whole layout."

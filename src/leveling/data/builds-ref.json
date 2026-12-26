@@ -1,0 +1,1194 @@
+{
+ "poe1": {
+  "pob": "2.69.1",
+  "tree": "3_30",
+  "gems": {
+   "Added Cold Damage": {
+    "id": "Metadata/Items/Gems/SupportGemAddedColdDamage",
+    "color": "dex",
+    "support": true,
+    "level": 8,
+    "text": "Supports any skill that hits enemies."
+   },
+   "Anger": {
+    "id": "Metadata/Items/Gems/SkillGemAnger",
+    "color": "str",
+    "support": false,
+    "level": 24,
+    "text": "Casts an aura that adds fire damage to the attacks and spells of you and your allies."
+   },
+   "Blast Rain": {
+    "id": "Metadata/Items/Gems/SkillGemBlastRain",
+    "color": "dex",
+    "support": false,
+    "level": 28,
+    "text": "Fires arrows up in the air, to rain down in an area. Each arrow deals area damage around where it lands, and they will all overlap on the targeted location."
+   },
+   "Blink Arrow": {
+    "id": "Metadata/Items/Gems/SkillGemBlinkArrow",
+    "color": "dex",
+    "support": false,
+    "level": 10,
+    "text": "Fires an arrow at the target destination. When the arrow lands, you are teleported to it and a clone is summoned at your old location. The clone is a minion that uses your bow and quiver."
+   },
+   "Burning Arrow": {
+    "id": "Metadata/Items/Gems/SkillGemBurningArrow",
+    "color": "dex",
+    "support": false,
+    "level": 1,
+    "text": "Fires a burning arrow that deals fire damage and has a chance to ignite."
+   },
+   "Cast when Damage Taken": {
+    "id": "Metadata/Items/Gems/SupportGemCastOnDamageTaken",
+    "color": "str",
+    "support": true,
+    "level": 38,
+    "text": "Each supported spell skill will track damage you take, and be triggered when the total damage taken reaches a threshold. Cannot support skills used by totems, traps, or mines. Vaal skills, channelling skills, and skills with a reservation cannot be triggered."
+   },
+   "Dash": {
+    "id": "Metadata/Items/Gems/SkillGemDash",
+    "color": "dex",
+    "support": false,
+    "level": 4,
+    "text": "Performs a series of quick teleports towards a targeted location. If using the \"Attack in Place\" option, the direction is reversed. Shares a cooldown with other Blink skills."
+   },
+   "Elemental Damage with Attacks": {
+    "id": "Metadata/Items/Gems/SupportGemWeaponElementalDamage",
+    "color": "str",
+    "support": true,
+    "level": 18,
+    "text": "Supports attack skills."
+   },
+   "Ensnaring Arrow": {
+    "id": "Metadata/Items/Gems/SkillGemEnsnaringArrow",
+    "color": "dex",
+    "support": false,
+    "level": 16,
+    "text": "Fires an arrow that remains in the ground behind its final target, tethering that enemy to it. Ensnared enemies have less movement speed while trying to break the snare. The snare will break if they leave the area of effect."
+   },
+   "Frenzy": {
+    "id": "Metadata/Items/Gems/SkillGemFrenzy",
+    "color": "dex",
+    "support": false,
+    "level": 16,
+    "text": "Performs an attack with a ranged weapon that gives the character a frenzy charge if it hits. Frenzy charges increase your attack speed."
+   },
+   "Galvanic Arrow": {
+    "id": "Metadata/Items/Gems/SkillGemShrapnelShot",
+    "color": "dex",
+    "support": false,
+    "level": 1,
+    "text": "Fire a trio of electrical arrows that quickly dissipate, vanishing shortly after being loosed. The arrows are fired with such force that they create a burst of lightning, damaging enemies in a cone in front of you."
+   },
+   "Grace": {
+    "id": "Metadata/Items/Gems/SkillGemGrace",
+    "color": "dex",
+    "support": false,
+    "level": 24,
+    "text": "Casts an aura that grants evasion to you and your allies."
+   },
+   "Herald of Ice": {
+    "id": "Metadata/Items/Gems/SkillGemHeraldOfIce",
+    "color": "dex",
+    "support": false,
+    "level": 16,
+    "text": "Grants a buff adding cold damage to spells and attacks. If you shatter an enemy, this skill will cause them to explode and deal AoE cold damage to enemies near them. This damage is not affected by modifiers to spell damage."
+   },
+   "Ice Shot": {
+    "id": "Metadata/Items/Gems/SkillGemIceShot",
+    "color": "dex",
+    "support": false,
+    "level": 1,
+    "text": "Fires an arrow that converts some physical damage to cold on its target and converts all physical damage to cold in a cone behind that target."
+   },
+   "Immortal Call": {
+    "id": "Metadata/Items/Gems/SkillGemImmortalCall",
+    "color": "str",
+    "support": false,
+    "level": 34,
+    "text": "Take less Physical and Elemental Damage for a short time. Consumes up to 5 Endurance Charges to lengthen the buff and further lessen Physical Damage taken. Shares a cooldown with other Guard skills."
+   },
+   "Increased Critical Damage": {
+    "id": "Metadata/Items/Gems/SupportGemIncreasedCriticalDamage",
+    "color": "int",
+    "support": true,
+    "level": 18,
+    "text": "Supports any skill that hits enemies."
+   },
+   "Inspiration": {
+    "id": "Metadata/Items/Gems/SupportGemReducedMana",
+    "color": "str",
+    "support": true,
+    "level": 31,
+    "text": "Supports any skill. Minions, Totems, Traps and Mines cannot gain Inspiration Charges."
+   },
+   "Lightning Arrow": {
+    "id": "Metadata/Items/Gems/SkillGemLightningArrow",
+    "color": "dex",
+    "support": false,
+    "level": 12,
+    "text": "Fires a charged arrow which damages enemies by causing them to be struck by a bolt of lightning, which also damages a number of surrounding enemies."
+   },
+   "Manaforged Arrows": {
+    "id": "Metadata/Items/Gems/SupportGemManaforgedArrows",
+    "color": "dex",
+    "support": true,
+    "level": 8,
+    "text": "Supports bow attack skills, causing them to trigger when you've spent enough mana in total on other bow attacks. Cannot modify the skills of minions. Cannot support totems, traps, mines, Vaal skills, or channelling skills"
+   },
+   "Mark On Hit": {
+    "id": "Metadata/Items/Gems/SupportGemMarkOnHit",
+    "color": "dex",
+    "support": true,
+    "level": 38,
+    "text": "Supports mark curse skills."
+   },
+   "Mirage Archer": {
+    "id": "Metadata/Items/Gems/SupportGemMirageArcher",
+    "color": "dex",
+    "support": true,
+    "level": 4,
+    "text": "Supports attack skills that can be used with bows. Supported skills can only be used with bows. Cannot support Vaal skills, minion skills, movement skills, or skills used by totems, traps, or mines."
+   },
+   "Momentum": {
+    "id": "Metadata/Items/Gems/SupportGemOnslaught",
+    "color": "dex",
+    "support": true,
+    "level": 1,
+    "text": "Supports attack skills that aren't triggered."
+   },
+   "Multiple Projectiles": {
+    "id": "Metadata/Items/Gems/SupportGemLesserMultipleProjectiles",
+    "color": "dex",
+    "support": true,
+    "level": 8,
+    "text": "Supports projectile skills."
+   },
+   "Power Charge On Critical": {
+    "id": "Metadata/Items/Gems/SupportGemPowerChargeOnCrit",
+    "color": "int",
+    "support": true,
+    "level": 18,
+    "text": "Supports any skill that hits enemies."
+   },
+   "Precision": {
+    "id": "Metadata/Items/Gems/SkillGemPrecision",
+    "color": "dex",
+    "support": false,
+    "level": 10,
+    "text": "Casts an aura that grants accuracy and critical strike chance to you and your allies."
+   },
+   "Rain of Arrows": {
+    "id": "Metadata/Items/Gems/SkillGemRainOfArrows",
+    "color": "dex",
+    "support": false,
+    "level": 12,
+    "text": "Fires multiple arrows into the air, to land in sequence after a delay, starting at the targeted location and spreading outwards in all directions. Each arrow deals damage in an area around it. Half of the arrows will land directly on targets if there are targets in their range."
+   },
+   "Returning Projectiles": {
+    "id": "Metadata/Items/Gems/SupportGemReturningProjectiles",
+    "color": "dex",
+    "support": true,
+    "level": 38,
+    "text": "Supports projectile skills."
+   },
+   "Shrapnel Ballista": {
+    "id": "Metadata/Items/Gems/SkillGemShrapnelBallista",
+    "color": "dex",
+    "support": false,
+    "level": 4,
+    "text": "Summons a ballista totem that fires multiple arrows with extreme force, breaking them apart into shrapnel. Enemies can be hit by multiple arrows from the same attack. Requires a Bow."
+   },
+   "Sniper's Mark": {
+    "id": "Metadata/Items/Gems/SkillGemProjectileWeakness",
+    "color": "dex",
+    "support": false,
+    "level": 4,
+    "text": "Curses a single enemy, increasing the damage they take from projectiles, and making projectiles split when hitting them, to hit other targets around them. You can only have one Mark at a time."
+   },
+   "Storm Rain": {
+    "id": "Metadata/Items/Gems/SkillGemStormRain",
+    "color": "dex",
+    "support": false,
+    "level": 28,
+    "text": "Fires an arrow into the air to land at a targeted location, dealing area damage. The arrow sticks in the ground where it lands, and periodically fires a beam of lightning to another arrow near it, dealing area damage between them."
+   },
+   "Trinity": {
+    "id": "Metadata/Items/Gems/SupportGemTrinity",
+    "color": "int",
+    "support": true,
+    "level": 18,
+    "text": "Supports skills that hit enemies, causing them to gain bonuses while you have resonance of all three elements, and to grant resonance of elements other than the highest one in a hit. There is a maximum of 50 Resonance for each Element. Cannot support triggered skills, instant skills, orb skills, brands, skills with a reservation, or skills used by totems, traps, or mines. Cannot modify the skills of minions."
+   },
+   "Vaal Ice Shot": {
+    "id": "Metadata/Items/Gems/SkillGemVaalIceShot",
+    "color": "dex",
+    "support": false,
+    "level": 1,
+    "text": "Fires an arrow that converts some physical damage to cold on its target and converts all physical damage to cold in a cone behind that target. When you use this skill, it summons a squad of Mirage Sharpshooters for a duration. Cannot be used by Totems, Traps, or Mines."
+   }
+  },
+  "passives": {
+   "Acuity": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/accuracydex.png",
+    "stats": [
+     "6% increased Attack Speed",
+     "+100 to Accuracy Rating",
+     "20% increased Accuracy Rating"
+    ]
+   },
+   "Ballistics": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/perfectaim.png",
+    "stats": [
+     "20% increased Projectile Speed",
+     "20% increased Projectile Damage",
+     "+20 to Dexterity"
+    ]
+   },
+   "Blood Drinker": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/lifeleech.png",
+    "stats": [
+     "10% increased maximum Life",
+     "Recover 2% of Life on Kill"
+    ]
+   },
+   "Charisma": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/authority.png",
+    "stats": [
+     "16% increased Mana Reservation Efficiency of Skills",
+     "6% increased effect of Non-Curse Auras from your Skills"
+    ]
+   },
+   "Endless Munitions": {
+    "kind": "ascendancy",
+    "icon": "Art/2DArt/SkillIcons/passives/Additionalprojectile.png",
+    "stats": [
+     "Skills fire 2 additional Projectiles"
+    ]
+   },
+   "Fervour": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/chargedex.png",
+    "stats": [
+     "+1 to Maximum Frenzy Charges"
+    ]
+   },
+   "Focal Point": {
+    "kind": "ascendancy",
+    "icon": "Art/2DArt/SkillIcons/passives/Mark.png",
+    "stats": [
+     "75% increased Effect of your Marks",
+     "25% less Damage taken from other Enemies near your Marked Enemy",
+     "Your Mark Transfers to another Enemy within 3 metres when Marked Enemy dies"
+    ]
+   },
+   "Frenetic": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/chargedex.png",
+    "stats": [
+     "+1 to Maximum Frenzy Charges"
+    ]
+   },
+   "Gathering Winds": {
+    "kind": "ascendancy",
+    "icon": "Art/2DArt/SkillIcons/passives/DeadEye/GatherWinds.png",
+    "stats": [
+     "Gain 1 Gale Force when you use a Skill\r",
+     "10% increased Effect of Tailwind on you per Gale Force",
+     "You and nearby Allies have Tailwind"
+    ]
+   },
+   "Heart of Oak": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/HeartoftheOak.png",
+    "stats": [
+     "8% increased maximum Life",
+     "20% chance to Avoid being Stunned",
+     "Regenerate 2% of Life per Second if you've used a Life Flask in the past 10 seconds"
+    ]
+   },
+   "Heartseeker": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/heartseeker.png",
+    "stats": [
+     "+30% to Critical Strike Multiplier"
+    ]
+   },
+   "Herbalism": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/arcaneefficiency.png",
+    "stats": [
+     "10% increased maximum Life",
+     "30% increased Flask Recovery rate"
+    ]
+   },
+   "King of the Hill": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/kingofthehill.png",
+    "stats": [
+     "100% increased Critical Strike Chance with Bows"
+    ]
+   },
+   "Lethality": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/heartpierce.png",
+    "stats": [
+     "Projectile Attack Skills have 50% increased Critical Strike Chance",
+     "Projectile Attack Skills have +30% to Critical Strike Multiplier"
+    ]
+   },
+   "Longshot": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/BarragingProjectilesNotable.png",
+    "stats": [
+     "30% increased Projectile Speed",
+     "Projectiles gain Damage as they travel farther, dealing up\r",
+     "to 60% increased Damage with Hits to targets"
+    ]
+   },
+   "Master Fletcher": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/masterfletcher.png",
+    "stats": [
+     "Bow Attacks fire an additional Arrow"
+    ]
+   },
+   "Multishot": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/GreenProjectileAttackNotable.png",
+    "stats": [
+     "Attacks fire an additional Projectile"
+    ]
+   },
+   "Quickstep": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/quickstep.png",
+    "stats": [
+     "+10% chance to Suppress Spell Damage",
+     "6% increased Movement Speed"
+    ]
+   },
+   "Revenge of the Hunted": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/revengeofthehunted.png",
+    "stats": [
+     "18% increased Evasion Rating",
+     "10% increased maximum Life",
+     "+10% chance to Suppress Spell Damage while on Full Life"
+    ]
+   },
+   "Ricochet": {
+    "kind": "ascendancy",
+    "icon": "Art/2DArt/SkillIcons/passives/DeadEye/Ricochet.png",
+    "stats": [
+     "Skills Chain +1 times",
+     "Projectiles have 30% chance to be able to Chain when colliding with terrain"
+    ]
+   },
+   "Thick Skin": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/thickskin.png",
+    "stats": [
+     "10% increased maximum Life",
+     "8% chance to Avoid Elemental Ailments"
+    ]
+   },
+   "Thrill of Battle": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/ReducedManaNotable.png",
+    "stats": [
+     "Gain 2 Mana per Enemy Hit with Attacks",
+     "25% increased Cost Efficiency of Attacks"
+    ]
+   }
+  },
+  "uniques": {
+   "Black Sun Crest": {
+    "base": "Lacquered Helmet",
+    "level": 51
+   },
+   "Crystallised Omniscience": {
+    "base": "Onyx Amulet",
+    "level": 61
+   },
+   "Goldrim": {
+    "base": "Leather Cap",
+    "level": 1
+   },
+   "Hyrri's Ire": {
+    "base": "Zodiac Leather",
+    "level": 65
+   },
+   "Karui Ward": {
+    "base": "Jade Amulet",
+    "level": 5
+   },
+   "Quill Rain": {
+    "base": "Short Bow",
+    "level": 5
+   },
+   "Silverbranch": {
+    "base": "Crude Bow",
+    "level": 1
+   },
+   "Storm Cloud": {
+    "base": "Long Bow",
+    "level": 9
+   },
+   "Tabula Rasa": {
+    "base": "Simple Robe",
+    "level": 1
+   },
+   "Wanderlust": {
+    "base": "Wool Shoes",
+    "level": 1
+   }
+  },
+  "bases": {
+   "Composite Bow": {
+    "level": 14
+   },
+   "Compound Bow": {
+    "level": 41
+   },
+   "Imperial Bow": {
+    "level": 66
+   },
+   "Ivory Bow": {
+    "level": 47
+   },
+   "Long Bow": {
+    "level": 9
+   },
+   "Recurve Bow": {
+    "level": 18
+   },
+   "Reflex Bow": {
+    "level": 36
+   },
+   "Royal Bow": {
+    "level": 28
+   },
+   "Short Bow": {
+    "level": 5
+   },
+   "Spine Bow": {
+    "level": 64
+   },
+   "Thicket Bow": {
+    "level": 56
+   }
+  },
+  "stats": {
+   "explicit|#% increased Attack Speed (Local)": "explicit.stat_210067635",
+   "explicit|#% increased Critical Strike Chance": "explicit.stat_2375316951",
+   "explicit|#% increased Movement Speed": "explicit.stat_2250533757",
+   "explicit|Adds # to # Cold Damage (Local)": "explicit.stat_1037193709",
+   "explicit|Adds # to # Cold Damage to Attacks": "explicit.stat_4067062424",
+   "explicit|Adds # to # Fire Damage (Local)": "explicit.stat_709508406",
+   "explicit|Adds # to # Fire Damage to Attacks": "explicit.stat_1573130764",
+   "explicit|Adds # to # Lightning Damage (Local)": "explicit.stat_3336890334",
+   "explicit|Adds # to # Lightning Damage to Attacks": "explicit.stat_1754445556",
+   "pseudo|+# total maximum Life": "pseudo.pseudo_total_life",
+   "pseudo|+#% total Elemental Resistance": "pseudo.pseudo_total_elemental_resistance"
+  }
+ },
+ "poe2": {
+  "pob": "0.28.1",
+  "tree": "1_0",
+  "gems": {
+   "Berserk": {
+    "id": "Metadata/Items/Gem/SkillGemBerserk",
+    "color": "str",
+    "support": false,
+    "level": 58,
+    "tier": 14,
+    "spirit": true,
+    "text": "While active, strengthens your Rage, but causes you to lose Life while not losing Rage."
+   },
+   "Bidding I": {
+    "id": "Metadata/Items/Gem/SupportGemBidding",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 2,
+    "text": "Supports Minion Skills. Supported Minions deal more damage and have increased Cooldown Recovery Rate with Command Skills."
+   },
+   "Bidding II": {
+    "id": "Metadata/Items/Gem/SupportGemBiddingTwo",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 4,
+    "text": "Supports Minion Skills. Supported Minions deal more damage and have increased Cooldown Recovery Rate with Command Skills."
+   },
+   "Brutality I": {
+    "id": "Metadata/Items/Gems/SupportGemBrutality",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 1,
+    "text": "Supports any Skill that deals damage, boosting its Physical damage at the expense of all other Damage Types."
+   },
+   "Brutality II": {
+    "id": "Metadata/Items/Gems/SupportGemBrutalityTwo",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 2,
+    "text": "Supports any Skill that deals damage, boosting its Physical damage at the expense of all other Damage Types."
+   },
+   "Cannibalism II": {
+    "id": "Metadata/Items/Gems/SupportGemCannibalismTwo",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 4,
+    "spirit": true,
+    "text": "Supports Persistent Buff Skills, causing you to recover Life on kill while the Skill is active."
+   },
+   "Charged Mark": {
+    "id": "Metadata/Items/Gems/SupportGemChargedMark",
+    "color": "dex",
+    "support": true,
+    "level": 1,
+    "tier": 5,
+    "text": "Supports Mark Skills, causing them to Trigger Charged Mark when they are Activated. Charged Mark creates Shocked Ground at the target's location."
+   },
+   "Clarity II": {
+    "id": "Metadata/Items/Gems/SupportGemClarityTwo",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 4,
+    "spirit": true,
+    "text": "Supports Persistent Buff Skills, causing you to gain increased Mana Regeneration while the Skill is active."
+   },
+   "Close Combat II": {
+    "id": "Metadata/Items/Gems/SupportGemCloseCombatTwo",
+    "color": "dex",
+    "support": true,
+    "level": 1,
+    "tier": 5,
+    "text": "Supports Attacks that Hit, causing them to deal more damage to targets based on how close they are to you."
+   },
+   "Cold Attunement": {
+    "id": "Metadata/Items/Gems/SupportGemColdInfusion",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 1,
+    "text": "Supports any Skill that Hits, causing it to Gain Cold damage but deal less Fire and Lightning damage."
+   },
+   "Cold Exposure": {
+    "id": "Metadata/Items/Gems/SupportGemColdExposure",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 4,
+    "text": "Supports any Skill that Hits, causing it to inflict Exposure when it inflicts Freeze."
+   },
+   "Concentrated Area": {
+    "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 1,
+    "text": "Supports any Skill with an area of effect, causing that area to be smaller but any area damage it deals to be higher."
+   },
+   "Deliberation": {
+    "id": "Metadata/Items/Gem/SupportGemDeliberation",
+    "color": "dex",
+    "support": true,
+    "level": 1,
+    "tier": 3,
+    "text": "Supports Skills that can be used while moving, causing you to move slower while using them, but granting more damage in exchange."
+   },
+   "Efficiency II": {
+    "id": "Metadata/Items/Gems/SupportGemInspirationTwo",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 4,
+    "text": "Supports any Skill with a cost, making it cost less to use. Cannot Support Skills which reserve Spirit."
+   },
+   "Elemental Armament I": {
+    "id": "Metadata/Items/Gems/SupportGemPrimalArmament",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 1,
+    "text": "Supports Attacks that Hit, causing them to deal more Elemental damage."
+   },
+   "Elemental Armament II": {
+    "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 2,
+    "text": "Supports Attacks that Hit, causing them to deal more Elemental damage."
+   },
+   "Elemental Confluence": {
+    "id": "Metadata/Items/Gems/SupportGemPrimalArmamentThree",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 5,
+    "text": "Supports Attacks that Hit, causing them to deal more Elemental damage and to deal more damage for each Elemental Ailment on targets they Hit. Supported Skills cannot themselves inflict Elemental Ailments."
+   },
+   "Elemental Focus": {
+    "id": "Metadata/Items/Gems/SupportGemElementalFocus",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 3,
+    "text": "Supports any Skill that Hits, causing it to deal more Elemental damage but be unable to inflict Elemental Ailments."
+   },
+   "Elemental Penetration": {
+    "id": "Metadata/Items/Gems/SupportGemElementalPenetration",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 2,
+    "text": "Supports any Skill that Hits, making those Hits Penetrate target Elemental resistances."
+   },
+   "Eternal Mark": {
+    "id": "Metadata/Items/Gems/SupportGemEternalMark",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 3,
+    "text": "Supports Mark Skills, causing them to not be Consumed the first time they are Activated."
+   },
+   "Eternal Rage": {
+    "id": "Metadata/Items/Gems/SkillGemEternalRage",
+    "color": "str",
+    "support": false,
+    "level": 58,
+    "tier": 14,
+    "spirit": true,
+    "text": "While active, you constantly regenerate Rage."
+   },
+   "Explosive Grenade": {
+    "id": "Metadata/Items/Gem/SkillGemExplosiveGrenade",
+    "color": "str",
+    "support": false,
+    "level": 1,
+    "tier": 1,
+    "text": "Fire a bouncing Grenade that unleashes a devastating fiery blast when its fuse expires."
+   },
+   "Fire Mastery": {
+    "id": "Metadata/Items/Gems/SupportGemFireMastery",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 5,
+    "text": "Supports Fire Skills, granting them an additional level. Cannot Support Skills which do not have levels."
+   },
+   "Fragmentation Rounds": {
+    "id": "Metadata/Items/Gem/SkillGemFragmentationRounds",
+    "color": "str",
+    "support": false,
+    "level": 1,
+    "tier": 1,
+    "text": "Load your Crossbow with Piercing bolts that fragment in flight. Bolts that hit a Frozen enemy Consume the Freeze and cause an explosion of shrapnel. Bolts that hit an Ice Crystal cause it to explode. These fragments can Merge."
+   },
+   "Freeze": {
+    "id": "Metadata/Items/Gems/SupportGemGlaciation",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 2,
+    "text": "Supports any Skill that Hits, making it more effective at Freezing targets."
+   },
+   "Freezing Mark": {
+    "id": "Metadata/Items/Gem/SkillGemFreezingMark",
+    "color": "dex",
+    "support": false,
+    "level": 22,
+    "tier": 7,
+    "text": "Mark a target, making them more susceptible to being Frozen. When the Marked target is Frozen, the Mark Activates, granting you a Buff which gives extra Cold damage and Consuming the Mark. Marking another target while you have the Buff will remove the Buff."
+   },
+   "Herald of Ash": {
+    "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+    "color": "str",
+    "support": false,
+    "level": 10,
+    "tier": 4,
+    "spirit": true,
+    "text": "While active, enemies you sufficiently Overkill with non-Herald Attacks will cause an explosion that Ignites nearby enemies based on the Overkill damage dealt."
+   },
+   "Herald of Ice": {
+    "id": "Metadata/Items/Gems/SkillGemHeraldOfIce",
+    "color": "dex",
+    "support": false,
+    "level": 10,
+    "tier": 4,
+    "spirit": true,
+    "text": "While active, Shattering an enemy with a non-Herald Attack Hit will cause an icy explosion that deals Attack damage to surrounding enemies."
+   },
+   "Ice Bite I": {
+    "id": "Metadata/Items/Gems/SupportGemIceBite",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 1,
+    "text": "Supports damaging Skills and Warcries you use or Trigger yourself. Freezing a target with Supported Skills grants a Buff that infuses your damage with Cold for a short time."
+   },
+   "Ice Bite II": {
+    "id": "Metadata/Items/Gems/SupportGemIceBiteTwo",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 3,
+    "text": "Supports damaging Skills and Warcries you use or Trigger yourself. Freezing a target with Supported Skills grants a Buff that infuses your damage with Cold for a short time."
+   },
+   "Longshot II": {
+    "id": "Metadata/Items/Gems/SupportGemLongshotTwo",
+    "color": "dex",
+    "support": true,
+    "level": 1,
+    "tier": 3,
+    "text": "Supports Attacks that Hit, causing them to deal more damage from farther away."
+   },
+   "Magnified Area I": {
+    "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 1,
+    "text": "Supports any Skill with an area of effect, making it larger."
+   },
+   "Magnified Area II": {
+    "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 3,
+    "text": "Supports any Skill with an area of effect, making it larger."
+   },
+   "Maim": {
+    "id": "Metadata/Items/Gems/SupportGemMaim",
+    "color": "dex",
+    "support": true,
+    "level": 1,
+    "tier": 2,
+    "text": "Supports Attacks that Hit, causing them to Maim targets."
+   },
+   "Multishot I": {
+    "id": "Metadata/Items/Gems/SupportGemScattershot",
+    "color": "dex",
+    "support": true,
+    "level": 1,
+    "tier": 1,
+    "text": "Supports Projectile Skills, making them fire extra Projectiles. Also lowers Attack and Cast speed of Supported Skills, as well as lessening their damage."
+   },
+   "Multishot II": {
+    "id": "Metadata/Items/Gems/SupportGemScattershotTwo",
+    "color": "dex",
+    "support": true,
+    "level": 1,
+    "tier": 2,
+    "text": "Supports Projectile Skills, making them fire extra Projectiles. Also lowers Attack and Cast speed of Supported Skills, as well as lessening their damage."
+   },
+   "Oil Grenade": {
+    "id": "Metadata/Items/Gem/SkillGemOilGrenade",
+    "color": "str",
+    "support": false,
+    "level": 31,
+    "tier": 9,
+    "text": "Fire a bouncing Grenade that bursts in a spray of Oil when the fuse expires or when it impacts an Enemy, dealing minimal damage but covering the ground and nearby enemies in Oil. Oil created this way can be Ignited by Detonator Skills or Ignited Ground."
+   },
+   "Permafrost Bolts": {
+    "id": "Metadata/Items/Gem/SkillGemPermafrostBolts",
+    "color": "str",
+    "support": false,
+    "level": 1,
+    "tier": 1,
+    "text": "Load your Crossbow with icy bolts that fragment in flight, damaging enemies on hit and in a small cone behind their final target. The icy coating on the bolts makes them extremely potent at Freezing enemies. These fragments can Merge."
+   },
+   "Potent Exposure": {
+    "id": "Metadata/Items/Gem/SupportGemStripAway",
+    "color": "int",
+    "support": true,
+    "level": 1,
+    "tier": 2,
+    "text": "Supports Skills which can inflict Exposure on targets, increasing the effect of that Exposure."
+   },
+   "Precision II": {
+    "id": "Metadata/Items/Gems/SupportGemPrecisionTwo",
+    "color": "dex",
+    "support": true,
+    "level": 1,
+    "tier": 4,
+    "spirit": true,
+    "text": "Supports Persistent Buff Skills, causing you to gain increased Accuracy while the Skill is active."
+   },
+   "Prolonged Duration II": {
+    "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 3,
+    "text": "Supports any Skill with a duration, making that duration longer."
+   },
+   "Rageforged II": {
+    "id": "Metadata/Items/Gem/SupportGemRageforgedTwo",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 5,
+    "text": "Supports any damaging Skill that you use or Trigger yourself, causing it to spend Rage to deal more damage, with a chance to skip spending Rage while still benefitting as though it had. If you don't have enough Rage to spend, the damage bonus will not apply."
+   },
+   "Ricochet II": {
+    "id": "Metadata/Items/Gem/SupportGemRicochetTwo",
+    "color": "dex",
+    "support": true,
+    "level": 1,
+    "tier": 4,
+    "text": "Supports any Skill which creates Projectiles, giving those Projectiles a chance to Chain when impacting terrain."
+   },
+   "Searing Flame I": {
+    "id": "Metadata/Items/Gems/SupportGemSearingFlame",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 2,
+    "text": "Supports any Skill that Hits, causing inflicted Ignites to deal more damage but its Hits to deal less damage."
+   },
+   "Searing Flame II": {
+    "id": "Metadata/Items/Gems/SupportGemSearingFlameTwo",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 3,
+    "text": "Supports any Skill that Hits, causing inflicted Ignites to deal more damage but its Hits to deal less damage."
+   },
+   "Shard Scavenger": {
+    "id": "Metadata/Items/Gem/SkillGemShardScavenger",
+    "color": "str",
+    "support": false,
+    "level": 26,
+    "tier": 8,
+    "spirit": true,
+    "text": "While active, Consuming Freeze, Shock, Ignite, or Fully Broken Armour on an enemy Reloads your Crossbow, restores one cooldown use for your Grenades and grants a Buff causing Crossbow Attacks to not consume bolts for a duration. This can only occur once every few seconds."
+   },
+   "Short Fuse I": {
+    "id": "Metadata/Items/Gem/SupportGemExpedite",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 2,
+    "text": "Supports Skills which Detonate after a delay, shortening the time before Detonation. "
+   },
+   "Supporting Fire": {
+    "id": "Metadata/Items/Gems/SkillGemAscendancySupportingFire",
+    "color": "white",
+    "support": false,
+    "level": 1,
+    "tier": 0,
+    "text": "Recruit artillery Minions that take up positions behind you. They will lie in wait for your Command, then fire volleys of arrows at the target location."
+   },
+   "Vitality II": {
+    "id": "Metadata/Items/Gems/SupportGemVitalityTwo",
+    "color": "str",
+    "support": true,
+    "level": 1,
+    "tier": 4,
+    "spirit": true,
+    "text": "Supports Persistent Buff Skills, causing you to gain Life Regeneration while the Skill is active."
+   },
+   "Wind Dancer": {
+    "id": "Metadata/Items/Gem/SkillGemWindDancer",
+    "color": "dex",
+    "support": false,
+    "level": 10,
+    "tier": 4,
+    "spirit": true,
+    "text": "While active, periodically grants stages of a buff that gives you more Evasion per stage. Being Hit by an Enemy while you have this buff consumes all stages to Trigger Gale Force, damaging and Knocking Back enemies around you."
+   }
+  },
+  "passives": {
+   "A Solid Plan": {
+    "kind": "ascendancy",
+    "icon": "Art/2DArt/SkillIcons/passives/Tactician/TacticianLessSpiritCostBuff.dds",
+    "stats": [
+     "Persistent Buffs have 50% less Reservation"
+    ]
+   },
+   "Acceleration": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/increasedrunspeeddex.dds",
+    "stats": [
+     "3% increased Movement Speed",
+     "6% increased Skill Speed"
+    ]
+   },
+   "Afterimage": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/evade.dds",
+    "stats": [
+     "60% increased Evasion Rating if you have Hit an Enemy Recently",
+     "5% reduced Movement Speed Penalty from using Skills while moving"
+    ]
+   },
+   "Battle Trance": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/Rage.dds",
+    "stats": [
+     "+8 to Maximum Rage"
+    ]
+   },
+   "Blurred Motion": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/attackspeed.dds",
+    "stats": [
+     "5% increased Attack Speed",
+     "10% increased Accuracy Rating",
+     "30% increased Evasion Rating while moving"
+    ]
+   },
+   "Defiance": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds",
+    "stats": [
+     "20% increased Armour and Evasion Rating",
+     "80% increased Armour and Evasion Rating when on Low Life"
+    ]
+   },
+   "Efficient Loading": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/CrossbowNotable.dds",
+    "stats": [
+     "30% chance when you Reload a Crossbow to be immediate"
+    ]
+   },
+   "Emboldened Avatar": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/ElementalDamagewithAttacks2.dds",
+    "stats": [
+     "50% increased Flammability Magnitude",
+     "25% increased Freeze Buildup",
+     "25% increased chance to Shock",
+     "25% increased Electrocute Buildup"
+    ]
+   },
+   "Enduring Deflection": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/EvasionNode.dds",
+    "stats": [
+     "20% increased Evasion Rating",
+     "Prevent +3% of Damage from Deflected Hits"
+    ]
+   },
+   "Forces of Nature": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/ElementalDamagewithAttacks2.dds",
+    "stats": [
+     "Attack Damage Penetrates 15% of Enemy Elemental Resistances"
+    ]
+   },
+   "Frantic Fighter": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNode.dds",
+    "stats": [
+     "30% reduced Accuracy Rating while Surrounded",
+     "100% increased Attack Damage while Surrounded"
+    ]
+   },
+   "Full Salvo": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/CrossbowNotable.dds",
+    "stats": [
+     "25% increased Damage with Crossbows for each type of Ammunition fired in the past 10 seconds"
+    ]
+   },
+   "Overwhelm": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/2handeddamage.dds",
+    "stats": [
+     "15% increased Stun Buildup",
+     "25% increased Damage with Two Handed Weapons"
+    ]
+   },
+   "Polish That Gear": {
+    "kind": "ascendancy",
+    "icon": "Art/2DArt/SkillIcons/passives/Tactician/TacticianGainStunThresholdArmour.dds",
+    "stats": [
+     "Gain Deflection Rating equal to 20% of Armour",
+     "Gain 100% of Evasion Rating as extra Ailment Threshold"
+    ]
+   },
+   "Remorseless": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/newnewattackspeed.dds",
+    "stats": [
+     "15% increased Projectile Damage",
+     "30% increased Stun Buildup against enemies within 2 metres",
+     "+5 to Strength and Dexterity"
+    ]
+   },
+   "Reusable Ammunition": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/CrossbowNotable.dds",
+    "stats": [
+     "Bolts fired by Crossbow Attacks have 30% chance to not",
+     "expend Ammunition if you've Reloaded Recently"
+    ]
+   },
+   "Rhythm of Ice": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/colddamage.dds",
+    "stats": [
+     "20% increased Cold Damage",
+     "5% Surpassing chance per monster Power for Freeze you inflict to be Consumable +1 time before being removed"
+    ]
+   },
+   "Ricochet": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/ChainingProjectiles.dds",
+    "stats": [
+     "15% increased Projectile Damage",
+     "Projectiles have 10% chance to Chain an additional time from terrain"
+    ]
+   },
+   "Right Where We Want Them": {
+    "kind": "ascendancy",
+    "icon": "Art/2DArt/SkillIcons/passives/Tactician/TacticianPinnedEnemiesCannotAct.dds",
+    "stats": [
+     "Projectile Damage builds Pin",
+     "Pinned enemies cannot perform actions"
+    ]
+   },
+   "Run and Gun": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/legstrength.dds",
+    "stats": [
+     "5% reduced Movement Speed Penalty from using Skills while moving",
+     "Projectile Attacks have a 12% chance to fire two additional Projectiles while moving"
+    ]
+   },
+   "Spray and Pray": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/legstrength.dds",
+    "stats": [
+     "20% reduced Accuracy Rating while moving",
+     "50% increased Attack Damage while moving",
+     "5% reduced Movement Speed Penalty from using Skills while moving"
+    ]
+   },
+   "Stay Light, Use Cover": {
+    "kind": "ascendancy",
+    "icon": "Art/2DArt/SkillIcons/passives/Tactician/TacticianEvasionArmourHigher.dds",
+    "stats": [
+     "Defend with 200% of Armour",
+     "Enemies have an Accuracy Penalty against you based on Distance",
+     "Maximum Chance to Evade is 50%",
+     "Maximum Physical Damage Reduction is 50%"
+    ]
+   },
+   "Suppressing Fire": {
+    "kind": "ascendancy",
+    "icon": "Art/2DArt/SkillIcons/passives/Tactician/TacticianProjectileBuildsPin.dds",
+    "stats": [
+     "40% more Immobilisation buildup"
+    ]
+   },
+   "The Spring Hare": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/AzmeriSacredRabbitNotable.dds",
+    "stats": [
+     "20% chance for Damage of Enemies Hitting you to be Unlucky",
+     "20% chance for Damage with Hits to be Lucky"
+    ]
+   },
+   "The Wild Cat": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/AzmeriVividCatNotable.dds",
+    "stats": [
+     "Gain Deflection Rating equal to 12% of Evasion Rating",
+     "40% increased Evasion Rating while moving",
+     "+10 to Dexterity"
+    ]
+   },
+   "Thrill of Battle": {
+    "kind": "notable",
+    "icon": "Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNode.dds",
+    "stats": [
+     "20% increased Attack Speed while Surrounded"
+    ]
+   },
+   "Unleash Hell!": {
+    "kind": "ascendancy",
+    "icon": "Art/2DArt/SkillIcons/passives/Tactician/TacticianDeathFromAboveCommand.dds",
+    "stats": [
+     "Grants Skill: Supporting Fire"
+    ]
+   }
+  },
+  "uniques": {
+   "Constricting Command": {
+    "base": "Viper Cap",
+    "level": 38
+   },
+   "Goldrim": {
+    "base": "Felt Cap",
+    "level": 10
+   },
+   "Grip of Winter": {
+    "base": "Firm Bracers",
+    "level": 11
+   },
+   "Heatshiver": {
+    "base": "Velvet Cap",
+    "level": 54
+   },
+   "Mist Whisper": {
+    "base": "Makeshift Crossbow",
+    "level": 1
+   },
+   "Rampart Raptor": {
+    "base": "Tense Crossbow",
+    "level": 5
+   },
+   "The Pandemonius": {
+    "base": "Lapis Amulet",
+    "level": 52
+   },
+   "Wanderlust": {
+    "base": "Wrapped Sandals",
+    "level": 11
+   },
+   "Yoke of Suffering": {
+    "base": "Bloodstone Amulet",
+    "level": 18
+   }
+  },
+  "bases": {
+   "Engraved Crossbow": {
+    "level": 70
+   },
+   "Tense Crossbow": {
+    "level": 5
+   },
+   "Varnished Crossbow": {
+    "level": 16
+   }
+  },
+  "stats": {
+   "explicit|# to Level of all Projectile Skills": "explicit.stat_1202301673",
+   "explicit|#% increased Attack Speed (Local)": "explicit.stat_210067635",
+   "explicit|#% increased Movement Speed": "explicit.stat_2250533757",
+   "explicit|#% increased Physical Damage": "explicit.stat_1509134228",
+   "explicit|Adds # to # Cold Damage": "explicit.stat_1037193709",
+   "explicit|Adds # to # Physical Damage": "explicit.stat_1940865751",
+   "explicit|Adds # to # Physical Damage to Attacks": "explicit.stat_3032590688",
+   "pseudo|+# total maximum Life": "pseudo.pseudo_total_life",
+   "pseudo|+#% total Elemental Resistance": "pseudo.pseudo_total_elemental_resistance"
+  }
+ }
+}
