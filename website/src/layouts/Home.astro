@@ -7,7 +7,8 @@ import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import { copy, POB, SHOT, SPONSOR, ZIP, type Language } from '../lib/copy';
 import { guideCopy } from '../lib/guide-copy';
-import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
+import { guides, homePath, indexPath } from '../lib/guides';
+import { picture } from '../lib/pictures';
 
 interface Props {
   language: Language;
@@ -21,6 +22,11 @@ const scriptUrl = new URL('install.ps1', site).href;
 const command = `irm ${scriptUrl} | iex`;
 const unixCommand = `curl -fsSL ${new URL('install.sh', site).href} | bash`;
 const gt = guideCopy[language];
+// each game's guides, with the art of its first's ascendancy
+const games = (['poe2', 'poe1'] as const)
+  .map((game) => ({ game, own: guides.filter((b) => b.game === game) }))
+  .filter((x) => x.own.length > 0)
+  .map((x) => ({ ...x, art: picture(x.game, 'classes', x.own[0]!.ascendancy) }));
 ---
 <!doctype html>
 <html lang={language}>
@@ -29,7 +35,7 @@ const gt = guideCopy[language];
   </head>
   <body>
     <a class="skip" href="#main">{t.skip}</a>
-    <Header language={language} otherHref={homePath(language === 'en' ? 'zh-CN' : 'en')} />
+    <Header language={language} paths={{ en: homePath('en'), 'zh-CN': homePath('zh-CN') }} />
 
     <main id="main">
       <section class="hero" id="download">
@@ -45,6 +51,19 @@ const gt = guideCopy[language];
           <p class="note">{t.downloadNote}</p>
           <a class="text-link" href="#script">{t.scriptLink}</a>
         </div>
+      </section>
+
+      <section class="shell to-games" id="guides" aria-label={gt.guides}>
+        {games.map(({ game, own, art }) => (
+          <a class="card" href={`${indexPath(language)}?game=${game}`}>
+            {art && <img src={art.src} width={art.w} height={art.h} alt="" />}
+            <span>
+              <small>{gt.guides}</small>
+              <b>{gt.game[game]}</b>
+              <span>{gt.count(own.length)}</span>
+            </span>
+          </a>
+        ))}
       </section>
 
       <section class="shell shot">
@@ -66,27 +85,6 @@ const gt = guideCopy[language];
         <ul class="features">
           {t.features.map((f) => <li class="card">{f}</li>)}
         </ul>
-      </section>
-
-      <section class="shell section" id="guides">
-        <div class="section-heading">
-          <h2>{gt.guides}</h2>
-          <p>{gt.indexTitle}</p>
-        </div>
-        <ul class="credits home-guides">
-          {
-            guides.slice(0, 3).map((b) => {
-              const g = new Guide(b, language);
-              return (
-                <li class="card">
-                  <a href={guidePath(language, b.id)}>{g.words(b.name)}</a>
-                  <p>{gt.game[b.game]} · {g.words(b.promise)}</p>
-                </li>
-              );
-            })
-          }
-        </ul>
-        <p class="perf-note"><a class="text-link" href={indexPath(language)}>{gt.all}</a></p>
       </section>
 
       <section class="shell section" id="characters">

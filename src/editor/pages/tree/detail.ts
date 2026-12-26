@@ -89,6 +89,13 @@ export function imageUses(data: ArtData, m: TreeModel, scale: number, shift?: As
   return uses;
 }
 
+/** The smallest of an image's copies, `least` times halved the last, that still has a pixel for each of the screen's:
+ * one of its own covers `unit` tree units, drawn at `scale` pixels each. */
+export function copyFor(least: number, unit: number, scale: number): number {
+  const shown = unit * scale;
+  return shown > 0 ? Math.min(least, Math.max(0, Math.floor(Math.log2(1 / shown)))) : least;
+}
+
 /** The copy of each image the view `v` is drawn with; without a view (the page is hidden), the smallest of each. */
 export function detailOf(data: ArtData, uses: ImageUse[], v: View | undefined): Detail {
   // half a view more each side, so a short drag shows what is drawn in full
@@ -100,9 +107,7 @@ export function detailOf(data: ArtData, uses: ImageUse[], v: View | undefined): 
     const least = img.smaller?.length ?? 0;
     if (!least || !v) return least;
     const use = uses[i]!;
-    // the screen's pixels one of the image's covers
-    const shown = use.unit * v.s * v.ratio;
-    const times = shown > 0 ? Math.min(least, Math.max(0, Math.floor(Math.log2(1 / shown)))) : least;
+    const times = copyFor(least, use.unit, v.s * v.ratio);
     if (times >= AWAY || use.boxes.some((b) => b[0] < x1 && b[2] > x0 && b[1] < y1 && b[3] > y0)) return times;
     return Math.min(least, AWAY);
   });

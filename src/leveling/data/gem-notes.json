@@ -76,6 +76,10 @@
    "en": "Turns the linked spell into a mine you throw and then detonate.",
    "zh-rCN": "把相连的法术变成地雷，扔出去再引爆。"
   },
+  "Blink Arrow": {
+   "en": "Shoots an arrow and teleports you to where it lands.",
+   "zh-rCN": "射出一支箭，把你传送到落点。"
+  },
   "Blood Rage": {
    "en": "Faster attacks and leech, but you slowly lose life.",
    "zh-rCN": "攻速和偷取提高，但自己会慢慢掉血。"
@@ -175,6 +179,10 @@
   "Endurance Charge on Melee Stun": {
    "en": "Stunning an enemy can give you an endurance charge.",
    "zh-rCN": "晕眩敌人时有几率得到耐力球。"
+  },
+  "Ensnaring Arrow": {
+   "en": "Ties the last enemy it hits to the ground and slows it.",
+   "zh-rCN": "把最后命中的敌人拴在原地，让它走不快。"
   },
   "Faster Attacks": {
    "en": "The linked attack is used faster.",
@@ -300,6 +308,10 @@
    "en": "A warcry; your next two attacks deal double damage.",
    "zh-rCN": "战吼，之后两次攻击伤害翻倍。"
   },
+  "Invert the Rules": {
+   "en": "Hits have a chance to count the enemy's resistances reversed.",
+   "zh-rCN": "击中有几率把敌人的抗性反过来算。"
+  },
   "Leap Slam": {
    "en": "Jump and slam where you land.",
    "zh-rCN": "跳过去，落地砸一下。"
@@ -367,6 +379,10 @@
   "Multistrike": {
    "en": "Each melee attack repeats two more times.",
    "zh-rCN": "每次近战攻击再重复两次。"
+  },
+  "Overcharge": {
+   "en": "For skills that hit: shocks are stronger.",
+   "zh-rCN": "给击中类技能：感电更强。"
   },
   "Pierce": {
    "en": "Projectiles go through enemies.",
@@ -528,6 +544,10 @@
    "en": "Evasion for you; the Vaal skill gives more for a short time.",
    "zh-rCN": "提高闪避；瓦尔技能能短时间再提高一截。"
   },
+  "Vaal Haste": {
+   "en": "Attack, cast and movement speed for you; the Vaal skill gives more for a short time.",
+   "zh-rCN": "提高攻速、施法速度和移速；瓦尔技能能短时间再提高一截。"
+  },
   "Vaal Molten Shell": {
    "en": "Extra armour that soaks up part of the hits.",
    "zh-rCN": "加护甲，再替你挡掉一部分伤害。"
@@ -609,6 +629,10 @@
   "Blasphemy": {
    "en": "Turns a curse into an aura around you, no button needed.",
    "zh-rCN": "把诅咒变成身边的光环，不用按。"
+  },
+  "Blazing Critical": {
+   "en": "Critical hits add fire damage to your attacks for a while.",
+   "zh-rCN": "暴击后，攻击附带一阵火焰伤害。"
   },
   "Blood of the Arena": {
    "en": "Your physical hits heal you by the blood the target has lost.",
@@ -734,6 +758,10 @@
    "en": "The skill is ready again much sooner.",
    "zh-rCN": "技能冷却快很多。"
   },
+  "Crossbow Shot": {
+   "en": "Fires the bolt you have loaded.",
+   "zh-rCN": "射出当前装填的弩箭。"
+  },
   "Culling Strike II": {
    "en": "Kills rares and bosses outright when they are low.",
    "zh-rCN": "精英和首领血量低时直接斩杀。"
@@ -745,6 +773,10 @@
   "Dart Traps": {
    "en": "Shoots darts by itself whenever one of your traps goes off.",
    "zh-rCN": "你的陷阱一炸，它就自动射出飞镖。"
+  },
+  "Deadly Herald": {
+   "en": "Your herald hits harder.",
+   "zh-rCN": "捷的伤害更高。"
   },
   "Deep Freeze": {
    "en": "Enemies stay frozen longer.",
@@ -761,6 +793,14 @@
   "Deliberation": {
    "en": "More damage, and you walk slower while shooting.",
    "zh-rCN": "伤害更高，边走边射时更慢。"
+  },
+  "Direstrike I": {
+   "en": "Attack damage while you are on low life.",
+   "zh-rCN": "自己低血时提高攻击伤害。"
+  },
+  "Direstrike II": {
+   "en": "More attack damage while you are on low life.",
+   "zh-rCN": "自己低血时提高更多攻击伤害。"
   },
   "Echoing Cry": {
    "en": "The shout repeats twice, wider each time.",
@@ -810,6 +850,10 @@
    "en": "Embers gather over you, then all fly at the enemy.",
    "zh-rCN": "头上攒火球，停手后一起飞向敌人。"
   },
+  "Encroaching Ground": {
+   "en": "Ground effects grow over time.",
+   "zh-rCN": "地面效果随时间扩大。"
+  },
   "Enduring Legacy": {
    "en": "Banners put in it work as auras, without being placed.",
    "zh-rCN": "放进去的旗帜直接变成光环，不用插。"
@@ -841,6 +885,10 @@
   "Execute II": {
    "en": "More damage to enemies on low life.",
    "zh-rCN": "对残血的敌人伤害更高。"
+  },
+  "Execute III": {
+   "en": "More damage to enemies on low life, and while you are on low life.",
+   "zh-rCN": "对低血敌人伤害更高，自己低血时也更高。"
   },
   "Explosive Grenade": {
    "en": "A grenade that goes off after a moment.",
@@ -922,6 +970,14 @@
    "en": "After you kill a shocked enemy your hits throw lightning.",
    "zh-rCN": "杀死感电的敌人后，你的攻击会放出闪电。"
   },
+  "Herbalism II": {
+   "en": "Life flasks heal more while the skill is on.",
+   "zh-rCN": "技能开启时，生命药剂回得更多。"
+  },
+  "Hourglass": {
+   "en": "Much more damage, but the skill gets a long cooldown.",
+   "zh-rCN": "伤害高很多，但技能会多出很长的冷却。"
+  },
   "Ice Bite I": {
    "en": "Freezing something gives you cold damage for a while.",
    "zh-rCN": "冻住敌人后，一段时间内附带冰霜伤害。"
@@ -973,6 +1029,10 @@
   "Lightning Attunement": {
    "en": "Adds lightning damage, takes from fire and cold.",
    "zh-rCN": "增加闪电伤害，火和冰降低。"
+  },
+  "Lightning Mastery": {
+   "en": "One more level for a lightning skill.",
+   "zh-rCN": "闪电技能等级加 1。"
   },
   "Lightning Rod": {
    "en": "An arrow that stands in the ground and gives off lightning when lightning reaches it.",
@@ -1050,6 +1110,10 @@
    "en": "One more can stand at a time, for a shorter while.",
    "zh-rCN": "能同时存在的数量更多，但持续时间变短。"
   },
+  "Overwhelming Presence": {
+   "en": "Enemies near you are easier to stun, freeze, ignite and shock.",
+   "zh-rCN": "身边的敌人更容易被晕眩、冰冻、点燃和感电。"
+  },
   "Parry": {
    "en": "Blocks the next hit and answers it; the enemy then takes much more attack damage for a moment.",
    "zh-rCN": "挡下一次攻击并反击，敌人短时间内受到的攻击伤害大增。"
@@ -1062,6 +1126,14 @@
    "en": "A chance to keep your charges when they are used.",
    "zh-rCN": "用掉球的时候有几率不消耗。"
   },
+  "Persistent Ground II": {
+   "en": "Ground effects last much longer.",
+   "zh-rCN": "地面效果持续更久。"
+  },
+  "Plasma Blast": {
+   "en": "Hold to charge, then one bolt that hits very hard.",
+   "zh-rCN": "按住充能，射出一发伤害极高的弩箭。"
+  },
   "Potent Exposure": {
    "en": "The exposure lowers more resistance.",
    "zh-rCN": "曝露降的抗性更多。"
@@ -1069,6 +1141,10 @@
   "Pounce": {
    "en": "Turn into a werewolf and leap to a spot, marking the strongest enemy you hit.",
    "zh-rCN": "变成狼人跳到指定位置，并给打中的最强敌人挂上印记。"
+  },
+  "Precision I": {
+   "en": "More accuracy while the skill is on.",
+   "zh-rCN": "技能开启时提高命中。"
   },
   "Precision II": {
    "en": "More accuracy.",
@@ -1226,6 +1302,10 @@
    "en": "A dagger stab that poisons; dashes to the target.",
    "zh-rCN": "匕首突刺，会冲到目标面前并让它中毒。"
   },
+  "Virtuous Barrier": {
+   "en": "Motes build up and protect you; a hit removes one.",
+   "zh-rCN": "积攒保护你的微粒，被击中会掉一颗。"
+  },
   "Vitality I": {
    "en": "Life comes back all the time.",
    "zh-rCN": "持续回血。"
@@ -1237,6 +1317,10 @@
   "Volcano": {
    "en": "Hold to raise a volcano that throws molten rock.",
    "zh-rCN": "按住蓄力，升起一座喷岩浆的火山。"
+  },
+  "Volt": {
+   "en": "Moving builds charge; the next shot spends it for lightning damage.",
+   "zh-rCN": "走动时充电，下一发把电用掉，附加闪电伤害。"
   },
   "Vorana's Siege": {
    "en": "A larger area, and lone enemies are hit harder.",

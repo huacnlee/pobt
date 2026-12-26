@@ -1,6 +1,6 @@
-// The bar of the guides' pages: the variant shown, and the realm and league everything on the page follows. Kept in the
-// browser (localStorage) for all of the guides, a league for each game and realm.
-import type { Game, LEAGUES, RealmId } from "../lib/leagues";
+// The bar of a guide's page: the variant shown, and the realm everything on the page follows. Kept in the browser
+// (localStorage) for all of the guides.
+import type { RealmId } from "../lib/leagues";
 
 export const all = <T extends Element>(selector: string, of: ParentNode = document) => [...of.querySelectorAll<T>(selector)];
 export const recall = (key: string): string | null => {
@@ -30,11 +30,10 @@ export function still(change: () => void) {
 
 export interface Market {
   realm: () => RealmId;
+  /** The realm's league now. */
   league: () => string;
-  /** Runs `then` now and whenever the realm or the league is another. */
+  /** Runs `then` now and whenever the realm is another. */
   follow: (then: () => void) => void;
-  /** The page shows another game now. */
-  game: (game: Game) => void;
 }
 
 export function startBar(): Market {
@@ -55,42 +54,27 @@ export function startBar(): Market {
     });
   }
 
-  const leagues = JSON.parse(document.getElementById("leagues")!.textContent!) as typeof LEAGUES;
+  const leagues = JSON.parse(document.getElementById("leagues")!.textContent!) as Record<RealmId, string>;
   const realm = document.getElementById("realm") as HTMLSelectElement;
-  const league = document.getElementById("league") as HTMLSelectElement;
-  let game = document.body.dataset.game as Game;
   const kept = recall("guides.realm");
   if (kept && kept in leagues) realm.value = kept;
-  const key = () => `guides.league.${game}.${realm.value}`;
-  const fill = () => {
-    const list = leagues[realm.value as RealmId][game];
-    league.replaceChildren(...list.map((l) => new Option(l)));
-    // one that is over is not in the list any more: the current one
-    const mine = recall(key());
-    if (mine && list.includes(mine)) league.value = mine;
-  };
-  fill();
-  const followers: (() => void)[] = [];
-  const changed = () => followers.forEach((f) => f());
-  realm.addEventListener("change", () => {
-    keep("guides.realm", realm.value);
-    fill();
-    changed();
-  });
-  league.addEventListener("change", () => {
-    keep(key(), league.value);
-    changed();
-  });
-  return {
+  const market: Market = {
     realm: () => realm.value as RealmId,
-    league: () => league.value,
+    league: () => leagues[market.realm()],
     follow: (then) => {
       followers.push(then);
       then();
     },
-    game: (g) => {
-      game = g;
-      fill();
-    },
   };
+  const followers: (() => void)[] = [];
+  realm.addEventListener("change", () => {
+    keep("guides.realm", realm.value);
+    for (const f of followers) f();
+  });
+  market.follow(() => {
+    for (const x of all("[data-league]")) x.textContent = market.league();
+  });
+  // the page in the other language is for the same realm, whose own would be another
+  for (const a of all("a[data-language]")) a.addEventListener("click", () => keep("guides.realm", realm.value));
+  return market;
 }

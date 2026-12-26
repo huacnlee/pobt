@@ -15,7 +15,6 @@ export interface PrivacySection {
 export interface PrivacyCopy {
   title: string;
   description: string;
-  back: string;
   updated: string;
   intro: string[];
   sections: PrivacySection[];
@@ -27,7 +26,6 @@ const code = (s: string) => `<code>${s}</code>`;
 export const privacy: PrivacyCopy = {
   title: "Privacy · POBT",
   description: "What POBT's anonymous usage statistics send, and what they never send.",
-  back: "Back to POBT",
   updated: `Last updated ${UPDATED}`,
   intro: [
     "POBT runs on your computer: your builds, characters and settings stay there. To learn which parts of POBT are used and what to work on next, it sends anonymous usage statistics through <a href=\"" +

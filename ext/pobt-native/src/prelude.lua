@@ -683,6 +683,18 @@ function __pobt_hookLaunch()
 			return show(self, fmt, ...)
 		end
 	end
+	local apply = launch.ApplyUpdate
+	if type(apply) == "function" then
+		-- an update that is not this POB's (another game's) never goes in
+		launch.ApplyUpdate = function(self, mode)
+			local why = sg.CheckUpdate()
+			if why then
+				self.updateAvailable = nil
+				return self:ShowErrMsg("%s", why)
+			end
+			return apply(self, mode)
+		end
+	end
 	launch.__pobt = true
 end
 

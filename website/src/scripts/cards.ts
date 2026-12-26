@@ -1,10 +1,10 @@
-// A name's card: what it is and does, where it is had, its name to copy and the trade site's search for it, in the realm
-// and league chosen. It shows as the pointer or the focus rests on a name, and stays when the name is pressed.
+// A name's card: what it is and does, what it takes to have it, its name to copy and the trade site's search for it, in
+// the realm chosen. It shows as the pointer or the focus rests on a name. Pressing the name copies it; a finger opens the
+// card instead, and Space goes into it.
 import type { Card } from "../lib/guides";
 import type { Game } from "../lib/leagues";
 import { type TencentWords, tradeHref } from "../lib/trade";
 import { all, type Market } from "./bar";
-import { copy } from "./guide";
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""): HTMLElementTagNameMap[K] => {
   const x = document.createElement(tag);
@@ -35,11 +35,38 @@ export function startCards(market: Market): Cards {
   const { cards, tencent } = JSON.parse(document.getElementById("cards")!.textContent!) as { cards: Record<string, Card>; tencent: TencentWords };
   const game = document.body.dataset.game as Game;
   const box = document.getElementById("card")!;
-  const words = box.dataset as { copy: string; copied: string; others: string; search: string; close: string; merchant: string; merchantHint: string };
+  const words = box.dataset as { copy: string; copied: string; failed: string; others: string; search: string; close: string; merchant: string; merchantHint: string };
   let of: HTMLElement | null = null;
   let pinned = false;
   let leaving = 0;
   const gone = new Map<HTMLElement, () => void>();
+
+  const said = document.getElementById("said")!;
+  let saying = 0;
+  /** Copies `text`, and says over `at` whether it did: in no room of the page's. */
+  async function copy(at: HTMLElement, text: string) {
+    const { left, top, width } = at.getClientRects()[0]!;
+    let done = words.copied;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      done = words.failed;
+    }
+    said.textContent = done;
+    said.classList.add("on");
+    said.style.left = `${Math.max(48, Math.min(left + width / 2, document.documentElement.clientWidth - 48))}px`;
+    said.style.top = `${Math.max(4, top - 36)}px`;
+    clearTimeout(saying);
+    saying = window.setTimeout(() => {
+      said.classList.remove("on");
+      said.textContent = "";
+    }, 1500);
+  }
+  /** What pressing a name copies: it as the realm's game has it, or a vendor's search for a place of the equipment. */
+  const copied = (c: Card): string | undefined => {
+    const both = c.names ?? c.merchant;
+    return both && (market.realm() === "tencent" ? both.cn : both.en);
+  };
 
   const hide = () => {
     clearTimeout(leaving);
@@ -68,16 +95,25 @@ export function startCards(market: Market): Cards {
       head.append(img);
     }
     const names = make("div");
-    const title = make("b", `name ${c.kind}`, c.title);
-    names.append(title, make("small", "", c.what));
-    if (c.names) title.append(copyOf(market.realm() === "tencent" ? c.names.cn : c.names.en));
+    names.append(make("b", `name ${c.kind}`, c.title));
+    if (c.need) {
+      const need = make("p", "need", c.need.text);
+      if (c.need.more) need.append(" ", make("small", "", c.need.more));
+      names.append(need);
+    }
+    names.append(make("small", "", c.what));
     head.append(names);
+    const does = make("div", "card-does");
+    const text = copied(c);
+    if (text) does.append(copyOf(text, c.names ? words.copy : words.merchantHint));
+    if (c.search) does.append(trade(c.search));
     const close = make("button", "card-close", "×");
     close.type = "button";
     close.setAttribute("aria-label", words.close);
     close.addEventListener("click", hide);
-    head.append(close);
-    const parts: HTMLElement[] = [head, ...(c.mods?.length ? [mods(c.mods)] : []), ...c.text.map((t) => make("p", "", t)), ...c.how.map((t) => make("p", "how", t))];
+    does.append(close);
+    head.append(does);
+    const parts: HTMLElement[] = [head, ...(c.mods?.length ? [mods(c.mods)] : []), ...c.text.map((t, i) => make("p", i || (c.kind !== "gear" && c.kind !== "passive") ? "" : "main", t)), ...c.how.map((t) => make("p", "how", t))];
     if (c.names) {
       const { en, cn, tw } = c.names;
       const own = market.realm() === "tencent" ? cn : en;
@@ -88,22 +124,17 @@ export function startCards(market: Market): Cards {
         const b = make("button", "", n);
         b.type = "button";
         b.title = words.copy;
-        b.addEventListener("click", () => copy(b, n, words.copied));
+        b.addEventListener("click", () => copy(b, n));
         others.append(b);
       }
       if (others.children.length > 1) parts.push(others);
     }
-    if (c.search) {
-      const row = make("div", "card-does");
-      row.append(trade(c.search));
-      parts.push(row);
-    }
-    if (c.merchant) {
+    if (c.merchant && c.names) {
       const { en, cn } = c.merchant;
       const own = make("button", "card-merchant", words.merchant);
       own.type = "button";
       own.title = words.merchantHint;
-      own.addEventListener("click", () => copy(own, market.realm() === "tencent" ? cn : en, words.copied));
+      own.addEventListener("click", () => copy(own, market.realm() === "tencent" ? cn : en));
       const row = make("p", "card-names");
       row.append(own);
       parts.push(row);
@@ -111,19 +142,21 @@ export function startCards(market: Market): Cards {
     box.replaceChildren(...parts);
     box.setAttribute("aria-label", c.title);
   }
-  /** Copies the name: beside it, and says so there. */
-  function copyOf(name: string) {
+  function copyOf(text: string, title: string) {
     const b = make("button", "card-copy");
     b.type = "button";
-    b.title = words.copy;
-    b.setAttribute("aria-label", words.copy);
-    b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z" /></svg><span role="status"></span>';
-    b.addEventListener("click", () => copy(b, name, words.copied));
+    b.title = title;
+    b.setAttribute("aria-label", title);
+    b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z" /></svg>';
+    b.addEventListener("click", () => copy(b, text));
     return b;
   }
   const href = (search: string) => tradeHref(game, market.realm(), market.league(), search, tencent);
   function trade(search: string) {
-    const a = make("a", "card-trade", words.search);
+    const a = make("a", "card-trade");
+    a.title = words.search;
+    a.setAttribute("aria-label", words.search);
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M7 21h10M5 6h14M5 6l-3 8h6zM19 6l-3 8h6zM2 14a3 3 0 0 0 6 0M16 14a3 3 0 0 0 6 0" /></svg>';
     a.href = href(search);
     a.target = "_blank";
     a.rel = "noopener nofollow";
@@ -156,6 +189,7 @@ export function startCards(market: Market): Cards {
     n.setAttribute("role", "button");
     n.setAttribute("aria-haspopup", "dialog");
     n.setAttribute("aria-expanded", "false");
+    if (copied(cards[n.dataset.ref!]!)) n.classList.add("copies-it");
     if (!n.textContent!.trim() || n.classList.contains("spot")) n.setAttribute("aria-label", cards[n.dataset.ref!]!.title);
   }
   /** Time to cross from the name to its card. */
@@ -164,8 +198,10 @@ export function startCards(market: Market): Cards {
     leaving = window.setTimeout(hide, 220);
   };
   let pressed = false;
-  document.addEventListener("pointerdown", () => {
+  let finger = false;
+  document.addEventListener("pointerdown", (e) => {
     pressed = true;
+    finger = e.pointerType === "touch";
     setTimeout(() => (pressed = false), 400);
   });
   document.addEventListener("pointerover", (e) => {
@@ -182,6 +218,8 @@ export function startCards(market: Market): Cards {
   document.addEventListener("click", (e) => {
     const n = nameAt(e);
     if (n) {
+      const text = copied(cards[n.dataset.ref!]!);
+      if (text && !finger) return void copy(n, text);
       if (pinned && of === n) return hide();
       if (of !== n) pinned = false;
       show(n);
@@ -190,18 +228,20 @@ export function startCards(market: Market): Cards {
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") hide();
-    else if ((e.key === "Enter" || e.key === " ") && nameAt(e)) {
-      e.preventDefault();
-      show(nameAt(e)!);
-      pinned = true;
-      box.querySelector<HTMLElement>(".card-does > *, button")!.focus({ preventScroll: true });
-    }
+    const n = nameAt(e);
+    if (!n || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    const text = copied(cards[n.dataset.ref!]!);
+    if (text && e.key === "Enter") return void copy(n, text);
+    show(n);
+    pinned = true;
+    box.querySelector<HTMLElement>("button, a")!.focus({ preventScroll: true });
   });
   addEventListener("scroll", () => pinned || hide(), { passive: true });
-  for (const b of all<HTMLButtonElement>("[data-merchant]"))
+  for (const b of all<HTMLButtonElement>("button[data-merchant]"))
     b.addEventListener("click", () => {
       const text = JSON.parse(b.dataset.merchant!) as { en: string; cn: string };
-      void copy(b, market.realm() === "tencent" ? text.cn : text.en, words.copied);
+      void copy(b, market.realm() === "tencent" ? text.cn : text.en);
     });
   // the scales of the equipment board go straight there
   market.follow(() => {

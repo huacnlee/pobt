@@ -9,6 +9,7 @@ mod filters;
 pub mod account;
 pub mod ai;
 pub mod bridge;
+mod browser;
 pub mod dds;
 pub mod frame;
 #[cfg(test)]
@@ -73,6 +74,7 @@ use crate::{
 
 #[native_module("pobt/native")]
 fn native(registry: &mut Registry) {
+    settings::app_starts();
     // First, before the runner's window and single instance: as administrator, as Tencent's client runs.
     elevate::ensure();
     // Before the launcher checks for an update, which removes what an earlier update moved aside.
@@ -406,6 +408,16 @@ impl Pob {
         rx.await.unwrap_or_default()
     }
 
+    /// The name a realm's trade site knows the account kept by (`prices::profile`), off the UI thread: JSON `{ name }`, or
+    /// `{ error }`.
+    pub async fn trade_profile(realm: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(prices::profile(&realm));
+        });
+        rx.await.unwrap_or_default()
+    }
+
     /// A tab of the account's Path of Exile stash with the list of its tabs (`prices::stash`), off the UI thread: `json`
     /// `{ realm, league, index }`; JSON `{ tabs: [{ index, id, name, type }], items: [{ name, art, count }] }`, or `{ error }`.
     pub async fn account_stash(json: String) -> String {
@@ -592,7 +604,7 @@ impl Pob {
         let game = game_of(&game);
         let settings = Settings::load();
         let Some(dir) = settings.dir(game).map(PathBuf::from) else { return "none".into() };
-        if settings::screen_test() || host::service::running_in(&dir) == Some(true) {
+        if settings::never_updated(&dir) || host::service::running_in(&dir) == Some(true) {
             return "busy".into();
         }
         let apply = |dir: &std::path::Path| {

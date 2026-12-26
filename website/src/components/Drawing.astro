@@ -1,0 +1,53 @@
+---
+// The drawings of a guide's key moments, our own: when to let go of a charged shot, where the arrows go in and come out
+// of a tornado, and which key fires which bolts. The words beside them say the same.
+import type { Guide } from '../lib/guides';
+import type { Drawn } from '../lib/keys';
+
+interface Props {
+  g: Guide;
+  what: Drawn;
+}
+const { g, what } = Astro.props;
+const { t } = g;
+const icon = (name: string) => g.icon({ kind: 'gem', name });
+const [hold, flash, loose] = t.drawTiming;
+const [boss, tornado, copies] = t.drawTornado;
+const arrow = 'M-15 0H9M3 -6L10 0L3 6';
+const shots = ['Ice Shot', 'Snipe'].map(icon);
+---
+{what === 'timing' && (
+  <svg class="drawing" viewBox="0 0 360 126" role="img" aria-label={`${hold}, ${flash}, ${loose}`}>
+    <rect x="20" y="56" width="320" height="26" fill="#07080a" stroke="#6b522c" />
+    <rect x="22" y="58" width="222" height="22" fill="#a77c33" />
+    <rect class="flash" x="244" y="50" width="42" height="38" fill="#fff3cf" />
+    <path d="M265 14v22M257 29l8 8 8-8" class="line" />
+    <text x="22" y="40">{hold}</text>
+    <text x="248" y="112" class="gold">{flash}</text>
+    <text x="340" y="24" text-anchor="end" class="gold">{loose}</text>
+    <path d="M22 98h214M228 92l9 6-9 6" class="line dim" />
+  </svg>
+)}
+{what === 'tornado' && (
+  <svg class="drawing" viewBox="0 0 360 190" role="img" aria-label={`${tornado}, ${boss}: ${copies}`}>
+    {shots.map((p, i) => p && <image href={p.src} x="4" y={52 + i * 46} width="40" height="40" />)}
+    <path d="M52 95h92M136 88l9 7-9 7" class="line" />
+    <circle cx="232" cy="86" r="16" fill="#3a1a18" /><path d="M200 146q0-40 32-40t32 40z" fill="#3a1a18" />
+    <g fill="none" stroke="#9fd8e8" stroke-width="3" stroke-linecap="round" opacity=".9">
+      <ellipse cx="232" cy="48" rx="50" ry="11" /><ellipse cx="234" cy="72" rx="39" ry="9" /><ellipse cx="230" cy="95" rx="29" ry="7" /><ellipse cx="233" cy="116" rx="20" ry="5" /><ellipse cx="231" cy="134" rx="11" ry="3" />
+    </g>
+    {[-90, 30, 150].map((a) => <path d={arrow} class="line copy" transform={`translate(232 90) rotate(${a}) translate(76 0)`} />)}
+    <text x="232" y="176" text-anchor="middle">{boss}</text>
+    <text x="252" y="24" class="gold">{copies}</text>
+  </svg>
+)}
+{what === 'sets' && (
+  <ol class="drawing sets-drawing">
+    {(['Permafrost Bolts', 'Fragmentation Rounds'] as const).map((n, i) => (
+      <li>
+        <svg viewBox="0 0 34 46" width="34" height="46" role="img" aria-label={t.drawMouse[i]}><rect x="2" y="2" width="30" height="42" rx="15" fill="#0c0d11" stroke="#b18d4e" stroke-width="2" /><path d={i ? 'M18 3a14 14 0 0 1 13 14v5H18z' : 'M16 3A14 14 0 0 0 3 17v5h13z'} fill="#d8bd85" /></svg>
+        <b>{t.drawMouse[i]}</b><i>›</i><b>{t.set(i + 1)}</b><i>›</i><Fragment set:html={g.chip({ kind: 'gem', name: n })} /><i>›</i><Fragment set:html={g.chip({ kind: 'gem', name: 'Crossbow Shot' })} />
+      </li>
+    ))}
+  </ol>
+)}

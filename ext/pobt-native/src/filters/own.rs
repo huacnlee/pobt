@@ -211,9 +211,8 @@ impl Own<'_> {
 pub(super) fn on<T>(game: &str, action: impl FnOnce(&Own) -> Result<T, String>) -> Result<T, String> {
     let root = dirs::document_dir().ok_or("Documents unavailable")?.join("My Games");
     let dir = game_dir(&root, game)?;
-    let kept = dirs::config_dir()
+    let kept = crate::settings::own_dir()
         .ok_or("The settings folder is unavailable")?
-        .join("pobt")
         .join("filters")
         .join(game);
     action(&Own { dir, kept, bases: &|| client_bases(game), audio: &download_sounds })

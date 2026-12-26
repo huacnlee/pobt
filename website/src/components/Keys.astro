@@ -1,0 +1,32 @@
+---
+// What a chapter's player must know of its skills, under them: a short title and the author's words, and a drawing where
+// the words are about a moment, a place or a set of keys (Drawing.astro).
+import type { Stage } from '../../../src/leveling/core/builds';
+import type { Guide } from '../lib/guides';
+import { keysOf } from '../lib/keys';
+import Drawing from './Drawing.astro';
+
+interface Props {
+  g: Guide;
+  s: Stage;
+}
+const { g, s } = Astro.props;
+const { t } = g;
+const keys = keysOf(g, s);
+---
+{keys.length > 0 && (
+  <Fragment>
+    <h4>{t.mechanics}</h4>
+    <ul class="keys">
+      {keys.map((k) => (
+        <li class={k.drawing && 'drawn'}>
+          {k.drawing && <Drawing g={g} what={k.drawing} />}
+          <div>
+            {(k.title || k.ours) && <p class="key-title"><b set:html={g.richText(k.title)} />{k.ours && <small>{t.ours}</small>}</p>}
+            <p set:html={g.richText(k.text)} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </Fragment>
+)}

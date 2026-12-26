@@ -356,6 +356,18 @@ stash:
   anyValue: Any value
   pages: The tab's pages
   noPrice: no price in this market
+  each: Each
+  stack: "All %{n}"
+  notHeld: not in your stash
+  heldOnly: Only what I have
+  unitHint: "No stash is read yet: each slot shows what one of its item is worth."
+  readHint: "Bright slots are what you have: how many at the upper left, what they are worth together at the lower right. Empty or dark ones you have none of."
+  tabWorth: This tab's worth
+  kinds: Kinds held
+  dearest: Worth the most here
+  dearestHeld: Your most valuable
+  noneHeld: You have nothing in this tab
+  noneFound: No item matches
   anything: A slot for anything
   apart: "Slots the game shows only while they hold something:"
   tab:
@@ -417,11 +429,13 @@ sales:
   amount: Price
   signIn: Sign in
   loginTencent: Tencent's site shows your sales only to you. Sign in to it to list them.
-  loginOfficial: The official site shows your sales only to you. Add your account with its POESESSID on the Characters page; signing in with the browser does not open it.
+  loginOfficial: The official site shows your sales only to you. Add your account with its POESESSID in the build list's My characters; signing in with the browser does not open it.
   unsupported: POBT keeps no account of this realm's site, so its sales cannot be listed.
   noLeague: The realm's site could not say its leagues. Try again later.
   busy: "The site asked to slow down. Try again in %{n} s."
   failed: "The site did not answer: %{error}"
+  turnedAway: "The site's check for people turned the request away. Try again later, or over another network or proxy."
+  disconnected: The connection broke before the site answered, several times over. Check your network or proxy, then try again.
 
 ledger:
   title: Ledger
@@ -457,7 +471,6 @@ ledger:
   saved: Written in the ledger
 
 update:
-  rate: "%{league}: what a divine orb is worth, from the market kept %{ago}. Press to open the market"
   fetching: "Updating the market… %{done}/%{total}"
   computing: Computing the market…
   status: "%{league} · updated %{ago}"
@@ -754,6 +767,8 @@ leveling:
     online: When it comes together
     linksHint: A dot marks a gem that is new here. Press a gem to find it on the trade site.
     passivesHint: What to take in this stage is gold.
+    noPassives: The author's guide does not say which passives to take.
+    after: "%{author} goes on with"
     gone: "No longer needed: %{names}"
     optional: When a socket is free
     instead: Not found?
@@ -1151,14 +1166,14 @@ price:
     transmute: "Orb of Transmutation"
     aug: "Orb of Augmentation"
   failed: "No price: %{error}"
-  needsLogin: "Tencent's trade site answers only a signed-in account: sign in to Tencent on the Characters page."
+  needsLogin: "Tencent's trade site answers only a signed-in account: sign in to Tencent in the title bar's realm menu."
   unsupported: This realm has no trade site POBT can search
   rateLimited: "The trade site asks to wait %{seconds} s before searching again"
   unknownName: "%{site} does not know this item's name"
   noLeague: The trade site lists no league
   following: "following %{name}"
   untradable: "The trade site has no market for %{name}'s league, %{league}: choose another in the title bar."
-  unknownCharacter: "The character played could not be told, so this is the current league. Check the account on the Characters page, or lock a league in the title bar."
+  unknownCharacter: "The character played could not be told, so this is the current league. Check the account in the build list's My characters, or lock a league in the title bar."
   leagueGone: "The league locked to in the title bar, %{league}, is no longer on the trade site: choose another there."
   leagueMode:
     auto: current league

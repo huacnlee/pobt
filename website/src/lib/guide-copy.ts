@@ -9,8 +9,9 @@ export interface GuideCopy {
   indexTitle: string;
   indexDescription: string;
   /** The page's title and description, of its build. */
-  title: (name: string, game: string, patch: string) => string;
-  description: (name: string, promise: string, cls: string, stages: number) => string;
+  /** `maps`: it goes on to maps, not only through the campaign. */
+  title: (name: string, game: string, patch: string, maps: boolean) => string;
+  description: (name: string, promise: string, cls: string, stages: number, has: { maps: boolean; passives: boolean; rich: boolean }) => string;
   home: string;
   crumbs: string;
   all: string;
@@ -35,7 +36,11 @@ export interface GuideCopy {
   todo: string;
   richHint: string;
   realmHint: string;
-  leagueHint: string;
+  /** The bar's words of the variants, and shorter for a phone. */
+  barStart: [string, string];
+  barRich: [string, string];
+  currency: string;
+  switchGuide: (now: string) => string;
   games: string;
   classes: string;
   every: string;
@@ -52,6 +57,9 @@ export interface GuideCopy {
   points: (n: number) => string;
   noPoints: string;
   noTree: string;
+  noPassives: string;
+  /** The author's own guide to go on with. */
+  goesOn: (author: string) => string;
   ascend: string;
   anoint: string;
   refund: string;
@@ -93,6 +101,7 @@ export interface GuideCopy {
   art: string;
   official: string;
   tencent: string;
+  /** Before the name of the league the trade links open in. */
   league: string;
   copyCode: string;
   copyLinks: string;
@@ -123,8 +132,23 @@ export interface GuideCopy {
   sample: string;
   sampleAt: (level: number, life: string, dps: string, pob: string) => string;
   uncut: (n: number, kind: "skill" | "support" | "spirit") => string;
+  /** After `uncut`: a gem of a higher level does as well. */
+  orMore: string;
+  /** Of a skill that is no gem: the badge on it, and where it comes from. */
+  ownAscendancy: string;
   fromAscendancy: string;
+  byPassive: (name: string) => string;
+  ownItem: string;
   fromItem: string;
+  /** A support that only drops. */
+  ownLineage: string;
+  fromLineage: string;
+  copyFailed: string;
+  ours: string;
+  /** The words of the drawings (components/Drawing.astro). */
+  drawTiming: [string, string, string];
+  drawTornado: [string, string, string];
+  drawMouse: [string, string];
   act: (act: string) => string;
   slot: Record<Slot, string>;
   app: string;
@@ -139,8 +163,9 @@ export const guideCopy: Record<Language, GuideCopy> = {
     game: { poe1: "Path of Exile", poe2: "Path of Exile 2" },
     indexTitle: "Pick a build, follow it from the first area to maps",
     indexDescription: "Build guides for Path of Exile and Path of Exile 2 that go from the first area to maps, stage by stage: gem links, passive tree, gear and what to do next, for a league start or with currency.",
-    title: (name, game, patch) => `${name}: ${game} ${patch} leveling and maps guide`,
-    description: (name, promise, cls, stages) => `${promise} ${name} (${cls}) from level 1 to maps in ${stages} stages: gem links, passive tree, gear, bosses and common mistakes, for a league start or with currency.`,
+    title: (name, game, patch, maps) => `${name}: ${game} ${patch} leveling ${maps ? "and maps " : ""}guide`,
+    description: (name, promise, cls, stages, has) =>
+      `${promise} ${name} (${cls}) from level 1 to ${has.maps ? "maps" : "the end of the campaign"} in ${stages} stages: gem links, ${has.passives ? "passive tree, " : ""}gear and bosses, for a league start${has.rich ? " or with currency" : ""}.`,
     home: "Home",
     crumbs: "Where this page is",
     all: "All build guides",
@@ -164,7 +189,10 @@ export const guideCopy: Record<Language, GuideCopy> = {
     startHint: "What drops and vendors give, for a first character",
     richHint: "With currency to spend",
     realmHint: "Where names are copied for, and the trade links go",
-    leagueHint: "The league the trade links open in",
+    barStart: ["League start", "Start"],
+    barRich: ["With currency", "Rich"],
+    currency: "How much currency you have",
+    switchGuide: (now) => `${now}: choose another guide`,
     games: "Game",
     classes: "Class",
     every: "All classes",
@@ -180,6 +208,8 @@ export const guideCopy: Record<Language, GuideCopy> = {
     points: (n) => `${n} points in this chapter`,
     noPoints: "No points in this chapter: refund and swap only",
     noTree: "The author lists none for this chapter",
+    noPassives: "The author's guide does not say which passives to take, so there is no tree here.",
+    goesOn: (author) => `${author} goes on with`,
     ascend: "Ascendancy",
     anoint: "Anoint your amulet with it",
     refund: "Refund",
@@ -216,9 +246,9 @@ export const guideCopy: Record<Language, GuideCopy> = {
     credit: "From the guides of",
     ascendAlt: (names) => `The ascendancy passives: ${names}`,
     art: "The game's icons, art and passive tree pictures are the copyright of Grinding Gear Games. POBT is an unofficial fan project.",
-    official: "Official site",
+    official: "Global",
     tencent: "Tencent",
-    league: "League",
+    league: "Trade links are for",
     copyCode: "Copy Path of Building code",
     copyLinks: "Copy gem links",
     plannerWhole: "Download for the in-game Build Planner",
@@ -234,7 +264,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     resist: { fire: "Fire", cold: "Cold", lightning: "Lightning", chaos: "Chaos" },
     wrong: "What goes wrong",
     why: "Why it is built this way",
-    mechanics: "How it works",
+    mechanics: "What to get right",
     compare: "League start and with currency, side by side",
     support: "support gem",
     skill: "skill gem",
@@ -247,9 +277,20 @@ export const guideCopy: Record<Language, GuideCopy> = {
     targets: { life: "Life", energyShield: "Energy shield", suppress: "Spell suppression", mana: "Free mana", manaUses: "Free mana, in shots", accuracyOverLife: "Accuracy above life", dps: "Damage per second" },
     sample: "A character to compare with",
     sampleAt: (level, life, dps, pob) => `Level ${level}, ${life} life, ${dps} damage per second by Path of Building ${pob}`,
-    uncut: (n, kind) => `Uncut ${kind === "spirit" ? "Spirit" : kind} gem of level ${n} or more`,
-    fromAscendancy: "Given by the ascendancy",
-    fromItem: "Given by an item",
+    uncut: (n, kind) => `Level ${n} uncut ${kind === "spirit" ? "Spirit" : kind} gem`,
+    orMore: "or higher",
+    ownAscendancy: "Ascendancy",
+    fromAscendancy: "Given by your ascendancy: no gem to find",
+    byPassive: (name) => `Given by the ascendancy passive ${name}: no gem to find`,
+    ownItem: "From the item",
+    fromItem: "Given by an item you hold or wear: no gem to find",
+    ownLineage: "Drop only",
+    fromLineage: "A lineage support: it drops, no uncut gem makes it",
+    copyFailed: "Could not copy",
+    ours: "added by POBT",
+    drawTiming: ["Hold", "Flash", "Let go now"],
+    drawTornado: ["Boss", "Tornado", "3 copies"],
+    drawMouse: ["Left click", "Right click"],
     act: (act) => `Act ${act}`,
     slot: { weapon: "Weapon", helmet: "Helmet", offhand: "Off hand", amulet: "Amulet", body: "Body", ring: "Rings", gloves: "Gloves", belt: "Belt", boots: "Boots", flask: "Flasks", charm: "Charms", jewel: "Jewels" },
     app: "Follow it as you play",
@@ -262,8 +303,9 @@ export const guideCopy: Record<Language, GuideCopy> = {
     game: { poe1: "流放之路", poe2: "流放之路 2" },
     indexTitle: "选一个流派，从第一个区域跟到异界",
     indexDescription: "流放之路与流放之路 2 的流派攻略，从第一个区域一直讲到异界：每个阶段的宝石连线、天赋树、装备和下一步该做什么，分赛季开荒和有通货两种。",
-    title: (name, game, patch) => `${name}攻略：${game} ${patch} 开荒到异界`,
-    description: (name, promise, cls, stages) => `${promise}${name}（${cls}）从 1 级到异界，分 ${stages} 个阶段：宝石连线、天赋树、装备、首领和常见问题，赛季开荒和有通货都有。`,
+    title: (name, game, patch, maps) => `${name}攻略：${game} ${patch} ${maps ? "开荒到异界" : "剧情开荒"}`,
+    description: (name, promise, cls, stages, has) =>
+      `${promise}${name}（${cls}）从 1 级到${has.maps ? "异界" : "剧情结束"}，分 ${stages} 个阶段：宝石连线、${has.passives ? "天赋树、" : ""}装备和首领，${has.rich ? "赛季开荒和有通货都有" : "按赛季开荒写"}。`,
     home: "首页",
     crumbs: "当前位置",
     all: "全部流派攻略",
@@ -287,7 +329,10 @@ export const guideCopy: Record<Language, GuideCopy> = {
     startHint: "第一个号，靠掉落和商人",
     richHint: "有通货可花",
     realmHint: "复制的名称和交易链接用哪个服",
-    leagueHint: "交易链接打开的赛季",
+    barStart: ["开荒", "开荒"],
+    barRich: ["有通货", "有通货"],
+    currency: "通货多少",
+    switchGuide: (now) => `${now}：换一份攻略`,
     games: "游戏",
     classes: "职业",
     every: "全部职业",
@@ -303,6 +348,8 @@ export const guideCopy: Record<Language, GuideCopy> = {
     points: (n) => `这一章点 ${n} 点`,
     noPoints: "这一章不加新点，只洗点换点",
     noTree: "作者没写这一章点哪些",
+    noPassives: "作者的攻略没写点哪些天赋，所以这里没有天赋树。",
+    goesOn: (author) => `${author} 的后续攻略`,
     ascend: "升华",
     anoint: "用项链涂油获得",
     refund: "洗掉",
@@ -341,7 +388,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     art: "游戏图标、美术和天赋树图片版权归 Grinding Gear Games 所有。POBT 是非官方的爱好者项目。",
     official: "国际服",
     tencent: "腾讯服",
-    league: "赛季",
+    league: "交易链接对应",
     copyCode: "复制 Path of Building 代码",
     copyLinks: "复制宝石连线",
     plannerWhole: "下载到游戏内 BuildPlanner",
@@ -357,7 +404,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     resist: { fire: "火焰", cold: "冰霜", lightning: "闪电", chaos: "混沌" },
     wrong: "常见问题",
     why: "为什么这么搭",
-    mechanics: "原理",
+    mechanics: "关键操作",
     compare: "开荒与有通货对比",
     support: "辅助宝石",
     skill: "技能宝石",
@@ -370,9 +417,20 @@ export const guideCopy: Record<Language, GuideCopy> = {
     targets: { life: "生命", energyShield: "能量护盾", suppress: "法术压制", mana: "未保留魔力", manaUses: "未保留魔力够用次数", accuracyOverLife: "命中高于生命", dps: "每秒伤害" },
     sample: "参考角色",
     sampleAt: (level, life, dps, pob) => `${level} 级，${life} 生命，每秒伤害 ${dps}（Path of Building ${pob} 计算）`,
-    uncut: (n, kind) => `${n} 级或以上未切割的${kind === "spirit" ? "精魂" : kind === "support" ? "辅助" : "技能"}宝石`,
-    fromAscendancy: "升华天赋给予",
-    fromItem: "装备给予",
+    uncut: (n, kind) => `需要 ${n} 级未切割的${kind === "spirit" ? "精魂" : kind === "support" ? "辅助" : "技能"}宝石`,
+    orMore: "或以上",
+    ownAscendancy: "升华自带",
+    fromAscendancy: "升华给的技能，不用找宝石",
+    byPassive: (name) => `升华「${name}」给的技能，不用找宝石`,
+    ownItem: "装备自带",
+    fromItem: "手上或身上的装备自带，不用找宝石",
+    ownLineage: "只能打到",
+    fromLineage: "传承辅助宝石：靠掉落，未切割的宝石做不出来",
+    copyFailed: "没能复制",
+    ours: "POBT 补充",
+    drawTiming: ["按住", "闪光", "马上松手"],
+    drawTornado: ["首领", "龙卷风", "3 支复制品"],
+    drawMouse: ["左键", "右键"],
     act: (act) => `第 ${act} 章`,
     slot: { weapon: "武器", helmet: "头盔", offhand: "副手", amulet: "项链", body: "胸甲", ring: "戒指", gloves: "手套", belt: "腰带", boots: "鞋子", flask: "药剂", charm: "护符", jewel: "珠宝" },
     app: "边玩边看",

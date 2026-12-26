@@ -6,6 +6,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+- Fixed: one game's Path of Building could be replaced by the other game's. It happened when you switched games while
+  Path of Building was loading, or imported a character of the other game with the build editor open. An update now
+  only goes into the folder it was downloaded for, and one that belongs to the other game is thrown away. If a game's
+  Path of Building already shows the other game's data, install it again; your builds are not touched by this.
 - Support gem optimiser: a support that waits for something the configuration has off (Bleed IV while "Is the enemy
   Bleeding?" is off) is no longer swapped out for adding +0%. It is kept unless you untick it, and shows what it adds
   now and with the condition met. Supports Path of Building does not calculate say "value unknown". AI agents using
@@ -39,20 +43,22 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Prices show the picture of their currency instead of c, div or ex.
 - Market: prices by category at the left, a choice of the currency they are said in, a star on each row, and your
   watched items as a category of their own.
-- Market: Stash shows every special stash tab of both games as the game lays it out, with what one of each item is worth.
+- Market: Stash shows every special stash tab of both games as the game draws it, with what one of each item is worth
+  and each tab's dearest items.
 - Market: Sales lists what you sold on the trade site by day, with the income in the currency you choose, and exports it
   as CSV.
-- The title bar shows what a Divine Orb is worth, and warns when that price is old.
 - Leveling, Build guide: choose a class and a build and read one illustrated guide from the first area to maps, for a
   league's start and, in some builds, a character with currency: linked sockets, the part of the passive tree each stage takes, the gear
   on an equipment sheet and when to change it, which keys to press, what to have before each boss, what characters die
   of, and an example character where its author shared one. Each guide names whose guides it is made from. It opens at
   your character's stage with the one thing to do next, game words explain themselves as the pointer rests on them,
   Whole setup shows a stage on one screen and copies it (as a Path of Building code, too), and gems and gear open on the
-  trade site of your realm. First builds: Three-Trigger Deadeye, Holy Flame Totem Hierophant, Boneshatter
-  Juggernaut, Poison Raging Spirits Necromancer and Cyclone Shockwave Slayer (Path of Exile), Frost Wall
-  Sorceress, Trap Shadow, Cyclone Duelist, Ice Shot Deadeye and Permafrost Mercenary (Path of Exile 2). They are pages
-  of the website, too, in English and Chinese.
+  trade site of your realm. First builds: Three-Trigger Deadeye, Holy Flame Totem Hierophant, Boneshatter Juggernaut,
+  Poison Raging Spirits Necromancer and Cyclone Shockwave Slayer (Path of Exile); Ice Shot Deadeye, Permafrost
+  Mercenary, Frost Wall Sorceress, Concussive Trap Shadow and Cyclone Duelist (Path of Exile 2), with what to take in
+  each weapon set. They are pages of the website, too, in English and Chinese.
+- Tencent, Path of Exile 2: a trade search takes the mods of version 1.0, such as levels of trap skills, and their
+  Chinese is Tencent's.
 - Build guides for Path of Exile 2 can be put in the game's own Build Planner: one press in POBT writes the guide where
   the game reads it, or download it from the website. One file has the whole guide, its passives, gems and gear by
   level, and the website has each chapter alone too. POBT replaces only files it wrote itself.
@@ -64,14 +70,28 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Filters: choose where your item filter comes from. NeverSink now comes in its styles too (15 for Path of Exile, 8 for
   Path of Exile 2). poe2filter.com and poe1filter.com open from the page with the steps to follow, and any `.filter`
   file you have can be imported; an imported filter does not update itself. Installed filters can be removed.
-- POBT Pro: Stash counts your own items, what they are worth in all, and what changed between two readings.
+- POBT Pro: Craft. Choose an item, paste it or take it from your build, tick the modifiers you want, and see the
+  cheapest way to make it, with its average cost, its odds and each step, and other ways beside it.
+- POBT Pro: Reforge shows, for any item you wear, which modifier to replace first and what each one is worth in damage,
+  survival and resistances; press Craft to see how to replace it.
+- POBT Pro: Stash counts your own items (only what you have shows; turn that off to see the rest, dark), what each
+  tab and all of it is worth, and what changed between two readings. A tab once read is kept, so later readings take
+  much less time, and one the site makes wait goes on by itself.
+- Once signed in to Tencent, the realm menu and the sign-in window say so, with the account's name.
+- Calls to the game sites are tried again by themselves when the connection breaks, and a failure says so plainly.
 - POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
   and a listing's mods on hover.
 - Path of Exile 2's passive tree takes about 900 MB less memory and opens two to three times as fast; on a PC with 4 GB,
   opening a build no longer runs out of memory. The first time you open the tree after this update, its pictures are
   prepared again.
-- Sign in to Tencent in POBT, with no POESESSID to copy: choose the realm on the Characters page (or the Tencent sign-in
-  in the realm menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
+- Your characters are part of the build editor. The build list has My characters: press one to open it as a build, and
+  press again later to update that build from the game, its configuration kept. A build made from a character has Update
+  character in its header, and Import offers your characters beside a code or a link. The Import characters tab is gone;
+  the home's entry leads to the list.
+- Importing from Tencent: Path of Exile's characters need only your Tencent sign-in. For Path of Exile 2, a WeGame share
+  link on the clipboard is filled in for you, and is needed once for each character.
+- Sign in to Tencent in POBT, with no POESESSID to copy: press Sign in to Tencent as you add characters (or in the realm
+  menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
   once you are in. POBT reads only that site's sign-in, keeps it on your computer and sends it to that site alone.
   Entering the POESESSID by hand still works, and is the way on macOS and Linux.
 

@@ -44,12 +44,15 @@ export function loadEveryBuild(): Promise<void> {
 /** A way of finding builds, remembered under `key`: Recent until one of `modes` is chosen. */
 export function rememberedMode<M extends string = PickMode>(key: string, modes: readonly M[] = ["recent", "folders"] as unknown as M[]) {
   const mode = signal<M>("recent" as M);
+  // one chosen before the remembered one is read stands
+  let chosen = false;
   void Storage.getItem(key)
-    .then((v) => modes.includes(v as M) && mode.set(v as M))
+    .then((v) => !chosen && modes.includes(v as M) && mode.set(v as M))
     .catch(() => {});
   return {
     mode,
     set: (m: M) => {
+      chosen = true;
       mode.set(m);
       void Storage.setItem(key, m).catch(() => {});
     },

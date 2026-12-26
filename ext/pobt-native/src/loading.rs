@@ -4,7 +4,7 @@
 use std::{collections::HashMap, path::Path};
 
 fn file() -> Option<std::path::PathBuf> {
-    Some(dirs::data_dir()?.join("pobt").join("loading.json"))
+    Some(crate::settings::own_dir()?.join("loading.json"))
 }
 
 fn all() -> HashMap<String, u32> {

@@ -5,7 +5,6 @@ import '@fontsource/cinzel/700.css';
 import '../styles/global.css';
 import '../styles/guide.css';
 import Footer from '../components/Footer.astro';
-import GuideBar from '../components/GuideBar.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import type { Language } from '../lib/copy';
@@ -23,7 +22,7 @@ const paths = { en: indexPath('en'), 'zh-CN': indexPath('zh-CN') };
 const abs = (path: string) => new URL(path, Astro.site).href;
 /** With more guides than this, a game's can be narrowed to a class. */
 const MANY = 6;
-const games = (['poe1', 'poe2'] as const)
+const games = (['poe2', 'poe1'] as const)
   .map((game) => {
     const own = guides.filter((b) => b.game === game).map((b) => new Guide(b, language));
     return { game, own, classes: own.length > MANY ? [...new Map(own.map((g) => [g.b.class, g.cls(g.b.class)]))] : [] };
@@ -48,10 +47,9 @@ const ld = [
       <script is:inline>document.documentElement.classList.add('scripted');</script>
     </Head>
   </head>
-  <body class="guide" data-game={games[0]!.game}>
+  <body class="guide">
     <a class="skip" href="#main">{language === 'en' ? 'Skip to content' : '跳到正文'}</a>
-    <Header language={language} otherHref={indexPath(language === 'en' ? 'zh-CN' : 'en')} />
-    <GuideBar language={language} game={games[0]!.game} />
+    <Header language={language} paths={paths} guides="page" />
     <main id="main" class="shell choose">
       <h1>{t.indexTitle}</h1>
       <div class="games js" role="group" aria-label={t.games}>
@@ -89,9 +87,8 @@ const ld = [
     </main>
     <Footer language={language} art />
     <script>
-      import { startBar } from '../scripts/bar';
       import { startIndex } from '../scripts/index';
-      startIndex(startBar());
+      startIndex();
     </script>
   </body>
 </html>

@@ -12,11 +12,15 @@ import Footer from '../components/Footer.astro';
 import GuideBar from '../components/GuideBar.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
+import Keys from '../components/Keys.astro';
+import PlannerFiles from '../components/PlannerFiles.astro';
 import TreeView from '../components/TreeView.astro';
-import { type Build, shownIn, type Stage, treeOf, type Variant, variantsOf } from '../../../src/leveling/core/builds';
+import { type Build, saysPassives, shownIn, type Stage, treeOf, type Variant, variantsOf } from '../../../src/leveling/core/builds';
 import { ascendIn, boardOf, goalsOf, linksOf, newGems, pointsOf, readyOf, setsOf, stepOf, takenBy, targetsOf, turnsOf } from '../../../src/leveling/core/guide-page';
 import type { Language } from '../lib/copy';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
+import { LEAGUES } from '../lib/leagues';
+import { keysOf } from '../lib/keys';
 import { picture } from '../lib/pictures';
 
 interface Props {
@@ -29,8 +33,10 @@ const { t, rich, words } = g;
 const base = import.meta.env.BASE_URL;
 const name = words(b.name);
 const cls = g.cls(b.ascendancy);
-const title = t.title(name, t.game[b.game], b.patch);
-const description = t.description(name, words(b.promise), `${g.cls(b.class)} · ${cls}`, b.stages.length);
+const maps = b.stages.some((s) => !s.acts.length);
+const passives = saysPassives(b);
+const title = t.title(name, t.game[b.game], b.patch, maps);
+const description = t.description(name, words(b.promise), `${g.cls(b.class)} · ${cls}`, b.stages.length, { maps, passives, rich: !!b.variants.rich });
 const paths = { en: guidePath('en', b.id), 'zh-CN': guidePath('zh-CN', b.id) };
 const abs = (path: string) => new URL(path, Astro.site).href;
 const og = `${base}guides/${b.id}.png`;
@@ -63,7 +69,11 @@ const chapters = b.stages.map((s, i) => ({
   wrong: s.wrong ?? [],
   gear: perVariant((v) => shownIn(s.gear, v)),
 }));
-// the board's cards: it is written after the list of them is
+// the cards of what components show: they are written after the list of them is
+for (const s of b.stages) for (const k of keysOf(g, s)) {
+  g.richText(k.title + k.text);
+  if (k.drawing === 'sets') g.chip({ kind: 'gem', name: 'Crossbow Shot' });
+}
 for (const s of b.stages) for (const v of variantsOf(b)) for (const set of [1, 2] as const) for (const c of boardOf(b, g.refs, s, v, set)) if (c.gear) g.gearCell(c, s);
 const gearNames = (x: Stage['gear'][number]) => [...(x.uniques ?? []).map((n) => ({ kind: 'unique' as const, name: n })), ...(x.bases ?? []).map((n) => ({ kind: 'base' as const, name: n }))];
 const ld = [
@@ -102,8 +112,8 @@ const ld = [
   </head>
   <body class="guide" data-guide={b.id} data-game={b.game}>
     <a class="skip" href="#main">{language === 'en' ? 'Skip to content' : '跳到正文'}</a>
-    <Header language={language} otherHref={guidePath(language === 'en' ? 'zh-CN' : 'en', b.id)} />
-    <GuideBar language={language} game={b.game} one={!b.variants.rich} />
+    <Header language={language} paths={paths} guides="true" />
+    <GuideBar g={g} />
     <main id="main">
       <div class="head">
         {art && <img class="head-art" src={art.src} width={art.w} height={art.h} alt="" />}
@@ -117,6 +127,7 @@ const ld = [
             <p class="credit">{t.credit} {authors.map((c, i) => <Fragment>{i > 0 && t.sep}<a href={c.link} target="_blank" rel="noopener">{c.author}</a></Fragment>)}</p>
           </div>
         </div>
+        <div class="shell"><PlannerFiles g={g} /></div>
         <details class="shell whole">
           <summary>{t.whole}</summary>
           <div class="whole-rows">
@@ -173,30 +184,30 @@ const ld = [
                 <div class="groups" data-only={only}>
                   {value.map(({ l, fresh, same }) => (
                     <div class:list={['group', { same }]}>
-                      <ol>{l.gems.map((n) => <li class:list={{ fresh: fresh.includes(n) }}><Fragment set:html={g.chip({ kind: 'gem', name: n }, 'big')} />{fresh.includes(n) && <em>{t.newGem}</em>}</li>)}</ol>
-                      <div>
-                        <p class="role"><span set:html={g.richText(words(l.role).replace(/[.。]$/, ''))} />{l.set && <b>{t.set(l.set)}</b>}{l.optional && <b>{t.optional}</b>}</p>
-                        {l.why && <p set:html={rich(l.why)} />}
-                      </div>
+                      <p class="role"><span set:html={g.richText(words(l.role).replace(/[.。]$/, ''))} />{l.set && <b>{t.set(l.set)}</b>}{l.optional && <b>{t.optional}</b>}</p>
+                      <ol>{l.gems.map((n) => <li class:list={{ fresh: fresh.includes(n) }}><Fragment set:html={g.chip({ kind: 'gem', name: n }, 'big')} />{fresh.includes(n) && <em>{t.newGem}</em>}{g.tier(n) && <i class="lv" title={g.tier(n)!.title}>{g.tier(n)!.level}</i>}{g.gemless(n) && <small class="given">{g.gemless(n)!.badge}</small>}</li>)}</ol>
+                      {[...new Set(l.gems.map((n) => g.gemless(n)?.from).filter((x) => x))].map((x) => <p class="from">{x}</p>)}
+                      {l.why && <p class="why" set:html={rich(l.why)} />}
                     </div>
                   ))}
                 </div>
               ))}
-              <details class="fold" open={i === 0}>
-                <summary>{t.press}</summary>
-                <dl class="pairs">{b.rotation.map((r) => <div><dt>{words(r.when)}</dt><dd><Fragment set:html={r.gems.map((n) => g.chip({ kind: 'gem', name: n })).join(' <i>›</i> ')} /><p set:html={rich(r.how)} /></dd></div>)}</dl>
-              </details>
+              <Keys g={g} s={s} />
+              <h4>{t.press}</h4>
+              <dl class="press">{b.rotation.map((r) => <div><dt>{words(r.when)}</dt><dd><Fragment set:html={r.gems.map((n) => g.chip({ kind: 'gem', name: n })).join(' <i>›</i> ')} /><p set:html={rich(r.how)} /></dd></div>)}</dl>
             </section>
 
             <section class="passives">
               {tree.map(({ only, v, value }) => (
                 <div data-only={only}>
-                  <h3>{t.passives} <small>{value.points ? t.points(value.points) : noTree ? t.noTree : !treeNote && t.noPoints}{value.more.some((x) => x.length) && `${t.sep}${t.setPoints(Math.max(...value.more.map((x) => x.length)))}`}</small></h3>
+                  <h3>{t.passives} <small>{!passives ? '' : value.points ? t.points(value.points) : noTree ? t.noTree : !treeNote && t.noPoints}{value.more.some((x) => x.length) && `${t.sep}${t.setPoints(Math.max(...value.more.map((x) => x.length)))}`}</small></h3>
                   {treeNote && <p class="quiet" set:html={rich(treeNote)} />}
+                  {!passives && <p class="quiet">{t.noPassives}</p>}
                   <div class="tree-row">
-                    <div class="tree-slot" data-stage={s.id} data-variant={v}>{i === 0 && v === 'start' && <TreeView g={g} />}</div>
+                    {passives && <div class="tree-slot" data-stage={s.id} data-variant={v}>{i === 0 && v === 'start' && <TreeView g={g} />}</div>}
+                    {passives && <p class="key"><span class="now">{t.treeKey[0]}</span>{i > 0 && <span class="had">{t.treeKey[1]}</span>}{value.sets.map((x, n) => x.length > 0 && <span class={`s${n + 1}`}>{t.set(n + 1)}</span>)}</p>}
                     <div class="points">
-                      <ol>
+                      <ol class="named">
                         {value.goals.map((p) => (
                           <li>
                             {p.set && <p class={`of-set s${p.set}`}>{t.set(p.set)}</p>}
@@ -228,7 +239,6 @@ const ld = [
                           </ol>
                         </div>
                       )}
-                      <p class="key"><span class="now">{t.treeKey[0]}</span>{i > 0 && <span class="had">{t.treeKey[1]}</span>}{value.sets.map((x, n) => x.length > 0 && <span class={`s${n + 1}`}>{t.set(n + 1)}</span>)}</p>
                     </div>
                   </div>
                 </div>
@@ -238,11 +248,13 @@ const ld = [
             {s.gear.length > 0 && <section class="gear">
               <h3>{t.gear}</h3>
               {gear.map(({ only, v, value }) => (
-                <div data-only={only}>
+                <div class="wear" data-only={only}>
+                  <div>
                   <Board g={g} s={s} v={v} />
                   {g.merchant(value) && <p class="vendor js"><button type="button" title={t.merchantHint} data-merchant={JSON.stringify(g.merchant(value))}><span>{t.merchantStage}</span></button></p>}
-                  <details class="fold">
-                    <summary>{s.gearUnordered ? t.wear : t.priority} <span class="turns">{value.map((x) => words(x.slot)).join(s.gearUnordered ? t.sep : ' › ')}</span></summary>
+                  </div>
+                  <div>
+                    <h4>{s.gearUnordered ? t.wear : t.priority}</h4>
                     <ol class="turn-list">
                       {value.map((x, n) => (
                         <li>
@@ -257,11 +269,12 @@ const ld = [
                         </li>
                       ))}
                     </ol>
-                  </details>
+                  </div>
                 </div>
               ))}
             </section>}
 
+            <div class="before">
             {ready && <section class="ready">
               <h3>{t.ready} {ready.before && <small set:html={rich(ready.before)} />}</h3>
               <ul>
@@ -277,6 +290,9 @@ const ld = [
               {s.targets && <p class="quiet" set:html={rich(s.targets.source)} />}
               {s.sample && <p class="quiet">{t.sample}{language === 'en' ? ': ' : '：'}<a href={s.sample.link} target="_blank" rel="noopener">{s.sample.by}</a>, {t.sampleAt(s.sample.level, s.sample.life.toLocaleString('en-US'), s.sample.dps.value.toLocaleString('en-US'), s.sample.dps.pob)}. <span set:html={rich(s.sample.note)} /></p>}
             </section>}
+            </div>
+            <PlannerFiles g={g} s={s} />
+            {!next && b.next && <p class="after">{t.goesOn(b.next.author)}{language === 'en' ? ': ' : '：'}<a href={b.next.link} target="_blank" rel="noopener">{b.next.title}</a></p>}
             {next && <p class="onward js"><a class="plaque brass" href={`#${next.id}`}><span>{t.nextStage(words(next.name))}</span></a></p>}
           </article>
         ))}
@@ -289,8 +305,6 @@ const ld = [
             {variantsOf(b).map((v) => <ol data-only={v}>{shownIn(b.first, v).map((f) => <li set:html={rich(f.text)} />)}</ol>)}
             {b.why.length > 0 && <h2>{t.why}</h2>}
             <dl class="pairs">{b.why.map((w) => <div><dt set:html={rich(w.what)} /><dd set:html={rich(w.because)} /></div>)}</dl>
-            {b.mechanics.length > 0 && <h2>{t.mechanics}</h2>}
-            <ul>{b.mechanics.map((m) => <li set:html={rich(m)} />)}</ul>
             {b.compare && <h2>{t.compare}</h2>}
             <dl class="pairs">{b.compare?.map((c) => <div><dt>{words(c.what)}</dt><dd><p><b>{t.start}</b> <span set:html={rich(c.start)} /></p><p><b>{t.rich}</b> <span set:html={rich(c.rich)} /></p></dd></div>)}</dl>
             <h2>{t.ups}</h2>
@@ -300,13 +314,13 @@ const ld = [
         </details>
 
         <div class="colophon">
-          <p>{t.checked(b.patch, b.checked)} {b.unverified.map((x) => <span set:html={rich(x)} />)}</p>
-          <ul>{b.credits.map((c) => <li><a href={c.link} target="_blank" rel="noopener">{c.author}{language === 'en' ? ': ' : '：'}{c.title}</a> {c.note && <span set:html={rich(c.note)} />}</li>)}</ul>
+          <p>{t.checked(b.patch, b.checked)} {t.league} <span data-league>{LEAGUES[language === 'en' ? 'official' : 'tencent'][b.game][0]}</span>{language === 'en' ? '.' : '。'}</p>
           <p>{t.other}{language === 'en' ? ': ' : '：'}{others.map((x, i) => <Fragment>{i > 0 && t.sep}<a href={guidePath(language, x.id)}>{new Guide(x, language).words(x.name)}</a></Fragment>)}{t.sep}<a href={indexPath(language)}>{t.all}</a></p>
           <p><a href={homePath(language)}>{t.app}{language === 'en' ? ': ' : '：'}{t.appButton}</a></p>
         </div>
       </div>
-      <div id="card" role="dialog" hidden data-copy={t.copyName} data-copied={t.copied} data-others={t.otherNames} data-search={t.search} data-close={t.close} data-merchant={t.merchant} data-merchant-hint={t.merchantHint}></div>
+      <div id="card" role="dialog" hidden data-copy={t.copyName} data-copied={t.copied} data-others={t.otherNames} data-failed={t.copyFailed} data-search={t.search} data-close={t.close} data-merchant={t.merchant} data-merchant-hint={t.merchantHint}></div>
+      <p id="said" role="status" aria-live="polite"></p>
       <script is:inline type="application/json" id="cards" set:html={JSON.stringify({ cards: g.cardsShown(), tencent: g.tencent }).replace(/</g, '\\u003c')} />
     </main>
     <Footer language={language} art />

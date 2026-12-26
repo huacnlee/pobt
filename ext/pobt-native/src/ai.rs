@@ -300,7 +300,7 @@ fn new_id() -> String {
 
 /// Where the history is kept: `ai-history/` in POBT's settings folder, one `<id>.json` per report.
 fn history_dir() -> Option<PathBuf> {
-    Some(dirs::config_dir()?.join("pobt").join("ai-history"))
+    Some(crate::settings::own_dir()?.join("ai-history"))
 }
 
 /// Keeps a finished report in the history.

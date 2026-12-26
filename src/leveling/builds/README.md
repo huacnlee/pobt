@@ -47,6 +47,7 @@ game's data, and with `POB2_DIR` set reads each file back and compares it with t
 | `format`, `id`, `game` | `1`, the file's name, `poe1` or `poe2` |
 | `patch`, `checked` | The game version it was checked for, and the day |
 | `credits` | Required. Whose guide it is: `author`, `title`, `link`; optional, a `note` of what is from it, and `updated`, if the source says when. A page that only settled an odd fact need not be listed |
+| `next` | Optional: the guide its author sends the reader to after this one, `author`, `title`, `link`; shown at the end of the last stage |
 | `class`, `ascendancy`, `icon` | In English; `icon` is the gem that stands for the build |
 | `name`, `promise`, `summary`, `suits` | What it is called, the build in one line, how it works in two sentences, who it is for |
 | `facts` | A sentence each: `difficulty`, `cost`, `online` (when it comes together) |
@@ -69,7 +70,7 @@ A stage has an `id`, a `name`, the levels it runs `from` and `to`, its `acts` (n
 | --- | --- |
 | `links` | `gems` linked together (the skill first, or in Path of Exile a trigger support), their `role`; `why` these supports and how to use it; `set`: Path of Exile 2's weapon set; `optional` |
 | `passives` | `names` of notables and keystones to head for, and `why`; `set`: only in this weapon set of Path of Exile 2 (its `drop` is of that set too); `anoint` for one an amulet is anointed with; `drop`: those taken before and refunded now; `masteries`: Path of Exile's, each `of` a notable of its group, with the effect's `stat` as the tree words it and a `text`. With a `tree` each is taken in this very stage, or was before and is named again for its mastery: an effect in place of the one it had, or one refunded (the mastery is no more in the `tree`). The list may be empty. A name is the one the guide's class sees; of two passives of one name the one in the author's `tree` is meant, else the nearer to its start |
-| `tree` | Every passive the author has by the stage's end, by its id in the tree: all of them, not what is new: those the stage before had, then its own in the order the author takes them, which the page numbers them by. Not the class's start, nor the ascendancy's. The way, what is refunded, the points and the picture come from what differs between a stage and the next. A list of ids, or `nodes` with `sets` (Path of Exile 2: what each of the two weapon sets has alone), `attributes` (`str`, `dex`, `int`: the passives that attribute was chosen in), `apart` (those of `nodes` and `sets` a jewel or an item gives with no way to them), `unordered` (the source does not say in which order this stage's are taken: the page has no numbers) and `note` (a text shown with the points, as where all of them go into a cluster jewel). The passives a cluster jewel adds (ids from 65536) stay in it: they count as points and are not drawn. Path of Exile's masteries are in it, their effect in `masteries`. Every stage has one or none has: a guide without is given the shortest way to its `names`, and step 4 says that it is not the author's |
+| `tree` | Every passive the author has by the stage's end, by its id in the tree: all of them, not what is new: those the stage before had, then its own in the order the author takes them, which the page numbers them by. Not the class's start, nor the ascendancy's. The way, what is refunded, the points and the picture come from what differs between a stage and the next. A list of ids, or `nodes` with `sets` (Path of Exile 2: what each of the two weapon sets has alone), `attributes` (`str`, `dex`, `int`: the passives that attribute was chosen in), `apart` (those of `nodes` and `sets` a jewel or an item gives with no way to them), `unordered` (the source does not say in which order this stage's are taken: the page has no numbers) and `note` (a text shown with the points, as where all of them go into a cluster jewel). The passives a cluster jewel adds (ids from 65536) stay in it: they count as points and are not drawn. Path of Exile's masteries are in it, their effect in `masteries`. Every stage has one or none has: a guide without is given the shortest way to its `names`, and step 4 says that it is not the author's. An author who does not say which passives to take has neither `tree` nor `passives` in any stage: the page says so and draws no tree |
 | `gear` | In the order to get it: the page numbers the pieces so, unless the stage has `gearUnordered`, for an author who gives no order. Where it is worn (`at`, places of the equipment: `weapon`, `body`…), a `slot`'s name, what to `want`; `why` it is worth getting; `set`: only in this weapon set; `when` to change it; `instead`: what to do without it, always with a unique unless the author does not say; `uniques` and `bases` by name; `search`: a trade category, `stats` as `type\|text` of the trade site's list, and how many of them at least |
 | `steps` | What to do, each with an `id` that stays the same (the reader's ticks are kept by it) |
 | `spike` | What makes the character much stronger in this stage |
@@ -92,7 +93,7 @@ words with their picture, an area as a way to its page. A word a new player does
 - It has credits, each with an author, a title and a link.
 - Every name is in the game's data; every text is in both languages.
 - Each stage starts at the level the one before ends at, from 1; every act has a stage; maps have
-  one too, unless the author's `tree` ends with the campaign.
+  one too, unless the author ends with the campaign: the last stage then says so, and `next` where they go on.
 - No gem, unique or base before its level. A Path of Exile gem used before the act in which a quest gives
   it to the class or a vendor sells it is only noted: the author bought it.
 - A link has at most six gems, none twice, and one skill; a Path of Exile character has 24 sockets, and those of the
@@ -101,7 +102,7 @@ words with their picture, an area as a way to its page. A word a new player does
 - An author's `tree` is one: every passive is in the game's, each is reached from the start (or is in `apart`), the `names`
   are taken in that stage and the `drop`s gone, and every mastery in it has its effect said.
 - Without a `tree`, a unique says what to do without it, and each stage has links, passives, gear, steps, common problems
-  and what to have before going on, in each variant. With its author's `tree` a guide has what the author says: only links
+  and what to have before going on, in each variant. With its author's `tree`, or with no passives at all, a guide has what the author says: only links
   are asked of a stage, and what is left out is not shown.
 
 Step 4 also prints notes, which stop nothing: a guide with no `tree`, how many passives are cluster jewels', a gem had

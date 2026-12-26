@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SLOT_BASES } from "../src/leveling/core/builds.ts";
+import { saysPassives, SLOT_BASES } from "../src/leveling/core/builds.ts";
 import { pobCode, pobXml, treeKey, wholeWay } from "../src/leveling/core/guide-page.ts";
 import { packTree } from "./guide-tree.mjs";
 
@@ -77,7 +77,7 @@ for (const game of games) {
   const names = [...new Set(own.map((b) => b.ascendancy))];
   made[game] = await packTree(had[game], { classes: names.map((n) => [g.classes[n].class, n]), out: join(out, game, "tree") });
   manifest[game].tree = { key: g.tree, ascendancies: names, stills: {} };
-  for (const b of own) {
+  for (const b of own.filter(saysPassives)) {
     const way = wholeWay(g.routes[b.id]);
     const places = Object.values(g.routes[b.id].places);
     const [xs, ys] = [places.map((p) => p[0]), places.map((p) => p[1])];

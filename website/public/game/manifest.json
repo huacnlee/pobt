@@ -96,6 +96,11 @@
     "w": 78,
     "h": 78
    },
+   "Blink Arrow": {
+    "file": "poe1/gems/blink-arrow.webp",
+    "w": 78,
+    "h": 78
+   },
    "Blood Rage": {
     "file": "poe1/gems/blood-rage.webp",
     "w": 78,
@@ -218,6 +223,11 @@
    },
    "Endurance Charge on Melee Stun": {
     "file": "poe1/gems/endurance-charge-on-melee-stun.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Ensnaring Arrow": {
+    "file": "poe1/gems/ensnaring-arrow.webp",
     "w": 78,
     "h": 78
    },
@@ -376,6 +386,11 @@
     "w": 78,
     "h": 78
    },
+   "Invert the Rules": {
+    "file": "poe1/gems/invert-the-rules.webp",
+    "w": 78,
+    "h": 78
+   },
    "Leap Slam": {
     "file": "poe1/gems/leap-slam.webp",
     "w": 78,
@@ -458,6 +473,11 @@
    },
    "Multistrike": {
     "file": "poe1/gems/multistrike.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Overcharge": {
+    "file": "poe1/gems/overcharge.webp",
     "w": 78,
     "h": 78
    },
@@ -661,6 +681,11 @@
     "w": 78,
     "h": 78
    },
+   "Vaal Haste": {
+    "file": "poe1/gems/vaal-haste.webp",
+    "w": 78,
+    "h": 78
+   },
    "Vaal Molten Shell": {
     "file": "poe1/gems/vaal-molten-shell.webp",
     "w": 78,
@@ -758,6 +783,11 @@
     "w": 82,
     "h": 82
    },
+   "Assassin's Boots": {
+    "file": "poe1/items/assassin-s-boots.webp",
+    "w": 156,
+    "h": 156
+   },
    "Astral Plate": {
     "file": "poe1/items/astral-plate.webp",
     "w": 156,
@@ -767,6 +797,11 @@
     "file": "poe1/items/basalt-flask.webp",
     "w": 78,
     "h": 156
+   },
+   "Blood Raiment": {
+    "file": "poe1/items/blood-raiment.webp",
+    "w": 156,
+    "h": 234
    },
    "Blood Sap Tincture": {
     "file": "poe1/items/blood-sap-tincture.webp",
@@ -793,6 +828,11 @@
     "w": 78,
     "h": 78
    },
+   "Carnal Armour": {
+    "file": "poe1/items/carnal-armour.webp",
+    "w": 156,
+    "h": 234
+   },
    "Citrine Amulet": {
     "file": "poe1/items/citrine-amulet.webp",
     "w": 78,
@@ -810,11 +850,6 @@
    },
    "Colossal Tower Shield": {
     "file": "poe1/items/colossal-tower-shield.webp",
-    "w": 156,
-    "h": 312
-   },
-   "Composite Bow": {
-    "file": "poe1/items/composite-bow.webp",
     "w": 156,
     "h": 312
    },
@@ -893,6 +928,16 @@
     "w": 78,
     "h": 156
    },
+   "Dragonscale Boots": {
+    "file": "poe1/items/dragonscale-boots.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Dying Sun": {
+    "file": "poe1/items/dying-sun.webp",
+    "w": 78,
+    "h": 156
+   },
    "Eternal Burgonet": {
     "file": "poe1/items/eternal-burgonet.webp",
     "w": 156,
@@ -913,6 +958,16 @@
     "w": 156,
     "h": 312
    },
+   "Feathered Arrow Quiver": {
+    "file": "poe1/items/feathered-arrow-quiver.webp",
+    "w": 156,
+    "h": 234
+   },
+   "Fire Arrow Quiver": {
+    "file": "poe1/items/fire-arrow-quiver.webp",
+    "w": 156,
+    "h": 234
+   },
    "General's Helmet": {
     "file": "poe1/items/general-s-helmet.webp",
     "w": 156,
@@ -928,19 +983,34 @@
     "w": 156,
     "h": 156
    },
-   "Goldrim": {
-    "file": "poe1/items/goldrim.webp",
-    "w": 156,
-    "h": 156
+   "Gold Ring": {
+    "file": "poe1/items/gold-ring.webp",
+    "w": 78,
+    "h": 78
    },
    "Granite Flask": {
     "file": "poe1/items/granite-flask.webp",
     "w": 78,
     "h": 156
    },
+   "Harlequin Mask": {
+    "file": "poe1/items/harlequin-mask.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Heavy Arrow Quiver": {
+    "file": "poe1/items/heavy-arrow-quiver.webp",
+    "w": 156,
+    "h": 234
+   },
    "Heavy Belt": {
     "file": "poe1/items/heavy-belt.webp",
     "w": 156,
+    "h": 78
+   },
+   "Hypnotic Eye Jewel": {
+    "file": "poe1/items/hypnotic-eye-jewel.webp",
+    "w": 78,
     "h": 78
    },
    "Hyrri's Truth": {
@@ -952,11 +1022,6 @@
     "file": "poe1/items/iron-ring.webp",
     "w": 78,
     "h": 78
-   },
-   "Ivory Bow": {
-    "file": "poe1/items/ivory-bow.webp",
-    "w": 156,
-    "h": 312
    },
    "Jade Amulet": {
     "file": "poe1/items/jade-amulet.webp",
@@ -977,6 +1042,11 @@
     "file": "poe1/items/kaom-s-sign.webp",
     "w": 78,
     "h": 78
+   },
+   "Lacquered Garb": {
+    "file": "poe1/items/lacquered-garb.webp",
+    "w": 156,
+    "h": 234
    },
    "Lapis Amulet": {
     "file": "poe1/items/lapis-amulet.webp",
@@ -1023,15 +1093,15 @@
     "w": 156,
     "h": 156
    },
+   "Lion Pelt": {
+    "file": "poe1/items/lion-pelt.webp",
+    "w": 156,
+    "h": 156
+   },
    "Lioneye's Paws": {
     "file": "poe1/items/lioneye-s-paws.webp",
     "w": 156,
     "h": 156
-   },
-   "Long Bow": {
-    "file": "poe1/items/long-bow.webp",
-    "w": 156,
-    "h": 312
    },
    "Medium Cluster Jewel": {
     "file": "poe1/items/medium-cluster-jewel.webp",
@@ -1042,6 +1112,16 @@
     "file": "poe1/items/onyx-amulet.webp",
     "w": 78,
     "h": 78
+   },
+   "Phantom Boots": {
+    "file": "poe1/items/phantom-boots.webp",
+    "w": 156,
+    "h": 156
+   },
+   "Phantom Mitts": {
+    "file": "poe1/items/phantom-mitts.webp",
+    "w": 156,
+    "h": 156
    },
    "Praetor Crown": {
     "file": "poe1/items/praetor-crown.webp",
@@ -1057,6 +1137,16 @@
     "file": "poe1/items/precursor-greaves.webp",
     "w": 156,
     "h": 156
+   },
+   "Primal Arrow Quiver": {
+    "file": "poe1/items/primal-arrow-quiver.webp",
+    "w": 156,
+    "h": 234
+   },
+   "Prismweave": {
+    "file": "poe1/items/prismweave.webp",
+    "w": 156,
+    "h": 78
    },
    "Profane Wand": {
     "file": "poe1/items/profane-wand.webp",
@@ -1078,6 +1168,16 @@
     "w": 78,
     "h": 156
    },
+   "Ranger Bow": {
+    "file": "poe1/items/ranger-bow.webp",
+    "w": 156,
+    "h": 312
+   },
+   "Rat's Nest": {
+    "file": "poe1/items/rat-s-nest.webp",
+    "w": 156,
+    "h": 156
+   },
    "Rawhide Boots": {
     "file": "poe1/items/rawhide-boots.webp",
     "w": 156,
@@ -1087,16 +1187,6 @@
     "file": "poe1/items/rawhide-gloves.webp",
     "w": 156,
     "h": 156
-   },
-   "Recurve Bow": {
-    "file": "poe1/items/recurve-bow.webp",
-    "w": 156,
-    "h": 312
-   },
-   "Reflex Bow": {
-    "file": "poe1/items/reflex-bow.webp",
-    "w": 156,
-    "h": 312
    },
    "Reinforced Greaves": {
     "file": "poe1/items/reinforced-greaves.webp",
@@ -1112,6 +1202,11 @@
     "file": "poe1/items/royal-plate.webp",
     "w": 156,
     "h": 234
+   },
+   "Ruby Ring": {
+    "file": "poe1/items/ruby-ring.webp",
+    "w": 78,
+    "h": 78
    },
    "Rumi's Concoction": {
     "file": "poe1/items/rumi-s-concoction.webp",
@@ -1133,8 +1228,18 @@
     "w": 156,
     "h": 234
    },
+   "Sanguine Raiment": {
+    "file": "poe1/items/sanguine-raiment.webp",
+    "w": 156,
+    "h": 234
+   },
    "Sapphire Ring": {
     "file": "poe1/items/sapphire-ring.webp",
+    "w": 78,
+    "h": 78
+   },
+   "Searching Eye Jewel": {
+    "file": "poe1/items/searching-eye-jewel.webp",
     "w": 78,
     "h": 78
    },
@@ -1148,11 +1253,6 @@
     "w": 156,
     "h": 234
    },
-   "Short Bow": {
-    "file": "poe1/items/short-bow.webp",
-    "w": 156,
-    "h": 234
-   },
    "Siege Helmet": {
     "file": "poe1/items/siege-helmet.webp",
     "w": 156,
@@ -1163,10 +1263,10 @@
     "w": 78,
     "h": 156
    },
-   "Silverbranch": {
-    "file": "poe1/items/silverbranch.webp",
+   "Slink Gloves": {
+    "file": "poe1/items/slink-gloves.webp",
     "w": 156,
-    "h": 234
+    "h": 156
    },
    "Small Cluster Jewel": {
     "file": "poe1/items/small-cluster-jewel.webp",
@@ -1193,10 +1293,15 @@
     "w": 156,
     "h": 312
    },
-   "Storm Cloud": {
-    "file": "poe1/items/storm-cloud.webp",
+   "Steelscale Boots": {
+    "file": "poe1/items/steelscale-boots.webp",
     "w": 156,
-    "h": 312
+    "h": 156
+   },
+   "Steelscale Gauntlets": {
+    "file": "poe1/items/steelscale-gauntlets.webp",
+    "w": 156,
+    "h": 156
    },
    "Stygian Vise": {
     "file": "poe1/items/stygian-vise.webp",
@@ -1213,10 +1318,10 @@
     "w": 156,
     "h": 312
    },
-   "Tabula Rasa": {
-    "file": "poe1/items/tabula-rasa.webp",
+   "Tanu Ahi": {
+    "file": "poe1/items/tanu-ahi.webp",
     "w": 156,
-    "h": 234
+    "h": 156
    },
    "The Covenant": {
     "file": "poe1/items/the-covenant.webp",
@@ -1227,6 +1332,11 @@
     "file": "poe1/items/the-fledgling.webp",
     "w": 156,
     "h": 156
+   },
+   "The Gull": {
+    "file": "poe1/items/the-gull.webp",
+    "w": 150,
+    "h": 150
    },
    "The Hungry Loop": {
     "file": "poe1/items/the-hungry-loop.webp",
@@ -1252,6 +1362,11 @@
     "file": "poe1/items/the-taming.webp",
     "w": 78,
     "h": 78
+   },
+   "Thicket Bow": {
+    "file": "poe1/items/thicket-bow.webp",
+    "w": 156,
+    "h": 234
    },
    "Titan Gauntlets": {
     "file": "poe1/items/titan-gauntlets.webp",
@@ -1300,11 +1415,6 @@
    },
    "Wake of Destruction": {
     "file": "poe1/items/wake-of-destruction.webp",
-    "w": 156,
-    "h": 156
-   },
-   "Wanderlust": {
-    "file": "poe1/items/wanderlust.webp",
     "w": 156,
     "h": 156
    },
@@ -1377,6 +1487,11 @@
    },
    "Aspect of the Lynx": {
     "file": "poe1/passives/aspect-of-the-lynx.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Assassination": {
+    "file": "poe1/passives/assassination.webp",
     "w": 37,
     "h": 37
    },
@@ -1460,6 +1575,11 @@
     "w": 37,
     "h": 37
    },
+   "Charisma": {
+    "file": "poe1/passives/charisma.webp",
+    "w": 37,
+    "h": 37
+   },
    "Cleaving": {
     "file": "poe1/passives/cleaving.webp",
     "w": 37,
@@ -1512,6 +1632,11 @@
    },
    "Deep Wisdom": {
     "file": "poe1/passives/deep-wisdom.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Depth Perception": {
+    "file": "poe1/passives/depth-perception.webp",
     "w": 37,
     "h": 37
    },
@@ -1627,6 +1752,11 @@
    },
    "Fire Walker": {
     "file": "poe1/passives/fire-walker.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Fleetfoot": {
+    "file": "poe1/passives/fleetfoot.webp",
     "w": 37,
     "h": 37
    },
@@ -1840,6 +1970,11 @@
     "w": 37,
     "h": 37
    },
+   "Natural Remedies": {
+    "file": "poe1/passives/natural-remedies.webp",
+    "w": 37,
+    "h": 37
+   },
    "Nomadic Teachings": {
     "file": "poe1/passives/nomadic-teachings.webp",
     "w": 37,
@@ -1892,6 +2027,11 @@
    },
    "Proficiency": {
     "file": "poe1/passives/proficiency.webp",
+    "w": 37,
+    "h": 37
+   },
+   "Prowess": {
+    "file": "poe1/passives/prowess.webp",
     "w": 37,
     "h": 37
    },
@@ -2070,6 +2210,11 @@
     "w": 37,
     "h": 37
    },
+   "Thief's Craft": {
+    "file": "poe1/passives/thief-s-craft.webp",
+    "w": 37,
+    "h": 37
+   },
    "Thrill of Battle": {
     "file": "poe1/passives/thrill-of-battle.webp",
     "w": 37,
@@ -2207,7 +2352,7 @@
      "file": "poe1/tree/poe1-deadeye-one-arrow-three-links.webp",
      "w": 1600,
      "h": 900,
-     "of": "14f2l3g"
+     "of": "1c1o00b"
     },
     "poe1-hierophant-holy-flame-totem": {
      "file": "poe1/tree/poe1-hierophant-holy-flame-totem.webp",
@@ -2278,16 +2423,6 @@
     "w": 108,
     "h": 108
    },
-   "Bidding I": {
-    "file": "poe2/gems/bidding-i.webp",
-    "w": 108,
-    "h": 108
-   },
-   "Bidding II": {
-    "file": "poe2/gems/bidding-ii.webp",
-    "w": 108,
-    "h": 108
-   },
    "Blade Conduit": {
     "file": "poe2/gems/blade-conduit.webp",
     "w": 108,
@@ -2295,6 +2430,11 @@
    },
    "Blasphemy": {
     "file": "poe2/gems/blasphemy.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Blazing Critical": {
+    "file": "poe2/gems/blazing-critical.webp",
     "w": 108,
     "h": 108
    },
@@ -2378,11 +2518,6 @@
     "w": 108,
     "h": 108
    },
-   "Clarity II": {
-    "file": "poe2/gems/clarity-ii.webp",
-    "w": 108,
-    "h": 108
-   },
    "Close Combat I": {
     "file": "poe2/gems/close-combat-i.webp",
     "w": 108,
@@ -2395,11 +2530,6 @@
    },
    "Cold Attunement": {
     "file": "poe2/gems/cold-attunement.webp",
-    "w": 108,
-    "h": 108
-   },
-   "Cold Exposure": {
-    "file": "poe2/gems/cold-exposure.webp",
     "w": 108,
     "h": 108
    },
@@ -2453,6 +2583,11 @@
     "w": 108,
     "h": 108
    },
+   "Crossbow Shot": {
+    "file": "poe2/gems/crossbow-shot.webp",
+    "w": 80,
+    "h": 80
+   },
    "Culling Strike II": {
     "file": "poe2/gems/culling-strike-ii.webp",
     "w": 108,
@@ -2467,6 +2602,11 @@
     "file": "poe2/gems/dart-traps.webp",
     "w": 80,
     "h": 80
+   },
+   "Deadly Herald": {
+    "file": "poe2/gems/deadly-herald.webp",
+    "w": 108,
+    "h": 108
    },
    "Deep Freeze": {
     "file": "poe2/gems/deep-freeze.webp",
@@ -2485,6 +2625,16 @@
    },
    "Deliberation": {
     "file": "poe2/gems/deliberation.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Direstrike I": {
+    "file": "poe2/gems/direstrike-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Direstrike II": {
+    "file": "poe2/gems/direstrike-ii.webp",
     "w": 108,
     "h": 108
    },
@@ -2523,11 +2673,6 @@
     "w": 108,
     "h": 108
    },
-   "Elemental Confluence": {
-    "file": "poe2/gems/elemental-confluence.webp",
-    "w": 108,
-    "h": 108
-   },
    "Elemental Focus": {
     "file": "poe2/gems/elemental-focus.webp",
     "w": 108,
@@ -2545,6 +2690,11 @@
    },
    "Ember Fusillade": {
     "file": "poe2/gems/ember-fusillade.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Encroaching Ground": {
+    "file": "poe2/gems/encroaching-ground.webp",
     "w": 108,
     "h": 108
    },
@@ -2573,11 +2723,6 @@
     "w": 108,
     "h": 108
    },
-   "Eternal Rage": {
-    "file": "poe2/gems/eternal-rage.webp",
-    "w": 108,
-    "h": 108
-   },
    "Ethereal Knives": {
     "file": "poe2/gems/ethereal-knives.webp",
     "w": 108,
@@ -2588,13 +2733,13 @@
     "w": 108,
     "h": 108
    },
-   "Explosive Grenade": {
-    "file": "poe2/gems/explosive-grenade.webp",
+   "Execute III": {
+    "file": "poe2/gems/execute-iii.webp",
     "w": 108,
     "h": 108
    },
-   "Fire Mastery": {
-    "file": "poe2/gems/fire-mastery.webp",
+   "Explosive Grenade": {
+    "file": "poe2/gems/explosive-grenade.webp",
     "w": 108,
     "h": 108
    },
@@ -2688,6 +2833,16 @@
     "w": 108,
     "h": 108
    },
+   "Herbalism II": {
+    "file": "poe2/gems/herbalism-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Hourglass": {
+    "file": "poe2/gems/hourglass.webp",
+    "w": 108,
+    "h": 108
+   },
    "Ice Bite I": {
     "file": "poe2/gems/ice-bite-i.webp",
     "w": 108,
@@ -2753,6 +2908,11 @@
     "w": 108,
     "h": 108
    },
+   "Lightning Mastery": {
+    "file": "poe2/gems/lightning-mastery.webp",
+    "w": 108,
+    "h": 108
+   },
    "Lightning Rod": {
     "file": "poe2/gems/lightning-rod.webp",
     "w": 108,
@@ -2798,18 +2958,8 @@
     "w": 108,
     "h": 108
    },
-   "Mirage Deadeye": {
-    "file": "poe2/gems/mirage-deadeye.webp",
-    "w": 108,
-    "h": 108
-   },
    "Mobility": {
     "file": "poe2/gems/mobility.webp",
-    "w": 108,
-    "h": 108
-   },
-   "Multishot I": {
-    "file": "poe2/gems/multishot-i.webp",
     "w": 108,
     "h": 108
    },
@@ -2848,6 +2998,11 @@
     "w": 108,
     "h": 108
    },
+   "Overwhelming Presence": {
+    "file": "poe2/gems/overwhelming-presence.webp",
+    "w": 108,
+    "h": 108
+   },
    "Parry": {
     "file": "poe2/gems/parry.webp",
     "w": 80,
@@ -2858,8 +3013,13 @@
     "w": 108,
     "h": 108
    },
-   "Perpetual Charge": {
-    "file": "poe2/gems/perpetual-charge.webp",
+   "Persistent Ground II": {
+    "file": "poe2/gems/persistent-ground-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Plasma Blast": {
+    "file": "poe2/gems/plasma-blast.webp",
     "w": 108,
     "h": 108
    },
@@ -2873,8 +3033,8 @@
     "w": 108,
     "h": 108
    },
-   "Precision II": {
-    "file": "poe2/gems/precision-ii.webp",
+   "Precision I": {
+    "file": "poe2/gems/precision-i.webp",
     "w": 108,
     "h": 108
    },
@@ -2938,11 +3098,6 @@
     "w": 108,
     "h": 108
    },
-   "Ricochet II": {
-    "file": "poe2/gems/ricochet-ii.webp",
-    "w": 108,
-    "h": 108
-   },
    "Rising Tempest": {
     "file": "poe2/gems/rising-tempest.webp",
     "w": 108,
@@ -2955,16 +3110,6 @@
    },
    "Scrap Collector": {
     "file": "poe2/gems/scrap-collector.webp",
-    "w": 108,
-    "h": 108
-   },
-   "Searing Flame I": {
-    "file": "poe2/gems/searing-flame-i.webp",
-    "w": 108,
-    "h": 108
-   },
-   "Searing Flame II": {
-    "file": "poe2/gems/searing-flame-ii.webp",
     "w": 108,
     "h": 108
    },
@@ -3023,11 +3168,6 @@
     "w": 108,
     "h": 108
    },
-   "Supporting Fire": {
-    "file": "poe2/gems/supporting-fire.webp",
-    "w": 80,
-    "h": 80
-   },
    "Swift Affliction I": {
     "file": "poe2/gems/swift-affliction-i.webp",
     "w": 108,
@@ -3068,6 +3208,11 @@
     "w": 108,
     "h": 108
    },
+   "Virtuous Barrier": {
+    "file": "poe2/gems/virtuous-barrier.webp",
+    "w": 80,
+    "h": 80
+   },
    "Vitality I": {
     "file": "poe2/gems/vitality-i.webp",
     "w": 108,
@@ -3080,6 +3225,11 @@
    },
    "Volcano": {
     "file": "poe2/gems/volcano.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Volt": {
+    "file": "poe2/gems/volt.webp",
     "w": 108,
     "h": 108
    },
@@ -3125,10 +3275,10 @@
    }
   },
   "items": {
-   "Altar Robe": {
-    "file": "poe2/items/altar-robe.webp",
-    "w": 209,
-    "h": 312
+   "Aegis Buckler": {
+    "file": "poe2/items/aegis-buckler.webp",
+    "w": 212,
+    "h": 212
    },
    "Amber Amulet": {
     "file": "poe2/items/amber-amulet.webp",
@@ -3140,35 +3290,15 @@
     "w": 108,
     "h": 108
    },
-   "Arced Blade": {
-    "file": "poe2/items/arced-blade.webp",
-    "w": 157,
-    "h": 312
-   },
-   "Arming Longsword": {
-    "file": "poe2/items/arming-longsword.webp",
-    "w": 157,
-    "h": 312
-   },
    "Artillery Bow": {
     "file": "poe2/items/artillery-bow.webp",
     "w": 157,
     "h": 312
    },
-   "Ashen Staff": {
-    "file": "poe2/items/ashen-staff.webp",
-    "w": 80,
-    "h": 312
-   },
-   "Asphyxia's Wrath": {
-    "file": "poe2/items/asphyxia-s-wrath.webp",
-    "w": 209,
-    "h": 312
-   },
-   "Bastard Sword": {
-    "file": "poe2/items/bastard-sword.webp",
-    "w": 157,
-    "h": 312
+   "Azure Amulet": {
+    "file": "poe2/items/azure-amulet.webp",
+    "w": 108,
+    "h": 108
    },
    "Beira's Anguish": {
     "file": "poe2/items/beira-s-anguish.webp",
@@ -3179,6 +3309,11 @@
     "file": "poe2/items/berek-s-grip.webp",
     "w": 108,
     "h": 108
+   },
+   "Blacksteel Sabatons": {
+    "file": "poe2/items/blacksteel-sabatons.webp",
+    "w": 212,
+    "h": 212
    },
    "Bleak Crossbow": {
     "file": "poe2/items/bleak-crossbow.webp",
@@ -3195,25 +3330,25 @@
     "w": 108,
     "h": 108
    },
+   "Bombard Crossbow": {
+    "file": "poe2/items/bombard-crossbow.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Brimmed Helm": {
+    "file": "poe2/items/brimmed-helm.webp",
+    "w": 212,
+    "h": 212
+   },
    "Broadhead Quiver": {
     "file": "poe2/items/broadhead-quiver.webp",
     "w": 209,
     "h": 312
    },
-   "Cadiro's Gambit": {
-    "file": "poe2/items/cadiro-s-gambit.webp",
-    "w": 209,
-    "h": 312
-   },
-   "Changeling Talisman": {
-    "file": "poe2/items/changeling-talisman.webp",
+   "Cinched Boots": {
+    "file": "poe2/items/cinched-boots.webp",
     "w": 212,
     "h": 212
-   },
-   "Chiming Staff": {
-    "file": "poe2/items/chiming-staff.webp",
-    "w": 80,
-    "h": 312
    },
    "Clamping Trap": {
     "file": "poe2/items/clamping-trap.webp",
@@ -3235,10 +3370,30 @@
     "w": 105,
     "h": 212
    },
+   "Commander Greathelm": {
+    "file": "poe2/items/commander-greathelm.webp",
+    "w": 212,
+    "h": 212
+   },
    "Constricting Command": {
     "file": "poe2/items/constricting-command.webp",
     "w": 212,
     "h": 212
+   },
+   "Construct Crossbow": {
+    "file": "poe2/items/construct-crossbow.webp",
+    "w": 156,
+    "h": 312
+   },
+   "Corroded Longsword": {
+    "file": "poe2/items/corroded-longsword.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Coward's Legacy": {
+    "file": "poe2/items/coward-s-legacy.webp",
+    "w": 212,
+    "h": 108
    },
    "Crone Knife": {
     "file": "poe2/items/crone-knife.webp",
@@ -3250,9 +3405,14 @@
     "w": 157,
     "h": 312
    },
-   "Dark Staff": {
-    "file": "poe2/items/dark-staff.webp",
-    "w": 80,
+   "Death Mail": {
+    "file": "poe2/items/death-mail.webp",
+    "w": 209,
+    "h": 312
+   },
+   "Desolate Crossbow": {
+    "file": "poe2/items/desolate-crossbow.webp",
+    "w": 156,
     "h": 312
    },
    "Double Belt": {
@@ -3260,30 +3420,25 @@
     "w": 212,
     "h": 108
    },
-   "Dread Longsword": {
-    "file": "poe2/items/dread-longsword.webp",
-    "w": 157,
-    "h": 312
+   "Dragonscale Boots": {
+    "file": "poe2/items/dragonscale-boots.webp",
+    "w": 212,
+    "h": 212
    },
    "Dualstring Bow": {
     "file": "poe2/items/dualstring-bow.webp",
     "w": 157,
     "h": 312
    },
-   "Elementalist Robe": {
-    "file": "poe2/items/elementalist-robe.webp",
-    "w": 209,
-    "h": 312
+   "Embossed Boots": {
+    "file": "poe2/items/embossed-boots.webp",
+    "w": 212,
+    "h": 212
    },
-   "Engraved Crossbow": {
-    "file": "poe2/items/engraved-crossbow.webp",
-    "w": 157,
-    "h": 312
-   },
-   "Flourished Longsword": {
-    "file": "poe2/items/flourished-longsword.webp",
-    "w": 157,
-    "h": 312
+   "Face Mask": {
+    "file": "poe2/items/face-mask.webp",
+    "w": 212,
+    "h": 212
    },
    "Gargantuan Life Flask": {
     "file": "poe2/items/gargantuan-life-flask.webp",
@@ -3315,8 +3470,13 @@
     "w": 105,
     "h": 212
    },
-   "Goldrim": {
-    "file": "poe2/items/goldrim.webp",
+   "Gladiatorial Helm": {
+    "file": "poe2/items/gladiatorial-helm.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Grand Bracers": {
+    "file": "poe2/items/grand-bracers.webp",
     "w": 212,
     "h": 212
    },
@@ -3350,21 +3510,6 @@
     "w": 209,
     "h": 312
    },
-   "Grip of Winter": {
-    "file": "poe2/items/grip-of-winter.webp",
-    "w": 212,
-    "h": 212
-   },
-   "Headhunter": {
-    "file": "poe2/items/headhunter.webp",
-    "w": 212,
-    "h": 108
-   },
-   "Heatshiver": {
-    "file": "poe2/items/heatshiver.webp",
-    "w": 212,
-    "h": 212
-   },
    "Hexer's Robe": {
     "file": "poe2/items/hexer-s-robe.webp",
     "w": 209,
@@ -3373,21 +3518,6 @@
    "Hiltless": {
     "file": "poe2/items/hiltless.webp",
     "w": 157,
-    "h": 312
-   },
-   "Hungering Longsword": {
-    "file": "poe2/items/hungering-longsword.webp",
-    "w": 157,
-    "h": 312
-   },
-   "Hyrri's Ire": {
-    "file": "poe2/items/hyrri-s-ire.webp",
-    "w": 209,
-    "h": 312
-   },
-   "Icicle Staff": {
-    "file": "poe2/items/icicle-staff.webp",
-    "w": 80,
     "h": 312
    },
    "Iron Ring": {
@@ -3400,8 +3530,18 @@
     "w": 108,
     "h": 108
    },
+   "Juggernaut Plate": {
+    "file": "poe2/items/juggernaut-plate.webp",
+    "w": 209,
+    "h": 312
+   },
    "Laced Sandals": {
     "file": "poe2/items/laced-sandals.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Leather Buckler": {
+    "file": "poe2/items/leather-buckler.webp",
     "w": 212,
     "h": 212
    },
@@ -3410,10 +3550,15 @@
     "w": 209,
     "h": 312
    },
-   "Lithe Blade": {
-    "file": "poe2/items/lithe-blade.webp",
-    "w": 157,
+   "Marabout Garb": {
+    "file": "poe2/items/marabout-garb.webp",
+    "w": 209,
     "h": 312
+   },
+   "Massive Mitts": {
+    "file": "poe2/items/massive-mitts.webp",
+    "w": 212,
+    "h": 212
    },
    "Medium Life Flask": {
     "file": "poe2/items/medium-life-flask.webp",
@@ -3425,45 +3570,20 @@
     "w": 105,
     "h": 212
    },
-   "Mist Whisper": {
-    "file": "poe2/items/mist-whisper.webp",
-    "w": 157,
-    "h": 312
+   "Padded Leggings": {
+    "file": "poe2/items/padded-leggings.webp",
+    "w": 212,
+    "h": 212
    },
-   "Montante": {
-    "file": "poe2/items/montante.webp",
-    "w": 157,
-    "h": 312
-   },
-   "Obliterator Bow": {
-    "file": "poe2/items/obliterator-bow.webp",
-    "w": 157,
-    "h": 312
-   },
-   "Paralysing Staff": {
-    "file": "poe2/items/paralysing-staff.webp",
-    "w": 80,
-    "h": 312
+   "Pale Sovereign's Demand": {
+    "file": "poe2/items/pale-sovereign-s-demand.webp",
+    "w": 108,
+    "h": 108
    },
    "Pearl Ring": {
     "file": "poe2/items/pearl-ring.webp",
     "w": 108,
     "h": 108
-   },
-   "Primed Quiver": {
-    "file": "poe2/items/primed-quiver.webp",
-    "w": 209,
-    "h": 312
-   },
-   "Pyrophyte Staff": {
-    "file": "poe2/items/pyrophyte-staff.webp",
-    "w": 80,
-    "h": 312
-   },
-   "Rampart Raptor": {
-    "file": "poe2/items/rampart-raptor.webp",
-    "w": 157,
-    "h": 312
    },
    "Rawhide Belt": {
     "file": "poe2/items/rawhide-belt.webp",
@@ -3475,34 +3595,19 @@
     "w": 212,
     "h": 212
    },
-   "Reaping Staff": {
-    "file": "poe2/items/reaping-staff.webp",
-    "w": 80,
-    "h": 312
-   },
    "Recurve Bow": {
     "file": "poe2/items/recurve-bow.webp",
     "w": 157,
     "h": 312
    },
-   "Rending Staff": {
-    "file": "poe2/items/rending-staff.webp",
-    "w": 80,
-    "h": 312
+   "Ruby Ring": {
+    "file": "poe2/items/ruby-ring.webp",
+    "w": 108,
+    "h": 108
    },
-   "Rippled Longsword": {
-    "file": "poe2/items/rippled-longsword.webp",
-    "w": 157,
-    "h": 312
-   },
-   "Ritual Sword": {
-    "file": "poe2/items/ritual-sword.webp",
-    "w": 157,
-    "h": 312
-   },
-   "Roaring Staff": {
-    "file": "poe2/items/roaring-staff.webp",
-    "w": 80,
+   "Rusted Cuirass": {
+    "file": "poe2/items/rusted-cuirass.webp",
+    "w": 209,
     "h": 312
    },
    "Ryslatha's Coil": {
@@ -3510,15 +3615,10 @@
     "w": 212,
     "h": 108
    },
-   "Sanctified Staff": {
-    "file": "poe2/items/sanctified-staff.webp",
-    "w": 80,
-    "h": 312
-   },
-   "Saw Blade": {
-    "file": "poe2/items/saw-blade.webp",
-    "w": 157,
-    "h": 312
+   "Sapphire Charm": {
+    "file": "poe2/items/sapphire-charm.webp",
+    "w": 108,
+    "h": 108
    },
    "Shabby Hood": {
     "file": "poe2/items/shabby-hood.webp",
@@ -3540,11 +3640,6 @@
     "w": 108,
     "h": 108
    },
-   "Splinterheart": {
-    "file": "poe2/items/splinterheart.webp",
-    "w": 157,
-    "h": 312
-   },
    "Stellar Amulet": {
     "file": "poe2/items/stellar-amulet.webp",
     "w": 108,
@@ -3552,6 +3647,11 @@
    },
    "Stitched Gloves": {
     "file": "poe2/items/stitched-gloves.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Stocky Mitts": {
+    "file": "poe2/items/stocky-mitts.webp",
     "w": 212,
     "h": 212
    },
@@ -3584,11 +3684,6 @@
     "file": "poe2/items/the-fallen-formation.webp",
     "w": 209,
     "h": 312
-   },
-   "The Pandemonius": {
-    "file": "poe2/items/the-pandemonius.webp",
-    "w": 108,
-    "h": 108
    },
    "Titan Mitts": {
     "file": "poe2/items/titan-mitts.webp",
@@ -3625,6 +3720,11 @@
     "w": 105,
     "h": 212
    },
+   "Unset Ring": {
+    "file": "poe2/items/unset-ring.webp",
+    "w": 108,
+    "h": 108
+   },
    "Urn Trap": {
     "file": "poe2/items/urn-trap.webp",
     "w": 212,
@@ -3634,11 +3734,6 @@
     "file": "poe2/items/utility-belt.webp",
     "w": 212,
     "h": 108
-   },
-   "Vampiric Longsword": {
-    "file": "poe2/items/vampiric-longsword.webp",
-    "w": 157,
-    "h": 312
    },
    "Varnished Crossbow": {
     "file": "poe2/items/varnished-crossbow.webp",
@@ -3650,23 +3745,8 @@
     "w": 212,
     "h": 212
    },
-   "Voltaic Staff": {
-    "file": "poe2/items/voltaic-staff.webp",
-    "w": 80,
-    "h": 312
-   },
-   "Votive Raiment": {
-    "file": "poe2/items/votive-raiment.webp",
-    "w": 209,
-    "h": 312
-   },
    "Wake of Destruction": {
     "file": "poe2/items/wake-of-destruction.webp",
-    "w": 212,
-    "h": 212
-   },
-   "Wanderlust": {
-    "file": "poe2/items/wanderlust.webp",
     "w": 212,
     "h": 212
    },
@@ -3680,55 +3760,40 @@
     "w": 209,
     "h": 312
    },
-   "Yoke of Suffering": {
-    "file": "poe2/items/yoke-of-suffering.webp",
-    "w": 108,
+   "Wide Belt": {
+    "file": "poe2/items/wide-belt.webp",
+    "w": 212,
     "h": 108
+   },
+   "Wooden Buckler": {
+    "file": "poe2/items/wooden-buckler.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Zealot Bow": {
+    "file": "poe2/items/zealot-bow.webp",
+    "w": 157,
+    "h": 312
    }
   },
   "passives": {
-   "A Solid Plan": {
-    "file": "poe2/passives/a-solid-plan.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Acceleration": {
-    "file": "poe2/passives/acceleration.webp",
-    "w": 64,
-    "h": 64
-   },
    "Adrenaline Rush": {
     "file": "poe2/passives/adrenaline-rush.webp",
     "w": 64,
     "h": 64
    },
-   "Afterimage": {
-    "file": "poe2/passives/afterimage.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Agile Succession": {
-    "file": "poe2/passives/agile-succession.webp",
-    "w": 64,
-    "h": 64
+   "Advanced Thaumaturgy": {
+    "file": "poe2/passives/advanced-thaumaturgy.webp",
+    "w": 128,
+    "h": 128
    },
    "All Natural": {
     "file": "poe2/passives/all-natural.webp",
     "w": 64,
     "h": 64
    },
-   "Armed to the Teeth": {
-    "file": "poe2/passives/armed-to-the-teeth.webp",
-    "w": 128,
-    "h": 128
-   },
    "Authority": {
     "file": "poe2/passives/authority.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Backup Plan": {
-    "file": "poe2/passives/backup-plan.webp",
     "w": 64,
     "h": 64
    },
@@ -3736,21 +3801,6 @@
     "file": "poe2/passives/battle-dance.webp",
     "w": 128,
     "h": 128
-   },
-   "Battle Trance": {
-    "file": "poe2/passives/battle-trance.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Beastial Skin": {
-    "file": "poe2/passives/beastial-skin.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Blazing Arms": {
-    "file": "poe2/passives/blazing-arms.webp",
-    "w": 64,
-    "h": 64
    },
    "Blighted Barbs": {
     "file": "poe2/passives/blighted-barbs.webp",
@@ -3767,23 +3817,13 @@
     "w": 128,
     "h": 128
    },
-   "Blurred Motion": {
-    "file": "poe2/passives/blurred-motion.webp",
-    "w": 64,
-    "h": 64
-   },
    "Breaking Point": {
     "file": "poe2/passives/breaking-point.webp",
     "w": 64,
     "h": 64
    },
-   "Brutal": {
-    "file": "poe2/passives/brutal.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Careful Aim": {
-    "file": "poe2/passives/careful-aim.webp",
+   "Brinerot Ferocity": {
+    "file": "poe2/passives/brinerot-ferocity.webp",
     "w": 64,
     "h": 64
    },
@@ -3792,20 +3832,10 @@
     "w": 128,
     "h": 128
    },
-   "Catalysis": {
-    "file": "poe2/passives/catalysis.webp",
-    "w": 128,
-    "h": 128
-   },
    "Catalytic Trigger": {
     "file": "poe2/passives/catalytic-trigger.webp",
     "w": 64,
     "h": 64
-   },
-   "Clean Shot": {
-    "file": "poe2/passives/clean-shot.webp",
-    "w": 128,
-    "h": 128
    },
    "Clever Construction": {
     "file": "poe2/passives/clever-construction.webp",
@@ -3822,33 +3852,23 @@
     "w": 64,
     "h": 64
    },
-   "Coming Calamity": {
-    "file": "poe2/passives/coming-calamity.webp",
-    "w": 64,
-    "h": 64
-   },
    "Concussive Attack": {
     "file": "poe2/passives/concussive-attack.webp",
     "w": 128,
     "h": 128
-   },
-   "Cruel Methods": {
-    "file": "poe2/passives/cruel-methods.webp",
-    "w": 64,
-    "h": 64
    },
    "Crushing Judgement": {
     "file": "poe2/passives/crushing-judgement.webp",
     "w": 64,
     "h": 64
    },
+   "Crystal Elixir": {
+    "file": "poe2/passives/crystal-elixir.webp",
+    "w": 128,
+    "h": 128
+   },
    "Curved Weapon": {
     "file": "poe2/passives/curved-weapon.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Deep Freeze": {
-    "file": "poe2/passives/deep-freeze.webp",
     "w": 64,
     "h": 64
    },
@@ -3902,11 +3922,6 @@
     "w": 128,
     "h": 128
    },
-   "Effortless Grace": {
-    "file": "poe2/passives/effortless-grace.webp",
-    "w": 128,
-    "h": 128
-   },
    "Elemental Force": {
     "file": "poe2/passives/elemental-force.webp",
     "w": 64,
@@ -3932,30 +3947,15 @@
     "w": 128,
     "h": 128
    },
-   "Enduring Deflection": {
-    "file": "poe2/passives/enduring-deflection.webp",
-    "w": 64,
-    "h": 64
-   },
    "Engineering Enigma": {
     "file": "poe2/passives/engineering-enigma.webp",
     "w": 64,
     "h": 64
    },
-   "Enhanced Reflexes": {
-    "file": "poe2/passives/enhanced-reflexes.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Escape Velocity": {
-    "file": "poe2/passives/escape-velocity.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Essence of the Mountain": {
-    "file": "poe2/passives/essence-of-the-mountain.webp",
-    "w": 64,
-    "h": 64
+   "Essence of Virtue": {
+    "file": "poe2/passives/essence-of-virtue.webp",
+    "w": 128,
+    "h": 128
    },
    "Expert Planning": {
     "file": "poe2/passives/expert-planning.webp",
@@ -3967,10 +3967,15 @@
     "w": 64,
     "h": 64
    },
-   "Feathered Fletching": {
-    "file": "poe2/passives/feathered-fletching.webp",
-    "w": 128,
-    "h": 128
+   "Fearful Paralysis": {
+    "file": "poe2/passives/fearful-paralysis.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Feel no Pain": {
+    "file": "poe2/passives/feel-no-pain.webp",
+    "w": 64,
+    "h": 64
    },
    "Finality": {
     "file": "poe2/passives/finality.webp",
@@ -3984,11 +3989,6 @@
    },
    "Formative Years": {
     "file": "poe2/passives/formative-years.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Fortifying Blood": {
-    "file": "poe2/passives/fortifying-blood.webp",
     "w": 128,
     "h": 128
    },
@@ -4027,6 +4027,11 @@
     "w": 64,
     "h": 64
    },
+   "Gem Studded": {
+    "file": "poe2/passives/gem-studded.webp",
+    "w": 128,
+    "h": 128
+   },
    "Giantslayer": {
     "file": "poe2/passives/giantslayer.webp",
     "w": 128,
@@ -4037,28 +4042,8 @@
     "w": 64,
     "h": 64
    },
-   "Greatsword": {
-    "file": "poe2/passives/greatsword.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Guts and Glory": {
-    "file": "poe2/passives/guts-and-glory.webp",
-    "w": 128,
-    "h": 128
-   },
    "Hastening Barrier": {
     "file": "poe2/passives/hastening-barrier.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Heavy Blade": {
-    "file": "poe2/passives/heavy-blade.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Heavy Drinker": {
-    "file": "poe2/passives/heavy-drinker.webp",
     "w": 64,
     "h": 64
    },
@@ -4067,33 +4052,38 @@
     "w": 64,
     "h": 64
    },
-   "Honed Instincts": {
-    "file": "poe2/passives/honed-instincts.webp",
-    "w": 128,
-    "h": 128
-   },
    "Ice Storm": {
     "file": "poe2/passives/ice-storm.webp",
     "w": 64,
     "h": 64
+   },
+   "Implanted Gems": {
+    "file": "poe2/passives/implanted-gems.webp",
+    "w": 128,
+    "h": 128
    },
    "In the Thick of It": {
     "file": "poe2/passives/in-the-thick-of-it.webp",
     "w": 64,
     "h": 64
    },
-   "Inspiring Leader": {
-    "file": "poe2/passives/inspiring-leader.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Iron Reflexes": {
-    "file": "poe2/passives/iron-reflexes.webp",
-    "w": 128,
-    "h": 128
+   "Insulated Treads": {
+    "file": "poe2/passives/insulated-treads.webp",
+    "w": 64,
+    "h": 64
    },
    "Killer Instinct": {
     "file": "poe2/passives/killer-instinct.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Leather Bound Gauntlets": {
+    "file": "poe2/passives/leather-bound-gauntlets.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Light on your Feet": {
+    "file": "poe2/passives/light-on-your-feet.webp",
     "w": 128,
     "h": 128
    },
@@ -4107,40 +4097,15 @@
     "w": 128,
     "h": 128
    },
-   "Marked Agility": {
-    "file": "poe2/passives/marked-agility.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Marked for Sickness": {
-    "file": "poe2/passives/marked-for-sickness.webp",
-    "w": 64,
-    "h": 64
-   },
    "Mass Hysteria": {
     "file": "poe2/passives/mass-hysteria.webp",
     "w": 64,
     "h": 64
    },
-   "Master Fletching": {
-    "file": "poe2/passives/master-fletching.webp",
+   "Mutewind Agility": {
+    "file": "poe2/passives/mutewind-agility.webp",
     "w": 64,
     "h": 64
-   },
-   "Mindful Awareness": {
-    "file": "poe2/passives/mindful-awareness.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Mirage Deadeye": {
-    "file": "poe2/passives/mirage-deadeye.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Momentum": {
-    "file": "poe2/passives/momentum.webp",
-    "w": 128,
-    "h": 128
    },
    "Nimble Hands": {
     "file": "poe2/passives/nimble-hands.webp",
@@ -4167,18 +4132,8 @@
     "w": 64,
     "h": 64
    },
-   "Perpetual Motion": {
-    "file": "poe2/passives/perpetual-motion.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Polish That Gear": {
-    "file": "poe2/passives/polish-that-gear.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Polished Iron": {
-    "file": "poe2/passives/polished-iron.webp",
+   "Path of the Renegade": {
+    "file": "poe2/passives/path-of-the-renegade.webp",
     "w": 64,
     "h": 64
    },
@@ -4192,16 +4147,6 @@
     "w": 64,
     "h": 64
    },
-   "Precision Salvo": {
-    "file": "poe2/passives/precision-salvo.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Primal Sundering": {
-    "file": "poe2/passives/primal-sundering.webp",
-    "w": 128,
-    "h": 128
-   },
    "Principal Infusion": {
     "file": "poe2/passives/principal-infusion.webp",
     "w": 128,
@@ -4212,18 +4157,13 @@
     "w": 128,
     "h": 128
    },
-   "Quick Fingers": {
-    "file": "poe2/passives/quick-fingers.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Quick Sand": {
-    "file": "poe2/passives/quick-sand.webp",
-    "w": 128,
-    "h": 128
-   },
    "Quicksand Hourglass": {
     "file": "poe2/passives/quicksand-hourglass.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Rapid Reload": {
+    "file": "poe2/passives/rapid-reload.webp",
     "w": 128,
     "h": 128
    },
@@ -4231,6 +4171,11 @@
     "file": "poe2/passives/raw-power.webp",
     "w": 128,
     "h": 128
+   },
+   "Redblade Discipline": {
+    "file": "poe2/passives/redblade-discipline.webp",
+    "w": 64,
+    "h": 64
    },
    "Remorseless": {
     "file": "poe2/passives/remorseless.webp",
@@ -4252,25 +4197,10 @@
     "w": 128,
     "h": 128
    },
-   "Right Where We Want Them": {
-    "file": "poe2/passives/right-where-we-want-them.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Ripping Blade": {
-    "file": "poe2/passives/ripping-blade.webp",
-    "w": 64,
-    "h": 64
-   },
    "Roil": {
     "file": "poe2/passives/roil.webp",
     "w": 64,
     "h": 64
-   },
-   "Run and Gun": {
-    "file": "poe2/passives/run-and-gun.webp",
-    "w": 128,
-    "h": 128
    },
    "Sacrificial Blood": {
     "file": "poe2/passives/sacrificial-blood.webp",
@@ -4281,11 +4211,6 @@
     "file": "poe2/passives/sand-in-the-eyes.webp",
     "w": 64,
     "h": 64
-   },
-   "Sanguine Rite": {
-    "file": "poe2/passives/sanguine-rite.webp",
-    "w": 128,
-    "h": 128
    },
    "Saqawal's Hide": {
     "file": "poe2/passives/saqawal-s-hide.webp",
@@ -4307,18 +4232,13 @@
     "w": 128,
     "h": 128
    },
-   "Smash": {
-    "file": "poe2/passives/smash.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Specialty Sapper": {
-    "file": "poe2/passives/specialty-sapper.webp",
+   "Short Shot": {
+    "file": "poe2/passives/short-shot.webp",
     "w": 64,
     "h": 64
    },
-   "Spirit of Daresso": {
-    "file": "poe2/passives/spirit-of-daresso.webp",
+   "Specialty Sapper": {
+    "file": "poe2/passives/specialty-sapper.webp",
     "w": 64,
     "h": 64
    },
@@ -4326,16 +4246,6 @@
     "file": "poe2/passives/spray-and-pray.webp",
     "w": 128,
     "h": 128
-   },
-   "Stay Light, Use Cover": {
-    "file": "poe2/passives/stay-light-use-cover.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Storm Swell": {
-    "file": "poe2/passives/storm-swell.webp",
-    "w": 64,
-    "h": 64
    },
    "Stormbreaker": {
     "file": "poe2/passives/stormbreaker.webp",
@@ -4347,40 +4257,20 @@
     "w": 64,
     "h": 64
    },
-   "Sturdy Metal": {
-    "file": "poe2/passives/sturdy-metal.webp",
+   "Strong Chin": {
+    "file": "poe2/passives/strong-chin.webp",
     "w": 64,
     "h": 64
-   },
-   "Subterfuge Mask": {
-    "file": "poe2/passives/subterfuge-mask.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Suppressing Fire": {
-    "file": "poe2/passives/suppressing-fire.webp",
-    "w": 128,
-    "h": 128
    },
    "Tactical Retreat": {
     "file": "poe2/passives/tactical-retreat.webp",
     "w": 64,
     "h": 64
    },
-   "Target: Maligaro's Workshop": {
-    "file": "poe2/passives/target-maligaro-s-workshop.webp",
-    "w": 128,
-    "h": 128
-   },
    "Target: The Lord's Labyrinth": {
     "file": "poe2/passives/target-the-lord-s-labyrinth.webp",
     "w": 128,
     "h": 128
-   },
-   "Tempered Defences": {
-    "file": "poe2/passives/tempered-defences.webp",
-    "w": 64,
-    "h": 64
    },
    "Tenfold Attacks": {
     "file": "poe2/passives/tenfold-attacks.webp",
@@ -4389,16 +4279,6 @@
    },
    "The Grand Heist": {
     "file": "poe2/passives/the-grand-heist.webp",
-    "w": 128,
-    "h": 128
-   },
-   "The Spring Hare": {
-    "file": "poe2/passives/the-spring-hare.webp",
-    "w": 128,
-    "h": 128
-   },
-   "The Wild Cat": {
-    "file": "poe2/passives/the-wild-cat.webp",
     "w": 128,
     "h": 128
    },
@@ -4412,28 +4292,18 @@
     "w": 64,
     "h": 64
    },
+   "Tolerant Equipment": {
+    "file": "poe2/passives/tolerant-equipment.webp",
+    "w": 64,
+    "h": 64
+   },
    "Traditions of Combat": {
     "file": "poe2/passives/traditions-of-combat.webp",
     "w": 128,
     "h": 128
    },
-   "Unerring Impact": {
-    "file": "poe2/passives/unerring-impact.webp",
-    "w": 64,
-    "h": 64
-   },
-   "Unleash Hell!": {
-    "file": "poe2/passives/unleash-hell.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Vampiric Embrace": {
-    "file": "poe2/passives/vampiric-embrace.webp",
-    "w": 128,
-    "h": 128
-   },
-   "Vengeful Fury": {
-    "file": "poe2/passives/vengeful-fury.webp",
+   "Unexpected Finesse": {
+    "file": "poe2/passives/unexpected-finesse.webp",
     "w": 64,
     "h": 64
    },
@@ -4474,6 +4344,11 @@
     "w": 900,
     "h": 900
    },
+   "Gemling Legionnaire": {
+    "file": "poe2/classes/gemling-legionnaire.webp",
+    "w": 900,
+    "h": 900
+   },
    "Infiltrator": {
     "file": "poe2/classes/infiltrator.webp",
     "w": 900,
@@ -4483,11 +4358,6 @@
     "file": "poe2/classes/master-at-arms.webp",
     "w": 900,
     "h": 900
-   },
-   "Tactician": {
-    "file": "poe2/classes/tactician.webp",
-    "w": 900,
-    "h": 900
    }
   },
   "tree": {
@@ -4495,40 +4365,34 @@
    "ascendancies": [
     "Deadeye",
     "Master at Arms",
-    "Tactician",
+    "Gemling Legionnaire",
     "Infiltrator",
     "Chronomancer"
    ],
    "stills": {
-    "poe2-deadeye-ice-shot": {
-     "file": "poe2/tree/poe2-deadeye-ice-shot.webp",
-     "w": 1600,
-     "h": 900,
-     "of": "cmg6p5"
-    },
     "poe2-duelist-cyclone": {
      "file": "poe2/tree/poe2-duelist-cyclone.webp",
      "w": 1600,
      "h": 900,
-     "of": "z5goqh"
+     "of": "s42zv9"
     },
     "poe2-mercenary-permafrost": {
      "file": "poe2/tree/poe2-mercenary-permafrost.webp",
      "w": 1600,
      "h": 900,
-     "of": "1ce8cy9"
+     "of": "1wiic5r"
     },
     "poe2-shadow-concussive-trap": {
      "file": "poe2/tree/poe2-shadow-concussive-trap.webp",
      "w": 1600,
      "h": 900,
-     "of": "qmoc0k"
+     "of": "1q0rsyc"
     },
     "poe2-sorceress-frost-wall": {
      "file": "poe2/tree/poe2-sorceress-frost-wall.webp",
      "w": 1600,
      "h": 900,
-     "of": "1xokq3o"
+     "of": "a7n7t0"
     }
    }
   }

@@ -33,7 +33,7 @@ test("a guide is put in the game on a press only, and its folder opened", async 
   await app.press("id:planner-put");
   await app.waitFor("id:planner-open", { timeout: 3000 });
   expect(asked[0]!.map((f) => f.file)).toEqual(["POBT Permafrost Mercenary.build"]);
-  expect(JSON.parse(asked[0]![0]!.text).ascendancy).toBe("Mercenary1");
+  expect(JSON.parse(asked[0]![0]!.text).ascendancy).toBe("Mercenary3");
   expect(app.texts().some((s) => s.includes(FOLDER) && s.includes("POBT Permafrost Mercenary.build"))).toBe(true);
   await app.press("id:planner-open");
   expect(opened).toEqual([FOLDER]);

@@ -58,12 +58,23 @@ fn words_of(game: &str, refs: &Value, dict: &crate::translate::Dictionary) -> Va
 
 /// An item's or a passive's line in Tencent's words: its rolls put back in the client's own wording of it, which is
 /// the last the lists have; else the dictionary's.
-fn line_of(game: &str, line: &str, tr: impl Fn(&str) -> Option<String>) -> Option<String> {
-    let line = line.replace('\n', " ");
+fn line_of(game: &str, wrapped: &str, tr: impl Fn(&str) -> Option<String>) -> Option<String> {
+    let line = wrapped.replace('\n', " ");
+    // the lists have some lines wrapped as the game does
+    let own = |kept| tencent_line(game, wrapped, kept).map(|t| t.replace('\n', "")).or_else(|| tencent_line(game, &line, kept));
+    // "… for 2 Seconds" may be a number of the wording's, and no roll
+    own(None).or_else(|| tr(&line)).or_else(|| (0..4).find_map(|n| own(Some(n))))
+}
+
+/// The same where the lists have it, its number `kept` (from 0) read as one of the wording's own.
+fn tencent_line(game: &str, line: &str, kept: Option<usize>) -> Option<String> {
+    let mut seen = 0;
     let (mut shape, mut rolls) = (String::new(), Vec::new());
-    let mut rest = line.as_str();
+    let mut rest = line;
     while let Some(c) = rest.chars().next() {
-        let signed = rest.strip_prefix('+').unwrap_or(rest);
+        // "-(20-10) to Strength" has its sign in the roll; "20-10" is no roll of -10
+        let minus = rest.strip_prefix('-').filter(|_| shape.is_empty() || shape.ends_with(' '));
+        let signed = rest.strip_prefix('+').or(minus).unwrap_or(rest);
         let number = |s: &str| s.chars().take_while(|c| c.is_ascii_digit() || *c == '.').count();
         let long = match signed.strip_prefix('(') {
             Some(range) if number(range) > 0 => range.find(')').map_or(0, |end| end + 2),
@@ -71,8 +82,13 @@ fn line_of(game: &str, line: &str, tr: impl Fn(&str) -> Option<String>) -> Optio
         };
         if long > 0 {
             let whole = rest.len() - signed.len() + long;
-            rolls.push(&rest[..whole]);
-            shape.push('#');
+            if kept == Some(seen) {
+                shape.push_str(&rest[..whole]);
+            } else {
+                rolls.push(&rest[..whole]);
+                shape.push('#');
+            }
+            seen += 1;
             rest = &rest[whole..];
         } else {
             shape.push(c);
@@ -81,7 +97,7 @@ fn line_of(game: &str, line: &str, tr: impl Fn(&str) -> Option<String>) -> Optio
     }
     let own = crate::trade_stats::tencent_texts(game, &shape).into_iter().filter(|t| t.matches('#').count() == rolls.len()).next_back();
     // a wording may have the roll's sign itself
-    own.map(|t| rolls.iter().fold(t, |t, r| t.replacen('#', r, 1)).replace("++", "+")).or_else(|| tr(&line))
+    own.map(|t| rolls.iter().fold(t, |t, r| t.replacen('#', r, 1)).replace("++", "+").replace("+-", "-"))
 }
 
 /// What finds a line in a vendor's window, whatever it rolled: its words, `.*` where the rolls are.
@@ -90,16 +106,29 @@ fn pattern(line: &str) -> String {
     words.join(".*")
 }
 
+/// Tencent's client's wording of a line its trade site lists under other English (`tencent/game.csv`).
+fn client_of(game: &str, line: &str) -> Vec<String> {
+    let folder = if game == "poe2" { "zh-rCN/tencent-poe2" } else { "zh-rCN/tencent" };
+    let line = line.replace('#', "{0}");
+    let files = crate::trs::files(folder).into_iter().filter(|(name, _)| name == "game.csv");
+    files
+        .flat_map(|(_, data)| {
+            let mut reader = csv::ReaderBuilder::new().has_headers(false).flexible(true).from_reader(data.as_slice());
+            reader.records().flatten().filter(|r| r.len() > 1 && r[0] == line).map(|r| r[1].replace("{0}", "#")).collect::<Vec<_>>()
+        })
+        .collect()
+}
+
 /// Tencent's wordings of a line; of an attribute its site lists the sum only, which is worded as the line is.
 fn tencent_of(game: &str, line: &str) -> Vec<String> {
     if line.ends_with(" Enem") {
         return crate::trade_stats::tencent_texts(game, &format!("{line}ies"));
     }
-    let own = crate::trade_stats::tencent_texts(game, line);
-    match line.trim_start_matches('+').strip_prefix("# to ") {
-        Some(what) if own.is_empty() => crate::trade_stats::tencent_texts(game, &format!("+# total to {what}")),
-        _ => own,
+    let mut own = crate::trade_stats::tencent_texts(game, line);
+    if let Some(what) = line.trim_start_matches('+').strip_prefix("# to ").filter(|_| own.is_empty()) {
+        own = crate::trade_stats::tencent_texts(game, &format!("+# total to {what}"));
     }
+    if own.is_empty() { client_of(game, line) } else { own }
 }
 
 /// The same of a stat of the trade site's list, in English and in each wording Tencent has of it.

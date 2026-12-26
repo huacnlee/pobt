@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import { baseSearch, behind, type Build, type GameRef, type Gear, gearSearch, type GemNotes, gemOffers, gemSearch, type NamedRef, type Now, piecesOf, type Refs, searchJson, type Slot, type Stage, type Terms, uniqueSearch, type Variant, type Words, wordsIn } from "../../../src/leveling/core/builds";
+import { giverOf } from "../../../src/leveling/core/planner-file";
 import { type Campaign, nameIn } from "../../../src/leveling/core/campaign";
 import { type BoardCell, linksText, merchantSearch, MOST, onTheWay, pobXml, sheetOf, statLines, treePart } from "../../../src/leveling/core/guide-page";
 import type { Language } from "./copy";
@@ -61,6 +62,8 @@ export interface Card {
   what: string;
   /** What it does, a line each. */
   text: string[];
+  /** What to have to make it or use it, read before all else; `more` small after it. */
+  need?: { text: string; more?: string };
   /** Where it is had, or what to use until then. */
   how: string[];
   /** A unique's stats. */
@@ -151,7 +154,8 @@ export class Guide {
   };
 
   /** A text without its marks. */
-  plain = (w: Words) => piecesOf(this.words(w)).map((p) => (typeof p === "string" ? p : this.name(p))).join("");
+  plain = (w: Words) => this.plainText(this.words(w));
+  plainText = (text: string) => piecesOf(text).map((p) => (typeof p === "string" ? p : this.name(p))).join("");
 
   /** A named thing's picture, by the kind of thing; null without the game's pictures, and for a word or an area. */
   picture(r: { kind: Card["kind"]; name: string }) {
@@ -237,7 +241,12 @@ export class Guide {
     if (kind === "gem") {
       const g = this.refs.gems[name]!;
       const search = g.tier === 0 ? undefined : searchJson(gemSearch(this.b.game, name, g));
-      return { ...out, what: [g.support ? t.support : t.skill, ...(g.level > 1 ? [t.level(g.level)] : [])].join(t.sep), text: [this.gemNote(name)], how: [this.source(name)], search };
+      const kind = g.support ? "support" : g.spirit ? "spirit" : "skill";
+      const level = g.level > 1 ? [t.level(g.level)] : [];
+      const given = this.gemless(name);
+      // Path of Exile 2 makes a gem of an uncut one; Path of Exile's asks for a level and a place
+      const need = given ? { text: given.from } : g.tier !== undefined ? { text: t.uncut(g.tier, kind), more: t.orMore } : { text: level[0] ?? t.level(1) };
+      return { ...out, what: [g.support ? t.support : t.skill, ...(g.tier ? level : [])].join(t.sep), need, text: [this.gemNote(name)], how: g.tier === undefined ? [this.source(name)] : [], search };
     }
     if (kind === "passive") {
       const p = this.refs.passives[name]!;
@@ -253,14 +262,31 @@ export class Guide {
     return { ...out, what: "", text: [this.termText(name)], how: [] };
   }
 
+  /** Why a gem is none to be found; none: it is one. */
+  gemless = (name: string): { badge: string; from: string } | null => {
+    const { t } = this;
+    const gem = this.refs.gems[name]!;
+    if (gem.tier !== 0) return null;
+    if (gem.worn) return { badge: t.ownItem, from: t.fromItem };
+    if (gem.support) return { badge: t.ownLineage, from: t.fromLineage };
+    const giver = giverOf(this.refs, name);
+    return { badge: t.ownAscendancy, from: giver ? t.byPassive(this.passive(giver)) : t.fromAscendancy };
+  };
+  /** The level of the uncut gem that makes a gem, for the corner of its picture. */
+  tier = (name: string) => {
+    const { tier } = this.refs.gems[name]!;
+    return tier ? { level: tier, title: this.card({ kind: "gem", name }).need!.text } : null;
+  };
+  icon = (r: NamedRef) => this.picture(r);
+
   /** A guide's text as HTML. */
   rich = (w: Words) => this.richText(this.words(w));
   richText = (text: string) => piecesOf(text).map((p) => (typeof p === "string" ? escape(p) : this.chip(p))).join("");
 
-  source = (name: string): string => {
+  /** Path of Exile: where a gem is had. */
+  private source = (name: string): string => {
     const { t, refs: r, campaign: c } = this;
     const g = r.gems[name]!;
-    if (g.tier !== undefined) return g.worn ? t.fromItem : g.tier === 0 ? t.fromAscendancy : t.uncut(g.tier, g.support ? "support" : g.spirit ? "spirit" : "skill");
     const { given, sold } = gemOffers(c, g.offered, this.b.class, this.realm === "tencent");
     const of = (o: NonNullable<typeof given>) => [nameIn(c.quests![o.quest]!.name, this.lang), t.act(c.quests![o.quest]!.act)] as const;
     if (given) return t.given(...of(given));

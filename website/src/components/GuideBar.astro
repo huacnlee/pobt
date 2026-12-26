@@ -1,36 +1,55 @@
 ---
-// The choices every guide follows, on each of their pages: how much currency there is, and the realm and league the
-// names are copied for and the trade links go to (scripts/bar.ts keeps them). With no script the first one works by CSS.
-import type { Language } from '../lib/copy';
-import { guideCopy } from '../lib/guide-copy';
-import type { Game } from '../lib/leagues';
+// The bar at the top of a guide, there however far it is read: back to the list, the guide shown with the way to every
+// other, how much currency there is, and the realm its names and trade links are for (scripts/bar.ts keeps the choices).
+// With no script the guides are links and the first variant is chosen by CSS.
+import { type Build, variantsOf } from '../../../src/leveling/core/builds';
+import { Guide, guidePath, guides, indexPath } from '../lib/guides';
 import { LEAGUES } from '../lib/leagues';
+import { picture } from '../lib/pictures';
+import Menu from './Menu.astro';
 
 interface Props {
-  language: Language;
-  game: Game;
-  /** A guide its author gives for one variant alone has no choice of them. */
-  one?: boolean;
+  g: Guide;
 }
-const { language, game, one } = Astro.props;
-const t = guideCopy[language];
+const { g } = Astro.props;
+const { t, b } = g;
+const language = g.language;
 const realm = language === 'en' ? 'official' : 'tencent';
+const games = [b.game, b.game === 'poe1' ? 'poe2' : 'poe1'] as const;
+const icon = (x: Build) => picture(x.game, 'gems', x.icon);
+const own = icon(b);
+const each = guides.map((x) => ({ x, name: g.words(x.name), cls: g.cls(x.ascendancy), icon: icon(x) }));
+const leagues = { official: LEAGUES.official[b.game][0], tencent: LEAGUES.tencent[b.game][0] };
 ---
 <div class="bar">
   <div class="shell">
-    {one ? <span /> : (
-      <div class="seg" role="radiogroup">
-        <label title={t.startHint}><input type="radio" name="variant" id="v-start" value="start" checked /><span>{t.start}</span></label>
-        <label title={t.richHint}><input type="radio" name="variant" id="v-rich" value="rich" /><span>{t.rich}</span></label>
-      </div>
-    )}
-    <div class="market js">
-      <select id="realm" aria-label={t.realmHint} title={t.realmHint}>
+    <a class="to-list" href={indexPath(language)} aria-label={t.all} title={t.all}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z" /></svg></a>
+    <Menu label={t.switchGuide(g.words(b.name))} class="guides">
+      <Fragment slot="button">{own && <img src={own.src} width={own.w} height={own.h} alt="" />}<b>{g.words(b.name)}</b><svg class="down" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg></Fragment>
+      {games.map((game) => (
+        <section>
+          <h2>{t.game[game]}</h2>
+          <ul>
+            {each.filter(({ x }) => x.game === game).map(({ x, name, cls, icon }) => (
+              <li><a href={guidePath(language, x.id)} data-chapters={x.stages.map((s) => s.id).join(' ')} aria-current={x === b ? 'page' : undefined}>{icon && <img src={icon.src} width={icon.w} height={icon.h} alt="" loading="lazy" decoding="async" />}<b>{name}</b><small>{cls}</small></a></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </Menu>
+    <div class="choices">
+      {variantsOf(b).length > 1 && (
+        <div class="seg" role="radiogroup" aria-label={t.currency}>
+          {([['start', t.barStart, t.startHint], ['rich', t.barRich, t.richHint]] as const).map(([v, [long, short], hint]) => (
+            <label title={hint}><input type="radio" name="variant" id={`v-${v}`} value={v} checked={v === 'start'} /><span><span class="long">{long}</span><span class="short">{short}</span></span></label>
+          ))}
+        </div>
+      )}
+      <select class="js" id="realm" aria-label={t.realmHint} title={t.realmHint}>
         <option value="official" selected={realm === 'official'}>{t.official}</option>
         <option value="tencent" selected={realm === 'tencent'}>{t.tencent}</option>
       </select>
-      <select id="league" aria-label={t.league} title={t.leagueHint}>{LEAGUES[realm][game].map((l) => <option>{l}</option>)}</select>
     </div>
   </div>
-  <script is:inline type="application/json" id="leagues" set:html={JSON.stringify(LEAGUES)} />
+  <script is:inline type="application/json" id="leagues" set:html={JSON.stringify(leagues)} />
 </div>

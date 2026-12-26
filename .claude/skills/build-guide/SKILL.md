@@ -89,7 +89,8 @@ Reading an open page with a script:
 - The order passives and gear are had in is the author's too. `tree-of.mjs` marks its trees `unordered`: the mark goes only
   where the author shows the order, and the list then follows it. Gear with no order given has `gearUnordered`.
 - Name in `passives` what the tree takes in that very stage and the author speaks of; `leveling-builds.mjs` prints the rest.
-- Credits are the only place for the site: elsewhere it is "the guide's page".
+- `credits`, and `next` for the guide the author sends the reader to afterwards, are the only places for a site's link:
+  elsewhere it is "the guide's page".
 - Record what the next league needs: see [What a guide must record](#what-a-guide-must-record).
 
 ### 5. Check

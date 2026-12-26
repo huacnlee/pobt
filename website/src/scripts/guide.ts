@@ -15,7 +15,15 @@ export function startGuide() {
   const chapters = new Map(all<HTMLElement>(".chapter").map((c) => [c.id, c]));
   const key = `guide.${document.body.dataset.guide}.chapter`;
   const nav = document.getElementById("chapters")!;
+  const elsewhere = all<HTMLAnchorElement>("a[data-chapters]:not([aria-current])");
+  const languages = all<HTMLAnchorElement>("a[data-language]");
   const show = (id: string) => {
+    // another guide opens at the same chapter, or at its first; the other language's page at this one
+    for (const a of elsewhere) {
+      const its = a.dataset.chapters!.split(" ");
+      a.hash = its.includes(id) ? id : its[0]!;
+    }
+    for (const a of languages) a.hash = id;
     for (const [k, c] of chapters) c.classList.toggle("on", k === id);
     for (const a of links) {
       const on = a.hash === `#${id}`;
@@ -49,7 +57,7 @@ export function startGuide() {
   const asked = location.hash.slice(1);
   const kept = recall(key);
   if (chapters.has(asked)) go(asked, "start");
-  else if (kept && chapters.has(kept)) show(kept);
+  else show(kept && chapters.has(kept) ? kept : links[0]!.hash.slice(1));
   for (const b of steps) {
     b.disabled = !links[current() + Number(b.dataset.step)];
     b.addEventListener("click", () => go(links[current() + Number(b.dataset.step)]!.hash.slice(1), "kept"));

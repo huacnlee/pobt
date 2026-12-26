@@ -1,6 +1,7 @@
 // The build open in POBT's build editor, held by the official Path of Building running with no window
 // (ext/pobt-native/src/host/service.rs). Every number and list comes from POB itself, and every change goes through
 // POB's own controls, so the editor follows each POB update with nothing here to change.
+import { linkMoved, linkSaved } from "../characters/links";
 import { codeOfWeGameShare, isWeGameShare } from "./wegame-share";
 import { batch, signal } from "nsh";
 import { Pob } from "pobt/native";
@@ -100,6 +101,7 @@ export async function moveEntry(entry: BuildEntry, to: string): Promise<string> 
 function followMove(entry: BuildEntry, to: string | null) {
   const slash = (p: string) => (entry.folder ? `${p}/` : p);
   openBuilds.set(moved(openBuilds(), slash(entry.path), to === null ? null : slash(to)));
+  linkMoved(slash(entry.path), to === null ? null : slash(to));
 }
 
 /** Every folder of POB's builds folder, by its sub path ("Act/", "Act/Sub/"): where an entry can be moved to. */
@@ -133,7 +135,10 @@ export type SaveResult = { path?: string; exists?: string; needsName?: boolean }
 export async function saveBuild(as?: { name: string; subPath?: string; overwrite?: boolean }): Promise<SaveResult> {
   const before = build.sidebar()?.summary.path ?? null;
   const r = await pob<SaveResult>("save", as ?? {});
-  if (r.path) noteOpen(r.path);
+  if (r.path) {
+    noteOpen(r.path);
+    linkSaved(openBuilds().active, before, r.path);
+  }
   // The AI's report goes beside the file (ai.rs: `<name>.ai.json`): one made before the build had a file, or (Save
   // as) the one kept beside its file before
   const report = build.aiReport() ?? (before && r.path && r.path !== before ? Pob.aiSaved(before) : "");
