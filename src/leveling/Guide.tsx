@@ -453,7 +453,11 @@ function columnsFor(n: number, width: number, height: number, gap: number): { co
  * in), each pressed when it looks like the player's own; then the whole layout. `fill`: as large as the room it is
  * given (the overlay's, the big view's); otherwise as wide as it is given. */
 export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fill?: boolean; clear?: boolean; onExpand?: () => void }) {
-  effect(() => loadLayouts(props.game));
+  effect(() => {
+    const game = props.game;
+    // a failure is retried when asked: heard here, the page's map and the overlay's would have each other ask for ever
+    untracked(() => loadLayouts(game));
+  });
   const area = () => areaLayouts(props.game, props.id);
   effect(() => {
     const a = area();
