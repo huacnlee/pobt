@@ -5,7 +5,7 @@ import { later } from "../ui/later";
 import { GlobalShortcut, Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
-import { Badge, Button, Card, FieldRow, IconButton, Modal, Popover, Segmented, Slider, Spinner, Switch as Toggle } from "../ui";
+import { Badge, Button, Card, DragsWindow, FieldRow, IconButton, Modal, Popover, Segmented, Slider, Spinner, Switch as Toggle, windowDrag } from "../ui";
 import { tx } from "../market/data/i18n";
 import { language } from "../editor/i18n";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
@@ -315,7 +315,11 @@ export function Overlay(props: { here: () => Here | null; w: () => Watched | und
     untracked(() => {
       if (on && !win) {
         hotkeys(true);
-        win = Window.open(() => <OverlayContent here={props.here} w={props.w} campaign={props.campaign} onClose={close} onFold={fold} onScale={scale} />, {
+        win = Window.open(() => (
+          <DragsWindow>
+            <OverlayContent here={props.here} w={props.w} campaign={props.campaign} onClose={close} onFold={fold} onScale={scale} />
+          </DragsWindow>
+        ), {
           id: "leveling-overlay",
           kind: "panel",
           title: "POBT",
@@ -467,6 +471,8 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
     if (a) later(() => prefetchArea(props.game, a));
   });
   const key = () => `${props.game}:${props.id}:${props.seed ?? 0}`;
+  // the overlay is moved by its pictures too, those to choose among as well
+  const desktop = windowDrag();
   const step = () => (area() ? stepOf(area()!, picks()[key()] ?? []) : null);
   const choose = (names: string[]) => picks.set({ ...picks(), [key()]: names });
   // The game's map may face another way than Exile UI drew it: the player turns and mirrors the area's pictures,
@@ -518,6 +524,7 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
           {(n, i) => (
             <View
               role="button"
+              desktop={desktop}
               accessibilityLabel={t("leveling.mapChoice", { n: i() + 1 })}
               testID={`layout-${n().name}`}
               onPress={() => choose(pickOf(s(), n()))}
@@ -535,7 +542,7 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
     const layout = (
       <If when={s().layout} else={choices}>
         {(l) => (
-          <View class="items-center" testID="layout-whole" desktop={props.fill ? { windowDrag: true } : undefined} onPress={props.fill ? undefined : props.onExpand}>
+          <View class="items-center" testID="layout-whole" desktop={desktop} onPress={props.fill ? undefined : props.onExpand}>
             <LayoutPicture game={props.game} file={l().file} size={grid().side} label={t("leveling.map")} turn={turn()} clear={props.clear} />
           </View>
         )}
@@ -544,7 +551,7 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
     return (
       <If when={notes() ? area()!.notes : null} else={layout}>
         {(file) => (
-          <View class="items-center" onPress={() => notes.set(false)}>
+          <View class="items-center" desktop={desktop} onPress={() => notes.set(false)}>
             <LayoutPicture game={props.game} file={file()} size={grid().side} label={t("leveling.mapNotes")} />
           </View>
         )}

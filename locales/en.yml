@@ -356,6 +356,18 @@ stash:
   anyValue: Any value
   pages: The tab's pages
   noPrice: no price in this market
+  each: Each
+  stack: "All %{n}"
+  notHeld: not in your stash
+  heldOnly: Only what I have
+  unitHint: "No stash is read yet: each slot shows what one of its item is worth."
+  readHint: "Bright slots are what you have: how many at the upper left, what they are worth together at the lower right. Dark ones you have none of."
+  tabWorth: This tab's worth
+  kinds: Kinds held
+  dearest: Worth the most here
+  dearestHeld: Your most valuable
+  noneHeld: You have nothing in this tab
+  noneFound: No item matches
   anything: A slot for anything
   apart: "Slots the game shows only while they hold something:"
   tab:
@@ -422,6 +434,8 @@ sales:
   noLeague: The realm's site could not say its leagues. Try again later.
   busy: "The site asked to slow down. Try again in %{n} s."
   failed: "The site did not answer: %{error}"
+  turnedAway: "The site's check for people turned the request away. Try again later, or over another network or proxy."
+  disconnected: The connection broke before the site answered, several times over. Check your network or proxy, then try again.
 
 ledger:
   title: Ledger

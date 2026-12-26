@@ -9,6 +9,7 @@ mod filters;
 pub mod account;
 pub mod ai;
 pub mod bridge;
+mod browser;
 pub mod dds;
 pub mod frame;
 pub mod host;
@@ -403,6 +404,16 @@ impl Pob {
         let (tx, rx) = tokio::sync::oneshot::channel();
         std::thread::spawn(move || {
             let _ = tx.send(prices::history(&json));
+        });
+        rx.await.unwrap_or_default()
+    }
+
+    /// The name a realm's trade site knows the account kept by (`prices::profile`), off the UI thread: JSON `{ name }`, or
+    /// `{ error }`.
+    pub async fn trade_profile(realm: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(prices::profile(&realm));
         });
         rx.await.unwrap_or_default()
     }

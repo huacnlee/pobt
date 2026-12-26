@@ -177,24 +177,15 @@ fn encode(s: &str) -> String {
 /// site says>`, `login`, `network`).
 fn get(account: &Account, path: &str) -> Result<String, String> {
     let url = format!("{}{path}", account.host());
-    let agent = if account.tencent() {
-        // Tencent's site is for browsers.
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36".to_string()
-    } else {
-        format!("POBT/{} (+https://github.com/huacnlee/pobt)", env!("CARGO_PKG_VERSION"))
+    let request = || {
+        let req = crate::browser::dress(crate::proxy::get(&url).timeout(std::time::Duration::from_secs(30)), &format!("{}/", account.host().trim_end_matches('/')));
+        match account.sessid.trim() {
+            "" => req,
+            s => req.set("Cookie", &format!("POESESSID={s}")),
+        }
     };
-    let mut req = crate::proxy::get(&url)
-        .timeout(std::time::Duration::from_secs(30))
-        .set("User-Agent", &agent)
-        .set("Accept", "application/json, text/plain, */*");
-    if !account.sessid.trim().is_empty() {
-        req = req.set("Cookie", &format!("POESESSID={}", account.sessid.trim()));
-    }
-    if account.tencent() {
-        req = req.set("Referer", "https://poe.game.qq.com/");
-    }
     log::info!("account: GET {}{}", account.host(), path.split('?').next().unwrap_or(""));
-    let answer = req.call();
+    let answer = crate::browser::patient(|| request().call());
     crate::pace::heard(account.host(), &answer);
     let body = match answer {
         Ok(r) => r.into_string().map_err(|e| format!("network: {e}"))?,
@@ -203,7 +194,7 @@ fn get(account: &Account, path: &str) -> Result<String, String> {
         // Too many calls: the site says for how long it refuses more (`Retry-After`), most often.
         Err(ureq::Error::Status(429, r)) => return Err(format!("rateLimited:{}", r.header("Retry-After").unwrap_or_default())),
         Err(ureq::Error::Status(code, _)) => return Err(format!("network: HTTP {code}")),
-        Err(e) => return Err(format!("network: {e}")),
+        Err(e) => return Err(crate::browser::failure(&e)),
     };
     // A page in place of JSON: a login page (no or an expired POESESSID), or a check for browsers.
     if body.trim_start().starts_with('<') {
