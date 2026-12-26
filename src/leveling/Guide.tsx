@@ -22,7 +22,7 @@ import { changePreset, noteOn, presetUsed } from "./presets";
 import { changeLevelingSettings, levelingSettings, type MapTurn } from "./settings";
 import { facts, type Watched } from "./store";
 import { backOf, type LayoutGame, type LayoutStep, pickOf, stepOf } from "./core/layouts";
-import { areaLayouts, clearLayoutPicture, dropLayoutPicture, type FitPicture, fitLayoutPicture, layoutPicture, layoutsFailure, layoutsLoading, loadLayouts, prefetchArea } from "./layouts";
+import { areaLayouts, clearLayoutPicture, dropLayoutPicture, type FitPicture, fitLayoutPicture, layoutPicture, layoutsFailure, layoutsLoading, loadLayouts, prefetchArea, retryLayouts } from "./layouts";
 import { labAreaName } from "./compass";
 import { LabOverlay, labOf, LabWhere } from "./Lab";
 
@@ -514,7 +514,11 @@ function columnsFor(n: number, width: number, height: number, gap: number): { co
  * in), each pressed when it looks like the player's own; then the whole layout. `fill`: as large as the room it is
  * given (the overlay's, the big view's); otherwise as wide as it is given. */
 export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fill?: boolean; clear?: boolean; onExpand?: () => void }) {
-  effect(() => loadLayouts(props.game));
+  effect(() => {
+    const game = props.game;
+    // a failure is retried when asked: heard here, the page's map and the overlay's would have each other ask for ever
+    untracked(() => loadLayouts(game));
+  });
   const area = () => areaLayouts(props.game, props.id);
   effect(() => {
     const a = area();
@@ -555,7 +559,7 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
           {(why) => (
             <View class="items-start gap-2">
               <Text class="text-xs text-destructive">{t("leveling.mapFailed", { why: why() })}</Text>
-              <Button size="sm" variant="outline" icon="refresh-cw" label={t("leveling.mapRetry")} onPress={() => loadLayouts(props.game)} />
+              <Button size="sm" variant="outline" icon="refresh-cw" label={t("leveling.mapRetry")} onPress={() => retryLayouts(props.game)} />
             </View>
           )}
         </If>

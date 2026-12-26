@@ -3,7 +3,7 @@
 // (Exile UI's pictures of a new act, a layout redrawn) brings the new list, and the pictures kept are dropped to be
 // fetched again. Through the gh-proxy.org mirror when the launcher's GitHub mirror is on. With no data folder (the
 // headless tests) a picture is shown from its URL.
-import { signal } from "nsh";
+import { signal, untracked } from "nsh";
 import { Pob } from "pobt/native";
 import { appSettings } from "../app-settings";
 import { CACHE } from "../market/data/cache";
@@ -31,7 +31,13 @@ async function getJson(url: string): Promise<unknown> {
   return r.json();
 }
 
+/** After a failure, how long until the list is asked for again by itself: the pages ask at each read of the game's log,
+ * every second. */
+const WAIT_MS = 60_000;
+const failedAt = new Map<LayoutGame, number>();
+
 async function load(game: LayoutGame) {
+  if (Date.now() - (failedAt.get(game) ?? -WAIT_MS) < WAIT_MS) return;
   const s = LAYOUT_SOURCES[game];
   const listFile = `${folderOf(game)}/list.json`;
   const kept = await readJson<Kept>(listFile);
@@ -45,16 +51,19 @@ async function load(game: LayoutGame) {
     if (kept) await removeAll(folderOf(game)).catch(() => {});
     await writeJson(listFile, { version, files } satisfies Kept);
     known.clear();
+    fitKnown.clear();
     trees.set({ ...trees(), [game]: layoutTree(files) });
     failures.set({ ...failures(), [game]: undefined });
   } catch (e) {
+    failedAt.set(game, Date.now());
     if (!kept?.files.length) failures.set({ ...failures(), [game]: e instanceof Error ? e.message : String(e) });
   }
 }
 
-/** Gets a game's list of pictures, once a run (again after a failure with nothing kept). */
+/** Gets a game's list of pictures, once a run (again after a failure with nothing kept). An effect that calls it does
+ * not run again by the failure: it would ask without end. */
 export function loadLayouts(game: LayoutGame): void {
-  if (loading.has(game) && !failures()[game]) return;
+  if (loading.has(game) && !untracked(failures)[game]) return;
   const p = load(game);
   loading.set(game, p);
 }
@@ -188,6 +197,12 @@ export function dropLayoutPicture(game: LayoutGame, file: string): string {
   fitKnown.set(`${game}/${file}`, Promise.resolve({ src: url, width: 600, height: 600, rough: false }));
   known.set(`${game}/${file}`, Promise.resolve(url));
   return url;
+}
+
+/** Asks for a game's list of pictures now, as the player says to after a failure. */
+export function retryLayouts(game: LayoutGame): void {
+  failedAt.delete(game);
+  loadLayouts(game);
 }
 
 /** Sets a game's list of pictures by hand (the tests: no network). */

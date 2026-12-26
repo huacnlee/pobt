@@ -160,6 +160,27 @@ test("in Simplified Chinese, the areas are named as Tencent's client names them"
   expect(said(app)).toContain("• 击败首领「摧寨魔」");
 });
 
+// GitHub out of reach, the page's map and the overlay's both waiting for the list: neither has the other ask again.
+test("the maps' list out of reach: asked for once, and once more when the player asks", async () => {
+  const app = await open("./leveling.fixture.tsx", {
+    locale: "en",
+    storage: { ...TENCENT_REALM, "leveling.settings": JSON.stringify({ overlay: true }) },
+    width: 1280,
+    height: 1400,
+    platform: "windows",
+    network: { "https://raw.githubusercontent.com/Lailloken/Exile-UI/*": { status: 404, body: "" } },
+    modules: { "pobt/native": { "Pob.levelingFind": () => TENCENT, "Pob.settings": POE2, ...pictures() } },
+  });
+  const asked = () => app.requests().filter((r) => r.url.includes("Exile-UI")).length;
+  await app.waitUntil(() => app.texts().some((s) => s.startsWith("The maps could not be got")), { timeout: 15000 });
+  // the log is read every second: not asked again by that either
+  await new Promise((r) => setTimeout(r, 3500));
+  expect(asked()).toBe(1);
+  await app.press("label:Try again >> nth=0");
+  await new Promise((r) => setTimeout(r, 2500));
+  expect(asked()).toBe(2);
+});
+
 // Path of Exile's The Coast: the starts it may have, the sixth with two layouts under it: the player picks theirs, down to
 // the whole layout, and it stays picked for the same instance of the area.
 test("the layout picked of an area is the map shown", async () => {

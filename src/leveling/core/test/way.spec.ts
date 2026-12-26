@@ -88,6 +88,20 @@ test("a gift that stays is on the way, before what its area goes on to", () => {
   }
 });
 
+test("a step that only goes to an area names it so that the page finds it", () => {
+  const wrong: string[] = [];
+  for (const [key, text] of Object.entries(file.texts)) {
+    if (!/poe2\/.*objective$/.test(key)) continue;
+    for (const lang of LANGS)
+      for (const line of (text[lang] ?? "").replace(/<[^>]+>/g, "").split("\n")) {
+        const to = /^\s*[•·]?\s*(?:Go to (?:the )?|前往)(.+?)$|^\s*[•·]?\s*(.+?)(?:으로|로) 이동$/.exec(line);
+        const name = to?.[1] ?? to?.[2];
+        if (name && campaign.acts.some((a) => a.areas.some((id) => campaign.areas[id].name[lang] === name))) wrong.push(`${key} ${lang}: ${line}`);
+      }
+  }
+  expect(wrong).toEqual([]);
+});
+
 test("the guide's sentences are whole, and in the reader's language", () => {
   const texts = Object.entries(file.texts).filter(([k]) => /^(?:pobt\/)?poe2\//.test(k));
   const wrong: string[] = [];

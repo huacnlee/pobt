@@ -123,6 +123,7 @@ const WORDS = {
 /** What one area's guide says wrong or leaves out, by its texts' keys: whom the cocoons of Act 6's dreams hold, whose
  *  arena the Hunting Grounds' map shows, that its Farmlands come after Freythorn (their waypoint, taken on the way, is said with the layout), and a monster the
  *  game has no such name of. */
+const unquoted = /act(?:2_area01|3_area02)\/default\/objective$/;
 const hunting = /act1_area10\/default\/(objective|summary|layout)$/;
 const dream = (n, names) => [
   [new RegExp(`act6_area0${n}/`), EN, /to rescue her/g, `to rescue ${names[EN]}`],
@@ -138,6 +139,11 @@ const SAID = [
   [hunting, CN, /\n(?:<[^>]+>)*• 前往「欧甘农地」，开启传送点(?:<\/span>)?/g, ""],
   [hunting, TW, /\n(?:<[^>]+>)*• 前往「奧格姆農地」，開啟傳送點(?:<\/span>)?/g, ""],
   [hunting, KO, /\n(?:<[^>]+>)*• 「오검 농지」로 가서 웨이포인트 확보(?:<\/span>)?/g, ""],
+  // an area to go to is quoted, as everywhere: the page finds it by that
+  [unquoted, EN, /^• Go to (Mawdun Quarry|The Venom Crypts)$/gm, "• Go to “$1”"],
+  [unquoted, CN, /^• 前往(莫丹采石场|蛇毒地窟)$/gm, "• 前往「$1」"],
+  [unquoted, TW, /^• 前往(莫頓挖石場|劇毒墓穴)$/gm, "• 前往「$1」"],
+  [unquoted, KO, /^• (독액 지하실)로 이동$/gm, "• 「$1」로 이동"],
   [hunting, EN, /boss room of ③/g, "boss room of ②"],
   [hunting, CN, /③的首领房间/g, "②的首领房间"],
   [hunting, TW, /③的首領房間/g, "②的首領房間"],

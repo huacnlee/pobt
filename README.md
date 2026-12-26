@@ -132,16 +132,16 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   optional area that gives something permanent is on the way itself, before the story goes on. Rest
   on an area for its level, bosses, quests and rewards; press it for its page. With a Path of Exile 2 client on the
   computer the page shows the game's own pictures, read from its files and never changed.
+- **The act's areas and rewards**, opened under the map: each area's level, boss and what it gives for good (passive points,
+  resistances, life, Spirit), and the missions of Path of Exile 2's league.
 - **An area's page**: the guide above, for any area; what to do there later, under what comes before it ("After going
   into The Submerged Passage", "On visit 2"); its quests, the optional ones tagged, with what each gives; its bosses,
   the points of Path of Exile 2's world map, its crafting recipe, and where it leads. The names of areas are ways to
   their pages; the areas before it you have not been to are said first. A town lists its act's quests.
 - **Your note** on an area, shown in the overlay too, and **Route presets**: each keeps your notes and the routes
   chosen, copied as text to share, and added from one pasted.
-- **The act's areas and rewards**, opened under the map: each area's level, boss and what it gives for good (passive points,
-  resistances, life, Spirit), and the missions of Path of Exile 2's league.
-- **Overlay**: a small see-through window over the game with the area, its short guide and direction, where to go
-  next, the permanent rewards here or missed, your note, and its map (folded away when you want), to glance at while you run; on Windows, only over the
+- **Overlay**: a small see-through window over the game with the area, its short guide and direction, what the area
+  gives, your note, and its map (folded away when you want), to glance at while you run; on Windows, only over the
   game if you ask (hidden while another program is in front of it). **Speak the guide** reads each area's short guide
   aloud as you go in, with the system's voice of your language.
 - **Labyrinth** (Path of Exile): the day's layout of a difficulty from [poelab](https://www.poelab.com). **Open poelab's
