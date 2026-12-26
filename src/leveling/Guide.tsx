@@ -25,6 +25,7 @@ import { backOf, type LayoutGame, type LayoutStep, pickOf, stepOf } from "./core
 import { areaLayouts, clearLayoutPicture, dropLayoutPicture, type FitPicture, fitLayoutPicture, layoutPicture, layoutsFailure, layoutsLoading, loadLayouts, prefetchArea, retryLayouts } from "./layouts";
 import { labAreaName } from "./compass";
 import { LabOverlay, labOf, LabWhere } from "./Lab";
+import { WatchLine } from "./CheckUp";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
 
@@ -243,6 +244,7 @@ function OverlayContent(props: {
         />
         <IconButton icon="x" size="sm" label={t("leveling.overlayClose")} onPress={props.onClose} />
       </View>
+      <WatchLine w={props.w} campaign={props.campaign} />
       <If when={mini()}>
         {(m) => (
           <View class="flex-row items-start gap-2">

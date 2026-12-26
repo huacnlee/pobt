@@ -49,7 +49,7 @@ fn is_zero(n: &u64) -> bool {
 
 impl Account {
     /// Who the account is, for what is kept of it: its realm and name, or its POESESSID without a name.
-    fn key(&self) -> String {
+    pub(crate) fn key(&self) -> String {
         let who = if self.name.is_empty() { &self.sessid } else { &self.name };
         format!("{}|{}", self.realm, who.to_lowercase())
     }
@@ -185,7 +185,9 @@ fn get(account: &Account, path: &str) -> Result<String, String> {
         }
     };
     log::info!("account: GET {}{}", account.host(), path.split('?').next().unwrap_or(""));
-    let body = match crate::browser::patient(|| request().call()) {
+    let answer = crate::browser::patient(|| request().call());
+    crate::pace::heard(account.host(), &answer);
+    let body = match answer {
         Ok(r) => r.into_string().map_err(|e| format!("network: {e}"))?,
         Err(ureq::Error::Status(401 | 403, _)) => return Err("private".into()),
         Err(ureq::Error::Status(404, _)) => return Err("notFound".into()),
@@ -562,25 +564,7 @@ fn active(characters: &[Value]) -> Option<&Value> {
 /// the browser is never opened to sign in. `{ name, league }`.
 pub fn active_character(realm: &str, name: &str) -> Result<Value, String> {
     let mut account = accounts().into_iter().find(|a| a.realm == realm && a.name == name).ok_or("needAccount")?;
-    let list = if account.poe2() {
-        let before = account.token.clone();
-        let answer = crate::oauth::api_quiet(&mut account, "/character/poe2");
-        if account.token != before {
-            // renewed: the old refresh token is no longer taken
-            account.name = name.to_string();
-            keep_token(&account);
-        }
-        answer?.get_mut("characters").map(Value::take).unwrap_or_default()
-    } else {
-        json(&get(&account, &format!("character-window/get-characters?{}", account.query(None)))?)?
-    };
-    let characters: Vec<Value> = list
-        .as_array()
-        .ok_or("network: not a list")?
-        .iter()
-        .filter(|c| account.poe2() || account.tencent() || c.get("realm").and_then(Value::as_str).is_none_or(|r| r == realm))
-        .cloned()
-        .collect();
+    let characters = listed_quietly(&mut account)?;
     let c = active(&characters).ok_or("unknownCharacter")?;
     let league = c.get("league").and_then(Value::as_str).filter(|l| !l.is_empty()).ok_or("unknownCharacter")?;
     Ok(serde_json::json!({ "name": c.get("name"), "league": league }))
@@ -717,6 +701,128 @@ fn free_path(dir: &Path, name: &str) -> PathBuf {
     path
 }
 
+/// What POB's import takes of a character of Path of Exile's: `items` only those worn, Tencent's in English; its entry
+/// in the account's list, with what the items' call says of it; and how many lines stay in Chinese.
+fn importable(account: &Account, character: &Value, items: &mut Value, passives: &mut Value, step: impl Fn(&str)) -> (Value, usize) {
+    // What POB imports: the rest (the inventory) is not translated, nor counted.
+    if let Some(list) = items.get_mut("items").and_then(Value::as_array_mut) {
+        list.retain(|i| i["inventoryId"].as_str().is_some_and(|id| WORN.contains(&id)));
+    }
+    let mut missed = 0;
+    if account.tencent() {
+        step("translating");
+        translate_items(items.get_mut("items"), &mut missed);
+        translate_items(passives.get_mut("items"), &mut missed);
+        translate_overrides(passives, &mut missed);
+    }
+    // The list's entry, with what the items' call says of the character.
+    let mut char = character.clone();
+    if let (Some(c), Some(from)) = (char.as_object_mut(), items.get("character").and_then(Value::as_object)) {
+        for key in ["classId", "ascendancyClass", "level", "league"] {
+            if let (false, Some(v)) = (c.contains_key(key), from.get(key)) {
+                c.insert(key.into(), v.clone());
+            }
+        }
+    }
+    (char, missed)
+}
+
+/// The characters of `account` as its site lists them now, never signing in.
+fn listed_quietly(account: &mut Account) -> Result<Vec<Value>, String> {
+    let realm = account.realm.clone();
+    let list = if account.poe2() {
+        api_quietly(account, "/character/poe2")?.get_mut("characters").map(Value::take).unwrap_or_default()
+    } else {
+        json(&get(account, &format!("character-window/get-characters?{}", account.query(None)))?)?
+    };
+    let own = |c: &&Value| account.poe2() || account.tencent() || c.get("realm").and_then(Value::as_str).is_none_or(|r| r == realm);
+    Ok(list.as_array().ok_or("network: not a list")?.iter().filter(own).cloned().collect())
+}
+
+/// `oauth::api_quiet`, a token it renewed kept: the old refresh token is no longer taken.
+fn api_quietly(account: &mut Account, path: &str) -> Result<Value, String> {
+    let (before, name) = (account.token.clone(), account.name.clone());
+    let answer = crate::oauth::api_quiet(account, path);
+    if account.token != before {
+        account.name = name;
+        keep_token(account);
+    }
+    answer
+}
+
+/// A character as its site has it now.
+pub struct Now {
+    pub character: Value,
+    /// Its items and passives; both null for Path of Exile 2's, whose `character` has them.
+    pub items: Value,
+    pub passives: Value,
+}
+
+impl Now {
+    /// For `host::watch`: as POB's import reads it.
+    pub fn source(self) -> crate::host::watch::Source {
+        let text = |v: Value| if v.is_null() { String::new() } else { v.to_string() };
+        crate::host::watch::Source::Character {
+            name: self.character["name"].as_str().unwrap_or_default().to_string(),
+            character: self.character.to_string(),
+            items: text(self.items),
+            passives: text(self.passives),
+        }
+    }
+}
+
+/// The accounts of `realm` that may have the character `name`: those that list it, else, for a character newer than their
+/// lists, all of them. A share link of WeGame's is one character's.
+pub fn accounts_with(realm: &str, name: &str) -> Vec<Account> {
+    with_character(accounts(), realm, name)
+}
+
+fn with_character(accounts: Vec<Account>, realm: &str, name: &str) -> Vec<Account> {
+    let has = |a: &Account| a.characters.as_ref().and_then(Value::as_array).is_some_and(|l| l.iter().any(|c| c["name"] == name));
+    let of = accounts.into_iter().filter(|a| a.realm == realm && (!a.wegame() || a.name == name));
+    let (listed, others): (Vec<_>, Vec<_>) = of.partition(has);
+    if listed.is_empty() { others } else { listed }
+}
+
+/// The character `name` of `account` as its site has it now, asked in the background: never signing in. `notFound` when
+/// the account has no such character.
+pub fn character_now(account: &Account, name: &str) -> Result<Now, String> {
+    let mut account = account.clone();
+    if account.wegame() {
+        // a share link is one character's
+        if account.name != name {
+            return Err("notFound".into());
+        }
+        let code = crate::wegame::share_code(&account.sessid).ok_or("needShare")?;
+        let (character, _) = crate::wegame::character(&code)?;
+        return Ok(Now { character, items: Value::Null, passives: Value::Null });
+    }
+    if account.poe2() {
+        let mut v = api_quietly(&mut account, &format!("/character/poe2/{}", encode(name)))?;
+        let character = v.get_mut("character").map(Value::take).filter(Value::is_object).ok_or("notFound")?;
+        return Ok(Now { character, items: Value::Null, passives: Value::Null });
+    }
+    // the entry the account's list has of it, which names its class; asked for again when it is a new character's
+    let kept = account.characters.as_ref().and_then(Value::as_array).and_then(|l| l.iter().find(|c| c["name"] == name)).cloned();
+    let mut entry = match kept {
+        Some(c) => c,
+        None => listed_quietly(&mut account)?.into_iter().find(|c| c["name"] == name).ok_or("notFound")?,
+    };
+    let q = account.query(Some(name));
+    let mut items = json(&get(&account, &format!("character-window/get-items?{q}"))?)?;
+    let mut passives = json(&get(&account, &format!("character-window/get-passive-skills?{q}"))?)?;
+    // the list may be old: its level and ascendancy are what the items' call says now
+    if let (Some(e), Some(now)) = (entry.as_object_mut(), items.get("character").and_then(Value::as_object)) {
+        for key in ["level", "class", "classId", "ascendancyClass", "league"] {
+            if let Some(v) = now.get(key) {
+                e.insert(key.into(), v.clone());
+            }
+        }
+    }
+    let (character, _) = importable(&account, &entry, &mut items, &mut passives, |_| {});
+    Ok(Now { character, items, passives })
+}
+
 /// The character made a build: `{ code, untranslated, missing }` (`untranslated`: the
 /// lines of mods left in Chinese; `missing`: the items POB left
 /// out, not knowing their bases); the build kept for `BUILD`.
@@ -746,26 +852,7 @@ fn export(req: &Request) -> Result<Value, String> {
             (items, passives)
         }
     };
-    // What POB imports: the rest (the inventory) is not translated, nor counted.
-    if let Some(list) = items.get_mut("items").and_then(Value::as_array_mut) {
-        list.retain(|i| i["inventoryId"].as_str().is_some_and(|id| WORN.contains(&id)));
-    }
-    let mut missed = 0;
-    if account.tencent() {
-        set_step("translating");
-        translate_items(items.get_mut("items"), &mut missed);
-        translate_items(passives.get_mut("items"), &mut missed);
-        translate_overrides(&mut passives, &mut missed);
-    }
-    // The list's entry, with what the items' call says of the character.
-    let mut char = character.clone();
-    if let (Some(c), Some(from)) = (char.as_object_mut(), items.get("character").and_then(Value::as_object)) {
-        for key in ["classId", "ascendancyClass", "level", "league"] {
-            if let (false, Some(v)) = (c.contains_key(key), from.get(key)) {
-                c.insert(key.into(), v.clone());
-            }
-        }
-    }
+    let (char, missed) = importable(account, &character, &mut items, &mut passives, set_step);
     let out = crate::host::export(
         PathBuf::from(&req.pob_dir),
         name.clone(),
@@ -833,6 +920,18 @@ mod tests {
         assert_eq!(name(j(r#"[{"name":"A"},{"name":"B","lastActive":true}]"#)).as_deref(), Some("B"));
         assert_eq!(name(j(r#"[{"name":"A","lastLoginTime":5},{"name":"B","lastLoginTime":"7"}]"#)).as_deref(), Some("B"));
         assert_eq!(name(j(r#"[{"name":"A"},{"name":"B","current":false}]"#)), None);
+    }
+
+    #[test]
+    fn the_accounts_asked_for_a_character() {
+        let account = |realm: &str, name: &str, characters: Option<Value>| Account { realm: realm.into(), name: name.into(), characters, ..Default::default() };
+        let list = vec![account("pc", "one", Some(serde_json::json!([{ "name": "Old" }]))), account("pc", "two", None), account("tencent", "three", None), account("wegame", "Old", None), account("wegame", "Other", None)];
+        let asked = |realm: &str, name: &str| with_character(list.clone(), realm, name).into_iter().map(|a| a.name).collect::<Vec<_>>();
+        assert_eq!(asked("pc", "Old"), ["one"]);
+        assert_eq!(asked("pc", "New"), ["one", "two"]);
+        assert_eq!(asked("wegame", "Old"), ["Old"]);
+        assert!(asked("wegame", "New").is_empty());
+        assert!(asked("poe2", "Old").is_empty());
     }
 
     #[test]

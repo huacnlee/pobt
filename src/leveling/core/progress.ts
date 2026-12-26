@@ -22,6 +22,8 @@ export interface Run {
   level: number;
   splits: Split[];
   deaths: number;
+  /** Its deaths by the area it died in. */
+  deathsIn: Record<string, number>;
   /** The times the game was closed or left (no event for `IDLE`): from the run's last event to the next. */
   pauses: [number, number][];
   /** Its last event. */
@@ -46,13 +48,15 @@ export interface Progress {
   /** The area the player is in: its id and level, its seed (the same instance of it again, the same seed), and when
    * they went in. */
   area: { id: string; level: number; seed: number; at: number } | null;
+  /** When they were last in a town of the campaign: when they left it, or went in if they are there (ms); 0: never. */
+  townAt: number;
   /** The runs, oldest first; the last one may be running. */
   runs: Run[];
   /** The last run of the Labyrinth, from its plaza; null before one. */
   lab: LabRun | null;
 }
 
-export const emptyProgress = (): Progress => ({ character: null, className: null, level: null, area: null, runs: [], lab: null });
+export const emptyProgress = (): Progress => ({ character: null, className: null, level: null, area: null, townAt: 0, runs: [], lab: null });
 
 /** No event for this long: the game is closed, or left; a run's time stops at its last event. */
 export const IDLE = 20 * 60 * 1000;
@@ -111,11 +115,14 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
     if (e.kind === "slain") {
       if (running && running.character === e.name) {
         running.deaths++;
+        const at = progress.area?.id;
+        if (at) running.deathsIn[at] = (running.deathsIn[at] ?? 0) + 1;
         running.lastAt = e.at;
       }
       continue;
     }
     // an area
+    if (campaign.areas[e.id]?.town || campaign.areas[progress.area?.id ?? ""]?.town) progress.townAt = e.at;
     progress.area = { id: e.id, level: e.level, seed: e.seed, at: e.at };
     if (e.id === PLAZA) progress.lab = { at: e.at, rooms: [] };
     else if (progress.lab && isLabRoom(e.id)) progress.lab.rooms.push({ id: e.id, seed: e.seed, at: e.at });
@@ -128,6 +135,7 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
         level: 1,
         splits: [],
         deaths: 0,
+        deathsIn: {},
         pauses: [],
         lastAt: e.at,
         visited: [],

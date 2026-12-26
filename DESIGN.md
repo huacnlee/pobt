@@ -80,6 +80,18 @@ new one; the gear on an equipment sheet of 92pt places, what the stage asks for 
 to press as 56pt keys. Every thing a text names has its picture (22pt) in the line, its name in the game's colour, and
 says what it is as the pointer rests. Whole setup is one card over the stage, for who knows the rest.
 
+**My character** (`src/leveling/CheckUp.tsx`): a Card between where the player is and the act's map. At rest it is read at
+a glance: one line in 16pt with an icon (all good, or how many things to improve) and the most urgent of them, its 40pt
+picture in its tone and the gems or items it is about, what to do in a sentence, and its button. No number, reason or
+source there. Three things join it only when needed: before an account is first read by itself, a `primary` box that says
+which and why, with Start now and Turn off automatic checks; with nothing read yet, how to connect; one line in `warning`
+when the character read is behind the one played. Details, a press away, has every thing to do with its reason muted under
+it, snooze and put away (never needed: what is solved goes by itself), then how the character stands: a bar for each
+resistance in its damage type's colour (`gem-str`, `gem-int`, `warning`, `chart-3`), its value over its cap and what the
+act's end makes of it, a 2pt mark where the guide wants it by its stage's end, the numbers beside; last its age, the switch
+of the automatic checks and what the calculation leaves out. In the overlay the sentence alone, for 45 s after going into an area, once a stage, never
+where one goes for an act's last boss; before the first read, what is about to be read, never with an account's name.
+
 **The Leveling page** is Path of Exile at first sight: the game's own pictures (Pictures, below), each beside the words
 it goes with, on `game-tip`, light text over it (`banner-foreground`, `gold`). Never a picture alone, nor a bare outline
 icon where the game has a picture; without a client POBT's icon takes the same place, so nothing moves.

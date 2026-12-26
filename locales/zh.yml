@@ -693,6 +693,184 @@ patch:
     resetAsk: 你改过的颜色和标记会被默认配置替换。
 
 leveling:
+  watch:
+    title: 我的角色
+    setting: 游玩时自动检查角色
+    refresh: 立即重新读取
+    updated: "%{age}更新"
+    pasted: "来自 BD 代码，%{age}"
+    justNow: 刚刚
+    minutes: "%{n} 分钟前"
+    hours: "%{n} 小时前"
+    stale: "网站上还是你 %{level} 级时的角色，暂时按它给建议。"
+    outdated: "数据已过时：这是你 %{level} 级时的角色。可在「详情」里重新读取。"
+    needAccount: "这里登录的账号中没有 %{name}。"
+    notFound: "这里登录的账号中没有 %{name}：请刷新角色列表，或登录它所在的账号。"
+    noName: "游戏日志还没有提到你的角色名，下次升级时就会有。"
+    connect: "连接一次 %{name} 所在的账号，游玩时 POBT 会检查抗性、宝石、天赋和伤害。连接之前只能看等级、死亡和漏掉的奖励。"
+    account: 连接账号
+    paste: 粘贴 BD 代码
+    pasteHint: "粘贴角色现在的 Path of Building 代码。只按这份代码检查，不会自动更新。"
+    check: 检查
+    fine: "现在没问题。"
+    toDo: "有 %{n} 处该改"
+    more: 详情
+    less: 收起
+    away: "已收起 %{n} 项，重新显示"
+    solved: "已解决：%{what}"
+    snooze: 30 分钟后再提醒
+    dismiss: 本阶段不再提醒
+    buyResist: 搜索首饰
+    openArea: "%{area}"
+    openGuide: 打开攻略
+    noLeague: "还不知道交易站的赛季，请在标题栏选择。"
+    limits: "由 Path of Building 按默认配置计算，战斗中的球、诅咒和各种状态没有算入。首领按它的标准首领、你到过的最高区域等级计算。攻略伤害是把本阶段的宝石和天赋放到你自己的装备上算出来的。各网站多久更新一次角色，尚未核实。"
+    notice:
+      account: "游玩时，POBT 会读取你在这里登录过的%{realm}账号 %{accounts} 中的角色 %{name}：只读等级、装备、宝石和天赋。"
+      accounts: "游玩时，POBT 会读取角色 %{name}：只读等级、装备、宝石和天赋。已登录的账号里还没有列出这个角色，所以会在这些%{realm}账号中逐个查找：%{accounts}。"
+      share: "游玩时，POBT 会通过你保存的 WeGame 分享链接读取角色 %{name}：只读等级、装备、宝石和天赋。"
+      unnamed: 尚无名称的账号
+      when: "%{n} 秒后开始。以后随时可以在「详情」里关闭。"
+      start: 现在开始
+      "off": 关闭自动检查
+      overlay: "POBT 会在游玩时读取%{realm}角色 %{name} 的等级、装备、宝石和天赋。完整账号在 POBT 的剧情页查看。"
+      overlayWhen: "%{n} 秒后开始"
+      overlayPage: "在剧情页看过说明后开始"
+    goals: "竖线：所选攻略本阶段结束前的目标。"
+    use:
+      clear: 刷图
+      boss: 打首领
+    left: "你的属性、魔力或精魂还不够用的宝石没有计入：%{gems}。"
+    suppress: 法术压制
+    life: 生命
+    es: 能量护盾
+    hit: "首领一击 / 你能承受（%{type}）"
+    damage: 每秒伤害
+    guideDamage: 换成攻略的技能
+    afterAct: "打完本章后：%{by}%"
+    and: "、"
+    type:
+      Physical: 物理
+      Fire: 火焰
+      Cold: 冰霜
+      Lightning: 闪电
+      Chaos: 混沌
+    f:
+      oneShot:
+        name: 会被秒杀
+        do: "首领一击就能打死你：先补生命和%{types}抗性。"
+        why: "%{level} 级标准首领一击 %{hit}，超过你能承受的伤害。"
+      resist:
+        name: 抗性
+        do: "%{types}抗性太低：先换戒指或腰带。"
+        why: "现在是 %{value}%，以现在的进度至少要有 %{want}%。"
+        whyGuide: "现在是 %{value}%，所选攻略要求这时至少有 %{want}%。"
+      resistNext:
+        name: 章节后的抗性
+        do: "打本章最终首领前，先补%{types}抗性。"
+        why: "完成%{act}后元素抗性 %{by}%，你的会降到 %{value}%。"
+      underLevel:
+        name: 等级
+        do: "你比这个区域低 %{over} 级：先清完一两个区域再往前走。"
+        why: "你 %{level} 级，区域 %{area} 级：经验变少，也更难命中。"
+      deaths:
+        name: 死亡
+        do: "在这里死了 %{n} 次：先回城补强，或换个地方升级。"
+        why: "一直倒在同一个地方。"
+      life:
+        name: 生命
+        do: "生命太低：每件防具都尽量带生命。"
+        why: "现在 %{has}，所选攻略要求这时至少有 %{want}。"
+      energyShield:
+        name: 能量护盾
+        do: "能量护盾太低：每件防具都尽量带能量护盾。"
+        why: "现在 %{has}，所选攻略要求这时至少有 %{want}。"
+      suppress:
+        name: 法术压制
+        do: "法术压制不够：在闪避防具上找，或在天赋树上点。"
+        why: "现在 %{has}%，所选攻略要求这时至少有 %{want}%。"
+      noSkill:
+        name: 主技能
+        do: "%{gems} 没有伤害：检查武器类型和所需属性。"
+        why: "Path of Building 判定它现在用不了。%{reason}"
+      stage:
+        name: 主技能
+        do: "主技能换成 %{gem}，再换辅助。"
+        why: "攻略到这个阶段已经换了，你还在用 %{old}。"
+      damageGuide:
+        name: 伤害
+        do: "伤害偏低：先换上攻略的宝石，再补天赋。"
+        why: "把攻略本阶段的宝石和天赋放到你自己的装备上，%{use}用的 %{skill} 有 %{guide}，你现在 %{mine}，相差 %{times} 倍。你的伤害适合 %{level} 级，你面对的是 %{area} 级。"
+      damageTarget:
+        name: 伤害
+        do: "伤害偏低：先升主技能宝石，再换武器。"
+        why: "现在 %{has}，所选攻略要求这时至少有 %{want}。"
+      damage:
+        name: 伤害
+        do: "伤害跟不上了：先升主技能宝石，再换武器。"
+        why: "和你在%{act}时相比：只在 %{level} 级以内还能杀得一样快，你面对的是 %{area} 级。"
+      accuracy:
+        name: 命中值
+        do: "命中值太低：在戒指、手套和头盔上找。"
+        why: "现在 %{has}，生命 %{life}：你的构筑只有在命中值高于最大生命时才有额外伤害。"
+      mana:
+        name: 剩余魔力
+        do: "剩余魔力不够：关掉一个光环，或补魔力。"
+        why: "未保留的魔力只有 %{has}，所选攻略要求 %{want}。"
+      manaUses:
+        name: 剩余魔力
+        do: "剩余魔力不够：关掉一个光环，或补魔力。"
+        why: "未保留的魔力只有 %{has}，主技能每次消耗 %{cost}；所选攻略要求至少够放 %{want} 次。"
+      needs:
+        name: 需求
+        do: "属性不够：点一个属性天赋，或换一件带该属性的装备。"
+        why: "%{text}"
+      links:
+        name: 连结
+        do: "把 %{gems} 和对应的技能连在一起。"
+        why: "攻略本阶段要用，你的等级也够了。"
+      gemLow:
+        name: 主技能宝石
+        do: "%{gems} 等级太低：升级它，或换一颗等级更高的。"
+        why: "现在 %{level} 级，可以到 %{could} 级；它还停留在角色 %{from} 级以前的水平。"
+      gemReady:
+        name: 可升级的宝石
+        do: "%{gems} 可以升级：在游戏里点旁边的加号。"
+        why: "经验已经满了。"
+      points:
+        name: 天赋点
+        do: "还有 %{n} 点天赋没用，去点掉。"
+        doGuide: "还有 %{n} 点天赋没用，接下来点 %{passives}。"
+        why: "这是最少的数量：只算升级给的点数。"
+      ascend:
+        name: 升华
+        do: "去打升华试炼，随时可以补。"
+        doGuide: "去打升华试炼，再点 %{passives}。"
+        why: "有升华点还没拿。"
+      quest:
+        name: 漏掉的奖励
+        do: "回去拿漏掉的永久奖励：%{areas}。"
+        why: "在已经打完的章节里，有天赋点或永久加成；以你现在的等级很快。"
+      weapon:
+        name: 武器
+        do: "该换武器了：%{items} 太旧。"
+        why: "物品等级 %{level}，还是 %{old} 级以前的；攻击技能全靠武器。"
+      flask:
+        name: 药剂
+        do: "该换药剂了：回城找商人买大一号的。"
+        why: "太旧的有：%{items}。你已经能用需求 %{level} 级的药剂。"
+      empty:
+        name: 空装备栏
+        do: "空着的装备栏先随便放一件：%{slots}。"
+        why: "带生命或抗性的稀有装备就行。"
+      deadSupport:
+        name: 辅助
+        do: "换掉 %{gems}：在这里没有效果。"
+        why: "这个辅助对它连着的技能不起作用。"
+      tree:
+        name: 天赋树
+        do: "补上前面没点的天赋：%{passives}。"
+        why: "攻略在本阶段之前就点了它们；有意跳过的话不用管。"
   build:
     title: 流派攻略
     campaign: 剧情

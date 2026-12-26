@@ -138,6 +138,11 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   into The Submerged Passage", "On visit 2"); its quests, the optional ones tagged, with what each gives; its bosses,
   the points of Path of Exile 2's world map, its crafting recipe, and where it leads. The names of areas are ways to
   their pages; the areas before it you have not been to are said first. A town lists its act's quests.
+- **My character**: as you play, how your character stands for where it is, in a line: all good, or what to improve, the
+  most urgent first with a button that takes you there. **Details** has the rest, the reasons and the numbers (resistances
+  now and after the act, a boss's hit, damage beside your build guide's), calculated by Path of Building apart from the
+  build you have open. It reads the character from the account you signed in to in POBT, at a new act, a level and on
+  leaving town, and says so before the first time; or paste a build code. The overlay reminds you too.
 - **Build guide**: choose a class and a build, then a league's start or a character with currency, and read one guide
   from the first area to maps: each stage's gems as linked sockets with where each new one comes from, the part of the
   passive tree to take, the gear on an equipment sheet and when to change it, what to do in which area, what to have

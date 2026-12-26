@@ -29,6 +29,7 @@ pub mod names;
 pub mod patch;
 mod planner_files;
 mod oauth;
+mod pace;
 pub mod pob_update;
 pub mod preset;
 pub mod price_window;
@@ -46,6 +47,7 @@ pub mod tree_layer;
 pub mod trfill;
 pub mod trs;
 pub mod trs_update;
+pub mod watch;
 mod wegame;
 
 use std::{
@@ -75,6 +77,9 @@ use crate::{
 
 #[native_module("pobt/native")]
 fn native(registry: &mut Registry) {
+    // A process started to calculate the character being played: it does that alone, and ends. Before
+    // the app is said to start: it finds, updates and saves nothing of the user's.
+    host::watch::serve();
     settings::app_starts();
     // First, before the runner's window and single instance: as administrator, as Tencent's client runs.
     elevate::ensure();
@@ -1109,6 +1114,22 @@ impl Pob {
             let _ = tx.send(answer.to_string());
         });
         rx.await.unwrap_or_default()
+    }
+
+    /// The character being played, as its account has it now, calculated by a Path of Building in a process of its
+    /// own (`watch::snapshot`), off the UI thread and never signing in: JSON, or `{ error }`.
+    pub async fn watch_character(json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(watch::snapshot(&json).unwrap_or_else(|e| serde_json::json!({ "error": e })).to_string());
+        });
+        rx.await.unwrap_or_default()
+    }
+
+    /// The accounts kept that `watch_character` would ask for the character `name`, as JSON
+    /// `[{ name, id }]` (`watch::asked`): nothing is asked.
+    pub fn watch_accounts(game: String, tencent: bool, name: String) -> String {
+        watch::asked(&game, tencent, &name).to_string()
     }
 
     /// Keeps the accounts given as the JSON `accounts()` returns.

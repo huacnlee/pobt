@@ -22,7 +22,10 @@ import { loadPresets } from "./presets";
 import { loadLevelingSettings } from "./settings";
 import { inLab } from "./core/lab";
 import { LabCard } from "./Lab";
+import { followWatch } from "./watch";
+import { WatchPanel } from "./CheckUp";
 import { BuildGuide, BuildNow } from "./BuildGuide";
+import { joinGuides } from "./guide-source";
 import { keep, kept, loadBuilds, loadChosen } from "./build-choice";
 
 const gameName = (game: "poe1" | "poe2") => (game === "poe2" ? "POE2" : "POE1");
@@ -78,8 +81,9 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
       <If when={props.w.error}>{(e) => <Text class="text-sm text-destructive">{e()}</Text>}</If>
       <If when={props.w.ready} else={<View class="flex-row items-center gap-2"><Spinner size="sm" /><Text class="text-sm text-muted-foreground">{t("leveling.reading")}</Text></View>}>
         <NowBar w={props.w} campaign={props.campaign} run={run()} facts={known()} file={guides()?.[props.campaign.game]} plan={nowPlan()} onArea={go} />
+        <WatchPanel w={props.w} campaign={props.campaign} onArea={go} />
         <ActCard campaign={props.campaign} facts={known()} plan={plan()} act={act()} acts={acts()} level={props.w.progress.level} here={here()} shown={shown()} visited={visited()} onAct={(a) => picked.set(a)} onArea={go} />
-        {/* the build of the guide chosen, for this act; what watches the player's own build goes right above it */}
+        {/* the build of the guide chosen, for this act */}
         <BuildNow w={props.w} campaign={props.campaign} area={shown()} onArea={go} />
         <If when={inside()}>
           <LabCard w={props.w} />
@@ -119,6 +123,7 @@ function LevelingPage() {
   void loadPresets();
   void loadBuilds();
   void loadChosen();
+  joinGuides();
   const chosen = signal<string | null>(null);
   // the logs of the game and realm chosen in the title bar (Tencent's client's, or the others'; those whose game no
   // area has said yet too), the latest played first
@@ -141,6 +146,7 @@ function LevelingPage() {
     return w && c ? hereOf(w, c, guides()?.[c.game]) : null;
   });
   followVoice(here);
+  followWatch(shown, campaignShown);
   const openArea = (id: string) => {
     askedArea.set(id);
     keep({ view: "campaign" });

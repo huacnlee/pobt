@@ -22,7 +22,7 @@ const CLIENT: &str = "pob";
 const PORTS: [u16; 3] = [49082, 49083, 49084];
 const SCOPES: &str = "account:profile account:characters";
 const SITE: &str = "https://www.pathofexile.com/";
-const API: &str = "https://api.pathofexile.com";
+pub const API: &str = "https://api.pathofexile.com";
 /// How long the user has to sign in, in the browser.
 const WAIT: Duration = Duration::from_secs(300);
 
@@ -221,6 +221,7 @@ fn call(account: &Account, path: &str) -> Result<Value, String> {
         .set("User-Agent", &agent())
         .set("Authorization", &format!("Bearer {}", account.token))
         .call();
+    crate::pace::heard(API, &r);
     match r {
         Ok(r) => r.into_string().ok().and_then(|b| serde_json::from_str(&b).ok()).ok_or_else(|| "network: not JSON".into()),
         Err(ureq::Error::Status(401, _)) => Err("expired".into()),

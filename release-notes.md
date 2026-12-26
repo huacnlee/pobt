@@ -49,6 +49,17 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   and each tab's dearest items.
 - Market: Sales lists what you sold on the trade site by day, with the income in the currency you choose, and exports it
   as CSV.
+- Leveling, My character: as you play, POBT looks at your character and says in a line what to improve, the most urgent
+  first, with a button that takes you there: resistances now and after the act, a boss hit you would not survive, damage
+  behind your build guide or behind yourself an act ago, old gems, weapon and flasks, unspent passives, rewards left
+  behind. Details has the rest, the reasons and the numbers. The overlay says it too, once a stage, never at an act's
+  last boss; what is solved goes away by itself, with nothing to press. With a build guide chosen, what it asks for at
+  each stage is checked too.
+- Leveling, My character: sign in to the character's account in POBT once, and it is read as you play (at a new act, a
+  level, on leaving town; at most every 3 minutes, every 10 with a WeGame link). Before the first time, the page or the
+  overlay says what will be read and lets you turn it off; the overlay never shows your account's name. A build code can be
+  pasted instead. Advice from a character that is no longer up to date is withdrawn. Your open build is never changed.
+- Leveling: with the overlay open and GitHub out of reach, the area maps no longer ask again without end.
 - Leveling, Build guide: choose a class and a build and read one illustrated guide from the first area to maps, for a
   league's start and, in some builds, a character with currency: linked sockets, the part of the passive tree each stage takes, the gear
   on an equipment sheet and when to change it, which keys to press, what to have before each boss, what characters die

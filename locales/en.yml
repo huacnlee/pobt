@@ -693,6 +693,184 @@ patch:
     resetAsk: The colours and marks you changed are replaced by the defaults.
 
 leveling:
+  watch:
+    title: My character
+    setting: Check my character as I play
+    refresh: Read it again now
+    updated: "Updated %{age}"
+    pasted: "From a build code, %{age}"
+    justNow: just now
+    minutes: "%{n} min ago"
+    hours: "%{n} h ago"
+    stale: "The site still has your character at level %{level}: advice is by that for now."
+    outdated: "Out of date: this is your character at level %{level}. Read it again under Details."
+    needAccount: "No account signed in here has %{name}."
+    notFound: "No account signed in here has %{name}: refresh your characters, or sign in to the account that has it."
+    noName: "The game's log has not named your character yet: it does at the next level."
+    connect: "Connect the account of %{name} once, and POBT checks resistances, gems, passives and damage as you play. Until then, only your level, deaths and skipped rewards."
+    account: Connect an account
+    paste: Paste a build code
+    pasteHint: "A Path of Building code of your character as it is now. It is checked as it is, not updated by itself."
+    check: Check it
+    fine: "All good for now."
+    toDo: "%{n} to improve"
+    more: Details
+    less: Show less
+    away: "%{n} put away: show again"
+    solved: "Solved: %{what}"
+    snooze: Remind me in 30 minutes
+    dismiss: Not at this stage
+    buyResist: Find jewellery
+    openArea: "%{area}"
+    openGuide: Open the guide
+    noLeague: "The trade site's league is not known yet: choose one in the title bar."
+    limits: "Calculated by Path of Building with its default configuration: charges, curses and conditions you use in fights are not counted. The boss is its standard one, of the furthest area's level. The guide's damage is its gems and passives of this stage on your own items. How soon each site shows a change of your character is not known."
+    notice:
+      account: "As you play, POBT will read %{name} of the account %{accounts} (%{realm}) you signed in to here: level, items, gems and passives, nothing else."
+      accounts: "As you play, POBT will read %{name}: level, items, gems and passives, nothing else. None of your accounts lists that character yet, so it is looked for in each (%{realm}): %{accounts}."
+      share: "As you play, POBT will read %{name} by the WeGame share link you saved: level, items, gems and passives, nothing else."
+      unnamed: an account with no name yet
+      when: "Starts in %{n} s. You can turn it off any time under Details."
+      start: Start now
+      "off": Turn off automatic checks
+      overlay: "POBT will read %{name} (%{realm}) as you play: level, items, gems and passives. The full account is on the Leveling page in POBT."
+      overlayWhen: "Starts in %{n} s."
+      overlayPage: "Starts once you have seen it there."
+    goals: "The mark: what the guide you chose asks for by this stage's end."
+    use:
+      clear: clearing
+      boss: bosses
+    left: "Not counted, as you lack the attributes, mana or spirit for them: %{gems}."
+    suppress: Spell suppression
+    life: Life
+    es: Energy shield
+    hit: "Boss hit / you survive (%{type})"
+    damage: Damage per second
+    guideDamage: With your guide's skills
+    afterAct: "After this act: %{by}%"
+    and: ", "
+    type:
+      Physical: Physical
+      Fire: Fire
+      Cold: Cold
+      Lightning: Lightning
+      Chaos: Chaos
+    f:
+      oneShot:
+        name: one-hit deaths
+        do: "A boss can kill you in one hit: raise life and %{types} resistance."
+        why: "A standard boss at level %{level} hits for %{hit}, more than you survive."
+      resist:
+        name: resistances
+        do: "%{types} resistance is too low: change a ring or the belt first."
+        why: "It is %{value}%; where you are it should be at least %{want}%."
+        whyGuide: "You have %{value}%; the guide you chose asks for %{want}% by now."
+      resistNext:
+        name: resistances after the act
+        do: "Raise %{types} resistance before this act's last boss."
+        why: "Finishing %{act} changes elemental resistances by %{by}%: yours would fall to %{value}%."
+      underLevel:
+        name: level
+        do: "You are %{over} levels under this area: clear an area or two fully before going on."
+        why: "You are level %{level}, the area is %{area}: you lose experience and hit less often."
+      deaths:
+        name: deaths
+        do: "%{n} deaths here: get stronger first, or level elsewhere."
+        why: "The same place keeps killing you."
+      life:
+        name: life
+        do: "Life is too low: look for it on every piece of armour."
+        why: "You have %{has}; the guide you chose asks for %{want} by now."
+      energyShield:
+        name: energy shield
+        do: "Energy shield is too low: look for it on every piece of armour."
+        why: "You have %{has}; the guide you chose asks for %{want} by now."
+      suppress:
+        name: spell suppression
+        do: "Too little spell suppression: look for it on evasion armour, or take it on the tree."
+        why: "You have %{has}%; the guide you chose asks for %{want}% by now."
+      noSkill:
+        name: main skill
+        do: "%{gems} deals no damage: check its weapon and the attributes it needs."
+        why: "Path of Building cannot use it as it is. %{reason}"
+      stage:
+        name: main skill
+        do: "Change your main skill to %{gem}, then its supports."
+        why: "Your guide has moved on to it; you still use %{old}."
+      damageGuide:
+        name: damage
+        do: "Damage is low: change to your guide's gems, then its passives."
+        why: "%{skill} for %{use}, with the guide's gems and passives of this stage on your own items, deals %{guide}; you deal %{mine}: %{times} times less. Yours suits level %{level}, you face level %{area}."
+      damageTarget:
+        name: damage
+        do: "Damage is low: level the main gem, then replace the weapon."
+        why: "You deal %{has}; the guide you chose asks for %{want} by now."
+      damage:
+        name: damage
+        do: "Damage has fallen behind: level the main gem, then replace the weapon."
+        why: "You kill as fast as in %{act} only up to level %{level}; you face level %{area}."
+      accuracy:
+        name: accuracy
+        do: "Accuracy is too low: look for it on rings, gloves and helmet."
+        why: "It is %{has}, your life %{life}: your build deals more damage only while accuracy is the higher."
+      mana:
+        name: free mana
+        do: "Too little free mana: turn off an aura, or look for mana."
+        why: "%{has} is left unreserved; the guide you chose asks for %{want}."
+      manaUses:
+        name: free mana
+        do: "Too little free mana: turn off an aura, or look for mana."
+        why: "%{has} is left unreserved and one use of your main skill costs %{cost}; the guide you chose asks for %{want} uses."
+      needs:
+        name: requirements
+        do: "You lack attributes for what you use: take an attribute passive, or an item that gives it."
+        why: "%{text}"
+      links:
+        name: links
+        do: "Link %{gems} to the skill they belong to."
+        why: "Your guide has them at this stage and you can use them."
+      gemLow:
+        name: main gem
+        do: "%{gems} is too low a level: level it up, or get a newer one."
+        why: "It is level %{level} and could be %{could}: it is from before level %{from}."
+      gemReady:
+        name: gems to level
+        do: "Level up %{gems}: press the plus beside them in the game."
+        why: "Their experience is full."
+      points:
+        name: passive points
+        do: "Spend your %{n} passive points."
+        doGuide: "Spend your %{n} passive points on %{passives}."
+        why: "At least that many: only the points levels give are counted."
+      ascend:
+        name: ascendancy
+        do: "Do the ascendancy trial: you can go back for it."
+        doGuide: "Do the ascendancy trial, then take %{passives}."
+        why: "You have points of it to earn."
+      quest:
+        name: skipped rewards
+        do: "Go back for permanent rewards: %{areas}."
+        why: "Passive points and bonuses in acts you have finished; they are quick at your level."
+      weapon:
+        name: weapon
+        do: "Replace your weapon: %{items} is too old."
+        why: "It is item level %{level}, from before level %{old}; attacks live off the weapon."
+      flask:
+        name: flasks
+        do: "Replace your flasks: a vendor in town has bigger ones."
+        why: "Too old: %{items}. You can use flasks of level %{level}."
+      empty:
+        name: empty slots
+        do: "Put something in: %{slots}."
+        why: "Any rare with life or a resistance will do."
+      deadSupport:
+        name: supports
+        do: "Swap out %{gems}: it does nothing where it is."
+        why: "The support does not work with the skill it is linked to."
+      tree:
+        name: passive tree
+        do: "Take the passives you skipped: %{passives}."
+        why: "Your guide has them before this stage. Leave it if you skipped them on purpose."
   build:
     title: Build guide
     campaign: Campaign

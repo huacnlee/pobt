@@ -1,0 +1,462 @@
+{
+  "class": "Witch",
+  "damage": {
+    "stat": "CombinedDPS",
+    "value": 14.715
+  },
+  "ehp": 385.76081361987,
+  "enemyLevel": 36,
+  "energyShield": 28,
+  "groups": [
+    {
+      "gems": [
+        {
+          "could": 8,
+          "id": "Metadata/Items/Gems/SkillGemSpark",
+          "level": 5,
+          "name": "Spark",
+          "req": 14,
+          "support": false
+        }
+      ],
+      "main": true
+    }
+  ],
+  "guide": {
+    "mains": [
+      {
+        "gem": "Spark",
+        "mine": {
+          "done": true,
+          "stat": "CombinedDPS",
+          "value": 14.715
+        },
+        "skills": {
+          "left": [],
+          "stat": "CombinedDPS",
+          "value": 9.81
+        },
+        "tree": {
+          "left": [],
+          "stat": "CombinedDPS",
+          "value": 9.81
+        },
+        "use": "clear"
+      }
+    ],
+    "stage": "one"
+  },
+  "hits": [
+    {
+      "hit": 106.55925,
+      "most": 428,
+      "type": "Physical"
+    },
+    {
+      "hit": 106.55925,
+      "most": 357,
+      "type": "Fire"
+    },
+    {
+      "hit": 106.55925,
+      "most": 476,
+      "type": "Cold"
+    },
+    {
+      "hit": 106.55925,
+      "most": 357,
+      "type": "Lightning"
+    },
+    {
+      "hit": 42.6237,
+      "most": 414,
+      "type": "Chaos"
+    }
+  ],
+  "items": [
+    {
+      "base": "Tattered Robe",
+      "baseLevel": 0,
+      "bestLevel": 28,
+      "flask": false,
+      "ilvl": 14,
+      "name": "Tattered Robe",
+      "slot": "Body Armour",
+      "sub": "Energy Shield",
+      "type": "Body Armour",
+      "unique": false,
+      "weapon": false
+    }
+  ],
+  "level": 30,
+  "life": 400,
+  "mana": 180,
+  "manaCost": 10,
+  "missing": [],
+  "monsterLife": [
+    15,
+    20,
+    24,
+    28,
+    33,
+    38,
+    45,
+    50,
+    58,
+    67,
+    78,
+    89,
+    103,
+    118,
+    134,
+    158,
+    178,
+    200,
+    224,
+    249,
+    276,
+    305,
+    335,
+    366,
+    400,
+    434,
+    472,
+    510,
+    551,
+    593,
+    637,
+    683,
+    731,
+    790,
+    853,
+    921,
+    995,
+    1074,
+    1160,
+    1253,
+    1353,
+    1462,
+    1578,
+    1705,
+    1841,
+    1967,
+    2101,
+    2244,
+    2395,
+    2556,
+    2726,
+    2909,
+    3102,
+    3307,
+    3525,
+    3756,
+    4002,
+    4264,
+    4540,
+    4834,
+    5147,
+    5478,
+    5829,
+    6203,
+    6555,
+    7079,
+    7646,
+    8257,
+    8918,
+    11148,
+    11984,
+    12882,
+    13849,
+    14887,
+    18609,
+    20005,
+    21505,
+    23118,
+    24852,
+    31065,
+    31997,
+    32956,
+    33945,
+    34963,
+    36012,
+    37093,
+    38206,
+    39352,
+    40532,
+    41748,
+    43001,
+    44291,
+    45619,
+    46988,
+    48398,
+    49850,
+    51345,
+    52885,
+    54472,
+    56106
+  ],
+  "needsAccuracy": false,
+  "passives": {
+    "ascendancy": 0,
+    "names": [],
+    "used": 0
+  },
+  "penalties": [
+    {
+      "from": 1,
+      "value": 0
+    },
+    {
+      "from": 2,
+      "value": -10
+    },
+    {
+      "from": 3,
+      "value": -20
+    },
+    {
+      "from": 4,
+      "value": -30
+    },
+    {
+      "from": 5,
+      "value": -40
+    },
+    {
+      "from": 6,
+      "value": -50
+    },
+    {
+      "from": 7,
+      "value": -60
+    }
+  ],
+  "penalty": -20,
+  "penaltyChaos": false,
+  "ready": [],
+  "resists": [
+    {
+      "max": 75,
+      "total": -20,
+      "type": "Fire",
+      "value": -20
+    },
+    {
+      "max": 75,
+      "total": 10,
+      "type": "Cold",
+      "value": 10
+    },
+    {
+      "max": 75,
+      "total": -20,
+      "type": "Lightning",
+      "value": -20
+    },
+    {
+      "max": 75,
+      "total": 0,
+      "type": "Chaos",
+      "value": 0
+    }
+  ],
+  "review": [
+    {
+      "area": "supports",
+      "args": [
+        "Spark",
+        0,
+        2,
+        30
+      ],
+      "code": "supportsFew",
+      "fix": "Add support gems to its sockets (a Jeweller's Orb adds a socket); the Skills page ranks the supports.",
+      "fixCode": "supportsFewPoe2",
+      "id": "main:supports",
+      "message": "The main skill Spark has 0 supports; level 30 can usually link 2",
+      "severity": "high"
+    },
+    {
+      "area": "requirements",
+      "args": [
+        "You do not meet the Intelligence requirement of Spark"
+      ],
+      "code": "pob",
+      "fix": "Add that attribute on gear or passives, or use what needs less of it.",
+      "fixCode": "pobRequirements",
+      "id": "pob:You do not meet the Intelligence requirement of Spark",
+      "message": "You do not meet the Intelligence requirement of Spark",
+      "severity": "high"
+    },
+    {
+      "area": "resistances",
+      "args": [
+        "Fire Resistance",
+        "-20%",
+        "75%"
+      ],
+      "code": "resist",
+      "fix": "Add resistance on rings, amulet, belt, boots and gloves, or a rune in an armour's socket, until it reaches its cap.",
+      "fixCode": "resistPoe2",
+      "id": "resist:FireResist",
+      "message": "Fire Resistance is -20%, under its cap of 75%",
+      "severity": "medium"
+    },
+    {
+      "area": "resistances",
+      "args": [
+        "Cold Resistance",
+        "10%",
+        "75%"
+      ],
+      "code": "resist",
+      "fix": "Add resistance on rings, amulet, belt, boots and gloves, or a rune in an armour's socket, until it reaches its cap.",
+      "fixCode": "resistPoe2",
+      "id": "resist:ColdResist",
+      "message": "Cold Resistance is 10%, under its cap of 75%",
+      "severity": "medium"
+    },
+    {
+      "area": "resistances",
+      "args": [
+        "Lightning Resistance",
+        "-20%",
+        "75%"
+      ],
+      "code": "resist",
+      "fix": "Add resistance on rings, amulet, belt, boots and gloves, or a rune in an armour's socket, until it reaches its cap.",
+      "fixCode": "resistPoe2",
+      "id": "resist:LightningResist",
+      "message": "Lightning Resistance is -20%, under its cap of 75%",
+      "severity": "medium"
+    },
+    {
+      "area": "passives",
+      "args": [
+        29,
+        30
+      ],
+      "code": "pointsUnspent",
+      "fix": "Allocate them on the Tree page: Node power shows which passives add the most.",
+      "fixCode": "pointsUnspent",
+      "id": "points:unspent",
+      "message": "About 29 passive points are left to spend at level 30",
+      "severity": "medium"
+    },
+    {
+      "area": "ascendancy",
+      "args": [
+        30
+      ],
+      "code": "ascNone",
+      "fix": "Choose the ascendancy on the Tree page: the Trials of Ascendancy give its points from Act 2.",
+      "fixCode": "ascNonePoe2",
+      "id": "asc:none",
+      "message": "No ascendancy chosen at level 30",
+      "severity": "medium"
+    },
+    {
+      "area": "gear",
+      "args": [
+        [
+          "Helmet",
+          "Gloves",
+          "Boots",
+          "Belt",
+          "Amulet",
+          "Ring 1",
+          "Ring 2"
+        ]
+      ],
+      "code": "slotEmpty",
+      "fix": "Equip them on the Items page: even plain items add defences and room for resistances.",
+      "fixCode": "slotEmpty",
+      "id": "gear:empty",
+      "message": "No item in Helmet, Gloves, Boots, Belt, Amulet, Ring 1, Ring 2",
+      "severity": "medium"
+    },
+    {
+      "area": "defence",
+      "args": [
+        "400",
+        "28",
+        30
+      ],
+      "code": "poolLow",
+      "fix": "Add maximum life (or energy shield) on gear and passives before more damage.",
+      "fixCode": "poolLow",
+      "id": "pool:low",
+      "message": "Life 400 and energy shield 28 are low for level 30",
+      "severity": "medium"
+    },
+    {
+      "area": "flasks",
+      "args": [
+        2,
+        2
+      ],
+      "code": "flasksEmpty",
+      "fix": "A life flask and a mana flask keep the character going between checkpoints.",
+      "fixCode": "flasksEmptyPoe2",
+      "id": "flasks:empty",
+      "message": "2 of 2 flask slots empty",
+      "severity": "low"
+    }
+  ],
+  "rewards": {
+    "open": [
+      "+1 Charm Slot",
+      "+1 Charm Slot",
+      "+10 to Spirit",
+      "+10% to Fire Resistance",
+      "+10% to Lightning Resistance",
+      "+15% of Armour also applies to Elemental Damage",
+      "+20 to maximum Life",
+      "+30 to Spirit",
+      "+40 to Spirit",
+      "+5 to Dexterity",
+      "+5 to Intelligence",
+      "+5% to Cold Resistance",
+      "+5% to Lightning Resistance",
+      "+5% to all Elemental Resistances",
+      "12% faster start of Energy Shield Recharge",
+      "25% increased Mana Regeneration Rate",
+      "25% increased Stun Threshold",
+      "30% increased Armour, Evasion and Energy Shield",
+      "30% increased Charm Charges gained",
+      "30% increased Charm Effect Duration",
+      "30% increased Elemental Ailment Threshold",
+      "30% increased Life Recovery from Flasks",
+      "30% increased Mana Recovery from Flasks",
+      "5% increased maximum Life",
+      "5% increased maximum Life",
+      "5% increased maximum Mana",
+      "5% increased maximum Mana",
+      "Cold Tattoo of Tasalio",
+      "Dexterity Tattoo of Tawhoa",
+      "Gain Deflection Rating equal to 12% of Evasion Rating",
+      "Goddess of Justice",
+      "Goddess of Justice",
+      "Intelligence Tattoo of Tasalio",
+      "Kabala Clan Relic",
+      "Kaom's Lesson",
+      "Lightning Tattoo of Tawhoa",
+      "Rakiata's Lesson",
+      "Sun Clan Relic",
+      "Venom Draught of Clarity",
+      "Venom Draught of Stone",
+      "Venom Draught of the Veil"
+    ],
+    "taken": [
+      "+10% to Cold Resistance",
+      "+30 to Spirit",
+      "+5 to Strength"
+    ]
+  },
+  "skill": {
+    "attack": false,
+    "disabled": false,
+    "name": "Spark"
+  },
+  "suppress": 0
+}
