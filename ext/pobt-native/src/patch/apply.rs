@@ -138,7 +138,7 @@ fn keep_dir(root: &Path) -> io::Result<PathBuf> {
     let key = sha(root.to_string_lossy().to_lowercase().as_bytes());
     let base = match std::env::var_os("POBT_PRICE_PATCH_DIR") {
         Some(dir) => PathBuf::from(dir),
-        None => dirs::config_dir().ok_or_else(|| io::Error::other("no config folder"))?.join("pobt").join("price-patch"),
+        None => crate::settings::own_dir().ok_or_else(|| io::Error::other("no config folder"))?.join("price-patch"),
     };
     Ok(base.join(&key[..16]))
 }

@@ -89,7 +89,7 @@ impl Account {
 }
 
 fn accounts_file() -> Option<PathBuf> {
-    let dir = dirs::config_dir()?.join("pobt");
+    let dir = crate::settings::own_dir()?;
     std::fs::create_dir_all(&dir).ok()?;
     Some(dir.join("accounts.json"))
 }
