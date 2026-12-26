@@ -70,6 +70,7 @@ use crate::{
 
 #[native_module("pobt/native")]
 fn native(registry: &mut Registry) {
+    settings::app_starts();
     // First, before the runner's window and single instance: as administrator, as Tencent's client runs.
     elevate::ensure();
     // Before the launcher checks for an update, which removes what an earlier update moved aside.

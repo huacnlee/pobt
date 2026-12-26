@@ -320,6 +320,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("pobt-test-pob-update-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join("Data")).unwrap();
+        crate::settings::update_copy(&dir);
         let file = |name: &str, part: &str, data: &str| format!("<File name=\"{name}\" part=\"{part}\" sha1=\"{}\"/>", sha(data.as_bytes()));
         let head = |v: &str| {
             format!("<PoBVersion><Version number=\"{v}\" platform=\"win32\" branch=\"master\"/><Source part=\"default\" url=\"x:/{{branch}}/\"/><Source part=\"program\" url=\"x:/src/\"/><Source part=\"runtime\" platform=\"win32\" url=\"x:/rt/\"/>")

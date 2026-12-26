@@ -3,7 +3,7 @@
 // the process's working directory, which was the other game's by then, downloaded its update there, and the next start
 // put it in. On two copies of `POB2_DIR`, in the temporary folder, that differ in their address and in one file
 // (`Data/Whose.lua`), and an update server of the test's own: skipped without it (or `POB_DIR`).
-use pobt_native::host::{export, service::{request, start, status}};
+use pobt_native::{host::{export, service::{request, start, status}}, settings::update_copy};
 use serde_json::json;
 use std::{
     collections::HashMap,
@@ -151,6 +151,8 @@ fn two() -> Option<Two> {
     let (server, root) = Server::start();
     let a = copy(&from, "a", &server, &root, 2);
     let b = copy(&from, "b", &server, &root, 1);
+    update_copy(&a);
+    update_copy(&b);
     server.hold(Some("/a/"));
     Some(Two { server, a, b, _one })
 }
@@ -227,24 +229,24 @@ fn its_own_update_goes_in() {
     assert_eq!(ask("pobUpdate")["version"], "2");
 }
 
-/// The tests' own Path of Building, the user's mostly, is never looked up or updated, though a test asks.
+/// The Path of Building a test runs on, the user's own maybe, is never looked up or updated, though the test asks:
+/// only a copy it gave to `update_copy` is.
 #[test]
 fn the_one_the_tests_run_on_is_left_alone() {
     let Some(two) = two() else { return };
-    two.server.hold(None);
-    // as if the variable named the copy
-    let name = if std::env::var_os("POB2_DIR").is_some() { "POB2_DIR" } else { "POB_DIR" };
-    let own = std::env::var_os(name).unwrap();
-    unsafe { std::env::set_var(name, &two.a) };
-    let update = two.a.join("Update");
-    std::fs::write(update.join("Data{slash}Whose.lua"), whose("a", 2)).unwrap();
+    let (server, root) = Server::start();
+    let from = std::env::var_os("POB2_DIR").or_else(|| std::env::var_os("POB_DIR")).map(PathBuf::from).unwrap();
+    let own = copy(&from, "own", &server, &root, 2);
+    let update = own.join("Update");
+    std::fs::write(update.join("Data{slash}Whose.lua"), whose("own", 2)).unwrap();
     std::fs::write(update.join("opFile.txt"), "move \"Update/Data{slash}Whose.lua\" \"Data/Whose.lua\"").unwrap();
-    ready(&two.a);
+    ready(&own);
     ask("pobUpdateCheck");
     std::thread::sleep(Duration::from_secs(2));
     assert_eq!(pobt_native::host::service::apply_update(), "");
-    unsafe { std::env::set_var(name, own) };
-    assert!(two.server.asked.lock().unwrap().is_empty());
-    assert_eq!(std::fs::read_to_string(two.a.join("Data/Whose.lua")).unwrap(), whose("a", 1));
+    assert!(server.asked.lock().unwrap().is_empty());
+    assert_eq!(std::fs::read_to_string(own.join("Data/Whose.lua")).unwrap(), whose("own", 1));
     assert!(update.join("opFile.txt").is_file());
+    assert_eq!(start(two.b.clone()), "");
+    let _ = std::fs::remove_dir_all(&own);
 }

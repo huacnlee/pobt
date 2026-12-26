@@ -529,7 +529,7 @@ pub(crate) mod tests {
     }
 
     /// A build open while an update goes in is opened again after it as it was, unsaved changes and all (`POB2_DIR`).
-    /// The tests' own POB is never updated (`settings::never_updated`): nothing goes in here (tests/update_folder.rs).
+    /// A test's POB is never updated (`settings::never_updated`): nothing goes in here (tests/update_folder.rs).
     #[test]
     fn keeps_the_build_over_an_update() {
         let _one = one_at_a_time();

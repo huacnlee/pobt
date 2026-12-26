@@ -93,9 +93,12 @@ POB_DIR="C:/Path of Building Community" cargo test --lib --manifest-path ext/pob
 POBT_DEMO=1 nsh run
 ```
 
-The Path of Building `POB_DIR` and `POB2_DIR` name, your own mostly, is never updated (`settings::never_updated`): not
-looked up, nothing put in, whatever a test asks. A test of updates makes a copy in the temporary folder and serves its
-own versions (`ext/pobt-native/tests/update_folder.rs`).
+Only POBT itself, started as an app, finds your Path of Building, updates it and saves your settings. Any other process
+(`cargo test`, `nsh test`, a script running a test's program) runs on the Path of Building `POB_DIR` and `POB2_DIR`
+name and on no other, and never checks for its update nor puts one in (`settings.rs`). Name a copy:
+Path of Building writes its own files where it runs. A test of updates makes its own copy in the temporary folder
+(`settings::update_copy`, `ext/pobt-native/tests/update_folder.rs`). `nsh run` does not update Path of Building either,
+unless `POBT_POB_UPDATES` is set.
 
 The golden builds guard POBT's numbers: each game's corpus (`ext/pobt-native/tests/golden/corpus/<game>`, public
 builds, `sources.json` says whose) is opened through the service's own `open` on a real Path of Building, and each

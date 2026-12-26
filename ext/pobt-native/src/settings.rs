@@ -84,8 +84,7 @@ fn proxied(url: &str, on: bool) -> String {
     if on && github { format!("{GITHUB_PROXY}{url}") } else { url.to_string() }
 }
 
-/// Whether this is `nsh test`'s runner (`nsh-app-…-test`), the app headless: it reads the user's settings and their Path
-/// of Building, and must change neither.
+/// Whether this is `nsh test`'s runner (`nsh-app-…-test`), the app headless.
 pub fn screen_test() -> bool {
     static TEST: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *TEST.get_or_init(|| {
@@ -94,20 +93,42 @@ pub fn screen_test() -> bool {
     })
 }
 
-/// Whether the Path of Building in `dir` is left as it is, its update neither looked for nor put in: a test's, which
-/// runs on the one `POB_DIR` or `POB2_DIR` names, the user's own mostly. A test of updates makes a copy.
+/// Whether this process is POBT itself, started by its user: not a test (`cargo test`, `nsh test`) nor a script that runs
+/// one's program. Anything else is taken for a test: it saves nothing over the user's settings, finds no Path of
+/// Building but the one it is given, and updates none.
+static APP: AtomicBool = AtomicBool::new(false);
+
+/// The app starts (`lib.rs` `native`, which `nsh test`'s runner calls too).
+pub fn app_starts() {
+    APP.store(!screen_test(), Ordering::SeqCst);
+}
+
+fn is_app() -> bool {
+    APP.load(Ordering::SeqCst)
+}
+
+/// The copies a test of updates made (`update_copy`).
+static COPIES: std::sync::Mutex<Vec<PathBuf>> = std::sync::Mutex::new(Vec::new());
+
+/// Has the Path of Building in `dir` (or in a folder of it), a copy a test made in the temporary folder, take updates.
+pub fn update_copy(dir: &Path) {
+    let temp = std::env::temp_dir().canonicalize().expect("the temporary folder");
+    let dir = dir.canonicalize().expect("the copy");
+    assert!(dir.starts_with(&temp) && dir != temp, "{} is not a copy in the temporary folder", dir.display());
+    COPIES.lock().unwrap().push(dir);
+}
+
+/// Whether the Path of Building in `dir` is left as it is, its update neither looked for nor put in: by any process but
+/// the app, save on a test's own copy, and by a development run (`nsh run`), unless `POBT_POB_UPDATES` is set.
 pub fn never_updated(dir: &Path) -> bool {
-    screen_test() || ["POB_DIR", "POB2_DIR"].iter().filter_map(std::env::var_os).any(|own| same_folder(dir, Path::new(&own)))
-}
-
-fn same_folder(a: &Path, b: &Path) -> bool {
-    match (a.canonicalize(), b.canonicalize()) {
-        (Ok(a), Ok(b)) => a == b,
-        _ => a == b,
+    if is_app() {
+        return cfg!(debug_assertions) && std::env::var_os("POBT_POB_UPDATES").is_none();
     }
+    let Ok(dir) = dir.canonicalize() else { return true };
+    !COPIES.lock().unwrap().iter().any(|c| dir.starts_with(c))
 }
 
-/// What a screen test saved, in place of the user's file.
+/// What a test saved, in place of the user's file.
 static TEST_SAVED: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
 
 fn file() -> Option<PathBuf> {
@@ -118,19 +139,21 @@ fn file() -> Option<PathBuf> {
 
 impl Settings {
     pub fn load() -> Self {
-        let mut s: Settings = TEST_SAVED
-            .lock()
-            .unwrap()
-            .clone()
+        let saved = TEST_SAVED.lock().unwrap().clone();
+        let users = saved.is_none();
+        let mut s: Settings = saved
             .or_else(|| file().and_then(|f| std::fs::read(f).ok()))
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
+        if users && !is_app() {
+            (s.poe1_dir, s.poe2_dir) = (None, None);
+        }
         USE_GITHUB_PROXY.store(s.github_proxy, Ordering::Relaxed);
         if s.poe1_dir.as_deref().is_none_or(|d| !is_pob_dir(d, Game::Poe1)) {
-            s.poe1_dir = detect(Game::Poe1);
+            s.poe1_dir = find(Game::Poe1);
         }
         if s.poe2_dir.as_deref().is_none_or(|d| !is_pob_dir(d, Game::Poe2)) {
-            s.poe2_dir = detect(Game::Poe2);
+            s.poe2_dir = find(Game::Poe2);
         }
         s
     }
@@ -138,7 +161,7 @@ impl Settings {
     pub fn save(&self) {
         USE_GITHUB_PROXY.store(self.github_proxy, Ordering::Relaxed);
         let Ok(json) = serde_json::to_vec_pretty(self) else { return };
-        if screen_test() {
+        if !is_app() {
             *TEST_SAVED.lock().unwrap() = Some(json);
         } else if let Some(f) = file() {
             let _ = std::fs::write(f, json);
@@ -163,6 +186,23 @@ impl Settings {
 /// A Path of Building install we can run: its Launch.lua and its LuaJIT.
 pub fn is_pob_dir(dir: &Path, game: Game) -> bool {
     dir.join("Launch.lua").is_file() && dir.join("lua51.dll").is_file() && dir.join(game.exe()).is_file()
+}
+
+/// The Path of Building of `game` to run when none is chosen: the one installed; for a test, only the one it is given
+/// (`POB_DIR`, `POB2_DIR`).
+fn find(game: Game) -> Option<PathBuf> {
+    if is_app() {
+        return detect(game);
+    }
+    let name = match game {
+        Game::Poe1 => "POB_DIR",
+        Game::Poe2 => "POB2_DIR",
+    };
+    let dir = std::env::var_os(name).map(PathBuf::from).filter(|d| is_pob_dir(d, game));
+    if dir.is_none() {
+        eprintln!("a test: no Path of Building for {}, {name} names none", game.label());
+    }
+    dir
 }
 
 fn detect(game: Game) -> Option<PathBuf> {
@@ -197,7 +237,23 @@ fn detect(game: Game) -> Option<PathBuf> {
 
 #[cfg(test)]
 mod tests {
-    use super::proxied;
+    use super::*;
+
+    /// A test is not led to the user's Path of Building by their settings, and saves none over them.
+    #[test]
+    fn a_test_leaves_the_users_own_alone() {
+        let kept = || file().and_then(|f| std::fs::metadata(f).ok()?.modified().ok());
+        let before = kept();
+        let mut s = Settings::load();
+        for (game, name) in [(Game::Poe1, "POB_DIR"), (Game::Poe2, "POB2_DIR")] {
+            assert!(s.dir(game).is_none_or(|d| std::env::var_os(name).is_some_and(|own| d == Path::new(&own))));
+        }
+        s.github_proxy = false;
+        s.save();
+        assert_eq!(kept(), before);
+        assert!(never_updated(&std::env::temp_dir()));
+        assert!(std::panic::catch_unwind(|| update_copy(Path::new(env!("CARGO_MANIFEST_DIR")))).is_err());
+    }
 
     #[test]
     fn github_through_the_mirror() {
