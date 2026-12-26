@@ -46,6 +46,8 @@ export interface ModFilter {
   options?: StatOption[];
   /** Its tier, as the advanced copy says it (1 the best). */
   tier?: number;
+  /** The least and most its value rolls, as the advanced copy says them; none for a value that does not vary. */
+  roll?: { min: number; max: number };
   /** A pseudo total's key (its words: `price.pseudo.<key>`). */
   key?: string;
 }
@@ -76,6 +78,9 @@ const MARKS: [RegExp, string[]][] = [
   [/\s*[(（](?:enchant|附魔)[)）]$/, ["enchant"]],
   [/\s*[(（](?:fractured|破裂)[)）]$/, ["fractured", "explicit"]],
   [/\s*[(（](?:scourge|灾魇)[)）]$/, ["scourge"]],
+  // Path of Exile 2's: a desecrated mod is searched among every item's explicit ones, a rune's apart
+  [/\s*[(（](?:desecrated|亵渎|褻瀆)[)）]$/, ["explicit", "desecrated"]],
+  [/\s*[(（]rune[)）]$/, ["augment"]],
 ];
 const UNMARKED = ["explicit", "implicit", "crafted", "enchant", "fractured"];
 
@@ -83,6 +88,8 @@ const UNMARKED = ["explicit", "implicit", "crafted", "enchant", "fractured"];
 export interface ModHead {
   kinds: string[];
   tier?: number;
+  /** Which of the item's affixes it takes. */
+  affix?: "prefix" | "suffix";
 }
 
 /** The head of a mod in the advanced copy (`{ … }`), or null for another line. */
@@ -90,19 +97,20 @@ export function headOf(line: string): ModHead | null {
   const m = /^\{(.*)\}$/.exec(line.trim());
   if (!m) return null;
   const words = m[1].split(/\s[—–-]\s/)[0];
-  const tier = /(?:Tier|Rank|阶级|阶|等阶|级别)\s*[:：]?\s*(\d+)/.exec(words);
+  const tier = /(?:Tier|Rank|阶级|阶|等阶|级别|階層|階級)\s*[:：]?\s*(\d+)/.exec(words);
   const kinds = /Implicit|基底|固定/.test(words)
     ? ["implicit"]
     : /Enchant|附魔/.test(words)
       ? ["enchant"]
-      : /Crafted|工艺|大师/.test(words)
+      : /Crafted|工艺|大师|工藝/.test(words)
         ? ["crafted"]
         : /Fractured|破裂|分裂/.test(words)
           ? ["fractured", "explicit"]
           : /Scourge|灾魇/.test(words)
             ? ["scourge"]
             : ["explicit"];
-  return { kinds, tier: tier ? Number(tier[1]) : undefined };
+  const affix = /Prefix|前缀|前綴/.test(words) ? "prefix" : /Suffix|后缀|後綴/.test(words) ? "suffix" : undefined;
+  return { kinds, tier: tier ? Number(tier[1]) : undefined, ...(affix && { affix }) };
 }
 
 /** A line of the advanced copy as the plain copy says it: each roll's range (`123(90-130)`) and the note on a value
@@ -113,6 +121,23 @@ export const plainLine = (line: string) =>
     .replace(/(\d) ?\((?:[+-]?\d+(?:\.\d+)?)(?:-[+-]?\d+(?:\.\d+)?)?\)/g, "$1")
     .replace(/\s+[—–]\s+(?:Unscalable Value|数值不可调整)$/, "")
     .trim();
+
+/** A line's value: the average of its numbers ("Adds 10 to 20": 15). */
+const valueOf = (text: string): number | null => {
+  const numbers = (text.match(NUMBER) ?? []).map(Number);
+  return numbers.length ? numbers.reduce((a, b) => a + b, 0) / numbers.length : null;
+};
+
+/** The least and most the value of an advanced copy's line rolls (`Adds 12(10-14) to 20(18-22)`: 14 to 18), or null
+ * when it says none. */
+export function rollOf(line: string): { min: number; max: number } | null {
+  const RANGE = /[+-]?\d+(?:\.\d+)? ?\(([+-]?\d+(?:\.\d+)?)-([+-]?\d+(?:\.\d+)?)\)/g;
+  if (!RANGE.test(line)) return null;
+  const ends = ["$1", "$2"].map((end) => valueOf(plainLine(line.replace(RANGE, end)))!);
+  const min = Math.min(...ends);
+  const max = Math.max(...ends);
+  return min === max ? null : { min, max };
+}
 
 /** The site's stats by their shape, in one language's words. */
 export class StatIndex {
@@ -144,6 +169,11 @@ export class StatIndex {
     return this.all.find((s) => s.type === type && s.text === text);
   }
 
+  /** The site's stat of the id `id`. */
+  statBy(id: string): SiteStat | undefined {
+    return this.all.find((s) => s.id === id);
+  }
+
   /** The stat `line` is (of the kinds its mark, or its head's `kinds`, say), its value: null when the site has none it
    * is. */
   match(line: string, kindsOf?: string[]): ModFilter | null {
@@ -156,8 +186,8 @@ export class StatIndex {
         break;
       }
     }
-    const numbers = (text.match(NUMBER) ?? []).map(Number);
-    const value = numbers.length ? numbers.reduce((a, b) => a + b, 0) / numbers.length : null;
+    const value = valueOf(text);
+    const range = rollOf(line);
     const tries: { shape: string; sign: number }[] = [{ shape: shapeOf(text), sign: 1 }];
     for (const [said, other] of OPPOSITES) if (text.includes(other)) tries.push({ shape: shapeOf(text.replace(other, said)), sign: -1 });
     for (const { shape, sign } of tries) {
@@ -167,8 +197,9 @@ export class StatIndex {
       if (!stat) continue;
       const v = value === null ? null : Math.round(value * sign * 100) / 100;
       const options = [stat, ...found.filter((s) => s !== stat && UNMARKED.includes(s.type))].map((s) => ({ type: s.type, id: s.id }));
+      const roll = range && (sign > 0 ? range : { min: -range.max, max: -range.min });
       // a negated value ("10% reduced Mana Cost": -10) is as good as it is or lower
-      return { id: stat.id, text: text.replace(/\n/g, " "), type: stat.type, stat: stat.text, value: v, min: sign > 0 ? v : null, max: sign > 0 ? null : v, on: false, options };
+      return { id: stat.id, text: text.replace(/\n/g, " "), type: stat.type, stat: stat.text, value: v, min: sign > 0 ? v : null, max: sign > 0 ? null : v, on: false, options, ...(roll && { roll }) };
     }
     return null;
   }

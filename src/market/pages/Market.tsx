@@ -13,7 +13,8 @@ import { ItemArt } from "../ui/ItemArt";
 import { Sparkline } from "../ui/Chart";
 import { ItemRow } from "../ui/ItemRow";
 import { Page } from "../ui/Page";
-import { ItemPanel } from "./Item";
+import { isWatched, watchlist } from "../data/local";
+import { ItemPanel, WatchButton } from "./Item";
 import { Change } from "../ui/Stat";
 import { Button, Card, Empty, ErrorState, Icon, Input, Row, Skeleton, SkeletonList, Segmented, TooltipBubble } from "../../ui";
 
@@ -42,6 +43,7 @@ function PriceHeader() {
       <Text class="w-20 text-right text-xs text-muted-foreground">{t("search.day")}</Text>
       <Text class="w-20 text-right text-xs text-muted-foreground">{t("item.volume")}</Text>
       <Text class="w-24 text-right text-xs text-muted-foreground">{t("search.sellTime")}</Text>
+      <View class="w-7" />
     </View>
   );
 }
@@ -68,12 +70,13 @@ function PriceRow(props: { row: MarketRow; divine: number; rank: number; unit: P
       </View>
       <Text class="w-20 text-right text-sm tabular-nums text-muted-foreground">{trim(props.row.depth)}</Text>
       <Text class="w-24 text-right text-xs text-muted-foreground">{hours(props.row.sellHours)}</Text>
+      <WatchButton row={props.row} />
     </Row>
   );
 }
 
-/** What the prices list shows: every kind, a kind, or one of a kind's categories. */
-type Shelf = { kind: Kind | "all"; category?: string };
+/** What the prices list shows: every kind, what is on the watchlist, a kind, or one of a kind's categories. */
+type Shelf = { kind: Kind | "all" | "watched"; category?: string };
 
 /** The kinds and their categories, each with the picture of the item of it that trades the most. */
 function shelvesOf(rows: MarketRow[]): { kind: Kind; categories: { category: string; icon?: string }[] }[] {
@@ -101,6 +104,9 @@ function Shelves(props: { rows: MarketRow[]; shelf: Shelf; onChange: (s: Shelf) 
   return (
     <View class="w-44 shrink-0 gap-3" testID="shelves">
       <ShelfRow label={t("kind.all")} on={is("all")} onPress={() => props.onChange({ kind: "all" })} testID="shelf-all" />
+      <If when={watchlist().length}>
+        <ShelfRow label={t("watch.title")} icon={props.rows.find((r) => isWatched(r.id))?.icon} on={is("watched")} onPress={() => props.onChange({ kind: "watched" })} testID="shelf-watched" />
+      </If>
       <Each of={shelvesOf(props.rows)} key={(k) => k.kind}>
         {(k) => (
           <View class="gap-0.5">
@@ -159,8 +165,8 @@ function Prices(props: { summary: Summary }) {
   const rows = resource(engine.version, async () => (await Promise.all(KINDS.map((k) => fetchRows(k)))).flatMap((f) => f.rows));
   const shown = () => {
     const { kind, category } = shelf();
-    const all = (rows() ?? []).filter((r) => (kind === "all" ? RANKED_KINDS.includes(r.kind) : r.kind === kind) && (!category || r.category === category));
-    const found = query().trim() ? search(all, query(), Infinity) : all.filter((r) => !r.tags.includes("thin"));
+    const all = (rows() ?? []).filter((r) => (kind === "all" ? RANKED_KINDS.includes(r.kind) : kind === "watched" ? isWatched(r.id) : r.kind === kind) && (!category || r.category === category));
+    const found = query().trim() ? search(all, query(), Infinity) : kind === "watched" ? all : all.filter((r) => !r.tags.includes("thin"));
     return [...found].sort((a, b) => b.chaos - a.chaos).slice(0, RANKED);
   };
   return (

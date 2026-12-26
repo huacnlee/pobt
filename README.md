@@ -82,7 +82,7 @@ Tencent's Simplified Chinese, Traditional Chinese and Korean.
 
 - Prices are the live listings of the trade site of the game and realm chosen in the title bar (the official site,
   Tencent's, Garena's, Kakao's), searched as Awakened PoE Trade searches them: a unique by its name and base, a gem by
-  its level and quality, a rare by its base and its mods (read as the site's stats, at nine tenths of their rolls),
+  its level and quality, a rare by its type and its mods (read as the site's stats, at nine tenths of their rolls),
   with links, item level and corrupted as filters. The window lists them to tick, untick and change, and searches again;
   it shows the cheapest listings, each in its own currency with how many ask it, and opens the search on the site.
   Currency and cards are priced by the site's bulk exchange. Tencent's site needs the POESESSID the Characters page keeps.

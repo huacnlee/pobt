@@ -95,7 +95,7 @@ test("a unique copied is searched on the realm's trade site and shows its listin
   expect(app.asked[0].search.query.filters.misc_filters.filters.corrupted).toEqual({ option: "true" });
 });
 
-test("with search as it opens off, a rare opens on its filters, not searched: by its base and what is ticked (its pseudo totals in place of their mods) once Search is pressed", async () => {
+test("with search as it opens off, a rare opens on its filters, not searched: by its type and what is ticked (its pseudo totals in place of their mods) once Search is pressed", async () => {
   const app = await start(undefined, WAITS);
   await app.waitFor("Nothing checked yet", { timeout: 15000 });
   await app.type("label:Copied", "Item Class: Rings|Rarity: Rare|Doom Loop|Ruby Ring|--------|Item Level: 81|--------|+78 to maximum Life|+40% to Fire Resistance|25% increased Movement Speed");
@@ -110,7 +110,8 @@ test("with search as it opens off, a rare opens on its filters, not searched: by
   await app.press("text:Search");
   await app.waitUntil(() => app.asked.length === 1, { timeout: 20000 });
   const q = app.asked[0].search.query;
-  expect(q.type).toBe("Ruby Ring");
+  expect(q.type).toBeUndefined();
+  expect(q.filters.type_filters.filters.category).toEqual({ option: "accessory.ring" });
   expect(q.name).toBeUndefined();
   expect(q.filters.type_filters.filters.rarity).toEqual({ option: "nonunique" });
   expect(q.stats[0].filters).toEqual([
@@ -119,7 +120,7 @@ test("with search as it opens off, a rare opens on its filters, not searched: by
     { id: "explicit.stat_2250533757", value: { min: 22.5 }, disabled: false },
   ]);
   await app.waitFor("text:Matched", { timeout: 10000 });
-  // changed: the total off, its fire resistance on, by the ring's type; the last results stay, nothing asked till Search
+  // changed: the total off, its fire resistance on, by the ring's base; the last results stay, nothing asked till Search
   await app.press("label:+40% total Elemental Resistance");
   await app.press("label:+40% to Fire Resistance");
   await app.press("label:Type: Rings");
@@ -130,8 +131,8 @@ test("with search as it opens off, a rare opens on its filters, not searched: by
   await app.press("text:Search");
   await app.waitUntil(() => app.asked.length === 2, { timeout: 20000 });
   const q2 = app.asked[1].search.query;
-  expect(q2.type).toBeUndefined();
-  expect(q2.filters.type_filters.filters.category).toEqual({ option: "accessory.ring" });
+  expect(q2.type).toBe("Ruby Ring");
+  expect(q2.filters.type_filters.filters.category).toBeUndefined();
   expect(q2.stats[0].filters.map((f: { id: string }) => f.id)).toEqual(["pseudo.pseudo_total_life", "explicit.stat_3372524247", "explicit.stat_2250533757"]);
 });
 
@@ -177,7 +178,7 @@ test("a unique with mods opens on them, its explicit mods ticked; searched only 
   await app.press("text:Search");
   await app.waitUntil(() => app.asked.length === 1, { timeout: 20000 });
   expect(app.asked[0].search.query).toMatchObject({ name: "Headhunter", type: "Leather Belt" });
-  expect(app.asked[0].search.query.stats[0].filters).toEqual([{ id: "explicit.stat_3299347043", value: { min: 54 }, disabled: false }]);
+  expect(app.asked[0].search.query.stats[0].filters).toEqual([{ id: "explicit.stat_3299347043", value: { min: 60 }, disabled: false }]);
 });
 
 test("an item's links are searched as at least so many, typed", async () => {

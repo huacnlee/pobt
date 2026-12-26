@@ -4,7 +4,7 @@
 // damage per second, its mods and pseudo totals with the values they roll, the listings' status, the currency asked
 // in); a currency or a card is priced by the site's bulk exchange instead, by its id there. What the site answers is `listing.ts`'s. No NSH in it.
 import type { CopiedItem } from "./item";
-import type { ModFilter } from "./stats";
+import { headOf, type ModFilter } from "./stats";
 
 /** A filter of a number: whether it is searched, and its least and most. */
 export interface Range {
@@ -65,6 +65,8 @@ export interface StartOptions {
   status?: Status;
   tick?: "auto" | "none";
   spread?: number;
+  /** The game of the item, whose bases stop gaining mods at another item level. */
+  game?: Game;
 }
 
 /** Whether an item is priced by the bulk exchange (a currency, a card, a fragment: what stacks). */
@@ -73,6 +75,37 @@ export const isBulk = (item: CopiedItem) => item.rarity === "currency" || item.r
 /** The least a roll `v` is searched at, `spread` percent under it (of a negative one, over it): Awakened PoE Trade's
  * default range is ten. */
 export const rollFloor = (v: number, spread = 10) => Math.round(v * (1 - (Math.sign(v) * spread) / 100) * 10) / 10;
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** The least a mod is searched at: `spread` percent under its value, not under the least its tier rolls; a unique's,
+ * whose mods have one tier, by that much of what it rolls between, a perfect roll as it is (Exiled Exchange 2's). */
+function modFloor(m: ModFilter, spread: number, unique: boolean): number | null {
+  if (m.min === null) return null;
+  if (!m.roll) return rollFloor(m.min, spread);
+  if (m.min >= m.roll.max) return m.min;
+  const under = unique ? round1(m.min - ((m.roll.max - m.roll.min) * spread) / 100) : rollFloor(m.min, spread);
+  return Math.min(m.min, Math.max(under, m.roll.min));
+}
+
+/** Whether a mod is rolled in the better half of what it rolls between. */
+const wellRolled = (m: ModFilter) => {
+  if (!m.roll || m.value === null) return true;
+  const share = (m.value - m.roll.min) / (m.roll.max - m.roll.min);
+  // a negated value is the better the lower it is
+  return (m.min === null ? 1 - share : share) >= 0.5;
+};
+
+/** The free prefixes and suffixes of a magic or rare item that can still be crafted on, by the heads of its advanced
+ * copy; null when they are not known (a plain copy, a mod that changes how many it may have). */
+export function openAffixes(item: CopiedItem): { prefix: number; suffix: number } | null {
+  if ((item.rarity !== "rare" && item.rarity !== "magic") || !item.category || item.corrupted || item.mirrored || item.unidentified) return null;
+  const heads = item.body.map(headOf).filter((h) => h?.affix);
+  if (!heads.length || item.body.some((l) => /(?:Prefix|Suffix) Modifiers? allowed|(?:前缀|后缀|前綴|後綴).*(?:上限|数量|數量)/.test(l))) return null;
+  const most = item.rarity === "magic" ? 1 : item.category.startsWith("jewel") ? 2 : 3;
+  const left = (affix: "prefix" | "suffix") => Math.max(0, most - heads.filter((h) => h!.affix === affix).length);
+  return { prefix: left("prefix"), suffix: left("suffix") };
+}
 
 /** A pseudo total as a mod of the search: the site's stat of it (`id`), the mods it is made of. */
 export interface PseudoMod {
@@ -89,7 +122,8 @@ const WEIGHTY = (m: ModFilter) => m.tier !== undefined && m.tier <= 2;
  * ("auto"): a unique's explicit mods and enchants, not its implicits or totals; another item's high tiers (1 and 2)
  * and the totals a high tier makes, a total ticked in place of its mods; with no tiers known (a plain copy), its
  * explicit mods and enchants, its life and elemental resistance totals in place of theirs (Awakened PoE Trade's). Each
- * roll's least `spread` percent under it. */
+ * roll's least `spread` percent under it (`modFloor`). A unique with more than three mods that vary is searched by those
+ * rolled well: any other of it has the poor ones as good or better. */
 export function startMods(item: CopiedItem, mods: ModFilter[], totals: PseudoMod[], o: StartOptions = {}): ModFilter[] {
   const spread = o.spread ?? 10;
   const auto = (o.tick ?? "auto") === "auto";
@@ -98,24 +132,25 @@ export function startMods(item: CopiedItem, mods: ModFilter[], totals: PseudoMod
   const pseudoOn = (t: PseudoMod) => auto && !unique && item.rarity !== "gem" && (tiered ? t.from.some(WEIGHTY) : t.key === "life" || t.key === "elementalResistance");
   const pseudo: ModFilter[] = totals.map((t) => ({ id: t.id, text: t.stat.replace("#", String(t.value)), type: "pseudo", stat: t.stat, key: t.key, value: t.value, min: rollFloor(t.value, spread), max: null, on: pseudoOn(t) }));
   const covered = new Set(totals.filter(pseudoOn).flatMap((t) => t.from));
+  const varied = mods.filter((m) => m.type === "explicit" && m.roll).length;
   const modOn = (m: ModFilter) => {
     if (!auto || item.rarity === "gem") return false;
     if (m.type === "enchant") return true;
     if (m.type === "implicit") return false;
-    if (unique) return true;
+    if (unique) return varied <= 3 || wellRolled(m);
     if (covered.has(m)) return false;
     return tiered ? WEIGHTY(m) : m.type !== "scourge";
   };
   return [
     ...pseudo,
-    ...mods.map((m) => ({ ...m, on: modOn(m), min: m.min === null ? null : rollFloor(m.min, spread), max: m.min === null ? m.max : null })),
+    ...mods.map((m) => ({ ...m, on: modOn(m), min: modFloor(m, spread, unique), max: m.min === null ? m.max : null })),
   ];
 }
 
 /** The search of an item as exactly as it is: its base and every mod of its own at its roll, not the totals they make. */
 export const exactFilters = (f: PriceFilters): PriceFilters => ({
   ...f,
-  byBase: f.rarity === "nonunique" || f.byBase,
+  byBase: f.rarity === "nonunique" || f.rarity === "magic" || f.byBase,
   byCategory: false,
   mods: f.mods.map((m) => (m.type === "pseudo" ? { ...m, on: false } : { ...m, on: true, min: m.value ?? m.min, max: null })),
 });
@@ -126,14 +161,22 @@ export const tellsApart = (f: PriceFilters): boolean => f.byName || f.mods.some(
 
 const range = (on: boolean, min: number | null | undefined, max: number | null = null): Range => ({ on, min: min ?? null, max });
 
-/** The search an item starts with: a unique by its name and base; a gem by its level and quality; a rare by its base
- * (not its name) and any rarity but unique; corrupted as it is when that changes its price (a unique's, a gem's);
+/** The item level past which a base gains no more mods. */
+const LAST_LEVEL: Record<Game, number> = { poe1: 86, poe2: 82 };
+
+/** The search an item starts with: a unique by its name and base; a gem by its level and quality; a rare or a magic
+ * item by its type (any base of it: its mods make its price; a cluster jewel by its base) and any rarity but unique, a
+ * magic jewel by its rarity; a normal piece of equipment as a base to craft on, by its base, rarity and item level;
+ * corrupted as it is when that changes its price (a unique's, a gem's), and never for what is not; mirrored when it is;
  * five links and more as they are; its influences as they are; a weapon not unique by its damage per second; its
  * defences and other weapon numbers there to tick, `spread` percent under them. `mods`: `startMods`'. */
 export function defaultFilters(item: CopiedItem, mods: ModFilter[], o: StartOptions = {}): PriceFilters {
   const spread = o.spread ?? 10;
   const floor = (v: number | undefined) => (v === undefined ? null : rollFloor(v, spread));
   const unique = item.rarity === "unique";
+  const equipment = /^(?:weapon|armour|accessory)/.test(item.category ?? "");
+  const base = item.rarity === "normal" && equipment && !!item.itemLevel;
+  const affixed = item.rarity === "rare" || item.rarity === "magic";
   return {
     status: o.status ?? "online",
     currency: o.currency ?? "",
@@ -141,18 +184,18 @@ export function defaultFilters(item: CopiedItem, mods: ModFilter[], o: StartOpti
     byName: unique && !item.unidentified,
     // a magic item's name is its base among its affixes': not one the site knows
     byBase: item.rarity !== "magic",
-    byCategory: false,
-    rarity: item.rarity === "rare" || item.rarity === "magic" ? "nonunique" : unique && item.unidentified ? "unique" : "",
-    corrupted: unique || item.rarity === "gem" ? (item.corrupted ? "yes" : "no") : "any",
-    mirrored: "any",
+    byCategory: affixed && !!item.category && item.category !== "jewel.cluster",
+    rarity: base ? "normal" : item.rarity === "magic" && item.category?.startsWith("jewel") ? "magic" : affixed ? "nonunique" : unique && item.unidentified ? "unique" : "",
+    corrupted: unique || item.rarity === "gem" ? (item.corrupted ? "yes" : "no") : (affixed || base) && !item.corrupted ? "no" : "any",
+    mirrored: item.mirrored ? "yes" : "any",
     fractured: "any",
     split: "any",
     synthesised: "any",
     influences: Object.fromEntries(item.influences.map((i) => [i, "yes" as Either])),
-    itemLevel: range(false, item.itemLevel),
+    itemLevel: range(base, base ? Math.min(item.itemLevel!, LAST_LEVEL[o.game ?? "poe1"]) : item.itemLevel),
     links: range((item.links ?? 0) >= 5, item.links),
     sockets: range(false, item.sockets),
-    quality: range(item.rarity === "gem" && (item.quality ?? 0) > 0, item.quality),
+    quality: range(item.rarity === "gem" ? (item.quality ?? 0) >= 16 : (item.quality ?? 0) > 20 && item.rarity !== "rare" && /^(?:weapon|armour)/.test(item.category ?? ""), item.quality),
     gemLevel: range(item.rarity === "gem" && !!item.gemLevel, item.gemLevel),
     ar: range(false, floor(item.defences.ar)),
     ev: range(false, floor(item.defences.ev)),

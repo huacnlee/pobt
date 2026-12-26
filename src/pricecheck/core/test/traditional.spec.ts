@@ -65,7 +65,7 @@ test("a Traditional Chinese rare searched by its English base and its mods' stat
   const copied = parseItem(RING)!;
   const item = siteNamed(copied, "en", ["Ruby Ring"]);
   const mods = startMods(item, new StatIndex(STATS, "zh-TW").mods(item.body), []);
-  const { query } = searchOf(item, defaultFilters(item, mods), "poe2");
+  const { query } = searchOf(item, { ...defaultFilters(item, mods), byCategory: false }, "poe2");
   expect(query.name).toBeUndefined();
   expect(query.type).toBe("Ruby Ring");
   const stats = (query.stats as { filters: { id: string; value: { min?: number } }[] }[])[0].filters;

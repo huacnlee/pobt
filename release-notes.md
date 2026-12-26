@@ -6,6 +6,23 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+- Price check: an item is searched as it opens, by instant buyout listings; Quick and Exact search it again in one press.
+  Settings › Price check turns searching as it opens off.
+- Price check: better first filters. A rare or magic item is searched by its type instead of its one base; a white base
+  by its base, rarity and item level; a unique by what its mods can roll, its poorly rolled mods left out; an item that
+  is not corrupted no longer mixes with corrupted ones. The free prefixes and suffixes can be searched too.
+- Price check (Path of Exile 2): desecrated mods and runes are recognised; so are mod tiers in the Traditional Chinese
+  client.
+- Price check: the hotkey is held only while the game is in front, so it works as usual in your other programs.
+- On Windows, POBT starts as administrator, so that the price check's hotkey works in Tencent's client. Windows asks
+  each time; if you say no, everything but that hotkey works.
+- Prices show the picture of their currency instead of c, div or ex.
+- Market: prices by category at the left, a choice of the currency they are said in, a star on each row, and your
+  watched items as a category of their own.
+- The title bar shows what a Divine Orb is worth, and warns when that price is old.
+- POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
+  and a listing's mods on hover.
+
 ## 0.15.10 — 2026-12-25
 
 - Item filters load in the game version you have installed: NeverSink's newest filter names items that Tencent's client

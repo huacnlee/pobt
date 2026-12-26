@@ -278,6 +278,9 @@ export function unlabeled(name: string): string {
   }
 }
 
+/** What the client puts before the name of a normal item, a gem or a map with quality: not in its name on the site. */
+const SUPERIOR = /^(?:Superior|优异的|精良的)\s*/;
+
 /** The item `text` is a copy of; null when it is not one (a copy of something else). */
 export function parseItem(text: string): CopiedItem | null {
   const lines = text
@@ -299,7 +302,7 @@ export function parseItem(text: string): CopiedItem | null {
     }
     if (!head.length) return null;
     const named = rarity === "unique" || rarity === "rare";
-    const name = head[0];
+    const name = rarity === "normal" ? head[0].replace(SUPERIOR, "") : head[0];
     const base = named && head[1] ? head[1] : name;
     const stackSize = field(lines, L.stack)?.split(/[/／]/);
     const stack = firstNumber(stackSize?.[0]) ?? 1;

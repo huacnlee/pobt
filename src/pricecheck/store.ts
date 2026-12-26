@@ -22,9 +22,9 @@ import type { Game } from "../editor/session";
 import { type Clip, copiedSince } from "./core/clipboard";
 import { type CopiedItem, parseItem, SITE_WORDS, searchedNames, siteNamed } from "./core/item";
 import type { Listing, Offer } from "./core/listing";
-import { bulkCurrencies, defaultFilters, hasBulkExchange, isBulk, type PriceFilters, priceOptions, type PseudoMod, type StartOptions, type Status, searchOf, startMods, staticIdOf, tellsApart } from "./core/price";
+import { bulkCurrencies, defaultFilters, hasBulkExchange, isBulk, openAffixes, type PriceFilters, priceOptions, type PseudoMod, type StartOptions, type Status, searchOf, startMods, staticIdOf, tellsApart } from "./core/price";
 import { totalsOf } from "./core/pseudo";
-import { type SiteStat, StatIndex } from "./core/stats";
+import { type ModFilter, type SiteStat, StatIndex } from "./core/stats";
 
 export interface PriceCheckSettings {
   /** The hotkey copies the item under the pointer and prices it. */
@@ -211,7 +211,7 @@ const searchedAtOnce = (item: CopiedItem, mods: number) => isBulk(item) || item.
 /** How the filters of `game`'s items start, as the player chose. */
 const startOptions = (game: Game): StartOptions => {
   const s = priceSettings();
-  return { currency: s.currency[game] ?? "", status: s.status, tick: s.tick, spread: s.spread };
+  return { currency: s.currency[game] ?? "", status: s.status, tick: s.tick, spread: s.spread, game };
 };
 
 /** The mods of an item with their pseudo totals, ticked as the player chose. */
@@ -221,7 +221,15 @@ export function modsOf(item: CopiedItem, index: StatIndex, game: Game = appGame(
     const stat = index.statOf(t.pseudo, "pseudo");
     return stat ? [{ id: stat.id, key: t.key, stat: t.pseudo, value: t.value, from: t.from }] : [];
   });
-  return startMods(item, mods, totals, startOptions(game));
+  const open = openAffixes(item);
+  const free = open
+    ? (["prefix", "suffix"] as const).flatMap((affix): ModFilter[] => {
+        const stat = open[affix] ? index.statBy(`pseudo.pseudo_number_of_empty_${affix}_mods`) : undefined;
+        const n = open[affix];
+        return stat ? [{ id: stat.id, text: stat.text.replace("#", String(n)), type: "pseudo", stat: stat.text, key: affix === "prefix" ? "openPrefix" : "openSuffix", value: n, min: n, max: null, on: false }] : [];
+      })
+    : [];
+  return [...startMods(item, mods, totals, startOptions(game)), ...free];
 }
 
 /** `item` with its names in the words of a site in `language` when its client's are not those and the dictionary
@@ -341,7 +349,7 @@ async function copyUnderPointer(): Promise<Clip | string | null> {
   copyBlocked.set(why === "elevated");
   if (why) return why === "elevated" ? t("price.elevated") : null;
   // the game answers in a frame or two
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 15; i++) {
     await new Promise((r) => setTimeout(r, 40));
     const now = await readClip(before);
     if (copiedSince(before, now) && parseItem(now.text)) return now;

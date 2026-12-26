@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { parseItem, weaponDps } from "../item";
-import { defaultFilters, hasBulkExchange, isBulk, searchOf, startMods, staticIdOf } from "../price";
+import { defaultFilters, hasBulkExchange, isBulk, openAffixes, searchOf, startMods, staticIdOf } from "../price";
 import type { ModFilter } from "../stats";
 
 const life: ModFilter = { id: "explicit.stat_3299347043", text: "+78 to maximum Life", type: "explicit", stat: "+# to maximum Life", value: 78, min: 78, max: null, on: false };
@@ -24,13 +24,17 @@ test("a unique by its name and base, corrupted as it is, its explicit mods ticke
   });
 });
 
-test("a rare by its base, never its name, any rarity but unique; its mods at nine tenths of their rolls", () => {
+test("a rare by its type, never its name or its base, any rarity but unique, not corrupted; its mods at nine tenths of their rolls", () => {
   const item = copied("Item Class: Rings", "Rarity: Rare", "Doom Loop", "Ruby Ring", "--------", "Item Level: 81", "--------", "+78 to maximum Life", "+40% to Fire Resistance");
   const f = defaultFilters(item, startMods(item, [life, fire], []));
   const q = searchOf(item, f).query;
-  expect(q.type).toBe("Ruby Ring");
+  expect(q.type).toBeUndefined();
   expect(q.name).toBeUndefined();
-  expect(q.filters).toEqual({ type_filters: { filters: { rarity: { option: "nonunique" } } } });
+  expect(q.filters).toEqual({
+    type_filters: { filters: { category: { option: "accessory.ring" }, rarity: { option: "nonunique" } } },
+    misc_filters: { filters: { corrupted: { option: "false" } } },
+  });
+  expect(searchOf(item, { ...f, byCategory: false }).query.type).toBe("Ruby Ring");
   expect(q.stats).toEqual([
     {
       type: "and",
@@ -55,7 +59,7 @@ test("a rare by its base, never its name, any rarity but unique; its mods at nin
   expect(q2.type).toBeUndefined();
   expect(q2.filters).toEqual({
     type_filters: { filters: { category: { option: "accessory.ring" }, rarity: { option: "nonunique" } } },
-    misc_filters: { filters: { ilvl: { min: 81 }, mirrored: { option: "false" }, fractured_item: { option: "true" } } },
+    misc_filters: { filters: { ilvl: { min: 81 }, corrupted: { option: "false" }, mirrored: { option: "false" }, fractured_item: { option: "true" } } },
   });
   expect((q2.stats as { filters: unknown[] }[])[0].filters).toHaveLength(1);
 });
@@ -104,7 +108,8 @@ test("Path of Exile 2's weapons: their damage per second searched among its site
   expect(f.dps).toEqual({ on: true, min: 132, max: null });
   const q = searchOf(bow, { ...f, dps: { ...f.dps, on: true }, pdps: { ...f.pdps, on: true }, crit: { ...f.crit, on: true }, itemLevel: { ...f.itemLevel, on: true }, split: "yes" }, "poe2").query;
   expect(q.filters).toEqual({
-    type_filters: { filters: { rarity: { option: "nonunique" }, ilvl: { min: 80 } } },
+    type_filters: { filters: { category: { option: "weapon.bow" }, rarity: { option: "nonunique" }, ilvl: { min: 80 } } },
+    misc_filters: { filters: { corrupted: { option: "false" } } },
     equipment_filters: { filters: { dps: { min: 132 }, pdps: { min: 82.5 }, crit: { min: 5 } } },
   });
 });
@@ -152,4 +157,35 @@ test("prices asked in a currency chosen; Tencent's site has no bulk exchange", (
   expect(searchOf(item, defaultFilters(item, [])).query.filters).not.toHaveProperty("trade_filters");
   expect(hasBulkExchange("https://poe.game.qq.com/")).toBe(false);
   expect(hasBulkExchange("https://www.pathofexile.com/")).toBe(true);
+});
+
+test("a normal piece of equipment is a base to craft on: its base, rarity and item level, no more than mods need", () => {
+  const item = copied("Item Class: Bows", "Rarity: Normal", "Superior Gemini Bow", "--------", "Quality: +28% (augmented)", "--------", "Item Level: 84");
+  const q = searchOf(item, defaultFilters(item, [], { game: "poe2" }), "poe2").query;
+  expect(q.type).toBe("Gemini Bow");
+  expect(q.filters).toEqual({
+    type_filters: { filters: { rarity: { option: "normal" }, ilvl: { min: 82 }, quality: { min: 28 } } },
+    misc_filters: { filters: { corrupted: { option: "false" } } },
+  });
+});
+
+test("a unique's mods by what they roll between: a perfect roll as it is; of more than three, those rolled well", () => {
+  const item = copied("Item Class: Belts", "Rarity: Unique", "Headhunter", "Leather Belt", "--------", "Mirrored");
+  const mod = (id: string, value: number, min: number, max: number): ModFilter => ({ ...life, id, value, min: value, roll: { min, max } });
+  const mods = [mod("a", 60, 50, 60), mod("b", 58, 40, 60), mod("c", 41, 40, 60)];
+  expect(startMods(item, mods, []).map((m) => [m.on, m.min])).toEqual([
+    [true, 60],
+    [true, 56],
+    [true, 40],
+  ]);
+  expect(startMods(item, [...mods, mod("d", 59, 40, 60)], []).map((m) => m.on)).toEqual([true, true, false, true]);
+  expect(defaultFilters(item, []).mirrored).toBe("yes");
+});
+
+test("the free prefixes and suffixes of an item that can still be crafted on", () => {
+  const lines = ["Item Class: Rings", "Rarity: Rare", "Doom Loop", "Ruby Ring", "--------", "Item Level: 81", "--------", '{ Prefix Modifier "Prime" (Tier: 1) — Life }', "+78(70-79) to maximum Life", '{ Master Crafted Suffix Modifier "of Craft" — Fire }', "+40(36-40)% to Fire Resistance (crafted)"];
+  expect(openAffixes(copied(...lines))).toEqual({ prefix: 2, suffix: 2 });
+  expect(openAffixes(copied(...lines, "--------", "Corrupted"))).toBeNull();
+  // a plain copy does not say which its mods are
+  expect(openAffixes(copied(...lines.filter((l) => !l.startsWith("{"))))).toBeNull();
 });

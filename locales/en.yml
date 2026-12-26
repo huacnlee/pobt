@@ -807,6 +807,7 @@ price:
   retry: Retry
   kind: kind
   tier: "T%{n}"
+  rolls: "%{min} to %{max}"
   category: "Type: %{name}"
   rarityFilter: Rarity
   rarityOption:
@@ -855,6 +856,8 @@ price:
     attackSpeed: "+%{n}% total Attack Speed"
     castSpeed: "+%{n}% total Cast Speed"
     movementSpeed: "%{n}% increased Movement Speed"
+    openPrefix: "%{n} free prefixes"
+    openSuffix: "%{n} free suffixes"
   league: League
   statusLabel: Listings
   status:

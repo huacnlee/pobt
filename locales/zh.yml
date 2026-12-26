@@ -807,6 +807,7 @@ price:
   retry: 重试
   kind: 词缀类型
   tier: "T%{n}"
+  rolls: "%{min} 至 %{max}"
   category: "类型: %{name}"
   rarityFilter: 稀有度
   rarityOption:
@@ -855,6 +856,8 @@ price:
     attackSpeed: "+%{n}% 总攻击速度"
     castSpeed: "+%{n}% 总施法速度"
     movementSpeed: "移动速度加快 %{n}%"
+    openPrefix: "%{n} 个空前缀"
+    openSuffix: "%{n} 个空后缀"
   league: 赛季
   statusLabel: 挂单
   status:

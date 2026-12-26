@@ -26,7 +26,7 @@ function tradeUrl(league: string, row: MarketRow): string {
   return `${base}/search/${encodeURIComponent(league)}?q=${encodeURIComponent(JSON.stringify({ query: { status: { option: "any" }, ...query } }))}`;
 }
 
-function WatchButton(props: { row: MarketRow }) {
+export function WatchButton(props: { row: MarketRow }) {
   const watched = () => isWatched(props.row.id);
   // The star swaps: the old one shrinks away, the new one grows in.
   const swap = createMotion();

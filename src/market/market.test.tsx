@@ -113,6 +113,18 @@ test("an item pressed in the market shows its detail at the page's right, the li
   await app.waitFor("item-panel");
 });
 
+test("a price's star puts it on the watchlist, whose shelf shows it alone", async () => {
+  const app = await start("zh-CN");
+  await app.waitFor("row-1", { timeout: 10000 });
+  expect(app.shows("shelf-watched")).toBe(false);
+  await app.press("id:row-0 >> watch");
+  await app.press("shelf-watched");
+  await app.waitUntil(() => !app.shows("row-1"), { timeout: 5000 });
+  expect(app.shows("row-0")).toBe(true);
+  // the star, not the row: no detail opened
+  expect(app.count("watch")).toBe(1);
+});
+
 test("what it computed is kept: the next start shows it at once and asks poe.ninja nothing within the hour", async () => {
   if (await needsHeadless("a second start reads the first's files from Storage")) return;
   const first = await start("en-US");

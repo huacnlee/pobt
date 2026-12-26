@@ -164,6 +164,9 @@ function ModRow(props: { m: ModFilter; onChange: (m: ModFilter) => void; onSubmi
       >
         {modText(m())}
       </Text>
+      <If when={m().roll}>
+        {(r) => <Text class="shrink-0 text-xs tabular-nums text-muted-foreground">{t("price.rolls", { min: r().min, max: r().max })}</Text>}
+      </If>
       <IconButton icon="info" size="sm" label={`${m().id} · ${m().stat}`} />
       <If when={m().value !== null}>
         <View class="flex-row gap-px">
