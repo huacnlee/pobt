@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
 /** The dialog, the sign-in window answered by `answer`; what it was asked is in `calls`. */
-async function start(answer: string | Promise<string>, available = true) {
+async function start(answer: string | Promise<string>, available = true, profile?: unknown) {
   const calls: string[] = [];
   const app = await open("./signin.fixture.tsx", {
     locale: "en",
@@ -11,7 +11,8 @@ async function start(answer: string | Promise<string>, available = true) {
       "pobt/native": {
         "Pob.settings": JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe1", language: null }),
         "Pob.accounts": "[]",
-        "Pob.priceSession": false,
+        "Pob.priceSession": profile !== undefined,
+        "Pob.tradeProfile": JSON.stringify(profile ?? {}),
         "Pob.tencentSignInAvailable": available,
         "Pob.tencentSignIn": (title: string) => {
           calls.push(`sign in: ${title}`);
@@ -44,6 +45,28 @@ test("the realm is chosen first: Tencent's is signed in to in its window", async
   await app.waitFor("led tencent");
   expect(app.calls).toEqual(["sign in: Sign in to Tencent"]);
   expect(app.shows("id:session-sign-in")).toBe(false);
+});
+
+test("one signed in already is told so, by the account's name, and goes on without signing in again", async () => {
+  const app = await start("", true, { name: "流亡者#8888" });
+  await app.press("text:Choose");
+  await app.waitFor("id:realm-tencent");
+  expect(app.texts()).toContain("Signed in");
+  await app.press("id:realm-tencent");
+  await app.waitFor("Signed in · 流亡者#8888");
+  expect(app.texts()).toContain("Sign in again");
+  await app.press("id:session-done");
+  await app.waitFor("led tencent");
+  expect(app.calls).toEqual([]);
+});
+
+test("a session the site no longer takes is said to be expired, not signed in", async () => {
+  const app = await start("", true, { error: "needs-login" });
+  await app.press("text:Choose");
+  await app.waitFor("id:realm-tencent");
+  await app.press("id:realm-tencent");
+  await app.waitFor("Expired: Tencent's site no longer takes the one kept");
+  expect(app.shows("id:session-done")).toBe(false);
 });
 
 test("the official realm is left to its own sign-in", async () => {

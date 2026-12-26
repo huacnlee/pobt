@@ -425,7 +425,7 @@ export function BuildEditor(props: { game: Game; file?: string; onBack: () => vo
       <If when={service.state() === "ready"} else={<Starting />}>
         <PobUpdateNotice />
         <If when={view() === "build" && (build.open() || build.loading() !== null)} else={
-          <If when={view() === "import"} else={<BuildList onImport={() => view.set("import")} onOpened={() => view.set("build")} />}>
+          <If when={view() === "import"} else={<BuildList onImport={() => view.set("import")} onOpened={() => view.set("build")} onListed={() => view.set("list")} />}>
             <OpenBuild onCancel={() => view.set("list")} />
           </If>
         }>

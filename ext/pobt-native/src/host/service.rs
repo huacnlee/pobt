@@ -397,8 +397,7 @@ pub(super) fn boot(l: Lua, pob_dir: &std::path::Path, shared: &Arc<Shared>, work
     l.get_global("__pobt_hookLaunch");
     let _ = l.pcall(0, 0);
     if worker {
-        l.load(b"if launch then launch.CheckForUpdate = function() end end", "pobt/worker")?;
-        l.pcall(0, 0)?;
+        super::no_update_check(l)?;
     }
     callback(l, CALLBACK_INIT, &[])?;
     // A POB that could not load its main script (or whose Init failed) still runs, its window showing why in a prompt
@@ -530,6 +529,7 @@ pub(crate) mod tests {
     }
 
     /// A build open while an update goes in is opened again after it as it was, unsaved changes and all (`POB2_DIR`).
+    /// A test's POB is never updated (`settings::never_updated`): nothing goes in here (tests/update_folder.rs).
     #[test]
     fn keeps_the_build_over_an_update() {
         let _one = one_at_a_time();
@@ -563,59 +563,6 @@ pub(crate) mod tests {
         ask("open", serde_json::json!({ "xml": kept["xml"], "name": kept["summary"]["name"], "unsaved": true }));
         assert_eq!(ask("notes.read", none())["text"], "kept over the update");
         assert_eq!(ask("summary", none())["unsaved"], true);
-    }
-
-    /// Path of Building's own update, as the build list shows it: its version, whether one is ready; and a check the
-    /// user asks for runs POB's `UpdateCheck.lua` and its answer comes back. Needs `POB_DIR`; skipped without it.
-    #[test]
-    fn reports_its_own_update() {
-        let _one = one_at_a_time();
-        let Some(dir) = std::env::var_os("POB_DIR") else {
-            eprintln!("POB_DIR not set: skipped");
-            return;
-        };
-        assert_eq!(start(PathBuf::from(dir)), "");
-        while status().contains("\"loading\"") {
-            std::thread::sleep(std::time::Duration::from_millis(50));
-        }
-        assert!(status().contains("\"ready\""), "{}", status());
-        let read = |op: &str| -> serde_json::Value {
-            let answer = block(request(op.into(), String::new()));
-            serde_json::from_str::<serde_json::Value>(&answer).unwrap()["ok"].clone()
-        };
-        let u = read("pobUpdate");
-        eprintln!("{u}");
-        assert!(u["version"].as_str().is_some_and(|v| !v.is_empty()), "{u}");
-        assert!(u["available"].is_string() && u["checking"].is_boolean(), "{u}");
-        // A check the user asks for (or the one POB started with) runs POB's sub script, whose progress and answer
-        // come back. Followed for POBT_TEST_UPDATE_WAIT seconds (20): long enough to see it run; a POB missing files
-        // (scripts/fetch-pob.mjs leaves some out) downloads them all, which takes longer.
-        let wait = std::env::var("POBT_TEST_UPDATE_WAIT").ok().and_then(|s| s.parse().ok()).unwrap_or(20);
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(wait);
-        let mut u = read("pobUpdateCheck");
-        let mut ran = false;
-        while u["checked"].as_i64() == Some(0) && std::time::Instant::now() < deadline {
-            ran |= u["progress"].as_str().is_some_and(|p| !p.is_empty());
-            std::thread::sleep(std::time::Duration::from_millis(500));
-            u = read("pobUpdate");
-        }
-        eprintln!("{u}");
-        assert!(ran || u["checked"].as_i64().is_some_and(|t| t > 0), "{u}");
-        // POBT_TEST_APPLY_UPDATE: an update found is applied, and POB starts again with none left.
-        if std::env::var_os("POBT_TEST_APPLY_UPDATE").is_some() && u["available"].as_str().is_some_and(|a| !a.is_empty()) {
-            let dir = RUNNING.lock().unwrap().as_ref().unwrap().pob_dir.clone();
-            assert!(crate::install::pending_update(&dir).is_some());
-            assert_eq!(apply_update(), "");
-            assert!(crate::install::pending_update(&dir).is_none());
-            assert_eq!(start(dir), "");
-            while status().contains("\"loading\"") {
-                std::thread::sleep(std::time::Duration::from_millis(50));
-            }
-            assert!(status().contains("\"ready\""), "{}", status());
-            let after = read("pobUpdate");
-            eprintln!("after the update: {after}");
-            assert_eq!(after["available"], "", "{after}");
-        }
     }
 
     /// A module given at run time: registered on the service running (after the requests sent before), and replaced

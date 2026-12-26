@@ -8,7 +8,8 @@ import { Pob, PobCanvas } from "pobt/native";
 import title from "../assets/ui/title.png";
 import { GATE } from "./gate";
 import { BODY, BrassButton as Button, C, DISPLAY, ENGRAVED, Field, Gate, GoldCheckbox, GoldRule as Rule, KeptScreen, Plaque, PressButton, PrimaryButton, say, Segmented, TextLink, TreeRow, textIn, treeRows } from "./ui/launcher";
-import { BuildEditor, editorBack, editorBackLabel, editorScreen, lastPage, page } from "./editor/BuildEditor";
+import { BuildEditor, editorBack, editorBackLabel, editorScreen, lastPage, page, showEditorView } from "./editor/BuildEditor";
+import { showCharacters } from "./editor/BuildList";
 import { pobUpdate, resumeOpenBuild } from "./editor/session";
 import { pobUpdateLabel, pobUpdating, updatePobs } from "./pob-update";
 import { useNsMetry, useScreenTracking } from "nsmetry";
@@ -23,7 +24,6 @@ import { PatchPage } from "./patch/PatchView";
 import { createNavStack, NavStack } from "nsh/base";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
 import { MarketStatus, MarketView } from "./market/Shell";
-import { DivineRate } from "./market/ui/Rate";
 import { Disclaimer } from "./market/ui/Page";
 import { AtlasView } from "./atlas/AtlasView";
 import { LevelingView } from "./leveling/LevelingView";
@@ -127,6 +127,7 @@ interface Strings {
   entryHints: { characters: string; market: string; patch: string; atlas: string; leveling: string };
   /** The title bar's realm menu: setting Tencent's POESESSID, which Tencent's trade site and its characters need. */
   tencentSession: string;
+  tencentSignedIn: string;
   /** The classic Path of Building in the POB tab, not started: start it, and quit it. */
   classicStart: string;
   classicQuit: string;
@@ -186,6 +187,7 @@ const UI: Record<string, Strings> = {
     entryHints: { characters: "Builds from an account's characters", market: "Prices, movers and trades", patch: "Prices in the game's item names", atlas: "Plan the Atlas passive tree", leveling: "Your way through the campaign, with maps" },
     pob: "POB",
     tencentSession: "Sign in to Tencent…",
+    tencentSignedIn: "Tencent: signed in ✓",
     classicStart: "Start the classic Path of Building",
     classicQuit: "Quit the classic Path of Building",
     back: "Launcher",
@@ -228,6 +230,7 @@ const UI: Record<string, Strings> = {
     entryHints: { characters: "从账号角色导入构筑", market: "价格、涨跌与交易机会", patch: "把价格写进游戏物品名", atlas: "规划异界天赋树", leveling: "剧情进度、攻略与地图" },
     pob: "POB",
     tencentSession: "登录腾讯服…",
+    tencentSignedIn: "腾讯服已登录 ✓",
     classicStart: "启动经典版 PoB",
     classicQuit: "退出经典版 PoB",
     back: "返回主界面",
@@ -270,6 +273,7 @@ const UI: Record<string, Strings> = {
     entryHints: { characters: "從帳號角色匯入構築", market: "價格、漲跌與交易機會", patch: "把價格寫進遊戲物品名", atlas: "規劃異界天賦樹", leveling: "劇情進度、攻略與地圖" },
     pob: "POB",
     tencentSession: "登入騰訊服…",
+    tencentSignedIn: "騰訊服已登入 ✓",
     classicStart: "啟動經典版 PoB",
     classicQuit: "退出經典版 PoB",
     back: "返回主介面",
@@ -312,6 +316,7 @@ const UI: Record<string, Strings> = {
     entryHints: { characters: "계정 캐릭터에서 빌드 가져오기", market: "시세, 등락과 거래 기회", patch: "게임 아이템 이름에 시세 표시", atlas: "아틀라스 패시브 트리 계획", leveling: "캠페인 진행, 공략과 지도" },
     pob: "POB",
     tencentSession: "텐센트 서버 로그인…",
+    tencentSignedIn: "텐센트 서버 로그인됨 ✓",
     classicStart: "클래식 PoB 시작",
     classicQuit: "클래식 PoB 종료",
     back: "처음 화면",
@@ -886,6 +891,14 @@ const FOLLOW = "follow:";
  * its Tools menu (ToolsTab). */
 const BAR_TABS = new Set<MainTab>(["home", "pob", "market", "characters"]);
 
+/** The characters: in the build editor's list; the classic Path of Building, which has none, keeps a page of them. */
+function openCharacters() {
+  if (appSettings().legacy) return openTab("characters");
+  showEditorView("list");
+  showCharacters.set(true);
+  openTab("pob");
+}
+
 /** The main tabs: the home, Path of Building, the market, the price patch, the leveling, the characters, the Atlas tree (Path of
  * Exile 1's only), then the tools POBT Pro registers. Reactive. */
 function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
@@ -896,7 +909,7 @@ function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
     { id: "patch" as MainTab, label: patchLabel() },
     { id: "filters" as MainTab, label: filterLabel() },
     { id: "leveling" as MainTab, label: levelingLabel() },
-    { id: "characters" as MainTab, label: accountStrings(currentLanguage()).open },
+    ...(appSettings().legacy ? [{ id: "characters" as MainTab, label: accountStrings(currentLanguage()).open }] : []),
     ...(appGame() === "poe1" ? [{ id: "atlas" as MainTab, label: atlasLabel() }] : []),
     ...tools().map((tool) => ({ id: `tool:${tool.id}` as MainTab, label: tool.label() })),
   ];
@@ -1051,9 +1064,6 @@ function TitleBar(props: {
       </If>
       <View style={{ flex: 1 }} />
       <If when={props.tabs}>
-        <If when={!narrow()}>
-          <DivineRate onPress={() => openTab("market")} />
-        </If>
         {/* What the app works on, side by side: the game, the market's realm, its league */}
         <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 0 }}>
           <BarMenu
@@ -1074,7 +1084,7 @@ function TitleBar(props: {
             items={realmItems()}
             onChoose={(id) => chooseMarketRealm(appGame(), id)}
             // Tencent's sign-in, with Tencent's realm chosen only: the other realms need none
-            actions={isTencent(marketRealm(appGame())) ? [{ label: props.t().tencentSession, onSelect: () => openSessionDialog(), testID: "bar-tencent-session" }] : []}
+            actions={isTencent(marketRealm(appGame())) ? [{ label: accountsSeen() >= 0 && Pob.priceSession("tencent") ? props.t().tencentSignedIn : props.t().tencentSession, onSelect: () => openSessionDialog(), testID: "bar-tencent-session" }] : []}
             testID="bar-realm"
           />
           {/* the league by its name alone; where it comes from (the current one, locked, followed) is in the menu */}
@@ -1155,6 +1165,13 @@ function HomeEntry(props: { label: string; hint?: string; icon?: string; onPress
   );
 }
 
+/** The home's entries: the main tabs but itself, Path of Building (its own button) and Pro's tools; and the characters,
+ * tab or not. Reactive. */
+function homeEntries(t: () => Strings): { id: MainTab; label: string }[] {
+  const list = mainTabs(t).filter((x) => !["home", "pob", "characters", "atlas"].includes(x.id) && !x.id.startsWith("tool:"));
+  return [...list, { id: "characters", label: accountStrings(currentLanguage()).open }, ...mainTabs(t).filter((x) => x.id === "atlas")];
+}
+
 /** The home: POBT's title, its main features as large entries (the bar's tabs once one is open), then the links. The
  * choices of the whole app that are not the bar's are in the status bar under it (`AppOptions`), the FPS in the app
  * menu. */
@@ -1180,13 +1197,13 @@ function Launcher() {
         <View style={{ alignItems: "center", gap: 36 }}>
           <PrimaryButton label={t().start} onPress={() => openTab("pob")} testID="home-pob" />
           <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 28 }}>
-            <Each of={mainTabs(t).filter((x) => x.id !== "home" && x.id !== "pob" && !x.id.startsWith("tool:"))} key={(x: { id: MainTab; label: string }) => x.id}>
+            <Each of={homeEntries(t)} key={(x: { id: MainTab; label: string }) => x.id}>
               {(x) => (
                 <HomeEntry
                   label={x().label}
                   hint={x().id === "filters" ? "NeverSink · PoE 1 / 2" : (t().entryHints as Record<string, string>)[x().id]}
                   icon={ENTRY_ICONS[x().id]}
-                  onPress={() => openTab(x().id)}
+                  onPress={() => (x().id === "characters" ? openCharacters() : openTab(x().id))}
                   testID={`home-${x().id.replace(":", "-")}`}
                 />
               )}
@@ -2061,7 +2078,7 @@ export function App() {
     return `/${tab.replace("tool:", "")}`;
   });
   // What Pro's parts lead to.
-  provideApp({ openCharacters: () => openTab("characters"), openEditor: () => openTab("pob"), openPro });
+  provideApp({ openCharacters, openEditor: () => openTab("pob"), openPro });
   // The command palette (Ctrl+Shift+P, Ctrl+K): the tabs, the bar's choices and menus, the build editor's
   registerAppPalette({
     tabs: () => mainTabs(t),
@@ -2071,6 +2088,7 @@ export function App() {
     },
     chooseLanguage: (value) => (saveSettings({ language: value }), useLanguageOnce()),
     actions: () => [
+      ...(appSettings().legacy ? [] : [{ id: "characters", label: accountStrings(currentLanguage()).open, keywords: ["import characters account"], run: openCharacters }]),
       { id: "releaseNotes", label: t().releaseNotes, keywords: ["release notes"], run: openReleaseNotes },
       { id: "mcp", label: "MCP", keywords: ["ai agent"], run: openMcp },
       { id: "pro", label: proLabel(), keywords: ["pobt pro"], run: openPro },
