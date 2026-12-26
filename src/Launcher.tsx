@@ -23,7 +23,6 @@ import { PatchPage } from "./patch/PatchView";
 import { createNavStack, NavStack } from "nsh/base";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
 import { MarketStatus, MarketView } from "./market/Shell";
-import { DivineRate } from "./market/ui/Rate";
 import { Disclaimer } from "./market/ui/Page";
 import { AtlasView } from "./atlas/AtlasView";
 import { LevelingView } from "./leveling/LevelingView";
@@ -127,6 +126,7 @@ interface Strings {
   entryHints: { characters: string; market: string; patch: string; atlas: string; leveling: string };
   /** The title bar's realm menu: setting Tencent's POESESSID, which Tencent's trade site and its characters need. */
   tencentSession: string;
+  tencentSignedIn: string;
   /** The classic Path of Building in the POB tab, not started: start it, and quit it. */
   classicStart: string;
   classicQuit: string;
@@ -186,6 +186,7 @@ const UI: Record<string, Strings> = {
     entryHints: { characters: "Builds from an account's characters", market: "Prices, movers and trades", patch: "Prices in the game's item names", atlas: "Plan the Atlas passive tree", leveling: "Your way through the campaign, with maps" },
     pob: "POB",
     tencentSession: "Sign in to Tencent…",
+    tencentSignedIn: "Tencent: signed in ✓",
     classicStart: "Start the classic Path of Building",
     classicQuit: "Quit the classic Path of Building",
     back: "Launcher",
@@ -228,6 +229,7 @@ const UI: Record<string, Strings> = {
     entryHints: { characters: "从账号角色导入构筑", market: "价格、涨跌与交易机会", patch: "把价格写进游戏物品名", atlas: "规划异界天赋树", leveling: "剧情进度、攻略与地图" },
     pob: "POB",
     tencentSession: "登录腾讯服…",
+    tencentSignedIn: "腾讯服已登录 ✓",
     classicStart: "启动经典版 PoB",
     classicQuit: "退出经典版 PoB",
     back: "返回主界面",
@@ -270,6 +272,7 @@ const UI: Record<string, Strings> = {
     entryHints: { characters: "從帳號角色匯入構築", market: "價格、漲跌與交易機會", patch: "把價格寫進遊戲物品名", atlas: "規劃異界天賦樹", leveling: "劇情進度、攻略與地圖" },
     pob: "POB",
     tencentSession: "登入騰訊服…",
+    tencentSignedIn: "騰訊服已登入 ✓",
     classicStart: "啟動經典版 PoB",
     classicQuit: "退出經典版 PoB",
     back: "返回主介面",
@@ -312,6 +315,7 @@ const UI: Record<string, Strings> = {
     entryHints: { characters: "계정 캐릭터에서 빌드 가져오기", market: "시세, 등락과 거래 기회", patch: "게임 아이템 이름에 시세 표시", atlas: "아틀라스 패시브 트리 계획", leveling: "캠페인 진행, 공략과 지도" },
     pob: "POB",
     tencentSession: "텐센트 서버 로그인…",
+    tencentSignedIn: "텐센트 서버 로그인됨 ✓",
     classicStart: "클래식 PoB 시작",
     classicQuit: "클래식 PoB 종료",
     back: "처음 화면",
@@ -1051,9 +1055,6 @@ function TitleBar(props: {
       </If>
       <View style={{ flex: 1 }} />
       <If when={props.tabs}>
-        <If when={!narrow()}>
-          <DivineRate onPress={() => openTab("market")} />
-        </If>
         {/* What the app works on, side by side: the game, the market's realm, its league */}
         <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 0 }}>
           <BarMenu
@@ -1074,7 +1075,7 @@ function TitleBar(props: {
             items={realmItems()}
             onChoose={(id) => chooseMarketRealm(appGame(), id)}
             // Tencent's sign-in, with Tencent's realm chosen only: the other realms need none
-            actions={isTencent(marketRealm(appGame())) ? [{ label: props.t().tencentSession, onSelect: () => openSessionDialog(), testID: "bar-tencent-session" }] : []}
+            actions={isTencent(marketRealm(appGame())) ? [{ label: accountsSeen() >= 0 && Pob.priceSession("tencent") ? props.t().tencentSignedIn : props.t().tencentSession, onSelect: () => openSessionDialog(), testID: "bar-tencent-session" }] : []}
             testID="bar-realm"
           />
           {/* the league by its name alone; where it comes from (the current one, locked, followed) is in the menu */}

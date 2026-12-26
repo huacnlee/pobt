@@ -43,7 +43,6 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   and each tab's dearest items.
 - Market: Sales lists what you sold on the trade site by day, with the income in the currency you choose, and exports it
   as CSV.
-- The title bar shows what a Divine Orb is worth, and warns when that price is old.
 - Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
   Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to
@@ -56,8 +55,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   cheapest way to make it, with its average cost, its odds and each step, and other ways beside it.
 - POBT Pro: Reforge shows, for any item you wear, which modifier to replace first and what each one is worth in damage,
   survival and resistances; press Craft to see how to replace it.
-- POBT Pro: Stash counts your own items (what you have is bright, what you do not is dark), what each tab and all of it
-  is worth, and what changed between two readings.
+- POBT Pro: Stash counts your own items (only what you have shows; turn that off to see the rest, dark), what each
+  tab and all of it is worth, and what changed between two readings. A tab once read is kept, so later readings take
+  much less time, and one the site makes wait goes on by itself.
+- Once signed in to Tencent, the realm menu and the sign-in window say so, with the account's name.
 - Calls to the game sites are tried again by themselves when the connection breaks, and a failure says so plainly.
 - POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
   and a listing's mods on hover.

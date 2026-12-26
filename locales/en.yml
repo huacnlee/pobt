@@ -361,7 +361,7 @@ stash:
   notHeld: not in your stash
   heldOnly: Only what I have
   unitHint: "No stash is read yet: each slot shows what one of its item is worth."
-  readHint: "Bright slots are what you have: how many at the upper left, what they are worth together at the lower right. Dark ones you have none of."
+  readHint: "Bright slots are what you have: how many at the upper left, what they are worth together at the lower right. Empty or dark ones you have none of."
   tabWorth: This tab's worth
   kinds: Kinds held
   dearest: Worth the most here
@@ -471,7 +471,6 @@ ledger:
   saved: Written in the ledger
 
 update:
-  rate: "%{league}: what a divine orb is worth, from the market kept %{ago}. Press to open the market"
   fetching: "Updating the market… %{done}/%{total}"
   computing: Computing the market…
   status: "%{league} · updated %{ago}"

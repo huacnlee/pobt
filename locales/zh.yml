@@ -361,7 +361,7 @@ stash:
   notHeld: 仓库里没有
   heldOnly: 只看我有的
   unitHint: 还没有读取仓库：每一格显示的是一个物品的价格。
-  readHint: 亮的是你有的：左上角是数量，右下角是这一格的总价值；暗的是没有的。
+  readHint: 亮的是你有的：左上角是数量，右下角是这一格的总价值；空的或暗的是没有的。
   tabWorth: 这一页的总价值
   kinds: 有的种类
   dearest: 这一页最值钱的
@@ -471,7 +471,6 @@ ledger:
   saved: 已记入账本
 
 update:
-  rate: "%{league}：1 个神圣石的汇率，取自本机%{ago}保存的行情。点击打开市场"
   fetching: "更新行情中… %{done}/%{total}"
   computing: 计算行情中…
   status: "%{league} · %{ago}更新"
