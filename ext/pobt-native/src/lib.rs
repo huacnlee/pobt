@@ -4,6 +4,7 @@
 //! The rest of the UI is `App.tsx`, over the `Pob` module.
 
 mod art;
+pub mod elevate;
 mod filters;
 pub mod account;
 pub mod ai;
@@ -67,6 +68,8 @@ use crate::{
 
 #[native_module("pobt/native")]
 fn native(registry: &mut Registry) {
+    // First, before the runner's window and single instance: as administrator, as Tencent's client runs.
+    elevate::ensure();
     // Before the launcher checks for an update, which removes what an earlier update moved aside.
     install::rescue_beside_program();
     // Sets whether GitHub downloads go through the mirror, and the proxy every request goes through, before anything

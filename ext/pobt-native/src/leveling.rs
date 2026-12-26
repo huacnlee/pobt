@@ -163,32 +163,6 @@ pub fn speak(text: &str, language: &str) -> String {
     }
 }
 
-/// Whether the process `pid` runs as administrator (elevated); `None` when Windows does not tell.
-#[cfg(windows)]
-fn elevated(pid: u32) -> Option<bool> {
-    use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
-    use windows_sys::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation};
-    use windows_sys::Win32::System::Threading::{OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION};
-    // SAFETY: plain calls; every handle opened is closed, `info` is a whole TOKEN_ELEVATION of the size given.
-    unsafe {
-        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
-        if process.is_null() {
-            return None;
-        }
-        let mut token: HANDLE = std::ptr::null_mut();
-        let opened = OpenProcessToken(process, TOKEN_QUERY, &mut token) != 0;
-        CloseHandle(process);
-        if !opened {
-            return None;
-        }
-        let mut info = TOKEN_ELEVATION { TokenIsElevated: 0 };
-        let mut len = 0u32;
-        let read = GetTokenInformation(token, TokenElevation, (&mut info as *mut TOKEN_ELEVATION).cast(), std::mem::size_of::<TOKEN_ELEVATION>() as u32, &mut len) != 0;
-        CloseHandle(token);
-        read.then_some(info.TokenIsElevated != 0)
-    }
-}
-
 /// The price check's copy: presses Ctrl+Alt+C (the game's advanced copy, its mods' kinds, tiers and ranges with them)
 /// for the window in front (the game, over the item under the pointer), as the player would, the player's hotkey
 /// having asked for it. Ctrl the player still holds (the hotkey's) is left held, as it is. "" once sent; "elevated" when the window in front runs as administrator and POBT does not (Tencent's client
@@ -207,7 +181,7 @@ pub fn copy_item() -> String {
         };
         // SAFETY: a plain call.
         let own = unsafe { GetCurrentProcessId() };
-        if front != 0 && elevated(front) == Some(true) && elevated(own) == Some(false) {
+        if front != 0 && crate::elevate::token::elevated(front) == Some(true) && crate::elevate::token::elevated(own) == Some(false) {
             return "elevated".into();
         }
         let key = |vk: u16, up: bool| INPUT {
