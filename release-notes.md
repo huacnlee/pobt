@@ -48,6 +48,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Market: Sales lists what you sold on the trade site by day, with the income in the currency you choose, and exports it
   as CSV.
 - The title bar shows what a Divine Orb is worth, and warns when that price is old.
+- Leveling (Path of Exile 2): the guide is updated to 1.0. Acts 1 to 4 have the new routes.
+  Quest items, bosses and areas have the names your client shows.
 - Leveling: a new page that looks like the game. At the top: where you are, what to do here, whether your level is right
   for the area, the boss with what it deals, resists and is weak to (Path of Exile 2), and where to go next.
 - Leveling: a map of each act, over the act's own land: the way through it as the story goes, in rows that fit the
