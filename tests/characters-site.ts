@@ -1,12 +1,19 @@
 // The accounts' sites, stood in for inside the app: their calls answer at once, which a test's own stand-ins (promises)
 // cannot. One character, Exile, a level higher each time its account is read; made the builds folder's One.
-import { writeFile } from "fs/promises";
+import { rename, writeFile } from "fs/promises";
 import { homedir } from "os";
 import { Pob } from "pobt/native";
 
 /** What was asked of the sites, in order: a file, for the test to read. */
 export const ASKED = `${homedir().replace(/\\/g, "/")}/.pobt-test/asked.json`;
 const asked: string[] = [];
+let written = Promise.resolve();
+/** Writes `ASKED` anew, one write after another and each put in place whole: the test reads it as they go on. */
+const note = (what: string) => {
+  asked.push(what);
+  const json = JSON.stringify(asked);
+  written = written.then(() => writeFile(`${ASKED}.new`, json)).then(() => rename(`${ASKED}.new`, ASKED));
+};
 
 const site = Pob as unknown as Record<string, unknown>;
 let kept: Record<string, unknown>[] = [];
@@ -25,8 +32,7 @@ site.saveAccounts = (json: string) => {
 site.priceSession = () => false;
 site.accountStart = (kind: string, json: string) => {
   const { account, character } = JSON.parse(json);
-  asked.push(kind === "export" ? `export ${character.name} ${character.level}` : `characters ${account.name}`);
-  void writeFile(ASKED, JSON.stringify(asked));
+  note(kind === "export" ? `export ${character.name} ${character.level}` : `characters ${account.name}`);
   let result: unknown;
   if (kind === "export") result = { code: Pob.readBuildFile(`${homedir().replace(/\\/g, "/")}/.pobt-test/builds/One.xml`), untranslated: 0, missing: [] };
   else {
