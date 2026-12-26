@@ -6,6 +6,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+## 0.16.0 — 2026-12-26
+
 - Fixed: one game's Path of Building could be replaced by the other game's. It happened when you switched games while
   Path of Building was loading, or imported a character of the other game with the build editor open. An update now
   only goes into the folder it was downloaded for, and one that belongs to the other game is thrown away. If a game's
