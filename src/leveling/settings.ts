@@ -19,6 +19,8 @@ export interface LevelingSettings {
   rewards: RewardKind[];
   /** Speak each area's short guide as the player goes in. */
   voice: boolean;
+  /** Check the character being played as the game goes on, and say what is wrong (watch.ts). */
+  watch: boolean;
   /** The overlay's map is clear where it is black: the game shows through it. */
   overlayClear: boolean;
   /** How an area's map pictures are turned to face as the game's map does, by "<game>:<area id>": quarter turns
@@ -33,7 +35,7 @@ export interface MapTurn {
 }
 
 const KEY = "leveling.settings";
-const DEFAULTS: LevelingSettings = { overlay: false, overlayOpacity: 0.1, overlayMap: true, overlayHeight: 480, overlayFollow: false, rewards: [...REWARDS], voice: false, overlayClear: true, mapTurns: {} };
+const DEFAULTS: LevelingSettings = { overlay: false, overlayOpacity: 0.1, overlayMap: true, overlayHeight: 480, overlayFollow: false, rewards: [...REWARDS], voice: false, watch: true, overlayClear: true, mapTurns: {} };
 
 export const levelingSettings = signal<LevelingSettings>(DEFAULTS);
 

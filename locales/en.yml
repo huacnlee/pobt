@@ -678,6 +678,157 @@ patch:
     resetAsk: The colours and marks you changed are replaced by the defaults.
 
 leveling:
+  watch:
+    title: Check-up
+    setting: Check my character
+    refresh: Check now
+    updated: "Updated %{age}"
+    pasted: "From a build code, %{age}"
+    justNow: just now
+    minutes: "%{n} min ago"
+    hours: "%{n} h ago"
+    "off": Automatic checks off
+    stale: "This is the character at level %{level}; the game says level %{now}. The site has not caught up yet: numbers may be old."
+    needAccount: "No account signed in here has %{name}."
+    notFound: "No account signed in here has %{name}: refresh your characters, or sign in to the account that has it."
+    noName: "The game's log has not named your character yet: it does at the next level."
+    connect: "Connect the account of %{name} once, and POBT checks resistances, gems, passives and damage as you play. Until then, only your level, deaths and skipped rewards."
+    account: Connect an account
+    paste: Paste a build code
+    pasteHint: "A Path of Building code of your character as it is now. It is checked as it is, not updated by itself."
+    check: Check it
+    fine: Nothing wrong for where you are.
+    more: "%{n} more"
+    less: Show less
+    away: "%{n} put away: show again"
+    solved: "Solved: %{what}"
+    snooze: Remind me in 30 minutes
+    dismiss: Not at this stage
+    buyResist: Find jewellery
+    openArea: "%{area}"
+    openGuide: Open the guide
+    noLeague: "The trade site's league is not known yet: choose one in the title bar."
+    limits: "Calculated by Path of Building with its default configuration: charges, curses and conditions you use in fights are not counted. The boss is its standard one, of the furthest area's level."
+    life: Life
+    es: Energy shield
+    hit: "Boss hit / you survive (%{type})"
+    damage: Damage per second
+    afterAct: "After this act: %{by}%"
+    and: ", "
+    type:
+      Physical: Physical
+      Fire: Fire
+      Cold: Cold
+      Lightning: Lightning
+      Chaos: Chaos
+    f:
+      oneShot:
+        name: one-hit deaths
+        title: "One boss hit can kill you: %{types}"
+        why: "A standard boss at level %{level} hits for %{hit}, more than you survive."
+        next: "Raise life and that resistance before the next boss."
+      resist:
+        name: resistances
+        title: "%{types} resistance too low: %{value}%"
+        why: "It should be at least %{want}% where you are."
+        next: "Put it on rings, amulet and belt first."
+      resistNext:
+        name: resistances after the act
+        title: "%{types} resistance falls to %{value}% after this act"
+        why: "Finishing %{act} changes every elemental resistance by %{by}%."
+        next: "Make it up before you fight the act's last boss."
+      underLevel:
+        name: level
+        title: "%{over} levels under this area"
+        why: "You are level %{level}, the area is %{area}: you lose experience and hit less often."
+        next: "Clear one or two areas fully before going on."
+      deaths:
+        name: deaths
+        title: "%{n} deaths in this area"
+        why: "The same place keeps killing you."
+        next: "Go back to town, fix what is listed here, or level elsewhere first."
+      life:
+        name: life
+        title: "Life %{life}, the guide asks for %{want}"
+        why: "By the end of this stage of your guide."
+        next: "Look for life on every piece of armour."
+      noSkill:
+        name: main skill
+        title: "%{gems} deals no damage"
+        why: "Path of Building cannot use it as it is. %{reason}"
+        next: "Check its weapon and the attributes it needs."
+      stage:
+        name: main skill
+        title: "Your guide has moved on to %{gem}"
+        why: "You are at its next stage and still use %{old}."
+        next: "Change the main skill, then its supports."
+      damage:
+        name: damage
+        title: "Damage has fallen behind"
+        why: "It kills as fast as in %{act} only up to level %{level}; you face level %{area}."
+        next: "Level the main gem, then replace the weapon."
+      needs:
+        name: requirements
+        title: "Requirements not met"
+        why: "%{text}"
+        next: "Take an attribute passive, or an item that gives it."
+      links:
+        name: links
+        title: "Not linked yet: %{gems}"
+        why: "Your guide has them at this stage and you can use them."
+        next: "Socket them with the skill they belong to."
+      gemLow:
+        name: main gem
+        title: "%{gems} is level %{level}, it could be %{could}"
+        why: "Its level is from before level %{from}."
+        next: "Level it up, or get a newer one."
+      gemReady:
+        name: gems to level
+        title: "Ready to level: %{gems}"
+        why: "Their experience is full."
+        next: "Press the plus beside them in the game."
+      points:
+        name: passive points
+        title: "%{n} passive points not spent"
+        why: "At least: levels alone give this many more than you took."
+        next: "Spend them in the passive tree."
+        nextGuide: "Your guide goes to %{passives}."
+      ascend:
+        name: ascendancy
+        title: Ascendancy points not taken
+        why: "The trial for them is behind you."
+        next: "Do the trial: you can go back for it."
+        nextGuide: "Do the trial and take %{passives}."
+      quest:
+        name: skipped rewards
+        title: "Permanent rewards skipped: %{areas}"
+        why: "Passive points and bonuses in acts you have finished."
+        next: "Go back by waypoint: they are quick at your level."
+      weapon:
+        name: weapon
+        title: "Weapon too old: %{items}"
+        why: "It is item level %{level}, from before level %{old}; attacks live off the weapon."
+        next: "Buy or craft the best base you can wear."
+      flask:
+        name: flasks
+        title: "Flasks too old: %{items}"
+        why: "You can use flasks of level %{level}."
+        next: "Buy the bigger ones from a vendor in town."
+      empty:
+        name: empty slots
+        title: "Nothing in: %{slots}"
+        why: "An empty slot is life and resistance given away."
+        next: "Any rare with life or a resistance will do."
+      deadSupport:
+        name: supports
+        title: "Does nothing where it is: %{gems}"
+        why: "The support does not work with the skill it is linked to."
+        next: "Swap it for one of the guide's."
+      tree:
+        name: passive tree
+        title: "Passives of earlier stages not taken: %{passives}"
+        why: "Your guide has them before this stage."
+        next: "Take them next, if you did not leave them on purpose."
   map: Map
   noMap: No map of this area's layout.
   mapHint: "The maps are Exile UI's (Lailloken, MIT), as the game draws its map. The game makes one of an area's layouts: press the picture that looks like your map (the in-game map, Tab) where you came in, then further in if asked, down to the whole layout."

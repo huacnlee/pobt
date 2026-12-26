@@ -678,6 +678,157 @@ patch:
     resetAsk: 你改过的颜色和标记会被默认配置替换。
 
 leveling:
+  watch:
+    title: 角色体检
+    setting: 检查我的角色
+    refresh: 立即检查
+    updated: "%{age}更新"
+    pasted: "来自 BD 代码，%{age}"
+    justNow: 刚刚
+    minutes: "%{n} 分钟前"
+    hours: "%{n} 小时前"
+    "off": 已关闭自动检查
+    stale: "这是 %{level} 级时的角色，游戏里已经 %{now} 级。网站还没更新，数字可能偏旧。"
+    needAccount: "这里登录的账号中没有 %{name}。"
+    notFound: "这里登录的账号中没有 %{name}：请刷新角色列表，或登录它所在的账号。"
+    noName: "游戏日志还没有提到你的角色名，下次升级时就会有。"
+    connect: "连接一次 %{name} 所在的账号，游玩时 POBT 会检查抗性、宝石、天赋和伤害。连接之前只能看等级、死亡和漏掉的奖励。"
+    account: 连接账号
+    paste: 粘贴 BD 代码
+    pasteHint: "粘贴角色现在的 Path of Building 代码。只按这份代码检查，不会自动更新。"
+    check: 检查
+    fine: 以现在的进度看，没有问题。
+    more: "还有 %{n} 项"
+    less: 收起
+    away: "已收起 %{n} 项，重新显示"
+    solved: "已解决：%{what}"
+    snooze: 30 分钟后再提醒
+    dismiss: 本阶段不再提醒
+    buyResist: 搜索首饰
+    openArea: "%{area}"
+    openGuide: 打开攻略
+    noLeague: "还不知道交易站的赛季，请在标题栏选择。"
+    limits: "由 Path of Building 按默认配置计算，战斗中的球、诅咒和各种状态没有算入。首领按它的标准首领、你到过的最高区域等级计算。"
+    life: 生命
+    es: 能量护盾
+    hit: "首领一击 / 你能承受（%{type}）"
+    damage: 每秒伤害
+    afterAct: "打完本章后：%{by}%"
+    and: "、"
+    type:
+      Physical: 物理
+      Fire: 火焰
+      Cold: 冰霜
+      Lightning: 闪电
+      Chaos: 混沌
+    f:
+      oneShot:
+        name: 会被秒杀
+        title: "首领一击就能打死你：%{types}"
+        why: "%{level} 级标准首领一击 %{hit}，超过你能承受的伤害。"
+        next: "打下一个首领前，先补生命和这项抗性。"
+      resist:
+        name: 抗性
+        title: "%{types}抗性太低：%{value}%"
+        why: "以现在的进度，至少要有 %{want}%。"
+        next: "先从戒指、项链和腰带上补。"
+      resistNext:
+        name: 章节后的抗性
+        title: "打完本章，%{types}抗性会降到 %{value}%"
+        why: "完成%{act}后，所有元素抗性 %{by}%。"
+        next: "打本章最终首领前先补上。"
+      underLevel:
+        name: 等级
+        title: "比这个区域低 %{over} 级"
+        why: "你 %{level} 级，区域 %{area} 级：经验变少，也更难命中。"
+        next: "先把一两个区域清完再往前走。"
+      deaths:
+        name: 死亡
+        title: "在这个区域死了 %{n} 次"
+        why: "一直倒在同一个地方。"
+        next: "先回城解决这里列出的问题，或换个地方升级。"
+      life:
+        name: 生命
+        title: "生命 %{life}，攻略要求 %{want}"
+        why: "这是攻略本阶段结束前的要求。"
+        next: "每件防具都尽量带生命。"
+      noSkill:
+        name: 主技能
+        title: "%{gems} 没有伤害"
+        why: "Path of Building 判定它现在用不了。%{reason}"
+        next: "检查武器类型和所需属性。"
+      stage:
+        name: 主技能
+        title: "攻略已经换成 %{gem}"
+        why: "你已到攻略的下一阶段，还在用 %{old}。"
+        next: "先换主技能，再换辅助。"
+      damage:
+        name: 伤害
+        title: 伤害跟不上了
+        why: "现在的伤害只在 %{level} 级以内能保持%{act}时的击杀速度，你面对的是 %{area} 级。"
+        next: "先升主技能宝石，再换武器。"
+      needs:
+        name: 需求
+        title: 需求没有满足
+        why: "%{text}"
+        next: "点一个属性天赋，或换一件带该属性的装备。"
+      links:
+        name: 连结
+        title: "还没连上：%{gems}"
+        why: "攻略本阶段要用，你的等级也够了。"
+        next: "和对应的技能连在一起。"
+      gemLow:
+        name: 主技能宝石
+        title: "%{gems} 只有 %{level} 级，可以到 %{could} 级"
+        why: "它还停留在角色 %{from} 级以前的水平。"
+        next: "升级它，或换一颗等级更高的。"
+      gemReady:
+        name: 可升级的宝石
+        title: "可以升级：%{gems}"
+        why: "经验已经满了。"
+        next: "在游戏里点它旁边的加号。"
+      points:
+        name: 天赋点
+        title: "有 %{n} 点天赋没用"
+        why: "这是最少的数量：只算升级给的点数。"
+        next: "打开天赋树把它们点掉。"
+        nextGuide: "攻略接下来点 %{passives}。"
+      ascend:
+        name: 升华
+        title: 升华点还没拿
+        why: "给升华点的试炼已经过了。"
+        next: "回去打试炼，随时可以补。"
+        nextGuide: "打完试炼后点 %{passives}。"
+      quest:
+        name: 漏掉的奖励
+        title: "漏了永久奖励：%{areas}"
+        why: "在已经打完的章节里，有天赋点或永久加成。"
+        next: "用传送点回去拿，以你现在的等级很快。"
+      weapon:
+        name: 武器
+        title: "武器太旧：%{items}"
+        why: "物品等级 %{level}，还是 %{old} 级以前的；攻击技能全靠武器。"
+        next: "买或做一把你能用的最好底材。"
+      flask:
+        name: 药剂
+        title: "药剂太旧：%{items}"
+        why: "你已经能用需求 %{level} 级的药剂。"
+        next: "回城找商人买大一号的。"
+      empty:
+        name: 空装备栏
+        title: "空着：%{slots}"
+        why: "空一格就少一份生命和抗性。"
+        next: "随便一件带生命或抗性的稀有装备就行。"
+      deadSupport:
+        name: 辅助
+        title: "没有效果：%{gems}"
+        why: "这个辅助对它连着的技能不起作用。"
+        next: "换成攻略里的辅助。"
+      tree:
+        name: 天赋树
+        title: "前面阶段的天赋没点：%{passives}"
+        why: "攻略在本阶段之前就点了它们。"
+        next: "不是有意跳过的话，接下来先点它们。"
   map: 地图
   noMap: 这个区域没有布局图。
   mapHint: "地图来自 Exile UI（Lailloken，MIT），与游戏内地图画法一致。每个区域游戏会随机一种布局：对照刚进区域时的游戏地图（Tab），点选长得一样的那张；如需再往里走一段，继续点选，直到得出完整布局。"

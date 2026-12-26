@@ -76,6 +76,14 @@ player is: filled `primary` with a pin; the area shown: a `primary` ring; a flag
 Under the name, 12pt muted icons of what is there, each named in the legend. What an area gives is a Badge in `up`
 with the same icon.
 
+**The check-up** (`src/leveling/CheckUp.tsx`): a Card under where the player is; its age is always in the title row, in
+`warning` when the site is behind the game. First how the character stands: a bar for each resistance in its damage
+type's colour (`gem-str`, `gem-int`, `warning`, `chart-3`), its value over its cap and what the act's end makes of it;
+the numbers beside. Then what is wrong, the most dangerous first, three at once and the rest a press away: a 40pt
+picture box in the finding's tone and the gems or items it is about, what is wrong in bold, why now muted, the one next
+thing in `primary` after an arrow, its button, then snooze and put away. In the overlay a single line, for 45 s after
+going into an area, once a stage, never where one goes for the boss alone.
+
 **Items and passives.** Wherever an item or a passive is named (a list, a slot, a breakdown's source, the overview),
 pointing at it shows it as the game draws it: an item's `ItemHover` (its card, and beside it what it changes for the
 build: POB's stat comparison, each stat's change in percent and in value, better green, worse red), a passive's

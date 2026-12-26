@@ -24,6 +24,7 @@ pub mod mod_texts;
 pub mod names;
 pub mod patch;
 mod oauth;
+mod pace;
 pub mod pob_update;
 pub mod preset;
 pub mod price_window;
@@ -40,6 +41,7 @@ pub mod tree_layer;
 pub mod trfill;
 pub mod trs;
 pub mod trs_update;
+pub mod watch;
 mod wegame;
 
 use std::{
@@ -1051,6 +1053,18 @@ impl Pob {
         std::thread::spawn(move || {
             let answer = account::active_character(&realm, &name).unwrap_or_else(|e| serde_json::json!({ "error": e }));
             let _ = tx.send(answer.to_string());
+        });
+        rx.await.unwrap_or_default()
+    }
+
+    /// The character being played, as its account has it now, calculated by a Path of Building of its own beside the
+    /// editor's (`watch::snapshot`), off the UI thread and never signing in: JSON, or `{ error }`.
+    pub async fn watch_character(json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            // the classic POB of the other game, drawing its frames, needs the process's folder all along
+            let classic = |dir: &std::path::Path| session().is_some() && lua::loaded_from().is_some_and(|d| d != dir);
+            let _ = tx.send(watch::snapshot(&json, classic).unwrap_or_else(|e| serde_json::json!({ "error": e })).to_string());
         });
         rx.await.unwrap_or_default()
     }

@@ -250,6 +250,7 @@ const CALLBACK_INIT: &str = "OnInit";
 
 pub mod pool;
 pub mod service;
+pub mod watch;
 
 struct Sub {
     rx: mpsc::Receiver<SubMsg>,
