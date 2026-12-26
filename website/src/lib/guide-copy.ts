@@ -58,6 +58,12 @@ export interface GuideCopy {
   zoomHint: string;
   zoomIn: string;
   zoomOut: string;
+  fit: string;
+  fullScreen: string;
+  /** Ends moving the tree with a finger, which then scrolls the page. */
+  treeDone: string;
+  /** What a passive on the tree is. */
+  nodeKind: Record<"normal" | "notable" | "keystone" | "mastery" | "jewel" | "classStart" | "ascStart" | "ascendancy", string>;
   treeKey: [string, string];
   route: string;
   ready: string;
@@ -174,6 +180,10 @@ export const guideCopy: Record<Language, GuideCopy> = {
     zoomHint: "Click, then scroll to zoom and drag to move",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
+    fit: "Back to the view",
+    fullScreen: "Full screen",
+    treeDone: "Done",
+    nodeKind: { normal: "Passive", notable: "Notable", keystone: "Keystone", mastery: "Mastery", jewel: "Jewel socket", classStart: "Class", ascStart: "Ascendancy", ascendancy: "Ascendancy passive" },
     treeKey: ["take now", "taken before"],
     route: "Where to go",
     ready: "Before you go on",
@@ -287,6 +297,10 @@ export const guideCopy: Record<Language, GuideCopy> = {
     zoomHint: "点一下，再滚轮缩放、拖动查看",
     zoomIn: "放大",
     zoomOut: "缩小",
+    fit: "回到视图",
+    fullScreen: "全屏",
+    treeDone: "完成",
+    nodeKind: { normal: "天赋", notable: "核心天赋", keystone: "基石天赋", mastery: "专精", jewel: "珠宝插槽", classStart: "职业", ascStart: "升华", ascendancy: "升华天赋" },
     treeKey: ["现在点", "之前点过"],
     route: "路线",
     ready: "过关前",

@@ -328,6 +328,9 @@ export function pobCode(xml: string): string {
   return out;
 }
 
+/** All a guide ever takes, in either variant. */
+export const wholeWay = (route: Route): { had: number[]; now: number[] } => ({ had: [route.start], now: [...new Set([...VARIANTS.flatMap((v) => Object.values(route.taken[v]).flat()), ...Object.values(route.ascended).flat()])] });
+
 /** What a picture of the tree was made of, to tell one that is behind its guide (scripts/guide-pictures.mjs). */
 export function treeKey(p: { had: number[]; now: number[]; sets?: number[][] }): string {
   let h = 5381;

@@ -93,6 +93,17 @@ them; the site does not build with one missing or a tree behind its guide:
 POB_DIR=… POB2_DIR=… bun scripts/guide-pictures.mjs
 ```
 
+Each names a copy of an installed Path of Building, never the one you play with: Path of Building applies a waiting update
+to its folder as it starts, and asks for the next. A copy whose `manifest.xml` has neither `platform` nor `branch` on its
+`<Version>` does neither.
+
+A page draws the passive tree itself, with the editor's own code (`src/editor/pages/tree`: `layout.ts`, `view.ts`,
+`paint.ts`, `detail.ts`), from `game/<game>/tree`, which all guides of a game share: `tree.json` (where everything is),
+`words.<language>.json` (the passives' names and stats) and the tree's images laid out on sheets by where they are drawn
+(`scripts/guide-tree.mjs`), each at its size, a half and a quarter, and all of them small in `mini.webp`. A page loads the
+small ones when the tree comes near the screen, then the sheets it draws. `<guide>.webp` is the one picture of a guide's
+way that shows until then, and with no script.
+
 They are all in `website/public/game`. Without that folder the pages draw their own marks.
 
 The leagues the trade links open are in `website/src/lib/leagues.json`, by `bun scripts/guide-leagues.mjs`; the site's tests

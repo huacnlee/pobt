@@ -1,20 +1,46 @@
 // What scripts/guide-pictures.mjs makes the website's pictures of, for the build guides of one game (GAME, "poe1" or
 // "poe2"), written to GUIDE_PICTURES/<game>.json: the passive tree's art and places as the editor's tree has them
-// for each class (service/tree.lua `art`, `geometry`), and where each picture is kept of the gems, items, passives and ascendancies the
+// (service/tree.lua `art`, `geometry`), every passive's name and stats in English and the languages of the dictionary the
+// pages show, where the tree shows the ascendancy of each build of GUIDE_BUILDS (`{ ascendancy: code }`), and where each picture is kept of the gems, items, passives and ascendancies the
 // guides name (art.rs, tree_icons.rs). Skipped without GUIDE_PICTURES; the pictures are downloaded once.
 use pobt_native::{
     art,
     host::service::{request, start, status},
+    translate::Dictionary,
     tree_icons,
 };
 use serde_json::{Map, Value, json};
 use std::path::PathBuf;
 
-fn call(op: &str, arg: Value) -> Value {
+fn call(op: &str, args: Value) -> Value {
     let rt = tokio::runtime::Builder::new_current_thread().build().unwrap();
-    let v: Value = serde_json::from_str(&rt.block_on(request(op.into(), arg.to_string()))).unwrap();
+    let v: Value = serde_json::from_str(&rt.block_on(request(op.into(), args.to_string()))).unwrap();
     assert!(v.get("err").is_none(), "{op}: {v}");
     v["ok"].clone()
+}
+
+/// Each passive's words, by its id: `name` and `stats` in English, then `own`: the same by language, a line the dictionary
+/// has not as null. A mastery's stats are its effects', in the tree's order.
+fn words(ids: &[Value]) -> Value {
+    let dicts = ["zh-rCN", "zh-rTW"].map(|l| (l, Dictionary::load(l)));
+    let mut out = Map::new();
+    for id in ids {
+        let n = call("mcp.node", json!({ "id": id }));
+        let list = |v: &Value| v.as_array().cloned().unwrap_or_default();
+        let mut stats = list(&n["stats"]);
+        for e in list(&n["effects"]) {
+            stats.extend(list(&e["stats"]));
+        }
+        // a text of several lines is several stats
+        let stats: Vec<&str> = stats.iter().flat_map(|s| s.as_str().unwrap().lines()).collect();
+        let name = n["name"].as_str().unwrap();
+        let own: Map<String, Value> = dicts
+            .iter()
+            .map(|(l, d)| (l.to_string(), json!({ "name": d.translate(name), "stats": stats.iter().map(|s| d.translate(s)).collect::<Vec<_>>() })))
+            .collect();
+        out.insert(id.to_string(), json!({ "name": name, "stats": stats, "own": own }));
+    }
+    out.into()
 }
 
 #[test]
@@ -74,14 +100,18 @@ fn guide_pictures() {
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
     call("new", json!({}));
-    // the tree as each class of the guides sees it: some of Path of Exile 2's passives are others for a class
-    let mut trees = Map::new();
-    for route in list("routes").values() {
-        let own = route["ascended"].as_object().unwrap().values().flat_map(|a| a.as_array().unwrap()).next().expect("an ascendancy passive");
-        call("tree.click", json!({ "id": own, "choice": "continue" }));
-        let class = call("tree.read", json!({}))["classId"].to_string();
-        trees.insert(class, json!({ "art": call("tree.art", json!({})), "geometry": call("tree.geometry", json!({})) }));
+    let (art, geometry) = (call("tree.art", json!({})), call("tree.geometry", json!({})));
+    let words = words(geometry["nodes"]["id"].as_array().unwrap());
+    let builds: Map<String, Value> = serde_json::from_str(&std::fs::read_to_string(std::env::var("GUIDE_BUILDS").expect("GUIDE_BUILDS")).unwrap()).unwrap();
+    let mut shifts = Map::new();
+    for (ascendancy, code) in builds {
+        call("open", json!({ "code": code, "name": "guide" }));
+        call("settle", json!({}));
+        let shift = call("tree.read", json!({}))["ascShift"].clone();
+        // Path of Exile's tree has each ascendancy in one place only
+        assert!(shift.is_object() || !poe2, "{ascendancy}: not shown in its class's portrait");
+        shifts.insert(ascendancy, shift);
     }
-    let made = json!({ "gems": gems, "items": items, "passives": passives, "classes": classes, "trees": trees });
+    let made = json!({ "gems": gems, "items": items, "passives": passives, "classes": classes, "art": art, "geometry": geometry, "words": words, "shifts": shifts });
     std::fs::write(out.join(format!("{game}.json")), made.to_string()).unwrap();
 }

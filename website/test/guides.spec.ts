@@ -165,7 +165,8 @@ describe("the choice of a guide", () => {
 
 test("no picture for a phone or a page is heavy", () => {
   if (!pictures) return;
-  for (const f of readdirSync(join(dist, "game"), { recursive: true, withFileTypes: true })) if (f.name.endsWith(".webp")) expect(statSync(join(f.parentPath, f.name)).size, f.name).toBeLessThan(200 * 1024);
+  // the tree's sheets of images are loaded as they are drawn: tree.spec.ts
+  for (const f of readdirSync(join(dist, "game"), { recursive: true, withFileTypes: true })) if (f.name.endsWith(".webp") && !/^(\d+(-\d)?|mini)\.webp$/.test(f.name)) expect(statSync(join(f.parentPath, f.name)).size, f.name).toBeLessThan(200 * 1024);
 });
 
 test("the leagues of the trade links are not old", () => {

@@ -1,53 +1,44 @@
 ---
-// A stage's part of the passive tree: the game's own tree as Path of Building draws it, the way of the stage lit, the
-// passives the stage names numbered as in the list beside it, each with its card. A click opens it to the wheel and to
-// dragging (scripts/tree.ts). Without the game's pictures, the drawn one (Tree.astro).
-import { namesOf, type Stage, type Variant } from '../../../src/leveling/core/builds';
+// The passive tree of a guide's page, one for all its chapters: the game's own, drawn on a canvas by the app's code
+// (scripts/tree.ts), which puts it in the `.tree-slot` of the chapter shown and lights that chapter's passives. Until
+// it is drawn, and with no script, a picture of the guide's whole way. Without the game's art, the drawn shapes
+// (Tree.astro).
+import '../styles/tree.css';
 import type { Guide } from '../lib/guides';
-import { treePicture } from '../lib/pictures';
+import { treeOf } from '../lib/guide-tree';
+import { treeFiles } from '../lib/pictures';
 import Tree from './Tree.astro';
 
 interface Props {
   g: Guide;
-  s: Stage;
-  v: Variant;
-  /** The passives to number, in order. */
-  names: string[];
-  ascend?: boolean;
 }
-const { g, s, v, names, ascend = false } = Astro.props;
+const { g } = Astro.props;
 const { t } = g;
-const route = g.refs.routes[g.b.id]!;
-const kinds = ascend ? (['ascend'] as const) : (['part', 'whole'] as const);
-const pictures = kinds.map((kind) => ({ kind, p: treePicture(g.b, route, s, v, kind) }));
-const own = new Set(namesOf(g.b).passive);
-const alt = (ascend ? t.ascendAlt : t.treeAlt)(names.map(g.passive).join(t.sep));
+const files = treeFiles(g.b, g.refs);
+const alt = t.treeAlt([...new Set(g.b.stages.flatMap((s) => s.passives.flatMap((p) => p.names)))].map(g.passive).join(t.sep));
 ---
 {
-  pictures[0]!.p ? (
-    <div class:list={['view', { ascend }]}>
-      {!ascend && (
-        <div class="view-kind js" role="group">
-          <button type="button" data-show="part" aria-pressed="true">{t.part}</button>
-          <button type="button" data-show="whole" aria-pressed="false">{t.wholeTree}</button>
-        </div>
-      )}
-      <div class="stage-view" title={t.zoomHint}>
-        <div class="pan">
-          {pictures.map(({ kind, p }) => (
-            <div class="sheet-of" data-kind={kind} hidden={kind === 'whole'}>
-              <img src={p!.src} srcset={p!.srcset} sizes={ascend ? '(max-width: 760px) 100vw, 360px' : '(max-width: 760px) 100vw, 700px'} width={p!.w} height={p!.h} alt={alt} loading="lazy" decoding="async" />
-              {Object.entries(p!.spots).filter(([n]) => own.has(n)).map(([n, [x, y]]) => {
-                const number = names.indexOf(n) + 1;
-                return <span class:list={['spot', { numbered: number > 0 }]} style={`left:${x}%;top:${y}%`} data-ref={`passive:${n}`}>{number || ''}</span>;
-              })}
-            </div>
-          ))}
-        </div>
+  files ? (
+    <div class="live-tree" id="tree" data-close={t.close} data-full={t.fullScreen}>
+      <canvas tabindex="0" role="img" aria-label={alt} />
+      <img class="still" src={files.still.src} width={files.still.w} height={files.still.h} alt={alt} loading="lazy" decoding="async" />
+      <span class="tree-at" aria-hidden="true" />
+      <p class="tree-hint js" hidden>{t.zoomHint}</p>
+      <div class="tree-views js" role="group" aria-label={t.passives}>
+        <button type="button" data-view="part" aria-pressed="true">{t.part}</button>
+        <button type="button" data-view="ascend" aria-pressed="false" hidden>{t.ascend}</button>
+        <button type="button" data-view="whole" aria-pressed="false">{t.wholeTree}</button>
       </div>
-      <div class="view-zoom js"><button type="button" data-zoom="in" aria-label={t.zoomIn}>+</button><button type="button" data-zoom="out" aria-label={t.zoomOut}>−</button></div>
+      <div class="tree-tools js">
+        <button type="button" data-tool="full" aria-label={t.fullScreen} title={t.fullScreen} aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" /></svg></button>
+        <button type="button" data-tool="fit" aria-label={t.fit} title={t.fit}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M10 3v14M6 7l-3 3 3 3M14 7l3 3-3 3M7 6l3-3 3 3M7 14l3 3 3-3" /></svg></button>
+        <button type="button" data-tool="in" aria-label={t.zoomIn} title={t.zoomIn}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" /></svg></button>
+        <button type="button" data-tool="out" aria-label={t.zoomOut} title={t.zoomOut}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" /></svg></button>
+      </div>
+      <button type="button" class="tree-done js" hidden>{t.treeDone}</button>
+      <script is:inline type="application/json" id="tree-data" set:html={JSON.stringify({ ...treeOf(g, files.root), kinds: t.nodeKind }).replace(/</g, '\\u003c')} />
     </div>
   ) : (
-    !ascend && <div class="view"><Tree shapes={g.tree(s, v, 720, 460)} alt={alt} numbers={names} /></div>
+    <Tree shapes={g.tree(null, 'start', 1080, 640)} alt={alt} class="drawn-tree" />
   )
 }
