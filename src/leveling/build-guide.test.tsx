@@ -46,23 +46,29 @@ test("with no log: a build is chosen, its variant and stages read, a step ticked
   expect(texts.some((s) => s.includes("Manaforged Arrows: reward of The Caged Brute, Act 1"))).toBe(true);
   // a league's start names bases, not the uniques bought with currency
   expect(texts).toContain("Short Bow");
-  expect(texts).not.toContain("Silverbranch");
+  expect(app.shows("id:buy-Silverbranch")).toBe(false);
   // a step done stays ticked, until all are unticked
   await app.press("label:The Tidal Island: kill Hailrake for Mirage Archer.");
   await app.waitFor("Untick all steps", { timeout: 3000 });
+  // the page's head: what the build asks for, and what is done next with its button
+  expect(app.shows("id:build-next")).toBe(true);
+  const before = JSON.parse(app.storage()["leveling.build"]!).done.length;
+  await app.press("id:next-done");
+  await app.waitUntil(() => JSON.parse(app.storage()["leveling.build"]!).done.length === before + 1, { timeout: 3000 });
   await app.press("label:Untick all steps");
   await app.waitUntil(() => !app.texts().includes("Untick all steps"), { timeout: 3000 });
   await app.press("id:variant-rich");
-  await app.waitFor("Silverbranch", { timeout: 3000 });
+  await app.waitFor("id:buy-Silverbranch", { timeout: 3000 });
   await app.press("id:stage-late");
-  await app.waitFor("Crystallised Omniscience", { timeout: 3000 });
+  await app.waitFor("id:buy-Crystallised Omniscience", { timeout: 3000 });
   expect(app.texts()).toContain("Vaal Ice Shot");
-  // the setup alone leaves the steps and the advice out
+  // the whole setup on one screen opens over the stage, and is copied as a Path of Building code of every stage
+  expect(app.shows("id:build-setup")).toBe(false);
+  await app.press("id:show-setup");
+  await app.waitFor("id:build-setup", { timeout: 3000 });
+  await app.press("id:copy-code");
+  await app.waitFor("Copied", { timeout: 3000 });
   expect(app.shows("id:build-steps")).toBe(true);
-  await app.press("id:show-brief");
-  await app.waitUntil(() => !app.shows("id:build-steps"), { timeout: 3000 });
-  expect(app.shows("id:build-links")).toBe(true);
-  expect(app.shows("id:build-wrong")).toBe(false);
   // kept for the next run
   expect(JSON.parse(app.storage()["leveling.build"]!)).toMatchObject({ view: "guide", brief: true, done: [], poe1: { build: "poe1-deadeye-ice-shot", variant: "rich", stage: "late" } });
 });
@@ -73,13 +79,13 @@ test("beside the campaign: the player's stage, the steps of their area, and the 
   await app.waitFor("Ice Shot Deadeye, one button · Act 1", { timeout: 5000 });
   // The Tidal Island's page has the guide's step there
   await app.press("id:route-1_1_2a");
-  await app.waitUntil(() => app.texts().some((s) => s.includes("kill Hailrake for")), { timeout: 5000 });
+  await app.waitFor("label:The Tidal Island: kill Hailrake for Mirage Archer.", { timeout: 5000 });
   await app.press("id:build-open");
   await app.waitFor("id:build-guide", { timeout: 5000 });
   expect(app.texts()).toContain("You are here");
 });
 
-test("in Simplified Chinese on Tencent's realm: Tencent's names, and that its client may be behind", async () => {
+test("in Simplified Chinese on Tencent's realm: Tencent's names", async () => {
   const app = await start({ game: "Poe2", locale: "zh-CN", storage: { "market.realm": JSON.stringify({ poe1: "tencent", poe2: "tencent-poe2" }) }, chosen: MERCENARY });
   await app.waitFor("佣兵冰喷", { timeout: 15000 });
   await app.waitFor("永冻弩箭", { timeout: 5000 });
@@ -87,7 +93,6 @@ test("in Simplified Chinese on Tencent's realm: Tencent's names, and that its cl
   expect(texts).toContain("碎裂弹药");
   expect(texts).toContain("武器组 1");
   expect(texts).toContain("佣兵 · 战术家");
-  expect(app.shows("id:build-tencent")).toBe(true);
   expect(texts.some((s) => s.includes("国服"))).toBe(false);
 });
 

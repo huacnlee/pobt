@@ -1,0 +1,312 @@
+{
+ "link": {
+  "name": {
+   "en": "link",
+   "zh-rCN": "连线"
+  },
+  "text": {
+   "en": "Gems in sockets joined by a line act on each other: supports change the skill they are linked to, nothing else.",
+   "zh-rCN": "孔与孔之间有线相连，里面的宝石才互相起作用：辅助只影响和它连着的技能。"
+  }
+ },
+ "support": {
+  "name": {
+   "en": "support gem",
+   "zh-rCN": "辅助宝石"
+  },
+  "text": {
+   "en": "A gem that does nothing alone and makes the skill it is with better.",
+   "zh-rCN": "单独没用、用来强化技能的宝石。"
+  }
+ },
+ "uncut": {
+  "name": {
+   "en": "uncut gem",
+   "zh-rCN": "未切割宝石"
+  },
+  "text": {
+   "en": "Path of Exile 2 drops blank gems. Right-click one and choose the skill or the support it becomes; its level limits the choice.",
+   "zh-rCN": "流放之路2掉的是空白宝石，右键点它，选择做成哪个技能或辅助，等级决定能选什么。"
+  }
+ },
+ "weaponset": {
+  "name": {
+   "en": "weapon set",
+   "zh-rCN": "武器组"
+  },
+  "text": {
+   "en": "You carry two sets of weapons. Each skill can be tied to one of them, and the game changes weapons as you press the skill. Some passive points can be spent for one set only.",
+   "zh-rCN": "角色有两组武器。每个技能可以绑定一组，按技能时游戏自动换武器。部分天赋点可以只给其中一组用。"
+  }
+ },
+ "spirit": {
+  "name": {
+   "en": "Spirit",
+   "zh-rCN": "精魂"
+  },
+  "text": {
+   "en": "What skills that are always on take a share of. Quests in the campaign raise it.",
+   "zh-rCN": "常开技能占用的资源，剧情任务会增加上限。"
+  }
+ },
+ "freeze": {
+  "name": {
+   "en": "freeze",
+   "zh-rCN": "冰冻"
+  },
+  "text": {
+   "en": "Cold hits fill a bar; once full, the enemy stands still for a while and does nothing.",
+   "zh-rCN": "冰霜伤害积满槽后，敌人会定住一段时间，什么也做不了。"
+  }
+ },
+ "consume": {
+  "name": {
+   "en": "consume",
+   "zh-rCN": "消耗"
+  },
+  "text": {
+   "en": "Some skills use up a freeze for a big effect. In 1.0 a rare's freeze can be used twice and a unique boss's three times.",
+   "zh-rCN": "有些技能会用掉冰冻换取强力效果。1.0 起，稀有怪的冰冻能用两次，传奇首领能用三次。"
+  }
+ },
+ "exposure": {
+  "name": {
+   "en": "exposure",
+   "zh-rCN": "曝露"
+  },
+  "text": {
+   "en": "Lowers an enemy's resistance to fire, cold and lightning, so everything elemental hits harder.",
+   "zh-rCN": "降低敌人的火、冰、电抗性，所有元素伤害都会变高。"
+  }
+ },
+ "resist": {
+  "name": {
+   "en": "resistance",
+   "zh-rCN": "抗性"
+  },
+  "text": {
+   "en": "How much of fire, cold, lightning or chaos damage you do not take. It stops at 75%. The campaign lowers yours as you go on.",
+   "zh-rCN": "减少受到的火、冰、电、混沌伤害，上限 75%。剧情越往后，角色的抗性会被扣得越多。"
+  }
+ },
+ "ascendancy": {
+  "name": {
+   "en": "ascendancy",
+   "zh-rCN": "升华"
+  },
+  "text": {
+   "en": "A second, smaller passive tree of your class. You get its points by finishing trials.",
+   "zh-rCN": "职业专属的小天赋树，完成试炼得到点数。"
+  }
+ },
+ "notable": {
+  "name": {
+   "en": "notable passive",
+   "zh-rCN": "核心天赋"
+  },
+  "text": {
+   "en": "The larger passives with a name. Guides steer by them; the small ones between are only the way.",
+   "zh-rCN": "天赋树上有名字的大点。攻略按它们指路，中间的小点只是路。"
+  }
+ },
+ "anoint": {
+  "name": {
+   "en": "anoint",
+   "zh-rCN": "涂油"
+  },
+  "text": {
+   "en": "Use three oils on an amulet and it gives you one notable passive without walking to it.",
+   "zh-rCN": "在项链上用三种油，直接获得一个核心天赋，不用在树上走过去。"
+  }
+ },
+ "quality": {
+  "name": {
+   "en": "quality",
+   "zh-rCN": "品质"
+  },
+  "text": {
+   "en": "Up to 20% on an item or a gem, for a bonus of its own.",
+   "zh-rCN": "装备或宝石的额外加成，一般最高 20%。"
+  }
+ },
+ "base": {
+  "name": {
+   "en": "base",
+   "zh-rCN": "底子"
+  },
+  "text": {
+   "en": "The kind of item before its modifiers. Better bases need a higher level.",
+   "zh-rCN": "装备没有词缀时的种类，越好的底子要求等级越高。"
+  }
+ },
+ "mark": {
+  "name": {
+   "en": "mark",
+   "zh-rCN": "印记"
+  },
+  "text": {
+   "en": "A curse for one enemy at a time, for rares and bosses.",
+   "zh-rCN": "同时只能挂在一个敌人身上的诅咒，用来打精英和首领。"
+  }
+ },
+ "aura": {
+  "name": {
+   "en": "aura",
+   "zh-rCN": "光环"
+  },
+  "text": {
+   "en": "A skill you turn on once and keep. It holds back a share of your mana for as long as it is on.",
+   "zh-rCN": "开一次就一直生效的技能，开着的时候会占住一部分魔力。"
+  }
+ },
+ "herald": {
+  "name": {
+   "en": "herald",
+   "zh-rCN": "捷"
+  },
+  "text": {
+   "en": "An always-on skill that makes killed enemies burst and hit the ones near them.",
+   "zh-rCN": "常开技能，让打死的怪炸开并伤到旁边的怪。"
+  }
+ },
+ "trigger": {
+  "name": {
+   "en": "trigger",
+   "zh-rCN": "触发"
+  },
+  "text": {
+   "en": "The skill goes off by itself when its condition is met; you do not press it.",
+   "zh-rCN": "满足条件后技能自己放出来，不用按键。"
+  }
+ },
+ "charges": {
+  "name": {
+   "en": "charges",
+   "zh-rCN": "球"
+  },
+  "text": {
+   "en": "Small stacks that last some seconds. Frenzy charges give speed and damage, power charges give crit chance.",
+   "zh-rCN": "持续几秒的叠加增益。狂怒球加速度和伤害，暴击球加暴击率。"
+  }
+ },
+ "crit": {
+  "name": {
+   "en": "critical strike",
+   "zh-rCN": "暴击"
+  },
+  "text": {
+   "en": "A hit with extra damage. It pays only when both its chance and its multiplier are high.",
+   "zh-rCN": "有几率打出的高额伤害，几率和倍率都高才划算。"
+  }
+ },
+ "suppress": {
+  "name": {
+   "en": "spell suppression",
+   "zh-rCN": "法术压制"
+  },
+  "text": {
+   "en": "A chance to take much less from a spell. It is worth having once it is near 100%.",
+   "zh-rCN": "有几率大幅减少受到的法术伤害，接近 100% 才算成型。"
+  }
+ },
+ "evasion": {
+  "name": {
+   "en": "evasion",
+   "zh-rCN": "闪避"
+  },
+  "text": {
+   "en": "A chance for attacks to miss you. What does hit, hits in full.",
+   "zh-rCN": "让敌人的攻击打空的几率，但打中的那一下是全额的。"
+  }
+ },
+ "deflect": {
+  "name": {
+   "en": "deflection",
+   "zh-rCN": "偏斜"
+  },
+  "text": {
+   "en": "A chance to take less from a hit that evasion did not stop.",
+   "zh-rCN": "闪避没躲开的那一下，有几率减少伤害。"
+  }
+ },
+ "lab": {
+  "name": {
+   "en": "Labyrinth",
+   "zh-rCN": "帝王试炼"
+  },
+  "text": {
+   "en": "A run of traps and a boss, four in the game. Each gives two ascendancy points. Six small trials found in the acts open the first.",
+   "zh-rCN": "机关加首领的副本，一共四档，每档给两点升华。先在各章找到六个小试炼，第一档才会开。"
+  }
+ },
+ "bandits": {
+  "name": {
+   "en": "bandits",
+   "zh-rCN": "盗贼"
+  },
+  "text": {
+   "en": "An act 2 quest: help one of three bandits, or kill all for passive points. It can be changed later.",
+   "zh-rCN": "第二章的任务：在三个盗贼里帮一个，或者全杀换天赋点。之后还能改。"
+  }
+ },
+ "pantheon": {
+  "name": {
+   "en": "pantheon",
+   "zh-rCN": "万神殿"
+  },
+  "text": {
+   "en": "Small defences chosen from gods you have killed: one major and one minor. Change them in any town.",
+   "zh-rCN": "击败神灵后解锁的小型防御加成，主神次神各选一个，在城里随时换。"
+  }
+ },
+ "rage": {
+  "name": {
+   "en": "rage",
+   "zh-rCN": "怒火"
+  },
+  "text": {
+   "en": "Builds up while you fight and adds attack damage; it drains away when you stop.",
+   "zh-rCN": "战斗中积累，提高攻击伤害，停手后会流失。"
+  }
+ },
+ "surrounded": {
+  "name": {
+   "en": "surrounded",
+   "zh-rCN": "被包围"
+  },
+  "text": {
+   "en": "You count as surrounded when enough enemies are close by. Some passives and items reward it.",
+   "zh-rCN": "身边敌人够多时的状态，有些天赋和装备会因此变强。"
+  }
+ },
+ "pin": {
+  "name": {
+   "en": "pin",
+   "zh-rCN": "定身"
+  },
+  "text": {
+   "en": "Enough hits hold an enemy in place for a moment.",
+   "zh-rCN": "打满一定次数后，敌人会被钉在原地一会儿。"
+  }
+ },
+ "sixlink": {
+  "name": {
+   "en": "six links",
+   "zh-rCN": "六连"
+  },
+  "text": {
+   "en": "Six sockets all joined, on body armour or a two-handed weapon: one skill with five supports, the most there is.",
+   "zh-rCN": "胸甲或双手武器上六个孔全部相连：一个技能带五个辅助，是上限。"
+  }
+ },
+ "maps": {
+  "name": {
+   "en": "maps",
+   "zh-rCN": "异界地图"
+  },
+  "text": {
+   "en": "What you play after the campaign: areas opened with an item. The higher the tier, the harder and the richer.",
+   "zh-rCN": "剧情结束后的内容：用道具打开的区域，阶级越高越难，收益也越高。"
+  }
+ }
+}

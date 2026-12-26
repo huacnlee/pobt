@@ -861,9 +861,6 @@ leveling:
     variant: Variant
     start: League start
     rich: With currency
-    show: Show
-    full: Full guide
-    brief: Setup only
     stages: Stages
     levels: "Level %{from} to %{to}"
     here: You are here
@@ -873,15 +870,13 @@ leveling:
     passives: Passives
     wrong: What goes wrong
     about: The build
-    rotation: Buttons
+    rotation: What to press
     mechanics: How it works
-    ascendancy: Ascendancy
     judge: Is it for you
     strengths: Strengths
     weaknesses: Weaknesses
     unverified: Not verified
     checked: "Checked for %{patch} on %{date}"
-    tencent: "This guide is for %{patch}. Tencent's client may not have all of it yet; its names and trade links are Tencent's."
     set: "Weapon set %{n}"
     again: Untick all steps
     open: Open the guide
@@ -897,6 +892,51 @@ leveling:
     uncutSpirit: "uncut Spirit gem of level %{n} or more"
     uncutSupport: "uncut support gem of level %{n} or more"
     fromAscendancy: given by the ascendancy
+    next: Do this next
+    done: Done
+    stageDone: "Everything in this stage is done."
+    go: "Go to %{stage}"
+    spike: Where you get stronger
+    ready: Before you go on
+    why: Why it is built this way
+    first: What to get first
+    compare: League start and with currency, side by side
+    difficulty: How hard it is
+    cost: What it costs
+    online: When it comes together
+    linksHint: A dot marks a gem that is new here. Press a gem to find it on the trade site.
+    passivesHint: What to take in this stage is gold.
+    gone: "No longer needed: %{names}"
+    optional: When a socket is free
+    instead: Not found?
+    new: New in this stage
+    treeAlt: "The passive tree of this stage: %{names}"
+    isSkill: Skill gem
+    isSupport: Support gem
+    whole: Whole setup
+    setup: "Whole setup: %{stage}"
+    copyCode: Copy as a Path of Building code
+    copyLinks: Copy gem links
+    copyGear: Copy gear and trade links
+    copyHint: The code has the gems and the passive tree of every stage, each as a loadout.
+    copied: Copied
+    fire: Fire
+    cold: Cold
+    lightning: Lightning
+    chaos: Chaos
+    slot:
+      weapon: Weapon
+      helmet: Helmet
+      offhand: Off hand
+      amulet: Amulet
+      body: Body
+      ring: Rings
+      gloves: Gloves
+      belt: Belt
+      boots: Boots
+      flask: Flasks
+      charm: Charms
+      jewel: Jewels
   map: Map
   noMap: No map of this area's layout.
   mapHint: "The maps are Exile UI's (Lailloken, MIT), as the game draws its map. The game makes one of an area's layouts: press the picture that looks like your map (the in-game map, Tab) where you came in, then further in if asked, down to the whole layout."

@@ -1,5 +1,5 @@
-//! Pictures of passives outside the tree (the build guides), cut out of the art of the passive tree in the user's Path
-//! of Building, each kept in the cache: Path of Exile's are parts of `skills-3.jpg` (`sprites.lua` says where), Path of
+//! Pictures of passives and of ascendancies ("ClassesDeadeye") outside the tree (the build guides), cut out of the art
+//! of the passive tree in the user's Path of Building, each kept in the cache: Path of Exile's are parts of `skills-3.jpg` (`sprites.lua` says where), Path of
 //! Exile 2's are layers of its `skills_*.dds.zst` (`tree.json`'s `ddsCoords`, counted from 1).
 
 use std::{
@@ -36,7 +36,7 @@ fn kept(tree: &Path, icon: &str) -> PathBuf {
 
 /// Where `icon` is in the largest section of `sprites.lua` that has it: x, y, width, height.
 fn sprite(lua: &str, icon: &str) -> Option<[u32; 4]> {
-    ["keystoneActive", "notableActive", "normalActive"].iter().find_map(|section| {
+    ["keystoneActive", "notableActive", "normalActive", "ascendancy"].iter().find_map(|section| {
         let from = lua.find(&format!("[\"{section}\"]"))?;
         // the next section's file starts after this one's coordinates
         let body = &lua[from..];
@@ -55,12 +55,15 @@ fn sprite(lua: &str, icon: &str) -> Option<[u32; 4]> {
 
 fn from_sprites(tree: &Path, icons: &[&str]) -> Vec<Option<RgbaImage>> {
     let lua = std::fs::read_to_string(tree.join("sprites.lua")).unwrap_or_default();
-    let Some(sheet) = crate::images::decode(&tree.join("skills-3.jpg")) else { return vec![None; icons.len()] };
+    // an ascendancy's own art is on a sheet of its own
+    let mut sheets: HashMap<&str, Option<RgbaImage>> = HashMap::new();
     icons
         .iter()
         .map(|icon| {
             let [x, y, w, h] = sprite(&lua, icon)?;
-            (w > 0 && h > 0 && x + w <= sheet.width() && y + h <= sheet.height()).then(|| image::imageops::crop_imm(&sheet, x, y, w, h).to_image())
+            let file = if icon.starts_with("Classes") { "ascendancy-3.webp" } else { "skills-3.jpg" };
+            let sheet = sheets.entry(file).or_insert_with(|| crate::images::decode(&tree.join(file))).as_ref()?;
+            (w > 0 && h > 0 && x + w <= sheet.width() && y + h <= sheet.height()).then(|| image::imageops::crop_imm(sheet, x, y, w, h).to_image())
         })
         .collect()
 }
@@ -70,7 +73,7 @@ fn from_layers(tree: &Path, icons: &[&str]) -> Vec<Option<RgbaImage>> {
     let json: serde_json::Value = std::fs::read(tree.join("tree.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
     let Some(files) = json["ddsCoords"].as_object() else { return out };
     // each icon from the file with the largest pictures that has it
-    let mut arts: Vec<&String> = files.keys().filter(|f| f.starts_with("skills_")).collect();
+    let mut arts: Vec<&String> = files.keys().filter(|f| f.starts_with("skills_") || f.starts_with("ascendancy-background_")).collect();
     let side = |f: &str| f.split('_').nth(1).and_then(|s| s.parse::<u32>().ok()).unwrap_or(0);
     arts.sort_by_key(|f| std::cmp::Reverse(side(f)));
     for file in arts {
@@ -122,6 +125,13 @@ mod tests {
             for (icon, file) in icons.iter().zip(found) {
                 let (w, h) = image::image_dimensions(file.unwrap_or_else(|| panic!("{game}: no picture of {icon}"))).unwrap();
                 assert!(w >= 20 && h >= 20, "{icon}: {w}x{h}");
+            }
+            // the picture at a guide's head
+            let art: Vec<String> = refs[game]["classes"].as_object().unwrap().keys().map(|a| format!("Classes{a}")).collect();
+            for (name, file) in art.iter().zip(pictures(&dir, refs[game]["tree"].as_str().unwrap(), &art)) {
+                let (w, h) = image::image_dimensions(file.unwrap_or_else(|| panic!("{game}: no picture of {name}"))).unwrap();
+                eprintln!("{name}: {w}x{h}");
+                assert!(w >= 400 && h >= 400, "{name}: {w}x{h}");
             }
         }
     }

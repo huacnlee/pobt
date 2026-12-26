@@ -23,12 +23,16 @@ the names: do not write them down. The types, each field described, are in `src/
 | `format`, `id`, `game` | `1`, the file's name, `poe1` or `poe2` |
 | `patch`, `checked` | The game version it was checked for, and the day |
 | `class`, `ascendancy`, `icon` | In English; `icon` is the gem that stands for the build |
-| `name`, `summary`, `suits` | What it is called, how it works in two sentences, who it is for |
+| `name`, `promise`, `summary`, `suits` | What it is called, the build in one line, how it works in two sentences, who it is for |
+| `facts` | A sentence each: `difficulty`, `cost`, `online` (when it comes together) |
+| `why` | Why it is built this way: `what` was chosen, and `because` |
 | `strengths`, `weaknesses` | A line each |
 | `rotation` | What is pressed: `when`, `gems`, `how` |
 | `mechanics` | How the skills work together: what one forgets between leagues |
-| `ascend` | Ascendancy passives in order: `names`, `when`, `why` |
+| `ascend` | Ascendancy passives in order: `names`, `when`, `why`, the `stage` by whose end they are taken, what is refunded for them (`drop`) |
 | `variants` | What `start` (a league's start) and `rich` (with currency) mean for this build |
+| `compare` | The two variants side by side: `what`, `start`, `rich` |
+| `first` | What to get first, in order |
 | `stages` | See below |
 | `unverified` | What you could not check, said to the reader |
 
@@ -37,16 +41,20 @@ A stage has an `id`, a `name`, the levels it runs `from` and `to`, its `acts` (n
 | Field | What it holds |
 | --- | --- |
 | `links` | `gems` linked together (the skill first, or in Path of Exile a trigger support), their `role`; `set`: Path of Exile 2's weapon set; `optional` |
-| `passives` | `names` of notables and keystones to head for, and `why` |
-| `gear` | A `slot`, what to `want`; `uniques` and `bases` by name; `search`: a trade category, `stats` as `type\|text` of the trade site's list, and how many of them at least |
+| `passives` | `names` of notables and keystones to head for, and `why`; `anoint` for one an amulet is anointed with. The way to them through the tree, and its picture, are made from the names |
+| `gear` | Where it is worn (`at`, places of the equipment: `weapon`, `body`…), a `slot`'s name, what to `want`; `instead`: what to do without it, always with a unique; `uniques` and `bases` by name; `search`: a trade category, `stats` as `type\|text` of the trade site's list, and how many of them at least |
 | `steps` | What to do, each with an `id` that stays the same (the reader's ticks are kept by it) |
+| `spike` | What makes the character much stronger in this stage |
+| `ready` | What to `have` `before` which boss or door |
+| `targets` | Only what a source says: resistances, life, energy shield, damage, with the `source` |
 | `wrong` | A common `problem` and its `fix` |
 
 An entry of these takes `"only": "start"` or `"only": "rich"` when it is one variant's; else it shows in both.
 
 A text is `{ "en": …, "zh-rCN": … }`. In it, name things as `{gem:Ice Shot}`, `{passive:Multishot}`,
 `{unique:Goldrim}`, `{base:Spine Bow}` or `{area:1_1_2}` (an id of `data/<game>.json`): they show in the game's own
-words, an area as a way to its page. Both languages must name the same things.
+words with their picture, an area as a way to its page. A word a new player does not know is `{term:freeze}`, explained in
+`src/leveling/data/terms.json`; each gem a guide uses has a line in plain words in `src/leveling/data/gem-notes.json`. Both languages must name the same things.
 
 ## Rules the test checks
 
@@ -55,6 +63,8 @@ words, an area as a way to its page. Both languages must name the same things.
 - No gem, unique or base before its level. At a league's start, no Path of Exile gem before the act in which a quest gives
   it to the class or a vendor sells it.
 - A link has at most six gems, none twice, and one skill; a Path of Exile character has 24 sockets.
+- The way to the passives takes no more points than a character of the stage has.
+- A unique says what to do without it.
 - Each stage has links, passives, gear, steps and common problems in both variants.
 
 The test cannot tell whether a build is good. Leave out what you do not know, and put what you judged yourself under

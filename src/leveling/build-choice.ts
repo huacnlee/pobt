@@ -3,12 +3,15 @@
 import { openUrl, signal, Storage } from "nsh";
 import { t } from "nsh/i18n";
 import { Pob } from "pobt/native";
+import { chooseAppGame } from "../app-settings";
 import { language, tr } from "../editor/i18n";
 import { loadMarket, siteQuery, siteUrl } from "../editor/market-realm";
 import { toast } from "../ui";
-import { type Build, type Refs, searchJson, type Variant } from "./core/builds";
+import { type Build, type GemNotes, type Refs, searchJson, type Terms, type Variant } from "./core/builds";
 import type { GameId } from "./store";
 import refsUrl from "./data/builds-ref.json?url";
+import termsUrl from "./data/terms.json?url";
+import notesUrl from "./data/gem-notes.json?url";
 import deadeyeUrl from "./builds/poe1-deadeye-ice-shot.json?url";
 import permafrostUrl from "./builds/poe2-mercenary-permafrost.json?url";
 
@@ -17,13 +20,18 @@ const URLS = [deadeyeUrl, permafrostUrl];
 
 export const builds = signal<Build[] | null>(null);
 export const refs = signal<Refs | null>(null);
+/** The game's words explained, and each gem in plain words. */
+export const terms = signal<Terms | null>(null);
+export const gemNotes = signal<GemNotes | null>(null);
 
 let asked: Promise<void> | undefined;
 
 export function loadBuilds(): Promise<void> {
   asked ??= (async () => {
     const load = (url: string) => fetch(url).then((r) => r.json());
-    const [all, ref] = await Promise.all([Promise.all(URLS.map(load)), load(refsUrl)]);
+    const [all, ref, words, notes] = await Promise.all([Promise.all(URLS.map(load)), load(refsUrl), load(termsUrl), load(notesUrl)]);
+    terms.set(words as Terms);
+    gemNotes.set(notes as GemNotes);
     refs.set(ref as Refs);
     builds.set(all as Build[]);
   })();
@@ -41,7 +49,7 @@ export interface Chosen {
 
 interface Kept extends Record<GameId, Chosen> {
   view: "campaign" | "guide";
-  /** The setup alone: links, passives and gear, for who knows the rest. */
+  /** The whole setup is open on one screen over the stage, for who knows the rest. */
   brief: boolean;
   /** The steps ticked, `<build>/<stage>/<step>`. */
   done: string[];
@@ -69,6 +77,18 @@ export function keep(change: Partial<Kept>) {
 
 export const choose = (game: GameId, change: Partial<Chosen>) => keep({ [game]: { ...kept()[game], ...change } });
 
+/** A stage asked for from elsewhere (`openStage`): shown in place of the player's own until they choose another. */
+export const askedStage = signal<string | null>(null);
+
+/** Shows stage `stageId` of guide `guideId` in the tab: the guide chosen, its game's, its page at that stage. */
+export function openStage(guideId: string, stageId: string) {
+  const b = builds()?.find((x) => x.id === guideId);
+  if (!b?.stages.some((s) => s.id === stageId)) return;
+  chooseAppGame(b.game);
+  askedStage.set(stageId);
+  keep({ view: "guide", [b.game]: { ...kept()[b.game], build: guideId, stage: stageId } });
+}
+
 /** The guide chosen for `game`; undefined when none is (or it ships no more). Reactive. */
 export const buildOf = (game: GameId): Build | undefined => builds()?.find((b) => b.game === game && b.id === kept()[game].build);
 
@@ -89,12 +109,18 @@ export function gameName(game: GameId, name: string, kind: "gem" | "unique" | "b
   return (own || name).replace(/\s*[（(]辅[）)]$/, "").replace(/ Support$/, "");
 }
 
-/** Opens `query` on the trade site of the realm and the league chosen in the title bar. */
-export async function buy(game: GameId, query: object) {
+/** The address of `query` on the trade site of the realm and the league chosen in the title bar; null, said to the
+ * player, with no league known. */
+export async function tradeUrl(game: GameId, query: object): Promise<string | null> {
   const { realm, league } = await loadMarket(game);
   if (!league) {
     toast(t("leveling.build.noLeague"), "error");
-    return;
+    return null;
   }
-  openUrl(`${siteUrl(realm)}/search/${encodeURIComponent(league)}?q=${encodeURIComponent(siteQuery(realm, searchJson(query)))}`);
+  return `${siteUrl(realm)}/search/${encodeURIComponent(league)}?q=${encodeURIComponent(siteQuery(realm, searchJson(query)))}`;
+}
+
+export async function buy(game: GameId, query: object) {
+  const url = await tradeUrl(game, query);
+  if (url) openUrl(url);
 }
