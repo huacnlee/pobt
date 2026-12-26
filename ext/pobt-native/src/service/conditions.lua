@@ -246,11 +246,6 @@ return function(s)
 		return lines, not calculated
 	end
 
-	local function damage(out)
-		local own = out.CombinedDPS or 0
-		return own ~= 0 and own or (out.Minion and out.Minion.CombinedDPS) or 0
-	end
-
 	local function share(with, without)
 		return without ~= 0 and (with / without - 1) * 100 or nil
 	end
@@ -258,10 +253,9 @@ return function(s)
 	-- The enabled supports of socket group `index` whose number is not their worth: `{ slot, id, name, reason, ... }` each.
 	-- `reason` "condition": it waits for `conditions` (POB's labels); `share` is what it adds now and `met` what it adds with
 	-- them on, percent. "unknown": POB calculates nothing of it (`lines`). `value(output)` reads what is compared, the skill's
-	-- Combined DPS (its minion's when it deals none) by default; `only` judges that gem of the group alone; `full` has the
+	-- damage (damage.lua) by default; `only` judges that gem of the group alone; `full` has the
 	-- outputs' Full DPS calculated.
 	function C.ofSupports(index, value, only, full)
-		value = value or damage
 		local b = s.build()
 		local calcs = b.calcsTab.calcs
 		local group = assert(b.skillsTab.socketGroupList[index], "no such socket group")
@@ -279,6 +273,13 @@ return function(s)
 				if not skill or not skill.baseSkillModList then
 					return
 				end
+				local stat = not value and s.damage.pick(env.player.output, s.damage.average(skill))
+				local function read(out)
+					if value then
+						return value(out)
+					end
+					return s.damage.of(out, stat)
+				end
 				local cfg = skill.skillCfg or { }
 				local function isOn(side, var)
 					if side == "enemy" then
@@ -289,7 +290,7 @@ return function(s)
 				-- the skill with the support in `slot` and without it
 				local function both(slot)
 					local calc, with = calcs.getMiscCalculator(b)
-					local a = value(full and calc(nil, true) or with)
+					local a = read(full and calc(nil, true) or with)
 					local others = { }
 					for j, gem in ipairs(gems) do
 						if j ~= slot then
@@ -298,7 +299,7 @@ return function(s)
 					end
 					group.gemList = others
 					local done, out = pcall(calc, nil, full or false)
-					local w = done and value(out)
+					local w = done and read(out)
 					group.gemList = gems
 					if not done then
 						error(out, 0)

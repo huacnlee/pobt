@@ -176,8 +176,11 @@ export function registerBuildOverlay(o: BuildOverlay | null) {
 export const buildOverlay = (): BuildOverlay | null => overlay();
 
 /** What Pro adds to the price check: more ways to search an item at once (`first`: its filters as it opened, `now`: as
- * they are; null: nothing to search), a summary over its listings, and a listing's item on hover. Each may be null. */
+ * they are; null: nothing to search), a line beside its filters (`opened`), a summary over its listings, and a listing's
+ * item on hover. Each may be null. */
 export type PriceCheckExtras = {
+  /** Under its filters, from the moment it opens: made once, `c` read as the item's search goes on. */
+  opened?: (c: () => Checked) => JSX.Element | null;
   presets?: { key: string; label: () => string; make: (first: PriceFilters, now: PriceFilters, c: Checked) => PriceFilters | null }[];
   summary?: (c: Checked) => JSX.Element | null;
   listing?: (l: Listing) => JSX.Element | null;

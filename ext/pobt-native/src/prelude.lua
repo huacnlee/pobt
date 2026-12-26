@@ -426,28 +426,75 @@ function __pobt_hookItem(classes)
 	end
 	local parse = item.ParseRaw
 	item.ParseRaw = function(self, ...)
+		self.__pobtTitle = nil
 		local r = parse(self, ...)
 		local title, base = self.title, self.baseName
 		if self.rarity == "RARE" and title and base and (placeholderTitles[title] or title == base) then
-			self.title = nil
+			self.title, self.__pobtTitle = nil, title
 			self.name = (self.namePrefix or "") .. base:gsub(" %(.+%)", "") .. (self.nameSuffix or "")
 		end
 		return r
 	end
-	-- A rare's text names it on two lines, its name then its base: one left with no name writes its base on both,
-	-- which reads back as the same item (the name, its base again, is left out once more).
+	-- A rare's text names it on two lines, its name then its base: one left with no name writes the one it was read
+	-- with, which reads back as the same item (left out once more).
 	local build = item.BuildRaw
 	item.BuildRaw = function(self, ...)
 		if self.rarity ~= "RARE" or self.title or not self.baseName then
 			return build(self, ...)
 		end
-		self.title = self.baseName
+		self.title = self.__pobtTitle or self.baseName
 		local ok, raw = pcall(build, self, ...)
 		self.title = nil
 		if not ok then
 			error(raw, 0)
 		end
 		return raw
+	end
+	-- What the item gives is told by its id and name, and so are the skills it grants, whose settings the build keeps by
+	-- that: always the name it was read with, or the settings are lost when the item is read again (each save).
+	local mods = item.BuildModList
+	if type(mods) == "function" then
+		item.BuildModList = function(self, ...)
+			local title, name = self.__pobtTitle, self.name
+			if not title or self.title then
+				return mods(self, ...)
+			end
+			self.name = title .. ", " .. self.baseName:gsub(" %(.+%)", "")
+			local ok, err = pcall(mods, self, ...)
+			self.name = name
+			if not ok then
+				error(err, 0)
+			end
+		end
+	end
+	-- What an item's sockets give is scaled by the item's own "increased effect of Socketed Augment Items". POB writes
+	-- those lines scaled, and reads them back by the runes named beside them; without those (an imported belt's) it
+	-- scales the line written once more, so each save, copy or undo of the build made them larger. Such an item is
+	-- written with its lines as they were read.
+	local scale = item.ApplySocketedRuneDisplayScalars
+	if type(scale) == "function" then
+		local write = item.BuildRaw
+		item.BuildRaw = function(self, ...)
+			local named = #(self.runes or { }) > 0
+			for _, name in ipairs(self.runes or { }) do
+				named = named and (name == "None" or data.itemMods.Runes[name] ~= nil)
+			end
+			if named or not (self.runeModLines and self.runeModLines[1]) then
+				return write(self, ...)
+			end
+			self.ApplySocketedRuneDisplayScalars = function()
+				for _, line in ipairs(self.runeModLines) do
+					line.displayValueScalar = nil
+				end
+			end
+			local ok, raw = pcall(write, self, ...)
+			self.ApplySocketedRuneDisplayScalars = nil
+			scale(self)
+			if not ok then
+				error(raw, 0)
+			end
+			return raw
+		end
 	end
 	rawset(item, "__pobt", true)
 end
@@ -663,6 +710,33 @@ function __pobt_hookGemSelect(classes)
 				error(r[2], 0)
 			end
 			return unpack(r, 2, r.n)
+		end
+		-- Trying a gem in a slot calculates the build with it there, which writes on the slot's gem what the tried one
+		-- would have chosen (a minion, the first of its list). POB puts back only which gem it is and its level, so the
+		-- minion chosen for the gem was lost as POB sorted its drop-down's list: all the slot's gem was is put back here.
+		local try = gemSelect.CalcOutputWithThisGem
+		if type(try) == "function" then
+			gemSelect.CalcOutputWithThisGem = function(self, ...)
+				local group = self.skillsTab.displayGroup
+				local gem = not self.imbuedSelect and group and group.gemList[self.index]
+				if not gem then
+					return try(self, ...)
+				end
+				local was = { }
+				for k, v in pairs(gem) do
+					was[k] = v
+				end
+				local output, tried = try(self, ...)
+				for k in pairs(gem) do
+					if was[k] == nil then
+						gem[k] = nil
+					end
+				end
+				for k, v in pairs(was) do
+					gem[k] = v
+				end
+				return output, tried
+			end
 		end
 		gemSelect.__pobt = true
 	end

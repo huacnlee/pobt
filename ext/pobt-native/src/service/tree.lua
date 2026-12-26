@@ -1281,6 +1281,10 @@ return function(s)
 		-- PoE2's weapon set passives (PassiveTreeView's rules): keystones and jewel sockets are the main tree's only
 		local mode = sp.allocMode or 0
 		local global = node.type == "Keystone" or node.type == "Socket" or node.containJewelSocket
+		-- where a class or an ascendancy starts comes with it, and cannot be taken away
+		if node.type == "ClassStart" or node.type == "AscendClassStart" then
+			return { done = false }
+		end
 		if node.alloc then
 			if global and mode > 0 and (node.allocMode or 0) == 0 then
 				return { done = false }

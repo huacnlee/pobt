@@ -32,8 +32,6 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   once more on the finished tree.
 - Overview, review: says when the main skill deals no damage while another skill does, with a button to make that one the
   main skill; in Path of Exile 2, also when the DPS counts Barrage's repeats in every use, and what it is without them.
-- Price check: with a build of the same game open in the editor, the window shows how much the item would change its DPS
-  and effective HP if equipped, and in which slot (English, Tencent's Chinese, and Path of Exile's Traditional Chinese).
 - Price check: an item is searched as it opens, by instant buyout listings; Quick and Exact search it again in one press.
   Settings › Price check turns searching as it opens off.
 - Price check: better first filters. A rare or magic item is searched by its type instead of its one base; a white base
@@ -97,6 +95,11 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   much less time, and one the site makes wait goes on by itself.
 - Once signed in to Tencent, the realm menu and the sign-in window say so, with the account's name.
 - Calls to the game sites are tried again by themselves when the connection breaks, and a failure says so plainly.
+- POBT Pro, Rare designer: for a character still levelling, says whether to buy now or wait a few levels for a better
+  tier to become wearable.
+- POBT Pro, Price check: with a build of the same game open in the editor, the window shows how much the item would
+  change its DPS and effective HP if equipped, and in which slot (English, Tencent's Chinese, and Path of Exile's
+  Traditional Chinese).
 - POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
   and a listing's mods on hover.
 - Path of Exile 2's passive tree takes about 900 MB less memory and opens two to three times as fast; on a PC with 4 GB,
@@ -114,6 +117,18 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   Entering the POESESSID by hand still works, and is the way on macOS and Linux.
 - Campaign overlay: it moves by any point of it, the maps to choose among, the notes and the buttons included, which held it
   in place before. A click still chooses the map.
+- Undo and redo put the whole build back as it was: jewels in the tree's sockets, the skills your items grant, the main
+  skill, cluster jewel passives and a bloodline ascendancy. The first undo after opening a build no longer empties the
+  tree's jewel sockets.
+- Saving, copying or undoing a Path of Exile 2 build no longer raises the values of runes on items with "increased
+  effect of Socketed Augment Items" a little more each time.
+- The minion you chose for a skill is no longer replaced while Path of Building ranks gems for it, and skills granted by
+  an unnamed rare item keep their settings when the build is saved.
+- Respec, Runes, support gems that wait for a condition and Configuration sets all read a build's damage the same way:
+  Full DPS when it has one, a minion's when the character deals none, and with bleeding, ignite and poison for skills
+  shown by their average hit.
+- Numbers shown after a change are the finished calculation, also when the change takes Path of Building two passes (a
+  level that goes up with the points spent).
 
 ## 0.15.10 — 2026-12-25
 

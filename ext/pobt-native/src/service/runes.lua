@@ -184,21 +184,9 @@ return function(s)
 	local STATS = { "Life", "Mana", "EnergyShield", "Ward", "Armour", "Evasion", "FireResist", "ColdResist", "LightningResist", "ChaosResist",
 		"Str", "Dex", "Int", "SpiritUnreserved" }
 
-	-- The damage compared: the Full DPS of a build that has one, else the main skill's Combined DPS (its minion's when it
-	-- deals none). A skill POB shows by its average hit has its ailments in the Combined Total Damage only.
-	local function damage(out, average)
-		if (out.FullDPS or 0) > 0 then
-			return out.FullDPS
-		elseif average and (out.CombinedAvg or 0) > 0 then
-			return out.CombinedAvg
-		end
-		local own = out.CombinedDPS or 0
-		return own ~= 0 and own or (out.Minion and out.Minion.CombinedDPS) or 0
-	end
-
 	-- What the search keeps of an output, taken at once.
-	local function measure(out, average)
-		local r = { dps = damage(out, average), ehp = out.TotalEHP or 0, budget = s.budget.of(out), stats = { } }
+	local function measure(out, stat)
+		local r = { dps = s.damage.of(out, stat), ehp = out.TotalEHP or 0, budget = s.budget.of(out), stats = { } }
 		for _, stat in ipairs(STATS) do
 			r.stats[stat] = type(out[stat]) == "number" and out[stat] or 0
 		end
@@ -236,7 +224,8 @@ return function(s)
 		if not ok then
 			error(out, 0)
 		end
-		return measure(out, j.average)
+		j.stat = j.stat or s.damage.pick(out, j.average)
+		return measure(out, j.stat)
 	end
 
 	local function tick(j)
@@ -644,8 +633,6 @@ return function(s)
 	function ops.start(a)
 		local b, t = s.build(), tab()
 		assert(t.GetValidRunesForItem and data.itemMods.Runes, "this Path of Building has no runes")
-		local env = b.calcsTab.mainEnv
-		local skill = env and env.player and env.player.mainSkill
 		local entries = { }
 		for _, slot in ipairs(activeSlots(t)) do
 			if not a.slot or a.slot == slot.slotName then
@@ -655,7 +642,7 @@ return function(s)
 		local j = {
 			cfg = { goal = (a.goal == "ehp" or a.goal == "both") and a.goal or "dps", resists = a.resists ~= false },
 			revision = b.outputRevision, tab = t, items = t.items, set = t.activeItemSetId, entries = entries,
-			bases = { }, average = skill and s.skillFlags(skill).showAverage, done = 0, total = 1,
+			bases = { }, average = s.damage.average(), done = 0, total = 1,
 		}
 		j.co = coroutine.create(function()
 			j.calc = b.calcsTab.calcs.getMiscCalculator(b)
@@ -761,11 +748,6 @@ return function(s)
 			end
 		end
 		assert(withinLimits(t, entry.slot, runes, entry.runes), "more of a rune than the character may wear")
-		-- the state Undo goes back to is the last one taken: the first was taken as the build loaded, before the tree's
-		-- sockets had their jewels
-		if t.undo and t.undo[1] then
-			t.undo[1] = t:CreateUndoState()
-		end
 		t:AddItem(copyOf(entry, runes), true)
 		t:PopulateSlots()
 		t:AddUndoState()

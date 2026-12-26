@@ -146,25 +146,32 @@ local function quietTree()
 end
 quietTree()
 
--- The build's history, for Undo and Redo across the whole build: POB keeps one per part that has its own (each tab's
--- UndoHandler: the items, skills, configuration and calcs tabs, each passive tree spec), undone only one part at a time
--- in its window. Here each request is one step: the parts whose undo state it added (UndoHandler:AddUndoState), in
--- order, and what a module did that no part undoes (history.record: a tree spec added). Undo undoes a step's changes in
--- the reverse order by the parts' own Undo, Redo redoes them in order. A new change clears what Redo had. POB opens a
--- build by making its tabs again, their histories empty, so this one starts again with each build opened (Init).
+-- The build's history, for Undo and Redo across the whole build. Here each request is one step: the parts whose undo
+-- state it added (UndoHandler:AddUndoState: the items, skills, configuration and calcs tabs, each passive tree spec),
+-- and what a module did that no part undoes (history.record: a tree spec added). A new change clears what Redo had.
+--
+-- POB undoes one part at a time, each from states of its own, and a change of one part changes others with no undo
+-- state of theirs: an item taken off takes its granted skills out of the skills tab, and so another main skill, and a
+-- cluster jewel's passives off the tree. So a step holds how the whole build was before it (`before`: each part's own
+-- undo state, and the sets in use), and is undone to that, its consequences too. POB opens a build by making its tabs
+-- again, their histories empty, so this one starts again with each build opened (Init).
 local history = { undo = { }, redo = { } }
 -- the request running, while it runs: its changes
 local step
+-- the last request that ran, whose second half (`__after`) may come
+local last
+-- the last step made, until POB has calculated it: what POB changes in its frames meanwhile is of it
+local settling
 -- an Undo or Redo running: the undo states the parts add of themselves then are not changes
 local replaying = false
 local KEPT = 100
 
 local function noteChange(change)
-	history.redo = { }
 	if step then
+		history.redo = { }
 		step.changes[#step.changes + 1] = change
-	else
-		history.undo[#history.undo + 1] = { op = "", changes = { change } }
+	elseif settling then
+		settling.changes[#settling.changes + 1] = change
 	end
 end
 
@@ -210,26 +217,145 @@ local function hookUndo()
 	rawset(base, "__pobtHistory", true)
 end
 
--- Runs `changes` back (`back`: Undo, in reverse) or again (Redo, in order), the build to calculate again.
-local function replay(changes, back)
+-- The parts of a build that have an undo state.
+local function parts(b)
+	local list = { b.itemsTab, b.skillsTab, b.configTab, b.calcsTab }
+	for _, spec in ipairs(b.treeTab.specList) do
+		list[#list + 1] = spec
+	end
+	return list
+end
+
+-- A part's undo state, whole: POB's of a tree leaves its second ascendancy (a bloodline) out, reading a field no tree
+-- has, so undoing any passive took the ascendancy away.
+local function stateOf(part)
+	local state = part:CreateUndoState()
+	if state.hashList and state.secondaryAscendClassId == nil then
+		state.secondaryAscendClassId = part.curSecondaryAscendClassId
+	end
+	return state
+end
+
+-- How the build is now: each part's undo state, and what is chosen that those states leave out. Taken again when the
+-- build has been calculated since (POB changes parts as it calculates, and takes the first states while the build is
+-- still being read, the items before the tree and its jewel sockets); else as it was.
+local present
+local function whole()
+	local b = build()
+	if main.mode ~= "BUILD" or not b or not b.treeTab or not b.calcsTab or not b.calcsTab.mainOutput then
+		return nil
+	end
+	if not present or present.build ~= b.treeTab or present.revision ~= b.outputRevision or settling then
+		present = { build = b.treeTab, revision = b.outputRevision, states = { } }
+		for _, part in ipairs(parts(b)) do
+			present.states[part] = stateOf(part)
+		end
+	end
+	local now = { }
+	for k, v in pairs(present) do
+		now[k] = v
+	end
+	now.spec, now.configSet = b.spec, b.configTab.activeConfigSetId
+	now.main, now.calcs = b.mainSocketGroup, b.calcsTab.input.skill_number
+	return now
+end
+
+local function indexOf(list, value)
+	for i, v in ipairs(list) do
+		if v == value then
+			return i
+		end
+	end
+end
+
+-- Puts a part back to its undo state. POB makes the state's tables the part's own, to be changed in place, so the state
+-- is taken again for the next time.
+local function restore(part, state)
+	-- a tree keeps the passives of its cluster jewels to allocate them again whenever the jewels are laid out: those of
+	-- the state alone, not of the tree as it was
+	if state.hashList and part.allocSubgraphNodes and part.allocExtendedNodes then
+		part.allocSubgraphNodes, part.allocExtendedNodes = { }, { }
+	end
+	part:RestoreUndoState(state)
+	local again = stateOf(part)
+	for k in pairs(state) do
+		state[k] = nil
+	end
+	for k, v in pairs(again) do
+		state[k] = v
+	end
+end
+
+-- Whether two undo states of a tree allocate the same passives, for the same weapon sets.
+local function sameNodes(a, b)
+	local set, n = { }, 0
+	for _, id in ipairs(a.hashList) do
+		set[id] = a.weaponSets and a.weaponSets[id] or 0
+		n = n + 1
+	end
+	for _, id in ipairs(b.hashList) do
+		if set[id] ~= (b.weaponSets and b.weaponSets[id] or 0) then
+			return false
+		end
+		n = n - 1
+	end
+	return n == 0
+end
+
+-- Undoes a step (`back`: its changes in reverse, to how the build was before it) or does it again (in order, to how it
+-- was after it), the build to calculate again.
+local function replay(s, back)
 	replaying = true
 	local ok, err = pcall(function()
-		local from, to, by = 1, #changes, 1
-		if back then
-			from, to, by = #changes, 1, -1
+		local b, to = build(), back and s.before or s.after
+		-- the tree and the configuration set the step was made in: its states are of those
+		if to then
+			local spec = indexOf(b.treeTab.specList, to.spec)
+			if spec and b.spec ~= to.spec then
+				b.treeTab:SetActiveSpec(spec)
+			end
+			if b.configTab.activeConfigSetId ~= to.configSet and b.configTab.configSets[to.configSet] then
+				b.configTab:SetActiveConfigSet(to.configSet)
+			end
 		end
-		for i = from, to, by do
-			local c = changes[i]
-			if c.part then
-				if back then c.part:Undo() else c.part:Redo() end
-			elseif back then
-				c.undo()
-			else
-				c.redo()
+		local done = { }
+		local first, final, by = 1, #s.changes, 1
+		if back then
+			first, final, by = #s.changes, 1, -1
+		end
+		for i = first, final, by do
+			local c = s.changes[i]
+			if not c.part then
+				(back and c.undo or c.redo)()
+			elseif to and to.states[c.part] and not done[c.part] then
+				done[c.part] = true
+				restore(c.part, to.states[c.part])
+			end
+		end
+		if not to then
+			return
+		end
+		-- what follows of the step: the passives of a cluster jewel, the skills the items grant and the main skill
+		local spec = indexOf(b.treeTab.specList, to.spec) and to.states[to.spec]
+		if spec and b.spec == to.spec and not sameNodes(spec, stateOf(b.spec)) then
+			restore(b.spec, spec)
+		end
+		if not done[b.skillsTab] then
+			restore(b.skillsTab, to.states[b.skillsTab])
+		end
+		b.mainSocketGroup, b.calcsTab.input.skill_number = to.main, to.calcs
+		-- a main skill chosen since the step is no part of it
+		if back and s.settled and #b.skillsTab.socketGroupList == s.after.groups then
+			if s.after.main ~= s.settled.main then
+				b.mainSocketGroup = s.after.main
+			end
+			if s.after.calcs ~= s.settled.calcs then
+				b.calcsTab.input.skill_number = s.after.calcs
 			end
 		end
 	end)
 	replaying = false
+	present, last, settling = nil, nil, nil
 	local b = build()
 	b.buildFlag = true
 	b.modFlag = true
@@ -257,7 +383,11 @@ local service = { build = build, control = control, act = act, at = at, json = d
 function ops.undo()
 	local s = table.remove(history.undo)
 	if s then
-		replay(s.changes, true)
+		s.after = whole()
+		if s.after then
+			s.after.groups = #build().skillsTab.socketGroupList
+		end
+		replay(s, true)
 		history.redo[#history.redo + 1] = s
 	end
 	return historyState()
@@ -267,7 +397,8 @@ end
 function ops.redo()
 	local s = table.remove(history.redo)
 	if s then
-		replay(s.changes, false)
+		replay(s, false)
+		s.settled = nil
 		history.undo[#history.undo + 1] = s
 	end
 	return historyState()
@@ -749,13 +880,22 @@ function ops.sidebar()
 	}
 end
 
--- Acts on a control (`{ path, value }`), then lets POB recalculate.
-function ops.act(a)
-	act(at(a.path), a.value)
+-- Answers once POB has calculated the build as it is now. One frame is not always enough: POB calculates first in a
+-- frame, and what its tabs then change (a tree put back, the sockets of its jewels) waits for the next.
+local function calculated(left)
 	after = function()
+		if build().buildFlag and left > 0 then
+			return calculated(left - 1)
+		end
 		return { revision = build().outputRevision }
 	end
 	return nil, 1
+end
+
+-- Acts on a control (`{ path, value }`), then lets POB recalculate.
+function ops.act(a)
+	act(at(a.path), a.value)
+	return calculated(10)
 end
 
 -- Reads a control (`{ path }`).
@@ -765,10 +905,7 @@ end
 
 -- Runs POB's frames, for a change made some other way to settle (`buildFlag`).
 function ops.settle()
-	after = function()
-		return { revision = build().outputRevision }
-	end
-	return nil, 1
+	return calculated(10)
 end
 
 -- Every operation's name, sorted: what an AI agent may call (mcp.rs `pob_call`).
@@ -803,10 +940,11 @@ local function continueRevisions()
 	mode.Init = function(self, ...)
 		-- another build (or the same opened again): its tabs, and their histories, are new
 		history = { undo = { }, redo = { } }
-		local last = self.outputRevision or 0
+		present, last, settling = nil, nil, nil
+		local before = self.outputRevision or 0
 		init(self, ...)
 		-- a build POB refused (unreadable, or of another game version) leaves Init before it counts
-		self.outputRevision = (self.outputRevision or 0) + last
+		self.outputRevision = (self.outputRevision or 0) + before
 	end
 end
 
@@ -823,14 +961,32 @@ return function(op, args)
 		assert(f, "Path of Building has no operation " .. op)
 	end
 	local a = args ~= "" and dkjson.decode(args) or { }
-	-- each request one step of the history: the changes it makes (none for most)
-	local mine = { op = op, changes = { } }
+	-- each request one step of the history: the changes it makes (none for most), with those of its second half
+	-- (`__after`) and of the frames in between
+	local mine
+	if op == "__after" and last then
+		mine = last
+	else
+		local now = whole()
+		if settling then
+			settling.settled = now
+			if not build().buildFlag then
+				settling = nil
+			end
+		end
+		mine = { op = op, changes = { }, before = now }
+	end
 	step = mine
 	local ok, res, frames = xpcall(function()
 		return f(a)
 	end, debug.traceback)
 	step = nil
+	-- (an Undo or Redo is no step: it leaves none to add to)
+	last = op ~= "undo" and op ~= "redo" and mine or nil
 	if #mine.changes > 0 then
+		settling = mine
+	end
+	if #mine.changes > 0 and history.undo[#history.undo] ~= mine then
 		history.undo[#history.undo + 1] = mine
 		if #history.undo > KEPT then
 			table.remove(history.undo, 1)

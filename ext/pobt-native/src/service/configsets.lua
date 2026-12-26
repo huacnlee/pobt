@@ -356,16 +356,9 @@ return function(s)
 
 	local MAX_HITS = { "PhysicalMaximumHitTaken", "FireMaximumHitTaken", "ColdMaximumHitTaken", "LightningMaximumHitTaken", "ChaosMaximumHitTaken" }
 
-	-- The headline numbers of an output, POB's own (as compare.lua reads them): Full DPS when the build has one, else
-	-- Combined DPS, else its minion's; the max hit is the smallest of POB's max hits by damage type.
-	local function stats(out)
-		local dps, stat = out.FullDPS or 0, "FullDPS"
-		if dps == 0 then
-			dps, stat = out.CombinedDPS or 0, "CombinedDPS"
-		end
-		if dps == 0 and type(out.Minion) == "table" then
-			dps, stat = out.Minion.FullDPS or out.Minion.CombinedDPS or 0, "Minion"
-		end
+	-- The headline numbers of an output, POB's own: its damage by `stat` (damage.lua), the same for every set; the max hit
+	-- is the smallest of POB's max hits by damage type.
+	local function stats(out, stat)
 		local maxHit
 		for _, k in ipairs(MAX_HITS) do
 			local v = out[k]
@@ -373,7 +366,7 @@ return function(s)
 				maxHit = v
 			end
 		end
-		local row = { dps = dps, dpsStat = stat, ehp = out.TotalEHP or 0, maxHit = maxHit or 0, life = out.Life or 0, es = out.EnergyShield or 0 }
+		local row = { dps = s.damage.of(out, stat), dpsStat = stat, ehp = out.TotalEHP or 0, maxHit = maxHit or 0, life = out.Life or 0, es = out.EnergyShield or 0 }
 		-- as POB writes them (formatNumSep: its separators)
 		row.text = { }
 		for _, k in ipairs({ "dps", "ehp", "maxHit", "life", "es" }) do
@@ -418,6 +411,7 @@ return function(s)
 			-- cached by skill, not by configuration: no later calculation may reuse a scene's
 			wipeTable(GlobalCache.cachedData.CALCULATOR)
 		end
+		local stat = s.damage.pick(b.calcsTab.mainOutput, s.damage.average())
 		local out = { }
 		local ok, err = pcall(function()
 			for i, id in ipairs(t.configSetOrderList) do
@@ -427,7 +421,7 @@ return function(s)
 				t:BuildModList()
 				wipeTable(GlobalCache.cachedData.CALCULATOR)
 				local _, base = b.calcsTab.calcs.getMiscCalculator(b)
-				local row = stats(base)
+				local row = stats(base, stat)
 				row.level = levelOf(set.input)
 				row.index, row.title, row.active = i, set.title or "Default", id == keep.id
 				out[i] = row
