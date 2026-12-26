@@ -6,6 +6,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+- Fixed: one game's Path of Building could be replaced by the other game's. It happened when you switched games while
+  Path of Building was loading, or imported a character of the other game with the build editor open. An update now
+  only goes into the folder it was downloaded for, and one that belongs to the other game is thrown away. If a game's
+  Path of Building already shows the other game's data, install it again; your builds are not touched by this.
 - Support gem optimiser: a support that waits for something the configuration has off (Bleed IV while "Is the enemy
   Bleeding?" is off) is no longer swapped out for adding +0%. It is kept unless you untick it, and shows what it adds
   now and with the condition met. Supports Path of Building does not calculate say "value unknown". AI agents using

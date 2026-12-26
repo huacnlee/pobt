@@ -26,6 +26,7 @@ POBT links its own LuaJIT and stands in for the modules POB uses (lcurl, lzip, l
 | --- | --- |
 | `ext/pobt-native/src/host.rs` | Runs POB on its own thread: SimpleGraphic's functions (`DrawImage`, `DrawString`, `LaunchSubScript`, …), its callbacks, sub scripts, and the frames it draws |
 | `ext/pobt-native/src/prelude.lua` | The Lua half of the API: image handles, file searches, modules, `PCall` |
+| `ext/pobt-native/src/subscript.lua` | What POB's sub scripts (its update check, its downloads) run in: the folder of the POB that started them, and an end with it |
 | `ext/pobt-native/src/demo.lua` | A few of POB's edit boxes on their own, for the tests and to try typing by hand |
 | `ext/pobt-native/src/lua.rs` | A small binding to LuaJIT: `lua51.dll`, loaded at run time so POB's native modules share the VM; elsewhere the one linked in |
 | `ext/pobt-native/src/modules.rs`, `modules.lua` | Outside Windows, stand-ins for POB's native modules: lcurl (over `ureq`), lzip and lua-utf8 |
@@ -91,6 +92,13 @@ start a development run with `POBT_DEMO=1` and play a game, and the demo opens i
 POB_DIR="C:/Path of Building Community" cargo test --lib --manifest-path ext/pobt-native/Cargo.toml
 POBT_DEMO=1 nsh run
 ```
+
+Only POBT itself, started as an app, finds your Path of Building, updates it and saves your settings. Any other process
+(`cargo test`, `nsh test`, a script running a test's program) runs on the Path of Building `POB_DIR` and `POB2_DIR`
+name and on no other, and never checks for its update nor puts one in (`settings.rs`). Name a copy:
+Path of Building writes its own files where it runs. A test of updates makes its own copy in the temporary folder
+(`settings::update_copy`, `ext/pobt-native/tests/update_folder.rs`). `nsh run` does not update Path of Building either,
+unless `POBT_POB_UPDATES` is set.
 
 The golden builds guard POBT's numbers: each game's corpus (`ext/pobt-native/tests/golden/corpus/<game>`, public
 builds, `sources.json` says whose) is opened through the service's own `open` on a real Path of Building, and each

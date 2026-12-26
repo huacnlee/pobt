@@ -246,6 +246,8 @@ fn normalize_key(name: &str) -> String {
 }
 
 const PRELUDE: &str = include_str!("prelude.lua");
+/// What a sub script runs in.
+const SUBSCRIPT: &str = include_str!("subscript.lua");
 const CALLBACK_INIT: &str = "OnInit";
 
 pub mod pool;
@@ -254,6 +256,14 @@ pub mod service;
 struct Sub {
     rx: mpsc::Receiver<SubMsg>,
     running: bool,
+    /// Whether it is to end: its POB is gone, or aborted it.
+    stop: Arc<AtomicBool>,
+}
+
+impl Drop for Sub {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::SeqCst);
+    }
 }
 
 enum SubMsg {
@@ -330,6 +340,8 @@ struct Host {
 thread_local! {
     static HOST: RefCell<Option<Host>> = const { RefCell::new(None) };
     static SUB: RefCell<Option<mpsc::Sender<SubMsg>>> = const { RefCell::new(None) };
+    /// This thread's sub script is to end (`Sub::stop`).
+    static STOP: RefCell<Arc<AtomicBool>> = RefCell::default();
 }
 
 fn with_host<R>(f: impl FnOnce(&mut Host) -> R) -> Option<R> {
@@ -511,12 +523,19 @@ fn enter(l: Lua, pob_dir: &Path, shared: &Arc<Shared>) {
     register(l);
 }
 
+/// Has the POB of `l`, its `Launch.lua` run and not yet its `OnInit`, never check for its update.
+fn no_update_check(l: Lua) -> Result<(), String> {
+    l.load(b"if launch then launch.CheckForUpdate = function() end end", "pobt/no-update-check")?;
+    l.pcall(0, 0)
+}
+
 /// Runs POB's `Launch.lua`.
 fn launch(l: Lua, pob_dir: &Path) -> Result<(), String> {
     let code = std::fs::read(pob_dir.join("Launch.lua")).map_err(|e| format!("Launch.lua: {e}"))?;
     // Its "#@ SimpleGraphic" first line is not Lua: `load` skips it.
     l.load(&code, "Launch.lua")?;
-    l.pcall(0, 0)
+    l.pcall(0, 0)?;
+    if crate::settings::never_updated(pob_dir) { no_update_check(l) } else { Ok(()) }
 }
 
 const EXPORT: &str = include_str!("export.lua");
@@ -593,6 +612,8 @@ fn export_in(l: Lua, pob_dir: &Path, shared: &Arc<Shared>, args: &[String; 4], s
     step("loading");
     l.load(PRELUDE.as_bytes(), "pobt/prelude.lua").and_then(|_| l.pcall(0, 0))?;
     launch(l, pob_dir)?;
+    // gone in a few seconds, before a check would be done
+    no_update_check(l)?;
     l.get_global("__pobt_hookLaunch");
     let _ = l.pcall(0, 0);
     callback(l, "OnInit", &[])?;
@@ -871,30 +892,25 @@ fn shared() -> Arc<Shared> {
 
 fn launch_subscript(script: Vec<u8>, funcs: String, subs: String, args: Vec<Value>) -> Option<u32> {
     let (tx, rx) = mpsc::channel();
-    let id = with_host(|h| {
+    let stop = Arc::new(AtomicBool::new(false));
+    let (id, pob_dir) = with_host(|h| {
         let id = h.next_sub;
         h.next_sub += 1;
-        h.subs.insert(id, Sub { rx, running: true });
-        id
+        h.subs.insert(id, Sub { rx, running: true, stop: stop.clone() });
+        (id, h.pob_dir.clone())
     })?;
+    let root = slash(&std::path::absolute(&pob_dir).unwrap_or(pob_dir));
     std::thread::Builder::new()
         .name(format!("pobt-sub-{id}"))
         .stack_size(16 << 20)
         .spawn(move || {
             SUB.with(|s| *s.borrow_mut() = Some(tx.clone()));
+            STOP.with(|s| *s.borrow_mut() = stop);
             let result = (|| {
                 let l = Lua::new().ok_or("cannot create a Lua state")?;
                 l.get_global("os");
                 l.register(-1, "exit", sub_os_exit);
                 l.pop(1);
-                l.get_global("package");
-                l.get_field(-1, "path");
-                let path = l.string(-1).unwrap_or_default();
-                l.pop(1);
-                l.push_str(&format!("{path};lua/?.lua;lua/?/init.lua"));
-                l.set_field(-2, "path");
-                l.pop(1);
-                native_sha1(l);
                 for (list, f) in [(&funcs, sub_func as lua::lua_CFunction), (&subs, sub_sub)] {
                     for name in list.split(',').map(str::trim).filter(|n| !n.is_empty()) {
                         l.push_str(name);
@@ -902,6 +918,12 @@ fn launch_subscript(script: Vec<u8>, funcs: String, subs: String, args: Vec<Valu
                         l.set_global(name);
                     }
                 }
+                l.load(SUBSCRIPT.as_bytes(), "pobt/subscript.lua")?;
+                l.push_str(&root);
+                l.push_fn(sub_stopped);
+                l.push_str(&funcs);
+                l.pcall(3, 0)?;
+                native_sha1(l);
                 let base = l.top();
                 l.load(&script, "subscript")?;
                 for a in &args {
@@ -919,6 +941,11 @@ fn launch_subscript(script: Vec<u8>, funcs: String, subs: String, args: Vec<Valu
 }
 
 native!(sub_os_exit, |_l| { 0 });
+
+native!(sub_stopped, |l| {
+    l.push_bool(STOP.with(|s| s.borrow().load(Ordering::SeqCst)));
+    1
+});
 
 /// POB's `sha1` module computing in Rust: its update check hashes every file of POB (some 860 MB) with the module's
 /// pure Lua SHA-1 as it starts, a core's worth of work for 20 s or more. The module stays POB's (`sha1.binary`,
@@ -1002,6 +1029,7 @@ fn register(l: Lua) {
         ("SetWindowTitle", n_set_window_title),
         ("OpenURL", n_open_url),
         ("SpawnProcess", n_spawn_process),
+        ("CheckUpdate", n_check_update),
         ("Exit", n_exit),
         ("Restart", n_restart),
         ("Log", n_log),
@@ -1619,7 +1647,9 @@ native!(n_paths, |l| {
 
 native!(n_make_dir, |l| {
     let p = l.string(1).unwrap_or_default();
-    match std::fs::create_dir(&p) {
+    // "Update", as POB's update check makes it, is in POB's folder
+    let at = if p.is_empty() { None } else { with_host(|h| h.pob_dir.join(&p)) };
+    match std::fs::create_dir(at.unwrap_or_else(|| p.into())) {
         Ok(()) => {
             l.push_bool(true);
             1
@@ -1700,6 +1730,18 @@ native!(n_spawn_process, |l| {
         log::warn!("SpawnProcess {cmd}: {e}");
     }
     0
+});
+
+// `CheckUpdate()`: why the update POB downloaded cannot go in (`install::check_waiting`), or nothing.
+native!(n_check_update, |l| {
+    let dir = with_host(|h| h.pob_dir.clone()).unwrap_or_default();
+    match crate::install::check_waiting(&dir) {
+        Ok(()) => 0,
+        Err(e) => {
+            l.push_str(&e);
+            1
+        }
+    }
 });
 
 native!(n_exit, |_l| {
@@ -1873,7 +1915,7 @@ native!(n_launch_subscript, |l| {
 
 native!(n_abort_subscript, |l| {
     let id = l.userdata(1) as usize as u32;
-    // The thread runs to its end; its results are dropped.
+    // Its thread ends at the script's next step; its results are dropped.
     with_host(|h| h.subs.remove(&id));
     0
 });
