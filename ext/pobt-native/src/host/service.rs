@@ -36,6 +36,7 @@ const MODULES: &[(&str, &str)] = &[
     // what the other modules share (`s.conditions`, `s.budget`), before them
     ("conditions", include_str!("../service/conditions.lua")),
     ("budget", include_str!("../service/budget.lua")),
+    ("runes", include_str!("../service/runes.lua")),
     ("skills", include_str!("../service/skills.lua")),
     ("items", include_str!("../service/items.lua")),
     ("config", include_str!("../service/config.lua")),

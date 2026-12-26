@@ -7,13 +7,15 @@ import { GameArt } from "../art";
 import { CopyName, copyName, marketKind, marketName } from "../copy";
 import { plain } from "../ColoredText";
 import { t, tr } from "../i18n";
-import { build } from "../session";
+import { build, service } from "../session";
 import { equip, equipItem, type ItemInfo, type ItemsData, itemTitle, rarityOf, readItems, setActiveSet, setFlask, setWeaponSet, type SlotInfo, type WeaponSet, type TipLine, tooltipOf, type Compare } from "./items/data";
 import { ItemHover } from "./items/ItemHover";
 import { ItemCard, RARITY_TEXT, StatCompare } from "./items/ItemTip";
 import { ItemWindow, type WindowKind } from "./items/ItemWindow";
 import { PasteItem } from "./items/PasteItem";
 import { rs } from "./items/regex-strings";
+import { us } from "./items/rune-strings";
+import { Runes } from "./items/Runes";
 import { StashRegex } from "./items/StashRegex";
 import { s } from "./items/strings";
 import { buildOverlay, itemSearchDialog } from "../../pro/registry";
@@ -34,6 +36,9 @@ export function ItemsPage() {
   const searching = signal<SlotInfo | null>(null);
   // the stash search's regex, at the base of the item chosen when there is one, asked for anew each press
   const regexFor = signal<{ base?: string; n: number } | null>(null);
+
+  // the runes window (Path of Exile 2)
+  const runes = signal(false);
 
   // read again after every recalculation
   const data = resource(
@@ -140,6 +145,9 @@ export function ItemsPage() {
           <Button variant="default" size="md" label={tr("Craft item...")} onPress={() => making.set({ what: "craft", n: ++makes })} />
           <Button variant="default" size="md" label={tr("Create custom...")} onPress={() => making.set({ what: "custom", n: ++makes })} />
           <Button variant="default" size="md" label={s("paste")} onPress={() => pasting.set(true)} />
+          <If when={service.game() === "poe2"}>
+            <Button variant="default" size="md" icon="gem" label={us("open")} tooltip={us("openHint")} onPress={() => runes.set(true)} />
+          </If>
           <Button
             variant="default"
             size="md"
@@ -263,6 +271,7 @@ export function ItemsPage() {
             return <Search slot={searching() ? { name: searching()!.name, label: slotLabel(searching()!) } : null} onClose={() => searching.set(null)} />;
           }}
         </If>
+        <Runes open={runes()} onClose={() => runes.set(false)} />
         <StashRegex request={regexFor()} onClose={() => regexFor.set(null)} />
         <PasteItem open={pasting()} onClose={() => pasting.set(false)} onAdded={(id) => selection.set({ item: id })} />
       </If>
