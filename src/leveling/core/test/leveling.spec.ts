@@ -99,6 +99,26 @@ test("going back to the first area is no new run; a new character's first level 
   expect(progress.character).toBe("Bob");
 });
 
+test("back in the first area with a character already played: where it goes from there is its run's", () => {
+  const events = parseLog(
+    [
+      area("10:00:00", "G1_1", 1),
+      line("10:05:00", ": Aa (Ranger) is now level 2"),
+      area("10:06:00", "G1_town", 15),
+      line("10:07:00", ": Aa (Ranger) is now level 12"),
+      area("10:08:00", "G1_1", 1),
+      area("10:09:00", "G1_town", 15),
+      area("10:10:00", "G2_1", 16),
+      line("10:12:00", ": Aa (Ranger) is now level 13"),
+    ].join("\n"),
+  );
+  const p = advance(emptyProgress(), events, poe2 as unknown as Campaign);
+  expect(p.runs.length).toBe(1);
+  expect(p.runs[0].visited).toEqual(["G1_1", "G1_town", "G2_1"]);
+  expect(p.runs[0].splits.map((s) => s.act)).toEqual(["1", "2"]);
+  expect([p.runs[0].level, p.runs[0].startedAt]).toEqual([13, at(10, 0)]);
+});
+
 test("the experience penalty: none in the safe zone, less beyond it", () => {
   expect(safeZone(1)).toBe(3);
   expect(safeZone(32)).toBe(5);

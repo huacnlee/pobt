@@ -152,8 +152,13 @@ export function planAct(campaign: Campaign, facts: Facts, act: string, here: str
   if (at >= 0 && followed) {
     for (const id of missedBefore(campaign, facts, areas, here!, new Set([...visited, here!]))) missed.add(id);
     const gives = new Set(lasting.map((l) => l.area));
-    // what is entered from where they are is not passed by yet
-    for (const s of route!.slice(0, at)) for (const { id } of [s, ...s.sides]) if (id !== here && !visited.has(id) && gives.has(id)) missed.add(id);
+    // what is entered from where they are is not passed by yet; nor from the town, which they go back to until the act's
+    // last area (Act 4's islands, open one after another)
+    const last = at === route!.length - 1;
+    for (const s of route!.slice(0, at)) {
+      const open = !last && campaign.areas[s.id].town;
+      for (const { id } of open ? [s] : [s, ...s.sides]) if (id !== here && !visited.has(id) && gives.has(id)) missed.add(id);
+    }
   }
   return { act, areas, route, at, followed, next: nextOf(route ?? [], here, visited), missed, lasting };
 }
