@@ -2,6 +2,8 @@ language:
   name: English
 
 common:
+  copyName: Copy name
+  nameCopied: "Copied: %{name}"
   loading: Loading…
   close: Close
   resize: Resize the detail
