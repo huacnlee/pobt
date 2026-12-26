@@ -101,7 +101,7 @@ jobs:
       # The CLI of the NSH release `ext/pobt-native/Cargo.lock` locks: nsh stops on an app of another one.
       - uses: native-shell/setup-nsh@v1
         with:
-          version: v0.11.0
+          version: v0.11.1
 
       # The app trusts the keys `nsh.json` names (CONTRIBUTING.md "Releasing"): placeholders would ship an app that
       # takes no update.
@@ -286,7 +286,7 @@ jobs:
 
       - uses: native-shell/setup-nsh@v1
         with:
-          version: v0.11.0
+          version: v0.11.1
 
       - name: Write the update manifest
         env:
