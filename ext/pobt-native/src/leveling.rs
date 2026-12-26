@@ -45,13 +45,7 @@ pub fn read(path: &Path, from: u64, marks: &[String]) -> io::Result<Read> {
 /// `read` for TSX (`Pob.levelingRead`): JSON `{ next, lines }`, or `{ error }`.
 pub fn read_json(path: &str, from: &str, marks: &str) -> String {
     let marks: Vec<String> = serde_json::from_str(marks).unwrap_or_default();
-    // a relative path is the folder POBT started in's, even once the build screens' Path of Building moved the process
-    // into its own (as `read_build_file`)
-    let path = match crate::host::service::FIRST_DIR.get() {
-        Some(dir) if Path::new(path).is_relative() => dir.join(path),
-        _ => Path::new(path).to_path_buf(),
-    };
-    match read(&path, from.parse().unwrap_or(0), &marks) {
+    match read(Path::new(path), from.parse().unwrap_or(0), &marks) {
         Ok(r) => json!({ "next": r.next, "lines": r.lines }).to_string(),
         Err(e) => json!({ "error": e.to_string() }).to_string(),
     }

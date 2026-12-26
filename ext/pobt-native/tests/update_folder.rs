@@ -97,9 +97,10 @@ fn copy(from: &Path, name: &str, server: &Server, root: &str, online: u32) -> Pa
             }
         }
     }
-    // a folder of its own for each test: a process keeps the DLLs it loaded from one
+    // a folder of its own for each test: a process keeps the DLLs it loaded from one; named as many are, which no code
+    // page of Windows holds all of
     static COPIES: AtomicUsize = AtomicUsize::new(0);
-    let to = std::env::temp_dir().join(format!("pobt-update-{}-{}{name}", std::process::id(), COPIES.fetch_add(1, Ordering::Relaxed)));
+    let to = std::env::temp_dir().join(format!("pobt-update-{}-{}{name}-流放之路 패스 é", std::process::id(), COPIES.fetch_add(1, Ordering::Relaxed)));
     files(from, &to);
     std::fs::write(to.join("manifest.xml"), manifest(root, name, 1)).unwrap();
     std::fs::write(to.join("Data/Whose.lua"), whose(name, 1)).unwrap();

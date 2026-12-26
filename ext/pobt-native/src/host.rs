@@ -246,6 +246,8 @@ fn normalize_key(name: &str) -> String {
 }
 
 const PRELUDE: &str = include_str!("prelude.lua");
+/// What has a Lua state open POB's files in POB's folder, whatever the process's working directory is.
+const FOLDER: &str = include_str!("folder.lua");
 /// What a sub script runs in.
 const SUBSCRIPT: &str = include_str!("subscript.lua");
 const CALLBACK_INIT: &str = "OnInit";
@@ -352,7 +354,6 @@ fn with_host<R>(f: impl FnOnce(&mut Host) -> R) -> Option<R> {
 pub fn start(pob_dir: PathBuf, shared: Arc<Shared>) -> Result<std::thread::JoinHandle<()>, String> {
     lua::init(&pob_dir)?;
     set_dll_directory(&pob_dir);
-    std::env::set_current_dir(&pob_dir).map_err(|e| format!("{}: {e}", pob_dir.display()))?;
     std::thread::Builder::new()
         .name("pobt-lua".into())
         .stack_size(64 << 20)
@@ -399,7 +400,11 @@ fn run_once(pob_dir: &Path, shared: &Arc<Shared>, rx: mpsc::Receiver<Input>) -> 
         return false;
     };
     shared.session.fetch_add(1, Ordering::SeqCst);
-    enter(l, pob_dir, shared);
+    if let Err(e) = enter(l, pob_dir, shared) {
+        report(shared, "Path of Building's folder", e);
+        l.close();
+        return false;
+    }
     let boot = l.load(PRELUDE.as_bytes(), "pobt/prelude.lua").and_then(|_| l.pcall(0, 0));
     let boot = boot.and_then(|_| match demo() {
         // The demo of edit boxes in place of POB, in a development run.
@@ -491,12 +496,15 @@ fn run_once(pob_dir: &Path, shared: &Arc<Shared>, rx: mpsc::Receiver<Input>) -> 
     restart
 }
 
-/// Makes this thread the host of the Lua state `l`, with its natives in `__sg`.
-fn enter(l: Lua, pob_dir: &Path, shared: &Arc<Shared>) {
+/// Makes this thread the host of the Lua state `l`, with its natives in `__sg`, for the POB in `pob_dir`: its files are
+/// found there, whatever the process's working directory is.
+fn enter(l: Lua, pob_dir: &Path, shared: &Arc<Shared>) -> Result<(), String> {
+    let pob_dir = std::path::absolute(pob_dir).map_err(|e| format!("{}: {e}", pob_dir.display()))?;
+    in_folder(l, &pob_dir)?;
     HOST.with(|h| {
         *h.borrow_mut() = Some(Host {
             shared: shared.clone(),
-            pob_dir: pob_dir.to_path_buf(),
+            pob_dir,
             user_dir: dirs::document_dir(),
             start: Instant::now(),
             items: Vec::new(),
@@ -521,6 +529,36 @@ fn enter(l: Lua, pob_dir: &Path, shared: &Arc<Shared>) {
         })
     });
     register(l);
+    Ok(())
+}
+
+/// Has the Lua state `l` open the files POB names from its own folder in `pob_dir`, a whole path (`folder.lua`).
+fn in_folder(l: Lua, pob_dir: &Path) -> Result<(), String> {
+    l.load(FOLDER.as_bytes(), "pobt/folder.lua")?;
+    l.push_str(&slash(pob_dir));
+    l.push_fn(n_compile);
+    l.pcall(2, 0)
+}
+
+// `compile(path, name)` of folder.lua.
+native!(n_compile, |l| {
+    let (path, name) = (l.string(1).unwrap_or_default(), l.string(2).unwrap_or_default());
+    match l.load_file(Path::new(&path), &name) {
+        Ok(()) => 1,
+        Err(e) => {
+            l.push_nil();
+            l.push_str(&e);
+            2
+        }
+    }
+});
+
+/// A path POB gives a native, from its own folder as `folder.lua` has it; none stays none.
+fn in_pob(path: &str) -> PathBuf {
+    if path.is_empty() {
+        return PathBuf::new();
+    }
+    with_host(|h| h.pob_dir.join(path)).unwrap_or_else(|| path.into())
 }
 
 /// Has the POB of `l`, its `Launch.lua` run and not yet its `OnInit`, never check for its update.
@@ -557,8 +595,7 @@ pub struct Exported {
 /// `get-items`; `passives`: `get-passive-skills`), and save the build. A POB
 /// of its own, with no window, on a new thread: it loads as the launcher's
 /// does, a few seconds; `step` hears how far it is. Beside the build
-/// screens' POB, of either game (`service::with_folder`); not beside the classic
-/// one's of the other.
+/// screens' POB and the classic one, of either game.
 pub fn export(
     pob_dir: PathBuf,
     name: String,
@@ -567,27 +604,14 @@ pub fn export(
     passives: String,
     step: impl Fn(&str) + Send + 'static,
 ) -> Result<Exported, String> {
-    let dir = pob_dir.clone();
-    service::with_folder(&dir, move |runs| export_there(pob_dir, runs, name, char, items, passives, step))
-}
-
-fn export_there(
-    pob_dir: PathBuf,
-    service_runs: bool,
-    name: String,
-    char: String,
-    items: String,
-    passives: String,
-    step: impl Fn(&str) + Send + 'static,
-) -> Result<Exported, String> {
     // As the service does before it loads: the newest items' bases come with POB's updates. Not under a service that
     // runs there.
-    if !service_runs {
-        if let Err(e) = crate::install::apply_waiting(&pob_dir, lua::loaded_from()) {
-            log::warn!("updating Path of Building: {e}");
-        }
+    if let Err(e) = service::unless_running(&pob_dir, || crate::install::apply_waiting(&pob_dir, lua::loaded_from())) {
+        log::warn!("updating Path of Building: {e}");
     }
+    let _reading = service::reading();
     lua::init(&pob_dir)?;
+    set_dll_directory(&pob_dir);
     std::thread::Builder::new()
         .name("pobt-export".into())
         .stack_size(64 << 20)
@@ -595,7 +619,7 @@ fn export_there(
             let shared = Shared::new();
             shared.translate.store(false, Ordering::SeqCst);
             let l = Lua::new().ok_or("cannot create a Lua state")?;
-            enter(l, &pob_dir, &shared);
+            enter(l, &pob_dir, &shared)?;
             let out = export_in(l, &pob_dir, &shared, &[name, char, items, passives], &step);
             HOST.with(|h| *h.borrow_mut() = None);
             l.close();
@@ -899,7 +923,6 @@ fn launch_subscript(script: Vec<u8>, funcs: String, subs: String, args: Vec<Valu
         h.subs.insert(id, Sub { rx, running: true, stop: stop.clone() });
         (id, h.pob_dir.clone())
     })?;
-    let root = slash(&std::path::absolute(&pob_dir).unwrap_or(pob_dir));
     std::thread::Builder::new()
         .name(format!("pobt-sub-{id}"))
         .stack_size(16 << 20)
@@ -918,8 +941,9 @@ fn launch_subscript(script: Vec<u8>, funcs: String, subs: String, args: Vec<Valu
                         l.set_global(name);
                     }
                 }
+                in_folder(l, &pob_dir)?;
                 l.load(SUBSCRIPT.as_bytes(), "pobt/subscript.lua")?;
-                l.push_str(&root);
+                l.push_str(&slash(&pob_dir));
                 l.push_fn(sub_stopped);
                 l.push_str(&funcs);
                 l.pcall(3, 0)?;
@@ -1647,9 +1671,7 @@ native!(n_paths, |l| {
 
 native!(n_make_dir, |l| {
     let p = l.string(1).unwrap_or_default();
-    // "Update", as POB's update check makes it, is in POB's folder
-    let at = if p.is_empty() { None } else { with_host(|h| h.pob_dir.join(&p)) };
-    match std::fs::create_dir(at.unwrap_or_else(|| p.into())) {
+    match std::fs::create_dir(in_pob(&p)) {
         Ok(()) => {
             l.push_bool(true);
             1
@@ -1663,7 +1685,7 @@ native!(n_make_dir, |l| {
 });
 
 native!(n_remove_dir, |l| {
-    let p = l.string(1).unwrap_or_default();
+    let p = in_pob(&l.string(1).unwrap_or_default());
     let r = if l.bool(2) { std::fs::remove_dir_all(&p) } else { std::fs::remove_dir(&p) };
     match r {
         Ok(()) => {
@@ -1726,6 +1748,7 @@ native!(n_spawn_process, |l| {
     }
     #[cfg(not(windows))]
     c.args(args.split_whitespace());
+    c.current_dir(in_pob("."));
     if let Err(e) = c.spawn() {
         log::warn!("SpawnProcess {cmd}: {e}");
     }
@@ -1770,7 +1793,7 @@ native!(n_log, |l| {
 
 native!(n_img_load, |l| {
     let path = l.string(1).unwrap_or_default();
-    let (id, w, h, n) = images::load(Path::new(&path));
+    let (id, w, h, n) = images::load(&in_pob(&path));
     l.push_int(id as i64);
     l.push_int(w as i64);
     l.push_int(h as i64);
@@ -1812,7 +1835,7 @@ native!(n_img_smaller, |l| {
 
 native!(n_art_load, |l| {
     let path = l.string(1).unwrap_or_default();
-    match images::art_load(Path::new(&path)) {
+    match images::art_load(&in_pob(&path)) {
         Some((id, w, h)) => {
             l.push_int(id as i64);
             l.push_int(w as i64);
@@ -1867,7 +1890,7 @@ native!(n_file_search, |l| {
     };
     let dir = if dir.is_empty() { "/".to_string() } else { dir };
     let mut entries: Vec<(String, u64, f64)> = Vec::new();
-    if let Ok(rd) = std::fs::read_dir(&dir) {
+    if let Ok(rd) = std::fs::read_dir(in_pob(&dir)) {
         for e in rd.flatten() {
             let Ok(meta) = e.metadata() else { continue };
             if meta.is_dir() != dirs_only {
@@ -2079,7 +2102,7 @@ b\"", "broken.lua");
 
     /// The whole of POB from `POB_DIR` loads and draws its first screen, as
     /// the launcher starts it; then quits. Ignored by default: it takes a few
-    /// seconds and changes the process's folder.
+    /// seconds.
     #[test]
     #[ignore = "runs the whole of POB"]
     fn pob_starts() {
@@ -2129,6 +2152,43 @@ b\"", "broken.lua");
         shared: Arc<Shared>,
     }
 
+    /// The files POB names are in its own folder, whatever the process's working directory is and the folder's name.
+    #[test]
+    fn a_lua_state_has_its_own_folder() {
+        let Some(pob) = std::env::var_os("POB_DIR").or_else(|| std::env::var_os("POB2_DIR")).map(PathBuf::from) else {
+            eprintln!("POB_DIR not set: skipped");
+            return;
+        };
+        crate::lua::init(&pob).unwrap();
+        let dir = std::env::temp_dir().join(format!("pobt-folder-{}-流放之路 패스 é", std::process::id()));
+        std::fs::create_dir_all(dir.join("Data")).unwrap();
+        std::fs::write(dir.join("Data/a.lua"), "#@ SimpleGraphic\nreturn 'a', debug.getinfo(1, 'S').source, ...\n").unwrap();
+        std::fs::write(dir.join("Data/bad.lua"), "return +\n").unwrap();
+        let l = Lua::new().unwrap();
+        super::in_folder(l, &dir).unwrap();
+        let test = br#"
+            local f = assert(io.open("Data/b.txt", "w")) f:write("1\n2\n") f:close()
+            local n = 0 for _ in io.lines("Data/b.txt") do n = n + 1 end
+            assert(n == 2)
+            assert(os.rename("Data/b.txt", "Data/c.txt") and not io.open("Data/b.txt") and os.remove("Data/c.txt"))
+            local a, source, arg = assert(loadfile("Data/a.lua"))(7)
+            assert(a == "a" and source == "@Data/a.lua" and arg == 7, source)
+            assert(dofile("Data/a.lua") == "a")
+            local none, why = loadfile("Data/none.lua")
+            assert(none == nil and why:find("cannot open"), why)
+            none, why = loadfile("Data/bad.lua")
+            assert(none == nil and why:find("^Data/bad.lua:1:"), why)
+            package.path = "Data/?.lua;" .. package.path
+            assert(require("a") == "a" and package.loaded.a == "a")
+            none, why = pcall(require, "none")
+            assert(not none and why:find("no file 'Data/none.lua'", 1, true), why)
+        "#;
+        let out = l.load(test, "test").and_then(|_| l.pcall(0, 0));
+        l.close();
+        let _ = std::fs::remove_dir_all(&dir);
+        out.unwrap();
+    }
+
     impl Demo {
         /// The demo, translating to Simplified Chinese; none without `POB_DIR`.
         fn start() -> Option<Self> {
@@ -2143,11 +2203,9 @@ b\"", "broken.lua");
             });
             crate::lua::init(&dir).unwrap();
             super::set_dll_directory(&dir);
-            // POB loads its modules from its folder (the tests that need one all use it).
-            std::env::set_current_dir(&dir).unwrap();
             let shared = Shared::new();
             let l = Lua::new().unwrap();
-            super::enter(l, &dir, &shared);
+            super::enter(l, &dir, &shared).unwrap();
             let boot = l.load(super::PRELUDE.as_bytes(), "pobt/prelude.lua").and_then(|_| l.pcall(0, 0));
             let boot = boot.and_then(|_| l.load(super::DEMO.as_bytes(), "pobt/demo.lua")).and_then(|_| l.pcall(0, 0));
             let demo = Demo { l, shared };

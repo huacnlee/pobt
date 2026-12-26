@@ -147,8 +147,7 @@ fn worker(p: Arc<Pool>) {
         p.alive.fetch_sub(1, Ordering::SeqCst);
         return;
     };
-    enter(l, &p.pob_dir, &shared);
-    if let Err(e) = service::boot(l, &p.pob_dir, &shared, true) {
+    if let Err(e) = enter(l, &p.pob_dir, &shared).and_then(|()| service::boot(l, &p.pob_dir, &shared, true)) {
         log::warn!("a node power worker could not start: {e}");
         p.queue.lock().unwrap().failed = Some(e);
         p.answered.notify_all();

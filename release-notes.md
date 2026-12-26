@@ -10,6 +10,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   Path of Building was loading, or imported a character of the other game with the build editor open. An update now
   only goes into the folder it was downloaded for, and one that belongs to the other game is thrown away. If a game's
   Path of Building already shows the other game's data, install it again; your builds are not touched by this.
+- The classic Path of Building of one game and the build editor of the other no longer get in each other's way, and
+  characters of either game import while both are open, without starting POBT again.
 - Support gem optimiser: a support that waits for something the configuration has off (Bleed IV while "Is the enemy
   Bleeding?" is off) is no longer swapped out for adding +0%. It is kept unless you untick it, and shows what it adds
   now and with the condition met. Supports Path of Building does not calculate say "value unknown". AI agents using
