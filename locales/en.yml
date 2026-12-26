@@ -729,6 +729,7 @@ leveling:
     energyShield: Energy shield
     suppress: Spell suppression
     mana: Free mana
+    manaUses: Free mana, in shots
     accuracyOverLife: Accuracy above life
     dps: Damage per second
     sample: A character to compare with

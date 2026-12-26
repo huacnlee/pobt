@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import { type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, VARIANTS, wordsIn } from "../builds";
-import { authorsOf, gemLevel, goneGems, newGems, pobCode, pobXml, sheetOf, takenBy, targetsOf, treePart } from "../guide-page";
+import { authorsOf, gemLevel, goneGems, mainGems, newGems, pobCode, pobXml, sheetOf, takenBy, targetsOf, treePart } from "../guide-page";
 import type { Campaign } from "../campaign";
 
 const leveling = join(import.meta.dir, "../..");
@@ -180,15 +180,29 @@ test("what a stage refunds is gone from it on, with its mastery's place kept to 
   expect(pobXml(deadeye, refs.poe1, "start", deadeye.stages[0]!, (s) => s.id)).toMatch(/title="act4"[^>]* masteryEffects="\{\d+,\d+\}"/);
 });
 
+test("a stage's main skills, in the sockets they are pressed from", () => {
+  const at = (id: string) => deadeye.stages.find((s) => s.id === id)!;
+  const rest = ["Mirage Archer", "Trinity", "Elemental Damage with Attacks", "Added Cold Damage"];
+  // the one that leads no link takes the first link's place
+  expect(mainGems(at("t6"), "start")).toEqual({ clear: ["Lightning Arrow", ...rest, "Hypothermia"], boss: ["Tornado Shot", ...rest, "Hypothermia"] });
+  expect(mainGems(at("t6"), "rich")).toEqual({ clear: ["Elemental Hit of the Spectrum", ...rest, "Returning Projectiles"], boss: ["Barrage of Volley Fire", ...rest, "Returning Projectiles"] });
+  expect(mainGems(at("act2"), "start")!.boss).toBeNull();
+  for (const { b } of guides) for (const s of b.stages) for (const v of ["start", "rich"] as const) expect(mainGems(s, v), `${b.id} ${s.id} ${v}`).not.toBeNull();
+  const support = structuredClone(deadeye);
+  support.stages[0]!.main = [{ clear: "Pierce" }];
+  expect(faultsOf(support, refs.poe1, campaigns.poe1, terms).join()).toContain("Pierce is the main skill and a support");
+});
+
 test("what a stage asks for, as it is read", () => {
   expect(targetsOf(undefined)).toEqual([]);
   const source = { en: "a", "zh-rCN": "甲" };
-  expect(targetsOf({ resist: { fire: 75, chaos: 0 }, life: 3500, suppress: 98, mana: 110, accuracyOverLife: true, dps: { value: 1200000, stat: "CombinedDPS", pob: "2.69.1" }, source })).toEqual([
+  expect(targetsOf({ resist: { fire: 75, chaos: 0 }, life: 3500, suppress: 98, mana: 110, manaUses: 5, accuracyOverLife: true, dps: { value: 1200000, stat: "CombinedDPS", pob: "2.69.1" }, source })).toEqual([
     { key: "fire", value: "75%" },
     { key: "chaos", value: "0%" },
     { key: "life", value: "3,500" },
     { key: "suppress", value: "98%" },
     { key: "mana", value: "110" },
+    { key: "manaUses", value: "5" },
     { key: "accuracyOverLife", value: "" },
     { key: "dps", value: "1,200,000" },
   ]);

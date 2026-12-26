@@ -465,6 +465,12 @@
           }
         }
       ],
+      "main": [
+        {
+          "clear": "Galvanic Arrow",
+          "boss": "Shrapnel Ballista"
+        }
+      ],
       "passives": [
         {
           "names": [
@@ -796,6 +802,11 @@
           }
         }
       ],
+      "main": [
+        {
+          "clear": "Lightning Arrow"
+        }
+      ],
       "passives": [
         {
           "names": [
@@ -1110,6 +1121,11 @@
           }
         }
       ],
+      "main": [
+        {
+          "clear": "Lightning Arrow"
+        }
+      ],
       "passives": [
         {
           "names": [
@@ -1411,6 +1427,11 @@
             "en": "Movement.",
             "zh-rCN": "位移。"
           }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Lightning Arrow"
         }
       ],
       "passives": [
@@ -1744,6 +1765,11 @@
             "en": "Movement.",
             "zh-rCN": "位移。"
           }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Lightning Arrow"
         }
       ],
       "passives": [
@@ -2200,6 +2226,18 @@
           }
         }
       ],
+      "main": [
+        {
+          "clear": "Lightning Arrow",
+          "boss": "Tornado Shot",
+          "only": "start"
+        },
+        {
+          "clear": "Elemental Hit of the Spectrum",
+          "boss": "Tornado Shot",
+          "only": "rich"
+        }
+      ],
       "passives": [
         {
           "names": [
@@ -2402,8 +2440,8 @@
         ]
       },
       "targets": {
-        "mana": 110,
         "accuracyOverLife": true,
+        "manaUses": 5,
         "source": {
           "en": "The author's rule is five times the cost of a shot; it costs 22 in their level 90 build.",
           "zh-rCN": "原作者的标准是单次消耗的 5 倍；其 90 级角色单次花 22。"
@@ -2583,6 +2621,18 @@
             "en": "Movement.",
             "zh-rCN": "位移。"
           }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Lightning Arrow",
+          "boss": "Tornado Shot",
+          "only": "start"
+        },
+        {
+          "clear": "Elemental Hit of the Spectrum",
+          "boss": "Barrage of Volley Fire",
+          "only": "rich"
         }
       ],
       "passives": [
@@ -2931,6 +2981,17 @@
             "en": "Movement.",
             "zh-rCN": "位移。"
           }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Tornado Shot",
+          "only": "start"
+        },
+        {
+          "clear": "Elemental Hit of the Spectrum",
+          "boss": "Barrage of Volley Fire",
+          "only": "rich"
         }
       ],
       "passives": [
@@ -3289,6 +3350,12 @@
             "en": "Movement.",
             "zh-rCN": "位移。"
           }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Elemental Hit of the Spectrum",
+          "boss": "Barrage of Volley Fire"
         }
       ],
       "passives": [

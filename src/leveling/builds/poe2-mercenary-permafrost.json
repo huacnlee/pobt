@@ -496,6 +496,11 @@
           }
         }
       ],
+      "main": [
+        {
+          "clear": "Fragmentation Rounds"
+        }
+      ],
       "passives": [
         {
           "names": [
@@ -820,6 +825,11 @@
           }
         }
       ],
+      "main": [
+        {
+          "clear": "Fragmentation Rounds"
+        }
+      ],
       "passives": [
         {
           "names": [
@@ -1127,6 +1137,11 @@
           }
         }
       ],
+      "main": [
+        {
+          "clear": "Fragmentation Rounds"
+        }
+      ],
       "passives": [
         {
           "names": [
@@ -1417,6 +1432,11 @@
             "en": "Keep it up.",
             "zh-rCN": "保持在场。"
           }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Fragmentation Rounds"
         }
       ],
       "passives": [
@@ -1715,6 +1735,11 @@
             "zh-rCN": "用菌潮之源给的精魂开。"
           },
           "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Fragmentation Rounds"
         }
       ],
       "passives": [
@@ -2059,6 +2084,11 @@
             "zh-rCN": "消耗冰冻时自动装填。"
           },
           "set": 2
+        }
+      ],
+      "main": [
+        {
+          "clear": "Fragmentation Rounds"
         }
       ],
       "passives": [
@@ -2479,6 +2509,11 @@
           },
           "set": 2,
           "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Fragmentation Rounds"
         }
       ],
       "passives": [

@@ -64,7 +64,7 @@ test("with no log: a build is chosen, its variant and stages read, a step ticked
   await app.waitFor("id:buy-Silverbranch", { timeout: 3000 });
   // what a stage asks for, an example of its character, what to refund, and what characters die of
   await app.press("id:stage-t1");
-  await app.waitFor("Free mana 110", { timeout: 3000 });
+  await app.waitFor("Free mana, in shots 5", { timeout: 3000 });
   expect(app.texts()).toContain("Accuracy above life");
   expect(app.texts()).toContain("Kills you");
   await app.press("id:stage-crit");

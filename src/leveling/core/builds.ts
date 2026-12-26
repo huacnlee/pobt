@@ -72,6 +72,8 @@ export interface Targets {
   suppress?: number;
   /** Mana not reserved. */
   mana?: number;
+  /** Mana not reserved, in uses of the main skill: at least this many times what one costs. */
+  manaUses?: number;
   /** Accuracy rating above maximum life. */
   accuracyOverLife?: true;
   /** `stat`: Path of Building's; `pob`: the version that gave it. */
@@ -118,6 +120,13 @@ export interface Step extends Only {
   text: Words;
 }
 
+/** The skills that do the damage: `clear` for packs, `boss` for a boss where it is another. One that leads no link of the
+ * stage takes the place of its first link's skill, in the same sockets (`mainGems`). */
+export interface MainSkill extends Only {
+  clear: string;
+  boss?: string;
+}
+
 export interface Stage {
   id: string;
   name: Words;
@@ -128,6 +137,8 @@ export interface Stage {
   acts: string[];
   goal: Words;
   links: LinkGroup[];
+  /** One for each variant at most; none where it cannot be told. */
+  main?: MainSkill[];
   passives: PassiveGoal[];
   gear: Gear[];
   steps: Step[];
@@ -343,6 +354,7 @@ export function namesOf(b: Build): Record<RefKind | "stat", string[]> {
   for (const r of b.rotation) for (const g of r.gems) out.gem.add(g);
   for (const a of b.ascend) for (const n of [...a.names, ...(a.drop ?? [])]) out.passive.add(n);
   for (const s of b.stages) {
+    for (const m of s.main ?? []) for (const g of [m.clear, m.boss ?? m.clear]) out.gem.add(g);
     for (const l of s.links) for (const g of l.gems) out.gem.add(g);
     for (const p of s.passives) for (const n of [...p.names, ...(p.drop ?? []), ...(p.masteries ?? []).map((m) => m.of)]) out.passive.add(n);
     for (const g of s.gear) {
@@ -417,7 +429,7 @@ const KEYS: Record<string, string[]> = {
   stage: ["id", "name", "from", "to", "acts", "goal", "links", "passives", "gear", "steps", "spike", "ready", "wrong"],
 };
 /** The keys a stage may leave out. */
-const MAY = ["targets", "sample"];
+const MAY = ["targets", "sample", "main"];
 /** Sockets a character has: a body armour's and a two handed weapon's six, four in each of the helmet, gloves, boots. */
 const SOCKETS = 24;
 /** The passive points a campaign's quests give in all, on top of one a level. */
@@ -490,6 +502,13 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
     if (new Set(s.steps.map((x) => x.id)).size !== s.steps.length) say(s.id, "a step's id twice");
     for (const v of VARIANTS) {
       const links = shownIn(s.links, v);
+      const main = shownIn(s.main ?? [], v);
+      if (main.length > 1) say(s.id, `${v}: more than one main skill`);
+      for (const n of main.flatMap((m) => [m.clear, m.boss ?? m.clear])) {
+        if (refs.gems[n]!.support) say(s.id, `${n} is the main skill and a support`);
+        else if (refs.gems[n]!.level > s.to) say(s.id, `${n} asks for level ${refs.gems[n]!.level}, the stage ends at ${s.to}`);
+      }
+      if (main.length && !main.some((m) => [m.clear, m.boss].includes(links[0]!.gems[0]) || links.some((l) => l.gems[0] === m.clear))) say(s.id, `${v}: neither main skill leads a link`);
       if (!shownIn(s.ready.have, v).length) say(s.id, `ready: none in the variant ${v}`);
       const route = refs.routes[b.id]!;
       const points = b.stages.slice(0, i + 1).reduce((n, x) => n + route.taken[v][x.id]!.length - (route.refunded[v][x.id]?.length ?? 0), route.masteries[v][s.id]?.length ?? 0);

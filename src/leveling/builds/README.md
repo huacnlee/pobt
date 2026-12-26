@@ -54,7 +54,8 @@ A stage has an `id`, a `name`, the levels it runs `from` and `to`, its `acts` (n
 | `steps` | What to do, each with an `id` that stays the same (the reader's ticks are kept by it) |
 | `spike` | What makes the character much stronger in this stage |
 | `ready` | What to `have` `before` which boss or door |
-| `targets` | Only what a source says: resistances, life, energy shield, `suppress` (spell suppression), `mana` (not reserved), `accuracyOverLife`, damage, with the `source`. They hold until a later stage says another: say each once |
+| `main` | The skill that does the damage: `clear` for packs, and `boss` where it is another; one entry for both variants or one each. One that leads no link of the stage goes in the first link's sockets. Leave it out where you cannot tell |
+| `targets` | Only what a source says: resistances, life, energy shield, `suppress` (spell suppression), `mana` (not reserved), `manaUses` (the same, in uses of the main skill), `accuracyOverLife`, damage, with the `source`. They hold until a later stage says another: say each once |
 | `sample` | A character its author shared, as Path of Building reckons it: `by` (an author of the credits), `link`, `level`, `life`, `dps`, and a `note`. An example, not a target |
 | `wrong` | A common `problem` and its `fix`; `kills` for what characters die of |
 

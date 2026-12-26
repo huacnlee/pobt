@@ -729,6 +729,7 @@ leveling:
     energyShield: 能量护盾
     suppress: 法术压制
     mana: 未保留魔力
+    manaUses: 未保留魔力够用次数
     accuracyOverLife: 命中高于生命
     dps: 每秒伤害
     sample: 参考角色

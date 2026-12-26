@@ -22,13 +22,23 @@ export function goneGems(b: Build, s: Stage, v: Variant): string[] {
 /** The main link of a stage: that of the skill pressed most. */
 export const mainLink = (s: Stage, v: Variant): LinkGroup => linksOf(s, v)[0]!;
 
+/** The gems of a stage's main skills as they are linked: `clear` for packs and `boss`, null where a stage does not say or
+ * they are the same. A skill that leads no link of its own is put in the first link's sockets. */
+export function mainGems(s: Stage, v: Variant): { clear: string[]; boss: string[] | null } | null {
+  const main = shownIn(s.main ?? [], v)[0];
+  if (!main) return null;
+  const links = linksOf(s, v);
+  const link = (skill: string) => links.find((l) => l.gems[0] === skill)?.gems ?? [skill, ...links[0]!.gems.slice(1).filter((g) => g !== skill)];
+  return { clear: link(main.clear), boss: main.boss ? link(main.boss) : null };
+}
+
 /** What a stage's ascendancy passives are, in the order they are taken; those of stages before it are had. */
 export const ascendIn = (b: Build, s: Stage) => b.ascend.filter((a) => a.stage === s.id);
 
 /** The authors a guide is made from, each once. */
 export const authorsOf = (b: Build): string[] => [...new Set(b.credits.map((c) => c.author))];
 
-export type TargetKey = "fire" | "cold" | "lightning" | "chaos" | "life" | "energyShield" | "suppress" | "mana" | "accuracyOverLife" | "dps";
+export type TargetKey = "fire" | "cold" | "lightning" | "chaos" | "life" | "energyShield" | "suppress" | "mana" | "manaUses" | "accuracyOverLife" | "dps";
 /** What a stage asks a character to have, in the order shown, each as it is read; accuracy above life has no number. */
 export function targetsOf(t: Targets | undefined): { key: TargetKey; value: string }[] {
   if (!t) return [];
@@ -37,6 +47,7 @@ export function targetsOf(t: Targets | undefined): { key: TargetKey; value: stri
   for (const key of ["life", "energyShield"] as const) if (t[key] !== undefined) out.push({ key, value: number(t[key]) });
   if (t.suppress !== undefined) out.push({ key: "suppress", value: `${t.suppress}%` });
   if (t.mana !== undefined) out.push({ key: "mana", value: number(t.mana) });
+  if (t.manaUses !== undefined) out.push({ key: "manaUses", value: number(t.manaUses) });
   if (t.accuracyOverLife) out.push({ key: "accuracyOverLife", value: "" });
   if (t.dps) out.push({ key: "dps", value: number(t.dps.value) });
   return out;

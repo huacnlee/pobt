@@ -463,6 +463,11 @@
           }
         }
       ],
+      "main": [
+        {
+          "clear": "Lightning Arrow"
+        }
+      ],
       "passives": [
         {
           "names": [
@@ -727,6 +732,12 @@
           "optional": true
         }
       ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe"
+        }
+      ],
       "passives": [
         {
           "names": [
@@ -985,6 +996,12 @@
             "en": "Always on.",
             "zh-rCN": "常开。"
           }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe"
         }
       ],
       "passives": [
@@ -1261,6 +1278,12 @@
             "en": "Frenzy charges from freezing, for {gem:Barrage}.",
             "zh-rCN": "冻住敌人得狂怒球，给 {gem:Barrage} 用。"
           }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe"
         }
       ],
       "passives": [
@@ -1555,6 +1578,12 @@
             "en": "Charges for {gem:Barrage}.",
             "zh-rCN": "给 {gem:Barrage} 攒球。"
           }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe"
         }
       ],
       "passives": [
@@ -1868,6 +1897,12 @@
             "zh-rCN": "{term:spirit}够就开：把靠近的怪推开。"
           },
           "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe"
         }
       ],
       "passives": [
@@ -2194,6 +2229,12 @@
             "en": "Pushes away what gets near.",
             "zh-rCN": "把靠近的怪推开。"
           }
+        }
+      ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe"
         }
       ],
       "passives": [
@@ -2537,6 +2578,17 @@
             "zh-rCN": "{term:spirit}还有剩就开。"
           },
           "optional": true
+        }
+      ],
+      "main": [
+        {
+          "clear": "Ice Shot",
+          "only": "start"
+        },
+        {
+          "clear": "Ice Shot",
+          "boss": "Snipe",
+          "only": "rich"
         }
       ],
       "passives": [
