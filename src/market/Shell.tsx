@@ -13,7 +13,9 @@ import { Ledger } from "./pages/Ledger";
 import { Market } from "./pages/Market";
 import { Opportunities } from "./pages/Opportunities";
 import { OpportunityDetail } from "./pages/OpportunityDetail";
+import { Sales } from "./pages/Sales";
 import { Settings } from "./pages/Settings";
+import { Stash } from "./pages/Stash";
 import { Watchlist } from "./pages/Watchlist";
 import { PriceCheckPage } from "../pricecheck/PriceCheck";
 import { ago } from "./ui/format";
@@ -32,8 +34,12 @@ function Screen(props: { route: Route }) {
       return <Item id={r.id} name={r.name} />;
     case "watchlist":
       return <Watchlist />;
+    case "stash":
+      return <Stash />;
     case "ledger":
       return <Ledger />;
+    case "sales":
+      return <Sales />;
     case "pricecheck":
       return <PriceCheckPage />;
     case "settings":

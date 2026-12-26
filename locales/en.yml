@@ -25,7 +25,9 @@ nav:
   opportunities: Opportunities
   market: Market
   watchlist: Watchlist
+  stash: Stash
   ledger: Ledger
+  sales: Sales
   patch: Price patch
   settings: Settings
 
@@ -345,6 +347,81 @@ watch:
   oppAlertBody: "About %{profit} c profit (%{roi}%) · %{risk}"
   oppAlertMany: "%{n} new opportunities"
   oppSwitch: "Alerts for new %{type}"
+
+stash:
+  title: Stash
+  subtitle: The special stash tabs with what one of each item is worth
+  search: Search this tab
+  value: Least value
+  anyValue: Any value
+  pages: The tab's pages
+  noPrice: no price in this market
+  anything: A slot for anything
+  apart: "Slots the game shows only while they hold something:"
+  tab:
+    currency: Currency
+    essence: Essence
+    socketable: Augments
+    ritual: Ritual
+    breach: Breach
+    delirium: Delirium
+    abyss: Abyss
+    expedition: Expedition
+    fragment: Fragments
+    blight: Blight
+    delve: Delve
+    catalyst: Catalysts
+  page:
+    general: General
+    atlas: Atlas
+    league: League
+    breach: Breach
+    scarab: Scarabs
+    eldritch: Eldritch
+    allflame: Allflame
+    threads: Threads
+    runes: Runes
+    kalguuranRunes: Kalguuran Runes
+    soulCores: Soul Cores
+    idols: Idols
+    ancientAugments: Ancient Augments
+
+sales:
+  title: Sales
+  subtitle: What you sold, from your trade site's own history
+  refresh: Ask the site again
+  export: Export CSV
+  exportDay: "Export %{day} as CSV"
+  saved: Saved in your Downloads folder
+  saveFailed: The file could not be written
+  income: Income
+  sold: Sales
+  perDay: A day with sales
+  note: "Added up at the market's rates now. The trade site lists what you sold, not what you bought, so spending and profit are not here; the Ledger has them for the trades you write in it."
+  unknown: "%{n} sold for a currency without a price here, not counted"
+  search: Search your sales
+  currency: Currency
+  span: Period
+  lastDays: "Last %{n} days"
+  allTime: Everything kept
+  today: Today
+  yesterday: Yesterday
+  daysAgo: "%{n} days ago"
+  trades: "%{n} sold"
+  none: No sales yet
+  noneFound: No sales match
+  noneHint: The site lists only your latest sales; POBT keeps on this device those it has seen.
+  time: Time
+  item: Item
+  count: Count
+  amount: Price
+  signIn: Sign in
+  loginTencent: Tencent's site shows your sales only to you. Sign in to it to list them.
+  loginOfficial: The official site shows your sales only to you. Add your account with its POESESSID on the Characters page; signing in with the browser does not open it.
+  unsupported: POBT keeps no account of this realm's site, so its sales cannot be listed.
+  noLeague: The realm's site could not say its leagues. Try again later.
+  busy: "The site asked to slow down. Try again in %{n} s."
+  failed: "The site did not answer: %{error}"
 
 ledger:
   title: Ledger

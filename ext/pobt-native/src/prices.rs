@@ -15,6 +15,7 @@
 //! the calls made since leave room in every window, one call short of its limit (the user's browser shares the
 //! address); a call that would wait longer than a minute is not made.
 
+use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
@@ -290,6 +291,11 @@ pub fn has_session(realm: &str) -> bool {
 /// One call to `site`: `body` posted, or a GET; its JSON. Queued and paced by the site's limits.
 fn call(site: &Site, kind: &str, url: &str, body: Option<&Value>) -> Result<Value, Failure> {
     let sessid = if site.login { Some(session().ok_or("needs-login")?) } else { None };
+    call_as(site, kind, url, body, sessid)
+}
+
+/// As `call`, with the account's `sessid` (none: as anyone).
+fn call_as(site: &Site, kind: &str, url: &str, body: Option<&Value>, sessid: Option<String>) -> Result<Value, Failure> {
     let q = queue(&format!("{}{}:{kind}", site.host, site.api));
     let mut q = q.lock().unwrap();
     let now = Instant::now();
@@ -326,6 +332,7 @@ fn call(site: &Site, kind: &str, url: &str, body: Option<&Value>) -> Result<Valu
             q.answered = Some(Instant::now());
             return Err(match code {
                 401 | 403 if site.login => "needs-login".into(),
+                401 if sessid.is_some() => "needs-login".into(),
                 429 => format!("rate-limited:{}", q.limits.retry_after.unwrap_or(60)),
                 // the site's error, in its JSON ("Unknown item name" is code 2)
                 _ => match r.into_string().ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) {
@@ -763,6 +770,218 @@ pub fn statics(realm: &str) -> String {
     }
 }
 
+// ---- what an account sold, and its stash
+
+/// The account whose `POESESSID` `site` knows it by: Tencent's, or the official site's (one of either game, its site
+/// being one). None for the sites POBT keeps no account of (Garena's, Kakao's).
+fn account_of(site: &Site) -> Option<crate::account::Account> {
+    let official = site.host.contains("pathofexile.com");
+    if !official && !site.tencent() {
+        return None;
+    }
+    crate::account::accounts().into_iter().find(|a| !a.sessid.trim().is_empty() && a.host() == site.host)
+}
+
+/// A call only the account's own `POESESSID` answers.
+fn call_signed(site: &Site, kind: &str, url: &str) -> Result<Value, Failure> {
+    if !(site.host.contains("pathofexile.com") || site.tencent()) {
+        return Err("unsupported".into());
+    }
+    let account = account_of(site).ok_or("needs-login")?;
+    call_as(site, kind, url, None, Some(account.sessid.trim().to_string()))
+}
+
+/// An item's name as its site writes it: a unique's name and its base, else its type.
+fn item_name(item: &Value) -> String {
+    let name = item["name"].as_str().unwrap_or("").trim();
+    let base = item["typeLine"].as_str().or(item["baseType"].as_str()).unwrap_or("").trim();
+    [name, base].iter().filter(|s| !s.is_empty()).copied().collect::<Vec<_>>().join(" ")
+}
+
+/// The sales of a trade history's answer (`{ result: [{ time, item_id, item, price: { amount, currency } }] }`, or the
+/// list alone): `[{ id, time, name, count, icon, rarity, amount, currency }]`. One without a time, an id or a price is
+/// left out; an answer that is no list is not a history.
+pub fn sales_of(answer: &Value) -> Option<Vec<Value>> {
+    let list = answer["result"].as_array().or(answer.as_array())?;
+    let sales = list.iter().filter_map(|s| {
+        let item = &s["item"];
+        let id = s["item_id"].as_str().or(item["id"].as_str())?;
+        Some(json!({
+            "id": id,
+            "time": s["time"].as_str()?,
+            "name": item_name(item),
+            "count": item["stackSize"].as_f64().unwrap_or(1.0),
+            "icon": item["icon"].as_str().unwrap_or(""),
+            "rarity": item["rarity"].as_str().unwrap_or(""),
+            "amount": s["price"]["amount"].as_f64()?,
+            "currency": s["price"]["currency"].as_str()?,
+        }))
+    });
+    Some(sales.collect())
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct LeagueRequest {
+    realm: String,
+    league: String,
+}
+
+/// What an account sold lately through its public tabs and its merchant, as `realm`'s site lists it to the account
+/// itself (`/api/<trade>/history/<league>`): JSON `{ sales }` (`sales_of`), or `{ error }`.
+pub fn history(json: &str) -> String {
+    let result = serde_json::from_str::<LeagueRequest>(json).map_err(|e| format!("network: {e}")).and_then(|r| {
+        let site = trade_site(&r.realm).ok_or("unsupported")?;
+        let answer = call_signed(&site, "history", &site.url("history", &r.league))?;
+        sales_of(&answer).ok_or_else(|| "network: not a trade history".to_string())
+    });
+    match result {
+        Ok(sales) => json!({ "sales": sales }).to_string(),
+        Err(e) => json!({ "error": e }).to_string(),
+    }
+}
+
+/// The game's own path of an item's picture (`Art/2DItems/Currency/CurrencyRerollRare`), from the site's url of it:
+/// what tells an item whose name is in a language not known. Empty: not such a url.
+fn art_of(icon: &str) -> String {
+    let path = icon.split("/gen/image/").nth(1).and_then(|rest| {
+        let coded = rest.split('/').next()?.trim_end_matches('=').replace('+', "-");
+        let json = URL_SAFE_NO_PAD.decode(coded).ok()?;
+        let parts: Value = serde_json::from_slice(&json).ok()?;
+        parts.as_array()?.iter().find_map(|p| p["f"].as_str()).map(|f| format!("Art/{f}"))
+    });
+    path.or_else(|| {
+        let at = icon.find("/image/Art/")? + "/image/".len();
+        Some(icon[at..].split('?').next()?.trim_end_matches(".png").to_string())
+    })
+    .unwrap_or_default()
+}
+
+/// The items of a stash tab's answer (`{ tabs: [{ i, id, n, type }], items }`): `{ tabs: [{ index, id, name, type }],
+/// items: [{ name, art, count }] }`.
+pub fn stash_of(answer: &Value) -> Option<Value> {
+    let items = answer["items"].as_array()?;
+    let tabs: Vec<Value> = answer["tabs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|t| Some(json!({ "index": t["i"].as_u64()?, "id": t["id"].as_str().unwrap_or(""), "name": t["n"].as_str().unwrap_or(""), "type": t["type"].as_str().unwrap_or("") })))
+        .collect();
+    let items: Vec<Value> = items.iter().map(|i| json!({ "name": item_name(i), "art": art_of(i["icon"].as_str().unwrap_or("")), "count": i["stackSize"].as_f64().unwrap_or(1.0) })).collect();
+    Some(json!({ "tabs": tabs, "items": items }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct StashRequest {
+    realm: String,
+    league: String,
+    index: u32,
+}
+
+/// A tab of a Path of Exile account's stash (`character-window/get-stash-items`; Path of Exile 2 has none), by its
+/// index, with the list of its tabs: JSON as `stash_of`, or `{ error }`.
+pub fn stash(json: &str) -> String {
+    let result = serde_json::from_str::<StashRequest>(json).map_err(|e| format!("network: {e}")).and_then(|r| {
+        let site = trade_site(&r.realm).filter(|s| s.game == "poe1").ok_or("unsupported")?;
+        let account = account_of(&site).ok_or("needs-login")?;
+        let mut url = format!("{}character-window/get-stash-items?league={}&tabs=1&tabIndex={}", site.host, encode(&r.league), r.index);
+        // Tencent's site knows the account by its POESESSID
+        if !site.tencent() {
+            url += &format!("&realm=pc&accountName={}", encode(&account.name));
+        }
+        let answer = call_signed(&site, "stash", &url)?;
+        stash_of(&answer).ok_or_else(|| "network: not a stash tab".to_string())
+    });
+    match result {
+        Ok(v) => v.to_string(),
+        Err(e) => json!({ "error": e }).to_string(),
+    }
+}
+
+/// The search of what `account` has in its public tabs, of one of the site's item categories, priced or not.
+pub fn listed_body(account: &str, category: &str, status: &str, dearest: bool) -> Value {
+    json!({ "query": {
+        "status": { "option": status },
+        "stats": [{ "type": "and", "filters": [] }],
+        "filters": {
+            "type_filters": { "filters": { "category": { "option": category } } },
+            "trade_filters": { "filters": { "account": { "input": account }, "sale_type": { "option": "any" } } },
+        },
+    }, "sort": { "price": if dearest { "desc" } else { "asc" } } })
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct ListedRequest {
+    realm: String,
+    league: String,
+    account: String,
+    category: String,
+}
+
+/// What `account`'s public tabs hold of an item category (`currency.rune`), as `realm`'s trade site lists it to
+/// anyone: JSON `{ items: [{ id, name, count, tab }], total }`, or `{ error }`. A search gives a hundred at most: of
+/// more, the hundred cheapest and the hundred dearest, `total` saying how many there are.
+pub fn listed(json: &str) -> String {
+    let result = serde_json::from_str::<ListedRequest>(json).map_err(|e| format!("network: {e}")).and_then(|r| {
+        let site = trade_site(&r.realm).ok_or("unsupported")?;
+        match listed_on(&site, &r) {
+            Err(e) if turned_away(&site, &e) => stand_in(&site).ok_or(e).and_then(|s| listed_on(&s, &r)),
+            other => other,
+        }
+    });
+    match result {
+        Ok(v) => v.to_string(),
+        Err(e) => json!({ "error": e }).to_string(),
+    }
+}
+
+/// As `call`, waiting out a window the site has no room in (a stash is many calls), rather than giving up at once.
+fn call_patient(site: &Site, kind: &str, url: &str, body: Option<&Value>) -> Result<Value, Failure> {
+    let mut waited = 0;
+    loop {
+        match call(site, kind, url, body) {
+            Err(e) => match e.strip_prefix("rate-limited:").and_then(|s| s.parse::<u64>().ok()) {
+                Some(secs) if waited + secs <= 600 => {
+                    waited += secs.max(1);
+                    std::thread::sleep(Duration::from_secs(secs.max(1)));
+                }
+                _ => return Err(e),
+            },
+            ok => return ok,
+        }
+    }
+}
+
+fn listed_on(site: &Site, r: &ListedRequest) -> Result<Value, Failure> {
+    let status = site.status("any");
+    let mut seen = std::collections::HashSet::new();
+    let mut items = Vec::new();
+    let mut total = 0;
+    for dearest in [false, true] {
+        let found = call_patient(site, "search", &site.url("search", &r.league), Some(&listed_body(&r.account, &r.category, &status, dearest)))?;
+        total = found["total"].as_u64().unwrap_or(0);
+        let id = found["id"].as_str().unwrap_or("").to_string();
+        let new: Vec<String> = found["result"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).filter(|i| seen.insert(i.clone())).collect();
+        for chunk in new.chunks(10) {
+            let url = format!("{}api/{}/fetch/{}?query={}", site.host, site.api, chunk.join(","), encode(&id));
+            let fetched = call_patient(site, "fetch", &url, None)?;
+            items.extend(fetched["result"].as_array().into_iter().flatten().filter_map(listed_item));
+        }
+        if seen.len() as u64 >= total {
+            break;
+        }
+    }
+    Ok(json!({ "items": items, "total": total }))
+}
+
+/// An item of a fetched listing, with the public tab it is in.
+fn listed_item(hit: &Value) -> Option<Value> {
+    let item = &hit["item"];
+    let name = item_name(item);
+    (!name.is_empty()).then(|| {
+        json!({ "id": hit["id"], "name": name, "count": item["stackSize"].as_f64().unwrap_or(1.0), "tab": hit["listing"]["stash"]["name"].as_str().unwrap_or("") })
+    })
+}
+
 // ---- rates, for the bridge
 
 /// A realm's currency rates as src/prices gives them (`Pob.setPriceRates`): for one league, chaos per divine and
@@ -964,6 +1183,60 @@ mod tests {
         // nothing said yet: four in ten seconds, one kept back
         assert_eq!(wait_secs(&Limits::default(), 0.0, &[0.5, 1.0, 2.0]), 8.0);
         assert_eq!(wait_secs(&Limits::default(), 0.0, &[0.5, 1.0]), 0.0);
+    }
+
+    #[test]
+    fn reads_a_trade_history() {
+        let sale = json!({ "time": "2026-12-01T10:00:00Z", "item_id": "a1", "item": { "name": "", "typeLine": "Omen of Light", "stackSize": 3,
+            "icon": "https://web.poecdn.com/gen/image/x.png", "rarity": "Currency" }, "price": { "amount": 2.5, "currency": "divine" } });
+        let unique = json!({ "time": "2026-12-01T11:00:00Z", "item_id": "a2", "item": { "name": "Headhunter", "typeLine": "Leather Belt" }, "price": { "amount": 9, "currency": "divine" } });
+        // no price: not a sale that can be counted
+        let unpriced = json!({ "time": "2026-12-01T11:00:00Z", "item_id": "a3", "item": { "typeLine": "x" } });
+        let sales = sales_of(&json!({ "result": [sale, unique, unpriced] })).unwrap();
+        assert_eq!(sales.len(), 2);
+        assert_eq!(
+            sales[0],
+            json!({ "id": "a1", "time": "2026-12-01T10:00:00Z", "name": "Omen of Light", "count": 3.0, "icon": "https://web.poecdn.com/gen/image/x.png",
+                "rarity": "Currency", "amount": 2.5, "currency": "divine" })
+        );
+        assert_eq!((&sales[1]["name"], &sales[1]["count"]), (&json!("Headhunter Leather Belt"), &json!(1.0)));
+        assert_eq!(sales_of(&json!([sale])).unwrap().len(), 1);
+        assert_eq!(sales_of(&json!({ "result": [] })), Some(vec![]));
+        assert!(sales_of(&json!({ "error": { "code": 8 } })).is_none());
+        assert_eq!(trade_site("tencent-poe2").unwrap().url("history", "永久"), "https://poe.game.qq.com/api/trade2/history/%E6%B0%B8%E4%B9%85");
+    }
+
+    #[test]
+    fn asks_history_only_where_an_account_is_kept() {
+        // no account of Garena's or Kakao's is kept, and no request is made
+        for realm in ["garena", "kakao-poe2", "xbox"] {
+            assert_eq!(history(&json!({ "realm": realm, "league": "x" }).to_string()), r#"{"error":"unsupported"}"#);
+        }
+        // Path of Exile 2 has no stash to ask for
+        assert_eq!(stash(r#"{ "realm": "poe2", "league": "x", "index": 0 }"#), r#"{"error":"unsupported"}"#);
+    }
+
+    #[test]
+    fn reads_a_stash_tab() {
+        let tab = stash_of(&json!({ "numTabs": 1, "tabs": [{ "n": "$", "i": 0, "id": "f1", "type": "CurrencyStash", "colour": {} }],
+            "items": [{ "typeLine": "混沌石", "stackSize": 40, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png" }, { "typeLine": "Simulacrum" }] }))
+        .unwrap();
+        assert_eq!(
+            tab,
+            json!({ "tabs": [{ "index": 0, "id": "f1", "name": "$", "type": "CurrencyStash" }], "items": [{ "name": "混沌石", "art": "Art/2DItems/Currency/CurrencyRerollRare", "count": 40.0 }, { "name": "Simulacrum", "art": "", "count": 1.0 }] })
+        );
+        assert_eq!(art_of("https://web.poecdn.com/image/Art/2DItems/Maps/Scarab.png?w=1"), "Art/2DItems/Maps/Scarab");
+        assert!(stash_of(&json!({ "error": { "code": 6 } })).is_none());
+    }
+
+    #[test]
+    fn searches_public_tabs() {
+        let body = listed_body("Exile#1234", "currency.rune", "any", true);
+        assert_eq!(body["query"]["filters"]["trade_filters"]["filters"], json!({ "account": { "input": "Exile#1234" }, "sale_type": { "option": "any" } }));
+        assert_eq!(body["query"]["filters"]["type_filters"]["filters"]["category"]["option"], "currency.rune");
+        assert_eq!(body["sort"]["price"], "desc");
+        let hit = json!({ "id": "h", "listing": { "stash": { "name": "~price 1 divine" } }, "item": { "typeLine": "Desert Rune", "stackSize": 7 } });
+        assert_eq!(listed_item(&hit).unwrap(), json!({ "id": "h", "name": "Desert Rune", "count": 7.0, "tab": "~price 1 divine" }));
     }
 
     #[test]

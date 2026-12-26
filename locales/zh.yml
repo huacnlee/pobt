@@ -25,7 +25,9 @@ nav:
   opportunities: 机会
   market: 行情
   watchlist: 自选
+  stash: 仓库
   ledger: 账本
+  sales: 交易记录
   patch: 物价补丁
   settings: 设置
 
@@ -345,6 +347,81 @@ watch:
   oppAlertBody: "预计利润约 %{profit} c（%{roi}%）· %{risk}"
   oppAlertMany: "%{n} 个新机会"
   oppSwitch: "%{type}提醒"
+
+stash:
+  title: 仓库
+  subtitle: 各种特殊仓库页，以及每种物品一个值多少
+  search: 搜索这一页
+  value: 最低价值
+  anyValue: 不限价值
+  pages: 仓库页的分页
+  noPrice: 当前市场没有价格
+  anything: 可放任意物品的格子
+  apart: 游戏里只在有存货时才显示的格子：
+  tab:
+    currency: 通货
+    essence: 精华
+    socketable: 镶嵌物
+    ritual: 驱灵
+    breach: 裂隙
+    delirium: 惊悸迷雾
+    abyss: 深渊
+    expedition: 先祖秘藏
+    fragment: 碎片
+    blight: 菌潮
+    delve: 地心
+    catalyst: 催化剂
+  page:
+    general: 常规
+    atlas: 异界
+    league: 赛季
+    breach: 裂隙
+    scarab: 圣甲虫
+    eldritch: 古灵
+    allflame: 万灵火
+    threads: 丝线
+    runes: 符文
+    kalguuranRunes: 卡古兰符文
+    soulCores: 魂核
+    idols: 神像
+    ancientAugments: 远古镶嵌物
+
+sales:
+  title: 交易记录
+  subtitle: 你卖出的物品，来自交易网站自己的历史记录
+  refresh: 重新读取
+  export: 导出 CSV
+  exportDay: "导出 %{day} 为 CSV"
+  saved: 已保存到下载文件夹
+  saveFailed: 文件写入失败
+  income: 总收入
+  sold: 卖出
+  perDay: 有成交日的日均
+  note: 按市场当前汇率折算。交易网站只列出你卖出的，不列出你买入的，所以这里没有支出和利润；手动记在账本里的交易可以在账本中查看盈亏。
+  unknown: "有 %{n} 笔以当前市场没有价格的通货成交，未计入"
+  search: 搜索交易记录
+  currency: 通货
+  span: 时间范围
+  lastDays: "最近 %{n} 天"
+  allTime: 全部记录
+  today: 今天
+  yesterday: 昨天
+  daysAgo: "%{n} 天前"
+  trades: "%{n} 笔交易"
+  none: 还没有交易记录
+  noneFound: 没有匹配的交易
+  noneHint: 网站只列出最近的成交；POBT 会把读到过的都保存在本机。
+  time: 时间
+  item: 物品
+  count: 数量
+  amount: 价格
+  signIn: 登录
+  loginTencent: 腾讯服网站只向你本人显示成交记录，请先登录。
+  loginOfficial: 国际服网站只向你本人显示成交记录。请在角色页添加带 POESESSID 的账号；用浏览器授权登录的账号读不到它。
+  unsupported: POBT 不保存这个服的网站账号，读不到它的成交记录。
+  noLeague: 读不到该服网站的赛季列表，请稍后再试。
+  busy: "网站要求放慢请求，请 %{n} 秒后再试。"
+  failed: "网站没有回应：%{error}"
 
 ledger:
   title: 账本

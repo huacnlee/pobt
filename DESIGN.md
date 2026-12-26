@@ -150,12 +150,16 @@ Everything has `motion-reduce:` off.
 ### The market
 
 Under POBT's solid title bar (back to where it was opened from; the market's state at its end), its sections are the
-build editor's page tabs: Market (opened first, the dearest items first), Prices, Opportunities, Watchlist, Ledger, Settings. A page has the build
+build editor's page tabs: Market (opened first, the dearest items first), Prices, Opportunities, Watchlist, Stash, Ledger, Sales, Settings. A page has the build
 editor's header (48pt, `card`, the title in gold Cinzel) and ends, where it shows prices, on the line saying they
 change and that POBT is not affiliated with Grinding Gear Games.
 
 **Numbers first**: prices, profits and changes in tabular figures, right-aligned, the currency's picture after them
 (`Price`, `Amount` of `src/market/ui/Price.tsx`; words only inside a sentence).
+**The stash as the game lays it out**: a slot stands where the game's own tables put it, on plain cells of ours
+(`muted`, a `border`; `primary` for the game's fancy and epic slots), its price at its lower right, a `warning` mark
+where the market has none; what a filter or a search leaves out fades in its place and never moves.
+**Only what is known**: the trade site tells what was sold, so Sales says income, and no spending or profit.
 **No promises**: every opportunity has its risk; the exact quote is the game's. **Everything for everyone**: no
 account, no locks.
 

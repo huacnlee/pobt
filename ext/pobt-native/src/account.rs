@@ -67,7 +67,7 @@ impl Account {
         self.realm == "wegame"
     }
 
-    fn host(&self) -> &'static str {
+    pub(crate) fn host(&self) -> &'static str {
         if self.tencent() { "https://poe.game.qq.com/" } else { "https://www.pathofexile.com/" }
     }
 

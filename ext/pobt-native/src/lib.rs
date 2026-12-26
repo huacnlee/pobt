@@ -129,6 +129,25 @@ fn relaunch() {
     }
 }
 
+/// Writes `text` in `dir` as `name`, or as "name (2)" and so on when that is taken; its path.
+fn save_text(dir: &std::path::Path, name: &str, text: &str) -> std::io::Result<PathBuf> {
+    // a file's name only, never a path out of `dir`
+    let name = std::path::Path::new(name).file_name().ok_or(std::io::ErrorKind::InvalidInput)?;
+    let (stem, ext) = {
+        let p = std::path::Path::new(name);
+        (p.file_stem().unwrap_or_default().to_string_lossy().into_owned(), p.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default())
+    };
+    let mut n = 1;
+    loop {
+        let path = dir.join(if n == 1 { format!("{stem}{ext}") } else { format!("{stem} ({n}){ext}") });
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(mut f) => return std::io::Write::write_all(&mut f, text.as_bytes()).map(|_| path),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && n < 1000 => n += 1,
+            Err(e) => return Err(e),
+        }
+    }
+}
+
 /// The `number` of a POB manifest's `<Version …/>`, whichever of its
 /// attributes comes first (an install's has `branch` before it).
 fn manifest_version(xml: &str) -> Option<&str> {
@@ -352,6 +371,39 @@ impl Pob {
         let (tx, rx) = tokio::sync::oneshot::channel();
         std::thread::spawn(move || {
             let _ = tx.send(prices::bulk(&json));
+        });
+        rx.await.unwrap_or_default()
+    }
+
+    /// What the account kept sold lately, as a realm's trade site tells the account itself (`prices::history`; its
+    /// POESESSID, Tencent's or the official site's), off the UI thread: `json` `{ realm, league }`; JSON `{ sales: [{ id,
+    /// time, name, count, icon, rarity, amount, currency }] }` in the site's words, or `{ error }` (`needs-login`,
+    /// `unsupported`, `rate-limited:<seconds>`, `network: …`).
+    pub async fn trade_history(json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(prices::history(&json));
+        });
+        rx.await.unwrap_or_default()
+    }
+
+    /// A tab of the account's Path of Exile stash with the list of its tabs (`prices::stash`), off the UI thread: `json`
+    /// `{ realm, league, index }`; JSON `{ tabs: [{ index, id, name, type }], items: [{ name, art, count }] }`, or `{ error }`.
+    pub async fn account_stash(json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(prices::stash(&json));
+        });
+        rx.await.unwrap_or_default()
+    }
+
+    /// What an account's public tabs hold of an item category, as a realm's trade site lists it (`prices::listed`), off
+    /// the UI thread, waiting out the site's limits: `json` `{ realm, league, account, category }`; JSON `{ items: [{ id,
+    /// name, count, tab }], total }`, or `{ error }`.
+    pub async fn trade_listed(json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(prices::listed(&json));
         });
         rx.await.unwrap_or_default()
     }
@@ -889,6 +941,19 @@ impl Pob {
     pub fn pob_version(dir: String) -> String {
         let xml = std::fs::read_to_string(std::path::Path::new(&dir).join("manifest.xml")).unwrap_or_default();
         manifest_version(&xml).unwrap_or_default().to_string()
+    }
+
+    /// Writes `text` as `name` in the user's Downloads folder (its Documents, its home, where there is none), under a
+    /// free name when there is one already; the folder it is in, "" when it could not be written.
+    pub fn save_download(name: String, text: String) -> String {
+        let Some(dir) = dirs::download_dir().or_else(dirs::document_dir).or_else(dirs::home_dir) else { return String::new() };
+        match save_text(&dir, &name, &text) {
+            Ok(_) => dir.to_string_lossy().into_owned(),
+            Err(e) => {
+                log::warn!("saving {name} in {}: {e}", dir.display());
+                String::new()
+            }
+        }
     }
 
     /// Opens `dir` in Explorer, off the UI thread as `open_url`.
@@ -2033,7 +2098,7 @@ fn inserted<'a>(before: &str, now: &'a str) -> &'a str {
 
 #[cfg(test)]
 mod tests {
-    use super::{Arc, Cmd, Frame, inserted, manifest_version};
+    use super::{Arc, Cmd, Frame, inserted, manifest_version, save_text};
 
     #[test]
     fn sink_insertions() {
@@ -2076,6 +2141,18 @@ mod tests {
         assert_eq!((xs(under), xs(over)), (vec![0.0], vec![1.0, 2.0, 3.0, 4.0]));
         let (under, over) = super::ui_items(&frame, true);
         assert_eq!((xs(under), xs(over)), (vec![0.0], vec![1.0, 4.0]));
+    }
+
+    #[test]
+    fn saves_under_a_free_name() {
+        let dir = std::env::temp_dir().join(format!("pobt-save-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(save_text(&dir, "a.csv", "1").unwrap(), dir.join("a.csv"));
+        assert_eq!(save_text(&dir, "a.csv", "2").unwrap(), dir.join("a (2).csv"));
+        assert_eq!(std::fs::read_to_string(dir.join("a.csv")).unwrap(), "1");
+        // never out of the folder
+        assert_eq!(save_text(&dir, "../b.csv", "3").unwrap(), dir.join("b.csv"));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

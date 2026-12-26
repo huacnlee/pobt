@@ -39,6 +39,9 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Prices show the picture of their currency instead of c, div or ex.
 - Market: prices by category at the left, a choice of the currency they are said in, a star on each row, and your
   watched items as a category of their own.
+- Market: Stash shows every special stash tab of both games as the game lays it out, with what one of each item is worth.
+- Market: Sales lists what you sold on the trade site by day, with the income in the currency you choose, and exports it
+  as CSV.
 - The title bar shows what a Divine Orb is worth, and warns when that price is old.
 - Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
   Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
@@ -48,6 +51,7 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Filters: choose where your item filter comes from. NeverSink now comes in its styles too (15 for Path of Exile, 8 for
   Path of Exile 2). poe2filter.com and poe1filter.com open from the page with the steps to follow, and any `.filter`
   file you have can be imported; an imported filter does not update itself. Installed filters can be removed.
+- POBT Pro: Stash counts your own items, what they are worth in all, and what changed between two readings.
 - POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
   and a listing's mods on hover.
 - Path of Exile 2's passive tree takes about 900 MB less memory and opens two to three times as fast; on a PC with 4 GB,

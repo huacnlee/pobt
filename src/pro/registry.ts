@@ -73,6 +73,10 @@ export type AppActions = { openCharacters: () => void; openEditor: () => void; o
  * button that opens it again once closed. */
 export type GroupSide = { label: () => string; icon: IconName; render: (close: () => void) => JSX.Element; shown?: (page: string) => boolean };
 
+/** What the market's Stash page shows of the player's own stash (POBT Pro's): `quantity`, how many of an item it holds,
+ * by the names the item goes by (null: no stash is read); `render`, a part above the tabs. Both reactive. */
+export type StashPart = { quantity: (names: (string | undefined)[]) => number | null; render: () => JSX.Element };
+
 const groups = signal<Record<GroupKey, GroupPage[]>>({ analysis: [], trade: [], compare: [] });
 const sides = signal<Partial<Record<GroupKey, GroupSide>>>({});
 /** What shows at the end of a group's strip, for every page of it (Pro's skill and its DPS beside Analysis's pages):
@@ -85,6 +89,7 @@ const header = signal<{ id: string; part: (game: "poe1" | "poe2") => JSX.Element
 const itemSearch = signal<{ dialog: ItemSearch } | null>(null);
 const demo = signal<ProDemo | null>(null);
 const overlay = signal<BuildOverlay | null>(null);
+const stash = signal<StashPart | null>(null);
 const serviceReady: (() => void)[] = [];
 const accountsChanged: (() => void)[] = [];
 let app: AppActions | null = null;
@@ -144,6 +149,13 @@ export function registerItemSearch(dialog: ItemSearch | null) {
 }
 
 export const itemSearchDialog = (): ItemSearch | null => itemSearch()?.dialog ?? null;
+
+/** Puts the player's own stash in the market's Stash page (null takes it away). */
+export function registerStashPart(part: StashPart | null) {
+  stash.set(part);
+}
+
+export const stashPart = (): StashPart | null => stash();
 
 /** Gives POBT Pro's screen (and its welcome) a way to try Pro on demo data (null: none). */
 export function registerProDemo(d: ProDemo | null) {

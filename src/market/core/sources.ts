@@ -197,7 +197,7 @@ export function tencentPrices(game: "poe1" | "poe2", body: CurrencySummary): { p
 // ---- borrowed prices
 
 /** The key two markets' names are matched by: lowercase letters and digits (`Hinekora's Lock`, `Hinekoras Lock`). */
-const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+export const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /**
  * `own` with what it lacks taken from `other` (Tencent's, with the official realm's poe.ninja): each price of `other`
