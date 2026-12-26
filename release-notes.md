@@ -52,6 +52,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Filters: choose where your item filter comes from. NeverSink now comes in its styles too (15 for Path of Exile, 8 for
   Path of Exile 2). poe2filter.com and poe1filter.com open from the page with the steps to follow, and any `.filter`
   file you have can be imported; an imported filter does not update itself. Installed filters can be removed.
+- POBT Pro: Craft. Choose an item, paste it or take it from your build, tick the modifiers you want, and see the
+  cheapest way to make it, with its average cost, its odds and each step, and other ways beside it.
+- POBT Pro: Reforge shows, for any item you wear, which modifier to replace first and what each one is worth in damage,
+  survival and resistances; press Craft to see how to replace it.
 - POBT Pro: Stash counts your own items (what you have is bright, what you do not is dark), what each tab and all of it
   is worth, and what changed between two readings.
 - Calls to the game sites are tried again by themselves when the connection breaks, and a failure says so plainly.
