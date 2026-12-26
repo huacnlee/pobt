@@ -1006,11 +1006,6 @@ price:
   spreadPercent: "−%{n}%"
   noItem: 没有复制到物品：请在游戏里把鼠标指向物品，再按一次快捷键。
   choose: 勾选要搜索的词缀，然后点搜索。
-  worn: "装备到「%{build}」（%{slot}）："
-  wornStat:
-    dps: DPS
-    ehp: 有效生命
-  wornUnread: "有 %{n} 条词缀未计入"
   priceIn: 价格通货
   priceOption:
     any: 任意通货

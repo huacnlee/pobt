@@ -18,14 +18,13 @@ import { Pob } from "pobt/native";
 import { appGame } from "../app-settings";
 import { t } from "../market/data/i18n";
 import { isTencent, leagueList, loadLeague, loadMarketRealm, type Realm } from "../editor/market-realm";
-import { build, type Game, pob, service } from "../editor/session";
+import type { Game } from "../editor/session";
 import { type Clip, copiedSince } from "./core/clipboard";
 import { type CopiedItem, parseItem, SITE_WORDS, searchedNames, siteNamed } from "./core/item";
 import type { Listing, Offer } from "./core/listing";
 import { bulkCurrencies, defaultFilters, hasBulkExchange, isBulk, openAffixes, type PriceFilters, priceOptions, type PseudoMod, type StartOptions, type Status, searchOf, startMods, staticIdOf, tellsApart } from "./core/price";
 import { totalsOf } from "./core/pseudo";
 import { type ModFilter, type SiteStat, StatIndex } from "./core/stats";
-import { plainCopy, pobText, wearable, wordsAsked, wordsOf } from "./core/worn";
 
 export interface PriceCheckSettings {
   /** The hotkey copies the item under the pointer and prices it. */
@@ -53,6 +52,8 @@ export interface PriceCheckSettings {
 export interface Checked {
   /** When it was copied: the item's key. */
   at: number;
+  /** The text copied. */
+  text: string;
   item: CopiedItem;
   /** Its search's filters; null for one priced by the bulk exchange. */
   filters: PriceFilters | null;
@@ -87,20 +88,6 @@ export const hotkeyTaken = signal<boolean | null>(null);
 /** The hotkey's copy could not reach the game the last time: it runs as administrator and POBT does not (Tencent's
  * client does), and Windows keeps a program's keys from a program above it. */
 export const copyBlocked = signal(false);
-
-/** What an item checked would do for the build open in the editor, worn in the slot it gains the most in
- * (service/pricetry.lua): the changes in percent, and how many of its mods are not counted. */
-export interface Worn {
-  /** The item's key (`Checked.at`). */
-  at: number;
-  slot: string;
-  label: string;
-  dps?: number;
-  ehp?: number;
-  unread: number;
-}
-/** That of the item checked last; null while it is not known, or when there is no build of its game it fits. */
-export const worn = signal<Worn | null>(null);
 
 let registered: string | null = null;
 let watching: ReturnType<typeof setInterval> | null = null;
@@ -257,29 +244,6 @@ async function namedFor(item: CopiedItem, language: CopiedItem["language"]): Pro
   return siteNamed(item, language, JSON.parse(found || "[]") as (string | null)[]);
 }
 
-/** Tries item `at` (`text`, `item`) on the build open, when it is of `game`: beside its price, which does not wait for
- * it; nothing is said when it cannot be told. */
-async function tryOn(at: number, text: string, item: CopiedItem, game: Game): Promise<void> {
-  worn.set(null);
-  const open = () => build.open() && build.loading() === null && service.game() === game && service.state() === "ready";
-  const language = wordsOf(item, game);
-  if (!open() || !wearable(item) || language === null) return;
-  try {
-    let copy: { text: string; unread: number } | null = { text: plainCopy(text), unread: 0 };
-    if (language) {
-      const asked = wordsAsked(text, item);
-      const said = JSON.parse(await Pob.itemEnglish(game, language, JSON.stringify(asked))) as (string | null)[];
-      const words = new Map(asked.map((w, i) => [w, said[i]]));
-      copy = pobText(text, item, (w) => words.get(w));
-    }
-    if (!copy || at !== newest || !open()) return;
-    const r = await pob<Omit<Worn, "at"> | { slot?: undefined }>("pricetry.worn", { text: copy.text });
-    if (r.slot && at === newest && (r.dps !== undefined || r.ehp !== undefined)) worn.set({ ...r, at, unread: r.unread + copy.unread });
-  } catch (e) {
-    console.warn(`price check: not tried on the build: ${String((e as Error).message ?? e)}`);
-  }
-}
-
 /** Prices `text` when it is an item copied; null when it is not one. */
 export async function check(text: string): Promise<Checked | null> {
   const copied = parseItem(text);
@@ -287,10 +251,9 @@ export async function check(text: string): Promise<Checked | null> {
   const at = Math.max(Date.now(), newest + 1);
   newest = at;
   const game = appGame();
-  void tryOn(at, text, copied, game);
   const realm = await loadMarketRealm(game);
   const item = await namedFor(copied, siteLanguage(realm));
-  const c: Checked = { at, item, filters: null, busy: true, asked: true, listings: [], offers: [], bulkOnline: true, total: 0, tradeUrl: null, realm: realm.id, league: null };
+  const c: Checked = { at, text, item, filters: null, busy: true, asked: true, listings: [], offers: [], bulkOnline: true, total: 0, tradeUrl: null, realm: realm.id, league: null };
   if (!isBulk(item)) {
     const index = await statsOf(game, item.language).catch(() => new StatIndex([], item.language));
     c.filters = defaultFilters(item, modsOf(item, index, game), startOptions(game));

@@ -2,7 +2,6 @@
 // been copied in the game (its lines joined by "|", a field's text being one line).
 import { mount, platform, signal, Text, View } from "nsh";
 import { createNavStack, NavStack } from "nsh/base";
-import { build, type Game, service } from "../editor/session";
 import { Button, Input } from "../ui";
 import { PriceCheckPage, PriceWindow } from "./PriceCheck";
 import { check } from "./store";
@@ -27,18 +26,6 @@ mount(() => (
           );
         }}
       />
-      <Each of={["poe1", "poe2"] as Game[]} key={(g) => g}>
-        {(g) => (
-          <Button
-            label={`Build of ${g()}`}
-            onPress={() => {
-              service.game.set(g());
-              service.state.set("ready");
-              build.open.set(true);
-            }}
-          />
-        )}
-      </Each>
       <Text>{said()}</Text>
     </View>
     <NavStack state={stack} class="flex-1">

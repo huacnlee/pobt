@@ -37,7 +37,6 @@ const MODULES: &[(&str, &str)] = &[
     ("conditions", include_str!("../service/conditions.lua")),
     ("budget", include_str!("../service/budget.lua")),
     ("runes", include_str!("../service/runes.lua")),
-    ("pricetry", include_str!("../service/pricetry.lua")),
     ("passives", include_str!("../service/passives.lua")),
     ("respec", include_str!("../service/respec.lua")),
     ("skills", include_str!("../service/skills.lua")),

@@ -1006,11 +1006,6 @@ price:
   spreadPercent: "−%{n}%"
   noItem: "No item was copied: point at an item in the game and press the keys again."
   choose: Tick the mods to search by, then Search.
-  worn: "If equipped (%{slot}) in %{build}:"
-  wornStat:
-    dps: DPS
-    ehp: EHP
-  wornUnread: "%{n} of its mods not counted"
   priceIn: Prices in
   priceOption:
     any: Any currency

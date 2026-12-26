@@ -24,8 +24,6 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   once more on the finished tree.
 - Overview, review: says when the main skill deals no damage while another skill does, with a button to make that one the
   main skill; in Path of Exile 2, also when the DPS counts Barrage's repeats in every use, and what it is without them.
-- Price check: with a build of the same game open in the editor, the window shows how much the item would change its DPS
-  and effective HP if equipped, and in which slot (English, Tencent's Chinese, and Path of Exile's Traditional Chinese).
 - Price check: an item is searched as it opens, by instant buyout listings; Quick and Exact search it again in one press.
   Settings › Price check turns searching as it opens off.
 - Price check: better first filters. A rare or magic item is searched by its type instead of its one base; a white base
@@ -52,6 +50,11 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   Path of Exile 2). poe2filter.com and poe1filter.com open from the page with the steps to follow, and any `.filter`
   file you have can be imported; an imported filter does not update itself. Installed filters can be removed.
 - POBT Pro: Stash counts your own items, what they are worth in all, and what changed between two readings.
+- POBT Pro, Rare designer: for a character still levelling, says whether to buy now or wait a few levels for a better
+  tier to become wearable.
+- POBT Pro, Price check: with a build of the same game open in the editor, the window shows how much the item would
+  change its DPS and effective HP if equipped, and in which slot (English, Tencent's Chinese, and Path of Exile's
+  Traditional Chinese).
 - POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
   and a listing's mods on hover.
 - Path of Exile 2's passive tree takes about 900 MB less memory and opens two to three times as fast; on a PC with 4 GB,
