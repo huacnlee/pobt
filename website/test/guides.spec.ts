@@ -7,6 +7,8 @@ import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import { type Build, type Refs, variantsOf } from "../../src/leveling/core/builds";
 import type { Card } from "../src/lib/guides";
+import type { Guide } from "../src/lib/guides";
+import { keysOf } from "../src/lib/keys";
 import { LEAGUE_DAYS, LEAGUES, LEAGUES_CHECKED } from "../src/lib/leagues";
 import { inTencent, type TencentWords, tradeHref } from "../src/lib/trade";
 
@@ -137,6 +139,8 @@ describe("a guide's page", () => {
         for (const [ref, c] of Object.entries(cards)) {
           const [kind, name] = [ref.slice(0, ref.indexOf(":")), ref.slice(ref.indexOf(":") + 1)];
           for (const t of [c.title, c.what, ...c.text, ...c.how]) expect(t, ref).not.toMatch(/[{}[\]]|undefined/);
+          // a gem says first what to have for it
+          if (kind === "gem") expect(c.need?.text, ref).toBeTruthy();
           if (c.names) {
             // what is copied is the name alone, as each realm's game has it
             // (a place of the equipment board has the stage and the place before it)
@@ -166,6 +170,25 @@ describe("a guide's page", () => {
         expect(codes).toHaveLength(variantsOf(b).length);
         for (const code of codes) expect(inflateSync(Buffer.from(code, "base64url")).toString("utf8")).toContain(`treeVersion="${refs[b.game].tree}"`);
       });
+});
+
+test("what to get right: a title and the rest, a drawing where there is one, in the chapters it is about", () => {
+  const mechanics = [
+    "{gem:Snipe}, the timing: hold it, wait. {gem:Window of Opportunity I} does 35% more.",
+    "{gem:Tornado Shot}, the copies: shoot into it.",
+    "Optional (added by POBT): fire both without swapping. {gem:Permafrost Bolts} on set 1, {gem:Fragmentation Rounds} on set 2, both by {gem:Crossbow Shot}.",
+    "Resistance of 7.5 is enough.",
+  ].map((en) => ({ en, "zh-rCN": en }));
+  const stage = (...gems: string[]) => ({ links: [{ gems }] });
+  const stages = [stage("Snipe"), stage("Tornado Shot", "Permafrost Bolts")];
+  const g = { b: { mechanics, stages }, words: (w: { en: string }) => w.en, plainText: (x: string) => x.replace(/\{\w+:|\}/g, "") } as unknown as Guide;
+  const plain = { title: "", text: "Resistance of 7.5 is enough.", ours: false };
+  expect(keysOf(g, stages[0] as never)).toEqual([{ title: "{gem:Snipe}, the timing", text: "Hold it, wait. {gem:Window of Opportunity I} does 35% more.", ours: false, drawing: "timing" }, plain]);
+  expect(keysOf(g, stages[1] as never)).toEqual([
+    { title: "{gem:Tornado Shot}, the copies", text: "Shoot into it.", ours: false, drawing: "tornado" },
+    { title: "Fire both without swapping", text: "{gem:Permafrost Bolts} on set 1, {gem:Fragmentation Rounds} on set 2, both by {gem:Crossbow Shot}.", ours: true, drawing: "sets" },
+    plain,
+  ]);
 });
 
 test("the sitemap has every page of guides in both languages", () => {

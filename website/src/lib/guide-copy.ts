@@ -128,8 +128,23 @@ export interface GuideCopy {
   sample: string;
   sampleAt: (level: number, life: string, dps: string, pob: string) => string;
   uncut: (n: number, kind: "skill" | "support" | "spirit") => string;
+  /** After `uncut`: a gem of a higher level does as well. */
+  orMore: string;
+  /** Of a skill that is no gem: the badge on it, and where it comes from. */
+  ownAscendancy: string;
   fromAscendancy: string;
+  byPassive: (name: string) => string;
+  ownItem: string;
   fromItem: string;
+  /** A support that only drops. */
+  ownLineage: string;
+  fromLineage: string;
+  copyFailed: string;
+  ours: string;
+  /** The words of the drawings (components/Drawing.astro). */
+  drawTiming: [string, string, string];
+  drawTornado: [string, string, string];
+  drawMouse: [string, string];
   act: (act: string) => string;
   slot: Record<Slot, string>;
   app: string;
@@ -242,7 +257,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     resist: { fire: "Fire", cold: "Cold", lightning: "Lightning", chaos: "Chaos" },
     wrong: "What goes wrong",
     why: "Why it is built this way",
-    mechanics: "How it works",
+    mechanics: "What to get right",
     compare: "League start and with currency, side by side",
     support: "support gem",
     skill: "skill gem",
@@ -255,9 +270,20 @@ export const guideCopy: Record<Language, GuideCopy> = {
     targets: { life: "Life", energyShield: "Energy shield", suppress: "Spell suppression", mana: "Free mana", manaUses: "Free mana, in shots", accuracyOverLife: "Accuracy above life", dps: "Damage per second" },
     sample: "A character to compare with",
     sampleAt: (level, life, dps, pob) => `Level ${level}, ${life} life, ${dps} damage per second by Path of Building ${pob}`,
-    uncut: (n, kind) => `Uncut ${kind === "spirit" ? "Spirit" : kind} gem of level ${n} or more`,
-    fromAscendancy: "Given by the ascendancy",
-    fromItem: "Given by an item",
+    uncut: (n, kind) => `Level ${n} uncut ${kind === "spirit" ? "Spirit" : kind} gem`,
+    orMore: "or higher",
+    ownAscendancy: "Ascendancy",
+    fromAscendancy: "Given by your ascendancy: no gem to find",
+    byPassive: (name) => `Given by the ascendancy passive ${name}: no gem to find`,
+    ownItem: "From the item",
+    fromItem: "Given by an item you hold or wear: no gem to find",
+    ownLineage: "Drop only",
+    fromLineage: "A lineage support: it drops, no uncut gem makes it",
+    copyFailed: "Could not copy",
+    ours: "added by POBT",
+    drawTiming: ["Hold", "Flash", "Let go now"],
+    drawTornado: ["Boss", "Tornado", "3 copies"],
+    drawMouse: ["Left click", "Right click"],
     act: (act) => `Act ${act}`,
     slot: { weapon: "Weapon", helmet: "Helmet", offhand: "Off hand", amulet: "Amulet", body: "Body", ring: "Rings", gloves: "Gloves", belt: "Belt", boots: "Boots", flask: "Flasks", charm: "Charms", jewel: "Jewels" },
     app: "Follow it as you play",
@@ -368,7 +394,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     resist: { fire: "火焰", cold: "冰霜", lightning: "闪电", chaos: "混沌" },
     wrong: "常见问题",
     why: "为什么这么搭",
-    mechanics: "原理",
+    mechanics: "关键操作",
     compare: "开荒与有通货对比",
     support: "辅助宝石",
     skill: "技能宝石",
@@ -381,9 +407,20 @@ export const guideCopy: Record<Language, GuideCopy> = {
     targets: { life: "生命", energyShield: "能量护盾", suppress: "法术压制", mana: "未保留魔力", manaUses: "未保留魔力够用次数", accuracyOverLife: "命中高于生命", dps: "每秒伤害" },
     sample: "参考角色",
     sampleAt: (level, life, dps, pob) => `${level} 级，${life} 生命，每秒伤害 ${dps}（Path of Building ${pob} 计算）`,
-    uncut: (n, kind) => `${n} 级或以上未切割的${kind === "spirit" ? "精魂" : kind === "support" ? "辅助" : "技能"}宝石`,
-    fromAscendancy: "升华天赋给予",
-    fromItem: "装备给予",
+    uncut: (n, kind) => `需要 ${n} 级未切割的${kind === "spirit" ? "精魂" : kind === "support" ? "辅助" : "技能"}宝石`,
+    orMore: "或以上",
+    ownAscendancy: "升华自带",
+    fromAscendancy: "升华给的技能，不用找宝石",
+    byPassive: (name) => `升华「${name}」给的技能，不用找宝石`,
+    ownItem: "装备自带",
+    fromItem: "手上或身上的装备自带，不用找宝石",
+    ownLineage: "只能打到",
+    fromLineage: "传承辅助宝石：靠掉落，未切割的宝石做不出来",
+    copyFailed: "没能复制",
+    ours: "POBT 补充",
+    drawTiming: ["按住", "闪光", "马上松手"],
+    drawTornado: ["首领", "龙卷风", "3 支复制品"],
+    drawMouse: ["左键", "右键"],
     act: (act) => `第 ${act} 章`,
     slot: { weapon: "武器", helmet: "头盔", offhand: "副手", amulet: "项链", body: "胸甲", ring: "戒指", gloves: "手套", belt: "腰带", boots: "鞋子", flask: "药剂", charm: "护符", jewel: "珠宝" },
     app: "边玩边看",

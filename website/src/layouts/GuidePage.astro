@@ -12,6 +12,7 @@ import Footer from '../components/Footer.astro';
 import GuideBar from '../components/GuideBar.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
+import Keys from '../components/Keys.astro';
 import PlannerFiles from '../components/PlannerFiles.astro';
 import TreeView from '../components/TreeView.astro';
 import { type Build, shownIn, type Stage, treeOf, type Variant, variantsOf } from '../../../src/leveling/core/builds';
@@ -19,6 +20,7 @@ import { ascendIn, boardOf, goalsOf, linksOf, newGems, pointsOf, readyOf, setsOf
 import type { Language } from '../lib/copy';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
 import { LEAGUES } from '../lib/leagues';
+import { keysOf } from '../lib/keys';
 import { picture } from '../lib/pictures';
 
 interface Props {
@@ -65,7 +67,11 @@ const chapters = b.stages.map((s, i) => ({
   wrong: s.wrong ?? [],
   gear: perVariant((v) => shownIn(s.gear, v)),
 }));
-// the board's cards: it is written after the list of them is
+// the cards of what components show: they are written after the list of them is
+for (const s of b.stages) for (const k of keysOf(g, s)) {
+  g.richText(k.title + k.text);
+  if (k.drawing === 'sets') g.chip({ kind: 'gem', name: 'Crossbow Shot' });
+}
 for (const s of b.stages) for (const v of variantsOf(b)) for (const set of [1, 2] as const) for (const c of boardOf(b, g.refs, s, v, set)) if (c.gear) g.gearCell(c, s);
 const gearNames = (x: Stage['gear'][number]) => [...(x.uniques ?? []).map((n) => ({ kind: 'unique' as const, name: n })), ...(x.bases ?? []).map((n) => ({ kind: 'base' as const, name: n }))];
 const ld = [
@@ -177,12 +183,14 @@ const ld = [
                   {value.map(({ l, fresh, same }) => (
                     <div class:list={['group', { same }]}>
                       <p class="role"><span set:html={g.richText(words(l.role).replace(/[.。]$/, ''))} />{l.set && <b>{t.set(l.set)}</b>}{l.optional && <b>{t.optional}</b>}</p>
-                      <ol>{l.gems.map((n) => <li class:list={{ fresh: fresh.includes(n) }}><Fragment set:html={g.chip({ kind: 'gem', name: n }, 'big')} />{fresh.includes(n) && <em>{t.newGem}</em>}</li>)}</ol>
+                      <ol>{l.gems.map((n) => <li class:list={{ fresh: fresh.includes(n) }}><Fragment set:html={g.chip({ kind: 'gem', name: n }, 'big')} />{fresh.includes(n) && <em>{t.newGem}</em>}{g.tier(n) && <i class="lv" title={g.tier(n)!.title}>{g.tier(n)!.level}</i>}{g.gemless(n) && <small class="given">{g.gemless(n)!.badge}</small>}</li>)}</ol>
+                      {[...new Set(l.gems.map((n) => g.gemless(n)?.from).filter((x) => x))].map((x) => <p class="from">{x}</p>)}
                       {l.why && <p class="why" set:html={rich(l.why)} />}
                     </div>
                   ))}
                 </div>
               ))}
+              <Keys g={g} s={s} />
               <h4>{t.press}</h4>
               <dl class="press">{b.rotation.map((r) => <div><dt>{words(r.when)}</dt><dd><Fragment set:html={r.gems.map((n) => g.chip({ kind: 'gem', name: n })).join(' <i>›</i> ')} /><p set:html={rich(r.how)} /></dd></div>)}</dl>
             </section>
@@ -280,6 +288,7 @@ const ld = [
               {s.sample && <p class="quiet">{t.sample}{language === 'en' ? ': ' : '：'}<a href={s.sample.link} target="_blank" rel="noopener">{s.sample.by}</a>, {t.sampleAt(s.sample.level, s.sample.life.toLocaleString('en-US'), s.sample.dps.value.toLocaleString('en-US'), s.sample.dps.pob)}. <span set:html={rich(s.sample.note)} /></p>}
             </section>}
             </div>
+            <PlannerFiles g={g} s={s} />
             {next && <p class="onward js"><a class="plaque brass" href={`#${next.id}`}><span>{t.nextStage(words(next.name))}</span></a></p>}
           </article>
         ))}
@@ -292,8 +301,6 @@ const ld = [
             {variantsOf(b).map((v) => <ol data-only={v}>{shownIn(b.first, v).map((f) => <li set:html={rich(f.text)} />)}</ol>)}
             {b.why.length > 0 && <h2>{t.why}</h2>}
             <dl class="pairs">{b.why.map((w) => <div><dt set:html={rich(w.what)} /><dd set:html={rich(w.because)} /></div>)}</dl>
-            {b.mechanics.length > 0 && <h2>{t.mechanics}</h2>}
-            <ul>{b.mechanics.map((m) => <li set:html={rich(m)} />)}</ul>
             {b.compare && <h2>{t.compare}</h2>}
             <dl class="pairs">{b.compare?.map((c) => <div><dt>{words(c.what)}</dt><dd><p><b>{t.start}</b> <span set:html={rich(c.start)} /></p><p><b>{t.rich}</b> <span set:html={rich(c.rich)} /></p></dd></div>)}</dl>
             <h2>{t.ups}</h2>
@@ -308,7 +315,8 @@ const ld = [
           <p><a href={homePath(language)}>{t.app}{language === 'en' ? ': ' : '：'}{t.appButton}</a></p>
         </div>
       </div>
-      <div id="card" role="dialog" hidden data-copy={t.copyName} data-copied={t.copied} data-others={t.otherNames} data-search={t.search} data-close={t.close} data-merchant={t.merchant} data-merchant-hint={t.merchantHint}></div>
+      <div id="card" role="dialog" hidden data-copy={t.copyName} data-copied={t.copied} data-others={t.otherNames} data-failed={t.copyFailed} data-search={t.search} data-close={t.close} data-merchant={t.merchant} data-merchant-hint={t.merchantHint}></div>
+      <p id="said" role="status" aria-live="polite"></p>
       <script is:inline type="application/json" id="cards" set:html={JSON.stringify({ cards: g.cardsShown(), tencent: g.tencent }).replace(/</g, '\\u003c')} />
     </main>
     <Footer language={language} art />
