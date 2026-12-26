@@ -429,7 +429,7 @@ sales:
   amount: Price
   signIn: Sign in
   loginTencent: Tencent's site shows your sales only to you. Sign in to it to list them.
-  loginOfficial: The official site shows your sales only to you. Add your account with its POESESSID on the Characters page; signing in with the browser does not open it.
+  loginOfficial: The official site shows your sales only to you. Add your account with its POESESSID in the build list's My characters; signing in with the browser does not open it.
   unsupported: POBT keeps no account of this realm's site, so its sales cannot be listed.
   noLeague: The realm's site could not say its leagues. Try again later.
   busy: "The site asked to slow down. Try again in %{n} s."
@@ -1050,14 +1050,14 @@ price:
     transmute: "Orb of Transmutation"
     aug: "Orb of Augmentation"
   failed: "No price: %{error}"
-  needsLogin: "Tencent's trade site answers only a signed-in account: sign in to Tencent on the Characters page."
+  needsLogin: "Tencent's trade site answers only a signed-in account: sign in to Tencent in the title bar's realm menu."
   unsupported: This realm has no trade site POBT can search
   rateLimited: "The trade site asks to wait %{seconds} s before searching again"
   unknownName: "%{site} does not know this item's name"
   noLeague: The trade site lists no league
   following: "following %{name}"
   untradable: "The trade site has no market for %{name}'s league, %{league}: choose another in the title bar."
-  unknownCharacter: "The character played could not be told, so this is the current league. Check the account on the Characters page, or lock a league in the title bar."
+  unknownCharacter: "The character played could not be told, so this is the current league. Check the account in the build list's My characters, or lock a league in the title bar."
   leagueGone: "The league locked to in the title bar, %{league}, is no longer on the trade site: choose another there."
   leagueMode:
     auto: current league

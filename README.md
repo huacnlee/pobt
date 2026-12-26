@@ -26,8 +26,8 @@ Chinese, Traditional Chinese and Korean are included.
 - The translations are plain CSV files in the `trs` folder beside `POBT.exe`: edit them to fix one or add your own (an update of POBT replaces the folder, so keep a copy of your changes).
 - POBT updates itself when a new version is out, and its translations in between: a fix to them reaches you within a few hours, with no new version, in POBT's settings folder (`%APPDATA%\pobt\trs`), which it then reads instead of the `trs` beside `POBT.exe`.
 - Path of Building's own updates (its game data and calculations) come as in Path of Building: once it has downloaded one, the build list shows **Update Path of Building**.
-- **One bar for everything**: the title bar's tabs (Home, POB, Import characters, Market, Price patch, Leveling, Atlas tree) switch at any time, each kept as it was; the game (Path of Exile or Path of Exile 2), the market's realm and the language are chosen there, for the whole app.
-- **Import characters** from an account, as a build code or a build saved in Path of Building: see below.
+- **One bar for everything**: the title bar's tabs (Home, POB, Market, Price patch, Leveling, Atlas tree) switch at any time, each kept as it was; the game (Path of Exile or Path of Exile 2), the market's realm and the language are chosen there, for the whole app.
+- **Your characters as builds**: opened from your account in the build list, and updated from the game with one press: see below.
 - **Popular builds**: the build list's **Popular** shows what a league plays most, from [poe.ninja](https://poe.ninja/builds) (each class and skill's share and trend). One opens its characters on poe.ninja's own pages in a window of POBT's; on a character's page, **Open in POBT** opens its build in the editor. poe.ninja's builds search and characters are for its own site, so POBT only shows its pages, as a browser does: the page asks for them, and a script of POBT's passes on the Path of Building code of the character it shows.
 - **AI build analysis**: in the build editor's **Analysis** tab, have the AI already on your computer, Claude Code or Codex, rate the open build by damage, defence, recovery, ailments, utility and gear, with what to change first. POBT sends it no account and keeps no key: the agent runs as you signed it in.
 - **The build editor's tools**: an Overview, node power and timeless jewels on the tree, a support gem optimiser, and scenes of configuration. See below.
@@ -45,8 +45,9 @@ Chinese, Traditional Chinese and Korean are included.
 
 ## Import characters
 
-Open the **Import characters** tab, list an account's characters, and copy
-a character's build code or save it among Path of Building's builds.
+The build list's **My characters** shows the characters of your accounts, each with the build made from it. Press one to
+open it as a build, or to update its build; in an open build, **Update character** does the same, and **Import** brings
+in one of your characters as well as a code or a link.
 
 - **Path of Exile**: the official site's realms (PC, Xbox, PlayStation): the account name, and its POESESSID for a
   private profile. Tencent's realm: signed in to by QQ or WeChat in a window of POBT's (Windows), or its POESESSID. Tencent's Chinese items go back to English first.
@@ -87,7 +88,7 @@ Tencent's Simplified Chinese, Traditional Chinese and Korean.
   with links, item level and corrupted as filters. The window lists them to tick, untick and change, and searches again;
   it shows the cheapest listings, each in its own currency with how many ask it, and opens the search on the site.
   Currency and cards are priced by the site's bulk exchange. Tencent's site needs you signed in to it, as the
-  Characters page does.
+  characters do.
 - An item is searched as it opens, by the filters it opens with (instant buyout listings first); Quick and Exact search
   it again at once, and searching as it opens can be turned off.
 - Tencent's client runs as administrator, and Windows keeps a program's keys from a program above it: so on Windows an

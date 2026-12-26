@@ -65,8 +65,14 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Path of Exile 2's passive tree takes about 900 MB less memory and opens two to three times as fast; on a PC with 4 GB,
   opening a build no longer runs out of memory. The first time you open the tree after this update, its pictures are
   prepared again.
-- Sign in to Tencent in POBT, with no POESESSID to copy: choose the realm on the Characters page (or the Tencent sign-in
-  in the realm menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
+- Your characters are part of the build editor. The build list has My characters: press one to open it as a build, and
+  press again later to update that build from the game, its configuration kept. A build made from a character has Update
+  character in its header, and Import offers your characters beside a code or a link. The Import characters tab is gone;
+  the home's entry leads to the list.
+- Importing from Tencent: Path of Exile's characters need only your Tencent sign-in. For Path of Exile 2, a WeGame share
+  link on the clipboard is filled in for you, and is needed once for each character.
+- Sign in to Tencent in POBT, with no POESESSID to copy: press Sign in to Tencent as you add characters (or in the realm
+  menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
   once you are in. POBT reads only that site's sign-in, keeps it on your computer and sends it to that site alone.
   Entering the POESESSID by hand still works, and is the way on macOS and Linux.
 

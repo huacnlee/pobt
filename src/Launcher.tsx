@@ -8,7 +8,8 @@ import { Pob, PobCanvas } from "pobt/native";
 import title from "../assets/ui/title.png";
 import { GATE } from "./gate";
 import { BODY, BrassButton as Button, C, DISPLAY, ENGRAVED, Field, Gate, GoldCheckbox, GoldRule as Rule, KeptScreen, Plaque, PressButton, PrimaryButton, say, Segmented, TextLink, TreeRow, textIn, treeRows } from "./ui/launcher";
-import { BuildEditor, editorBack, editorBackLabel, editorScreen, lastPage, page } from "./editor/BuildEditor";
+import { BuildEditor, editorBack, editorBackLabel, editorScreen, lastPage, page, showEditorView } from "./editor/BuildEditor";
+import { showCharacters } from "./editor/BuildList";
 import { pobUpdate, resumeOpenBuild } from "./editor/session";
 import { pobUpdateLabel, pobUpdating, updatePobs } from "./pob-update";
 import { useNsMetry, useScreenTracking } from "nsmetry";
@@ -890,6 +891,14 @@ const FOLLOW = "follow:";
  * its Tools menu (ToolsTab). */
 const BAR_TABS = new Set<MainTab>(["home", "pob", "market", "characters"]);
 
+/** The characters: in the build editor's list; the classic Path of Building, which has none, keeps a page of them. */
+function openCharacters() {
+  if (appSettings().legacy) return openTab("characters");
+  showEditorView("list");
+  showCharacters.set(true);
+  openTab("pob");
+}
+
 /** The main tabs: the home, Path of Building, the market, the price patch, the leveling, the characters, the Atlas tree (Path of
  * Exile 1's only), then the tools POBT Pro registers. Reactive. */
 function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
@@ -900,7 +909,7 @@ function mainTabs(t: () => Strings): { id: MainTab; label: string }[] {
     { id: "patch" as MainTab, label: patchLabel() },
     { id: "filters" as MainTab, label: filterLabel() },
     { id: "leveling" as MainTab, label: levelingLabel() },
-    { id: "characters" as MainTab, label: accountStrings(currentLanguage()).open },
+    ...(appSettings().legacy ? [{ id: "characters" as MainTab, label: accountStrings(currentLanguage()).open }] : []),
     ...(appGame() === "poe1" ? [{ id: "atlas" as MainTab, label: atlasLabel() }] : []),
     ...tools().map((tool) => ({ id: `tool:${tool.id}` as MainTab, label: tool.label() })),
   ];
@@ -1156,6 +1165,13 @@ function HomeEntry(props: { label: string; hint?: string; icon?: string; onPress
   );
 }
 
+/** The home's entries: the main tabs but itself, Path of Building (its own button) and Pro's tools; and the characters,
+ * tab or not. Reactive. */
+function homeEntries(t: () => Strings): { id: MainTab; label: string }[] {
+  const list = mainTabs(t).filter((x) => !["home", "pob", "characters", "atlas"].includes(x.id) && !x.id.startsWith("tool:"));
+  return [...list, { id: "characters", label: accountStrings(currentLanguage()).open }, ...mainTabs(t).filter((x) => x.id === "atlas")];
+}
+
 /** The home: POBT's title, its main features as large entries (the bar's tabs once one is open), then the links. The
  * choices of the whole app that are not the bar's are in the status bar under it (`AppOptions`), the FPS in the app
  * menu. */
@@ -1181,13 +1197,13 @@ function Launcher() {
         <View style={{ alignItems: "center", gap: 36 }}>
           <PrimaryButton label={t().start} onPress={() => openTab("pob")} testID="home-pob" />
           <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 28 }}>
-            <Each of={mainTabs(t).filter((x) => x.id !== "home" && x.id !== "pob" && !x.id.startsWith("tool:"))} key={(x: { id: MainTab; label: string }) => x.id}>
+            <Each of={homeEntries(t)} key={(x: { id: MainTab; label: string }) => x.id}>
               {(x) => (
                 <HomeEntry
                   label={x().label}
                   hint={x().id === "filters" ? "NeverSink · PoE 1 / 2" : (t().entryHints as Record<string, string>)[x().id]}
                   icon={ENTRY_ICONS[x().id]}
-                  onPress={() => openTab(x().id)}
+                  onPress={() => (x().id === "characters" ? openCharacters() : openTab(x().id))}
                   testID={`home-${x().id.replace(":", "-")}`}
                 />
               )}
@@ -2062,7 +2078,7 @@ export function App() {
     return `/${tab.replace("tool:", "")}`;
   });
   // What Pro's parts lead to.
-  provideApp({ openCharacters: () => openTab("characters"), openEditor: () => openTab("pob"), openPro });
+  provideApp({ openCharacters, openEditor: () => openTab("pob"), openPro });
   // The command palette (Ctrl+Shift+P, Ctrl+K): the tabs, the bar's choices and menus, the build editor's
   registerAppPalette({
     tabs: () => mainTabs(t),
@@ -2072,6 +2088,7 @@ export function App() {
     },
     chooseLanguage: (value) => (saveSettings({ language: value }), useLanguageOnce()),
     actions: () => [
+      ...(appSettings().legacy ? [] : [{ id: "characters", label: accountStrings(currentLanguage()).open, keywords: ["import characters account"], run: openCharacters }]),
       { id: "releaseNotes", label: t().releaseNotes, keywords: ["release notes"], run: openReleaseNotes },
       { id: "mcp", label: "MCP", keywords: ["ai agent"], run: openMcp },
       { id: "pro", label: proLabel(), keywords: ["pobt pro"], run: openPro },
