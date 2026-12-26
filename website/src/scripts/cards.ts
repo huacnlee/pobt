@@ -13,7 +13,25 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""
   return x;
 };
 
-export function startCards(market: Market) {
+/** What others show in the card: the passive tree, of a passive drawn on its canvas. */
+export interface Cards {
+  /** Shows `card` beside `anchor`; `pin`: until it is closed. */
+  show: (anchor: HTMLElement, card: Card, pin: boolean) => void;
+  /** The pointer left what `anchor` stands for: its card goes, unless the pointer comes to it in time. */
+  leave: (anchor: HTMLElement) => void;
+  /** Closes it, if it is `anchor`'s. */
+  hide: (anchor: HTMLElement) => void;
+  /** Copies the name on it, if it is `anchor`'s, and says so. */
+  copy: (anchor: HTMLElement) => void;
+  /** Its picture made anew. */
+  picture: (anchor: HTMLElement, src: string) => void;
+  of: () => HTMLElement | null;
+  pinned: () => boolean;
+  /** Runs `then` whenever the card of `anchor` goes. */
+  left: (anchor: HTMLElement, then: () => void) => void;
+}
+
+export function startCards(market: Market): Cards {
   const { cards, tencent } = JSON.parse(document.getElementById("cards")!.textContent!) as { cards: Record<string, Card>; tencent: TencentWords };
   const game = document.body.dataset.game as Game;
   const box = document.getElementById("card")!;
@@ -21,15 +39,18 @@ export function startCards(market: Market) {
   let of: HTMLElement | null = null;
   let pinned = false;
   let leaving = 0;
+  const gone = new Map<HTMLElement, () => void>();
 
   const hide = () => {
     clearTimeout(leaving);
     if (!of) return;
     if (box.contains(document.activeElement)) of.focus({ preventScroll: true });
-    of.setAttribute("aria-expanded", "false");
+    const was = of;
+    was.setAttribute("aria-expanded", "false");
     box.hidden = true;
     of = null;
     pinned = false;
+    gone.get(was)?.();
   };
 
   const mods = (list: string[]) => {
@@ -47,7 +68,9 @@ export function startCards(market: Market) {
       head.append(img);
     }
     const names = make("div");
-    names.append(make("b", `name ${c.kind}`, c.title), make("small", "", c.what));
+    const title = make("b", `name ${c.kind}`, c.title);
+    names.append(title, make("small", "", c.what));
+    if (c.names) title.append(copyOf(market.realm() === "tencent" ? c.names.cn : c.names.en));
     head.append(names);
     const close = make("button", "card-close", "×");
     close.type = "button";
@@ -58,13 +81,6 @@ export function startCards(market: Market) {
     if (c.names) {
       const { en, cn, tw } = c.names;
       const own = market.realm() === "tencent" ? cn : en;
-      const main = make("button", "card-copy", words.copy);
-      main.type = "button";
-      main.title = own;
-      main.addEventListener("click", () => copy(main, own, words.copied));
-      const row = make("div", "card-does");
-      row.append(main);
-      if (c.search) row.append(trade(c.search));
       const others = make("p", "card-names");
       others.append(make("small", "", words.others));
       for (const n of new Set([en, cn, ...(tw ? [tw] : [])])) {
@@ -75,8 +91,9 @@ export function startCards(market: Market) {
         b.addEventListener("click", () => copy(b, n, words.copied));
         others.append(b);
       }
-      parts.push(row, ...(others.children.length > 1 ? [others] : []));
-    } else if (c.search) {
+      if (others.children.length > 1) parts.push(others);
+    }
+    if (c.search) {
       const row = make("div", "card-does");
       row.append(trade(c.search));
       parts.push(row);
@@ -94,6 +111,16 @@ export function startCards(market: Market) {
     box.replaceChildren(...parts);
     box.setAttribute("aria-label", c.title);
   }
+  /** Copies the name: beside it, and says so there. */
+  function copyOf(name: string) {
+    const b = make("button", "card-copy");
+    b.type = "button";
+    b.title = words.copy;
+    b.setAttribute("aria-label", words.copy);
+    b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z" /></svg><span role="status"></span>';
+    b.addEventListener("click", () => copy(b, name, words.copied));
+    return b;
+  }
   const href = (search: string) => tradeHref(game, market.realm(), market.league(), search, tencent);
   function trade(search: string) {
     const a = make("a", "card-trade", words.search);
@@ -103,13 +130,13 @@ export function startCards(market: Market) {
     return a;
   }
 
-  function show(name: HTMLElement) {
+  function show(name: HTMLElement, card?: Card) {
     clearTimeout(leaving);
-    if (of === name) return;
-    hide();
+    if (of === name && !card) return;
+    if (of !== name) hide();
     of = name;
     of.setAttribute("aria-expanded", "true");
-    fill(cards[name.dataset.ref!]!);
+    fill(card ?? cards[name.dataset.ref!]!);
     box.hidden = false;
     // a phone has it at its foot (guide.css)
     if (getComputedStyle(box).getPropertyValue("--foot")) {
@@ -131,6 +158,11 @@ export function startCards(market: Market) {
     n.setAttribute("aria-expanded", "false");
     if (!n.textContent!.trim() || n.classList.contains("spot")) n.setAttribute("aria-label", cards[n.dataset.ref!]!.title);
   }
+  /** Time to cross from the name to its card. */
+  const leave = () => {
+    clearTimeout(leaving);
+    leaving = window.setTimeout(hide, 220);
+  };
   let pressed = false;
   document.addEventListener("pointerdown", () => {
     pressed = true;
@@ -141,11 +173,7 @@ export function startCards(market: Market) {
     const n = nameAt(e);
     if (n) show(n);
     else if (of && box.contains(e.target as Element)) clearTimeout(leaving);
-    else if (of) {
-      // time to cross from the name to its card
-      clearTimeout(leaving);
-      leaving = window.setTimeout(hide, 220);
-    }
+    else if (of && !(e.target as Element).closest(".live-tree canvas")) leave();
   });
   document.addEventListener("focusin", (e) => {
     const n = nameAt(e);
@@ -158,7 +186,7 @@ export function startCards(market: Market) {
       if (of !== n) pinned = false;
       show(n);
       pinned = true;
-    } else if (!box.contains(e.target as Element)) hide();
+    } else if (!box.contains(e.target as Element) && !(e.target as Element).closest(".live-tree canvas")) hide();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") hide();
@@ -180,4 +208,26 @@ export function startCards(market: Market) {
     hide();
     for (const a of all<HTMLAnchorElement>("a[data-search]")) Object.assign(a, { href: href(cards[a.dataset.search!]!.search!), target: "_blank", rel: "noopener nofollow" });
   });
+  return {
+    show: (anchor, card, pin) => {
+      pinned = pin;
+      show(anchor, card);
+    },
+    leave: (anchor) => {
+      if (of === anchor) leave();
+    },
+    hide: (anchor) => {
+      if (of === anchor) hide();
+    },
+    copy: (anchor) => {
+      if (of === anchor) box.querySelector<HTMLElement>(".card-copy")?.click();
+    },
+    picture: (anchor, src) => {
+      const img = of === anchor && box.querySelector<HTMLImageElement>(".card-head img");
+      if (img) img.src = src;
+    },
+    of: () => of,
+    pinned: () => pinned,
+    left: (anchor, then) => gone.set(anchor, then),
+  };
 }

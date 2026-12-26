@@ -739,6 +739,7 @@ leveling:
     uncutSpirit: "uncut Spirit gem of level %{n} or more"
     uncutSupport: "uncut support gem of level %{n} or more"
     fromAscendancy: given by the ascendancy
+    fromItem: given by an item
     next: Do this next
     done: Done
     stageDone: "Everything in this stage is done."
@@ -767,6 +768,13 @@ leveling:
     copyGear: Copy gear and trade links
     copyHint: The code has the gems and the passive tree of every stage, each as a loadout.
     copied: Copied
+    planner:
+      put: Put it in the game
+      open: Open folder
+      hint: Writes this guide to Path of Exile 2's own Build Planner, by level. Only files POBT wrote are replaced.
+      done: "Written: %{file}, in %{folder}. Restart the game, open the passive tree (P) and choose it in the Build Planner at the top left."
+      noGame: "Path of Exile 2's folder was not found in Documents\\My Games. Start the game once, then try again."
+      failed: "Could not write the file: %{why}"
     fire: Fire
     cold: Cold
     lightning: Lightning

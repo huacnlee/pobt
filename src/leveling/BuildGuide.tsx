@@ -9,9 +9,9 @@ import { appGame, chooseAppGame } from "../app-settings";
 import { GameArt, needArt } from "../editor/art";
 import { tr } from "../editor/i18n";
 import { Badge, Button, Card, Checkbox, Empty, Framed, HoverCard, Icon, type IconName, Row, Rule, Segmented, Spinner, toast } from "../ui";
-import { baseSearch, type Build, type Gear, gearSearch, type LinkGroup, type Sample, shownIn, type Stage, stageAt, type Step, stepsIn, uniqueSearch, VARIANTS, type Words } from "./core/builds";
+import { baseSearch, type Build, type Gear, gearSearch, type LinkGroup, type Sample, shownIn, type Stage, stageAt, type Step, stepsIn, uniqueSearch, treeOf, variantIn, VARIANTS, type Words } from "./core/builds";
 import type { Campaign } from "./core/campaign";
-import { ascendIn, authorsOf, goneGems, linksOf, linksText, mainLink, newGems, pobCode, pobXml, sheetOf, type TargetKey, targetsOf } from "./core/guide-page";
+import { ascendIn, authorsOf, goalsOf, goneGems, linksOf, linksText, mainLink, newGems, pobCode, pobXml, readyOf, sheetOf, type TargetKey, targetsOf } from "./core/guide-page";
 import { askedStage, buildOf, builds, buy, choose, gameName, keep, kept, notCheckedFor, refs, stepKey, tick, tradeUrl, untickAll } from "./build-choice";
 import { type Context, GemCard, gemName, ItemTile, Lines, PassiveTile, plain, Rich, Sheet, Sockets, sourceOf, TreeArt, TreePicture, words } from "./build-parts";
 import type { GameId, Watched } from "./store";
@@ -204,7 +204,9 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
   const s = () => props.stage;
   const fresh = () => newGems(props.c.build, s(), v());
   const gone = () => goneGems(props.c.build, s(), v());
-  const passives = () => shownIn(s().passives, v());
+  const passives = () => goalsOf(props.c.build, props.c.data, s(), v());
+  const ready = () => readyOf(s());
+  const note = () => s().tree && treeOf(s().tree!).note;
   const targets = () => targetsOf(s().targets);
   return (
     <View class="gap-7">
@@ -218,9 +220,11 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
       </View>
       <Columns>
         <Column>
-          <Part title={t("leveling.build.steps")} testID="build-steps">
-            <Steps c={props.c} stage={s()} list={shownIn(s().steps, v())} />
-          </Part>
+          <If when={s().steps.length}>
+            <Part title={t("leveling.build.steps")} testID="build-steps">
+              <Steps c={props.c} stage={s()} list={shownIn(s().steps, v())} />
+            </Part>
+          </If>
           <Part title={t("leveling.build.links")} hint={t("leveling.build.linksHint")} testID="build-links">
             <View class="gap-4">
               <Each of={linksOf(s(), v())}>{(l) => <LinkRow c={props.c} link={l()} fresh={fresh()} />}</Each>
@@ -238,6 +242,7 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
             </View>
           </Part>
           <Part title={t("leveling.build.passives")} hint={t("leveling.build.passivesHint")} testID="build-passives">
+            <If when={note()}>{(n) => <Rich c={props.c} text={n()} class="text-sm text-muted-foreground" />}</If>
             <Each of={passives()}>
               {(p) => (
                 <View class="gap-1">
@@ -272,39 +277,45 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
       </Columns>
       <Columns>
         <Column>
-          <Part title={t("leveling.build.ready")} testID="build-ready">
-            <Rich c={props.c} text={s().ready.before} class="text-sm font-medium text-foreground" />
-            <Lines c={props.c} list={shownIn(s().ready.have, v()).map((h) => h.text)} icon="shield" tone="primary" />
-            <If when={targets().length}>
-              <View class="flex-row flex-wrap items-center gap-1.5">
-                <Each of={targets()} key={(x) => x.key}>{(x) => <Badge label={`${targetName(x().key)} ${x().value}`.trim()} tone="primary" />}</Each>
-                <Rich c={props.c} text={s().targets!.source} class="text-xs text-muted-foreground" />
-              </View>
-            </If>
-            <If when={s().sample}>{(x) => <SampleRow c={props.c} sample={x()} />}</If>
-          </Part>
+          <If when={ready()}>
+            {(r) => (
+              <Part title={t("leveling.build.ready")} testID="build-ready">
+                <If when={r().before}>{(w) => <Rich c={props.c} text={w()} class="text-sm font-medium text-foreground" />}</If>
+                <Lines c={props.c} list={shownIn(r().have, v()).map((h) => h.text)} icon="shield" tone="primary" />
+                <If when={targets().length}>
+                  <View class="flex-row flex-wrap items-center gap-1.5">
+                    <Each of={targets()} key={(x) => x.key}>{(x) => <Badge label={`${targetName(x().key)} ${x().value}`.trim()} tone="primary" />}</Each>
+                    <Rich c={props.c} text={s().targets!.source} class="text-xs text-muted-foreground" />
+                  </View>
+                </If>
+              </Part>
+            )}
+          </If>
+          <If when={s().sample}>{(x) => <SampleRow c={props.c} sample={x()} />}</If>
         </Column>
         <Column>
-          <Part title={t("leveling.build.wrong")} testID="build-wrong">
-            <Each of={shownIn(s().wrong, v())}>
-              {(w) => (
-                <View class="flex-row items-start gap-2.5">
-                  <View class="mt-1">
-                    <Icon name="triangle-alert" size="sm" tone="warning" />
+          <If when={s().wrong?.length}>
+            <Part title={t("leveling.build.wrong")} testID="build-wrong">
+              <Each of={shownIn(s().wrong ?? [], v())}>
+                {(w) => (
+                  <View class="flex-row items-start gap-2.5">
+                    <View class="mt-1">
+                      <Icon name="triangle-alert" size="sm" tone="warning" />
+                    </View>
+                    <View class="flex-1 gap-0.5">
+                      <If when={w().kills}>
+                        <View class="flex-row">
+                          <Badge label={t("leveling.build.kills")} tone="warning" />
+                        </View>
+                      </If>
+                      <Rich c={props.c} text={w().problem} class="text-sm font-medium text-foreground" />
+                      <Rich c={props.c} text={w().fix} />
+                    </View>
                   </View>
-                  <View class="flex-1 gap-0.5">
-                    <If when={w().kills}>
-                      <View class="flex-row">
-                        <Badge label={t("leveling.build.kills")} tone="warning" />
-                      </View>
-                    </If>
-                    <Rich c={props.c} text={w().problem} class="text-sm font-medium text-foreground" />
-                    <Rich c={props.c} text={w().fix} />
-                  </View>
-                </View>
-              )}
-            </Each>
-          </Part>
+                )}
+              </Each>
+            </Part>
+          </If>
         </Column>
       </Columns>
     </View>
@@ -402,7 +413,7 @@ function Compare(props: { c: Context }) {
           {(v) => <Text class={`flex-1 text-sm font-semibold ${props.c.variant === v() ? "text-primary" : "text-muted-foreground"}`}>{variantName(v())}</Text>}
         </Each>
       </View>
-      <Each of={props.c.build.compare}>
+      <Each of={props.c.build.compare ?? []}>
         {(r) => (
           <View class="flex-row gap-3 border-t border-border py-2">
             <Text class="w-28 text-sm font-medium text-muted-foreground">{words(r().what)}</Text>
@@ -431,7 +442,7 @@ function Credits(props: { c: Context }) {
               <Text class="text-sm font-semibold text-foreground">{x().author}</Text>
               <Button label={x().title} icon="external-link" size="sm" variant="ghost" onPress={() => openUrl(x().link)} />
             </View>
-            <Rich c={props.c} text={x().note} class="text-sm text-muted-foreground" />
+            <If when={x().note}>{(n) => <Rich c={props.c} text={n()} class="text-sm text-muted-foreground" />}</If>
           </View>
         )}
       </Each>
@@ -446,9 +457,11 @@ function About(props: { c: Context }) {
       <Part title={t("leveling.build.rotation")}>
         <KeyBar c={props.c} />
       </Part>
-      <Part title={t("leveling.build.compare")}>
-        <Compare c={props.c} />
-      </Part>
+      <If when={b().variants.rich}>
+        <Part title={t("leveling.build.compare")}>
+          <Compare c={props.c} />
+        </Part>
+      </If>
       <Columns>
         <Column>
           <Part title={t("leveling.build.why")}>
@@ -653,7 +666,7 @@ function Next(props: { c: Context; stage: Stage; onStage: (id: string) => void }
 
 function Shown(props: { build: Build; w: Watched | undefined; campaign: Campaign; onArea?: (id: string) => void }) {
   const b = () => props.build;
-  const c = (): Context => ({ build: b(), data: refs()![b().game], campaign: props.campaign, variant: kept()[b().game].variant, onArea: props.onArea });
+  const c = (): Context => ({ build: b(), data: refs()![b().game], campaign: props.campaign, variant: variantIn(b(), kept()[b().game].variant), onArea: props.onArea });
   const here = computed(() => hereIn(b(), props.w, props.campaign)?.id ?? null);
   // the stage the player is at, until they choose another (or one was asked for as the page opened); going on to the
   // next shows that one
@@ -676,9 +689,11 @@ function Shown(props: { build: Build; w: Watched | undefined; campaign: Campaign
     <View class="gap-6" testID="build-guide" onLayout={(e) => width.set(Math.floor(e.bounds.size.width))}>
       <Head c={c()} />
       <View class="flex-row flex-wrap items-center gap-3">
-        <Segmented label={t("leveling.build.variant")} items={variantItems()} value={c().variant} onChange={(v) => choose(b().game, { variant: v })} />
+        <If when={b().variants.rich}>
+          <Segmented label={t("leveling.build.variant")} items={variantItems()} value={c().variant} onChange={(v) => choose(b().game, { variant: v })} />
+        </If>
         <View class="min-w-60 flex-1">
-          <Rich c={c()} text={b().variants[c().variant]} class="text-sm text-muted-foreground" />
+          <Rich c={c()} text={b().variants[c().variant] ?? b().variants.start} class="text-sm text-muted-foreground" />
         </View>
         <Button label={t("leveling.build.whole")} icon="maximize" size="sm" selected={kept().brief} testID="show-setup" onPress={() => keep({ brief: !kept().brief })} />
         <If when={ticked()}>
@@ -739,7 +754,7 @@ export function BuildNow(props: { w: Watched; campaign: Campaign; area: string |
         }
       >
         {(x) => {
-          const c = (): Context => ({ build: x(), data: refs()![x().game], campaign: props.campaign, variant: kept()[x().game].variant, onArea: props.onArea });
+          const c = (): Context => ({ build: x(), data: refs()![x().game], campaign: props.campaign, variant: variantIn(x(), kept()[x().game].variant), onArea: props.onArea });
           const stage = () => hereIn(x(), props.w, props.campaign) ?? x().stages[0]!;
           const actOf = () => (props.area ? props.campaign.areas[props.area]?.act : undefined);
           // the area shown may be another act's than the player's

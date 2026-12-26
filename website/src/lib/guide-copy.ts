@@ -22,6 +22,8 @@ export interface GuideCopy {
   setPoints: (n: number) => string;
   example: string;
   priority: string;
+  /** The same where the author does not say what first. */
+  wear: string;
   way: string;
   byLevel: (list: [number, string][]) => string;
   merchant: string;
@@ -49,6 +51,7 @@ export interface GuideCopy {
   passives: string;
   points: (n: number) => string;
   noPoints: string;
+  noTree: string;
   ascend: string;
   anoint: string;
   refund: string;
@@ -58,6 +61,12 @@ export interface GuideCopy {
   zoomHint: string;
   zoomIn: string;
   zoomOut: string;
+  fit: string;
+  fullScreen: string;
+  /** Ends moving the tree with a finger, which then scrolls the page. */
+  treeDone: string;
+  /** What a passive on the tree is. */
+  nodeKind: Record<"normal" | "notable" | "keystone" | "mastery" | "jewel" | "classStart" | "ascStart" | "ascendancy", string>;
   treeKey: [string, string];
   route: string;
   ready: string;
@@ -87,6 +96,9 @@ export interface GuideCopy {
   league: string;
   copyCode: string;
   copyLinks: string;
+  plannerWhole: string;
+  plannerChapter: string;
+  plannerWhere: (folder: string) => string;
   copied: string;
   levels: (from: number, to: number) => string;
   spike: string;
@@ -112,6 +124,7 @@ export interface GuideCopy {
   sampleAt: (level: number, life: string, dps: string, pob: string) => string;
   uncut: (n: number, kind: "skill" | "support" | "spirit") => string;
   fromAscendancy: string;
+  fromItem: string;
   act: (act: string) => string;
   slot: Record<Slot, string>;
   app: string;
@@ -144,6 +157,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     merchantStage: "Copy the vendor search of this chapter",
     behind: (p) => `Not checked for ${p} yet.`,
     priority: "What to change first, and why",
+    wear: "What to wear, and why",
     before: "The chapter before",
     after: "The next chapter",
     todo: "What to do in this chapter",
@@ -165,15 +179,20 @@ export const guideCopy: Record<Language, GuideCopy> = {
     passives: "Passives",
     points: (n) => `${n} points in this chapter`,
     noPoints: "No points in this chapter: refund and swap only",
+    noTree: "The author lists none for this chapter",
     ascend: "Ascendancy",
     anoint: "Anoint your amulet with it",
     refund: "Refund",
     part: "This chapter",
     wholeTree: "Whole tree",
     zoom: "Zoom",
-    zoomHint: "Click, then scroll to zoom and drag to move",
+    zoomHint: "Click the tree or hold Ctrl to zoom with the wheel",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
+    fit: "Back to the view",
+    fullScreen: "Full screen",
+    treeDone: "Done",
+    nodeKind: { normal: "Passive", notable: "Notable", keystone: "Keystone", mastery: "Mastery", jewel: "Jewel socket", classStart: "Class", ascStart: "Ascendancy", ascendancy: "Ascendancy passive" },
     treeKey: ["take now", "taken before"],
     route: "Where to go",
     ready: "Before you go on",
@@ -202,6 +221,9 @@ export const guideCopy: Record<Language, GuideCopy> = {
     league: "League",
     copyCode: "Copy Path of Building code",
     copyLinks: "Copy gem links",
+    plannerWhole: "Download for the in-game Build Planner",
+    plannerChapter: "This chapter for the in-game Build Planner",
+    plannerWhere: (folder) => `One file for the whole guide, by level. Put it in Documents\\${folder} and restart the game, then open the passive tree (P) and choose it in the Build Planner at the top left.`,
     copied: "Copied",
     levels: (from, to) => `Level ${from} to ${to}`,
     spike: "Where you get stronger",
@@ -227,6 +249,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     sampleAt: (level, life, dps, pob) => `Level ${level}, ${life} life, ${dps} damage per second by Path of Building ${pob}`,
     uncut: (n, kind) => `Uncut ${kind === "spirit" ? "Spirit" : kind} gem of level ${n} or more`,
     fromAscendancy: "Given by the ascendancy",
+    fromItem: "Given by an item",
     act: (act) => `Act ${act}`,
     slot: { weapon: "Weapon", helmet: "Helmet", offhand: "Off hand", amulet: "Amulet", body: "Body", ring: "Rings", gloves: "Gloves", belt: "Belt", boots: "Boots", flask: "Flasks", charm: "Charms", jewel: "Jewels" },
     app: "Follow it as you play",
@@ -257,6 +280,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     merchantStage: "复制这一章的商人搜索",
     behind: (p) => `尚未按 ${p} 核对。`,
     priority: "先换哪件，为什么",
+    wear: "穿什么，为什么",
     before: "上一章",
     after: "下一章",
     todo: "这章要做的",
@@ -278,15 +302,20 @@ export const guideCopy: Record<Language, GuideCopy> = {
     passives: "天赋",
     points: (n) => `这一章点 ${n} 点`,
     noPoints: "这一章不加新点，只洗点换点",
+    noTree: "作者没写这一章点哪些",
     ascend: "升华",
     anoint: "用项链涂油获得",
     refund: "洗掉",
     part: "本章",
     wholeTree: "整棵树",
     zoom: "放大",
-    zoomHint: "点一下，再滚轮缩放、拖动查看",
+    zoomHint: "点一下天赋盘或按住 Ctrl，再用滚轮缩放",
     zoomIn: "放大",
     zoomOut: "缩小",
+    fit: "回到视图",
+    fullScreen: "全屏",
+    treeDone: "完成",
+    nodeKind: { normal: "天赋", notable: "核心天赋", keystone: "基石天赋", mastery: "专精", jewel: "珠宝插槽", classStart: "职业", ascStart: "升华", ascendancy: "升华天赋" },
     treeKey: ["现在点", "之前点过"],
     route: "路线",
     ready: "过关前",
@@ -315,6 +344,9 @@ export const guideCopy: Record<Language, GuideCopy> = {
     league: "赛季",
     copyCode: "复制 Path of Building 代码",
     copyLinks: "复制宝石连线",
+    plannerWhole: "下载到游戏内 BuildPlanner",
+    plannerChapter: "只下载这一章的 BuildPlanner 文件",
+    plannerWhere: (folder) => `整份攻略一个文件，按等级显示。放进「文档」\\${folder}，重启游戏，再打开天赋树（P 键），在左上角的 BuildPlanner 里选它。`,
     copied: "已复制",
     levels: (from, to) => `${from} 到 ${to} 级`,
     spike: "这个阶段强在哪",
@@ -340,6 +372,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     sampleAt: (level, life, dps, pob) => `${level} 级，${life} 生命，每秒伤害 ${dps}（Path of Building ${pob} 计算）`,
     uncut: (n, kind) => `${n} 级或以上未切割的${kind === "spirit" ? "精魂" : kind === "support" ? "辅助" : "技能"}宝石`,
     fromAscendancy: "升华天赋给予",
+    fromItem: "装备给予",
     act: (act) => `第 ${act} 章`,
     slot: { weapon: "武器", helmet: "头盔", offhand: "副手", amulet: "项链", body: "胸甲", ring: "戒指", gloves: "手套", belt: "腰带", boots: "鞋子", flask: "药剂", charm: "护符", jewel: "珠宝" },
     app: "边玩边看",

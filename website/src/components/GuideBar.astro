@@ -9,17 +9,21 @@ import { LEAGUES } from '../lib/leagues';
 interface Props {
   language: Language;
   game: Game;
+  /** A guide its author gives for one variant alone has no choice of them. */
+  one?: boolean;
 }
-const { language, game } = Astro.props;
+const { language, game, one } = Astro.props;
 const t = guideCopy[language];
 const realm = language === 'en' ? 'official' : 'tencent';
 ---
 <div class="bar">
   <div class="shell">
-    <div class="seg" role="radiogroup">
-      <label title={t.startHint}><input type="radio" name="variant" id="v-start" value="start" checked /><span>{t.start}</span></label>
-      <label title={t.richHint}><input type="radio" name="variant" id="v-rich" value="rich" /><span>{t.rich}</span></label>
-    </div>
+    {one ? <span /> : (
+      <div class="seg" role="radiogroup">
+        <label title={t.startHint}><input type="radio" name="variant" id="v-start" value="start" checked /><span>{t.start}</span></label>
+        <label title={t.richHint}><input type="radio" name="variant" id="v-rich" value="rich" /><span>{t.rich}</span></label>
+      </div>
+    )}
     <div class="market js">
       <select id="realm" aria-label={t.realmHint} title={t.realmHint}>
         <option value="official" selected={realm === 'official'}>{t.official}</option>

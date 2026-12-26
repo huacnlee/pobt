@@ -7,9 +7,11 @@ import { GameTip, later, Separator, Peek, Text, ZoomControls } from "../../../ui
 import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
 import { tr } from "../../i18n";
-import { ART_SCALE, type Art, drawConnector, drawSized, drawSprite, drawTinted, loadTinted, type NodeSprites, paintTree } from "./art";
+import { ART_SCALE, type Art, drawConnector, drawHovered, drawSized, drawSprite, drawTinted, loadTinted, paintTree, shiftedFor } from "./art";
 import { type Detail, detailOf, type ImageUse, imageUses, sameDetail } from "./detail";
-import { type AscShift, type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
+import { artNodes, type AscShift, connectorsOf, type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
+import { fitView, pobScale as scaleAt, toTree as treePoint, zoomAbout as zoomed, zoomLimits } from "./view";
+import { circles, drawWeaponSets, edgePath } from "./marks";
 import { wheelAction } from "./wheel";
 import { tt } from "./strings";
 import { benchSeconds, DRAG_LAP, DRAG_RADIUS, MAX_LEVEL, runTreeBench, WHEEL_MS } from "./bench";
@@ -72,21 +74,6 @@ export type TreeViewProps = {
 
 const TAU = Math.PI * 2;
 
-/** The nodes POB has art for, with their sprites, per tree and art: they change with neither the allocation nor the
- * view, so a recording does not look them up again. */
-const nodeArt = new WeakMap<TreeModel, { data: Art["data"]; nodes: { n: PlacedNode; s: NodeSprites }[] }>();
-function artNodes(m: TreeModel, art: Art): { n: PlacedNode; s: NodeSprites }[] {
-  const kept = nodeArt.get(m);
-  if (kept?.data === art.data) return kept.nodes;
-  const nodes: { n: PlacedNode; s: NodeSprites }[] = [];
-  for (const n of m.nodes) {
-    const s = art.byNode.get(n.id);
-    if (s) nodes.push({ n, s });
-  }
-  nodeArt.set(m, { data: art.data, nodes });
-  return nodes;
-}
-
 /** Resolves once the images `urls` are decoded, in NSH's cache: a canvas drawing one then has it at once, where it shows
  * nothing of an image until it has loaded. */
 async function decoded(urls: string[]): Promise<void> {
@@ -128,16 +115,8 @@ export function TreeView(props: TreeViewProps) {
   const viewTick = signal(0);
   let ticks = 0;
 
-  // PassiveTreeView's zoom: min(width, height) / tree.size × 1.2 ^ zoomLevel, zoomLevel 0 to its highest (its Zoom
-  // clamps there: PoE1's POB at 12, PoE2's at 20)
-  const pobScale = (level: number) => {
-    const m = props.model;
-    return m && m.size > 0 ? (Math.min(size.width, size.height) / m.size) * 1.2 ** level : 0;
-  };
-  const limits = () => {
-    if (!props.model || !size.width) return { min: 0.01, max: 0.6 };
-    return { min: pobScale(0), max: pobScale(props.model.maxZoom) };
-  };
+  const pobScale = (level: number) => (props.model ? scaleAt(props.model, size, level) : 0);
+  const limits = () => (props.model && size.width ? zoomLimits(props.model, size) : { min: 0.01, max: 0.6 });
 
   const setView = (x: number, y: number, s: number) => {
     view = { x, y, s };
@@ -241,9 +220,8 @@ export function TreeView(props: TreeViewProps) {
   const fit = () => {
     const m = props.model;
     if (!m || !size.width || !size.height) return;
-    const b = m.bounds;
-    const s = Math.min(size.width / (b.x1 - b.x0), size.height / (b.y1 - b.y0));
-    setView(size.width / 2 - ((b.x0 + b.x1) / 2) * s, size.height / 2 - ((b.y0 + b.y1) / 2) * s, s);
+    const v = fitView(m.bounds, size);
+    setView(v.x, v.y, v.s);
     fitted = m.key.split(":")[0]!;
   };
 
@@ -262,13 +240,9 @@ export function TreeView(props: TreeViewProps) {
     fitted = m.key.split(":")[0]!;
   };
 
-  // PassiveTreeView zooms about the pointer
   const zoomAbout = (px: number, py: number, factor: number) => {
-    const { min, max } = limits();
-    // "fit" may show the tree smaller than POB's least zoom: zooming out from there stays where it is
-    const s = Math.min(max, Math.max(Math.min(min, view.s), view.s * factor));
-    const k = s / view.s;
-    setView(px - (px - view.x) * k, py - (py - view.y) * k, s);
+    const v = zoomed(view, px, py, factor, limits());
+    setView(v.x, v.y, v.s);
   };
 
   // POBT_BENCH=tree-new: once the tree is open, drag it round a circle, then zoom it between levels 0 and 12
@@ -318,7 +292,7 @@ export function TreeView(props: TreeViewProps) {
     pointer.set({ x: size.width / 2, y: size.height / 2 });
   };
 
-  const toTree = (p: { x: number; y: number }) => ({ x: (p.x - view.x) / view.s, y: (p.y - view.y) / view.s });
+  const toTree = (p: { x: number; y: number }) => treePoint(view, p);
 
   const hover = (p: { x: number; y: number }) => {
     const m = props.model;
@@ -340,25 +314,6 @@ export function TreeView(props: TreeViewProps) {
     else if (key === "0") fit();
   };
 
-  const edgePath = (cx: CanvasRenderingContext2D, e: Edge) => {
-    if (e.arc) {
-      cx.moveTo(e.cx + e.r * Math.cos(e.a0), e.cy + e.r * Math.sin(e.a0));
-      cx.arc(e.cx, e.cy, e.r, e.a0, e.a0 + e.sweep);
-    } else {
-      cx.moveTo(e.x1, e.y1);
-      cx.lineTo(e.x2, e.y2);
-    }
-  };
-
-  const circles = (cx: CanvasRenderingContext2D, nodes: PlacedNode[], grow = 0) => {
-    cx.beginPath();
-    for (const n of nodes) {
-      const r = n.r + grow;
-      cx.moveTo(n.x + r, n.y);
-      cx.arc(n.x, n.y, r, 0, TAU);
-    }
-  };
-
   // what the tree shows, in PassiveTreeView:Draw's order with POB's own art: the background, the class's art, group
   // backgrounds; masteries and effects (layer 15); connectors (layer 20); the other nodes, socketed jewels and jewel
   // radius rings (layer 25). The whole tree is recorded, and only again when the allocation, the art, the jewels or
@@ -366,17 +321,7 @@ export function TreeView(props: TreeViewProps) {
   // `save → translate(pan) → scale(zoom) → … → restore` reads, and NSH moves its tiles (line widths follow the zoom
   // through `inv`, shown once the zoom rests).
   /** Draws `draw` shifted where the build's ascendancy is shown, when `asc` is it. */
-  const atAsc = (cx: CanvasRenderingContext2D, asc: string | undefined, draw: () => void) => {
-    const sh = props.ascShift;
-    if (!sh || !asc || asc !== sh.id) {
-      draw();
-      return;
-    }
-    cx.save();
-    cx.translate(sh.dx, sh.dy);
-    draw();
-    cx.restore();
-  };
+  const atAsc = (cx: CanvasRenderingContext2D, asc: string | undefined, draw: () => void) => shiftedFor(cx, props.ascShift, asc, draw);
 
   const drawTree = (cx: CanvasRenderingContext2D) => {
     const m = props.model;
@@ -390,7 +335,7 @@ export function TreeView(props: TreeViewProps) {
       drawn = new Set();
       drawArt(cx, m, { ...detailed(m, art), drawn });
     } else drawPlain(cx, m);
-    drawWeaponSets(cx, m);
+    if (props.weaponSets) drawWeaponSets(cx, m, props.alloc, props.weaponSets, width);
     cx.restore();
   };
 
@@ -406,10 +351,7 @@ export function TreeView(props: TreeViewProps) {
       bounds: m.bounds,
       nodes: artNodes(m, art),
       on: (id) => shownOn(m.byId.get(id)!),
-      connector: (k) => {
-        const a = m.byId.get(k[0]!);
-        return a && m.byId.has(k[1]!) ? { ascendancy: a.ascendancy, taken: alloc.has(k[0]!) && alloc.has(k[1]!) } : undefined;
-      },
+      connector: connectorsOf(m, alloc),
       at: (asc, draw) => atAsc(cx, asc, draw),
       // a node's base art, in its colour where POB tints it
       base: (id, sprite, x, y) => {
@@ -458,43 +400,6 @@ export function TreeView(props: TreeViewProps) {
   };
 
   const jewelsById = () => new Map(props.jewels.map((j) => [j[0], j] as const));
-
-  // PoE2's weapon set passives over the tree, in their set's colour (PassiveTreeView's WEAPONSET<n>): the connectors
-  // between allocated nodes one of which is a set's, then a faint halo and a ring round each of the set's nodes, all
-  // translucent
-  const drawWeaponSets = (cx: CanvasRenderingContext2D, m: TreeModel) => {
-    const w = props.weaponSets;
-    if (!w?.of.size) return;
-    const alloc = props.alloc;
-    w.colours.forEach((colour, i) => {
-      const set = i + 1;
-      const edges = m.edges.filter((e) => alloc.has(e.a) && alloc.has(e.b) && (w.of.get(e.a) === set || w.of.get(e.b) === set));
-      const nodes = [...w.of].filter(([, s]) => s === set).map(([id]) => m.byId.get(id)).filter((n): n is PlacedNode => !!n);
-      if (!edges.length && !nodes.length) return;
-      cx.strokeStyle = colour;
-      // the set's path, thick enough to follow zoomed out, translucent so the connectors' art shows through
-      if (edges.length) {
-        cx.globalAlpha = 0.55;
-        cx.beginPath();
-        for (const e of edges) edgePath(cx, e);
-        cx.lineWidth = width(1.5, 9);
-        cx.stroke();
-      }
-      if (nodes.length) {
-        // a faint halo round each of the set's nodes (a band outside the frame: the node's art stays clear), then a
-        // translucent ring on its frame
-        cx.globalAlpha = 0.18;
-        circles(cx, nodes, 16);
-        cx.lineWidth = width(0, 14);
-        cx.stroke();
-        cx.globalAlpha = 0.7;
-        circles(cx, nodes, 6);
-        cx.lineWidth = width(1.25, 6);
-        cx.stroke();
-      }
-      cx.globalAlpha = 1;
-    });
-  };
 
   // without POB's art (until it has loaded): lines, arcs and circles
   const drawPlain = (cx: CanvasRenderingContext2D, m: TreeModel) => {
@@ -617,9 +522,7 @@ export function TreeView(props: TreeViewProps) {
     if (h) {
       const s = art?.byNode.get(h.id);
       if (art && s && h.kind !== "classStart" && h.kind !== "ascStart") {
-        const on = alloc.has(h.id);
-        drawSprite(cx, art, on ? s.baseOn : s.baseHover, h.x, h.y);
-        drawSprite(cx, art, s.frameOn, h.x, h.y);
+        drawHovered(cx, art, s, alloc.has(h.id), h.x, h.y);
         const j = jewelsById().get(h.id);
         const overlay = j && j[1] ? art.data.named[j[1]] : 0;
         if (overlay) drawSprite(cx, art, overlay, h.x, h.y);

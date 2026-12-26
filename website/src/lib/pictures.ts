@@ -3,27 +3,24 @@
 // and trees. With it a picture missing, or a tree behind its guide, ends the build.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Build, type Route, type Stage, type Variant } from "../../../src/leveling/core/builds";
-import { setsOf, takenBy, treeKey } from "../../../src/leveling/core/guide-page";
+import type { Build, GameRef } from "../../../src/leveling/core/builds";
+import { treeKey, wholeWay } from "../../../src/leveling/core/guide-page";
 
 export interface Picture {
   file: string;
   w: number;
   h: number;
 }
-export type TreeKind = "part" | "whole" | "ascend";
-export interface TreePicture {
-  file: string;
-  /** The widths it is had in, and its height at the last. */
-  widths: number[];
-  h: number;
-  /** What it was made of (`treeKey`). */
-  of: string;
-  /** Where the passives the guides name are in it, in percent. */
-  spots: Record<string, [number, number]>;
-}
 type Kind = "gems" | "items" | "passives" | "classes";
-type Manifest = Record<string, Record<Kind, Record<string, Picture>> & { trees: Record<string, Record<string, Partial<Record<TreeKind, Record<Variant, TreePicture>>>>>; whole: Record<string, Record<Variant, TreePicture>> }>;
+/** A game's tree in public/game/<game>/tree (scripts/guide-tree.mjs). */
+interface TreeMade {
+  /** The tree's version, and the ascendancies it has the art of. */
+  key: string;
+  ascendancies: string[];
+  /** A picture of each guide's whole way, and what it was made of (`treeKey`). */
+  stills: Record<string, Picture & { of: string }>;
+}
+type Manifest = Record<string, Record<Kind, Record<string, Picture>> & { tree: TreeMade }>;
 
 const FILE = join(process.env.GAME_PICTURES ?? join(process.cwd(), "public/game"), "manifest.json");
 const manifest = existsSync(FILE) ? (JSON.parse(readFileSync(FILE, "utf8")) as Manifest) : null;
@@ -39,21 +36,13 @@ export function picture(game: string, kind: Kind, name: string): { src: string; 
   return { src: url(p.file), w: p.w, h: p.h };
 }
 
-/** The passive tree of a stage: its own part, the whole way to the last, or the ascendancy's; null where it has none. */
-export function treePicture(b: Build, route: Route, s: Stage, v: Variant, kind: TreeKind) {
+/** The passive tree of a guide: the folder its page loads it from, and a picture of the guide's whole way through it; null
+ * without the game's pictures. */
+export function treeFiles(b: Build, refs: GameRef): { root: string; still: { src: string; w: number; h: number } } | null {
   if (!manifest) return null;
-  const p = kind === "whole" ? manifest[b.game]?.whole[b.id]?.[v] : manifest[b.game]?.trees[b.id]?.[s.id]?.[kind]?.[v];
-  if (!p) {
-    if (kind === "ascend") return null;
-    throw new Error(`no picture of the tree of ${b.id}, ${s.id}: ${AGAIN}`);
-  }
-  if (kind !== "ascend") {
-    // the whole is all that is had in the end
-    const at = kind === "whole" ? b.stages.at(-1)! : s;
-    const { had, now } = takenBy(b, route, at, v);
-    const sets = setsOf(route, at, v);
-    if (p.of !== treeKey(kind === "whole" ? { had: [route.start], now: [...had, ...now], sets } : { had: [route.start, ...had], now, sets })) throw new Error(`the picture of the tree of ${b.id}, ${s.id} is behind the guide: ${AGAIN}`);
-  }
-  const at = (w: number) => url(`${p.file}@${w}.webp`);
-  return { src: at(p.widths.at(-1)!), srcset: p.widths.map((w) => `${at(w)} ${w}w`).join(", "), w: p.widths.at(-1)!, h: p.h, spots: p.spots };
+  const made = manifest[b.game]?.tree;
+  const still = made?.stills[b.id];
+  if (!still || made!.key !== refs.tree || !made!.ascendancies.includes(b.ascendancy)) throw new Error(`no tree of ${b.id}: ${AGAIN}`);
+  if (still.of !== treeKey(wholeWay(refs.routes[b.id]!))) throw new Error(`the picture of the tree of ${b.id} is behind the guide: ${AGAIN}`);
+  return { root: url(`${b.game}/tree/`), still: { src: url(still.file), w: still.w, h: still.h } };
 }
