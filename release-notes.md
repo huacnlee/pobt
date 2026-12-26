@@ -6,6 +6,9 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+- Fixed (macOS): a POBT downloaded in a browser was called damaged and did not open. macOS now asks about it as
+  about any app that is not notarized: allow it in System Settings, Privacy & Security.
+
 ## 0.16.0 — 2026-12-26
 
 - Fixed: one game's Path of Building could be replaced by the other game's. It happened when you switched games while
