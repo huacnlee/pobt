@@ -9,6 +9,7 @@ import { Badge, Button, Card, FieldRow, IconButton, Modal, Popover, Segmented, S
 import { tx } from "../market/data/i18n";
 import { language } from "../editor/i18n";
 import { type Campaign, type Lang, nameIn, placeOf, placesOf } from "./core/campaign";
+import { actRoute, nextOf } from "./core/act-route";
 import { areaLinks, type Facts, rewardsIn } from "./core/facts";
 import { ARROWS, type Guide, type GuideFile, guideFor, plainText, ROUTES, textIn } from "./core/guide";
 import { AreaFactsList, AreaNote, LaterSteps, NotBeen, RewardTags } from "./Areas";
@@ -200,6 +201,15 @@ function OverlayContent(props: {
     const f = c && facts()?.[c.game];
     return h && f ? rewardsIn(f, placeOf(c, h.id), new Set(levelingSettings().rewards)) : [];
   };
+  // the story's next area
+  const next = computed(() => {
+    const [h, c, run] = [props.here(), props.campaign(), props.w()?.progress.runs.at(-1)];
+    const f = c && facts()?.[c.game];
+    const at = h && c && c.areas[h.id];
+    if (!f || !at || at.gone) return undefined;
+    const id = nextOf(actRoute(c, f, at.act) ?? [], placeOf(c, h.id), placesOf(c, run?.visited ?? []));
+    return id && nameIn(c.areas[id].name, lang());
+  });
   const note = () => {
     const h = props.here();
     const c = props.campaign();
@@ -222,6 +232,7 @@ function OverlayContent(props: {
         />
         <IconButton icon="x" size="sm" label={t("leveling.overlayClose")} onPress={props.onClose} />
       </View>
+      <If when={next()}>{(n) => <Text class="text-xs text-muted-foreground" testID="overlay-next">{`${t("leveling.next")}: ${n()}`}</Text>}</If>
       <If when={mini()}>
         {(m) => (
           <View class="flex-row items-start gap-2">

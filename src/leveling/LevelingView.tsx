@@ -13,7 +13,8 @@ import { type Campaign, type Lang, nameIn, placeOf, placesOf } from "./core/camp
 import { type Run } from "./core/progress";
 import { addLog, campaigns, facts, guides, searched, startLeveling, type Watched, watched } from "./store";
 import { followVoice, GuideCard, hereOf, LevelingSwitches, MapCard, Overlay } from "./Guide";
-import { ActCard, actName } from "./Areas";
+import { ActCard } from "./ActMap";
+import { actName } from "./Areas";
 import { RoutePresets } from "./RoutePresets";
 import { loadPresets } from "./presets";
 import { loadLevelingSettings } from "./settings";
@@ -112,7 +113,7 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
     const id = props.w.progress.area?.id;
     return id && placeOf(props.campaign, id);
   };
-  const visited = computed(() => placesOf(props.campaign, run()?.visited ?? []));
+  const visited = computed(() => placesOf(props.campaign, [...(run()?.visited ?? []), ...(here() ? [here()!] : [])]));
   const currentAct = () => {
     const area = props.campaign.areas[here() ?? ""];
     return (area && !area.gone && area.act) || run()?.splits.at(-1)?.act || props.campaign.acts[0].act;
@@ -140,7 +141,7 @@ function LogPanel(props: { w: Watched; campaign: Campaign }) {
       <If when={props.w.error}>{(e) => <Text class="text-sm text-destructive">{e()}</Text>}</If>
       <If when={props.w.ready} else={<View class="flex-row items-center gap-2"><Spinner size="sm" /><Text class="text-sm text-muted-foreground">{t("leveling.reading")}</Text></View>}>
         <NowBar w={props.w} campaign={props.campaign} run={run()} />
-        <ActCard campaign={props.campaign} facts={known()} act={act()} acts={acts()} here={here()} shown={shown()} visited={visited()} onAct={(a) => picked.set(a)} onArea={go} />
+        <ActCard campaign={props.campaign} facts={known()} act={act()} acts={acts()} level={props.w.progress.level} here={here()} shown={shown()} visited={visited()} onAct={(a) => picked.set(a)} onArea={go} />
         <View class="flex-row flex-wrap items-start gap-4">
           <View class="min-w-[440px] flex-[3] gap-4">
             <If when={inside()}>

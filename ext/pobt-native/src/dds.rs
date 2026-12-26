@@ -50,13 +50,16 @@ fn dxgi(f: u32) -> Option<Format> {
 /// Gives `each` every layer of mip 0 in order (its index and pixels), one held at a time: a texture array of large
 /// pictures decoded whole takes hundreds of megabytes. Stops when `each` is false; `None` when the file is not one of
 /// these.
-pub fn each_layer(path: &Path, mut each: impl FnMut(usize, RgbaImage) -> bool) -> Option<()> {
+pub fn each_layer(path: &Path, each: impl FnMut(usize, RgbaImage) -> bool) -> Option<()> {
     let file = std::io::BufReader::new(std::fs::File::open(path).ok()?);
-    let mut src: Box<dyn Read> = if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("zst")) {
-        Box::new(zstd::stream::read::Decoder::with_buffer(file).ok()?)
+    if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("zst")) {
+        layers_of(Box::new(zstd::stream::read::Decoder::with_buffer(file).ok()?), each)
     } else {
-        Box::new(file)
-    };
+        layers_of(Box::new(file), each)
+    }
+}
+
+fn layers_of(mut src: Box<dyn Read>, mut each: impl FnMut(usize, RgbaImage) -> bool) -> Option<()> {
     let mut data = vec![0u8; 128];
     src.read_exact(&mut data).ok()?;
     if &data[0..4] != b"DDS " {
@@ -140,6 +143,16 @@ pub fn each_layer(path: &Path, mut each: impl FnMut(usize, RgbaImage) -> bool) -
 pub fn decode(path: &Path) -> Option<RgbaImage> {
     let mut first = None;
     each_layer(path, |_, img| {
+        first = Some(img);
+        false
+    });
+    first
+}
+
+/// The first layer of a file already read.
+pub fn decode_bytes(data: Vec<u8>) -> Option<RgbaImage> {
+    let mut first = None;
+    layers_of(Box::new(std::io::Cursor::new(data)), |_, img| {
         first = Some(img);
         false
     });

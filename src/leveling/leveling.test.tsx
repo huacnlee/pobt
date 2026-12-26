@@ -20,15 +20,15 @@ const POE2 = JSON.stringify({ poe1_dir: null, poe2_dir: null, game: "Poe2", lang
 // The realm chosen in the title bar: Tencent's, the log of whose client is shown.
 const TENCENT_REALM = { "market.realm": JSON.stringify({ poe1: "tencent", poe2: "tencent-poe2" }) };
 
-const start = (logs: string, locale = "en", storage: Record<string, string> = TENCENT_REALM) =>
+const start = (logs: string, locale = "en", storage: Record<string, string> = TENCENT_REALM, width = 1280, art = "{}") =>
   open("./leveling.fixture.tsx", {
     locale,
     storage,
-    width: 1280,
+    width,
     height: 1400,
     platform: "windows",
     network: EXILE_UI,
-    modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": POE2 } },
+    modules: { "pobt/native": { "Pob.levelingFind": () => logs, "Pob.settings": POE2, "Pob.levelingArt": () => art } },
   });
 
 test("Path of Exile 2's six acts, on the official realm and Tencent's", async () => {
@@ -42,12 +42,12 @@ test("Path of Exile 2's six acts, on the official realm and Tencent's", async ()
   await app.waitUntil(() => app.texts().some((s) => s.includes("Kill the boss “Odyg, the Watch Sergeant”")), { timeout: 15000 });
   expect(app.texts().some((s) => s.includes("The Siege of Oriath"))).toBe(true);
   expect(app.texts().some((s) => s.startsWith("poenavi's guide has no word on this area yet"))).toBe(true);
-  const acts = (texts: string[]) => texts.slice(texts.indexOf("Act map") + 1).slice(0, 7);
-  expect(acts(app.texts()).slice(0, 6)).toEqual(["1", "2", "3", "4", "5", "6"]);
-  expect(acts(app.texts())[6]).not.toBe("7");
+  // the acts to choose from, a digit each, in a row
+  const acts = (texts: string[]) => texts.join("|").includes("|1|2|3|4|5|6|") && !texts.join("|").includes("|6|7|");
+  expect(acts(app.texts())).toBe(true);
   const tencent = await start(TENCENT);
   await tencent.waitFor("Vastiri Outskirts", { timeout: 15000 });
-  expect(acts(tencent.texts()).slice(0, 6)).toEqual(["1", "2", "3", "4", "5", "6"]);
+  expect(acts(tencent.texts())).toBe(true);
 });
 
 test("follows a log: the area, its guide and map, the act's route", async () => {
@@ -91,6 +91,7 @@ test("the overlay opens over the game, and closes", async () => {
   expect(app.windowIds()).not.toContain("leveling-overlay");
   await app.press("label:Overlay");
   await app.waitUntil(() => app.windowIds().includes("leveling-overlay"), { timeout: 5000 });
+  await app.waitUntil(() => app.texts().includes("Next: The Ardura Caravan"), { timeout: 5000 });
   await app.press("label:Close the overlay");
   await app.waitUntil(() => !app.windowIds().includes("leveling-overlay"), { timeout: 5000 });
 });
@@ -333,6 +334,42 @@ test("an area pressed on the act's map shows its page, its links the next one's"
   expect(app.texts()).toContain("Tradition's Toll");
 });
 
+test("the act's map in any width: the way turns at the edge, no area on another, what may be skipped under its own", async () => {
+  for (const width of [560, 1280, 2200]) {
+    const app = await start(TENCENT, "en", TENCENT_REALM, width);
+    await app.waitFor("id:act-map", { timeout: 15000 });
+    const card = app.layout("id:leveling-act")!;
+    const way = ["G2_1", "G2_town", "G2_10_1", "G2_10_2", "G2_2", "G2_3", "G2_4_1", "G2_4_2", "G2_4_3", "G2_5_1", "G2_5_2", "G2_6", "G2_7", "G2_8", "G2_9_1", "G2_9_2", "G2_12"];
+    const aside = ["G2_13", "Abyss_Intro", "Abyss_Hub"];
+    const boxes = [...way, ...aside].map((id) => app.layout(`id:act-area-${id}`)!);
+    for (const [i, b] of boxes.entries()) {
+      expect(b.x).toBeGreaterThanOrEqual(card.x);
+      expect(b.x + b.width).toBeLessThanOrEqual(card.x + card.width);
+      for (const c of boxes.slice(i + 1)) expect(b.x + b.width <= c.x || c.x + c.width <= b.x || b.y + b.height <= c.y || c.y + c.height <= b.y).toBe(true);
+    }
+    const [town, trial] = [app.layout("id:act-area-G2_town")!, app.layout("id:act-area-G2_13")!];
+    expect(trial.y).toBeGreaterThanOrEqual(town.y + town.height);
+    expect(Math.abs(trial.x - town.x)).toBeLessThanOrEqual(20);
+  }
+});
+
+/** A picture of one pixel. */
+const DOT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+test("the act's map says where to go next, and shows the game's painting where the client has it", async () => {
+  const app = await start(TENCENT, "en", TENCENT_REALM, 1280, JSON.stringify({ "painting/CaravanLandscape": DOT, "painting/Caravan": DOT, "map/Boss": DOT }));
+  await app.waitFor("id:act-next", { timeout: 15000 });
+  await app.waitFor("id:act-painting", { timeout: 5000 });
+  await app.press("id:act-next");
+  await app.waitFor("Guide · The Ardura Caravan", { timeout: 5000 });
+  // resting on an area: its boss, what it gives
+  await app.hover("id:act-area-G2_1");
+  await app.waitFor("id:act-area-card", { timeout: 5000 });
+  const plain = await start(TENCENT);
+  await plain.waitFor("id:act-map", { timeout: 15000 });
+  expect(plain.shows("id:act-painting")).toBe(false);
+});
+
 test("the kinds of reward left out show nowhere", async () => {
   const app = await start(TENCENT);
   await app.waitFor("id:act-map", { timeout: 15000 });
@@ -371,7 +408,7 @@ test("the overlay only over the game: hidden while another program is in front",
     height: 1400,
     platform: "windows",
     network: EXILE_UI,
-    modules: { "pobt/native": { "Pob.levelingFind": () => TENCENT, "Pob.settings": POE2, "Pob.priceFront": () => front } },
+    modules: { "pobt/native": { "Pob.levelingFind": () => TENCENT, "Pob.settings": POE2, "Pob.levelingArt": () => "{}", "Pob.priceFront": () => front } },
   });
   await app.waitUntil(() => app.windowIds().includes("leveling-overlay"), { timeout: 15000 });
   const visible = () => app.window("leveling-overlay").state()?.visible;

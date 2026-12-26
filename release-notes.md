@@ -46,8 +46,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Market: Sales lists what you sold on the trade site by day, with the income in the currency you choose, and exports it
   as CSV.
 - The title bar shows what a Divine Orb is worth, and warns when that price is old.
-- Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
-  Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
+- Leveling: a map of each act: the way through it as the story goes, in rows that fit the window, with where you are,
+  what is next, what you passed by, and what may be skipped beside the way. Areas show their level, bosses, waypoints
+  and rewards; rest on one for more. With a Path of Exile 2 client on the computer, the game's own icons and paintings
+  are shown (its files are only read). The overlay names the next area too. Press an area for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to
   show.
 - Leveling: the overlay shows an area's rewards and your note, and on Windows can show only over the game.

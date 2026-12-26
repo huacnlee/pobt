@@ -70,11 +70,16 @@ a dialog has a line under its title, fields share one frame.
 | `GameTip`, `GameTipPanel` | The game's own tooltip: `game-tip` near-black with a `game-tip-edge` gold edge, under POB's header art of the item's rarity (Assets/itemsheader*: ends kept, middle stretched) with the name in Cinzel; a panel of the same box beside it (an item's stat comparison) |
 | `Backdrop`, `Rule`, `Framed`, `Jewel` | The launcher's art: the gate dimmed, the gold rule with its jewel, the double trim, the jewel alone |
 
-**The act's map** (`src/leveling/Areas.tsx`): 28pt circles joined by 2pt lines (`border`; `primary` between areas the
-player went through) on `card`, laid out from the ways between areas, never over a picture of the game's. Where the
-player is: filled `primary` with a pin; the area shown: a `primary` ring; a flag for a town, a route for a waypoint.
-Under the name, 12pt muted icons of what is there, each named in the legend. What an area gives is a Badge in `up`
-with the same icon.
+**The act's map** (`src/leveling/ActMap.tsx`): the way through the act, one area after another (40pt circles, their level
+inside) in rows that turn at the card's edge, each going on under the end of the last, so any width is used and nothing
+scrolls sideways. A 2pt line with an arrow: whole where the area is walked to from the one before, broken where it is from
+one further back; `primary` where the player went, `trim-hi` to the next, else `border`. Where the player is: filled
+`primary` with a pin; next: a `trim-hi` ring and a Next tag; passed by, or a level too high: `warning`. What may be skipped
+is a 22pt dashed tag under the area it is entered from; a league's missions are such tags under the map. An area nothing is
+known of stays on the way: only what the data says is optional is a tag. Under the name, 18pt icons of what is there, each
+named in the legend; a hover card has the rest. What an area gives is a Badge in `up` with POBT's icon of its kind. Above
+the map, 128pt of the area's painting under a dark wash with the act and how far it is; with no client, the same band is
+plain `game-tip`.
 
 **Items and passives.** Wherever an item or a passive is named (a list, a slot, a breakdown's source, the overview),
 pointing at it shows it as the game draws it: an item's `ItemHover` (its card, and beside it what it changes for the
@@ -97,6 +102,8 @@ marks its other parts selectable itself.
 show the game's pictures (`src/editor/art.tsx`: RePoE's lists lead a name to its art, the picture is the official
 site's), at a fixed size so rows never move when one loads. The market's items show the pictures poe.ninja names
 (`src/market/ui/ItemArt.tsx`), downloaded once into its cache: 32pt in lists, 40pt on opportunities, 64pt on an item.
+The act map's icons and paintings are Path of Exile 2's own, read from the player's client into the cache
+(`Pob.levelingArt`); none is shipped, and POBT's icons stand in where there is no client.
 
 ## POBT Pro
 

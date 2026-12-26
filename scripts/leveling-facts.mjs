@@ -254,6 +254,9 @@ async function facts(game, site, connected, recipes) {
       const steps = html ? stepAreas(html) : [];
       // where it is finished: the last of its steps' areas that is no town (the reward is then had in town)
       const played = steps.map((s) => s.map((n) => idOf(n, act)).filter((id) => id && campaign.areas[id].act === act && !campaign.areas[id].town).map(place)).filter((s) => s.length);
+      // the areas it has steps in; one named with no level ("The Chamber of Sins") is each of its levels
+      const levels = steps.flat().flatMap((n) => ids.filter((id) => campaign.areas[id].act === act && campaign.areas[id].name.en.startsWith(`${n} Level `)));
+      for (const id of [...played.flat(), ...levels]) out.areas[place(id)][quest.kind === "Normal" ? "story" : "optional"] = true;
       const last = played.at(-1);
       if (!last) return;
       const rewards = quest.reward
@@ -279,6 +282,7 @@ async function facts(game, site, connected, recipes) {
       for (const id of new Set(last)) (out.areas[id].quests ??= []).push(key);
     });
   }
+  for (const a of Object.values(out.areas)) if (a.story) delete a.optional;
   const order = Object.keys(campaign.areas);
   out.areas = Object.fromEntries(Object.entries(out.areas).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])));
   out.quests = Object.fromEntries(Object.entries(out.quests).sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true })));
