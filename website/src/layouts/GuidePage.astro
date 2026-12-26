@@ -20,7 +20,7 @@ import { ascendIn, boardOf, goalsOf, linksOf, newGems, pointsOf, readyOf, setsOf
 import type { Language } from '../lib/copy';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
 import { LEAGUES } from '../lib/leagues';
-import { keysOf } from '../lib/keys';
+import { keysOf, playOf } from '../lib/keys';
 import { picture } from '../lib/pictures';
 
 interface Props {
@@ -191,8 +191,8 @@ const ld = [
                 </div>
               ))}
               <Keys g={g} s={s} />
-              <h4>{t.press}</h4>
-              <dl class="press">{b.rotation.map((r) => <div><dt>{words(r.when)}</dt><dd><Fragment set:html={r.gems.map((n) => g.chip({ kind: 'gem', name: n })).join(' <i>›</i> ')} /><p set:html={rich(r.how)} /></dd></div>)}</dl>
+              {playOf(g, s).length > 0 && <h4>{t.press}</h4>}
+              {playOf(g, s).length > 0 && <dl class="press">{playOf(g, s).map((r) => <div><dt>{words(r.when)}</dt><dd><Fragment set:html={r.gems.map((n) => g.chip({ kind: 'gem', name: n })).join(' <i>›</i> ')} /><p set:html={rich(r.how)} /></dd></div>)}</dl>}
             </section>
 
             <section class="passives">
