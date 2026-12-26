@@ -119,17 +119,21 @@ The **Leveling** tab follows the campaign as you play, from the game's log (`log
 where you are and how to go on. It finds the games installed in the usual places (Steam, the standalone client,
 Tencent's WeGame), or takes a log you add when none is found; with several, each is a tab.
 
-- **Now**: the area you are in, its act and level, the visit it is, a town or a waypoint.
+- **At a glance**: where you are, what to do here and where to go next. Its boss, a level too high or too low, and a
+  permanent reward you passed by show only when they matter. Nothing is for you to tick: it all follows the log.
 - **Guide**: a guide to the area (English, Simplified Chinese in Tencent's words, Traditional
   Chinese, Korean): what to do, which way to go, how to tell the layout from where you start, tips; by your visit of
   the area (the first, the second…), how far you are (an area reached, a boss met), and the route chosen of Act 3 and
   Act 8.
 - **Map**: the layouts an area may have (the game picks one): what the map looks like at the start, to tell your layout
   by, then the whole layout with its exits and waypoint. Press one to see it big.
-- **Act map**: the act's areas joined by the ways between them, laid out from where each leads (not the game's own
-  picture): where you are and have been, towns and waypoints, and on each area what is there, its bosses and the kinds
-  of reward you choose to see (passive points, gems, permanent bonuses, ascendancy trials, crafting recipes…). Press an
-  area, or choose it by name, for its page.
+- **Act map**: the way through the act as the story goes, in rows that fit the window: where you are, what is next, what
+  is behind you (dimmed), a permanent reward you missed, and under the area it is entered from, what may be skipped. An
+  optional area that gives something permanent is on the way itself, before the story goes on. Rest
+  on an area for its level, bosses, quests and rewards; press it for its page. With a Path of Exile 2 client on the
+  computer the page shows the game's own pictures, read from its files and never changed.
+- **The act's areas and rewards**, opened under the map: each area's level, boss and what it gives for good (passive points,
+  resistances, life, Spirit), and the missions of Path of Exile 2's league.
 - **An area's page**: the guide above, for any area; what to do there later, under what comes before it ("After going
   into The Submerged Passage", "On visit 2"); its quests, the optional ones tagged, with what each gives; its bosses,
   the points of Path of Exile 2's world map, its crafting recipe, and where it leads. The names of areas are ways to
@@ -147,7 +151,6 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   one](guides/README.md).
 - **Your note** on an area, shown in the overlay too, and **Route presets**: each keeps your notes and the routes
   chosen, copied as text to share, and added from one pasted.
-- **Route**: each act's areas in the order you meet them, where you are and have been, and their levels.
 - **Overlay**: a small see-through window over the game with the area, its short guide and direction, what the area
   gives, your note, and its map (folded away when you want), to glance at while you run; on Windows, only over the
   game if you ask (hidden while another program is in front of it). **Speak the guide** reads each area's short guide
@@ -169,12 +172,12 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
   (midnight UTC). Please support poelab: keep its site open while you run the lab, with your ad blocker off.
 
 Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in every client and language, so
-Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). It reads the
-log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas
-come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and Tencent's client (Path of
-Exile 2), their names in each language from [poedb](https://poedb.tw); the quests, rewards, bosses and ways between
-areas from poedb and [poe2db](https://poe2db.tw) (`scripts/leveling-facts.mjs`). Path of Exile 2's interludes, which
-only Tencent's client still has, have a route and a guide but no map: poe2db no longer has them.
+Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). This tab
+only reads, on this computer: the log, and its pictures from a Path of Exile 2 client. It opens the client's files to
+read only, waits a minute after the client last changed (an update), and never writes to the campaign's or any other
+file of the game. It never touches the running game or its memory, and sends nothing anywhere. The areas come from [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (Path of Exile) and the game's own files (Path of
+Exile 2), Path of Exile's names in each language from [poedb](https://poedb.tw); the quests, rewards, bosses and ways between
+areas from poedb and [poe2db](https://poe2db.tw) (`scripts/leveling-facts.mjs`).
 
 ## The build editor
 

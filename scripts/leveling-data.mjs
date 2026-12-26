@@ -4,28 +4,28 @@
 // Path of Exile 1, which quest gives or which vendor sells each gem to each class, with the quests' and NPCs' names.
 // - Path of Exile 1's areas, quests and gems: exile-leveling (https://github.com/HeartofPhos/exile-leveling, MIT),
 //   made from the game's files and kept up as leagues come out.
-// - Path of Exile 2's areas: Tencent's client (流放之路：降临), which has the English and the Simplified Chinese of
-//   WorldAreas row for row; read with pathofexile-dat (its bundles, MIT), which Bun installs on its own.
-// - The names in Simplified Chinese (Tencent's), Traditional Chinese and Korean of Path of Exile 1, and in Traditional
-//   Chinese and Korean of Path of Exile 2: poedb's act pages (poedb.tw/cn, /tw, /kr; poe2db.tw), which link each area,
-//   quest and NPC by its English name. Path of Exile 2's Simplified Chinese is the Tencent client's own.
-// Run again when a league changes the campaign:
-//   bun scripts/leveling-data.mjs "C:/WeGameApps/WeGameApps/rail_apps/流放之路：降临(2002052)"
-import { mkdirSync, writeFileSync } from "fs";
-import { readFile } from "fs/promises";
-import { join } from "path";
-import { FileLoader } from "pathofexile-dat/bundles.js";
+// - Path of Exile 2's areas: the game's own tables (Acts, WorldAreas, MapPins), read from Grinding Gear Games' patch
+//   servers in English, Traditional Chinese and Korean, and from Tencent's client (流放之路：降临) in Simplified Chinese;
+//   with pathofexile-dat (its bundles, MIT), which Bun installs on its own.
+// - The names of Path of Exile 1 in Simplified Chinese (Tencent's), Traditional Chinese and Korean: poedb's act pages
+//   (poedb.tw/cn, /tw, /kr), which link each area, quest and NPC by its English name.
+// Run again when a league changes a campaign (one game alone when named; CONTRIBUTING.md has the scripts after it):
+//   bun scripts/leveling-data.mjs poe1
+//   bun scripts/leveling-data.mjs poe2 "C:/WeGameApps/WeGameApps/rail_apps/流放之路：降临(2002052)"
+// Nothing here names Path of Exile 2's acts or areas: a new act is in the tables. An area the file had and the game's
+// campaign no longer has is kept by its name, marked `gone`: a log, a note or a preset may still name it.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import { official, SCHEMA, table, tencent as tencentClient } from "./poe2-tables.mjs";
 
 const EXILE_LEVELING = "https://raw.githubusercontent.com/HeartofPhos/exile-leveling/main/common/data/json";
-const SCHEMA = "https://github.com/poe-tool-dev/dat-schema/releases/download/latest/schema.min.json";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const OUT = new URL("../src/leveling/data/", import.meta.url);
 // poedb's sites by POBT's languages (trs/<language>).
 const POEDB = { "zh-rCN": "cn", "zh-rTW": "tw", "ko-KR": "kr" };
 
-const tencentPoe2 = process.argv[2];
-if (!tencentPoe2) {
-  console.error('usage: bun scripts/leveling-data.mjs "<流放之路：降临 folder>"');
+const [only, tencentPoe2] = process.argv.slice(2);
+if (!["poe1", "poe2"].includes(only) || (only === "poe2" && !tencentPoe2)) {
+  console.error('usage: bun scripts/leveling-data.mjs poe1 | poe2 "<流放之路：降临 folder>"');
   process.exit(2);
 }
 
@@ -168,74 +168,83 @@ async function poe1() {
 
 // ---- Path of Exile 2
 
-const SIZE = { bool: 1, u8: 1, u16: 2, i16: 2, u32: 4, i32: 4, f32: 4, enumrow: 4, string: 8, row: 8, foreignrow: 16, u64: 8, i64: 8 };
-
-/** The `columns` (strings, i32s and bools) of Path of Exile 2's `name` in `dir` of the client `loader`, by row. Strings
- * are read to their first NUL: Tencent's Chinese end in two bytes, not the four pathofexile-dat's reader waits for. */
-async function table(loader, schema, dir, name, columns) {
-  const file = Buffer.from(await loader.getFileContents(`${dir}/${name}.datc64`));
-  const rows = file.readUInt32LE(0);
-  const data = file.indexOf(Buffer.from("bbbbbbbbbbbbbbbb", "hex"), 4);
-  const width = (data - 4) / rows;
-  const spec = schema.tables.find((t) => t.name === name && t.validFor & 2);
-  const at = {};
-  let offset = 0;
-  for (const c of spec.columns) {
-    if (columns.includes(c.name)) at[c.name] = { offset, type: c.type };
-    offset += c.array ? 16 : SIZE[c.type];
-  }
-  if (offset !== width) throw new Error(`${name}: the schema's rows are ${offset} bytes, the file's ${width}`);
-  const text = (o) => {
-    let end = data + o;
-    while (end + 1 < file.length && (file[end] || file[end + 1])) end += 2;
-    return file.toString("utf16le", data + o, end).trim();
-  };
-  return Array.from({ length: rows }, (_, i) =>
-    Object.fromEntries(
-      columns.map((c) => {
-        const p = 4 + i * width + at[c].offset;
-        const type = at[c].type;
-        return [c, type === "string" ? text(Number(file.readBigUInt64LE(p))) : type === "bool" ? file[p] !== 0 : file.readInt32LE(p)];
-      }),
-    ),
-  );
-}
-
 async function poe2() {
   const schema = JSON.parse(await get(SCHEMA));
-  const loader = await FileLoader.create({ fetchFile: (name) => readFile(join(tencentPoe2, "Bundles2", name)) });
-  const columns = ["Id", "Name", "Act", "IsTown", "HasWaypoint", "AreaLevel"];
-  const [english, chinese] = await Promise.all([
-    table(loader, schema, "Data/Balance", "WorldAreas", columns),
-    table(loader, schema, "Data/Balance/Simplified Chinese", "WorldAreas", columns),
-  ]);
-  if (english.length !== chinese.length) throw new Error(`WorldAreas: ${english.length} English rows, ${chinese.length} Chinese`);
-  const pages = ["Act_1", "Act_2", "Act_3", "Act_4", "Interlude"];
-  const languages = {};
-  for (const lang of ["zh-rTW", "ko-KR"]) languages[lang] = await poe2db(`https://poe2db.tw/${POEDB[lang]}`, pages);
-  const out = { game: "poe2", acts: [], areas: {} };
-  // The campaign: the acts' areas (G<act>_…) and the interludes' (P<n>_…, act 6 in the game's files); not the
-  // game's placeholders ("[DNT]").
-  for (const [i, row] of english.entries()) {
-    const m = /^(?:G(\d+)|P(\d+))_/.exec(row.Id);
-    // its acts' maps (G1_WorldMap) are no areas, of level 0
-    if (!m || !row.Name || row.Name.startsWith("[DNT") || row.AreaLevel < 1) continue;
-    if (chinese[i].Id !== row.Id) throw new Error(`WorldAreas row ${i}: ${row.Id} is ${chinese[i].Id} in Chinese`);
-    const name = { ...(await named(row.Name, "WorldAreas", languages)), "zh-rCN": chinese[i].Name };
-    check("area", name, ["zh-rCN", "zh-rTW", "ko-KR"]);
-    out.areas[row.Id] = { act: m[1] ?? `I${m[2]}`, level: row.AreaLevel, town: row.IsTown, wp: row.HasWaypoint, name };
+  const client = await official();
+  const tencent = await tencentClient(tencentPoe2);
+  const rows = await table(client, schema, "", "WorldAreas", ["Id", "Name", "Act", "IsTown", "HasWaypoint", "AreaLevel", "Connections", "LoadingScreens"]);
+  const names = {};
+  const about = { en: new Map((await table(client, schema, "", "Acts", ["ActNumber", "Description"])).map((a) => [a.ActNumber, a.Description])) };
+  for (const [lang, loader, folder] of [
+    ["zh-rTW", client, "Traditional Chinese"],
+    ["ko-KR", client, "Korean"],
+    ["zh-rCN", tencent, "Simplified Chinese"],
+  ]) {
+    names[lang] = new Map((await table(loader, schema, folder, "WorldAreas", ["Id", "Name"])).map((r) => [r.Id, r.Name]));
+    about[lang] = new Map((await table(loader, schema, folder, "Acts", ["ActNumber", "Description"])).map((a) => [a.ActNumber, a.Description]));
   }
-  for (const act of ["1", "2", "3", "4", "I1", "I2", "I3"]) out.acts.push({ act, areas: route(out.areas, act) });
+  // the acts, and which one's world map each area is on
+  const acts = (await table(client, schema, "", "Acts", ["ActNumber", "WorldAreaTown"])).map((a) => ({ act: a.ActNumber, town: a.WorldAreaTown }));
+  const actOf = new Map();
+  for (const pin of await table(client, schema, "", "MapPins", ["WorldAreasKeys", "Act"])) for (const row of pin.WorldAreasKeys) actOf.set(row, pin.Act);
+  const usable = (r) => r.Name && !r.Name.startsWith("[DNT") && r.AreaLevel > 0;
+  const pinned = new Set(actOf.keys());
+  // an area made again as the story moves on (The Halani Gates: G2_3, then G2_3s) may have no pin of its own
+  const first = new Map();
+  for (const i of [...pinned].sort((a, b) => a - b)) if (!first.has(rows[i].Name)) first.set(rows[i].Name, i);
+  rows.forEach((r, i) => usable(r) && !pinned.has(i) && actOf.get(first.get(r.Name)) === r.Act && actOf.set(i, r.Act));
+  const linked = new Set(rows.flatMap((r, i) => (r.Connections.length ? [i, ...r.Connections] : [])));
+  const out = { game: "poe2", acts: [], areas: {} };
+  rows.forEach((r, i) => {
+    if (!actOf.has(i) || !usable(r)) return;
+    const name = { en: r.Name };
+    for (const lang of ["zh-rTW", "ko-KR", "zh-rCN"]) if (names[lang].get(r.Id)) name[lang] = names[lang].get(r.Id);
+    check("area", name, ["zh-rCN", "zh-rTW", "ko-KR"]);
+    const art = /([^/]+)\.dds$/.exec(r.LoadingScreens[0] ?? "")?.[1];
+    // a place no way leads to is a league's mission, gone to from the world map
+    out.areas[r.Id] = { act: String(actOf.get(i)), level: r.AreaLevel, town: r.IsTown, wp: r.HasWaypoint, name, ...(first.get(r.Name) === i ? {} : { of: rows[first.get(r.Name)].Id }), ...(linked.has(first.get(r.Name)) ? {} : { mission: true }), to: [], ...(art ? { art } : {}) };
+  });
+  // where each area leads, both ways
+  rows.forEach((r, i) => {
+    for (const next of r.Connections) {
+      const [a, b] = [r.Id, rows[next].Id];
+      if (a === b || !out.areas[a] || !out.areas[b]) continue;
+      if (!out.areas[a].to.includes(b)) out.areas[a].to.push(b);
+      if (!out.areas[b].to.includes(a)) out.areas[b].to.push(a);
+    }
+  });
+  for (const { act, town } of acts) {
+    // the act's areas by their levels, those of a level by how far they are from its town
+    const far = new Map([[town, 0]]);
+    for (const [i, d] of far) for (const next of rows[i].Connections) if (actOf.get(next) === act && !far.has(next)) far.set(next, d + 1);
+    const own = [...first.values()].filter((i) => actOf.get(i) === act && out.areas[rows[i].Id]);
+    own.sort((a, b) => Number(b === town) - Number(a === town) || rows[a].AreaLevel - rows[b].AreaLevel || (far.get(a) ?? 99) - (far.get(b) ?? 99) || a - b);
+    const missions = own.filter((i) => !linked.has(i)).map((i) => rows[i].Id);
+    const areas = own.filter((i) => linked.has(i)).map((i) => rows[i].Id);
+    // what the game says of the act as it is come into
+    const says = Object.fromEntries(Object.entries(about).flatMap(([lang, by]) => (by.get(act) ? [[lang, by.get(act)]] : [])));
+    if (areas.length) out.acts.push({ act: String(act), ...(says.en ? { about: says } : {}), areas, ...(missions.length ? { missions } : {}) });
+  }
+  const before = new URL("poe2.json", OUT);
+  const kept = existsSync(before) ? JSON.parse(readFileSync(before, "utf8")) : { acts: [], areas: {} };
+  const old = kept.areas;
+  // the order the guide goes through an act (`way`, `via`) is not in the tables: kept, by hand, for the areas still there
+  for (const act of out.acts) {
+    const { way, via } = kept.acts.find((a) => a.act === act.act) ?? {};
+    if (way) act.way = way.filter((id) => act.areas.includes(id));
+    if (via) act.via = via;
+  }
+  for (const [id, a] of Object.entries(old)) if (!out.areas[id]) out.areas[id] = { act: a.act, level: a.level, town: a.town, wp: a.wp, gone: true, name: a.name };
+  console.log(`gone: ${Object.keys(out.areas).filter((id) => out.areas[id].gone).join(", ")}`);
   return out;
 }
-
-const poe2db = poedb;
 
 mkdirSync(OUT, { recursive: true });
 for (const [file, make] of [
   ["poe1.json", poe1],
   ["poe2.json", poe2],
 ]) {
+  if (!file.startsWith(only)) continue;
   for (const k of Object.keys(missing)) delete missing[k];
   const data = await make();
   writeFileSync(new URL(file, OUT), JSON.stringify(data) + "\n");

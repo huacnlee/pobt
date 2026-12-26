@@ -86,12 +86,131 @@ static SPEAKING: std::sync::Mutex<Option<std::process::Child>> = std::sync::Mute
 /// near black dropped), its colour brought back to full so the lines stay as bright. "" once written, or why not.
 pub fn clear_map(src: &str, dst: &str) -> String {
     let img = match image::open(src) {
-        Ok(i) => i.to_rgba8(),
+        Ok(i) => fitted(i.to_rgba8()).0,
         Err(e) => return e.to_string(),
     };
     match cleared(img).save_with_format(dst, image::ImageFormat::Png) {
         Ok(()) => String::new(),
         Err(e) => e.to_string(),
+    }
+}
+
+/// A map picture of Exile UI's (`src`) as the page shows it, written to `dst` as a PNG unless it is there: without its
+/// frame, cut to what is drawn, a sign in the squares that say where the player comes in (they are drawn empty). JSON
+/// `{ width, height, rough }` (`rough`: its frame said it is no exact layout), or `{ error }`.
+pub fn fit_map(src: &str, dst: &str) -> String {
+    let img = match image::open(src) {
+        Ok(i) => i.to_rgba8(),
+        Err(e) => return json!({ "error": e.to_string() }).to_string(),
+    };
+    let (img, rough) = fitted(img);
+    if !Path::new(dst).exists() {
+        if let Err(e) = img.save_with_format(dst, image::ImageFormat::Png) {
+            return json!({ "error": e.to_string() }).to_string();
+        }
+    }
+    json!({ "width": img.width(), "height": img.height(), "rough": rough }).to_string()
+}
+
+/// How deep a picture's frame may be, with the JPEG's blur of it.
+const FRAME: u32 = 7;
+
+/// A picture without its frame, cut to what is drawn, its empty squares signed; and whether the frame was the orange
+/// one of a rough layout.
+fn fitted(mut img: image::RgbaImage) -> (image::RgbaImage, bool) {
+    let (w, h) = img.dimensions();
+    let lit = |p: &image::Rgba<u8>| p.0[0].max(p.0[1]).max(p.0[2]) > 48;
+    let orange = |p: &image::Rgba<u8>| {
+        let [r, g, b, _] = p.0.map(u32::from);
+        r > 90 && b * 3 < r && g * 3 < r * 2
+    };
+    // what the JPEG spread of the frame inwards too
+    let reddish = |p: &image::Rgba<u8>| {
+        let [r, g, b, _] = p.0.map(u32::from);
+        r > 9 && b * 3 < r && g * 3 < r * 2
+    };
+    if w <= 4 * FRAME || h <= 4 * FRAME {
+        return (img, false);
+    }
+    let ring = || (0..w).flat_map(|x| [(x, 1), (x, h - 2)]).chain((0..h).flat_map(|y| [(1, y), (w - 2, y)]));
+    let framed = ring().filter(|&(x, y)| orange(img.get_pixel(x, y))).count() * 3 > ring().count() * 2;
+    if framed {
+        // only the frame's own colour goes: a square may stand over it
+        for y in 0..h {
+            for x in 0..w {
+                if x.min(y).min(w - 1 - x).min(h - 1 - y) < FRAME && reddish(img.get_pixel(x, y)) {
+                    img.put_pixel(x, y, image::Rgba([0, 0, 0, 255]));
+                }
+            }
+        }
+    }
+    sign_entrances(&mut img);
+    let (mut x0, mut y0, mut x1, mut y1) = (w, h, 0, 0);
+    for (x, y, p) in img.enumerate_pixels() {
+        // the frame's blur is no drawing
+        let edge = framed && x.min(y).min(w - 1 - x).min(h - 1 - y) < FRAME && p.0[0].max(p.0[1]).max(p.0[2]) < 150;
+        if lit(p) && !edge {
+            (x0, y0, x1, y1) = (x0.min(x), y0.min(y), x1.max(x), y1.max(y));
+        }
+    }
+    if x1 <= x0 || y1 <= y0 {
+        return (img, framed);
+    }
+    const ROOM: u32 = 10;
+    let (left, top) = (x0.saturating_sub(ROOM), y0.saturating_sub(ROOM));
+    let (right, bottom) = ((x1 + ROOM).min(w - 1), (y1 + ROOM).min(h - 1));
+    (image::imageops::crop_imm(&img, left, top, right - left + 1, bottom - top + 1).to_image(), framed)
+}
+
+/// Draws the sign of a way in (an arrow through a door) in each square of the way's purple that has nothing in it.
+fn sign_entrances(img: &mut image::RgbaImage) {
+    let (w, h) = img.dimensions();
+    let purple = |p: &image::Rgba<u8>| {
+        let [r, g, b, _] = p.0.map(i32::from);
+        (28..=75).contains(&r) && g < 26 && (30..=85).contains(&b) && (r - b).abs() < 26
+    };
+    let mut seen = vec![false; (w * h) as usize];
+    let mut squares = Vec::new();
+    for start in 0..w * h {
+        let mut stack = vec![(start % w, start / w)];
+        let (mut x0, mut y0, mut x1, mut y1, mut n) = (w, h, 0, 0, 0u32);
+        while let Some((x, y)) = stack.pop() {
+            let at = (y * w + x) as usize;
+            if seen[at] || !purple(img.get_pixel(x, y)) {
+                continue;
+            }
+            seen[at] = true;
+            n += 1;
+            (x0, y0, x1, y1) = (x0.min(x), y0.min(y), x1.max(x), y1.max(y));
+            let beside = [(x.wrapping_sub(1), y), (x + 1, y), (x, y.wrapping_sub(1)), (x, y + 1)];
+            stack.extend(beside.into_iter().filter(|&(x, y)| x < w && y < h));
+        }
+        if n == 0 {
+            continue;
+        }
+        let (sw, sh) = (x1 - x0 + 1, y1 - y0 + 1);
+        // whole and square, and its middle too: a dot or an icon would stand there
+        let middle = |from: u32, size: u32| from + size * 3 / 10..from + size * 7 / 10;
+        if (20..=70).contains(&sw) && sw.abs_diff(sh) <= 3 && n * 100 >= sw * sh * 85 && middle(y0, sh).all(|y| middle(x0, sw).all(|x| purple(img.get_pixel(x, y)))) {
+            squares.push((x0, y0, sw.min(sh)));
+        }
+    }
+    // in a square of 24: the arrow's shaft and head, the door's three sides
+    let inked = |x: f32, y: f32| {
+        let shaft = (3.0..14.0).contains(&x) && (y - 12.0).abs() < 1.6;
+        let head = (9.5..15.5).contains(&x) && (y - 12.0).abs() < 15.5 - x && (y - 12.0).abs() > 11.5 - x;
+        let door = ((18.5..21.5).contains(&x) && (4.0..20.0).contains(&y)) || ((12.0..21.5).contains(&x) && ((4.0..7.0).contains(&y) || (17.0..20.0).contains(&y)));
+        shaft || head || door
+    };
+    for (x0, y0, side) in squares {
+        for y in 0..side {
+            for x in 0..side {
+                let scale = 24.0 / side as f32;
+                if inked((x as f32 + 0.5) * scale, (y as f32 + 0.5) * scale) {
+                    img.put_pixel(x0 + x, y0 + y, image::Rgba([245, 236, 214, 255]));
+                }
+            }
+        }
     }
 }
 
@@ -221,6 +340,40 @@ mod tests {
         assert_eq!(line[3], 255);
         assert_eq!(line[1], 255);
         assert_eq!(line[0], 127);
+    }
+
+    /// A picture drawn as Exile UI's are: its orange frame, an empty purple square (the way in), one with a dot.
+    fn drawn() -> image::RgbaImage {
+        let mut img = image::RgbaImage::from_pixel(300, 300, image::Rgba([0, 0, 0, 255]));
+        let mut fill = |x0: u32, y0: u32, x1: u32, y1: u32, c: [u8; 3]| {
+            for y in y0..y1 {
+                for x in x0..x1 {
+                    img.put_pixel(x, y, image::Rgba([c[0], c[1], c[2], 255]));
+                }
+            }
+        };
+        for (a, b, c, d) in [(0, 0, 300, 4), (0, 296, 300, 300), (0, 0, 4, 300), (296, 0, 300, 300)] {
+            fill(a, b, c, d, [255, 106, 0]);
+        }
+        fill(40, 100, 80, 140, [48, 0, 50]);
+        fill(200, 150, 240, 190, [48, 0, 50]);
+        fill(216, 166, 224, 174, [255, 255, 255]);
+        img
+    }
+
+    #[test]
+    fn a_map_is_cut_to_what_is_drawn_and_its_way_in_signed() {
+        let (out, rough) = super::fitted(drawn());
+        assert!(rough);
+        // the squares and ten points round them, the frame gone
+        assert_eq!(out.dimensions(), (220, 110));
+        let light = |x0: u32, y0: u32| (0..40).flat_map(|y| (0..40).map(move |x| (x, y))).filter(|&(x, y)| out.get_pixel(x0 + x, y0 + y).0[0] > 200).count();
+        assert!(light(10, 10) > 150);
+        // the one with a dot is a place to go: only its dot
+        assert_eq!(light(170, 60), 64);
+        // nothing drawn: left as it is
+        let (blank, rough) = super::fitted(image::RgbaImage::from_pixel(100, 100, image::Rgba([0, 0, 0, 255])));
+        assert_eq!((blank.dimensions(), rough), ((100, 100), false));
     }
 
     use super::*;

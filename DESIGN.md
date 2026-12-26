@@ -80,11 +80,33 @@ new one; the gear on an equipment sheet of 92pt places, what the stage asks for 
 to press as 56pt keys. Every thing a text names has its picture (22pt) in the line, its name in the game's colour, and
 says what it is as the pointer rests. Whole setup is one card over the stage, for who knows the rest.
 
-**The act's map** (`src/leveling/Areas.tsx`): 28pt circles joined by 2pt lines (`border`; `primary` between areas the
-player went through) on `card`, laid out from the ways between areas, never over a picture of the game's. Where the
-player is: filled `primary` with a pin; the area shown: a `primary` ring; a flag for a town, a route for a waypoint.
-Under the name, 12pt muted icons of what is there, each named in the legend. What an area gives is a Badge in `up`
-with the same icon.
+**The Leveling page** is Path of Exile at first sight: the game's own pictures (Pictures, below), each beside the words
+it goes with, on `game-tip`, light text over it (`banner-foreground`, `gold`). Never a picture alone, nor a bare outline
+icon where the game has a picture; without a client POBT's icon takes the same place, so nothing moves.
+
+- **At first sight** it says where the player is, where to go next and what to do, no more. What is of use only at times
+  shows only then: a boss's fight in its area, a level too high or too low, a permanent reward passed by. All else is in
+  a hover card or a `Fold`. Nothing is for the player to tick: progress is the log's. Colour says a state; words are in
+  one light colour.
+- **One order** (`Act.way` in `data/poe2.json`, `core/act-route.ts`): the map, the list of areas and the next area are
+  the same way; an optional area with a permanent reward is on it, before what its door's area goes on to. The steps in
+  the head leave out where to go: the next box says it, and how to get there when it is not walked to.
+- **Its head** (`Now.tsx`): over the painting the game loads the area with, darkened under the words: the area (72pt
+  medallion, a 30pt name) and what to do; its boss, what it hits with and is weak to (the rest in its card); and next, a
+  `banner` box, the page's one main action. Rewards passed by stand under them, `warning`.
+- **The act's map** (`ActMap.tsx`): the act's land as its ground, the act's carved plate as its title, then the way through
+  the act: 64pt medallions of the game's world map (a town, a waypoint, the face of the boss whose lair it is), one after
+  another in rows that turn at the card's edge, each going on under the end of the last, so any width is used and nothing
+  scrolls sideways. A station is its picture, its name (14pt, two lines) and one mark at most; its card has the rest.
+- **The road**: on a dark bed, `primary` where the player went, `banner-hi` to the next, `trim` ahead.
+- **How an area stands** is said in a word or a mark, never by colour alone: here, the player's figure and a filled
+  `primary` name; next, a pulsing `banner-hi` ring (still under reduced motion) and its tag; a reward missed, `warning`
+  and its tag; been to, dimmed. Missed is only said when the log has the character from its first area. What may be
+  skipped is a 44pt dashed row under the area it is entered from.
+- **The act's areas and rewards** (`RouteCard.tsx`): in a `Fold` at the end: 48pt rows, a 40pt medallion, the name, its
+  boss, its level, what it gives for good; a league's missions after them.
+- **A skill's or an item's name** in a text has its picture beside it and, as the pointer rests, a `NameCard`: the
+  picture, what is known of it, and one press that copies the name.
 
 **Items and passives.** Wherever an item or a passive is named (a list, a slot, a breakdown's source, the overview),
 pointing at it shows it as the game draws it: an item's `ItemHover` (its card, and beside it what it changes for the
@@ -107,6 +129,10 @@ marks its other parts selectable itself.
 show the game's pictures (`src/editor/art.tsx`: RePoE's lists lead a name to its art, the picture is the official
 site's), at a fixed size so rows never move when one loads. The market's items show the pictures poe.ninja names
 (`src/market/ui/ItemArt.tsx`), downloaded once into its cache: 32pt in lists, 40pt on opportunities, 64pt on an item.
+The Leveling page's medallions, faces, land, plates and paintings are Path of Exile 2's own, read from the player's
+client into the cache (`Pob.levelingArt`, asked for through `campaign-art.ts`); none is shipped, and POBT's icons stand
+in where there is no client, or the client has no such picture (the land of Acts 5 and 6, the faces of the bosses of
+Acts 4 to 6: the game's helm of a boss there).
 
 ## POBT Pro
 

@@ -2,6 +2,8 @@ language:
   name: English
 
 common:
+  copyName: Copy name
+  nameCopied: "Copied: %{name}"
   loading: Loading…
   close: Close
   resize: Resize the detail
@@ -809,8 +811,9 @@ leveling:
       jewel: Jewels
   map: Map
   noMap: No map of this area's layout.
-  mapHint: "The maps are Exile UI's (Lailloken, MIT), as the game draws its map. The game makes one of an area's layouts: press the picture that looks like your map (the in-game map, Tab) where you came in, then further in if asked, down to the whole layout."
-  mapHintPoe2: "Exile UI's author says its Path of Exile 2 layouts are partly out of date (they predate 1.0): if none looks like your map, trust the in-game map. Newer pictures are fetched as soon as Exile UI publishes them."
+  mapCredit: "The area maps are Exile UI's (Lailloken, MIT)."
+  mapHint: "The game picks one of an area's layouts each time. Press the picture that looks like your map (Tab in the game), and once more further in if asked."
+  mapHintPoe2: "Some of these pictures are from before 1.0: if none looks like your map, go by the map in the game."
   mapLoading: Getting the maps…
   mapFailed: "The maps could not be got (%{why}). If GitHub cannot be reached, turn on the GitHub mirror on the home page."
   mapRetry: Try again
@@ -831,7 +834,7 @@ leveling:
   area: Area
   noActMap: "The ways between these areas are not known: choose one from the route."
   backHere: Where I am
-  notBeen: "Not been to yet, before this area:"
+  notBeen: "Areas not been to yet, before this one:"
   laterVisit: "On visit %{n}"
   laterArea: After going into
   laterSpeaker: "After %{name}"
@@ -877,11 +880,11 @@ leveling:
     notOne: This is not a POBT route preset.
     otherGame: This preset is for the other Path of Exile.
   legend:
-    entrance: Where you come in
+    entrance: Way in
     point: A place to go (the dots are the order)
     optional: Grey, may be skipped
     alternative: Green or yellow-framed, one of a few places it may be
-    exit: Door out (to the next area; with a skull, the boss's arena)
+    exit: Way out
     boss: Boss (silver, may be skipped)
     waypoint: Waypoint
     checkpoint: Checkpoint
@@ -890,20 +893,16 @@ leveling:
     route: The way to go
     edge: Follow the edge
     road: Road
-    rough: Orange-framed picture, only a rough guide
   mapRotate: Turn the map a quarter turn clockwise (to face as the game's map does)
   mapFlip: Mirror the map left to right
   mapTurned: "%{deg}°%{mirror}"
   mapMirrored: " · mirrored"
   guide: Guide
-  guideCredit: "The guide is poenavi's (by Buri, MIT), translated."
-  guideCreditPoe2db: "poenavi's guide has no word on this area yet: this one is made of poe2db's data (its bosses, quests, world map and connections)."
-  visit1: First visit
+  guideCredit: "The guide is poenavi's (by Buri, MIT), translated; where it has none, it is made of the game's data."
   visitN: "Visit %{n}"
   objective: Objective
-  direction: Direction
-  layout: Layout
-  tips: Tips
+  layout: "How to go"
+  tips: "Good to know"
   noGuide: No guide for this area.
   noArea: Not in an area of the campaign yet.
   routeChoice: Route
@@ -918,8 +917,7 @@ leveling:
   opacity: Backdrop
   voice: Speak the guide
   title: Leveling
-  subtitle: Your way through the campaign, from the game's log
-  intro: "POBT reads the game's log (logs/Client.txt beside the game) as you play to know the area you are in, and shows its guide, its map and the act's route. It reads the log only, on this computer: it never touches the game, its memory or its files, and sends nothing anywhere. The areas are known by their ids, so every client and language works, Tencent's included."
+  intro: "POBT reads the game's log (logs/Client.txt beside the game) as you play to know the area you are in, and shows its guide, its map and the act's route. This page only reads, on this computer: the log, and the campaign's pictures from your Path of Exile 2 client. It changes none of the game's files, never touches the running game or its memory, and sends nothing anywhere. The areas are known by their ids, so every client and language works, Tencent's included."
   add: Add a log
   reading: Reading the game's log…
   noLogs: No game log found
@@ -931,12 +929,32 @@ leveling:
   waypoint: Waypoint
   acts: Acts
   act: "Act %{act}"
-  interlude: "Interlude %{n}"
-  route: Route
-  routeHint: The act's areas in the order you meet them, with their levels.
+  route: "This act's areas and rewards"
+  more: "Quests, ways on and your notes"
+  mapHelp: "Other marks, and how to pick your map"
+  mapRough: Only a rough layout.
+  level: "Level %{level}"
+  next: Next
+  lastBoss: "The act's last boss"
+  deals: "Boss damage"
+  resists: Resists
+  weak: "Weak to"
+  damage:
+    physical: Physical
+    fire: Fire
+    cold: Cold
+    lightning: Lightning
+    chaos: Chaos
+  notFollowed: "The log does not have this character from the start, so what was missed is not known."
+  missed: "Reward missed"
+  fromTown: "Go there from the town or by waypoint"
+  goBack: "Go back to %{name} first, then in from there"
+  missions: "This league's missions, from the world map"
+  tooHigh: "You are level %{level}: this area is too high for you, and gives less experience."
+  tooLow: "You are level %{level}: little experience here, go on."
   visited: Visited
   here: You are here
-  notes: "Area levels come from the game's own data (exile-leveling's, and Tencent's client)."
+  notes: "Area levels come from the game's own data (exile-leveling's for Path of Exile)."
   lab:
     title: Labyrinth
     map: Labyrinth map

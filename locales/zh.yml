@@ -2,6 +2,8 @@ language:
   name: 中文
 
 common:
+  copyName: 复制名称
+  nameCopied: "已复制：%{name}"
   close: 关闭
   resize: 调整详情宽度
   loading: 正在加载…
@@ -809,8 +811,9 @@ leveling:
       jewel: 珠宝
   map: 地图
   noMap: 这个区域没有布局图。
-  mapHint: "地图来自 Exile UI（Lailloken，MIT），与游戏内地图画法一致。每个区域游戏会随机一种布局：对照刚进区域时的游戏地图（Tab），点选长得一样的那张；如需再往里走一段，继续点选，直到得出完整布局。"
-  mapHintPoe2: "Exile UI 作者说明其流放之路 2 的地图部分已过时（早于 1.0）：若没有一张像你的地图，请以游戏内地图为准。Exile UI 一发布新图，这里会自动更新。"
+  mapCredit: "区域地图来自 Exile UI（作者 Lailloken，MIT）。"
+  mapHint: "每个区域每次随机用一种布局。在游戏里按 Tab 看地图，点选长得一样的那张；如果再问一次，往里走一段再选。"
+  mapHintPoe2: "部分图是 1.0 之前的：没有一张像你的地图时，以游戏内地图为准。"
   mapLoading: 正在获取地图…
   mapFailed: "无法获取地图（%{why}）。如果连不上 GitHub，请在首页打开「GitHub 加速」。"
   mapRetry: 重试
@@ -831,7 +834,7 @@ leveling:
   area: 区域
   noActMap: 不清楚这些区域之间怎么相连：请从路线中选择。
   backHere: 回到当前区域
-  notBeen: 在此之前还没去过：
+  notBeen: "前面还没去过的区域："
   laterVisit: "第 %{n} 次到达时"
   laterArea: 进入以下区域后
   laterSpeaker: "%{name}之后"
@@ -877,12 +880,12 @@ leveling:
     notOne: 这不是 POBT 的路线预设。
     otherGame: 这个预设属于另一款《流放之路》。
   legend:
-    entrance: 进入点（从上一区进来的地方）
-    point: 要去的点（点数是建议顺序）
+    entrance: 入口
+    point: 要去的点（点数是顺序）
     optional: 灰底：可选，可以跳过
     alternative: 绿底或黄框：几个可能的位置之一
-    exit: 出口门（去下一区；带骷髅是 Boss 战场）
-    boss: Boss（银色是可选 Boss）
+    exit: 出口
+    boss: 首领（银色可跳过）
     waypoint: 传送点
     checkpoint: 检查点
     quest: 任务物品
@@ -890,20 +893,16 @@ leveling:
     route: 要走的路线
     edge: 沿着边走
     road: 道路
-    rough: 橙框图片：只是大致布局，仅供参考
   mapRotate: 顺时针旋转 90°（转到和游戏地图同一方向）
   mapFlip: 左右镜像
   mapTurned: "%{deg}°%{mirror}"
   mapMirrored: " · 镜像"
   guide: 攻略
-  guideCredit: 攻略来自 poenavi（作者 Buri，MIT），已翻译。
-  guideCreditPoe2db: poenavi 的攻略还没有这个区域：本攻略由 poe2db 的数据整理（首领、任务、世界地图与相连区域）。
-  visit1: 第一次到达
+  guideCredit: "攻略来自 poenavi（作者 Buri，MIT），已翻译；没有攻略的区域由游戏数据整理。"
   visitN: "第 %{n} 次到达"
   objective: 目标
-  direction: 方向
-  layout: 地图布局
-  tips: 提示
+  layout: "怎么走"
+  tips: "留意"
   noGuide: 这个区域没有攻略。
   noArea: 还没有进入剧情区域。
   routeChoice: 路线
@@ -918,8 +917,7 @@ leveling:
   opacity: 背景不透明度
   voice: 语音播报攻略
   title: 剧情
-  subtitle: 从游戏日志跟踪你的剧情进度
-  intro: "POBT 在你游戏时读取游戏日志（游戏目录下的 logs/Client.txt），以知道你所在的区域，并显示它的攻略、地图和本章流程。它只在本机读取日志，不碰游戏、内存或游戏文件，也不发送任何东西。区域按 ID 识别，所以任何客户端和语言都能用，包括腾讯服。"
+  intro: "POBT 在你游戏时读取游戏日志（游戏目录下的 logs/Client.txt），以知道你所在的区域，并显示它的攻略、地图和本章流程。剧情页只在本机读取：游戏日志，以及流放之路 2 客户端里的剧情图片；只读取图片，不修改剧情相关的文件或其他任何游戏文件，不碰运行中的游戏和内存，也不发送任何东西。区域按 ID 识别，所以任何客户端和语言都能用，包括腾讯服。"
   add: 添加日志
   reading: 正在读取游戏日志…
   noLogs: 没有找到游戏日志
@@ -931,12 +929,32 @@ leveling:
   waypoint: 传送点
   acts: 章节
   act: "第 %{act} 章"
-  interlude: "间章 %{n}"
-  route: 流程
-  routeHint: 本章的区域，按遇到的顺序排列，附区域等级。
+  route: "本章的区域和奖励"
+  more: "任务、通往哪里、我的笔记"
+  mapHelp: "其他标记和选图方法"
+  mapRough: 只是大致布局，仅供参考。
+  level: "等级 %{level}"
+  next: 下一站
+  lastBoss: 本章最终首领
+  deals: "首领伤害"
+  resists: 抗性高
+  weak: "弱点"
+  damage:
+    physical: 物理
+    fire: 火焰
+    cold: 冰霜
+    lightning: 闪电
+    chaos: 混沌
+  notFollowed: "日志里没有这个角色从头开始的记录，漏了什么无法判断。"
+  missed: "漏了奖励"
+  fromTown: "从城镇或传送点前往"
+  goBack: "先回「%{name}」，再从那里进入"
+  missions: "本赛季的任务区域（从世界地图前往）"
+  tooHigh: "你 %{level} 级，这里等级偏高，经验会减少。"
+  tooLow: "你已 %{level} 级，这里经验变少，可以往前走。"
   visited: 已到过
   here: 你在这里
-  notes: "区域等级来自游戏自身的数据（exile-leveling 的整理，以及腾讯客户端）。"
+  notes: "区域等级来自游戏自身的数据（流放之路取自 exile-leveling 的整理）。"
   lab:
     title: 帝王试炼
     map: 帝王试炼地图

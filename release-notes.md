@@ -22,6 +22,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   lost), and POBT finds which passives to refund and what to take instead, in an order the game accepts, applied as one
   change. Passives whose condition is off in the configuration are kept and listed. In Path of Exile 2 the other weapon
   set is checked too.
+- Leveling (Path of Exile 2): the 1.0 campaign for every client. Acts 5 and 6 now show on the Tencent realm too, and the
+  old interludes are gone everywhere.
+  Areas, levels, ways between them and names in each language are the game's own, and an area the story brings you back
+  to shows as visited and as where you are. Runs, notes and shared routes that name an old area still open.
 - Passive tree, Plan points: the plan keeps your attribute requirements, reservations, skill costs and resistances (Keep
   requirements, on by default) and says which one stopped it. Path of Exile 2's attribute passives are taken as the
   attribute you lack, or the one that helps most. Each step shows its effective HP, and the whole plan is calculated
@@ -63,11 +67,24 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   the game reads it, or download it from the website. One file has the whole guide, its passives, gems and gear by
   level; a stage whose author names no level is a file of its own. The website has each chapter alone too. POBT replaces
   only files it wrote itself.
-- Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
-  Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
+- Leveling (Path of Exile 2): the guide is updated to 1.0. Acts 1 to 4 have the new routes, and Acts 5 and 6 have full
+  steps, layouts and tips. Quest items, bosses, areas and rewards have the names your client
+  shows, in every language.
+- Leveling: a new page that looks like the game and answers at a glance: where you are, what to do here, where to go
+  next. Your area's boss, a level that does not fit and a permanent reward you missed show only when they matter. It all
+  follows the game's log: there is nothing to tick.
+- Leveling: a map of each act, over the act's own land: the way through it as the story goes, in rows that fit the
+  window, with where you are, what is next, and what is behind you dimmed. An optional area with a permanent reward
+  comes before the story goes on. Rest on an area for its level, bosses, quests
+  and rewards; press it for its page. Bosses, areas and rewards have their pictures; with a Path of Exile 2 client on the
+  computer these are the game's own (its files are only read).
+- Leveling: an item or gem named in the guide has its picture, and a card that copies its name with one press.
+- Leveling: an area's layout pictures are cut to the map itself, the way in marked, with the usual marks explained
+  beside them.
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to
   show.
-- Leveling: the overlay shows an area's rewards and your note, and on Windows can show only over the game.
+- Leveling: the overlay shows the next area, the permanent rewards here or missed, and your note, and on Windows can show
+  only over the game.
 - Filters: choose where your item filter comes from. NeverSink now comes in its styles too (15 for Path of Exile, 8 for
   Path of Exile 2). poe2filter.com and poe1filter.com open from the page with the steps to follow, and any `.filter`
   file you have can be imported; an imported filter does not update itself. Installed filters can be removed.
@@ -95,6 +112,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
   once you are in. POBT reads only that site's sign-in, keeps it on your computer and sends it to that site alone.
   Entering the POESESSID by hand still works, and is the way on macOS and Linux.
+- Campaign overlay: it moves by any point of it, the maps to choose among, the notes and the buttons included, which held it
+  in place before. A click still chooses the map.
 
 ## 0.15.10 — 2026-12-25
 

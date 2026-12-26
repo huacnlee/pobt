@@ -101,7 +101,7 @@ test("beside the campaign: the player's stage, the steps of their area, and the 
   await app.waitFor("id:build-now", { timeout: 15000 });
   await app.waitFor("Boneshatter Juggernaut · Act 1", { timeout: 5000 });
   // The Tidal Island's page has the guide's step there
-  await app.press("id:route-1_1_2a");
+  await app.press("id:act-area-1_1_2a");
   await app.waitFor("label:The Tidal Island: kill Hailrake for Chance to Bleed, then buy Volley.", { timeout: 5000 });
   await app.press("id:build-open");
   await app.waitFor("id:build-guide", { timeout: 5000 });

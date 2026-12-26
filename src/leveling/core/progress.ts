@@ -86,7 +86,10 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
         if (e.level <= NEW_CHARACTER && !same) {
           running.character = e.name;
           running.className = e.className;
-        } else progress.runs.pop();
+        } else {
+          progress.runs.pop();
+          if (same) goOn(before, running);
+        }
       }
       const own = progress.runs.at(-1);
       if (own && own.endedAt === null && own.character === e.name) {
@@ -140,7 +143,8 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
     current.lastAt = e.at;
     if (!current.visited.includes(e.id)) current.visited.push(e.id);
     const area = campaign.areas[e.id];
-    const act = area?.act;
+    // an area gone from the campaign (an old log's) is of no act of it
+    const act = area?.gone ? undefined : area?.act;
     if (act && !current.splits.some((s) => s.act === act)) current.splits.push({ act, at: e.at });
     // a visit: into an area of the campaign from another one, or into the same again after the town where the guide
     // counts so; the flags it sets
@@ -158,6 +162,27 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
     if (e.id === finish) current.endedAt = e.at;
   }
   return progress;
+}
+
+/** Takes into `run` what its character did since it went back to the first area, `back`: no run of its own. */
+function goOn(run: Run, back: Run) {
+  if (back.startedAt - run.lastAt > IDLE) run.pauses.push([run.lastAt, back.startedAt]);
+  run.pauses.push(...back.pauses);
+  for (const id of back.visited) if (!run.visited.includes(id)) run.visited.push(id);
+  for (const [id, n] of Object.entries(back.visits)) run.visits[id] = (run.visits[id] ?? 0) + n;
+  for (const split of back.splits) if (!run.splits.some((s) => s.act === split.act)) run.splits.push(split);
+  for (const flag of back.flags) if (!run.flags.includes(flag)) run.flags.push(flag);
+  run.lastArea = back.lastArea;
+  run.wentToTown = back.wentToTown;
+  run.lastAt = back.lastAt;
+  run.endedAt = back.endedAt;
+}
+
+/** The run of the character playing, from its first area on; undefined when the log does not have it (it starts later, or
+ * the last run is another character's): where they have been is not known then. */
+export function runOf(progress: Progress): Run | undefined {
+  const run = progress.runs.at(-1);
+  return run && (run.character === null || progress.character === null || run.character === progress.character) ? run : undefined;
 }
 
 /** The time the game was closed between `from` and `to`, of `run`. */

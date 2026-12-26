@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import type { Campaign } from "../campaign";
+import { type Campaign, placeOf, placesOf } from "../campaign";
 import { parseLine, parseLog } from "../log";
-import { actTimes, advance, bestRun, emptyProgress, played } from "../progress";
+import { actTimes, advance, bestRun, emptyProgress, played, runOf } from "../progress";
 import { safeZone, xpMultiplier, xpRating } from "../xp";
 import poe1 from "../../data/poe1.json";
 import poe2 from "../../data/poe2.json";
@@ -71,9 +71,10 @@ test("left for long: the time with no event counts as a pause", () => {
   expect(played(run, at(12, 2))).toBe(2 * 60 * 1000);
 });
 
+const line = (t: string, text: string) => `2025/09/11 ${t} 1 a [INFO Client 1] ${text}`;
+const area = (t: string, id: string, level: number) => line(t, `Generating level ${level} area "${id}" with seed 1`);
+
 test("going back to the first area is no new run; a new character's first level is", () => {
-  const line = (t: string, text: string) => `2025/09/11 ${t} 1 a [INFO Client 1] ${text}`;
-  const area = (t: string, id: string, level: number) => line(t, `Generating level ${level} area "${id}" with seed 1`);
   const log = [
     area("10:00:00", "1_1_1", 1),
     line("10:01:00", ": Abu (Witch) is now level 2"),
@@ -98,6 +99,26 @@ test("going back to the first area is no new run; a new character's first level 
   expect(progress.character).toBe("Bob");
 });
 
+test("back in the first area with a character already played: where it goes from there is its run's", () => {
+  const events = parseLog(
+    [
+      area("10:00:00", "G1_1", 1),
+      line("10:05:00", ": Aa (Ranger) is now level 2"),
+      area("10:06:00", "G1_town", 15),
+      line("10:07:00", ": Aa (Ranger) is now level 12"),
+      area("10:08:00", "G1_1", 1),
+      area("10:09:00", "G1_town", 15),
+      area("10:10:00", "G2_1", 16),
+      line("10:12:00", ": Aa (Ranger) is now level 13"),
+    ].join("\n"),
+  );
+  const p = advance(emptyProgress(), events, poe2 as unknown as Campaign);
+  expect(p.runs.length).toBe(1);
+  expect(p.runs[0].visited).toEqual(["G1_1", "G1_town", "G2_1"]);
+  expect(p.runs[0].splits.map((s) => s.act)).toEqual(["1", "2"]);
+  expect([p.runs[0].level, p.runs[0].startedAt]).toEqual([13, at(10, 0)]);
+});
+
 test("the experience penalty: none in the safe zone, less beyond it", () => {
   expect(safeZone(1)).toBe(3);
   expect(safeZone(32)).toBe(5);
@@ -114,11 +135,33 @@ test("the experience penalty: none in the safe zone, less beyond it", () => {
 test("the campaign: its acts' areas in their names, each language", () => {
   expect(POE1.acts.map((a) => a.act)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
   expect(POE1.areas["1_1_1"].name).toEqual({ en: "The Twilight Strand", "zh-rCN": "绝望岩滩", "zh-rTW": "絕望岩灘", "ko-KR": "황혼의 해안" });
-  expect(POE2.acts.map((a) => a.act)).toEqual(["1", "2", "3", "4", "5", "6", "I1", "I2", "I3"]);
+  expect(POE2.acts.map((a) => a.act)).toEqual(["1", "2", "3", "4", "5", "6"]);
   expect(POE2.areas.G1_1.name["zh-rCN"]).toBe("污流河畔");
   for (const c of [POE1, POE2]) for (const a of Object.values(c.areas)) for (const l of ["zh-rCN", "zh-rTW", "ko-KR"] as const) expect(a.name[l]).toBeTruthy();
 });
 
+test("Path of Exile 2's areas made again, a league's missions, and those gone from the game", () => {
+  const { acts, areas } = POE2;
+  // each act's areas and missions are of it, once each, none another id of a place or gone
+  const listed = acts.flatMap((a) => [...a.areas, ...(a.missions ?? [])].map((id) => [a.act, id]));
+  expect(new Set(listed.map(([, id]) => id)).size).toBe(listed.length);
+  for (const [act, id] of listed) expect([areas[id].act, areas[id].of, areas[id].gone]).toEqual([act, undefined, undefined]);
+  for (const a of acts) expect([areas[a.areas[0]].town, (a.missions ?? []).every((id) => areas[id].mission)]).toEqual([true, true]);
+  // every other area is a place's other id, or gone
+  const known = new Set(listed.map(([, id]) => id));
+  for (const [id, a] of Object.entries(areas)) if (!known.has(id)) expect(a.gone || known.has(a.of!)).toBe(true);
+  expect(placeOf(POE2, "G4_8b")).toBe("G4_8a");
+  expect(placesOf(POE2, ["G4_8b", "G4_8a", "nowhere"])).toEqual(new Set(["G4_8a", "nowhere"]));
+});
+
+test("an old log through the areas gone from Path of Exile 2 is read: they are of no act", () => {
+  const log = [area("10:00:00", "G1_1", 1), line("10:01:00", ": Abu (Witch) is now level 2"), area("10:02:00", "G4_town", 53), area("10:03:00", "P1_1", 54), area("10:04:00", "G_Endgame_Town", 65)].join("\n");
+  const [run] = advance(emptyProgress(), parseLog(log), POE2).runs;
+  expect(run.visited).toContain("P1_1");
+  expect(run.splits.map((s) => s.act)).toEqual(["1", "4", "6"]);
+  expect(run.endedAt).not.toBeNull();
+  expect(POE2.areas.P1_1.name["zh-rCN"]).toBeTruthy();
+});
 
 import guide1 from "../../data/guide-poe1.json";
 import guide2 from "../../data/guide-poe2.json";
@@ -179,4 +222,16 @@ test("a guide's text in pieces: its colours, marks and lines; plain for speech",
     { text: "▸Done", color: undefined },
   ]);
   expect(plainText(text)).toBe("Kill the boss, go to  town\nDone");
+});
+
+test("the run of the character playing: none when the last one is another's, or the log starts later", () => {
+  const progress = emptyProgress();
+  expect(runOf(progress)).toBeUndefined();
+  const line = (at: string, rest: string) => `2026/12/20 ${at} 1039 6205380e ${rest}`;
+  const area = (at: string, id: string, level: number) => line(at, `[DEBUG Client 1] Generating level ${level} area "${id}" with seed 7`);
+  const levelled = (at: string, name: string, level: number) => line(at, `[INFO Client 1] : ${name} (Ranger) is now level ${level}`);
+  advance(progress, parseLog([area("20:00:00", "G1_1", 1), levelled("20:01:00", "One", 2), area("20:02:00", "G1_town", 1)].join("\n")), poe2 as unknown as Campaign);
+  expect(runOf(progress)?.visited).toEqual(["G1_1", "G1_town"]);
+  advance(progress, parseLog([levelled("20:03:00", "Other", 40), area("20:04:00", "G3_1", 33)].join("\n")), poe2 as unknown as Campaign);
+  expect(runOf(progress)).toBeUndefined();
 });

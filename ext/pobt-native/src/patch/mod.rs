@@ -143,7 +143,7 @@ impl<'a> Files<'a> {
             self.bundles.insert(e.bundle, bundle::decode(&bytes)?);
         }
         let data = &self.bundles[&e.bundle];
-        data.get(e.offset as usize..(e.offset + e.size) as usize)
+        data.get(e.offset as usize..e.offset as usize + e.size as usize)
             .map(|s| s.to_vec())
             .ok_or_else(|| io::Error::other(format!("{path} is outside its bundle")))
     }

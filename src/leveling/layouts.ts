@@ -3,7 +3,7 @@
 // (Exile UI's pictures of a new act, a layout redrawn) brings the new list, and the pictures kept are dropped to be
 // fetched again. Through the gh-proxy.org mirror when the launcher's GitHub mirror is on. With no data folder (the
 // headless tests) a picture is shown from its URL.
-import { signal } from "nsh";
+import { signal, untracked } from "nsh";
 import { Pob } from "pobt/native";
 import { appSettings } from "../app-settings";
 import { CACHE } from "../market/data/cache";
@@ -31,7 +31,13 @@ async function getJson(url: string): Promise<unknown> {
   return r.json();
 }
 
+/** After a failure, how long until the list is asked for again by itself: the pages ask at each read of the game's log,
+ * every second. */
+const WAIT_MS = 60_000;
+const failedAt = new Map<LayoutGame, number>();
+
 async function load(game: LayoutGame) {
+  if (Date.now() - (failedAt.get(game) ?? -WAIT_MS) < WAIT_MS) return;
   const s = LAYOUT_SOURCES[game];
   const listFile = `${folderOf(game)}/list.json`;
   const kept = await readJson<Kept>(listFile);
@@ -45,16 +51,19 @@ async function load(game: LayoutGame) {
     if (kept) await removeAll(folderOf(game)).catch(() => {});
     await writeJson(listFile, { version, files } satisfies Kept);
     known.clear();
+    fitKnown.clear();
     trees.set({ ...trees(), [game]: layoutTree(files) });
     failures.set({ ...failures(), [game]: undefined });
   } catch (e) {
+    failedAt.set(game, Date.now());
     if (!kept?.files.length) failures.set({ ...failures(), [game]: e instanceof Error ? e.message : String(e) });
   }
 }
 
-/** Gets a game's list of pictures, once a run (again after a failure with nothing kept). */
+/** Gets a game's list of pictures, once a run (again after a failure with nothing kept). An effect that calls it does
+ * not run again by the failure: it would ask without end. */
 export function loadLayouts(game: LayoutGame): void {
-  if (loading.has(game) && !failures()[game]) return;
+  if (loading.has(game) && !untracked(failures)[game]) return;
   const p = load(game);
   loading.set(game, p);
 }
@@ -116,6 +125,35 @@ export function layoutPicture(game: LayoutGame, file: string): Promise<string> {
   return hit;
 }
 
+/** A picture as the page shows it: where from, its size, and whether it is only a rough layout. */
+export interface FitPicture {
+  src: string;
+  width: number;
+  height: number;
+  rough: boolean;
+}
+const fitKnown = new Map<string, Promise<FitPicture>>();
+
+/** A picture without its frame, cut to what is drawn (`Pob.levelingFitMap`), kept beside it; as it is (Exile UI's are
+ * all 600 across) when it was not kept as a file. */
+export function fitLayoutPicture(game: LayoutGame, file: string): Promise<FitPicture> {
+  const key = `${game}/${file}`;
+  let hit = fitKnown.get(key);
+  if (!hit) {
+    hit = (async () => {
+      const src = await layoutPicture(game, file);
+      const whole = { src, width: 600, height: 600, rough: false };
+      const kept = pathOf("");
+      if (!src.startsWith(kept)) return whole;
+      const dst = pathOf(`${src.slice(kept.length).replace(/\.[^./]+$/, "")}.fit.png`);
+      const said = JSON.parse((await Pob.levelingFitMap(src, dst).catch(() => "")) || "{}") as { width?: number; height?: number; rough?: boolean };
+      return said.width && said.height ? { src: dst, width: said.width, height: said.height, rough: !!said.rough } : whole;
+    })();
+    fitKnown.set(key, hit);
+  }
+  return hit;
+}
+
 /** What each picture is shown from in the overlay: made clear where it is black (`Pob.levelingClearMap`), for the
  * game to show through; the picture as it is when it was not kept as a file. */
 const clearKnown = new Map<string, Promise<string>>();
@@ -130,7 +168,7 @@ export function clearLayoutPicture(game: LayoutGame, file: string): Promise<stri
       // shown from its URL: not kept, nothing to make clear
       const kept = pathOf("");
       if (!src.startsWith(kept)) return src;
-      const name = `${src.slice(kept.length).replace(/\.[^./]+$/, "")}.clear.png`;
+      const name = `${src.slice(kept.length).replace(/\.[^./]+$/, "")}.open.png`;
       const dst = pathOf(name);
       if (await exists(name)) return dst;
       const why = await Pob.levelingClearMap(src, dst).catch((e: unknown) => String(e));
@@ -156,8 +194,15 @@ export function prefetchArea(game: LayoutGame, area: AreaLayouts) {
 /** Forgets a picture that would not show (a file cut short): shown from its URL instead. */
 export function dropLayoutPicture(game: LayoutGame, file: string): string {
   const url = viaMirror(layoutUrl(game, file, true));
+  fitKnown.set(`${game}/${file}`, Promise.resolve({ src: url, width: 600, height: 600, rough: false }));
   known.set(`${game}/${file}`, Promise.resolve(url));
   return url;
+}
+
+/** Asks for a game's list of pictures now, as the player says to after a failure. */
+export function retryLayouts(game: LayoutGame): void {
+  failedAt.delete(game);
+  loadLayouts(game);
 }
 
 /** Sets a game's list of pictures by hand (the tests: no network). */

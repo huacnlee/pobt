@@ -1,10 +1,10 @@
 // Adds to src/leveling/data/guide-poe2.json the guide to the areas of Path of Exile 2's acts poenavi's guide does not
-// have yet (1.0's Acts 5 and 6: leveling-poe2-acts.mjs adds their areas to poe2.json), made of poe2db's data
+// have in Acts 5 and 6 (their towns), made of poe2db's data
 // (https://poe2db.tw) in each language of POBT: an area's bosses, the quests' steps there and their rewards, its
 // points of interest on the world map and what each gives once done, and the areas it connects to. Its texts are
 // POBT's own (`pobt/poe2/<area>/…`, no Japanese), in the language of each poe2db (Simplified Chinese: poe2db's cn; the
 // areas' names as poe2.json has them, which the route and the map show). Run after leveling-guides.mjs merge (which
-// writes the file from poenavi's), until poenavi's guide has these acts:
+// writes the file from poenavi's):
 //   bun scripts/leveling-poe2-guide.mjs [act ...]        (acts: 5 6 by default)
 import { readFileSync, writeFileSync } from "fs";
 
