@@ -221,6 +221,10 @@ pub fn pending_update(pob_dir: &Path) -> Option<PathBuf> {
 /// (`pending_update`), and its runtime (`pending_runtime_update`) unless `runtime_loaded` (this process loaded its
 /// DLLs: that part waits for the next start, `apply_runtime_update`).
 pub fn apply_update(pob_dir: &Path, runtime_loaded: bool) -> Result<(), String> {
+    if crate::settings::never_updated(pob_dir) {
+        return Ok(());
+    }
+    check_waiting(pob_dir)?;
     if let Some(ops) = pending_update(pob_dir) {
         apply_ops(pob_dir, &ops)?;
     }
@@ -232,9 +236,9 @@ pub fn apply_update(pob_dir: &Path, runtime_loaded: bool) -> Result<(), String> 
 
 /// Applies the update waiting in `pob_dir` before a POB starts there, so a new version needs no press of a button: all
 /// of it, or none when this process runs on that folder's DLLs (`loaded_from`), whose POB may have read half its Lua:
-/// it waits for the next start, or for `host::service::apply_update`. Nor in the screen tests, which run on the user's own.
+/// it waits for the next start, or for `host::service::apply_update`.
 pub fn apply_waiting(pob_dir: &Path, loaded_from: Option<&Path>) -> Result<(), String> {
-    if loaded_from == Some(pob_dir) || crate::settings::screen_test() {
+    if loaded_from == Some(pob_dir) {
         return Ok(());
     }
     apply_update(pob_dir, false)
@@ -245,7 +249,55 @@ pub fn apply_waiting(pob_dir: &Path, loaded_from: Option<&Path>) -> Result<(), S
 /// open POB's own program.
 pub fn apply_runtime_update(pob_dir: &Path) -> Result<(), String> {
     let Some(ops) = pending_runtime_update(pob_dir) else { return Ok(()) };
+    if crate::settings::never_updated(pob_dir) {
+        return Ok(());
+    }
+    check_waiting(pob_dir)?;
     apply_ops(pob_dir, &ops)
+}
+
+/// Whether the update waiting in `pob_dir` is of the Path of Building there: one that is not (the other game's,
+/// downloaded into this folder by an older POBT) is thrown away, and this says so.
+pub fn check_waiting(pob_dir: &Path) -> Result<(), String> {
+    let waiting: Vec<PathBuf> = pending_update(pob_dir).into_iter().chain(pending_runtime_update(pob_dir)).collect();
+    let Some(why) = waiting.iter().find_map(|ops| not_its_own(pob_dir, ops)) else { return Ok(()) };
+    for name in ["opFile.txt", "opFileRuntime.txt", "manifest.xml"] {
+        let _ = fs::remove_file(pob_dir.join("Update").join(name));
+    }
+    Err(format!("the update downloaded is not this Path of Building's ({why}): it was thrown away, {} stays as it is", pob_dir.display()))
+}
+
+/// Why the update of the operations file `ops` is not `pob_dir`'s: a file of it out of the folder, or another game's
+/// (by the program its manifest names; by its address where it names none).
+fn not_its_own(pob_dir: &Path, ops: &Path) -> Option<String> {
+    let text = fs::read_to_string(ops).ok()?;
+    let lower = |p: &Path| p.to_string_lossy().replace('\\', "/").to_lowercase();
+    let root = PathBuf::from(lower(&std::path::absolute(pob_dir).ok()?));
+    for line in text.lines().filter(|l| l.starts_with("move ") || l.starts_with("delete ")) {
+        for file in quoted(line.split_once(' ')?.1) {
+            let path = std::path::absolute(pob_dir.join(&file)).ok()?;
+            let up = Path::new(&file).components().any(|c| c == std::path::Component::ParentDir);
+            if up || !PathBuf::from(lower(&path)).starts_with(&root) {
+                return Some(format!("{file} is out of the folder"));
+            }
+        }
+    }
+    let read = |p: PathBuf| fs::read_to_string(p).ok().and_then(|t| crate::pob_update::manifest(&t));
+    let here = read(pob_dir.join("manifest.xml"));
+    // moved already when only its runtime is left
+    let update = read(pob_dir.join("Update").join("manifest.xml")).or_else(|| read(pob_dir.join("manifest.xml")))?;
+    match update.game() {
+        Some(game) => (!pob_dir.join(game.exe()).is_file()).then(|| format!("it is for {}", game.exe())),
+        None => {
+            let (new, old) = (update.address()?, here.as_ref()?.address()?.to_string());
+            (new != old).then(|| format!("it is from {new}"))
+        }
+    }
+}
+
+/// The names in quotes of an operation's arguments.
+fn quoted(args: &str) -> Vec<String> {
+    args.split('"').filter(|s| !s.trim().is_empty()).map(str::to_string).collect()
 }
 
 /// The `move` and `delete` lines of an operations file of POB's updates, as its `UpdateApply.lua` runs them. The file is
@@ -256,7 +308,6 @@ fn apply_ops(pob_dir: &Path, ops: &Path) -> Result<(), String> {
         let p = Path::new(s);
         if p.is_absolute() { p.to_path_buf() } else { pob_dir.join(p) }
     };
-    let quoted = |s: &str| s.split('"').filter(|s| !s.trim().is_empty()).map(str::to_string).collect::<Vec<_>>();
     for line in text.lines() {
         let (op, args) = line.split_once(' ').unwrap_or((line, ""));
         match op {
@@ -420,5 +471,53 @@ mod tests {
         unpack(&archive, &dir.join("pob")).unwrap();
         assert!(crate::settings::is_pob_dir(&dir.join("pob"), Game::Poe2));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// An update of another game's Path of Building, or with a file out of the folder, never goes in; its own does.
+    #[test]
+    fn only_its_own_update_goes_in() {
+        let root = temp("own-update");
+        let manifest = |version: u32, exe: Option<&str>, from: &str| {
+            let exe = exe.map(|e| format!("<File name=\"{}\" part=\"runtime\" sha1=\"1\"/>", e.replace(' ', "{space}"))).unwrap_or_default();
+            format!("<PoBVersion><Version number=\"{version}\"/><Source part=\"default\" url=\"x:/{from}/\"/><File name=\"a.lua\" part=\"program\" sha1=\"1\"/>{exe}</PoBVersion>")
+        };
+        let (poe1, poe2) = (Some(Game::Poe1.exe()), Some(Game::Poe2.exe()));
+        let own = "move \"Update/a.lua\" \"a.lua\"\nmove \"Update/manifest.xml\" \"manifest.xml\"\n";
+        let mut n = 0;
+        let mut goes_in = |now: (Option<&str>, &str), next: (Option<&str>, &str), ops: &dyn Fn(&Path) -> String| {
+            n += 1;
+            let dir = root.join(format!("Pob {n}"));
+            pob(&dir, Game::Poe1);
+            fs::create_dir_all(dir.join("Update")).unwrap();
+            fs::write(dir.join("manifest.xml"), manifest(1, now.0, now.1)).unwrap();
+            fs::write(dir.join("a.lua"), "old").unwrap();
+            fs::write(dir.join("Update/manifest.xml"), manifest(2, next.0, next.1)).unwrap();
+            fs::write(dir.join("Update/a.lua"), "new").unwrap();
+            fs::write(dir.join("Update/opFile.txt"), ops(&dir)).unwrap();
+            let done = apply_update(&dir, false);
+            let went = fs::read_to_string(dir.join("a.lua")).unwrap() == "new";
+            assert_eq!(done.is_ok(), went, "{done:?}");
+            assert_eq!(fs::read_to_string(dir.join("manifest.xml")).unwrap().contains("number=\"2\""), went);
+            // gone either way, or it would be asked about at each start
+            assert!(pending_update(&dir).is_none());
+            went
+        };
+        let relative = |_: &Path| own.to_string();
+        // as POB's UpdateCheck.lua writes them: whole, with forward slashes
+        let whole = |dir: &Path| {
+            let d = dir.display().to_string().replace('\\', "/");
+            format!("move \"{d}/Update/a.lua\" \"{d}/a.lua\"\nmove \"{d}/Update/manifest.xml\" \"{d}/manifest.xml\"")
+        };
+        assert!(goes_in((poe1, "one"), (poe1, "one"), &relative));
+        assert!(goes_in((poe1, "one"), (poe1, "moved"), &whole));
+        assert!(goes_in((None, "one"), (None, "one"), &|_| own.replace("Update/", "./Update/")));
+        // the other game's, in a folder of its own still or one it went into before
+        assert!(!goes_in((poe1, "one"), (poe2, "two"), &relative));
+        assert!(!goes_in((poe2, "two"), (poe2, "two"), &relative));
+        assert!(!goes_in((None, "one"), (None, "two"), &relative));
+        // out of the folder
+        assert!(!goes_in((poe1, "one"), (poe1, "one"), &|_| own.replace("\"a.lua\"", "\"../a.lua\"")));
+        assert!(!goes_in((poe1, "one"), (poe1, "one"), &|dir| whole(dir).replace("Pob ", "Pob of ")));
+        let _ = fs::remove_dir_all(&root);
     }
 }

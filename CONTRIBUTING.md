@@ -26,6 +26,7 @@ POBT links its own LuaJIT and stands in for the modules POB uses (lcurl, lzip, l
 | --- | --- |
 | `ext/pobt-native/src/host.rs` | Runs POB on its own thread: SimpleGraphic's functions (`DrawImage`, `DrawString`, `LaunchSubScript`, …), its callbacks, sub scripts, and the frames it draws |
 | `ext/pobt-native/src/prelude.lua` | The Lua half of the API: image handles, file searches, modules, `PCall` |
+| `ext/pobt-native/src/subscript.lua` | What POB's sub scripts (its update check, its downloads) run in: the folder of the POB that started them, and an end with it |
 | `ext/pobt-native/src/demo.lua` | A few of POB's edit boxes on their own, for the tests and to try typing by hand |
 | `ext/pobt-native/src/lua.rs` | A small binding to LuaJIT: `lua51.dll`, loaded at run time so POB's native modules share the VM; elsewhere the one linked in |
 | `ext/pobt-native/src/modules.rs`, `modules.lua` | Outside Windows, stand-ins for POB's native modules: lcurl (over `ureq`), lzip and lua-utf8 |
@@ -91,6 +92,10 @@ start a development run with `POBT_DEMO=1` and play a game, and the demo opens i
 POB_DIR="C:/Path of Building Community" cargo test --lib --manifest-path ext/pobt-native/Cargo.toml
 POBT_DEMO=1 nsh run
 ```
+
+The Path of Building `POB_DIR` and `POB2_DIR` name, your own mostly, is never updated (`settings::never_updated`): not
+looked up, nothing put in, whatever a test asks. A test of updates makes a copy in the temporary folder and serves its
+own versions (`ext/pobt-native/tests/update_folder.rs`).
 
 The golden builds guard POBT's numbers: each game's corpus (`ext/pobt-native/tests/golden/corpus/<game>`, public
 builds, `sources.json` says whose) is opened through the service's own `open` on a real Path of Building, and each

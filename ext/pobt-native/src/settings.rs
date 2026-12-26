@@ -94,6 +94,19 @@ pub fn screen_test() -> bool {
     })
 }
 
+/// Whether the Path of Building in `dir` is left as it is, its update neither looked for nor put in: a test's, which
+/// runs on the one `POB_DIR` or `POB2_DIR` names, the user's own mostly. A test of updates makes a copy.
+pub fn never_updated(dir: &Path) -> bool {
+    screen_test() || ["POB_DIR", "POB2_DIR"].iter().filter_map(std::env::var_os).any(|own| same_folder(dir, Path::new(&own)))
+}
+
+fn same_folder(a: &Path, b: &Path) -> bool {
+    match (a.canonicalize(), b.canonicalize()) {
+        (Ok(a), Ok(b)) => a == b,
+        _ => a == b,
+    }
+}
+
 /// What a screen test saved, in place of the user's file.
 static TEST_SAVED: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
 

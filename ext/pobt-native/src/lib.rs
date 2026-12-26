@@ -584,7 +584,7 @@ impl Pob {
         let game = game_of(&game);
         let settings = Settings::load();
         let Some(dir) = settings.dir(game).map(PathBuf::from) else { return "none".into() };
-        if settings::screen_test() || host::service::running_in(&dir) == Some(true) {
+        if settings::never_updated(&dir) || host::service::running_in(&dir) == Some(true) {
             return "busy".into();
         }
         let apply = |dir: &std::path::Path| {
