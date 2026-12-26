@@ -9,7 +9,7 @@ import { loadMarket, siteQuery, siteUrl } from "../editor/market-realm";
 import { toast } from "../ui";
 import type { Campaign } from "./core/campaign";
 import type { Progress } from "./core/progress";
-import { actOf, APART, APART_WEGAME, type Asked, type DamageType, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, isQuiet, type Kind, type Memory, NEVER_ASKED, type Pace, placeOf, resistSearch, SAY_FOR, SAY_WITHIN, shownOf, SNOOZE, type Snapshot, solvedOf, toSay, withPace } from "./core/watch";
+import { actOf, againstGuide, APART, APART_WEGAME, type Asked, type DamageType, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, type Kind, type Memory, NEVER_ASKED, type Pace, placeOf, resistSearch, SAY_FOR, SAY_WITHIN, shownOf, SNOOZE, type Snapshot, solvedOf, toSay, withPace } from "./core/watch";
 import { levelingSettings } from "./settings";
 import { facts, type GameId, now, type Watched } from "./store";
 
@@ -89,6 +89,7 @@ function look(w: Watched, campaign: Campaign, key: string | null, progress: Prog
   const act = placeOf(campaign, progress).act;
   return {
     stage: stageOf(followed, act),
+    guided: k?.snapshot ? againstGuide(k.snapshot, followed) : null,
     findings: findingsOf({ campaign, facts: facts()?.[campaign.game], progress, snapshot: k?.snapshot ?? null, followed, paces: k?.paces ?? [] }),
   };
 }
@@ -113,6 +114,8 @@ export function watchOf(w: () => Watched | undefined, campaign: () => Campaign |
     error: () => failed()[key() ?? ""],
     solved: () => solved()[key() ?? ""] ?? [],
     stage: () => all()?.stage ?? "",
+    /** Its damage and the guide's stage's on it, when both are known. */
+    guided: () => all()?.guided ?? null,
     findings: () => (all()?.findings ?? []).filter((f) => shown().split(",").includes(f.kind)),
     /** Put away for the stage or for a while. */
     away: () => (all()?.findings.length ?? 0) - (shown() ? shown().split(",").length : 0),
@@ -128,9 +131,11 @@ export async function askNow(w: Watched, campaign: Campaign, code?: string): Pro
   const at = Date.now();
   const place = placeOf(campaign, w.progress);
   const level = w.progress.level ?? 0;
+  const followed = guideAt(w, campaign, level || 1);
+  const guide = followed && guideWork(followed);
   try {
     const answer = JSON.parse(
-      (await Pob.watchCharacter(JSON.stringify({ game: w.game, tencent: w.tencent, name: w.progress.character, place, code }))) || '{"error":"network: no answer"}',
+      (await Pob.watchCharacter(JSON.stringify({ game: w.game, tencent: w.tencent, name: w.progress.character, place, guide, code }))) || '{"error":"network: no answer"}',
     ) as Snapshot | { error: string };
     if ("error" in answer) {
       const wait = /^rateLimited(?::(\d+))?/.exec(answer.error);
@@ -157,7 +162,7 @@ export async function askNow(w: Watched, campaign: Campaign, code?: string): Pro
 }
 
 /** The answers that only the player can change: the account is not asked again by itself until they ask. */
-const NEEDS_PLAYER = /^(login|private|shareExpired|needShare|noPob|restart)/;
+const NEEDS_PLAYER = /^(login|private|shareExpired|needShare|noPob)/;
 
 /** Follows the log shown: asks when it is time, and says the worst over the game while the overlay is open. */
 export function followWatch(w: () => Watched | undefined, campaign: () => Campaign | undefined) {

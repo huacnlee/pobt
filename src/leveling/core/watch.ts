@@ -66,6 +66,17 @@ export interface Snapshot {
   /** Gems whose experience is full, to be levelled up. */
   ready: string[];
   missing: string[];
+  /** The guide's stage on this character, by Path of Building: what it deals with the guide's skill now (`done`: it has
+   * it; else with its own main skill), with the guide's gems in place of its own at the levels it can use, and with the
+   * guide's passives too. The items are its own in all three. Null without a guide. */
+  guide: { stage: string; mine: Dealt<boolean>; skills: Dealt<number>; tree: Dealt<number> } | null;
+}
+
+/** A damage as Path of Building has it, and what the build it is of has of the guide. */
+export interface Dealt<T> {
+  stat: string;
+  value: number;
+  done: T;
 }
 
 // ---- the guide, as the checks read it (core/builds.ts's `Build` is one)
@@ -192,13 +203,33 @@ export function withPace(paces: Pace[], s: Snapshot, act: number | null): Pace[]
   return [...paces.filter((p) => p.act !== act), { act, stat: s.damage.stat, value: s.damage.value, level: s.enemyLevel }].sort((a, b) => a.act - b.act);
 }
 
-/** The highest monster level the character kills as fast as it did in `then`, by a monster's life at each level. */
-export function paceLevel(s: Snapshot, then: Pace): number {
+/** The highest monster level that `value` damage kills as fast as `then.value` does one of `then.level`, by a normal
+ * monster's life at each level. */
+export function paceLevel(s: Snapshot, value: number, then: { value: number; level: number }): number {
   const life = s.monsterLife;
-  const most = (life[then.level - 1]! * s.damage.value) / then.value;
+  const most = (life[then.level - 1]! * value) / then.value;
   let level = 0;
   while (level < life.length && life[level]! <= most) level++;
   return level;
+}
+
+/** What Path of Building is asked to calculate of the guide's stage: its links, the skill pressed first, and its passives
+ * by then, in its order. */
+export function guideWork(f: Followed): { stage: string; links: string[][]; passives: string[] } | null {
+  const at = f.guide.stages.findIndex((s) => s.id === f.stage);
+  const of = <T extends Only>(list: T[]) => list.filter((x) => !x.only || x.only === f.variant);
+  const links = at < 0 ? [] : of(f.guide.stages[at]!.links).filter((l) => !l.optional).map((l) => l.gems);
+  if (!links.length) return null;
+  return { stage: f.stage, links, passives: [...new Set(f.guide.stages.slice(0, at + 1).flatMap((s) => of(s.passives).flatMap((p) => p.names)))] };
+}
+
+/** The character's damage against the guide's stage on it, the better of its tree and the guide's; null when there is
+ * nothing to compare: another stage, a skill Path of Building gives no damage, a damage of another kind. */
+export function againstGuide(s: Snapshot, f: Followed | null): { mine: number; guide: number } | null {
+  const g = s.guide;
+  if (!g || g.stage !== f?.stage || g.mine.value <= 0) return null;
+  const guide = Math.max(0, ...[g.skills, g.tree].filter((d) => d.stat === g.mine.stat).map((d) => d.value));
+  return guide > 0 ? { mine: g.mine.value, guide } : null;
 }
 
 // ---- what is wrong
@@ -211,6 +242,7 @@ export type Kind =
   | "deaths"
   | "stage"
   | "noSkill"
+  | "damageGuide"
   | "damage"
   | "life"
   | "needs"
@@ -238,6 +270,7 @@ const RANK: Record<Kind, [number, Severity]> = {
   life: [5, "warning"],
   noSkill: [6, "warning"],
   stage: [7, "warning"],
+  damageGuide: [8, "warning"],
   damage: [8, "warning"],
   needs: [9, "warning"],
   links: [10, "warning"],
@@ -356,9 +389,14 @@ export function findingsOf(look: Look): Finding[] {
     // ---- killing
     const damageless = s.review.find((f) => f.code === "mainDisabled" || f.code === "mainNoDamage");
     if (damageless) say("noSkill", { reason: damageless.code === "mainDisabled" ? String(damageless.args[1] ?? "") : "" }, { gems: [String(damageless.args[0] ?? "")] });
+    // against the guide's stage on the character, then against itself an act ago
+    const guided = againstGuide(s, followed);
+    const reach = guided && paceLevel(s, guided.mine, { value: guided.guide, level: s.enemyLevel });
     const then = act === null ? undefined : paces.filter((p) => p.act < act && p.stat === s.damage.stat).at(-1);
-    if (then && s.damage.value > 0) {
-      const level = paceLevel(s, then);
+    if (guided && reach !== null && s.enemyLevel - reach > safeZone(s.level)) {
+      say("damageGuide", { mine: Math.round(guided.mine), guide: Math.round(guided.guide), times: (guided.guide / guided.mine).toFixed(1), level: reach, area: s.enemyLevel });
+    } else if (then && s.damage.value > 0) {
+      const level = paceLevel(s, s.damage.value, then);
       if (s.enemyLevel - level > safeZone(s.level)) say("damage", { act: acts[then.act - 1] ?? "", level, area: s.enemyLevel });
     }
 

@@ -3,7 +3,7 @@ import type { Campaign } from "../campaign";
 import type { Facts } from "../facts";
 import type { LogEvent } from "../log";
 import { advance, emptyProgress, IDLE, type Progress } from "../progress";
-import { afterAct, APART, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, isQuiet, isStale, type Kind, type Look, NEVER_ASKED, paceLevel, placeOf, SETTLE, type Snapshot, SNOOZE, shownOf, solvedOf, toSay, type WatchedGuide, withPace } from "../watch";
+import { afterAct, APART, dueWhy, emptyMemory, type Finding, findingsOf, type Followed, guideWork, isQuiet, isStale, type Kind, type Look, NEVER_ASKED, paceLevel, placeOf, SETTLE, type Snapshot, SNOOZE, shownOf, solvedOf, toSay, type WatchedGuide, withPace } from "../watch";
 import facts1 from "../../data/facts-poe1.json";
 import facts2 from "../../data/facts-poe2.json";
 import poe1 from "../../data/poe1.json";
@@ -119,7 +119,7 @@ test("the damage is held against the character's own of the act before, by a mon
   const life = s.monsterLife;
   const four = [{ act: 4, stat: s.damage.stat, value: s.damage.value, level: 33 }];
   // the same damage: as fast at the same level only
-  expect(paceLevel(s, four[0]!)).toBe(33);
+  expect(paceLevel(s, s.damage.value, four[0]!)).toBe(33);
   const five = played(P1.campaign, upTo(P1.campaign, "5"), 41);
   expect(find(look(P1, five, {}, { paces: four }), "damage")!.args).toEqual({ act: "4", level: 33, area: 43 });
   // grown as a monster's life did
@@ -146,6 +146,28 @@ const GUIDE: WatchedGuide = {
 const LEVELS: Record<string, number> = { Fireball: 1, Arc: 12, "Added Lightning Damage": 8, "Spell Echo": 38, Wrath: 24, Clarity: 10 };
 const following = (stage: string, variant: "start" | "rich" = "start"): Followed => ({ guide: GUIDE, variant, stage, gemLevel: (n) => LEVELS[n] });
 
+test("the damage is held against the guide's stage on the same character first", () => {
+  const five = played(P1.campaign, upTo(P1.campaign, "5"), 41);
+  // Path of Building's own numbers for the guide "one": five times as much, more with its passives
+  const f: Followed = { guide: { stages: [{ id: "one", from: 1, acts: ["5"], links: [{ gems: ["Fireball", "Added Lightning Damage"] }], passives: [] }], ascend: [] }, variant: "start", stage: "one", gemLevel: () => 1 };
+  const g = P1.snapshot.guide!;
+  const behind = look(P1, five, {}, { followed: f });
+  const found = find(behind, "damageGuide")!;
+  expect(found.args).toMatchObject({ mine: Math.round(g.mine.value), guide: Math.round(g.tree.value), times: "6.5", area: 43 });
+  expect(found.args.level).toBeLessThan(43 - 5);
+  // one of the two at most, the guide's before the character's own past
+  const past = [{ act: 4, stat: P1.snapshot.damage.stat, value: P1.snapshot.damage.value, level: 33 }];
+  expect(kinds({ ...behind, paces: past }).filter((k) => k.startsWith("damage"))).toEqual(["damageGuide"]);
+  // as good as the guide's: its own past is still looked at
+  const even = { guide: { ...g, mine: { ...g.mine, value: g.tree.value } } };
+  expect(kinds(look(P1, five, even, { followed: f })).filter((k) => k.startsWith("damage"))).toEqual([]);
+  expect(kinds(look(P1, five, even, { followed: f, paces: past })).filter((k) => k.startsWith("damage"))).toEqual(["damage"]);
+  // calculated for another stage, no damage of its own, or another kind of damage: not compared
+  expect(kinds(look(P1, five, { guide: { ...g, stage: "two" } }, { followed: f }))).not.toContain("damageGuide");
+  expect(kinds(look(P1, five, { guide: { ...g, mine: { ...g.mine, value: 0 } } }, { followed: f }))).not.toContain("damageGuide");
+  expect(kinds(look(P1, five, { guide: { ...g, mine: { ...g.mine, stat: "FullDPS" } } }, { followed: f }))).not.toContain("damageGuide");
+});
+
 test("the guide moved on and the character did not", () => {
   const five = played(P1.campaign, upTo(P1.campaign, "5"), 41);
   const l = look(P1, five, {}, { followed: following("arc") });
@@ -160,6 +182,8 @@ test("the guide moved on and the character did not", () => {
   // a gem it cannot use yet is not asked for
   const young = look(P1, five, { level: 30 }, { followed: following("arc") });
   expect(find(young, "links")?.gems ?? []).not.toContain("Spell Echo");
+  // what Path of Building is asked: no optional link, only the variant's, the passives of the stages before too
+  expect(guideWork(following("arc"))).toEqual({ stage: "arc", links: [["Arc", "Added Lightning Damage", "Spell Echo"]], passives: ["Heart and Soul", "Quick Recovery"] });
   // at the guide's own stage: nothing to say of its gems
   expect(kinds(look(P1, five, {}, { followed: following("start") }))).not.toContain("links");
   expect(kinds(look(P1, five, {}, { followed: following("start") }))).not.toContain("stage");

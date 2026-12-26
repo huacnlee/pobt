@@ -8,8 +8,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 - Leveling: a check-up of the character you play. Once its account is on the Characters page, POBT reads it as you play
   (at a new act, a level, on leaving town, at most every 3 minutes; every 10 with a WeGame link) and says what to fix,
-  the most dangerous first: resistances now and after the act's penalty, a boss hit you would not survive, damage that
-  fell behind, old gems, weapon and flasks, unspent passives, ascendancy and permanent rewards left behind. Each says
+  the most dangerous first: resistances now and after the act's penalty, a boss hit you would not survive, damage
+  behind your guide's skills on your own items or behind yourself an act ago, old gems, weapon and flasks, unspent passives, ascendancy and permanent rewards left behind. Each says
   why and what to do next, once a stage, in the overlay too; put one away or have it wait 30 minutes. Your open build
   is never touched. Without an account it still watches your level, deaths and skipped rewards, or takes a build code.
   "Check my character" turns the automatic checks off.

@@ -22,6 +22,24 @@
       "main": true
     }
   ],
+  "guide": {
+    "mine": {
+      "done": true,
+      "stat": "CombinedDPS",
+      "value": 14.715
+    },
+    "skills": {
+      "done": 2,
+      "stat": "CombinedDPS",
+      "value": 25.615
+    },
+    "stage": "one",
+    "tree": {
+      "done": 0,
+      "stat": "CombinedDPS",
+      "value": 25.615
+    }
+  },
   "hits": [
     {
       "hit": 106.55925,

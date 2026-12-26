@@ -71,6 +71,8 @@ use crate::{
 
 #[native_module("pobt/native")]
 fn native(registry: &mut Registry) {
+    // A process started to calculate the character being played: it does that alone, and ends.
+    host::watch::serve();
     // First, before the runner's window and single instance: as administrator, as Tencent's client runs.
     elevate::ensure();
     // Before the launcher checks for an update, which removes what an earlier update moved aside.
@@ -1057,14 +1059,12 @@ impl Pob {
         rx.await.unwrap_or_default()
     }
 
-    /// The character being played, as its account has it now, calculated by a Path of Building of its own beside the
-    /// editor's (`watch::snapshot`), off the UI thread and never signing in: JSON, or `{ error }`.
+    /// The character being played, as its account has it now, calculated by a Path of Building in a process of its
+    /// own (`watch::snapshot`), off the UI thread and never signing in: JSON, or `{ error }`.
     pub async fn watch_character(json: String) -> String {
         let (tx, rx) = tokio::sync::oneshot::channel();
         std::thread::spawn(move || {
-            // the classic POB of the other game, drawing its frames, needs the process's folder all along
-            let classic = |dir: &std::path::Path| session().is_some() && lua::loaded_from().is_some_and(|d| d != dir);
-            let _ = tx.send(watch::snapshot(&json, classic).unwrap_or_else(|e| serde_json::json!({ "error": e })).to_string());
+            let _ = tx.send(watch::snapshot(&json).unwrap_or_else(|e| serde_json::json!({ "error": e })).to_string());
         });
         rx.await.unwrap_or_default()
     }

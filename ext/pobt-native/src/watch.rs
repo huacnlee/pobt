@@ -1,11 +1,12 @@
 //! The character being played, for the campaign page's checks (src/leveling/watch.ts): asked of its account in the
-//! background, by the name the game's log gives it, and calculated beside the build open in the editor (`host::watch`).
+//! background, by the name the game's log gives it, and calculated beside the build open in the editor (`host::watch`, a
+//! process of its own).
 //! Never signs in, never opens a browser; asks no sooner than the site's limits allow (`pace`).
 
 use std::{
     collections::HashMap,
     hash::{DefaultHasher, Hash, Hasher},
-    path::{Path, PathBuf},
+    path::PathBuf,
     sync::{LazyLock, Mutex},
 };
 
@@ -14,7 +15,7 @@ use serde_json::Value;
 
 use crate::{
     account::{self, Account},
-    host::watch::{Source, calculate},
+    host::watch::{Source, Work, calculate, program},
     pace,
 };
 
@@ -28,6 +29,9 @@ struct Request {
     name: String,
     /// `watch.prepare`'s: where it is in the campaign.
     place: Value,
+    /// The guide's stage: `watch.lua`'s `{ stage, links, passives }`.
+    #[serde(default)]
+    guide: Value,
     /// A build code in place of the account's character.
     #[serde(default)]
     code: Option<String>,
@@ -97,13 +101,10 @@ fn ready_gems(items: &Value) -> Vec<String> {
 }
 
 /// The snapshot: `watch.read`'s answer (service/watch.lua), with `ready` (gems to level up).
-pub fn snapshot(request: &str, classic: impl Fn(&Path) -> bool) -> Result<Value, String> {
+pub fn snapshot(request: &str) -> Result<Value, String> {
     let mut r: Request = serde_json::from_str(request).map_err(|e| format!("network: {e}"))?;
     let s = crate::settings::Settings::load();
     let dir: PathBuf = if r.game == "poe2" { s.poe2_dir } else { s.poe1_dir }.filter(|d| d.join("Launch.lua").is_file()).ok_or("noPob")?;
-    if classic(&dir) {
-        return Err("restart".into());
-    }
     let mut ready = Vec::new();
     let source = match r.code {
         Some(code) => Source::Code(code),
@@ -115,7 +116,7 @@ pub fn snapshot(request: &str, classic: impl Fn(&Path) -> bool) -> Result<Value,
         }
     };
     let mut hash = DefaultHasher::new();
-    (&dir, r.place.to_string()).hash(&mut hash);
+    (&dir, r.place.to_string(), r.guide.to_string()).hash(&mut hash);
     match &source {
         Source::Code(code) => code.hash(&mut hash),
         Source::Character { name, character, items, passives } => (name, character, items, passives).hash(&mut hash),
@@ -125,7 +126,7 @@ pub fn snapshot(request: &str, classic: impl Fn(&Path) -> bool) -> Result<Value,
     let mut out = match kept {
         Some(v) => v,
         None => {
-            let v = calculate(dir, source, r.place)?;
+            let v = calculate(program().map_err(|e| e.to_string())?, &Work { pob_dir: dir, source, place: r.place, guide: r.guide })?;
             *LAST.lock().unwrap() = Some((hash, v.clone()));
             v
         }

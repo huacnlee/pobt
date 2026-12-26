@@ -251,6 +251,7 @@ pub fn apply_runtime_update(pob_dir: &Path) -> Result<(), String> {
 /// The `move` and `delete` lines of an operations file of POB's updates, as its `UpdateApply.lua` runs them. The file is
 /// removed once all are done, so an update cut short goes on at the next start: a file already moved is passed over.
 fn apply_ops(pob_dir: &Path, ops: &Path) -> Result<(), String> {
+    crate::host::watch::stop();
     let text = fs::read_to_string(&ops).map_err(|e| format!("{}: {e}", ops.display()))?;
     let at = |s: &str| {
         let p = Path::new(s);

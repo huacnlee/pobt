@@ -28,6 +28,7 @@ const ICON: Record<Kind, IconName> = {
   life: "shield",
   noSkill: "triangle-alert",
   stage: "route",
+  damageGuide: "trending-down",
   damage: "trending-down",
   needs: "lock",
   links: "link",
@@ -102,7 +103,7 @@ function Picture(props: { f: Finding; game: "poe1" | "poe2" }) {
 function Action(props: { f: Finding; w: Watched; campaign: Campaign; stage: string; level: number; onArea: (id: string) => void }) {
   const game = props.campaign.game;
   const kind = () => props.f.kind;
-  const guide = () => (["stage", "links", "tree", "points", "ascend", "life"].includes(kind()) ? guideSource()[game] : undefined);
+  const guide = () => (["stage", "links", "tree", "points", "ascend", "life", "damageGuide"].includes(kind()) ? guideSource()[game] : undefined);
   return (
     <>
       <If when={kind() === "resist" || kind() === "resistNext"}>
@@ -249,6 +250,7 @@ export function WatchPanel(props: { w: Watched; campaign: Campaign; onArea: (id:
               <Stat label={t("leveling.watch.damage")} value={whole(s().damage.value)}>
                 <Text class="max-w-40 truncate text-xs text-muted-foreground">{s().skill ? tr(s().skill!.name) : ""}</Text>
               </Stat>
+              <If when={c.guided()}>{(g) => <Stat label={t("leveling.watch.guideDamage")} value={whole(g().guide)} />}</If>
             </View>
           </View>
         )}

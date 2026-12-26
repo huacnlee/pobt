@@ -708,11 +708,12 @@ leveling:
     openArea: "%{area}"
     openGuide: Open the guide
     noLeague: "The trade site's league is not known yet: choose one in the title bar."
-    limits: "Calculated by Path of Building with its default configuration: charges, curses and conditions you use in fights are not counted. The boss is its standard one, of the furthest area's level."
+    limits: "Calculated by Path of Building with its default configuration: charges, curses and conditions you use in fights are not counted. The boss is its standard one, of the furthest area's level. The guide's damage is its gems and passives of this stage on your own items. How soon each site shows a change of your character is not known."
     life: Life
     es: Energy shield
     hit: "Boss hit / you survive (%{type})"
     damage: Damage per second
+    guideDamage: With your guide's skills
     afterAct: "After this act: %{by}%"
     and: ", "
     type:
@@ -762,10 +763,15 @@ leveling:
         title: "Your guide has moved on to %{gem}"
         why: "You are at its next stage and still use %{old}."
         next: "Change the main skill, then its supports."
+      damageGuide:
+        name: damage
+        title: "Damage is behind your guide"
+        why: "Compared with your guide's gems and passives of this stage on your own items: they deal %{guide}, you deal %{mine} (%{times} times). Yours suits level %{level}; you face %{area}."
+        next: "Change to the guide's gems at the highest level you can use, then its passives."
       damage:
         name: damage
         title: "Damage has fallen behind"
-        why: "It kills as fast as in %{act} only up to level %{level}; you face level %{area}."
+        why: "Compared with yourself in %{act}: it kills as fast as then only up to level %{level}; you face level %{area}."
         next: "Level the main gem, then replace the weapon."
       needs:
         name: requirements

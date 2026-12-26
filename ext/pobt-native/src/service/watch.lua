@@ -1,6 +1,6 @@
 -- The character being played, read for the campaign page's checks ("watch.<op>"; src/leveling/core/watch.ts judges).
--- `s` is service.lua's shared table. It runs on a Path of Building of its own (host/watch.rs), never on the build open in
--- the editor: `prepare` sets the configuration to where the character is.
+-- `s` is service.lua's shared table. It runs on a Path of Building in a process of its own (host/watch.rs), never on the
+-- build open in the editor: `prepare` sets the configuration to where the character is.
 --
 -- Everything answered is Path of Building's: its output, its configuration's lists, its game data. No judgement here.
 return function(s)
@@ -261,6 +261,124 @@ return function(s)
 			passives = { used = used - (all - most), ascendancy = ascUsed, names = names },
 			rewards = rewards,
 		}
+	end
+
+	-- What the character would deal with the guide's skills: each step changes the build, POB calculates it in the frames
+	-- after, `damage` reads it. The items stay the character's own: a guide says what to look for, not what they roll.
+	-- `a` = `{ stage, links, passives }`: the gems linked, by name, the skill pressed first; the passives the guide has
+	-- by this stage, by name.
+
+	-- The build's damage as it is now.
+	function ops.damage()
+		local b = s.build()
+		local out = b.calcsTab.mainOutput
+		local stat = s.damage.pick(out, s.damage.average(b.calcsTab.mainEnv.player.mainSkill))
+		return { stat = stat, value = s.damage.of(out, stat) }
+	end
+
+	local function active(group)
+		for _, gem in ipairs(group.gemList) do
+			if gem.enabled ~= false and gem.gemData and not gem.gemData.grantedEffect.support then
+				return gem.gemData.name
+			end
+		end
+	end
+
+	-- The character's own group with the guide's skill the main one, if it has it: whether it does.
+	function ops.mine(a)
+		local b = s.build()
+		local skill = a.links[1] and a.links[1][1]
+		for i, group in ipairs(b.skillsTab.socketGroupList) do
+			if group.enabled ~= false and active(group) == skill then
+				b.mainSocketGroup = i
+				b.buildFlag = true
+				return true
+			end
+		end
+		return false
+	end
+
+	-- The guide's links in place of the character's gems, each gem at the highest level the character can use; one it
+	-- cannot use yet is left out.
+	function ops.skills(a)
+		local b = s.build()
+		local tab, level = b.skillsTab, b.characterLevel or 1
+		local main = tab.socketGroupList[b.mainSocketGroup]
+		local list = { }
+		for i, names in ipairs(a.links) do
+			local group = { label = "", enabled = true, gemList = { }, slot = i == 1 and main and main.slot or nil }
+			for _, set in ipairs({ "set1", "set2" }) do
+				group[set] = main and main[set]
+			end
+			for _, name in ipairs(names) do
+				group.gemList[#group.gemList + 1] = { nameSpec = name, level = 1, quality = 0, enabled = true, count = 1, enableGlobal1 = true, enableGlobal2 = true }
+			end
+			tab:ProcessSocketGroup(group)
+			local gems = { }
+			for _, gem in ipairs(group.gemList) do
+				local best = gem.gemData and levelFor(gem, gem.gemData.grantedEffect, level)
+				if best then
+					gem.level = best
+					gems[#gems + 1] = gem
+				end
+			end
+			group.gemList = gems
+			tab:ProcessSocketGroup(group)
+			if #gems > 0 then
+				list[#list + 1] = group
+			end
+		end
+		wipeTable(tab.socketGroupList)
+		for i, group in ipairs(list) do
+			tab.socketGroupList[i] = group
+		end
+		b.mainSocketGroup = 1
+		b.buildFlag = true
+		return #list
+	end
+
+	-- The guide's passives in place of the character's, by the shortest way in the guide's order, as long as the points
+	-- the character has taken or could have by its level last. How many of them it reached.
+	function ops.tree(a)
+		local b = s.build()
+		local spec = b.spec
+		local used = spec:CountAllocNodes()
+		local points = math.max(used, (b.characterLevel or 1) - 1)
+		local ascended, rewards = { }, { }
+		for id, node in pairs(spec.allocNodes) do
+			if node.ascendancyName then
+				ascended[#ascended + 1] = id
+			elseif node.isQuestReward then
+				rewards[#rewards + 1] = id
+			end
+		end
+		spec:ResetNodes()
+		for _, ids in ipairs({ ascended, rewards }) do
+			for _, id in ipairs(ids) do
+				local node = spec.nodes[id]
+				if node and not node.alloc then
+					spec:AllocNode(node)
+				end
+			end
+		end
+		spec:BuildAllDependsAndPaths()
+		local reached = 0
+		for _, name in ipairs(a.passives) do
+			local best
+			for _, node in pairs(spec.nodes) do
+				if (node.dn or node.name) == name and not node.alloc and not node.ascendancyName and node.path and (not best or #node.path < #best.path or (#node.path == #best.path and node.id < best.id)) then
+					best = node
+				end
+			end
+			local spent = spec:CountAllocNodes()
+			if best and spent + #best.path <= points then
+				spec:AllocNode(best)
+				spec:BuildAllDependsAndPaths()
+				reached = reached + 1
+			end
+		end
+		b.buildFlag = true
+		return reached
 	end
 
 	return ops

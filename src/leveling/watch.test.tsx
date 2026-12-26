@@ -42,7 +42,7 @@ test("asked by itself in play: how the character stands, what is wrong, the wors
   const asked: any[] = [];
   const app = await start((r) => (asked.push(r), low));
   await app.waitFor("id:watch-vitals", { timeout: 15000 });
-  expect(asked).toEqual([{ game: "poe1", tencent: false, name: "Tester", place: { act: 5, areaLevel: 41 } }]);
+  expect(asked).toEqual([{ game: "poe1", tencent: false, name: "Tester", place: { act: 5, areaLevel: 41 }, guide: null }]);
   expect(app.shows("id:watch-resist")).toBe(true);
   expect(app.texts()).toContain("Fire resistance too low: -12%");
   // what the act's end will take from the others
