@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
-import { baseSearch, behind, type Build, type GameRef, type Gear, gearSearch, type GemNotes, gemOffers, gemSearch, type NamedRef, type Now, piecesOf, type Refs, searchJson, type Slot, type Stage, type Terms, uniqueSearch, type Variant, type Words, wordsIn } from "../../../src/leveling/core/builds";
+import { baseSearch, behind, type Build, type GameRef, type Gear, gearSearch, type GemNotes, gemOffers, gemSearch, type NamedRef, type Now, piecesOf, type Refs, saysLevels, searchJson, type Slot, type Stage, type Terms, uniqueSearch, type Variant, type Words, wordsIn } from "../../../src/leveling/core/builds";
 import { giverOf } from "../../../src/leveling/core/planner-file";
 import { type Campaign, nameIn } from "../../../src/leveling/core/campaign";
 import { type BoardCell, linksText, merchantSearch, MOST, onTheWay, pobXml, sheetOf, statLines, treePart } from "../../../src/leveling/core/guide-page";
@@ -208,9 +208,9 @@ export class Guide {
     return { key, title, searched: !!search, picture: c.item && this.picture({ kind, name: c.item.name }), look: c.item?.unique ? "unique" : x.search ? "rare" : "plain" };
   };
 
-  /** When a chapter is: its levels, or what its author says in place of them. */
+  /** When a chapter is: its levels, or what its author says in place of them, in its name or beside it. */
   when(s: Stage): string {
-    return s.when ? this.words(s.when) : this.t.levels(s.from, s.to);
+    return s.when ? this.words(s.when) : saysLevels(s) ? this.t.levels(s.from, s.to) : this.words(s.name);
   }
 
   private gearCard({ gear: x, stage: s, at, item, named }: GearShown): Card {
