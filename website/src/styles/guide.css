@@ -143,11 +143,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .n:hover img, .n[aria-expanded='true'] img { box-shadow: 0 0 0 2px var(--gold); }
 .n.gem img { border: 0; background: none; box-shadow: none; }
 .n.gem:hover img, .n.gem[aria-expanded='true'] img { filter: brightness(1.25); }
-/* pressed, a name is copied: a small mark on its picture says so */
 .n { position: relative; }
-@media (hover: hover) { .copies-it:is(:hover, :focus-visible):not(.item)::after { content: ''; position: absolute; left: calc(1.6em - 11px); top: calc(100% - 15px); width: 18px; height: 18px; border: 1px solid var(--trim-hi); background: #14120d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23d8bd85' stroke-width='1.8'%3E%3Cpath d='M7 7V3h10v10h-4M3 7h10v10H3z'/%3E%3C/svg%3E") center/12px no-repeat; pointer-events: none; } }
-.n.big.copies-it:is(:hover, :focus-visible)::after { left: calc(50% - 40px); top: 50px; }
-.point .n.big.copies-it:is(:hover, :focus-visible)::after { left: -4px; top: 38px; }
 #said { position: fixed; z-index: 160; transform: translateX(-50%); padding: 2px 14px; background: var(--gold); color: var(--ink); font-weight: 700; white-space: nowrap; pointer-events: none; }
 #said:not(.on) { opacity: 0; }
 .n.term { color: inherit; font-weight: inherit; white-space: normal; text-decoration: underline dotted var(--trim-hi); text-underline-offset: 4px; }
