@@ -10,6 +10,7 @@ import Header from '../components/Header.astro';
 import Tree from '../components/Tree.astro';
 import type { Language } from '../lib/copy';
 import { guideCopy } from '../lib/guide-copy';
+import { authorsOf } from '../../../src/leveling/core/guide-page';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
 
 interface Props {
@@ -65,9 +66,10 @@ const ld = [
                     <Tree shapes={g.tree(null, 'start', 300, 230)} alt={t.whole} />
                     <div>
                       <h4><a href={guidePath(language, g.b.id)}>{g.words(g.b.name)}</a></h4>
-                      <p class="kicker">{g.cls(g.b.ascendancy)} · {g.b.patch}</p>
+                      <p class="kicker"><b>{t.game[g.b.game]}</b> · {g.cls(g.b.ascendancy)} · {g.b.patch}</p>
                       <p class="promise">{g.words(g.b.promise)}</p>
                       <p>{g.plain(g.b.suits)}</p>
+                      <p class="checked">{t.credit(authorsOf(g.b).join(t.sep))}</p>
                       <p class="go"><a href={guidePath(language, g.b.id)}>{t.start}</a><a href={`${guidePath(language, g.b.id)}?v=rich`}>{t.rich}</a></p>
                     </div>
                   </li>

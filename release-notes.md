@@ -44,12 +44,13 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   as CSV.
 - The title bar shows what a Divine Orb is worth, and warns when that price is old.
 - Leveling, Build guide: choose a class and a build and read one illustrated guide from the first area to maps, for a
-  league's start or a character with currency: linked sockets, the part of the passive tree each stage takes, the gear on
-  an equipment sheet, which keys to press, what to have before each boss and what commonly goes wrong. It opens at your
-  character's stage with the one thing to do next, game words explain themselves as the pointer rests on them, Whole
-  setup shows a stage on one screen and copies it (as a Path of Building code, too), and gems and gear open on the trade
-  site of your realm. First builds: Ice Shot Deadeye (Path of
-  Exile) and Permafrost Mercenary (Path of Exile 2). They are pages of the website, too, in English and Chinese.
+  league's start or a character with currency: linked sockets, the part of the passive tree each stage takes, the gear
+  on an equipment sheet and when to change it, which keys to press, what to have before each boss, what characters die
+  of, and an example character where its author shared one. Each guide names whose guides it is made from. It opens at
+  your character's stage with the one thing to do next, game words explain themselves as the pointer rests on them,
+  Whole setup shows a stage on one screen and copies it (as a Path of Building code, too), and gems and gear open on the
+  trade site of your realm. First builds: Three-Trigger Deadeye (Path of Exile), Ice Shot Deadeye and Permafrost
+  Mercenary (Path of Exile 2). They are pages of the website, too, in English and Chinese.
 - Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
   Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to

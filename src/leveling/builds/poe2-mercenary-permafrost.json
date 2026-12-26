@@ -4,6 +4,44 @@
   "game": "poe2",
   "patch": "1.0.1",
   "checked": "2026-12-26",
+  "credits": [
+    {
+      "author": "Phandrel",
+      "title": "Permafrost Bolts leveling, season 1.0",
+      "link": "https://kami-labs.fr/en/path-of-exile-2/builds-path-of-exile-2/build-mercenaire-permafrost-leveling-saison-1-0/",
+      "note": {
+        "en": "The campaign: links and passives by act, and the ascendancy for it.",
+        "zh-rCN": "剧情部分：每章的连线、天赋，以及剧情用的升华。"
+      }
+    },
+    {
+      "author": "Chem",
+      "title": "Permafrost Fragmentation Tactician, season 1.0",
+      "link": "https://kami-labs.fr/en/path-of-exile-2/builds-path-of-exile-2/build-mercenaire-permafrost-fragmentation-tactician-saison-1-0/",
+      "note": {
+        "en": "Maps: links, gear, mana, and what a freeze can be spent on, played without trading.",
+        "zh-rCN": "异界部分：连线、装备、魔力、冰冻怎么消耗。出自一个不交易的角色。"
+      }
+    },
+    {
+      "author": "lundburgerr",
+      "title": "Permafrost Bolts, season 1.0",
+      "link": "https://kami-labs.fr/en/path-of-exile-2/builds-path-of-exile-2/build-mercenaire-permafrost-bolts-saison-1-0/",
+      "note": {
+        "en": "Crossbow modifiers, and the two versions of the late links.",
+        "zh-rCN": "弩的词缀，以及后期连线的两种版本。"
+      }
+    },
+    {
+      "author": "aer0",
+      "title": "Permafrost Bolt Witchhunter Build Guide",
+      "link": "https://maxroll.gg/poe2/build-guides/permafrost-bolt-witchhunter-build-guide",
+      "note": {
+        "en": "Defences before harder maps, and when to throw a grenade at a boss.",
+        "zh-rCN": "打高阶图之前的防御，以及什么时候对首领扔榴弹。"
+      }
+    }
+  ],
   "class": "Mercenary",
   "ascendancy": "Tactician",
   "icon": "Permafrost Bolts",
@@ -186,6 +224,10 @@
     {
       "en": "Each explosion sets off one more at every other frozen enemy it reaches, once. Gather a pack before you spend the freeze.",
       "zh-rCN": "爆炸会让范围内其他冻住的怪各炸一次，只传一层。先把怪聚起来再打碎。"
+    },
+    {
+      "en": "Only some crossbows load an additional bolt: {base:Varnished Crossbow} at level 16, {base:Bleak Crossbow} at 62, {base:Engraved Crossbow} at 70. Older guides name others.",
+      "zh-rCN": "只有几种弩能多装一发：16 级的 {base:Varnished Crossbow}、62 级的 {base:Bleak Crossbow}、70 级的 {base:Engraved Crossbow}。旧攻略写的底子已经不对了。"
     }
   ],
   "ascend": [
@@ -479,11 +521,17 @@
             "zh-rCN": "每升几级看一次商人，先看物理伤害。"
           },
           "bases": [
-            "Tense Crossbow"
+            "Tense Crossbow",
+            "Sturdy Crossbow"
           ],
           "instead": {
             "en": "No good drop: buy the vendor's crossbow and use the orbs you have on it.",
             "zh-rCN": "没掉好弩就买商人的，把手上的通货用在它身上。"
+          },
+          "only": "start",
+          "when": {
+            "en": "At level 5 and 10, whatever you have then; the base alone is worth it.",
+            "zh-rCN": "5 级和 10 级各换一把，光底子就值。"
           },
           "search": {
             "category": "weapon.crossbow",
@@ -495,8 +543,7 @@
               "explicit|#% increased Attack Speed (Local)"
             ],
             "atLeast": 1
-          },
-          "only": "start"
+          }
         },
         {
           "at": [
@@ -633,7 +680,8 @@
           "fix": {
             "en": "Cold resistance, and dodge the big swing instead of trading.",
             "zh-rCN": "补冰抗，大招要躲，不要换血。"
-          }
+          },
+          "kills": true
         },
         {
           "problem": {
@@ -813,6 +861,10 @@
             "en": "Without the base, take the crossbow with the highest physical damage and look again in five levels.",
             "zh-rCN": "没有这个底子就用物理伤害最高的，升 5 级再看一次。"
           },
+          "when": {
+            "en": "At level 16, the first with an additional bolt. Keep it until a rare beats it clearly.",
+            "zh-rCN": "16 级就换：第一把能多装一发的弩。稀有弩明显更强之前都用它。"
+          },
           "search": {
             "category": "weapon.crossbow",
             "stats": [
@@ -904,6 +956,17 @@
       "wrong": [
         {
           "problem": {
+            "en": "The act's last boss kills you with lightning.",
+            "zh-rCN": "被章末首领的闪电打死。"
+          },
+          "fix": {
+            "en": "Two pieces with lightning resistance before {area:G2_12}. Freeze, three shots, then leave.",
+            "zh-rCN": "进 {area:G2_12} 前凑两件闪电抗性。冻住打三发就走开。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
             "en": "The boss will not freeze again.",
             "zh-rCN": "首领冻不上第二次。"
           },
@@ -955,6 +1018,12 @@
             "text": {
               "en": "The {gem:Freeze} support on {gem:Permafrost Bolts}",
               "zh-rCN": "{gem:Permafrost Bolts} 连上 {gem:Freeze}"
+            }
+          },
+          {
+            "text": {
+              "en": "Movement speed on the boots",
+              "zh-rCN": "带移速的鞋子"
             }
           }
         ]
@@ -1084,6 +1153,10 @@
             "en": "Physical damage and projectile skill levels.",
             "zh-rCN": "物理伤害和投射物技能等级。"
           },
+          "when": {
+            "en": "When a rare pack no longer freezes in one magazine.",
+            "zh-rCN": "一个弹匣冻不住一波精英时就换。"
+          },
           "search": {
             "category": "weapon.crossbow",
             "stats": [
@@ -1182,6 +1255,17 @@
       "wrong": [
         {
           "problem": {
+            "en": "You die inside a pack that was half frozen.",
+            "zh-rCN": "怪只冻住一半，你死在里面。"
+          },
+          "fix": {
+            "en": "Do not walk in before the front row is white. {gem:Permafrost Bolts} from a step further back, then go in.",
+            "zh-rCN": "前排没变白之前别走进去。退一步先射 {gem:Permafrost Bolts}，再上前。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
             "en": "Tanky monsters survive.",
             "zh-rCN": "厚血怪打不死。"
           },
@@ -1233,6 +1317,12 @@
             "text": {
               "en": "The three crossbow passives",
               "zh-rCN": "三个弩天赋"
+            }
+          },
+          {
+            "text": {
+              "en": "Two pieces with each of fire, cold and lightning {term:resist}",
+              "zh-rCN": "火、冰、电{term:resist}各有两件装备"
             }
           }
         ]
@@ -1354,6 +1444,11 @@
             "en": "A new crossbow for this act.",
             "zh-rCN": "这一章换把新弩。"
           },
+          "only": "start",
+          "when": {
+            "en": "On entering the act: two old crossbows in a row is what makes this act long.",
+            "zh-rCN": "进这一章就换。连续两章不换弩，这一章会特别久。"
+          },
           "search": {
             "category": "weapon.crossbow",
             "stats": [
@@ -1364,8 +1459,7 @@
               "explicit|#% increased Attack Speed (Local)"
             ],
             "atLeast": 2
-          },
-          "only": "start"
+          }
         },
         {
           "at": [
@@ -1463,6 +1557,17 @@
       "wrong": [
         {
           "problem": {
+            "en": "Rare monsters outlast the freeze and hit back.",
+            "zh-rCN": "精英解冻之后反手打死你。"
+          },
+          "fix": {
+            "en": "Two shots, then roll away and freeze again. A third shot does nothing: a rare gives two.",
+            "zh-rCN": "打两发就翻滚离开，再冻一次。精英只能吃两次，第三发没用。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
             "en": "Shots miss at range.",
             "zh-rCN": "远了打不中。"
           },
@@ -1508,6 +1613,12 @@
             "text": {
               "en": "Movement speed on the boots",
               "zh-rCN": "鞋子带移速"
+            }
+          },
+          {
+            "text": {
+              "en": "Life on every piece but the crossbow",
+              "zh-rCN": "除了弩，每件都有生命"
             }
           }
         ]
@@ -1645,6 +1756,14 @@
             "en": "If you buy one thing in the whole campaign, buy this.",
             "zh-rCN": "整个剧情只买一件东西的话，就买它。"
           },
+          "only": "start",
+          "bases": [
+            "Bleak Crossbow"
+          ],
+          "when": {
+            "en": "At level 54 better added damage can roll. At 62 the {base:Bleak Crossbow} has the additional bolt again: that is the one for maps.",
+            "zh-rCN": "54 级起能出更高的附加伤害。62 级的 {base:Bleak Crossbow} 又带多装一发，进异界就用它。"
+          },
           "search": {
             "category": "weapon.crossbow",
             "stats": [
@@ -1655,8 +1774,7 @@
               "explicit|#% increased Attack Speed (Local)"
             ],
             "atLeast": 2
-          },
-          "only": "start"
+          }
         },
         {
           "at": [
@@ -1760,6 +1878,17 @@
         }
       ],
       "wrong": [
+        {
+          "problem": {
+            "en": "{area:G5_16}: the boss kills you in one hit.",
+            "zh-rCN": "{area:G5_16} 的首领一下把你打死。"
+          },
+          "fix": {
+            "en": "Fire and lightning resistance of 60 or more, 75 is better, and a flask that heals at once.",
+            "zh-rCN": "火抗和电抗至少 60，最好 75，再带一瓶立即回复的药剂。"
+          },
+          "kills": true
+        },
         {
           "problem": {
             "en": "You die before anything freezes.",
@@ -1984,6 +2113,10 @@
             "en": "The base matters less than its damage lines: keep a better crossbow of another base.",
             "zh-rCN": "词缀比底子重要，别的底子更好就继续用。"
           },
+          "when": {
+            "en": "At level 70, to the {base:Engraved Crossbow}: the same additional bolt on a stronger base.",
+            "zh-rCN": "70 级换 {base:Engraved Crossbow}：同样多装一发，底子更强。"
+          },
           "search": {
             "category": "weapon.crossbow",
             "stats": [
@@ -2109,6 +2242,28 @@
       "wrong": [
         {
           "problem": {
+            "en": "Maps in which monsters are hard to freeze.",
+            "zh-rCN": "怪物很难冻住的图。"
+          },
+          "fix": {
+            "en": "Read the map: a higher ailment threshold for monsters stops this build. Do not open it.",
+            "zh-rCN": "开图前看词缀：怪物异常状态门槛提高，这个流派就废了。别开。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "You are frozen and die.",
+            "zh-rCN": "你自己被冻住，然后死了。"
+          },
+          "fix": {
+            "en": "A {base:Thawing Charm} on the belt.",
+            "zh-rCN": "腰带上带一个 {base:Thawing Charm}。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
             "en": "Mana, all the time.",
             "zh-rCN": "一直缺魔力。"
           },
@@ -2172,19 +2327,14 @@
               "zh-rCN": "换上 {unique:The Pandemonius}"
             },
             "only": "rich"
+          },
+          {
+            "text": {
+              "en": "A {base:Thawing Charm}",
+              "zh-rCN": "一个 {base:Thawing Charm}"
+            }
           }
         ]
-      },
-      "targets": {
-        "resist": {
-          "fire": 75,
-          "cold": 75,
-          "lightning": 75
-        },
-        "source": {
-          "en": "The cap every source of this build asks for before maps.",
-          "zh-rCN": "参考过的攻略都要求进异界前达到这个上限。"
-        }
       }
     },
     {
@@ -2370,6 +2520,10 @@
           "bases": [
             "Engraved Crossbow"
           ],
+          "when": {
+            "en": "Only for one that is better in all three. Check your mana after it: a stronger crossbow with higher gem levels costs more.",
+            "zh-rCN": "三项都更好才换。换完看一眼魔力：宝石等级高了，消耗也高。"
+          },
           "search": {
             "category": "weapon.crossbow",
             "stats": [
@@ -2513,6 +2667,28 @@
       "wrong": [
         {
           "problem": {
+            "en": "One hit from off the screen.",
+            "zh-rCN": "屏幕外一下打死你。"
+          },
+          "fix": {
+            "en": "Life and evasion before red maps, chaos resistance as high as you can. Damage comes after.",
+            "zh-rCN": "打红图前先堆生命和闪避，混沌抗性尽量高，伤害放后面。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
+            "en": "{gem:Berserk} drains you to death.",
+            "zh-rCN": "开着 {gem:Berserk} 把自己耗死。"
+          },
+          "fix": {
+            "en": "{gem:Vitality II} on {gem:Eternal Rage} offsets it. Turn it off in boss phases with nothing to hit.",
+            "zh-rCN": "{gem:Eternal Rage} 连 {gem:Vitality II} 能抵消。首领打不到的阶段先关掉。"
+          },
+          "kills": true
+        },
+        {
+          "problem": {
             "en": "The build editor shows low damage.",
             "zh-rCN": "构筑编辑器里伤害很低。"
           },
@@ -2567,17 +2743,6 @@
             }
           }
         ]
-      },
-      "targets": {
-        "resist": {
-          "fire": 75,
-          "cold": 75,
-          "lightning": 75
-        },
-        "source": {
-          "en": "The cap every source of this build asks for before maps.",
-          "zh-rCN": "参考过的攻略都要求进异界前达到这个上限。"
-        }
       }
     }
   ],

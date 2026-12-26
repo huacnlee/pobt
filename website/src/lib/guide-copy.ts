@@ -83,6 +83,17 @@ export interface GuideCopy {
   given: (quest: string, act: string) => string;
   sold: (npc: string, quest: string, act: string) => string;
   traded: string;
+  transfigured: string;
+  credit: (authors: string) => string;
+  credits: string;
+  by: string;
+  kills: string;
+  change: string;
+  refund: string;
+  mastery: string;
+  targets: { life: string; energyShield: string; suppress: string; mana: string; accuracyOverLife: string; dps: string };
+  sample: string;
+  sampleAt: (level: number, life: string, dps: string, pob: string) => string;
   uncut: (n: number, kind: "skill" | "support" | "spirit") => string;
   fromAscendancy: string;
   act: (act: string) => string;
@@ -172,6 +183,17 @@ export const guideCopy: Record<Language, GuideCopy> = {
     given: (quest, act) => `Reward of ${quest}, ${act}`,
     sold: (npc, quest, act) => `${npc} sells it after ${quest}, ${act}`,
     traded: "From other players",
+    transfigured: "The Labyrinth, or other players",
+    credit: (authors) => `Made from the guides of ${authors}`,
+    credits: "Credits",
+    by: "by",
+    kills: "Kills you",
+    change: "When to change it:",
+    refund: "Refund",
+    mastery: "Mastery",
+    targets: { life: "Life", energyShield: "Energy shield", suppress: "Spell suppression", mana: "Free mana", accuracyOverLife: "Accuracy above life", dps: "Damage per second" },
+    sample: "A character to compare with",
+    sampleAt: (level, life, dps, pob) => `Level ${level}, ${life} life, ${dps} damage per second by Path of Building ${pob}`,
     uncut: (n, kind) => `Uncut ${kind === "spirit" ? "Spirit" : kind} gem of level ${n} or more`,
     fromAscendancy: "Given by the ascendancy",
     act: (act) => `Act ${act}`,
@@ -259,6 +281,17 @@ export const guideCopy: Record<Language, GuideCopy> = {
     given: (quest, act) => `${act}任务“${quest}”奖励`,
     sold: (npc, quest, act) => `${act}任务“${quest}”后，${npc}出售`,
     traded: "向其他玩家购买",
+    transfigured: "帝王试炼，或向其他玩家购买",
+    credit: (authors) => `根据 ${authors} 的攻略整理`,
+    credits: "攻略出处",
+    by: "作者",
+    kills: "致死",
+    change: "什么时候换：",
+    refund: "洗掉",
+    mastery: "专精",
+    targets: { life: "生命", energyShield: "能量护盾", suppress: "法术压制", mana: "未保留魔力", accuracyOverLife: "命中高于生命", dps: "每秒伤害" },
+    sample: "参考角色",
+    sampleAt: (level, life, dps, pob) => `${level} 级，${life} 生命，每秒伤害 ${dps}（Path of Building ${pob} 计算）`,
     uncut: (n, kind) => `${n} 级或以上未切割的${kind === "spirit" ? "精魂" : kind === "support" ? "辅助" : "技能"}宝石`,
     fromAscendancy: "升华天赋给予",
     act: (act) => `第 ${act} 章`,

@@ -1,6 +1,6 @@
 // What a build guide's page is made of, for the app (../BuildGuide.tsx) and the website (website/src/pages/guides): what
 // is new in a stage, the part of the passive tree to draw, the texts to copy. No NSH in it.
-import { type Build, type GameRef, type Gear, type LinkGroup, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Variant, VARIANTS } from "./builds";
+import { type Build, type GameRef, type Gear, type LinkGroup, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Targets, type Variant, VARIANTS } from "./builds";
 
 export const linksOf = (s: Stage, v: Variant): LinkGroup[] => shownIn(s.links, v);
 
@@ -24,6 +24,23 @@ export const mainLink = (s: Stage, v: Variant): LinkGroup => linksOf(s, v)[0]!;
 
 /** What a stage's ascendancy passives are, in the order they are taken; those of stages before it are had. */
 export const ascendIn = (b: Build, s: Stage) => b.ascend.filter((a) => a.stage === s.id);
+
+/** The authors a guide is made from, each once. */
+export const authorsOf = (b: Build): string[] => [...new Set(b.credits.map((c) => c.author))];
+
+export type TargetKey = "fire" | "cold" | "lightning" | "chaos" | "life" | "energyShield" | "suppress" | "mana" | "accuracyOverLife" | "dps";
+/** What a stage asks a character to have, in the order shown, each as it is read; accuracy above life has no number. */
+export function targetsOf(t: Targets | undefined): { key: TargetKey; value: string }[] {
+  if (!t) return [];
+  const number = (n: number) => n.toLocaleString("en-US");
+  const out: { key: TargetKey; value: string }[] = (["fire", "cold", "lightning", "chaos"] as const).flatMap((key) => (t.resist?.[key] === undefined ? [] : [{ key, value: `${t.resist[key]}%` }]));
+  for (const key of ["life", "energyShield"] as const) if (t[key] !== undefined) out.push({ key, value: number(t[key]) });
+  if (t.suppress !== undefined) out.push({ key: "suppress", value: `${t.suppress}%` });
+  if (t.mana !== undefined) out.push({ key: "mana", value: number(t.mana) });
+  if (t.accuracyOverLife) out.push({ key: "accuracyOverLife", value: "" });
+  if (t.dps) out.push({ key: "dps", value: number(t.dps.value) });
+  return out;
+}
 
 // ---- the equipment sheet
 
@@ -60,9 +77,15 @@ export function sheetOf(b: Build, refs: GameRef, s: Stage, v: Variant): SheetPla
 
 // ---- the tree
 
-/** The passives a character has by a stage's end: those of the stages before, and those it adds. */
+/** The passives a character has by a stage's end: those of the stages before that it does not refund, and those it adds. */
 export function takenBy(b: Build, route: Route, s: Stage, v: Variant): { had: number[]; now: number[] } {
-  return { had: before(b, s).flatMap((x) => route.taken[v][x.id]!), now: route.taken[v][s.id]! };
+  let had: number[] = [];
+  for (const x of [...before(b, s), s]) {
+    const gone = route.refunded[v][x.id] ?? [];
+    had = had.filter((id) => !gone.includes(id));
+    if (x !== s) had.push(...route.taken[v][x.id]!);
+  }
+  return { had, now: route.taken[v][s.id]! };
 }
 
 export interface TreePart {
@@ -140,10 +163,12 @@ export function pobXml(b: Build, refs: GameRef, v: Variant, shown: Stage, title:
   const specs = b.stages.map((s) => {
     const { had, now } = takenBy(b, route, s, v);
     const asc = route.ascended[s.id]!;
-    const nodes = [route.start, ...had, ...now, ...asc].join(",");
+    const masteries = route.masteries[v][s.id] ?? [];
+    const nodes = [route.start, ...had, ...now, ...asc, ...masteries.map(([node]) => node)].join(",");
+    const effects = masteries.length ? ` masteryEffects="${masteries.map((m) => `{${m.join(",")}}`).join(",")}"` : "";
     const own = asc.length ? cls.ascendancy : 0;
     const id = b.game === "poe2" ? ` classInternalId="${cls.class}"${own ? ` ascendancyInternalId="${cls.id}"` : ""}` : "";
-    return `<Spec title="${escape(title(s))}" treeVersion="${refs.tree}" classId="${cls.class}" ascendClassId="${own}"${id} nodes="${nodes}"></Spec>`;
+    return `<Spec title="${escape(title(s))}" treeVersion="${refs.tree}" classId="${cls.class}" ascendClassId="${own}"${id} nodes="${nodes}"${effects}></Spec>`;
   });
   const sets = b.stages.map((s, i) => {
     const groups = pobLinks(refs, s, v).map((l) => {

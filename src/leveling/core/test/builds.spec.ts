@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import { type Build, faultsOf, gearSearch, gemAct, gemSearch, namedIn, piecesOf, type Refs, searchJson, shownIn, stageAt, stepsIn, type Terms, type GemNotes, VARIANTS, wordsIn } from "../builds";
-import { gemLevel, goneGems, newGems, pobCode, pobXml, sheetOf, treePart } from "../guide-page";
+import { authorsOf, gemLevel, goneGems, newGems, pobCode, pobXml, sheetOf, takenBy, targetsOf, treePart } from "../guide-page";
 import type { Campaign } from "../campaign";
 
 const leveling = join(import.meta.dir, "../..");
@@ -15,7 +15,7 @@ const refs = json<Refs>("data/builds-ref.json");
 const campaigns = { poe1: json<Campaign>("data/poe1.json"), poe2: json<Campaign>("data/poe2.json") };
 const terms = json<Terms>("data/terms.json");
 const guides = files.map((f) => ({ f, b: json<Build>(`builds/${f}`) }));
-const deadeye = guides.find((g) => g.b.id === "poe1-deadeye-ice-shot")!.b;
+const deadeye = guides.find((g) => g.b.id === "poe1-deadeye-one-arrow-three-links")!.b;
 const permafrost = guides.find((g) => g.b.id === "poe2-mercenary-permafrost")!.b;
 const faults = (b: Build) => faultsOf(b, refs[b.game], campaigns[b.game], terms).join("\n");
 /** A guide with one thing changed. */
@@ -53,11 +53,11 @@ describe("a fault is found", () => {
   });
   test("a gem before its level, or before the act that gives it", () => {
     expect(changed(deadeye, (b) => (b.stages[0]!.links[0]!.gems[1] = "Trinity"))).toContain("Trinity asks for level 18");
-    expect(changed(deadeye, (b) => (b.stages[1]!.links[0]!.gems[1] = "Returning Projectiles"))).toContain("Returning Projectiles is first had in act 4");
+    expect(changed(deadeye, (b) => (b.stages[1]!.links[0]!.gems[1] = "Artillery Ballista"))).toContain("Artillery Ballista asks for level 28");
     expect(changed(permafrost, (b) => b.stages[0]!.links.push({ gems: ["Berserk"], role: b.name }))).toContain("Berserk asks for level");
   });
   test("a link that cannot be: a gem twice, a support first, too many sockets", () => {
-    expect(changed(deadeye, (b) => b.stages[0]!.links[0]!.gems.push("Momentum"))).toContain("a gem twice");
+    expect(changed(deadeye, (b) => b.stages[0]!.links[0]!.gems.push("Mirage Archer"))).toContain("a gem twice");
     expect(changed(permafrost, (b) => b.stages[0]!.links[0]!.gems.reverse())).toContain("a skill, then its supports");
     expect(changed(deadeye, (b) => b.stages.at(-1)!.links.push(...b.stages.at(-1)!.links))).toContain("a character has 24 sockets");
   });
@@ -68,7 +68,8 @@ describe("a fault is found", () => {
   });
   test("a text of one language, or that names another thing in it", () => {
     expect(changed(deadeye, (b) => (b.summary["zh-rCN"] = ""))).toContain("no zh-rCN text");
-    expect(changed(deadeye, (b) => (b.stages[0]!.goal["zh-rCN"] = "拿到 {gem:Ice Shot}"))).toContain("in Chinese");
+    expect(changed(deadeye, (b) => (b.stages[0]!.goal["zh-rCN"] = "拿到 {gem:Pierce}"))).toContain("in Chinese");
+    expect(changed(deadeye, (b) => (b.promise = { en: "{gem:Pierce}", "zh-rCN": "{gem:Pierce}" }))).toContain("a title names nothing");
     expect(changed(deadeye, (b) => (b.stages[0]!.steps[0]!.text = { en: "{area:9_9_9}", "zh-rCN": "{area:9_9_9}" }))).toContain("area: 9_9_9");
   });
   test("a unique with nothing in its place, a place that is none, a stage with nothing to check", () => {
@@ -77,6 +78,12 @@ describe("a fault is found", () => {
     expect(changed(permafrost, (b) => (b.stages[0]!.ready.have = []))).toContain("ready: none in the variant start");
     expect(changed(permafrost, (b) => (b.first = b.first.filter((f) => f.only === "rich")))).toMatch(/^$|first: none in the variant start/);
     expect(changed(permafrost, (b) => (b.ascend[0]!.stage = "act9"))).toContain("no stage act9");
+  });
+  test("a guide that does not say whose it is made from, or an example that is nobody's", () => {
+    expect(changed(deadeye, (b) => (b.credits = []))).toContain("whose guides is it made from?");
+    expect(changed(deadeye, (b) => delete (b as Partial<Build>).credits)).toContain('no "credits"');
+    expect(changed(deadeye, (b) => (b.credits[0]!.link = "bilibili"))).toContain("an author, a title, a link and a note");
+    expect(changed(deadeye, (b) => (b.stages.find((s) => s.sample)!.sample!.by = "nobody"))).toContain("nobody is not in the credits");
   });
   test("a key the format does not have", () => {
     expect(changed(deadeye, (b) => ((b as unknown as Record<string, unknown>).video = "x"))).toContain('"video" is not of the format');
@@ -95,8 +102,8 @@ test("the stage a character is at", () => {
   // behind in levels, the act says; past the campaign, the level
   expect(stageAt(deadeye, 20, "3").id).toBe("act3");
   expect(stageAt(deadeye, 60, "8").id).toBe("act6");
-  expect(stageAt(deadeye, 72, undefined).id).toBe("maps");
-  expect(stageAt(deadeye, 97, undefined).id).toBe("late");
+  expect(stageAt(deadeye, 72, undefined).id).toBe("t1");
+  expect(stageAt(deadeye, 97, undefined).id).toBe("mid");
   expect(stageAt(deadeye, null, undefined).id).toBe("act1");
   // an act the guide does not cover: the level says
   expect(stageAt(permafrost, 55, "unknown").id).toBe("act5");
@@ -110,7 +117,8 @@ test("a stage's steps in an area", () => {
 test("what is searched on the trade site", () => {
   const { gems } = refs.poe1;
   expect(gemSearch("poe1", "Trinity", gems.Trinity!)).toEqual({ type: "Trinity Support" });
-  expect(gemSearch("poe1", "Ice Shot", gems["Ice Shot"]!)).toEqual({ type: "Ice Shot" });
+  expect(gemSearch("poe1", "Barrage Support", gems["Barrage Support"]!)).toEqual({ type: "Barrage Support" });
+  expect(gemSearch("poe1", "Lightning Arrow", gems["Lightning Arrow"]!)).toEqual({ type: "Lightning Arrow" });
   expect(gemSearch("poe2", "Ice Bite I", refs.poe2.gems["Ice Bite I"]!)).toEqual({ type: "Ice Bite I" });
   const boots = shownIn(deadeye.stages[2]!.gear, "start").find((g) => g.search?.category === "armour.boots")!;
   const { query, sort } = JSON.parse(searchJson(gearSearch(refs.poe1, boots.search!, 33)));
@@ -123,8 +131,14 @@ test("what is searched on the trade site", () => {
 
 test("the act a class first has a gem in", () => {
   const { gems } = refs.poe1;
-  expect(gemAct(campaigns.poe1, gems["Manaforged Arrows"]!.id, "Ranger")).toBe("1");
-  expect(gemAct(campaigns.poe1, gems["Returning Projectiles"]!.id, "Ranger")).toBe("4");
+  expect(gemAct(campaigns.poe1, gems["Manaforged Arrows"]!.offered, "Ranger")).toBe("1");
+  expect(gemAct(campaigns.poe1, gems["Returning Projectiles"]!.offered, "Ranger")).toBe("4");
+  // made anew by the game, still offered by its first id
+  expect(gems["Arctic Armour"]!.offered).not.toBe(gems["Arctic Armour"]!.id);
+  expect(gemAct(campaigns.poe1, gems["Arctic Armour"]!.offered, "Ranger")).toBe("2");
+  // another form of a gem has that gem's id, and is not what the quest gives
+  expect(gems["Elemental Hit of the Spectrum"]).toMatchObject({ transfigured: true });
+  expect(gemAct(campaigns.poe1, gems["Elemental Hit of the Spectrum"]!.offered, "Ranger")).toBeNull();
 });
 
 // ---- what its page is made of (guide-page.ts)
@@ -148,9 +162,42 @@ describe("a stage's page", () => {
     });
 });
 
+test("what a stage refunds is gone from it on, with its mastery's place kept to those still had", () => {
+  const route = refs.poe1.routes[deadeye.id]!;
+  const id = (n: string) => refs.poe1.passives[n]!.node;
+  const by = (stage: string) => {
+    const { had, now } = takenBy(deadeye, route, deadeye.stages.find((s) => s.id === stage)!, "start");
+    return [...had, ...now];
+  };
+  expect(by("t6")).toContain(id("Precise Technique"));
+  for (const stage of ["crit", "mid"]) {
+    for (const n of ["Precise Technique", "Point Blank", "Graceful Assault"]) expect(by(stage)).not.toContain(id(n));
+    expect(by(stage)).toContain(id("King of the Hill"));
+  }
+  expect(new Set(by("mid")).size).toBe(by("mid").length);
+  expect(route.masteries.start.act3).toBeUndefined();
+  expect(route.masteries.start.act4).toHaveLength(1);
+  expect(pobXml(deadeye, refs.poe1, "start", deadeye.stages[0]!, (s) => s.id)).toMatch(/title="act4"[^>]* masteryEffects="\{\d+,\d+\}"/);
+});
+
+test("what a stage asks for, as it is read", () => {
+  expect(targetsOf(undefined)).toEqual([]);
+  const source = { en: "a", "zh-rCN": "甲" };
+  expect(targetsOf({ resist: { fire: 75, chaos: 0 }, life: 3500, suppress: 98, mana: 110, accuracyOverLife: true, dps: { value: 1200000, stat: "CombinedDPS", pob: "2.69.1" }, source })).toEqual([
+    { key: "fire", value: "75%" },
+    { key: "chaos", value: "0%" },
+    { key: "life", value: "3,500" },
+    { key: "suppress", value: "98%" },
+    { key: "mana", value: "110" },
+    { key: "accuracyOverLife", value: "" },
+    { key: "dps", value: "1,200,000" },
+  ]);
+  expect(authorsOf(deadeye)).toEqual(["ksc小波"]);
+});
+
 test("a build code holds its text as zlib reads it, also past one block of it", () => {
   for (const text of ["", "<a>冰</a>", pobXml(permafrost, refs.poe2, "rich", permafrost.stages[0]!, (s) => s.name["zh-rCN"]), "x".repeat(140000)])
     expect(inflateSync(Buffer.from(pobCode(text), "base64url")).toString("utf8")).toBe(text);
-  expect(gemLevel(refs.poe1, "Ice Shot", 1)).toBe(1);
-  expect(gemLevel(refs.poe1, "Ice Shot", 100)).toBe(20);
+  expect(gemLevel(refs.poe1, "Lightning Arrow", 1)).toBe(1);
+  expect(gemLevel(refs.poe1, "Lightning Arrow", 100)).toBe(20);
 });

@@ -80,6 +80,12 @@ describe("a guide's page", () => {
         expect(ld.map((x) => x["@type"])).toEqual(["Article", "BreadcrumbList"]);
         // nothing said that nobody said
         for (const k of ["author", "aggregateRating", "review", "datePublished"]) expect(ld[0]).not.toHaveProperty(k);
+        // whose guides it is made from: read on the page, and as what it is based on
+        expect((ld[0]!.isBasedOn as { url: string; author: { name: string } }[]).map((x) => [x.url, x.author.name])).toEqual(b.credits.map((c) => [c.link, c.author]));
+        for (const c of b.credits) {
+          expect(html).toContain(`href="${c.link}"`);
+          expect(decode(html)).toContain(c.author);
+        }
         const host = lang === "en" ? "https://www.pathofexile.com" : "https://poe.game.qq.com";
         const trade = [...html.matchAll(/<a class="trade"[^>]*?href="([^"]+)"/g)].map((m) => new URL(decode(m[1]!)));
         expect(trade.length).toBeGreaterThan(20);

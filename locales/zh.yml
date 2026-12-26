@@ -717,6 +717,22 @@ leveling:
     given: "%{act}任务“%{quest}”奖励"
     sold: "%{act}任务“%{quest}”后，%{npc}出售"
     traded: 向其他玩家购买
+    transfigured: 帝王试炼，或向其他玩家购买
+    credit: "根据 %{authors} 的攻略整理"
+    credits: 攻略出处
+    original: 看原文
+    kills: 致死
+    change: 什么时候换：
+    refund: 洗掉
+    mastery: 专精
+    life: 生命
+    energyShield: 能量护盾
+    suppress: 法术压制
+    mana: 未保留魔力
+    accuracyOverLife: 命中高于生命
+    dps: 每秒伤害
+    sample: 参考角色
+    sampleAt: "%{level} 级，%{life} 生命，每秒伤害 %{dps}（Path of Building %{pob} 计算）"
     uncutSkill: "%{n} 级或以上未切割的技能宝石"
     uncutSpirit: "%{n} 级或以上未切割的精魂宝石"
     uncutSupport: "%{n} 级或以上未切割的辅助宝石"

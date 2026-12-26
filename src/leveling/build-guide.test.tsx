@@ -28,20 +28,23 @@ const start = (opts: { game?: "Poe1" | "Poe2"; logs?: string; locale?: string; s
       },
     },
   });
-const RANGER = { poe1: { build: "poe1-deadeye-ice-shot", variant: "start", stage: null }, poe2: { build: null, variant: "start", stage: null } };
+const RANGER = { poe1: { build: "poe1-deadeye-one-arrow-three-links", variant: "start", stage: null }, poe2: { build: null, variant: "start", stage: null } };
 const MERCENARY = { poe1: { build: null, variant: "start", stage: null }, poe2: { build: "poe2-mercenary-permafrost", variant: "start", stage: null } };
 
 test("with no log: a build is chosen, its variant and stages read, a step ticked", async () => {
   const app = await start();
   await app.waitFor("id:view-guide", { timeout: 15000 });
   await app.press("id:view-guide");
-  await app.waitFor("id:build-poe1-deadeye-ice-shot", { timeout: 5000 });
-  await app.press("id:build-poe1-deadeye-ice-shot");
+  await app.waitFor("id:build-poe1-deadeye-one-arrow-three-links", { timeout: 5000 });
+  await app.press("id:build-poe1-deadeye-one-arrow-three-links");
   await app.waitFor("id:build-guide", { timeout: 5000 });
   const texts = app.texts();
-  expect(texts).toContain("Ice Shot Deadeye, one button");
+  expect(texts).toContain("Three-Trigger Deadeye");
   expect(texts).toContain("Level 1 to 12");
   expect(texts).toContain("Galvanic Arrow");
+  // whose guide it is made from, with a way to it
+  expect(texts).toContain("Made from the guides of ksc小波");
+  expect(app.shows("id:build-credits")).toBe(true);
   // where a gem comes from, by the class's own quests
   expect(texts.some((s) => s.includes("Manaforged Arrows: reward of The Caged Brute, Act 1"))).toBe(true);
   // a league's start names bases, not the uniques bought with currency
@@ -59,9 +62,17 @@ test("with no log: a build is chosen, its variant and stages read, a step ticked
   await app.waitUntil(() => !app.texts().includes("Untick all steps"), { timeout: 3000 });
   await app.press("id:variant-rich");
   await app.waitFor("id:buy-Silverbranch", { timeout: 3000 });
-  await app.press("id:stage-late");
-  await app.waitFor("id:buy-Crystallised Omniscience", { timeout: 3000 });
-  expect(app.texts()).toContain("Vaal Ice Shot");
+  // what a stage asks for, an example of its character, what to refund, and what characters die of
+  await app.press("id:stage-t1");
+  await app.waitFor("Free mana 110", { timeout: 3000 });
+  expect(app.texts()).toContain("Accuracy above life");
+  expect(app.texts()).toContain("Kills you");
+  await app.press("id:stage-crit");
+  await app.waitFor("id:buy-Hyrri's Truth", { timeout: 3000 });
+  expect(app.shows("id:build-sample")).toBe(true);
+  expect(app.texts()).toContain("Refund");
+  await app.press("id:stage-mid");
+  await app.waitFor("id:buy-The Fledgling", { timeout: 3000 });
   // the whole setup on one screen opens over the stage, and is copied as a Path of Building code of every stage
   expect(app.shows("id:build-setup")).toBe(false);
   await app.press("id:show-setup");
@@ -70,13 +81,13 @@ test("with no log: a build is chosen, its variant and stages read, a step ticked
   await app.waitFor("Copied", { timeout: 3000 });
   expect(app.shows("id:build-steps")).toBe(true);
   // kept for the next run
-  expect(JSON.parse(app.storage()["leveling.build"]!)).toMatchObject({ view: "guide", brief: true, done: [], poe1: { build: "poe1-deadeye-ice-shot", variant: "rich", stage: "late" } });
+  expect(JSON.parse(app.storage()["leveling.build"]!)).toMatchObject({ view: "guide", brief: true, done: [], poe1: { build: "poe1-deadeye-one-arrow-three-links", variant: "rich", stage: "mid" } });
 });
 
 test("beside the campaign: the player's stage, the steps of their area, and the guide opens there", async () => {
   const app = await start({ logs: COAST, chosen: { ...RANGER, view: "campaign" } });
   await app.waitFor("id:build-now", { timeout: 15000 });
-  await app.waitFor("Ice Shot Deadeye, one button · Act 1", { timeout: 5000 });
+  await app.waitFor("Three-Trigger Deadeye · Act 1", { timeout: 5000 });
   // The Tidal Island's page has the guide's step there
   await app.press("id:route-1_1_2a");
   await app.waitFor("label:The Tidal Island: kill Hailrake for Mirage Archer.", { timeout: 5000 });

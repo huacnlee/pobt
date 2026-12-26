@@ -14,7 +14,7 @@ import Links from '../components/Links.astro';
 import Slot from '../components/Slot.astro';
 import Tree from '../components/Tree.astro';
 import { type Build, shownIn, type Stage, type Variant, VARIANTS } from '../../../src/leveling/core/builds';
-import { ascendIn, goneGems, newGems, sheetOf, type SheetPlace } from '../../../src/leveling/core/guide-page';
+import { ascendIn, authorsOf, goneGems, newGems, sheetOf, type SheetPlace, targetsOf } from '../../../src/leveling/core/guide-page';
 import type { Language } from '../lib/copy';
 import { anchor, Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
 import { LEAGUES } from '../lib/leagues';
@@ -61,6 +61,7 @@ const contents = [
   { id: 'why', text: t.why },
   { id: 'compare', text: t.compare },
   { id: 'judge', text: t.judge },
+  { id: 'credits', text: t.credits },
   { id: 'unverified', text: t.unverified },
   { id: 'reference', text: t.reference },
 ];
@@ -77,6 +78,7 @@ const ld = [
     mainEntityOfPage: abs(paths[language]),
     image: abs(picture),
     dateModified: b.checked,
+    isBasedOn: b.credits.map((c) => ({ '@type': 'CreativeWork', name: c.title, url: c.link, author: { '@type': 'Person', name: c.author } })),
     about: { '@type': 'VideoGame', name: t.game[b.game] },
     publisher: { '@type': 'Organization', name: 'POBT', url: abs(base), logo: abs(`${base}favicon.png`) },
   },
@@ -118,6 +120,7 @@ const small = (p: SheetPlace) => p.gear !== null;
           <h1>{name}</h1>
           <p class="promise">{words(b.promise)}</p>
           <p class="lead" set:html={rich(b.summary)} />
+          <p class="credit"><a href={b.credits[0]!.link} rel="noopener">{t.credit(authorsOf(b).join(t.sep))}</a></p>
           <p class="checked">{t.checked(b.patch, b.checked)}</p>
         </div>
         <dl class="facts">
@@ -263,6 +266,8 @@ const small = (p: SheetPlace) => p.gear !== null;
                       ))}
                     </p>
                     <p>{p.anoint && <b>{t.anoint}. </b>}<Fragment set:html={rich(p.why)} /></p>
+                    {p.masteries?.map((m) => <p><b>{t.mastery}</b> <span set:html={rich(m.text)} /></p>)}
+                    {p.drop && <p class="names"><b>{t.refund}</b>{p.drop.map((n) => <span set:html={g.chip({ kind: 'passive', name: n })} />)}</p>}
                   </li>
                 ))}
                 {ascend.map((a) => (
@@ -293,6 +298,7 @@ const small = (p: SheetPlace) => p.gear !== null;
                           {(x.bases ?? []).map((n) => <li><Fragment set:html={g.chip({ kind: 'base', name: n })} /> <small>{t.level(g.level(n))}</small> <a class="trade" {...g.buyItem(n)} aria-label={`${t.buy}: ${g.item(n)}`}>{t.buy}</a></li>)}
                         </ul>
                       )}
+                      {x.when && <p class="when"><b>{t.change}</b> <span set:html={rich(x.when)} /></p>}
                       {x.instead && <p class="instead"><b>{t.instead}</b> <span set:html={rich(x.instead)} /></p>}
                     </li>
                   ))}
@@ -305,17 +311,20 @@ const small = (p: SheetPlace) => p.gear !== null;
                 <ul class="ticks">
                   {s.ready.have.map((h, i) => <li data-only={h.only}><input type="checkbox" class="js" id={`${s.id}-ready-${i}`} data-ready={`${s.id}/${i}`} /><label for={`${s.id}-ready-${i}`} set:html={rich(h.text)} /></li>)}
                 </ul>
-                {s.targets?.resist && (
+                {s.targets && (
                   <p class="targets">
-                    {(['fire', 'cold', 'lightning', 'chaos'] as const).filter((k) => s.targets!.resist![k] !== undefined).map((k) => <span class={k}>{t.resist[k]} {s.targets!.resist![k]}%</span>)}
+                    {targetsOf(s.targets).map((x) => <span class={x.key}>{x.key in t.resist ? t.resist[x.key as keyof typeof t.resist] : t.targets[x.key as keyof typeof t.targets]} {x.value}</span>)}
                     <small set:html={rich(s.targets.source)} />
                   </p>
+                )}
+                {s.sample && (
+                  <p class="sample"><b>{t.sample}</b> <a href={s.sample.link} rel="noopener">{s.sample.by}</a><br />{t.sampleAt(s.sample.level, s.sample.life.toLocaleString('en-US'), s.sample.dps.value.toLocaleString('en-US'), s.sample.dps.pob)}<br /><small set:html={rich(s.sample.note)} /></p>
                 )}
               </div>
 
               <h3 id={`${s.id}-wrong`}>{t.wrong}</h3>
               <dl class="wrong">
-                {s.wrong.map((w) => <div data-only={w.only}><dt set:html={rich(w.problem)} /><dd set:html={rich(w.fix)} /></div>)}
+                {s.wrong.map((w) => <div data-only={w.only}><dt>{w.kills && <b class="kills">{t.kills}</b>}<Fragment set:html={rich(w.problem)} /></dt><dd set:html={rich(w.fix)} /></div>)}
               </dl>
             </section>
           ))}
@@ -342,6 +351,11 @@ const small = (p: SheetPlace) => p.gear !== null;
               {b.strengths.map((x) => <li class="up" set:html={rich(x)} />)}
               {b.weaknesses.map((x) => <li class="down" set:html={rich(x)} />)}
             </ul>
+          </section>
+
+          <section id="credits">
+            <h2>{t.credits}</h2>
+            <dl class="reasons">{b.credits.map((c) => <div><dt>{c.author}{language === 'en' ? ': ' : '：'}<a href={c.link} rel="noopener">{c.title}</a></dt><dd set:html={rich(c.note)} /></div>)}</dl>
           </section>
 
           <section id="unverified">

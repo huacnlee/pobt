@@ -3,15 +3,15 @@
 // readers: at the top what to do next and why; the whole setup on one screen, to copy, is a press away; every word of
 // the game explains itself as the pointer rests. Beside the campaign, `BuildNow` says what the build does in the act the
 // player is in.
-import { Clipboard, computed, effect, type JSX, signal, Text, untracked, View } from "nsh";
+import { Clipboard, computed, effect, type JSX, openUrl, signal, Text, untracked, View } from "nsh";
 import { t } from "nsh/i18n";
 import { appGame, chooseAppGame } from "../app-settings";
 import { GameArt, needArt } from "../editor/art";
 import { tr } from "../editor/i18n";
 import { Badge, Button, Card, Checkbox, Empty, Framed, HoverCard, Icon, type IconName, Row, Rule, Segmented, Spinner, toast } from "../ui";
-import { baseSearch, type Build, type Gear, gearSearch, type LinkGroup, shownIn, type Stage, stageAt, type Step, stepsIn, uniqueSearch, VARIANTS, type Words } from "./core/builds";
+import { baseSearch, type Build, type Gear, gearSearch, type LinkGroup, type Sample, shownIn, type Stage, stageAt, type Step, stepsIn, uniqueSearch, VARIANTS, type Words } from "./core/builds";
 import type { Campaign } from "./core/campaign";
-import { ascendIn, goneGems, linksOf, linksText, mainLink, newGems, pobCode, pobXml, sheetOf } from "./core/guide-page";
+import { ascendIn, authorsOf, goneGems, linksOf, linksText, mainLink, newGems, pobCode, pobXml, sheetOf, type TargetKey, targetsOf } from "./core/guide-page";
 import { askedStage, buildOf, builds, buy, choose, gameName, keep, kept, refs, stepKey, tick, tradeUrl, untickAll } from "./build-choice";
 import { type Context, GemCard, gemName, ItemTile, Lines, PassiveTile, plain, Rich, Sheet, Sockets, sourceOf, TreeArt, TreePicture, words } from "./build-parts";
 import type { GameId, Watched } from "./store";
@@ -104,6 +104,16 @@ function GearRow(props: { c: Context; gear: Gear; level: number | null }) {
           <Each of={items()} key={(i) => i.name}>{(i) => <ItemTile c={props.c} name={i().name} unique={i().unique} />}</Each>
         </View>
       </If>
+      <If when={props.gear.when}>
+        {(w) => (
+          <View class="flex-row items-start gap-2">
+            <Text class="text-sm font-medium text-muted-foreground">{t("leveling.build.change")}</Text>
+            <View class="flex-1">
+              <Rich c={props.c} text={w()} class="text-sm text-foreground" />
+            </View>
+          </View>
+        )}
+      </If>
       <If when={props.gear.instead}>
         {(w) => (
           <View class="flex-row items-start gap-2">
@@ -159,7 +169,34 @@ function Ascend(props: { c: Context; list: Build["ascend"] }) {
   );
 }
 
-const RESIST = ["fire", "cold", "lightning", "chaos"] as const;
+const targetName = (k: TargetKey): string => {
+  if (k === "fire") return t("leveling.build.fire");
+  if (k === "cold") return t("leveling.build.cold");
+  if (k === "lightning") return t("leveling.build.lightning");
+  if (k === "chaos") return t("leveling.build.chaos");
+  if (k === "life") return t("leveling.build.life");
+  if (k === "energyShield") return t("leveling.build.energyShield");
+  if (k === "suppress") return t("leveling.build.suppress");
+  if (k === "mana") return t("leveling.build.mana");
+  if (k === "accuracyOverLife") return t("leveling.build.accuracyOverLife");
+  return t("leveling.build.dps");
+};
+
+/** A character as its author shared it, to compare one's own with. */
+function SampleRow(props: { c: Context; sample: Sample }) {
+  const x = () => props.sample;
+  const n = (v: number) => v.toLocaleString("en-US");
+  return (
+    <View class="gap-1 border-t border-border pt-3" testID="build-sample">
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Text class="text-sm font-semibold text-foreground">{t("leveling.build.sample")}</Text>
+        <Button label={x().by} icon="external-link" size="sm" variant="ghost" onPress={() => openUrl(x().link)} />
+      </View>
+      <Text class="text-sm text-foreground">{t("leveling.build.sampleAt", { level: x().level, life: n(x().life), dps: n(x().dps.value), pob: x().dps.pob })}</Text>
+      <Rich c={props.c} text={x().note} class="text-sm text-muted-foreground" />
+    </View>
+  );
+}
 
 function StageBody(props: { c: Context; stage: Stage; width: number }) {
   const v = () => props.c.variant;
@@ -167,10 +204,7 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
   const fresh = () => newGems(props.c.build, s(), v());
   const gone = () => goneGems(props.c.build, s(), v());
   const passives = () => shownIn(s().passives, v());
-  const targets = () => {
-    const r = s().targets?.resist;
-    return r ? RESIST.filter((k) => r[k] !== undefined).map((k) => ({ name: t(k === "fire" ? "leveling.build.fire" : k === "cold" ? "leveling.build.cold" : k === "lightning" ? "leveling.build.lightning" : "leveling.build.chaos"), value: r[k]! })) : [];
-  };
+  const targets = () => targetsOf(s().targets);
   return (
     <View class="gap-7">
       <TreePicture c={props.c} stage={s()} width={Math.max(320, props.width)} tall={340} />
@@ -210,6 +244,22 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
                     <Each of={p().names} key={(n) => n}>{(n) => <PassiveTile c={props.c} name={n()} />}</Each>
                   </View>
                   <Rich c={props.c} text={p().why} class="text-sm text-muted-foreground" />
+                  <Each of={p().masteries ?? []}>
+                    {(m) => (
+                      <View class="flex-row items-start gap-2">
+                        <Badge label={t("leveling.build.mastery")} />
+                        <View class="flex-1">
+                          <Rich c={props.c} text={m().text} class="text-sm text-foreground" />
+                        </View>
+                      </View>
+                    )}
+                  </Each>
+                  <If when={p().drop?.length}>
+                    <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1">
+                      <Text class="text-sm font-medium text-muted-foreground">{t("leveling.build.refund")}</Text>
+                      <Each of={p().drop ?? []} key={(n) => n}>{(n) => <PassiveTile c={props.c} name={n()} />}</Each>
+                    </View>
+                  </If>
                 </View>
               )}
             </Each>
@@ -226,10 +276,11 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
             <Lines c={props.c} list={shownIn(s().ready.have, v()).map((h) => h.text)} icon="shield" tone="primary" />
             <If when={targets().length}>
               <View class="flex-row flex-wrap items-center gap-1.5">
-                <Each of={targets()} key={(x) => x.name}>{(x) => <Badge label={`${x().name} ${x().value}%`} tone="primary" />}</Each>
+                <Each of={targets()} key={(x) => x.key}>{(x) => <Badge label={`${targetName(x().key)} ${x().value}`.trim()} tone="primary" />}</Each>
                 <Rich c={props.c} text={s().targets!.source} class="text-xs text-muted-foreground" />
               </View>
             </If>
+            <If when={s().sample}>{(x) => <SampleRow c={props.c} sample={x()} />}</If>
           </Part>
         </Column>
         <Column>
@@ -241,6 +292,11 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
                     <Icon name="triangle-alert" size="sm" tone="warning" />
                   </View>
                   <View class="flex-1 gap-0.5">
+                    <If when={w().kills}>
+                      <View class="flex-row">
+                        <Badge label={t("leveling.build.kills")} tone="warning" />
+                      </View>
+                    </If>
                     <Rich c={props.c} text={w().problem} class="text-sm font-medium text-foreground" />
                     <Rich c={props.c} text={w().fix} />
                   </View>
@@ -363,6 +419,25 @@ function Compare(props: { c: Context }) {
   );
 }
 
+/** Whose guides this one is made from, each with a way to the original. */
+function Credits(props: { c: Context }) {
+  return (
+    <Part title={t("leveling.build.credits")} testID="build-credits">
+      <Each of={props.c.build.credits} key={(x) => x.link}>
+        {(x) => (
+          <View class="gap-0.5">
+            <View class="flex-row flex-wrap items-center gap-2">
+              <Text class="text-sm font-semibold text-foreground">{x().author}</Text>
+              <Button label={x().title} icon="external-link" size="sm" variant="ghost" onPress={() => openUrl(x().link)} />
+            </View>
+            <Rich c={props.c} text={x().note} class="text-sm text-muted-foreground" />
+          </View>
+        )}
+      </Each>
+    </Part>
+  );
+}
+
 function About(props: { c: Context }) {
   const b = () => props.c.build;
   return (
@@ -409,6 +484,7 @@ function About(props: { c: Context }) {
           </Part>
         </Column>
       </Columns>
+      <Credits c={props.c} />
       <Part title={t("leveling.build.unverified")} testID="build-unverified">
         <Lines c={props.c} list={b().unverified} icon="triangle-alert" tone="warning" />
       </Part>
@@ -439,11 +515,13 @@ function BuildPicker(props: { game: GameId }) {
               <View class="flex-1 gap-1">
                 <View class="flex-row flex-wrap items-center gap-2">
                   <Text class="font-display text-lg text-foreground">{words(b().name)}</Text>
-                  <Badge label={tr(b().ascendancy)} tone="primary" />
+                  <Badge label={props.game === "poe1" ? "POE1" : "POE2"} tone="primary" />
+                  <Badge label={tr(b().ascendancy)} />
                   <Badge label={b().patch} />
                 </View>
                 <Text class="text-sm text-foreground">{words(b().promise)}</Text>
                 <Text class="text-sm text-muted-foreground">{words(b().suits)}</Text>
+                <Text class="text-xs text-muted-foreground">{t("leveling.build.credit", { authors: authorsOf(b()).join(", ") })}</Text>
               </View>
               <Icon name="chevron-right" size="sm" tone="muted" />
             </Row>
@@ -499,12 +577,17 @@ function Head(props: { c: Context }) {
         <TreeArt c={props.c} icon={`Classes${b().ascendancy}`} name={tr(b().ascendancy)} size={216} />
         <View class="min-w-96 flex-1 gap-3">
           <View class="flex-row flex-wrap items-center gap-1.5">
+            <Badge label={b().game === "poe1" ? "POE1" : "POE2"} tone="primary" />
             <Badge label={`${tr(b().class)} · ${tr(b().ascendancy)}`} tone="primary" />
             <Badge label={t("leveling.build.checked", { patch: b().patch, date: b().checked })} />
           </View>
           <Text class="font-display text-4xl text-foreground" testID="build-name">
             {words(b().name)}
           </Text>
+          <View class="flex-row flex-wrap items-center gap-1" testID="build-credit">
+            <Text class="text-sm text-muted-foreground">{t("leveling.build.credit", { authors: authorsOf(b()).join(", ") })}</Text>
+            <Button label={t("leveling.build.original")} icon="external-link" size="sm" variant="ghost" onPress={() => openUrl(b().credits[0]!.link)} />
+          </View>
           <Rich c={props.c} text={b().promise} class="text-lg text-primary" size={28} />
           <Rich c={props.c} text={b().summary} class="text-sm text-foreground" size={26} />
           <View class="flex-row items-center gap-3">

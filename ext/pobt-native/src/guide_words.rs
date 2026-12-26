@@ -11,19 +11,22 @@ fn words_of(game: &str, refs: &Value, dict: &crate::translate::Dictionary) -> Va
     let tr = |s: &str| dict.translate(s);
     let named = |name: &str, kind: &str| crate::names::game_name(game, "zh-rCN", name, Some(kind), tr);
     let keys = |k: &str| refs[k].as_object().unwrap().keys().cloned().collect::<Vec<_>>();
-    // the app writes a support without the mark after its name (build-choice.ts `gameName`)
+    // the app writes a support without the mark after its name (build-choice.ts `gameName`), nor a passive named as one
     let plain = |s: String| s.trim_end_matches("（辅）").trim_end_matches("(辅)").trim().to_string();
     let mut gems = Map::new();
     let mut trade = Map::new();
     for (name, g) in refs["gems"].as_object().unwrap() {
-        let full = if game == "poe1" && g["support"] == true { format!("{name} Support") } else { name.clone() };
-        gems.insert(name.clone(), json!({ "name": plain(named(&full, "gem")), "text": tr(g["text"].as_str().unwrap()) }));
+        // "Barrage Support" has the word in its own name, and is a skill's name without the mark
+        let own = name.ends_with(" Support");
+        let full = if game == "poe1" && g["support"] == true && !own { format!("{name} Support") } else { name.clone() };
+        let shown = named(&full, "gem");
+        gems.insert(name.clone(), json!({ "name": if own { shown } else { plain(shown) }, "text": tr(g["text"].as_str().unwrap()) }));
         trade.insert(full.clone(), named(&full, "type").into());
     }
     let mut passives = Map::new();
     for (name, p) in refs["passives"].as_object().unwrap() {
         let stats: Vec<Option<String>> = p["stats"].as_array().unwrap().iter().map(|s| tr(s.as_str().unwrap())).collect();
-        passives.insert(name.clone(), json!({ "name": tr(name).unwrap_or_else(|| name.clone()), "stats": stats }));
+        passives.insert(name.clone(), json!({ "name": plain(tr(name).unwrap_or_else(|| name.clone())), "stats": stats }));
     }
     let mut uniques = Map::new();
     for (name, u) in refs["uniques"].as_object().unwrap() {

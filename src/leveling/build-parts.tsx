@@ -9,7 +9,7 @@ import { isTencent, marketRealm } from "../editor/market-realm";
 import { tx } from "../market/data/i18n";
 import { HoverCard, Icon, type IconName, IconButton } from "../ui";
 import { actName } from "./Areas";
-import { buy, gameName, gemNotes, terms } from "./build-choice";
+import { buy, gameName, gemNotes, passiveName, terms } from "./build-choice";
 import { baseSearch, type Build, type GameRef, type GemRef, gemOffers, gemSearch, type LinkGroup, type NamedRef, piecesOf, type Slot, type Stage, uniqueSearch, type Variant, type Words, wordsIn } from "./core/builds";
 import { type Campaign, type Lang, nameIn } from "./core/campaign";
 import { type SheetPlace, treePart } from "./core/guide-page";
@@ -33,7 +33,7 @@ export interface Context {
 export function refName(c: Context, r: NamedRef): string {
   if (r.kind === "term") return words(terms()![r.name]!.name);
   if (r.kind === "area") return nameIn(c.campaign.areas[r.name]!.name, lang());
-  if (r.kind === "passive") return tr(r.name);
+  if (r.kind === "passive") return passiveName(r.name);
   return gameName(c.build.game, r.name, r.kind, r.kind === "gem" && c.data.gems[r.name]!.support);
 }
 export const gemName = (c: Context, name: string) => refName(c, { kind: "gem", name });
@@ -48,10 +48,11 @@ export function sourceOf(c: Context, name: string): string {
     if (g.tier === 0) return t("leveling.build.fromAscendancy");
     return t(g.support ? "leveling.build.uncutSupport" : g.spirit ? "leveling.build.uncutSpirit" : "leveling.build.uncutSkill", { n: g.tier });
   }
-  const { given, sold } = gemOffers(c.campaign, g.id, c.build.class, isTencent(marketRealm("poe1")));
+  const { given, sold } = gemOffers(c.campaign, g.offered, c.build.class, isTencent(marketRealm("poe1")));
   const quest = (o: NonNullable<typeof given>) => ({ quest: nameIn(c.campaign.quests![o.quest]!.name, lang()), act: actName(c.campaign.quests![o.quest]!.act), npc: o.npc ? nameIn(c.campaign.npcs![o.npc] ?? { en: o.npc }, lang()) : "" });
   if (given) return t("leveling.build.given", quest(given));
   if (sold) return t("leveling.build.sold", quest(sold));
+  if (g.transfigured) return t("leveling.build.transfigured");
   return t("leveling.build.traded");
 }
 
@@ -119,7 +120,7 @@ export function PassiveCard(props: { c: Context; name: string }) {
     <View class="gap-1">
       <View class="flex-row items-center gap-2">
         <TreeArt c={props.c} icon={p().icon} name={props.name} size={36} />
-        <Text class="text-base font-semibold text-primary">{tr(props.name)}</Text>
+        <Text class="text-base font-semibold text-primary">{passiveName(props.name)}</Text>
       </View>
       <Each of={p().stats}>{(s) => <Text class="text-sm text-popover-foreground">{tr(s())}</Text>}</Each>
     </View>
@@ -266,7 +267,7 @@ export function PassiveTile(props: { c: Context; name: string }) {
     <HoverCard content={() => <PassiveCard c={props.c} name={props.name} />}>
       <View class="flex-row items-center gap-2 pr-2">
         <TreeArt c={props.c} icon={props.c.data.passives[props.name]!.icon} name={props.name} size={44} />
-        <Text class="text-sm font-medium text-primary">{tr(props.name)}</Text>
+        <Text class="text-sm font-medium text-primary">{passiveName(props.name)}</Text>
       </View>
     </HoverCard>
   );
@@ -277,7 +278,7 @@ export function TreePicture(props: { c: Context; stage: Stage; width: number; ta
   const part = computed(() => treePart(props.c.build, props.c.data, props.stage, props.c.variant, props.width, props.tall));
   const shown = () => part().named.filter((n) => n.state !== "later");
   return (
-    <View class="overflow-hidden rounded-(--radius) border border-trim bg-background" style={{ width: props.width, height: part().height }} testID="build-tree" accessibilityLabel={t("leveling.build.treeAlt", { names: shown().map((n) => tr(n.name)).join(", ") })}>
+    <View class="overflow-hidden rounded-(--radius) border border-trim bg-background" style={{ width: props.width, height: part().height }} testID="build-tree" accessibilityLabel={t("leveling.build.treeAlt", { names: shown().map((n) => passiveName(n.name)).join(", ") })}>
       <Canvas
         class="absolute inset-0"
         accessibilityElementsHidden

@@ -110,11 +110,11 @@ export class Guide {
     const { t, refs: r, campaign: c } = this;
     const g = r.gems[name]!;
     if (g.tier !== undefined) return g.tier === 0 ? t.fromAscendancy : t.uncut(g.tier, g.support ? "support" : g.spirit ? "spirit" : "skill");
-    const { given, sold } = gemOffers(c, g.id, this.b.class, this.realm === "tencent");
+    const { given, sold } = gemOffers(c, g.offered, this.b.class, this.realm === "tencent");
     const of = (o: NonNullable<typeof given>) => [nameIn(c.quests![o.quest]!.name, this.lang), t.act(c.quests![o.quest]!.act)] as const;
     if (given) return t.given(...of(given));
     if (sold) return t.sold(sold.npc ? nameIn(c.npcs![sold.npc] ?? { en: sold.npc }, this.lang) : "", ...of(sold));
-    return t.traded;
+    return g.transfigured ? t.transfigured : t.traded;
   };
 
   // ---- buying

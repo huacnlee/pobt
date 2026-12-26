@@ -31,6 +31,7 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 .guide .promise { margin: 14px 0 18px; font-size: 21px; line-height: 1.45; color: var(--gold); }
 .lead { font-size: 17px; }
 .checked { font-size: 13px; color: var(--muted); }
+.credit a, .reasons dt a, .sample a { color: var(--gold); text-underline-offset: 4px; }
 .head-art { position: absolute; z-index: -1; right: 0; top: 40px; width: min(54%, 620px); }
 .head-art svg { -webkit-mask: linear-gradient(90deg, transparent, #000 45%); mask: linear-gradient(90deg, transparent, #000 45%); }
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 44px; border-block: 1px solid var(--trim); }
@@ -128,7 +129,7 @@ a.n:hover, a.n:focus-visible { text-decoration: underline; text-underline-offset
 .keys li { display: flex; align-items: center; gap: 10px; position: relative; }
 .keys li + li::before { content: '›'; position: absolute; left: -22px; color: var(--trim-hi); font-size: 22px; }
 kbd { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--trim-hi); border-bottom-width: 5px; border-radius: 6px; background: linear-gradient(#23252c, #121317); color: var(--c); font: 700 19px/1 var(--display); }
-.keys .n { padding-left: 0; background: none; }
+.keys li > .n.gem { padding-left: 0; background: none; }
 
 /* ---- a stage */
 .stage { border-top: 1px solid var(--trim); padding-top: 40px; }
@@ -198,6 +199,9 @@ figcaption { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-top: 8px; fo
 .guide .targets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 0; }
 .targets span { padding: 0 10px; border: 1px solid currentColor; font-size: 14px; line-height: 26px; }
 .fire { color: #ef7d5b; } .cold { color: #7fb4e8; } .lightning { color: #e6cf62; } .chaos { color: #c98adb; }
+.guide .sample { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.wants b { color: var(--text); }
+.kills { margin-right: 10px; padding: 0 7px; background: #8f1a14; color: #f6e6c2; font-size: 12px; line-height: 20px; }
 .wrong, .reasons { margin: 0; }
 .wrong > div, .reasons > div { padding: 10px 0; max-width: 74ch; }
 .wrong dt, .reasons dt { font-weight: 700; color: #f1e9d8; }
