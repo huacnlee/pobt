@@ -26,7 +26,7 @@ const WAITS = { "pricecheck.settings": JSON.stringify({ auto: false }) };
 type Search = { realm: string; league: string; search: { query: Record<string, any> } };
 
 /** The page, its searches of the trade site answered by `listings` and kept in `asked`. */
-function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], url: "https://www.pathofexile.com/trade/search/Keepers/x" }), storage?: Record<string, string>, settings = POE1, sequence?: () => number, active: () => object = () => ({ error: "login" })) {
+function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], url: "https://www.pathofexile.com/trade/search/Keepers/x" }), storage?: Record<string, string>, settings = POE1, sequence?: () => number, active: () => object = () => ({ error: "login" }), request?: (op: string, args: { text: string }) => object) {
   const asked: Search[] = [];
   const bulk: object[] = [];
   return open("./pricecheck.fixture.tsx", {
@@ -49,6 +49,8 @@ function start(answer: (s: Search) => object = () => ({ total: 3, listings: [], 
         "Pob.priceFront": () => front.now,
         "Pob.priceToGame": true,
         "Pob.tradeSiteStats": () => STATS,
+        "Pob.serviceRequest": (op: string, args: string) => JSON.stringify(request ? { ok: request(op, JSON.parse(args)) } : { err: "no build" }),
+        "Pob.itemEnglish": (_game: string, _language: string, json: string) => JSON.stringify((JSON.parse(json) as string[]).map((w) => ({ 红玉戒指: "Ruby Ring", "+78 最大生命": "+78 to maximum Life" })[w] ?? null)),
         "Pob.tradeSearch": (json: string) => {
           const s = JSON.parse(json) as Search;
           asked.push(s);
@@ -93,6 +95,44 @@ test("a unique copied is searched on the realm's trade site and shows its listin
   expect(texts).toContain("4");
   expect(app.asked[0]).toMatchObject({ realm: "pc", league: "Keepers", search: { query: { name: "Headhunter", type: "Leather Belt" } } });
   expect(app.asked[0].search.query.filters.misc_filters.filters.corrupted).toEqual({ option: "true" });
+});
+
+test("an item is tried on the build open of its game: what it does worn, beside its filters", async () => {
+  const tried: string[] = [];
+  const app = await start(undefined, undefined, POE1, undefined, undefined, (op, a) => {
+    if (op !== "pricetry.worn") return {};
+    tried.push(a.text);
+    return { slot: "Ring 2", label: "Ring 2", dps: 12.34, ehp: -4, unread: 0 };
+  });
+  const ring = "Item Class: Rings|Rarity: Rare|Doom Loop|Ruby Ring|--------|Item Level: 81|--------|+78 to maximum Life";
+  await app.waitFor("Nothing checked yet", { timeout: 15000 });
+  // no build open, then the other game's: not tried
+  await app.type("label:Copied", ring);
+  await app.press("text:Run check");
+  await app.waitFor("text:Doom Loop", { timeout: 20000 });
+  await app.press("text:Build of poe2");
+  await app.press("text:Run check");
+  await app.wait(300);
+  expect(tried).toHaveLength(0);
+  expect(app.texts().join("|")).not.toContain("If equipped");
+  await app.press("text:Build of poe1");
+  await app.press("text:Run check");
+  await app.waitFor("text:DPS +12.3%", { timeout: 20000 });
+  expect(app.texts()).toContain("EHP −4.0%");
+  expect(app.texts().join("|")).toContain("If equipped (Ring 2)");
+  expect(tried).toEqual([ring.split("|").join("\n")]);
+  // Tencent's Chinese in Path of Building's words, the mod the dictionary has none for said
+  await app.clear("label:Copied");
+  await app.type("label:Copied", "物品类别: 戒指|稀 有 度: 稀有|末日之环|红玉戒指|--------|物品等级: 81|--------|+78 最大生命|12 个没人听过的词缀");
+  await app.press("text:Run check");
+  await app.waitFor("text:1 of its mods not counted", { timeout: 20000 });
+  expect(tried[1]).toBe("Rarity: RARE\nItem\nRuby Ring\nItem Level: 81\nImplicits: 0\n+78 to maximum Life");
+  // a currency is not worn
+  await app.clear("label:Copied");
+  await app.type("label:Copied", "Item Class: Stackable Currency|Rarity: Currency|Divine Orb|--------|Stack Size: 3/20");
+  await app.press("text:Run check");
+  await app.wait(300);
+  expect(tried).toHaveLength(2);
 });
 
 test("with search as it opens off, a rare opens on its filters, not searched: by its type and what is ticked (its pseudo totals in place of their mods) once Search is pressed", async () => {

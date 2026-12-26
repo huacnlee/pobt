@@ -112,7 +112,7 @@ fn arts() -> &'static HashMap<String, Vec<Named>> {
 
 /// Path of Exile 2's mods as Tencent words them, the other way: its trade site's words, then its client's own (what an
 /// anointment allocates, and the mods the site words otherwise).
-fn reverse() -> &'static Reverse {
+pub(crate) fn reverse() -> &'static Reverse {
     static REV: OnceLock<Reverse> = OnceLock::new();
     REV.get_or_init(|| Reverse::load_only(&["zh-rCN/tencent-poe2", "zh-rCN/tencent-poe2/client"]))
 }

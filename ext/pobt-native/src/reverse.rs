@@ -407,23 +407,56 @@ static LOADED: std::sync::Mutex<Vec<(String, std::sync::Arc<Reverse>)>> = std::s
 /// folder: `zh-rTW`, the official client's Traditional Chinese), for a search on the official site, which names items
 /// in English; None where the dictionary has none. Its reverse read once a run.
 pub fn english_names(language: &str, names: &[String]) -> Vec<Option<String>> {
-    let rev = {
-        let mut loaded = LOADED.lock().unwrap_or_else(|e| e.into_inner());
-        match loaded.iter().find(|(l, _)| l == language) {
-            Some((_, rev)) => rev.clone(),
-            None => {
-                let rev = std::sync::Arc::new(Reverse::load(language));
-                loaded.push((language.to_string(), rev.clone()));
-                rev
-            }
-        }
-    };
+    let rev = loaded(language);
     names.iter().map(|n| rev.gem(n)).collect()
+}
+
+/// The English of an item's names and mods (`words`) as the client of `language` (a `trs` folder) words them for `game`
+/// (`"poe1"`, `"poe2"`), for Path of Building; None where the dictionary has none. Empty for a client whose words no
+/// dictionary is sure of: Korean's, and Path of Exile 2's in Traditional Chinese.
+pub fn item_english(game: &str, language: &str, words: &[String]) -> Vec<Option<String>> {
+    let read = |rev: &Reverse| words.iter().map(|w| rev.gem(w)).collect();
+    match (game, language) {
+        ("poe1", "zh-rCN") => read(crate::account::reverse()),
+        ("poe2", "zh-rCN") => read(crate::wegame::reverse()),
+        ("poe1", "zh-rTW") => read(&loaded(language)),
+        _ => Vec::new(),
+    }
+}
+
+/// The reverse of `trs/<language>`, read once a run.
+fn loaded(language: &str) -> std::sync::Arc<Reverse> {
+    let mut loaded = LOADED.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, rev)) = loaded.iter().find(|(l, _)| l == language) {
+        return rev.clone();
+    }
+    let rev = std::sync::Arc::new(Reverse::load(language));
+    loaded.push((language.to_string(), rev.clone()));
+    rev
 }
 
 #[cfg(test)]
 mod tests {
     use super::Reverse;
+
+    /// A copied item's words in English, for each client a dictionary is sure of.
+    #[test]
+    fn copied_items() {
+        if crate::trs::dir("zh-rTW").is_none() {
+            eprintln!("no trs folder: skipped");
+            return;
+        }
+        let english = |game: &str, language: &str, words: &[&str]| {
+            super::item_english(game, language, &words.iter().map(|w| w.to_string()).collect::<Vec<_>>())
+        };
+        let some = |w: &[&str]| w.iter().map(|w| Some(w.to_string())).collect::<Vec<_>>();
+        let mods = ["+78 to maximum Life", "+40% to Fire Resistance"];
+        assert_eq!(english("poe1", "zh-rCN", &["红玉戒指", "+78 最大生命", "+40% 火焰抗性"]), some(&["Ruby Ring", mods[0], mods[1]]));
+        assert_eq!(english("poe2", "zh-rCN", &["红玉戒指", "+78 生命上限", "火焰抗性 +40%"]), some(&["Ruby Ring", mods[0], mods[1]]));
+        assert_eq!(english("poe1", "zh-rTW", &["紅玉戒指", "+78 最大生命", "+40% 火焰抗性"]), some(&["Ruby Ring", mods[0], mods[1]]));
+        assert_eq!(english("poe2", "zh-rCN", &["不是物品"]), [None]);
+        assert!(english("poe1", "ko-KR", &["루비 반지"]).is_empty());
+    }
 
     /// The official client's Traditional Chinese names back to the official site's English.
     #[test]

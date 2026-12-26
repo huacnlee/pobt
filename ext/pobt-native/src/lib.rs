@@ -387,6 +387,18 @@ impl Pob {
         rx.await.unwrap_or_else(|_| "[]".into())
     }
 
+    /// The English of a JSON array of a copied item's names and mods in the words of the client of `language` (a `trs`
+    /// folder) for `game`, for Path of Building (`reverse::item_english`), off the UI thread: a JSON array in the same
+    /// order, null where the dictionary has none; empty for a client no dictionary is sure of.
+    pub async fn item_english(game: String, language: String, json: String) -> String {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        std::thread::spawn(move || {
+            let words: Vec<String> = serde_json::from_str(&json).unwrap_or_default();
+            let _ = tx.send(serde_json::to_string(&reverse::item_english(&game, &language, &words)).unwrap_or_default());
+        });
+        rx.await.unwrap_or_else(|_| "[]".into())
+    }
+
     /// A JSON array of Path of Building's English item text (mod lines with their ranges, base names) as the game
     /// client of `language` (a `trs` folder, "" for English) words it for `game` (`"poe1"`, `"poe2"`), for the stash
     /// search's regex (`mod_texts::client_texts`), off the UI thread: a JSON array in the same order, null where no

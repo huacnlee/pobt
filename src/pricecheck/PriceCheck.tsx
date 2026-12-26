@@ -24,6 +24,8 @@ import { Amount as Money } from "../market/ui/Price";
 import { priceCheckExtras } from "../pro/registry";
 import { followState, leagueLockOf, realmNameOf, realmsOf, siteQuery } from "../editor/market-realm";
 import { currentLeague } from "../editor/leagues";
+import { tr } from "../editor/i18n";
+import { build } from "../editor/session";
 import { ageOf, listingRows, offerRows, offerSides, stackValue } from "./core/listing";
 import { type Either, exactFilters, type PriceFilters, priceOptions, type Range, rollFloor, searchOf, type Status } from "./core/price";
 import type { ModFilter } from "./core/stats";
@@ -41,6 +43,7 @@ import {
   searchAgain,
   siteLeagues,
   startPriceCheck,
+  worn,
 } from "./store";
 
 /** A currency of the trade site (its id: "divine") in the player's words: 神圣石, Divine Orb. */
@@ -418,6 +421,26 @@ function siteSearchUrl(c: Checked, f: PriceFilters | null, league: string | null
   return `${realm.host}${api}/search/${encodeURIComponent(league)}?q=${encodeURIComponent(q)}`;
 }
 
+/** What the item would do for the build open in the editor, worn: its DPS and effective HP, once Path of Building says. */
+function WornLine(props: { at: number }) {
+  const w = () => (worn()?.at === props.at ? worn() : null);
+  const change = (n: number) => (Math.abs(n) < 0.05 ? "±0%" : `${n > 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}%`);
+  const tone = (n: number) => (Math.abs(n) < 0.05 ? "text-muted-foreground" : n > 0 ? "text-positive" : "text-negative");
+  return (
+    <If when={w()}>
+      {(r) => (
+        <View class="flex-row flex-wrap items-baseline gap-x-2" testID="price-worn">
+          <Text class="text-xs text-muted-foreground">{t("price.worn", { slot: tr(r().label), build: build.sidebar()?.summary.name ?? "" })}</Text>
+          <Each of={(["dps", "ehp"] as const).filter((k) => r()[k] !== undefined)} key={(k) => k}>
+            {(k) => <Text class={`text-xs tabular-nums ${tone(r()[k()]!)}`}>{`${t(`price.wornStat.${k()}`)} ${change(r()[k()]!)}`}</Text>}
+          </Each>
+          <If when={r().unread}>{(n) => <Text class="text-xs text-warning">{t("price.wornUnread", { n: n() })}</Text>}</If>
+        </View>
+      )}
+    </If>
+  );
+}
+
 const STATUSES: Status[] = ["securable", "online", "any"];
 
 /** An item checked: its search's filters, a bar of the league, the listings' status, the currency, Search, the filters
@@ -496,6 +519,7 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
           {(f) => <Filters c={c()} f={f()} set={(change) => draft.set({ ...f(), ...change })} onSubmit={search} />}
         </If>
       </If>
+      <WornLine at={c().at} />
       <If when={followState(c().realm, [])?.unknown}>
         <Text class="text-xs text-warning">{t("price.unknownCharacter")}</Text>
       </If>
