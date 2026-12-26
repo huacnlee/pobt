@@ -49,6 +49,8 @@ interface RouteProps {
 
 export function RouteCard(props: RouteProps) {
   const act = () => props.campaign.acts.find((a) => a.act === props.act);
+  // as the map has them
+  const areas = () => props.plan?.route?.flatMap((s) => [s.id, ...s.sides.map((x) => x.id)]) ?? act()?.areas ?? [];
   return (
     <View class="rounded-(--radius) border border-border bg-card p-3" testID="leveling-route">
       <Fold title={t("leveling.route")} testID="route-open">
@@ -57,7 +59,7 @@ export function RouteCard(props: RouteProps) {
           <RewardChoice />
         </View>
         <View class="flex-row flex-wrap gap-1">
-          <Each of={act()?.areas ?? []} key={(id) => id}>
+          <Each of={areas()} key={(id) => id}>
             {(id) => <AreaRow {...props} id={id()} />}
           </Each>
         </View>
@@ -89,7 +91,7 @@ function AreaRow(props: RouteProps & { id: string }) {
         <Each of={gifts()}>{(l) => <RewardLine game={props.campaign.game} reward={l().reward} size={22} plain />}</Each>
       </View>
       <View class="items-end gap-0.5">
-        <Text class="font-mono text-sm tabular-nums text-muted-foreground">{area().town ? "" : String(area().level)}</Text>
+        <Text class="text-xs tabular-nums text-muted-foreground">{area().town ? "" : t("leveling.level", { level: area().level })}</Text>
         <If when={how() === "been"} else={<If when={standingName[how()]()}>{(s) => <Text class={`text-xs ${tone()}`}>{s()}</Text>}</If>}>
           <Icon name="check" size="sm" tone="muted" label={t("leveling.visited")} />
         </If>

@@ -10,8 +10,9 @@ import { labAreaName } from "./compass";
 import { artOf, dropArt, wantArt } from "./campaign-art";
 import type { ActPlan } from "./core/act-route";
 import { type Campaign, type Lang, nameIn, placeOf } from "./core/campaign";
-import type { Facts } from "./core/facts";
+import { areaLinks, type Facts } from "./core/facts";
 import { type GuideFile, textIn } from "./core/guide";
+import { stepsOf } from "./core/steps";
 import type { Run } from "./core/progress";
 import { xpRating } from "./core/xp";
 import { hereOf } from "./Guide";
@@ -23,24 +24,31 @@ const lang = (): Lang => (language() ?? "en") as Lang;
 
 const Label = (props: { text: string }) => <Text class="text-sm text-banner-foreground/70">{props.text}</Text>;
 
+/** How to get to the plan's next area: from the town, or back in another area first; none where it is walked to. */
+export function wayTo(campaign: Campaign, plan: ActPlan | undefined, here: string | null | undefined): string | undefined {
+  const from = plan?.next && plan.from;
+  if (!from || from === here || campaign.areas[plan.next!].town) return undefined;
+  return campaign.areas[from].town ? t("leveling.fromTown") : t("leveling.goBack", { name: nameIn(campaign.areas[from].name, lang()) });
+}
+
 export function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undefined; facts: Facts | undefined; file: GuideFile | undefined; plan: ActPlan | undefined; onArea: (id: string) => void }) {
   const at = () => props.w.progress.area;
   const id = () => at() && placeOf(props.campaign, at()!.id);
   const known = () => props.campaign.areas[at()?.id ?? ""];
   const level = () => props.w.progress.level;
   const rating = () => (level() !== null && known() && !known()!.town ? xpRating(level()!, at()!.level) : null);
+  // how to get there, unless it is walked to from where they are
+  const way = () => wayTo(props.campaign, props.plan, id());
+  const links = computed(() => areaLinks(props.campaign, known()?.act));
+  // where to go is what the next box says: here only what is to be done
+  const said = computed(() => new Set([props.plan?.next, way() ? props.plan?.from : undefined].filter((x) => x !== undefined)));
   const todo = computed(() => {
     const g = known() ? hereOf(props.w, props.campaign, props.file)?.guide : null;
-    return textIn(g?.objective ?? g?.summary, lang());
+    const text = textIn(g?.objective ?? g?.summary, lang());
+    return text && stepsOf(links()(text), said()).length ? text : "";
   });
   const bosses = () => props.facts?.areas[id() ?? ""]?.bosses ?? [];
   const next = () => props.plan?.next;
-  // walked to from where they are, or gone to from the town or a waypoint
-  const walked = () => {
-    const route = props.plan?.route ?? [];
-    const i = route.findIndex((s) => s.id === next());
-    return route[i]?.linked && route[i - 1]?.id === id();
-  };
   const missed = () => (props.plan?.lasting ?? []).filter((l) => props.plan!.missed.has(l.area) && rewardKinds().has(l.reward.kind));
   const painting = () => (props.campaign.game === "poe2" && known()?.art ? `painting/${known()!.art}` : undefined);
   effect(() => {
@@ -76,7 +84,7 @@ export function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undef
             <If when={todo()}>
               {(text) => (
                 <View testID="leveling-todo">
-                  <GuideText text={text()} campaign={props.campaign} facts={props.facts} picture={28} faces={false} size="text-base" />
+                  <GuideText text={text()} link={links()} steps={said()} campaign={props.campaign} facts={props.facts} picture={28} faces={false} size="text-base" />
                 </View>
               )}
             </If>
@@ -113,9 +121,11 @@ export function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undef
                 <View class="flex-1 gap-0.5">
                   <Label text={t("leveling.next")} />
                   <Text class="font-display text-xl text-banner-foreground">{nameIn(props.campaign.areas[to()].name, lang())}</Text>
-                  <If when={!walked() && !props.campaign.areas[to()].town}>
-                    <Label text={t("leveling.fromTown")} />
-                  </If>
+                  <If when={way()}>{(how) => <Label text={how()} />}</If>
+                  {/* why go, where the way itself does not lead */}
+                  <Each of={(props.plan?.lasting ?? []).filter((l) => l.area === to() && props.plan!.route?.some((s) => s.id === to() && s.gift) && rewardKinds().has(l.reward.kind))}>
+                    {(l) => <RewardLine game={props.campaign.game} reward={l().reward} size={24} plain class="text-banner-foreground" />}
+                  </Each>
                 </View>
                 <Icon name="chevron-right" size="lg" tone="banner" />
               </View>

@@ -17,11 +17,12 @@ import { AreaFactsList, AreaNote, Heading, LaterSteps, NotBeen, rewardKinds } fr
 import { Fold } from "./Fold";
 import { GuideText } from "./GuideText";
 import { RewardLine } from "./pictures";
+import { wayTo } from "./Now";
 import { changePreset, noteOn, presetUsed } from "./presets";
 import { changeLevelingSettings, levelingSettings, type MapTurn } from "./settings";
 import { facts, type Watched } from "./store";
 import { backOf, type LayoutGame, type LayoutStep, pickOf, stepOf } from "./core/layouts";
-import { areaLayouts, clearLayoutPicture, dropLayoutPicture, layoutPicture, layoutsFailure, layoutsLoading, loadLayouts, prefetchArea } from "./layouts";
+import { areaLayouts, clearLayoutPicture, dropLayoutPicture, type FitPicture, fitLayoutPicture, layoutPicture, layoutsFailure, layoutsLoading, loadLayouts, prefetchArea } from "./layouts";
 import { labAreaName } from "./compass";
 import { LabOverlay, labOf, LabWhere } from "./Lab";
 
@@ -151,7 +152,7 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
                 <If when={runOf(props.w.progress)}>
                   <NotBeen campaign={props.campaign} facts={f()} id={place()} visited={visited()} onArea={props.onArea} />
                 </If>
-                <AreaFactsList campaign={props.campaign} facts={f()} id={place()} onArea={props.onArea} />
+                <AreaFactsList campaign={props.campaign} facts={f()} id={place()} met={said()} onArea={props.onArea} />
               </>
             )}
           </If>
@@ -217,7 +218,7 @@ function OverlayContent(props: {
     const id = placeOf(c, h.id);
     const all = planAct(c, f, at.act, id, placesOf(c, [...(run?.visited ?? []), id]), !!run);
     const lasting = all.lasting.filter((l) => rewardKinds().has(l.reward.kind));
-    return { next: all.next && nameIn(c.areas[all.next].name, lang()), gives: lasting.filter((l) => l.area === id), missed: lasting.filter((l) => all.missed.has(l.area)) };
+    return { next: all.next && nameIn(c.areas[all.next].name, lang()), way: wayTo(c, all, id), gives: lasting.filter((l) => l.area === id), missed: lasting.filter((l) => all.missed.has(l.area)) };
   });
   const areaName = (id: string) => nameIn(props.campaign()!.areas[id].name, lang());
   const note = () => {
@@ -254,6 +255,7 @@ function OverlayContent(props: {
       </If>
       <Each of={plan()?.gives ?? []}>{(l) => <RewardLine game={props.campaign()!.game} reward={l().reward} size={24} plain />}</Each>
       <If when={plan()?.next}>{(n) => <Text class="text-sm font-semibold text-foreground" testID="overlay-next">{`${t("leveling.next")}: ${n()}`}</Text>}</If>
+      <If when={plan()?.way}>{(how) => <Text class="text-xs text-muted-foreground">{how()}</Text>}</If>
       <Each of={plan()?.missed ?? []}>{(l) => <Text class="text-sm text-warning">{`${t("leveling.missed")}: ${areaName(l().area)} · ${nameIn(l().reward.text, lang())}`}</Text>}</Each>
       <If when={note()}>{(n) => <Text class="text-sm text-foreground">{n()}</Text>}</If>
       <If when={lab.inside()}>
@@ -434,21 +436,54 @@ const picks = signal<Record<string, string[]>>({});
 const ROTATIONS = ["", "rotate-90", "rotate-180", "-rotate-90"];
 const turnClass = (turn?: MapTurn) => [ROTATIONS[(turn?.r ?? 0) % 4], turn?.m ? "-scale-x-100" : ""].filter(Boolean).join(" ") || undefined;
 
-/** One of Exile UI's pictures, fitted in `size` (square: the pictures are), shown from its file once kept. */
-function LayoutPicture(props: { game: LayoutGame; file: string; size: number; label: string; turn?: MapTurn; clear?: boolean }) {
+/** The most a picture is enlarged, and the most of the page's height the whole layout takes. */
+const MOST = 1;
+const TALLEST = 320;
+
+/** The whole layout on the page: only what is drawn (layouts.ts `fitLayoutPicture`), `width` across at most, no taller
+ * than `TALLEST`. */
+function WholePicture(props: { game: LayoutGame; file: string; width: number; label: string; turn?: MapTurn }) {
+  const fit = resource(
+    () => props.file,
+    () => fitLayoutPicture(props.game, props.file),
+  );
+  const box = (p: FitPicture) => {
+    const aside = (props.turn?.r ?? 0) % 2 === 1;
+    const [w, h] = aside ? [p.height, p.width] : [p.width, p.height];
+    const by = Math.min(MOST, (props.width - 2) / w, TALLEST / h);
+    return { width: Math.round(w * by), height: Math.round(h * by), across: Math.round(p.width * by), tall: Math.round(p.height * by) };
+  };
+  return (
+    <If when={fit()} else={<Spinner size="sm" />}>
+      {(p) => (
+        <View class="gap-1">
+          <View class="items-center justify-center overflow-hidden rounded-sm border border-border bg-black" style={{ width: box(p()).width + 2, height: box(p()).height + 2 }}>
+            <Image src={p().src} class={`shrink-0 ${turnClass(props.turn) ?? ""}`} style={{ width: box(p()).across, height: box(p()).tall }} accessibilityLabel={props.label} onError={() => dropLayoutPicture(props.game, props.file)} />
+          </View>
+          <If when={p().rough}>
+            <Text class="text-xs text-muted-foreground">{t("leveling.mapRough")}</Text>
+          </If>
+        </View>
+      )}
+    </If>
+  );
+}
+
+/** One of Exile UI's pictures, fitted in `size`, shown from its file once kept: on the page cut to what is drawn. */
+function LayoutPicture(props: { game: LayoutGame; file: string; size: number; label: string; turn?: MapTurn; clear?: boolean; asIs?: boolean }) {
   const src = resource(
     () => `${props.clear ? "clear:" : ""}${props.file}`,
-    () => (props.clear ? clearLayoutPicture(props.game, props.file) : layoutPicture(props.game, props.file)),
+    async () => (props.clear ? clearLayoutPicture(props.game, props.file) : props.asIs ? layoutPicture(props.game, props.file) : (await fitLayoutPicture(props.game, props.file)).src),
   );
   const fallback = signal<string | null>(null);
   return (
-    <View class={`items-center justify-center rounded-sm ${props.clear ? "" : "bg-black"}`} style={{ width: props.size, height: props.size }}>
+    <View class={`items-center justify-center rounded-sm ${props.clear ? "" : "border border-border bg-black"}`} style={{ width: props.size, height: props.size }}>
       <If when={fallback() ?? src()} else={<Spinner size="sm" />}>
         {(s) => (
           <Image
             src={s()}
             class={turnClass(props.turn)}
-            style={{ width: props.size, height: props.size, objectFit: "contain" }}
+            style={{ width: props.size - 2, height: props.size - 2, objectFit: "contain" }}
             accessibilityLabel={props.label}
             onError={() => !fallback() && fallback.set(dropLayoutPicture(props.game, props.file))}
           />
@@ -558,7 +593,9 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
       <If when={s().layout} else={choices}>
         {(l) => (
           <View class="items-center" testID="layout-whole" desktop={desktop} onPress={props.fill ? undefined : props.onExpand}>
-            <LayoutPicture game={props.game} file={l().file} size={grid().side} label={t("leveling.map")} turn={turn()} clear={props.clear} />
+            <If when={!props.fill} else={<LayoutPicture game={props.game} file={l().file} size={grid().side} label={t("leveling.map")} turn={turn()} clear={props.clear} />}>
+              <WholePicture game={props.game} file={l().file} width={room().width} label={t("leveling.map")} turn={turn()} />
+            </If>
           </View>
         )}
       </If>
@@ -567,7 +604,7 @@ export function AreaMap(props: { game: LayoutGame; id: string; seed?: number; fi
       <If when={notes() ? area()!.notes : null} else={layout}>
         {(file) => (
           <View class="items-center" desktop={desktop} onPress={() => notes.set(false)}>
-            <LayoutPicture game={props.game} file={file()} size={grid().side} label={t("leveling.mapNotes")} />
+            <LayoutPicture game={props.game} file={file()} size={grid().side} label={t("leveling.mapNotes")} asIs />
           </View>
         )}
       </If>
@@ -648,22 +685,25 @@ const PURPLE = "#2e0a33";
 const PURPLE_FRAME = "#e8d8ec";
 const GREY = "#3a3a3a";
 
-type LegendKey = "entrance" | "point" | "optional" | "alternative" | "exit" | "boss" | "waypoint" | "checkpoint" | "quest" | "somewhere" | "route" | "edge" | "road" | "rough";
+type LegendKey = "entrance" | "point" | "optional" | "alternative" | "exit" | "boss" | "waypoint" | "checkpoint" | "quest" | "somewhere" | "route" | "edge" | "road";
 
-/** The legend under a map: each kind of mark on Exile UI's pictures, and what it says. */
-export function MapLegend() {
-  const item = (mark: JSX.Element, key: LegendKey) => (
-    <View class="flex-row items-center gap-1.5">
-      <View class="w-4 items-center">{mark}</View>
-      <Text class="text-[11px] text-muted-foreground">{t(`leveling.legend.${key}`)}</Text>
-    </View>
-  );
+const item = (mark: JSX.Element, key: LegendKey) => (
+  <View class="flex-row items-center gap-1.5">
+    <View class="w-4 items-center">{mark}</View>
+    <Text class="text-xs text-muted-foreground">{t(`leveling.legend.${key}`)}</Text>
+  </View>
+);
+
+/** The marks a map is read by, always under it: where to come in, go, fight and travel. */
+export function MapKey() {
   return (
-    <View class="flex-row flex-wrap gap-x-3 gap-y-1" testID="map-legend">
-      {item(<Square ground={PURPLE} frame={PURPLE_FRAME} />, "entrance")}
-      {item(<Square ground={PURPLE} frame={PURPLE_FRAME} dots={2} />, "point")}
-      {item(<Square ground={GREY} frame="#d0d0d0" dots={1} />, "optional")}
-      {item(<Square ground="#1d4a1d" frame="#d8e070" />, "alternative")}
+    <View class="flex-row flex-wrap gap-x-4 gap-y-1" testID="map-key">
+      {item(
+        <Square ground={PURPLE} frame={PURPLE_FRAME}>
+          <Text class="text-[10px] leading-none text-white">⇥</Text>
+        </Square>,
+        "entrance",
+      )}
       {item(
         <Square ground={PURPLE} frame={PURPLE_FRAME}>
           <Door />
@@ -672,13 +712,23 @@ export function MapLegend() {
       )}
       {item(<Mark color="#e0b040">☠</Mark>, "boss")}
       {item(<Mark color="#8fb4ff">✦</Mark>, "waypoint")}
+      {item(<Square ground={PURPLE} frame={PURPLE_FRAME} dots={1} />, "point")}
+    </View>
+  );
+}
+
+/** The other kinds of mark on Exile UI's pictures, and what each says. */
+export function MapLegend() {
+  return (
+    <View class="flex-row flex-wrap gap-x-3 gap-y-1" testID="map-legend">
+      {item(<Square ground={GREY} frame="#d0d0d0" dots={1} />, "optional")}
+      {item(<Square ground="#1d4a1d" frame="#d8e070" />, "alternative")}
       {item(<Mark color="#6fc8ff">♦</Mark>, "checkpoint")}
       {item(<Mark color="#f0d020">!</Mark>, "quest")}
       {item(<View class="size-3.5 rounded-full bg-[#b4501e]" />, "somewhere")}
       {item(<Line color="#33dd33" />, "route")}
       {item(<Line color="#33dd33" dotted />, "edge")}
       {item(<Line color="#e8642a" />, "road")}
-      {item(<View class="size-3.5 rounded-[2px] border-2 border-[#e8642a]" />, "rough")}
     </View>
   );
 }
@@ -696,6 +746,7 @@ export function MapCard(props: { w: Watched; campaign: Campaign; area: string | 
           {(a) => (
             <>
               <AreaMap game={props.campaign.game} id={a().id} seed={a().seed} onExpand={() => big.set(true)} />
+              <MapKey />
               <Fold title={t("leveling.mapHelp")} testID="map-help">
                 <Text class="text-sm text-muted-foreground">{t("leveling.mapHint")}</Text>
                 <If when={props.campaign.game === "poe2"}>

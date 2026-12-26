@@ -128,11 +128,37 @@ Tencent's WeGame), or takes a log you add when none is found; with several, each
 - **Map**: the layouts an area may have (the game picks one): what the map looks like at the start, to tell your layout
   by, then the whole layout with its exits and waypoint. Press one to see it big.
 - **Act map**: the way through the act as the story goes, in rows that fit the window: where you are, what is next, what
-  is behind you (dimmed), a permanent reward you missed, and under the area it is entered from, what may be skipped. Rest
+  is behind you (dimmed), a permanent reward you missed, and under the area it is entered from, what may be skipped. An
+  optional area that gives something permanent is on the way itself, before the story goes on. Rest
   on an area for its level, bosses, quests and rewards; press it for its page. With a Path of Exile 2 client on the
   computer the page shows the game's own pictures, read from its files and never changed.
+- **An area's page**: the guide above, for any area; what to do there later, under what comes before it ("After going
+  into The Submerged Passage", "On visit 2"); its quests, the optional ones tagged, with what each gives; its bosses,
+  the points of Path of Exile 2's world map, its crafting recipe, and where it leads. The names of areas are ways to
+  their pages; the areas before it you have not been to are said first. A town lists its act's quests.
+- **Your note** on an area, shown in the overlay too, and **Route presets**: each keeps your notes and the routes
+  chosen, copied as text to share, and added from one pasted.
 - **The act's areas and rewards**, opened under the map: each area's level, boss and what it gives for good (passive points,
   resistances, life, Spirit), and the missions of Path of Exile 2's league.
+- **Overlay**: a small see-through window over the game with the area, its short guide and direction, where to go
+  next, the permanent rewards here or missed, your note, and its map (folded away when you want), to glance at while you run; on Windows, only over the
+  game if you ask (hidden while another program is in front of it). **Speak the guide** reads each area's short guide
+  aloud as you go in, with the system's voice of your language.
+- **Labyrinth** (Path of Exile): the day's layout of a difficulty from [poelab](https://www.poelab.com). **Open poelab's
+  lab layout** shows poelab's page of the day's lab in a window of POBT's, as it is on poelab.com (its ads too): the
+  page's compass file (the `.json` linked under the layout) is taken from the page itself, as you would download it, and
+  the window closes. A compass file you downloaded can be opened or dropped on the card, or its JSON pasted. While you
+  run it, the room you are in is drawn large, on the page and in the overlay (in place of the area's map): its doors
+  where the compass puts them (north-east, west…), each with the room it leads to and what is in that room, the door on
+  the shortest way to Izaro green and tagged, and "Next: the north-east door, to …" said over it. The rooms' own shapes
+  are not drawn: no picture of them is free to use, so a room is a box with its doors on its sides. Under it, the whole
+  layout: each room named in your language (Tencent's Chinese of that difficulty), keys, golden and silver doors,
+  darkshrines, Argus and traps as icons, the trials and Izaro, the way to Izaro, where you are and have been. A layout
+  of another difficulty than the one you run is said to be, with the right one a press away. The log names each room the
+  game makes by its area's id, on every client and in every language; the game's name of it (data/labyrinth.json, from
+  the game's files) is the compass's, and of the rooms of that name, it is the one beside the room you came from (the
+  one gone back to by its seed). When it cannot tell, press the room you are in. A layout is kept until the day changes
+  (midnight UTC). Please support poelab: keep its site open while you run the lab, with your ad blocker off.
 
 Areas are known by their ids (`Generating level 12 area "1_1_7_1"`), the same in every client and language, so
 Tencent's clients work as the others do; names show in your language (Tencent's in Simplified Chinese). This tab

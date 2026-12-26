@@ -116,6 +116,35 @@ export function layoutPicture(game: LayoutGame, file: string): Promise<string> {
   return hit;
 }
 
+/** A picture as the page shows it: where from, its size, and whether it is only a rough layout. */
+export interface FitPicture {
+  src: string;
+  width: number;
+  height: number;
+  rough: boolean;
+}
+const fitKnown = new Map<string, Promise<FitPicture>>();
+
+/** A picture without its frame, cut to what is drawn (`Pob.levelingFitMap`), kept beside it; as it is (Exile UI's are
+ * all 600 across) when it was not kept as a file. */
+export function fitLayoutPicture(game: LayoutGame, file: string): Promise<FitPicture> {
+  const key = `${game}/${file}`;
+  let hit = fitKnown.get(key);
+  if (!hit) {
+    hit = (async () => {
+      const src = await layoutPicture(game, file);
+      const whole = { src, width: 600, height: 600, rough: false };
+      const kept = pathOf("");
+      if (!src.startsWith(kept)) return whole;
+      const dst = pathOf(`${src.slice(kept.length).replace(/\.[^./]+$/, "")}.fit.png`);
+      const said = JSON.parse((await Pob.levelingFitMap(src, dst).catch(() => "")) || "{}") as { width?: number; height?: number; rough?: boolean };
+      return said.width && said.height ? { src: dst, width: said.width, height: said.height, rough: !!said.rough } : whole;
+    })();
+    fitKnown.set(key, hit);
+  }
+  return hit;
+}
+
 /** What each picture is shown from in the overlay: made clear where it is black (`Pob.levelingClearMap`), for the
  * game to show through; the picture as it is when it was not kept as a file. */
 const clearKnown = new Map<string, Promise<string>>();
@@ -130,7 +159,7 @@ export function clearLayoutPicture(game: LayoutGame, file: string): Promise<stri
       // shown from its URL: not kept, nothing to make clear
       const kept = pathOf("");
       if (!src.startsWith(kept)) return src;
-      const name = `${src.slice(kept.length).replace(/\.[^./]+$/, "")}.clear.png`;
+      const name = `${src.slice(kept.length).replace(/\.[^./]+$/, "")}.open.png`;
       const dst = pathOf(name);
       if (await exists(name)) return dst;
       const why = await Pob.levelingClearMap(src, dst).catch((e: unknown) => String(e));
@@ -156,6 +185,7 @@ export function prefetchArea(game: LayoutGame, area: AreaLayouts) {
 /** Forgets a picture that would not show (a file cut short): shown from its URL instead. */
 export function dropLayoutPicture(game: LayoutGame, file: string): string {
   const url = viaMirror(layoutUrl(game, file, true));
+  fitKnown.set(`${game}/${file}`, Promise.resolve({ src: url, width: 600, height: 600, rough: false }));
   known.set(`${game}/${file}`, Promise.resolve(url));
   return url;
 }

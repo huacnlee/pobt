@@ -78,6 +78,9 @@ icon where the game has a picture; without a client POBT's icon takes the same p
   shows only then: a boss's fight in its area, a level too high or too low, a permanent reward passed by. All else is in
   a hover card or a `Fold`. Nothing is for the player to tick: progress is the log's. Colour says a state; words are in
   one light colour.
+- **One order** (`Act.way` in `data/poe2.json`, `core/act-route.ts`): the map, the list of areas and the next area are
+  the same way; an optional area with a permanent reward is on it, before what its door's area goes on to. The steps in
+  the head leave out where to go: the next box says it, and how to get there when it is not walked to.
 - **Its head** (`Now.tsx`): over the painting the game loads the area with, darkened under the words: the area (72pt
   medallion, a 30pt name) and what to do; its boss, what it hits with and is weak to (the rest in its card); and next, a
   `banner` box, the page's one main action. Rewards passed by stand under them, `warning`.

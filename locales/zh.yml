@@ -764,12 +764,12 @@ leveling:
     notOne: 这不是 POBT 的路线预设。
     otherGame: 这个预设属于另一款《流放之路》。
   legend:
-    entrance: 进入点（从上一区进来的地方）
-    point: 要去的点（点数是建议顺序）
+    entrance: 入口
+    point: 要去的点（点数是顺序）
     optional: 灰底：可选，可以跳过
     alternative: 绿底或黄框：几个可能的位置之一
-    exit: 出口门（去下一区；带骷髅是 Boss 战场）
-    boss: Boss（银色是可选 Boss）
+    exit: 出口
+    boss: 首领（银色可跳过）
     waypoint: 传送点
     checkpoint: 检查点
     quest: 任务物品
@@ -777,7 +777,6 @@ leveling:
     route: 要走的路线
     edge: 沿着边走
     road: 道路
-    rough: 橙框图片：只是大致布局，仅供参考
   mapRotate: 顺时针旋转 90°（转到和游戏地图同一方向）
   mapFlip: 左右镜像
   mapTurned: "%{deg}°%{mirror}"
@@ -816,10 +815,12 @@ leveling:
   act: "第 %{act} 章"
   route: "本章的区域和奖励"
   more: "任务、通往哪里、我的笔记"
-  mapHelp: "图上的标记是什么意思"
+  mapHelp: "其他标记和选图方法"
+  mapRough: 只是大致布局，仅供参考。
+  level: "等级 %{level}"
   next: 下一站
   lastBoss: 本章最终首领
-  deals: "防备"
+  deals: "首领伤害"
   resists: 抗性高
   weak: "弱点"
   damage:
@@ -831,6 +832,7 @@ leveling:
   notFollowed: "日志里没有这个角色从头开始的记录，漏了什么无法判断。"
   missed: "漏了奖励"
   fromTown: "从城镇或传送点前往"
+  goBack: "先回「%{name}」，再从那里进入"
   missions: "本赛季的任务区域（从世界地图前往）"
   tooHigh: "你 %{level} 级，这里等级偏高，经验会减少。"
   tooLow: "你已 %{level} 级，这里经验变少，可以往前走。"

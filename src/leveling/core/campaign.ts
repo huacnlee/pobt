@@ -36,11 +36,23 @@ export interface Offer {
   tencent?: boolean;
 }
 
+/** An act. `way`: its areas in the order the guide goes through them, where the ways between them do not say it (which
+ * branch from the town is first, what an area off the way gives for good and so is on it); `via`: an area gone back to
+ * on the way from the one before to that one. */
+export interface Act {
+  act: string;
+  about?: Names;
+  areas: string[];
+  missions?: string[];
+  way?: string[];
+  via?: Record<string, string>;
+}
+
 export interface Campaign {
   game: "poe1" | "poe2";
   /** Each act's areas in the order a player meets them, its town first; `missions` aside; `about`: what the game says
    * of the act as it is come into. */
-  acts: { act: string; about?: Names; areas: string[]; missions?: string[] }[];
+  acts: Act[];
   areas: Record<string, Area>;
   quests?: Record<string, { act: string; name: Names }>;
   npcs?: Record<string, Names>;

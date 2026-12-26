@@ -54,10 +54,13 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   next. Your area's boss, a level that does not fit and a permanent reward you missed show only when they matter. It all
   follows the game's log: there is nothing to tick.
 - Leveling: a map of each act, over the act's own land: the way through it as the story goes, in rows that fit the
-  window, with where you are, what is next, and what is behind you dimmed. Rest on an area for its level, bosses, quests
+  window, with where you are, what is next, and what is behind you dimmed. An optional area with a permanent reward
+  comes before the story goes on. Rest on an area for its level, bosses, quests
   and rewards; press it for its page. Bosses, areas and rewards have their pictures; with a Path of Exile 2 client on the
   computer these are the game's own (its files are only read).
 - Leveling: an item or gem named in the guide has its picture, and a card that copies its name with one press.
+- Leveling: an area's layout pictures are cut to the map itself, the way in marked, with the usual marks explained
+  beside them.
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to
   show.
 - Leveling: the overlay shows the next area, the permanent rewards here or missed, and your note, and on Windows can show

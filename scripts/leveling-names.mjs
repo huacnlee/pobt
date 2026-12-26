@@ -61,8 +61,12 @@ const NAMES = [
 /** What the game says only in a sentence (the quest of the Red Vale's obelisks; charms, where no charm is named), the
  *  spaces and levels a translation set as English does, and sentences said plainer than they were translated. */
 const WORDS = {
-  [EN]: [[/The Great White One/g, "Great White One"], [/\b(a )?Rust Obelisk(s?)/g, (_, a, s) => `${a ? "an " : ""}Obelisk${s} of Rust`]],
+  [EN]: [
+    [/(Doryani, the Prodigium[\s\S]*?rescue )her/g, "$1Doryani"],
+    [/(Asala, the Divine Sekhema[\s\S]*?rescue )her/g, "$1Asala"],
+[/The Great White One/g, "Great White One"], [/\b(a )?Rust Obelisk(s?)/g, (_, a, s) => `${a ? "an " : ""}Obelisk${s} of Rust`]],
   [CN]: [
+    [/(未切割的\S{2}宝石) Level (\d+)/g, "$1（等级 $2）"],
     [/锈蚀方尖碑/g, "锈蚀尖碑"],
     [/中型灵魂核心/g, "中灵核"],
     [/护身符等/g, "魔符等"],
@@ -85,6 +89,7 @@ const WORDS = {
     [/联赛1\.0(?:版本)?/g, "1.0"],
   ],
   [TW]: [
+    [/(未切割的\S{2}寶石) Level (\d+)/g, "$1（等級 $2）"],
     [/鏽蝕方尖碑/g, "鐵鏽方尖碑"],
     [/護身符等/g, "魔符等"],
     [/稀有護身符/g, "稀有項鍊"],
@@ -107,12 +112,41 @@ const WORDS = {
     [/聯盟1\.0(?:版本)?/g, "1.0"],
   ],
   [KO]: [
+    [/(미가공 \S{2} 젬) Level (\d+)/g, "$1 ($2레벨)"],
     [/녹슨 오벨리스크/g, "녹의 오벨리스크"],
     [/(받는|퀘스트로|끼워) 부적/g, "$1 호신부"],
     // the particle after a name that ends in a vowel now
     [/호신부(\([^)]*\))?을/g, "호신부$1를"],
   ],
 };
+
+/** What one area's guide says wrong or leaves out, by its texts' keys: whom the cocoons of Act 6's dreams hold, whose
+ *  arena the Hunting Grounds' map shows, that its Farmlands come after Freythorn (their waypoint, taken on the way, is said with the layout), and a monster the
+ *  game has no such name of. */
+const hunting = /act1_area10\/default\/(objective|summary|layout)$/;
+const dream = (n, names) => [
+  [new RegExp(`act6_area0${n}/`), EN, /to rescue her/g, `to rescue ${names[EN]}`],
+  [new RegExp(`act6_area0${n}/`), CN, /打开茧囊救出(?!\S*拉|\S*尼|\S*凯)/g, `打开茧囊救出${names[CN]}`],
+  [new RegExp(`act6_area0${n}/`), TW, /開啟繭囊救出(?!\S*拉|\S*尼|\S*凱)/g, `開啟繭囊救出${names[TW]}`],
+  [new RegExp(`act6_area0${n}/`), KO, /고치를 열어 구출/g, `고치를 열고 ${names[KO]}를 구출`],
+];
+const SAID = [
+  ...dream(3, { [EN]: "Asala", [CN]: "艾萨拉", [TW]: "阿薩拉", [KO]: "아살라" }),
+  ...dream(4, { [EN]: "Doryani", [CN]: "多里亚尼", [TW]: "多里亞尼", [KO]: "도리아니" }),
+  ...dream(5, { [EN]: "Tavakai", [CN]: "塔瓦凯", [TW]: "塔瓦凱", [KO]: "타바카이" }),
+  [hunting, EN, /\n(?:<[^>]+>)*• Go to the “Ogham Farmlands” and grab the WP(?:<\/span>)?/g, ""],
+  [hunting, CN, /\n(?:<[^>]+>)*• 前往「欧甘农地」，开启传送点(?:<\/span>)?/g, ""],
+  [hunting, TW, /\n(?:<[^>]+>)*• 前往「奧格姆農地」，開啟傳送點(?:<\/span>)?/g, ""],
+  [hunting, KO, /\n(?:<[^>]+>)*• 「오검 농지」로 가서 웨이포인트 확보(?:<\/span>)?/g, ""],
+  [hunting, EN, /boss room of ③/g, "boss room of ②"],
+  [hunting, CN, /③的首领房间/g, "②的首领房间"],
+  [hunting, TW, /③的首領房間/g, "②的首領房間"],
+  [hunting, KO, /③의 보스 방/g, "②의 보스 방"],
+  [hunting, EN, /the rare mob <\/span>(<[^>]+>)“Amberbellow” guarantees/g, "the rare monster </span>$1guarantees"],
+  [hunting, CN, /「Amberbellow」/g, ""],
+  [hunting, TW, /「Amberbellow」/g, ""],
+  [hunting, KO, /희귀 몹 <\/span>(<[^>]+>)「Amberbellow」를 /g, "희귀 몬스터를 </span>$1"],
+];
 
 const schema = await (await fetch(SCHEMA)).json();
 const client = await official();
@@ -131,7 +165,7 @@ async function named(name, column, english, lang) {
 }
 
 const guide = JSON.parse(readFileSync(FILE, "utf8"));
-const texts = Object.entries(guide.texts).filter(([key]) => key.startsWith("poe2/")).map(([, text]) => text);
+const texts = Object.entries(guide.texts).filter(([key]) => /^(?:pobt\/)?poe2\//.test(key)).map(([, text]) => text);
 let changed = 0;
 function change(lang, by) {
   for (const text of texts) {
@@ -148,5 +182,12 @@ for (const [name, column, english, words] of NAMES)
     for (const w of wrong) change(lang, (text) => text.split(right).map((part) => part.replaceAll(w, right)).join(right));
   }
 for (const [lang, rules] of Object.entries(WORDS)) for (const [from, to] of rules) change(lang, (text) => text.replace(from, to));
+for (const [of, lang, from, to] of SAID)
+  for (const [key, text] of Object.entries(guide.texts)) {
+    if (!of.test(key) || !text[lang]) continue;
+    const next = text[lang].replace(from, to);
+    if (next !== text[lang]) changed++;
+    text[lang] = next;
+  }
 writeFileSync(FILE, JSON.stringify(guide) + "\n");
 console.log(`guide-poe2.json: ${changed} changes of wording`);

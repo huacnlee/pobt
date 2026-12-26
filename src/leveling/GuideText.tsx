@@ -5,22 +5,19 @@ import { language } from "../editor/i18n";
 import type { Campaign, Lang } from "./core/campaign";
 import type { Facts, LinkedPiece } from "./core/facts";
 import { MARKS, pieces } from "./core/guide";
+import { linesOf, stepsOf } from "./core/steps";
 import { type Cut, namedIn } from "./core/pictured";
 import { Named } from "./pictures";
 import { pictured } from "./store";
 
 const lang = (): Lang => (language() ?? "en") as Lang;
 
-/** A guide's text: its lines and marks, all in one colour; the areas it names pressed to go to their pages, where `link`
- * finds them; with `campaign` and `facts`, the bosses and items it names pictured, `picture` points across; `faces` false: not the bosses, shown beside it already. */
-export function GuideText(props: { text: string; link?: (text: string) => LinkedPiece[]; onArea?: (id: string) => void; campaign?: Campaign; facts?: Facts; picture?: number; faces?: boolean; size?: string; class?: string }) {
+/** A guide's text: its lines and marks, all in one colour, what the guide stresses bold; the areas it names pressed to go to their pages, where `link`
+ * finds them; `steps`: as steps to do, without those that only go to the areas in it (said beside it); with `campaign` and `facts`, the bosses and items it names pictured, `picture` points across; `faces` false: not the bosses, shown beside it already. */
+export function GuideText(props: { text: string; link?: (text: string) => LinkedPiece[]; onArea?: (id: string) => void; campaign?: Campaign; facts?: Facts; picture?: number; faces?: boolean; size?: string; steps?: ReadonlySet<string>; class?: string }) {
   const lines = () => {
-    const out: LinkedPiece[][] = [[]];
-    for (const p of props.link ? props.link(props.text) : pieces(props.text)) {
-      if ("br" in p) out.push([]);
-      else out.at(-1)!.push(p);
-    }
-    return out;
+    const all: LinkedPiece[] = props.link ? props.link(props.text) : pieces(props.text);
+    return props.steps ? stepsOf(all, props.steps) : linesOf(all);
   };
   const cut = computed(() => {
     const known = props.campaign && pictured()[props.campaign.game];
@@ -37,9 +34,10 @@ export function GuideText(props: { text: string; link?: (text: string) => Linked
                 const x = p();
                 if ("mark" in x) return <Text>{`${MARKS[x.mark]} `}</Text>;
                 const words = "text" in x ? x.text : "";
+                const strong = "color" in x && x.color && !/^#f{3,6}$/i.test(x.color) ? "font-semibold" : "";
                 if (x.to && props.onArea)
                   return (
-                    <Text role="link" class="cursor-pointer underline" onPress={() => props.onArea!(x.to!)}>
+                    <Text role="link" class={`cursor-pointer underline ${strong}`} onPress={() => props.onArea!(x.to!)}>
                       {words}
                     </Text>
                   );
@@ -47,7 +45,7 @@ export function GuideText(props: { text: string; link?: (text: string) => Linked
                   <Each of={cut()(words)}>
                     {(c) => {
                       const y = c();
-                      return typeof y === "string" ? <Text>{y}</Text> : props.faces === false && "boss" in y.named ? <Text class="font-semibold">{y.words}</Text> : <Named game={props.campaign!.game} named={y.named} words={y.words} size={props.picture ?? 24} class={size()} />;
+                      return typeof y === "string" ? <Text class={strong}>{y}</Text> : props.faces === false && "boss" in y.named ? <Text class="font-semibold">{y.words}</Text> : <Named game={props.campaign!.game} named={y.named} words={y.words} size={props.picture ?? 24} class={size()} />;
                     }}
                   </Each>
                 );

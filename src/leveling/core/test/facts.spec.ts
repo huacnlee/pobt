@@ -47,7 +47,8 @@ test("an act's way: every area once, each walked to from where the data says", (
         for (const [k, x] of s.sides.entries()) {
           const from = x.depth ? s.sides.slice(0, k).findLast((y) => y.depth === x.depth - 1)!.id : s.id;
           expect(facts.areas[x.id].to).toContain(from);
-          expect(facts.areas[x.id].story).toBeFalsy();
+          // said in the campaign's own order, or known to be optional
+          if (!campaign.acts.find((a) => a.act === act)!.way) expect(facts.areas[x.id].story).toBeFalsy();
         }
       }
     }
@@ -120,8 +121,12 @@ test("an act for a player: next, passed by with what stays, nothing missed from 
   expect(plan.missed.has("G1_3")).toBe(false);
   // the log does not have the way from its start: nothing known to be missed
   expect(planAct(P2.campaign, P2.facts, "1", "G1_13_1", new Set(["G1_13_1"]), false).missed.size).toBe(0);
-  // still where Freythorn is entered from: not passed by yet
+  // still where Freythorn is entered from: not passed by yet, and next before the way goes on
   expect(planAct(P2.campaign, P2.facts, "1", "G1_11", been).missed.has("G1_12")).toBe(false);
+  expect(planAct(P2.campaign, P2.facts, "1", "G1_11", been).next).toBe("G1_12");
+  // out of it: back through the Hunting Grounds
+  const out = planAct(P2.campaign, P2.facts, "1", "G1_12", new Set([...been, "G1_12"]));
+  expect([out.next, out.from]).toEqual(["G1_13_1", "G1_11"]);
   const other = planAct(P2.campaign, P2.facts, "2", "G1_13_1", been);
   expect([other.at, other.next, other.missed.size]).toEqual([-1, undefined, 0]);
   // an area that left the campaign is in no act, and so never passed by

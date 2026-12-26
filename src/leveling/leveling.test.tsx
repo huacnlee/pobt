@@ -186,10 +186,11 @@ test("the layout picked of an area is the map shown", async () => {
   await app.press("id:layout-6_2");
   await app.waitFor("id:layout-whole", { timeout: 3000 });
   expect(app.texts()).toContain("Layout 6 › 6_2");
-  // under the map, what its marks say
+  // under the map, what its marks say: the usual ones in sight, the rest for who asks
+  expect(app.shows("id:map-key")).toBe(true);
   expect(app.shows("id:map-legend")).toBe(true);
-  expect(app.texts()).toContain("Where you come in");
-  expect(app.texts()).toContain("Door out (to the next area; with a skull, the boss's arena)");
+  expect(app.texts()).toContain("Way in");
+  expect(app.texts()).toContain("Way out");
   // turned to face as the game's map does: a quarter turn at a press, mirrored at another, kept for the area
   expect(app.shows("id:layout-turn")).toBe(false);
   await app.press("id:layout-rotate");
@@ -464,7 +465,7 @@ test("the head says what to do here and how its boss fights; the rest waits to b
   const app = await start(TENCENT);
   await app.waitFor("id:act-map", { timeout: 15000 });
   expect(app.shows("id:leveling-todo")).toBe(true);
-  for (const s of ["Rathbreaker", "It hits with", "Physical", "Weak to", "Fire"]) expect(app.texts()).toContain(s);
+  for (const s of ["Rathbreaker", "Boss damage", "Physical", "Weak to", "Fire"]) expect(app.texts()).toContain(s);
   for (const s of ["Resists", "+10% to Lightning Resistance"])  expect(app.texts()).not.toContain(s);
   // with no client's pictures the page is whole, POBT's icons in their place
   expect(app.shows("id:act-land")).toBe(false);

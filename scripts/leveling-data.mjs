@@ -226,7 +226,14 @@ async function poe2() {
     if (areas.length) out.acts.push({ act: String(act), ...(says.en ? { about: says } : {}), areas, ...(missions.length ? { missions } : {}) });
   }
   const before = new URL("poe2.json", OUT);
-  const old = existsSync(before) ? JSON.parse(readFileSync(before, "utf8")).areas : {};
+  const kept = existsSync(before) ? JSON.parse(readFileSync(before, "utf8")) : { acts: [], areas: {} };
+  const old = kept.areas;
+  // the order the guide goes through an act (`way`, `via`) is not in the tables: kept, by hand, for the areas still there
+  for (const act of out.acts) {
+    const { way, via } = kept.acts.find((a) => a.act === act.act) ?? {};
+    if (way) act.way = way.filter((id) => act.areas.includes(id));
+    if (via) act.via = via;
+  }
   for (const [id, a] of Object.entries(old)) if (!out.areas[id]) out.areas[id] = { act: a.act, level: a.level, town: a.town, wp: a.wp, gone: true, name: a.name };
   console.log(`gone: ${Object.keys(out.areas).filter((id) => out.areas[id].gone).join(", ")}`);
   return out;

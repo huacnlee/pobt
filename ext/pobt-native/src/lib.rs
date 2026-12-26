@@ -871,6 +871,12 @@ impl Pob {
         bridge::off_thread(move || leveling::clear_map(&src, &dst)).await.unwrap_or_default()
     }
 
+    /// The Leveling tab: Exile UI's map picture `src` without its frame, cut to what is drawn and its way in signed,
+    /// kept at `dst` as a PNG: JSON `{ width, height, rough }`, or `{ error }`.
+    pub async fn leveling_fit_map(src: String, dst: String) -> String {
+        bridge::off_thread(move || leveling::fit_map(&src, &dst)).await.unwrap_or_default()
+    }
+
     /// The Leveling tab: the game's pictures of `wanted` (JSON `["painting/OldForest", "map/Boss", "reward/Book"]`),
     /// from the player's Path of Exile 2 client (read only), kept in the cache: JSON `{ name: file }`, "" for a picture
     /// it has not, a name left out when it could not be read now (no client found, or one being updated:

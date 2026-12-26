@@ -87,8 +87,8 @@ export function LaterSteps(props: { campaign: Campaign; facts: Facts | undefined
 }
 
 /** What is in an area: its quests (a town: its act's) and what they give, its bosses, points and recipes, where it
- * leads. */
-export function AreaFactsList(props: { campaign: Campaign; facts: Facts; id: string; onArea: (id: string) => void }) {
+ * leads. `met`: its bosses are shown beside it already. */
+export function AreaFactsList(props: { campaign: Campaign; facts: Facts; id: string; met?: boolean; onArea: (id: string) => void }) {
   const f = () => props.facts.areas[props.id];
   const area = () => props.campaign.areas[props.id];
   const quests = () => (area().town ? questsOfAct(props.facts, area().act) : questsIn(props.facts, props.id).map((q) => ({ ...q, areas: [] as string[] })));
@@ -118,7 +118,7 @@ export function AreaFactsList(props: { campaign: Campaign; facts: Facts; id: str
           </Each>
         </View>
       </If>
-      <If when={f()?.bosses?.length}>
+      <If when={!props.met && f()?.bosses?.length}>
         <View class="gap-2">
           <Heading text={t("leveling.bosses")} />
           <Each of={f()!.bosses!}>
@@ -133,8 +133,11 @@ export function AreaFactsList(props: { campaign: Campaign; facts: Facts; id: str
             <Each of={points()}>
               {(p) => (
                 <View class="flex-row flex-wrap items-center gap-2">
-                  <PointPicture act={area().act} point={p()} size={32} />
-                  <Text class="text-sm text-foreground">{nameIn(p().name, lang())}</Text>
+                  {/* a boss shown already: only what it gives */}
+                  <If when={!props.met || !f()?.bosses?.some((b) => b.en === p().name.en)}>
+                    <PointPicture act={area().act} point={p()} size={32} />
+                    <Text class="text-sm text-foreground">{nameIn(p().name, lang())}</Text>
+                  </If>
                   <RewardTags game={props.campaign.game} rewards={p().gives} />
                 </View>
               )}
