@@ -87,6 +87,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
   once you are in. POBT reads only that site's sign-in, keeps it on your computer and sends it to that site alone.
   Entering the POESESSID by hand still works, and is the way on macOS and Linux.
+- With less motion asked for in the system's settings (Windows: Animation effects off), the moving backdrop of the home
+  and the build list stays still.
 
 ## 0.15.10 — 2026-12-25
 

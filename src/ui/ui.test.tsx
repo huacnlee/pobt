@@ -37,3 +37,22 @@ test("a press does not wait for the backdrop's clock", async () => {
   expect(app.texts()).toContain("pressed 1");
   expect(Date.now() - from < 3500).toBe(true);
 });
+
+/** The backdrop's clock, read twice, half a second apart. */
+async function clockTwice(reducedMotion: boolean): Promise<number[]> {
+  const app = await open("./launcher.fixture.tsx", { reducedMotion });
+  const read = async () => {
+    await app.press("label:Read");
+    await app.waitUntil(() => app.texts().some((s) => /^clock [\d.]+$/.test(s)));
+    return Number(app.texts().find((s) => s.startsWith("clock "))!.slice(6));
+  };
+  const first = await read();
+  await app.wait(500);
+  return [first, await read()];
+}
+
+test("the backdrop drifts, and is still for a user who asks for less motion", async () => {
+  const [from, to] = await clockTwice(false);
+  expect(to > from).toBe(true);
+  expect(await clockTwice(true)).toEqual([40, 40]);
+});
