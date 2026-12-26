@@ -227,3 +227,21 @@ test("header_versions_and_share", async () => {
   await app.waitFor("text:The configuration in use stays (enemy, buffs, conditions…).", { timeout: 5000 });
   await app.waitFor("text:Replace the loadout in use", { timeout: 5000 });
 });
+
+// Needs an installed Path of Building. A support that adds nothing says what it waits for, in the ranking and, for the
+// group's own, beside "Keep" in the whole link's search.
+test("the support optimiser says which supports wait for a condition Config has off", async () => {
+  const app = await open("./editor.fixture.tsx", WIDE);
+  await app.waitFor("text:Total Life", { timeout: 25000 });
+  await app.press("text:Skills");
+  await app.waitFor("text:Optimise supports", { timeout: 15000 });
+  // a group that deals damage: one with none has no share to add
+  await app.press("text:Herald of Agony, Wither");
+  await app.press("text:Optimise supports");
+  await app.waitUntil(() => app.texts().some((t) => /^Now .+%, .+% with: ./.test(t)), { timeout: 30000 });
+  await app.press("text:Whole link");
+  await app.waitFor("text:Optimise link", { timeout: 15000 });
+  expect(app.texts().some((t) => t.includes("is kept unless you untick it"))).toBe(true);
+  await app.press("text:Optimise link");
+  await app.waitFor("text:Discard", { timeout: 60000 });
+});

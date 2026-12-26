@@ -8,12 +8,13 @@
 // - Searching: the progress bar grows with the candidates tried (GROW, 360 ms).
 // - The best links: Rows wash on hover and press (WASH, 120 ms); the chosen one stays lit.
 // All transitions carry `motion-reduce:` through the ui layer.
-import { cleanup, signal, View } from "nsh";
+import { cleanup, effect, signal, View } from "nsh";
+import { later } from "../../../ui/later";
 import { Button, Checkbox, Empty, Icon, NumberField, ProgressBar, Row, Text, toast } from "../../../ui";
 import { GameArt } from "../../art";
 import { t, tr } from "../../i18n";
 import { change, pob } from "../../session";
-import { type Attr, GEM_TEXT } from "./data";
+import { askWaits, type Attr, GEM_TEXT, type Waits, waitsText } from "./data";
 
 type Slot = { slot: number; id?: string; name: string; attr: Attr; enabled: boolean };
 type Cost = { resource: string; text: string };
@@ -38,6 +39,9 @@ type GroupResult = Summary & {
   slots: {
     slot: number;
     locked: boolean;
+    /** Not searched: locked, or kept for what it waits for. */
+    kept: boolean;
+    waits?: Waits;
     enabled: boolean;
     changed: boolean;
     from: LinkGem;
@@ -58,6 +62,11 @@ const toneOf = (delta: number) => (delta > 0 ? "positive" : delta < 0 ? "negativ
 
 export function LinkSearch(props: { group: number; supports: Slot[]; field: string; fieldLabel: string; onApplied: () => void; onClose: () => void }) {
   const locked = signal<Set<number>>(new Set());
+  // the supports that wait for something the configuration has off, or whose worth POB does not know (by slot): kept
+  // unless released
+  const waits = signal<Map<number, Waits>>(new Map());
+  const released = signal<Set<number>>(new Set());
+  const kept = (slot: number) => locked().has(slot) || (waits().has(slot) && !released().has(slot));
   const minGain = signal<number | null>(1);
   const maxCost = signal<number | null>(null);
   const progress = signal<Step["progress"] | null>(null);
@@ -65,6 +74,28 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
   const chosen = signal(0);
   const failed = signal("");
   const applying = signal(false);
+
+  let asks = 0;
+  const ask = async (group: number, field: string, slots: number[]) => {
+    const id = ++asks;
+    waits.set(new Map());
+    try {
+      await askWaits(
+        group,
+        field,
+        slots.map((slot) => ({ slot })),
+        () => id === asks,
+        (list) => waits.set(new Map([...waits(), ...list.map((w) => [w.slot!, w] as const)])),
+      );
+    } catch {
+      // the search asks again itself, and says what is wrong
+    }
+  };
+  effect(() => {
+    const { group, field } = props;
+    const slots = props.supports.filter((g) => g.enabled).map((g) => g.slot);
+    later(() => ask(group, field, slots));
+  });
 
   let runs = 0;
   const run = async () => {
@@ -76,6 +107,7 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
       await pob("gems.linkStart", {
         group: props.group,
         locked: [...locked()],
+        release: [...released()],
         field: props.field || undefined,
         minGain: minGain() ?? 0,
         maxCostIncrease: maxCost() ?? undefined,
@@ -109,6 +141,7 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
 
   // the dialog closed, or another way of searching chosen: the search stops
   cleanup(() => {
+    asks++;
     if (progress()) stop();
   });
 
@@ -132,6 +165,11 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
     if (on) next.add(slot);
     else next.delete(slot);
     locked.set(next);
+    if (!waits().has(slot)) return;
+    const free = new Set(released());
+    if (on) free.delete(slot);
+    else free.add(slot);
+    released.set(free);
   };
 
   // the slots of the chosen link: the group's supports, each with the gem it would hold
@@ -158,8 +196,10 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
             {(g) => (
               <View class="min-h-8 flex-row items-center gap-2 rounded-sm border-b border-border px-2" classList={{ "opacity-50": !g().enabled }}>
                 <GemLabel name={g().name} attr={g().attr} />
-                <View class="flex-1" />
-                <Checkbox label={t("gemOptLinkKeep")} checked={locked().has(g().slot)} disabled={!g().enabled || !!progress()} onChange={(on) => toggle(g().slot, on)} />
+                <View class="flex-1">
+                  <WaitsNote waits={waits().get(g().slot)} />
+                </View>
+                <Checkbox label={t("gemOptLinkKeep")} checked={kept(g().slot)} disabled={!g().enabled || !!progress()} onChange={(on) => toggle(g().slot, on)} />
               </View>
             )}
           </Each>
@@ -217,13 +257,13 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
                     <View class="min-h-8 flex-row items-center gap-2 rounded-sm border-b border-border px-2 py-1" classList={{ "opacity-50": !s().enabled }}>
                       <View class="w-56 flex-row items-center gap-1">
                         <GemLabel name={s().from.name} attr={s().from.attr} art={s().from.art} />
-                        <If when={s().locked}>
+                        <If when={s().kept}>
                           <Icon name="lock" size="xs" tone="muted" />
                         </If>
                       </View>
                       <Icon name="arrow-right" size="xs" tone={s().changed ? "primary" : "muted"} />
                       <View class="flex-1">
-                        <If when={s().changed} else={<Text variant="caption" tone="muted">{"—"}</Text>}>
+                        <If when={s().changed} else={s().waits ? <WaitsNote waits={s().waits} /> : <Text variant="caption" tone="muted">{"—"}</Text>}>
                           <GemLabel name={s().to.name} attr={s().to.attr} art={s().to.art} />
                         </If>
                       </View>
@@ -278,6 +318,19 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
         )}
       </If>
     </View>
+  );
+}
+
+/** Why a support is kept though its number says nothing: what it waits for. */
+function WaitsNote(props: { waits?: Waits }) {
+  return (
+    <If when={props.waits}>
+      {(w) => (
+        <Text variant="caption" tone="warning">
+          {waitsText(w())}
+        </Text>
+      )}
+    </If>
   );
 }
 

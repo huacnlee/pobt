@@ -258,8 +258,9 @@ return function(s)
 	-- The enabled supports of socket group `index` whose number is not their worth: `{ slot, id, name, reason, ... }` each.
 	-- `reason` "condition": it waits for `conditions` (POB's labels); `share` is what it adds now and `met` what it adds with
 	-- them on, percent. "unknown": POB calculates nothing of it (`lines`). `value(output)` reads what is compared, the skill's
-	-- Combined DPS (its minion's when it deals none) by default.
-	function C.ofSupports(index, value)
+	-- Combined DPS (its minion's when it deals none) by default; `only` judges that gem of the group alone; `full` has the
+	-- outputs' Full DPS calculated.
+	function C.ofSupports(index, value, only, full)
 		value = value or damage
 		local b = s.build()
 		local calcs = b.calcsTab.calcs
@@ -288,7 +289,7 @@ return function(s)
 				-- the skill with the support in `slot` and without it
 				local function both(slot)
 					local calc, with = calcs.getMiscCalculator(b)
-					local a = value(with)
+					local a = value(full and calc(nil, true) or with)
 					local others = { }
 					for j, gem in ipairs(gems) do
 						if j ~= slot then
@@ -296,7 +297,7 @@ return function(s)
 						end
 					end
 					group.gemList = others
-					local done, out = pcall(calc, nil, false)
+					local done, out = pcall(calc, nil, full or false)
 					local w = done and value(out)
 					group.gemList = gems
 					if not done then
@@ -307,7 +308,7 @@ return function(s)
 				for slot, gem in ipairs(gems) do
 					local gemData = gem.gemData
 					local effect = gemData and gemData.grantedEffect
-					if gem.enabled and effect and effect.support then
+					if gem.enabled and effect and effect.support and (not only or only == slot) then
 						local entry = { slot = slot, id = gemData.id, name = gemData.name }
 						local lines, all = C.notCalculated(gemData)
 						local mods = { }

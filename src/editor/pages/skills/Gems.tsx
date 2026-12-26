@@ -16,7 +16,7 @@ import { Badge, Button, Empty, Input, Modal, ProgressBar, Segmented, Select, Tex
 import { GameArt } from "../../art";
 import { language, t, tr } from "../../i18n";
 import { change, pob } from "../../session";
-import { type Attr, GEM_TEXT, type TipLine } from "./data";
+import { askWaits, type Attr, GEM_TEXT, type TipLine, type Waits, waitsText } from "./data";
 import { LinkSearch } from "./Link";
 import { PobHover } from "./Tip";
 
@@ -46,6 +46,8 @@ type Result = {
   quality: number;
   slot?: number;
   replaces?: string;
+  /** The support itself adds nothing: it may wait for something the configuration has off. */
+  idle?: boolean;
 };
 type Mode = "add" | "replace" | "link";
 
@@ -67,6 +69,9 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
   const filter = signal("");
   const results = signal<Map<string, Result>>(new Map());
   const progress = signal<{ done: number; total: number } | null>(null);
+  /** What the supports that add nothing wait for, by id, asked once all are ranked. */
+  const waits = signal<Map<string, Waits>>(new Map());
+  const checking = signal(false);
   const failed = signal("");
   const applying = signal("");
 
@@ -75,6 +80,8 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
     const id = ++runs;
     failed.set("");
     results.set(new Map());
+    waits.set(new Map());
+    checking.set(false);
     try {
       const c = await pob<Candidates>("gems.candidates", { group });
       if (id !== runs) return;
@@ -97,6 +104,18 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
         results.set(next);
         progress.set({ done: Math.min(ids.length, i + CHUNK), total: ids.length });
       }
+      const idle = [...results().values()].filter((x) => x.idle).map((x) => ({ id: x.id, slot: x.slot }));
+      if (!idle.length) return;
+      checking.set(true);
+      progress.set({ done: 0, total: idle.length });
+      await askWaits(
+        group,
+        value,
+        idle,
+        () => id === runs,
+        (list) => waits.set(new Map([...waits(), ...list.map((w) => [w.id!, w] as const)])),
+        (done) => progress.set({ done, total: idle.length }),
+      );
     } catch (e) {
       if (id === runs) failed.set(String((e as Error).message ?? e));
     } finally {
@@ -122,9 +141,11 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
     const q = filter().trim().toLowerCase();
     const list = (data()?.candidates ?? []).filter((c) => !q || c.name.toLowerCase().includes(q) || tr(c.name).toLowerCase().includes(q));
     const r = results();
+    const w = waits();
     return list
       .filter((c) => r.has(c.id))
-      .sort((a, b) => r.get(b.id)!.value - r.get(a.id)!.value)
+      // of those worth the same now, the ones that would add most with what they wait for first
+      .sort((a, b) => r.get(b.id)!.value - r.get(a.id)!.value || (w.get(b.id)?.met ?? 0) - (w.get(a.id)?.met ?? 0))
       .map((c) => c.id);
   });
   const fieldItems = () => (data()?.fields ?? []).map((f) => ({ value: f.type, title: tr(f.label) }));
@@ -203,6 +224,7 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
             <View class="flex-row items-center gap-2">
               <ProgressBar class="flex-1" value={p().total ? p().done / p().total : null} accessibilityLabel={t("gemOptProgress")} />
               <Text variant="caption" tone="muted">
+                {checking() ? `${t("gemOptChecking")} ` : ""}
                 {fill(t("gemOptProgressOf"), { done: p().done, total: p().total })}
               </Text>
             </View>
@@ -244,6 +266,7 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
                     rank={rows().indexOf(id()) + 1}
                     candidate={byId().get(id())!}
                     result={results().get(id())!}
+                    waits={waits().get(id())}
                     group={props.group ?? 0}
                     mode={mode()}
                     busy={applying() === id()}
@@ -279,6 +302,7 @@ function ResultRow(props: {
   rank: number;
   candidate: Candidate;
   result: Result;
+  waits?: Waits;
   group: number;
   mode: Mode;
   busy: boolean;
@@ -313,6 +337,13 @@ function ResultRow(props: {
               .filter(Boolean)
               .join(" · ")}
           </Text>
+          <If when={props.waits}>
+            {(w) => (
+              <Text variant="caption" tone="warning">
+                {waitsText(w())}
+              </Text>
+            )}
+          </If>
         </View>
         <View class="w-28 items-end">
           <Text variant="mono" class="text-sm">

@@ -294,9 +294,13 @@ return function(s)
 		return list
 	end
 
+	-- A support that adds no more than this share adds nothing.
+	local IDLE = 0.005
+
 	-- Tries gems `{ group, ids, mode = "add" | "replace", field?, changes? }`: each added to the group, or in place of each of its
 	-- supports in turn (the best kept, and every slot's value). Answers `{ base, baseText, results }`, each result
-	-- `{ id, value, text, delta, deltaText, pct, costs, slot?, replaces?, slots?, level, quality }`. With `changes`, each
+	-- `{ id, value, text, delta, deltaText, pct, costs, slot?, replaces?, slots?, level, quality, idle }`; `idle` when the
+	-- support itself adds nothing to the group without it, which `waits` can say more of. With `changes`, each
 	-- of `slots` also has what else it changes, its costs among it (`changes`: `changesOf`), and its Effective Hit Pool against
 	-- the build's (`ehp`, percent).
 	function ops.evaluate(a)
@@ -312,6 +316,30 @@ return function(s)
 			if effect and effect.support then
 				supportSlots[#supportSlots + 1] = j
 			end
+		end
+		-- the group's value with nothing in slot `j`, worked out once
+		local function without(j)
+			local key = field .. "|" .. j
+			kept.without = kept.without or { }
+			if not kept.without[key] then
+				local own, others = group.gemList, { }
+				for i, gem in ipairs(own) do
+					if i ~= j then
+						others[#others + 1] = gem
+					end
+				end
+				group.gemList = others
+				local ok, output = pcall(calcFunc, nil, useFullDPS)
+				group.gemList = own
+				if not ok then
+					error(output, 0)
+				end
+				kept.without[key] = valueOf(output, field)
+			end
+			return kept.without[key]
+		end
+		local function idle(value, before)
+			return value <= before + math.abs(before) * IDLE
 		end
 		local results = asMain(a.group, function()
 			local out = { }
@@ -345,6 +373,7 @@ return function(s)
 						end
 						if best then
 							best.slots = slots
+							best.idle = idle(best.value, without(best.slot))
 							out[#out + 1] = best
 						end
 					else
@@ -352,7 +381,9 @@ return function(s)
 						-- as the selector hovering a gem: POB's quick pass for its sort loop
 						local fast = { nodeAlloc = true, requirementsItems = true, requirementsGems = true, skipEHP = field ~= "TotalEHP", fullDPSOnly = useFullDPS }
 						local output = sel:CalcOutputWithThisGem(calcFunc, gemData, useFullDPS, fast)
-						out[#out + 1] = result(base, output, field, { id = id, level = level, quality = st.defaultGemQuality or 0 })
+						local r = result(base, output, field, { id = id, level = level, quality = st.defaultGemQuality or 0 })
+						r.idle = idle(r.value, valueOf(base, field))
+						out[#out + 1] = r
 					end
 				end
 			end
@@ -412,11 +443,14 @@ return function(s)
 	-- link: the best few of them are the alternatives offered.
 	--
 	-- The budget is budget.lua's, costs up by at most `maxCostIncrease` percent (the descent and the conflicts are
-	-- pob-redux's too, MIT, Copyright (c) 2026 Judd). Conflicts POB applies itself: the same support twice, an awakened gem with its plain one
-	-- (plusVersionOf), supports of one family (PoE2's gemFamily), more of a lineage support than the build may socket
-	-- (MaxLineageCount, counted across its groups as SkillsTab:UpdateGlobalGemCountAssignments does). A support that
-	-- changes how the skill is used (a trigger, totem, trap, mine, brand, aura, reservation) only takes the place of such a
-	-- support, and the other way round.
+	-- pob-redux's too, MIT, Copyright (c) 2026 Judd). Conflicts POB applies itself: the same support twice, an awakened
+	-- gem with its plain one (plusVersionOf), supports of one family (PoE2's gemFamily), more of a lineage support than the
+	-- build may socket (MaxLineageCount, counted across its groups as SkillsTab:UpdateGlobalGemCountAssignments does). A
+	-- support that changes how the skill is used (a trigger, totem, trap, mine, brand, aura, reservation) only takes the
+	-- place of such a support, and the other way round.
+	--
+	-- A support whose number is not its worth (`waitsOf`: it waits for something the configuration has off, or POB calculates
+	-- nothing of it) would be the first to go: it is kept unless the page releases its slot.
 	--
 	-- Between two steps the build is as it was: the link is put in for each calculation and taken out at once, and the
 	-- group is the main skill only while a step runs. A step whose build changed meanwhile answers `{ stale }`.
@@ -539,6 +573,75 @@ return function(s)
 		return table.concat(parts, "|")
 	end
 
+	-- Runs `f` with `gemData` in the group's slot `slot`: in place of the gem there, or a new one after its gems.
+	local function withGem(st, group, slot, gemData, f)
+		if group.gemList[slot] then
+			return withLink(st, group, { [slot] = gemData }, f)
+		end
+		return withLink(st, group, { }, function()
+			group.gemList[slot] = {
+				level = st:ProcessGemLevel(gemData),
+				quality = st.defaultGemQuality or 0,
+				count = 1,
+				enabled = true,
+				enableGlobal1 = true,
+				enableGlobal2 = true,
+				gemId = gemData.id,
+				nameSpec = gemData.name,
+				skillId = gemData.grantedEffectId,
+				gemData = gemData,
+				corrupted = st.defaultCorruptionState,
+				corruptLevel = st.defaultCorruptionLevel,
+			}
+			local res = { pcall(f) }
+			group.gemList[slot] = nil
+			if not res[1] then
+				error(res[2], 0)
+			end
+			return res[2]
+		end)
+	end
+
+	-- Why the number of the support in slot `slot` (`gemData` put there, or its own) is not its worth, nil when it is:
+	-- `{ reason: "condition", conditions, share, met }` or `{ reason: "unknown", lines }` (conditions.lua `ofSupports`).
+	local function waitsOf(st, gi, slot, gemData, field)
+		local group = st.socketGroupList[gi]
+		local list = withGem(st, group, slot, gemData or group.gemList[slot].gemData, function()
+			return s.conditions.ofSupports(gi, function(out) return valueOf(out, field) end, slot, field == "FullDPS")
+		end)
+		local w = list[1]
+		return w and { reason = w.reason, conditions = w.conditions, share = w.share, met = w.met, lines = w.lines } or nil
+	end
+
+	-- Why supports of group `group` count for nothing: `items`, each `{ slot }` (the support there), `{ id }` (added to the
+	-- group) or `{ id, slot }` (in place of the one there), for about `budget` ms (200) and one at least. Answers
+	-- `{ checked, waits }`: how many of `items`, from the first, were looked at, and those that wait (`waitsOf`, with
+	-- the item's `id` and `slot`). The caller asks again for the rest.
+	function ops.waits(a)
+		local st, group = display(a.group)
+		local field = a.field or st.sortGemsByDPSField or "CombinedDPS"
+		local gems = s.build().data.gems
+		local deadline = GetTime() + (tonumber(a.budget) or 200)
+		local checked, waits = 0, { }
+		for _, item in ipairs(a.items or { }) do
+			if checked > 0 and GetTime() >= deadline then
+				break
+			end
+			checked = checked + 1
+			local slot = tonumber(item.slot)
+			local gemData = item.id and gems[item.id]
+			local there = slot and group.gemList[slot]
+			if gemData or (not item.id and there and there.gemData) then
+				local w = waitsOf(st, a.group, slot or #group.gemList + 1, gemData, field)
+				if w then
+					w.id, w.slot = item.id, slot
+					waits[#waits + 1] = w
+				end
+			end
+		end
+		return { checked = checked, waits = waits }
+	end
+
 	-- The search of one group (run in the job's coroutine; yields only with the build as it was).
 	local function searchGroup(job, spec)
 		local gi = spec.group
@@ -556,13 +659,29 @@ return function(s)
 		for _, j in ipairs(spec.locked or { }) do
 			locked[tonumber(j)] = true
 		end
-		-- the slots searched: the group's supports POB knows, enabled and not locked
+		local released = { }
+		for _, j in ipairs(spec.release or { }) do
+			released[tonumber(j)] = true
+		end
+		-- the supports whose number is not their worth
+		local waits = { }
+		for j, gem in ipairs(group.gemList) do
+			local effect = gem.gemData and gem.gemData.grantedEffect
+			if effect and effect.support and gem.enabled then
+				waits[j] = waitsOf(st, gi, j, nil, field)
+				coroutine.yield()
+			end
+		end
+		local function isKept(j)
+			return locked[j] or (waits[j] and not released[j]) or false
+		end
+		-- the slots searched: the group's supports POB knows, enabled and not kept
 		local slots, original, chosen = { }, { }, { }
 		for j, gem in ipairs(group.gemList) do
 			local effect = gem.gemData and gem.gemData.grantedEffect
 			if effect and effect.support then
 				original[j] = gem.gemData
-				if gem.enabled and not locked[j] then
+				if gem.enabled and not isKept(j) then
 					slots[#slots + 1] = j
 					chosen[j] = gem.gemData
 				end
@@ -766,6 +885,8 @@ return function(s)
 				report.slots[#report.slots + 1] = {
 					slot = j,
 					locked = locked[j] or false,
+					kept = isKept(j) and true or false,
+					waits = waits[j],
 					enabled = gem.enabled and true or false,
 					from = gemEntry(st, original[j], gem),
 					to = gemEntry(st, to, gem),
@@ -814,8 +935,9 @@ return function(s)
 		end
 	end
 
-	-- Starts the search of `{ group, locked?, groups?, field?, minGain?, maxCostIncrease?, passes?, top? }`: group `group`
-	-- (its support slots `locked`, 1-based, kept), or each of `groups` (`{ group, locked? }`) in turn, ranked by `field`
+	-- Starts the search of `{ group, locked?, release?, groups?, field?, minGain?, maxCostIncrease?, passes?, top? }`: group `group`
+	-- (its support slots `locked`, 1-based, kept, and those whose number is not their worth but the ones in `release`), or
+	-- each of `groups` (`{ group, locked?, release? }`) in turn, ranked by `field`
 	-- (the tab's "Sort gems by" by default); a support kept only when it gains `minGain` percent (1); costs up by at most
 	-- `maxCostIncrease` percent (none); `passes` over the slots (2); `top` full calculations a slot, and alternatives (5).
 	-- `linkStep` runs it.
@@ -825,10 +947,10 @@ return function(s)
 		local specs = { }
 		if type(a.groups) == "table" and a.groups[1] then
 			for _, g in ipairs(a.groups) do
-				specs[#specs + 1] = type(g) == "table" and { group = tonumber(g.group), locked = g.locked } or { group = tonumber(g) }
+				specs[#specs + 1] = type(g) == "table" and { group = tonumber(g.group), locked = g.locked, release = g.release } or { group = tonumber(g) }
 			end
 		else
-			specs[1] = { group = tonumber(a.group), locked = a.locked }
+			specs[1] = { group = tonumber(a.group), locked = a.locked, release = a.release }
 		end
 		for _, spec in ipairs(specs) do
 			local group = st.socketGroupList[spec.group]
@@ -864,7 +986,8 @@ return function(s)
 
 	-- Goes on with the search for about `budget` ms (200): `{ progress: { done, total, group, pass, slot } }` while it
 	-- runs, `{ done, field, groups }` when it is done (each group: its value before and after, EHP, cost changes, each
-	-- support slot's gem before and after with what it gained, and the best whole links), `{ stale }` when the build
+	-- support slot's gem before and after with what it gained, whether it was `kept` and what it `waits` for (`waitsOf`),
+	-- and the best whole links), `{ stale }` when the build
 	-- changed meanwhile.
 	function ops.linkStep(a)
 		local b = s.build()

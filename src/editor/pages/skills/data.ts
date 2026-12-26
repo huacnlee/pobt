@@ -1,6 +1,6 @@
 // What the Skills page reads from Path of Building (ext/pobt-native/src/service/skills.lua), and what only the page
 // says in each language. Names, labels and slots stay as POB writes them (English) and are translated with tr().
-import { language, tr } from "../../i18n";
+import { language, t, tr } from "../../i18n";
 import { pob, type Control } from "../../session";
 
 /** A line of a tooltip POB filled (GemTooltip.AddGemTooltip, SkillsTab:AddSocketGroupTooltip). */
@@ -110,6 +110,46 @@ export const gemChoices = (group: number, imbued = false) => pob<GemChoice[]>("s
  * "delete", or a group's "optimiseSockets", "imbuedClear". */
 export const tipOf = async (args: { what: string; group: number; gem?: number; id?: string; imbued?: boolean }) =>
   (await pob<{ lines: TipLine[] }>("skills.tip", args)).lines;
+
+/** Why Path of Building's number for a support is not its worth (gems.lua `waitsOf`): it waits for `conditions` (POB's
+ * labels) the configuration has off, adding `share` percent now and `met` with them on; or POB calculates none of its
+ * effects (`lines`). */
+export type Waits = { reason: "condition" | "unknown"; conditions?: string[]; share?: number; met?: number; lines?: string[] };
+export type WaitItem = { id?: string; slot?: number };
+
+/** Asks what each of `items` waits for (gems.waits), a few a request so POB answers the page in between, until all are
+ * asked or `going` says to stop; `found` gets each that waits, `asked` how many were. */
+export async function askWaits(
+  group: number,
+  field: string,
+  items: WaitItem[],
+  going: () => boolean,
+  found: (list: (Waits & WaitItem)[]) => void,
+  asked?: (done: number) => void,
+) {
+  for (let i = 0; i < items.length && going(); ) {
+    const r = await pob<{ checked: number; waits: (Waits & WaitItem)[] }>("gems.waits", { group, field, items: items.slice(i, i + 12), budget: 150 });
+    if (!going()) return;
+    // (an empty Lua table comes as an object)
+    if (Array.isArray(r.waits) && r.waits.length) found(r.waits);
+    i += Math.max(1, r.checked);
+    asked?.(i);
+  }
+}
+
+const signed = (v: number) => `${v < -0.05 ? "" : "+"}${(Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace(/\.0$/, "")}%`;
+/** A Config option's label in the language in use, as the Config page shows it: without POB's colour codes and colon. */
+const conditionTitle = (label: string) =>
+  tr(label)
+    .replace(/\^x[0-9A-Fa-f]{6}|\^\d/g, "")
+    .replace(/\s*[:：]\s*$/, "");
+
+/** What a support waits for, in words: "Now +0%, +30.4% with: Is the enemy Bleeding?"; reactive. */
+export function waitsText(w: Waits): string {
+  if (w.reason === "unknown") return t("gemOptUnknown");
+  const values: Record<string, string> = { now: signed(w.share ?? 0), met: signed(w.met ?? 0), conditions: (w.conditions ?? []).map(conditionTitle).join(", ") };
+  return t("gemOptWaits").replace(/\{(\w+)\}/g, (_, k: string) => values[k] ?? "");
+}
 
 /** The text class of a gem's attribute colour. */
 export const GEM_TEXT: Record<Attr, string> = {

@@ -145,4 +145,87 @@ fn whole_link() {
     call("skills.setGemEnabled", json!({ "group": main, "gem": locked, "value": false }));
     call("settle", json!({}));
     assert_eq!(call("gems.linkStep", json!({}))["stale"], true);
+    keeps_waiting_supports();
+}
+
+fn gems(group: u64) -> Vec<Value> {
+    call("skills.read", json!({ "group": group }))["detail"]["gems"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|g| json!([g["id"], g["controls"]["level"]["text"], g["controls"]["quality"]["text"], g["enabled"]]))
+        .collect()
+}
+
+/// The search of group 1 of the golden corpus's bog-shaman-blight with `more` asked: its answer, the build unchanged.
+fn waiting_link(more: Value) -> Value {
+    let before = (call("summary", json!({}))["revision"].clone(), gems(1), call("sidebar", json!({})));
+    let mut args = json!({ "group": 1, "passes": 1 });
+    args.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+    call("gems.linkStart", args);
+    let r = loop {
+        let r = call("gems.linkStep", json!({ "budget": 200 }));
+        assert!(r.get("stale").is_none(), "stale: {r}");
+        if r["done"] == true {
+            break r["groups"][0].clone();
+        }
+    };
+    let after = (call("summary", json!({}))["revision"].clone(), gems(1), call("sidebar", json!({})));
+    assert!(after == before, "the search changed the build");
+    r
+}
+
+/// Lifetap waits for something the configuration has off: it stays in the link unless its slot is released.
+fn keeps_waiting_supports() {
+    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/corpus/poe1/bog-shaman-blight.xml");
+    call("open", json!({ "xml": std::fs::read_to_string(file).unwrap(), "name": "bog-shaman-blight" }));
+    call("settle", json!({}));
+    let slot_of = |r: &Value| r["slots"].as_array().unwrap().iter().find(|s| s["from"]["name"] == "Lifetap").unwrap().clone();
+
+    let r = waiting_link(json!({}));
+    let s = slot_of(&r);
+    println!("{s}");
+    assert!(s["kept"] == true && s["locked"] == false && s["changed"] == false, "{s}");
+    assert_eq!(s["waits"]["reason"], "condition");
+    assert!(!s["waits"]["conditions"].as_array().unwrap().is_empty(), "{s}");
+    assert!(s["waits"]["met"].as_f64().unwrap() > s["waits"]["share"].as_f64().unwrap(), "{s}");
+    for alt in r["alternatives"].as_array().into_iter().flatten() {
+        assert!(alt["gems"].as_array().unwrap().iter().all(|g| g["slot"] != s["slot"]), "{alt}");
+    }
+
+    // released, it is searched as any other; locked by the user as well, it stays
+    let free = slot_of(&waiting_link(json!({ "release": [s["slot"]] })));
+    println!("released: {free}");
+    assert!(free["kept"] == false && free["changed"] == true && free["waits"]["reason"] == "condition", "{free}");
+    let both = slot_of(&waiting_link(json!({ "release": [s["slot"]], "locked": [s["slot"]] })));
+    assert!(both["kept"] == true && both["locked"] == true && both["changed"] == false, "{both}");
+
+    // the candidates that add nothing, asked a few at a time as the page does
+    let before = (call("summary", json!({}))["revision"].clone(), gems(1), call("sidebar", json!({})));
+    let c = call("gems.candidates", json!({ "group": 1 }));
+    let ids: Vec<Value> = c["candidates"].as_array().unwrap().iter().map(|c| c["id"].clone()).collect();
+    for mode in ["add", "replace"] {
+        let v = call("gems.evaluate", json!({ "group": 1, "ids": ids, "mode": mode }));
+        let results = v["results"].as_array().unwrap();
+        let idle: Vec<Value> = results.iter().filter(|r| r["idle"] == true).map(|r| json!({ "id": r["id"], "slot": r["slot"] })).collect();
+        let t = std::time::Instant::now();
+        let (mut done, mut longest, mut found) = (0, std::time::Duration::ZERO, Vec::new());
+        while done < idle.len() {
+            let one = std::time::Instant::now();
+            let r = call("gems.waits", json!({ "group": 1, "items": &idle[done..], "budget": 150 }));
+            longest = longest.max(one.elapsed());
+            let n = r["checked"].as_u64().unwrap() as usize;
+            assert!(n > 0, "{r}");
+            done += n;
+            found.extend(r["waits"].as_array().into_iter().flatten().cloned());
+        }
+        println!("{mode}: {} of {} add nothing, {} wait, in {:?} (longest request {longest:?})", idle.len(), results.len(), found.len(), t.elapsed());
+        for w in &found {
+            println!("  {} {} {} {} {}", w["id"], w["reason"], w["conditions"], w["share"], w["met"]);
+            assert!(idle.iter().any(|i| i["id"] == w["id"]), "{w}");
+        }
+        assert!(!found.is_empty(), "no support waits for anything");
+    }
+    let after = (call("summary", json!({}))["revision"].clone(), gems(1), call("sidebar", json!({})));
+    assert!(after == before, "asking changed the build");
 }

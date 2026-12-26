@@ -581,7 +581,7 @@ fn tools() -> Vec<Tool> {
             schema(json!({ "group": group, "gem": gem, "level": { "type": "integer" }, "quality": { "type": "integer" }, "count": { "type": "integer" }, "enabled": { "type": "boolean" } }), &["group", "gem"]), update_gem),
         tool("remove_gem", Change, "Removes a gem from a socket group.", schema(json!({ "group": group, "gem": gem }), &["group", "gem"]),
             |a| change("skills.removeGem", json!({ "group": req_int(a, "group")?, "gem": req_int(a, "gem")? }))),
-        tool("rank_support_gems", Read, "POB's support gem search for a socket group: every support it can take, tried added (`add`) or in place of each of its supports (`replace`), ranked by what it gives (`field`, POB's \"Sort gems by\", CombinedDPS by default). Changes nothing.",
+        tool("rank_support_gems", Read, "POB's support gem search for a socket group: every support it can take, tried added (`add`) or in place of each of its supports (`replace`), ranked by what it gives (`field`, POB's \"Sort gems by\", CombinedDPS by default). Those whose number is not their worth are listed apart: `waiting` for a condition the configuration has off (what each adds now and with it on), or `unknown`, which POB does not calculate; the group's own `supports` say so too. Changes nothing.",
             schema(json!({ "group": group, "mode": { "enum": ["add", "replace"] }, "field": { "type": "string" }, "limit": { "type": "integer" } }), &["group"]), rank_support_gems),
         // items
         tool("get_items", Read, "The open build's active item set: each slot with the item in it as its text (as POB's Copy gives it), the item sets and the weapon set used.", none(), |_| call("mcp.items", json!({}))),
@@ -980,6 +980,28 @@ fn update_gem(a: &Value) -> Result<Value, String> {
     group_of(group)
 }
 
+/// How long rank_support_gems looks into the supports that count for nothing; `not_checked` says how many are left.
+const WAITS_TIME: std::time::Duration = std::time::Duration::from_secs(20);
+
+/// What each of `items` waits for (`gems.waits`), and how many were not reached by `until`.
+fn support_waits(group: i64, field: &str, items: &[Value], until: std::time::Instant) -> Result<(Vec<Value>, usize), String> {
+    let (mut found, mut done) = (Vec::new(), 0);
+    while done < items.len() && std::time::Instant::now() < until {
+        let r = call("gems.waits", json!({ "group": group, "field": field, "items": &items[done..], "budget": 500 }))?;
+        found.extend(r["waits"].as_array().into_iter().flatten().cloned());
+        done += (r["checked"].as_u64().unwrap_or(1) as usize).max(1);
+    }
+    Ok((found, items.len().saturating_sub(done)))
+}
+
+fn waits_said(w: &Value) -> Value {
+    if w["reason"] != "condition" {
+        return json!({ "reason": "POB does not calculate it: value unknown", "effects": w["lines"] });
+    }
+    let share = |v: &Value| format!("{:+.1}%", v.as_f64().unwrap_or(0.0));
+    json!({ "reason": "waits for a condition the configuration has off", "conditions": w["conditions"], "adds_now": share(&w["share"]), "adds_with_it": share(&w["met"]) })
+}
+
 fn rank_support_gems(a: &Value) -> Result<Value, String> {
     ready()?;
     let group = req_int(a, "group")?;
@@ -1000,18 +1022,48 @@ fn rank_support_gems(a: &Value) -> Result<Value, String> {
     let mut results: Vec<Value> = v["results"].as_array().cloned().unwrap_or_default();
     results.sort_by(|x, y| y["value"].as_f64().unwrap_or(f64::MIN).total_cmp(&x["value"].as_f64().unwrap_or(f64::MIN)));
     let limit = opt_int(a, "limit").unwrap_or(15).clamp(1, 200) as usize;
+    let name_of = |id: &str| names.get(id).cloned().unwrap_or_else(|| id.to_string());
     let ranked: Vec<Value> = results
         .iter()
         .take(limit)
         .map(|r| {
             let id = r["id"].as_str().unwrap_or("");
-            json!({ "name": names.get(id).cloned().unwrap_or_else(|| id.to_string()), "value": r["text"], "change": r["deltaText"], "percent": r["pct"], "replaces": r["replaces"], "level": r["level"], "quality": r["quality"] })
+            json!({ "name": name_of(id), "value": r["text"], "change": r["deltaText"], "percent": r["pct"], "replaces": r["replaces"], "level": r["level"], "quality": r["quality"] })
         })
         .collect();
+
+    // what the supports that count for nothing wait for: the group's own, then the candidates that add nothing
+    let until = std::time::Instant::now() + WAITS_TIME;
+    let mut supports = cand["supports"].as_array().cloned().unwrap_or_default();
+    let own: Vec<Value> = supports.iter().filter(|s| s["enabled"] == true).map(|s| json!({ "slot": s["slot"] })).collect();
+    let (found, own_left) = support_waits(group, &field, &own, until)?;
+    for w in &found {
+        if let Some(s) = supports.iter_mut().find(|s| s["slot"] == w["slot"]) {
+            s["not_its_worth"] = waits_said(w);
+        }
+    }
+    let idle: Vec<Value> = results.iter().filter(|r| r["idle"] == true).map(|r| json!({ "id": r["id"], "slot": r["slot"] })).collect();
+    let (found, left) = support_waits(group, &field, &idle, until)?;
+    let (mut waiting, mut unknown) = (Vec::new(), Vec::new());
+    for w in &found {
+        let name = name_of(w["id"].as_str().unwrap_or(""));
+        if w["reason"] == "condition" {
+            let mut said = waits_said(w);
+            said["name"] = json!(name);
+            waiting.push((w["met"].as_f64().unwrap_or(0.0), said));
+        } else {
+            unknown.push(name);
+        }
+    }
+    waiting.sort_by(|a, b| b.0.total_cmp(&a.0));
+    unknown.sort();
     Ok(json!({
         "field": field,
         "fields": cand["fields"],
-        "supports": cand["supports"],
+        "supports": supports,
+        "waiting": waiting.into_iter().map(|w| w.1).collect::<Vec<_>>(),
+        "unknown": unknown,
+        "not_checked": own_left + left,
         "base": v["baseText"],
         "mode": mode,
         "ranked": ranked,
@@ -1504,7 +1556,9 @@ fn get_prompt(params: &Value) -> Result<Value, (i64, String)> {
                 "Improve the Path of Building build open in POBT. Goal: {}.{} Read it first (get_build_digest, get_stats). Then try changes one \
                  at a time with POB: node_power and search_tree_nodes then allocate_nodes / deallocate_nodes; rank_support_gems then add_gem; \
                  set_config for the scenario; test_item before equip_item. After each change compare get_stats with before, and undo what does \
-                 not help (deallocate the nodes, put the gem back). Do not save_build unless I ask: tell me what you changed and the numbers \
+                 not help (deallocate the nodes, put the gem back). Recommend nothing you have not measured with POB. A support \
+                 rank_support_gems lists as waiting for a condition, or as unknown, is not weak: POB's number leaves it out. Say what it \
+                 waits for and what it gives then, and do not replace it for its +0%. Do not save_build unless I ask: tell me what you changed and the numbers \
                  before and after.",
                 arg("goal").unwrap_or("a better build overall"),
                 arg("limits").map(|l| format!(" Do not change: {l}.")).unwrap_or_default()
@@ -1589,6 +1643,7 @@ mod tests {
         assert!(v["result"]["resources"].as_array().is_some_and(|r| !r.is_empty()));
         let v = body(&post_json(json!({ "jsonrpc": "2.0", "id": 3, "method": "prompts/get", "params": { "name": "optimize_build", "arguments": { "goal": "more life" } } })));
         assert!(v["result"]["messages"][0]["content"]["text"].as_str().unwrap().contains("more life"));
+        assert!(v["result"]["messages"][0]["content"]["text"].as_str().unwrap().contains("Recommend nothing you have not measured"));
         let v = body(&post_json(json!({ "jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": { "name": "no_such_tool" } })));
         assert_eq!(v["error"]["code"], -32602);
     }
@@ -1698,7 +1753,10 @@ Content-Length: {}
         assert_eq!(made["gems"].as_array().map(Vec::len), Some(2), "{made}");
         let g = made["index"].as_i64().unwrap();
         check("update_gem", json!({ "group": g, "gem": 1, "quality": 20 }));
-        check("rank_support_gems", json!({ "group": g, "limit": 5 }));
+        let ranked: Value = serde_json::from_str(&check("rank_support_gems", json!({ "group": g, "limit": 5 }))).unwrap();
+        assert!(ranked["waiting"].is_array() && ranked["not_checked"].is_number(), "{ranked}");
+        assert!(ranked["unknown"].as_array().is_some_and(|u| !u.is_empty()), "{ranked}");
+        assert!(ranked["waiting"].as_array().unwrap().iter().all(|w| w["name"].is_string() && w["conditions"].is_array()), "{ranked}");
         check("delete_skill_group", json!({ "group": g }));
         let _ = skills;
         check("test_item", json!({ "text": "Rarity: Rare\nDoom Loop\nLeather Belt\n--------\n+40 to maximum Life\n+30% to Fire Resistance" }));
