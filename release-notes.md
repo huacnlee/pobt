@@ -47,7 +47,6 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   and each tab's dearest items.
 - Market: Sales lists what you sold on the trade site by day, with the income in the currency you choose, and exports it
   as CSV.
-- The title bar shows what a Divine Orb is worth, and warns when that price is old.
 - Leveling (Path of Exile 2): the guide is updated to 1.0. Acts 1 to 4 have the new routes, and Acts 5 and 6 have full
   steps, layouts and tips. Quest items, bosses and areas have the names your client shows.
 - Leveling: a new page that looks like the game. At the top: where you are, what to do here, whether your level is right
@@ -69,16 +68,24 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   cheapest way to make it, with its average cost, its odds and each step, and other ways beside it.
 - POBT Pro: Reforge shows, for any item you wear, which modifier to replace first and what each one is worth in damage,
   survival and resistances; press Craft to see how to replace it.
-- POBT Pro: Stash counts your own items (what you have is bright, what you do not is dark), what each tab and all of it
-  is worth, and what changed between two readings.
+- POBT Pro: Stash counts your own items (only what you have shows; turn that off to see the rest, dark), what each
+  tab and all of it is worth, and what changed between two readings. A tab once read is kept, so later readings take
+  much less time, and one the site makes wait goes on by itself.
+- Once signed in to Tencent, the realm menu and the sign-in window say so, with the account's name.
 - Calls to the game sites are tried again by themselves when the connection breaks, and a failure says so plainly.
 - POBT Pro, Price check: an estimate with its likely range and how far to trust it, Broader and Crafting base searches,
   and a listing's mods on hover.
 - Path of Exile 2's passive tree takes about 900 MB less memory and opens two to three times as fast; on a PC with 4 GB,
   opening a build no longer runs out of memory. The first time you open the tree after this update, its pictures are
   prepared again.
-- Sign in to Tencent in POBT, with no POESESSID to copy: choose the realm on the Characters page (or the Tencent sign-in
-  in the realm menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
+- Your characters are part of the build editor. The build list has My characters: press one to open it as a build, and
+  press again later to update that build from the game, its configuration kept. A build made from a character has Update
+  character in its header, and Import offers your characters beside a code or a link. The Import characters tab is gone;
+  the home's entry leads to the list.
+- Importing from Tencent: Path of Exile's characters need only your Tencent sign-in. For Path of Exile 2, a WeGame share
+  link on the clipboard is filled in for you, and is needed once for each character.
+- Sign in to Tencent in POBT, with no POESESSID to copy: press Sign in to Tencent as you add characters (or in the realm
+  menu), then sign in by QQ or WeChat on Tencent's own page in the window that opens. It closes by itself
   once you are in. POBT reads only that site's sign-in, keeps it on your computer and sends it to that site alone.
   Entering the POESESSID by hand still works, and is the way on macOS and Linux.
 - Campaign overlay: it moves by any point of it, the maps to choose among, the notes and the buttons included, which held it

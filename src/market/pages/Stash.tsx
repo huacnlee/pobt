@@ -24,8 +24,8 @@ const chosen = signal<Record<string, { tab: string; page: number }>>({});
 /** The least a slot is worth to show in full, in the market's base unit, or a divine; "0": any. */
 const least = signal("0");
 const LEAST = ["0", "1", "5", "20", "divine"];
-/** Only what the stash read holds shows. */
-const heldOnly = signal(false);
+/** Only what the stash read holds shows; the player turns it off to see the rest, dark. */
+const heldOnly = signal(true);
 
 /** The room the panel beside the tab takes, at least; the tab's smallest and largest scale; the most rows listed. */
 const SIDE = 248;
@@ -264,6 +264,7 @@ function Tabs(props: { file: StashFile; book: Book; divine: number }) {
     return { ...found, dim: cheap || (!!query().trim() && !matches(query().trim(), names)) };
   };
   const read = () => (stashPart()?.quantity([""]) ?? null) !== null;
+  const hint = () => t(read() ? "stash.readHint" : "stash.unitHint");
   return (
     <View class="flex-row items-start gap-4">
       <View class="w-44 shrink-0 gap-0.5" testID="stash-tabs">
@@ -277,16 +278,25 @@ function Tabs(props: { file: StashFile; book: Book; divine: number }) {
         </Each>
       </View>
       <View class="min-w-0 flex-1 gap-3" onLayout={(e) => room.set(e.bounds.size.width)}>
-        <View class="flex-row items-center gap-3">
-          <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("stash.search")} icon="search" class="min-w-0 flex-1" accessibilityLabel={t("stash.search")} testID="stash-search" />
+        <View class="flex-row flex-wrap items-center gap-3">
+          <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("stash.search")} icon="search" class="w-56" accessibilityLabel={t("stash.search")} testID="stash-search" />
           <If when={read()}>
             <Switch checked={heldOnly()} onChange={(v) => heldOnly.set(v)} label={t("stash.heldOnly")} />
           </If>
           <Select label={t("stash.value")} class="w-36" value={least()} onChange={(v) => least.set(v)} options={LEAST.map((v) => ({ value: v, title: leastTitle(v) }))} />
-        </View>
-        <View class="flex-row items-center gap-1.5">
-          <Icon name="info" size="xs" tone="muted" />
-          <Text class="min-w-0 flex-1 text-xs text-muted-foreground">{t(read() ? "stash.readHint" : "stash.unitHint")}</Text>
+          <View
+            role="image"
+            class="h-7 w-7 items-center justify-center"
+            accessibilityLabel={hint()}
+            tooltip={
+              <Hint>
+                <Text class="text-xs text-popover-foreground">{hint()}</Text>
+              </Hint>
+            }
+            testID="stash-hint"
+          >
+            <Icon name="info" size="sm" tone="muted" />
+          </View>
         </View>
         <View class={beside() ? "flex-row items-start gap-4" : "gap-4"}>
           <TabView tab={tab()} page={at().page} scale={scale()} look={look} divine={props.divine} onPage={(p) => show(tab().id, p)} />
