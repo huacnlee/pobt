@@ -70,7 +70,7 @@ a dialog has a line under its title, fields share one frame.
 | `GameTip`, `GameTipPanel` | The game's own tooltip: `game-tip` near-black with a `game-tip-edge` gold edge, under POB's header art of the item's rarity (Assets/itemsheader*: ends kept, middle stretched) with the name in Cinzel; a panel of the same box beside it (an item's stat comparison) |
 | `Backdrop`, `Rule`, `Framed`, `Jewel` | The launcher's art: the gate dimmed, the gold rule with its jewel, the double trim, the jewel alone |
 
-**A build guide** (`src/leveling/BuildGuide.tsx`, its parts in `build-parts.tsx`) reads as an article, not as cards: a
+**A build guide** (`src/leveling/BuildGuide.tsx`, its parts in `build-parts.tsx`; not in the app yet, read on the website) reads as an article, not as cards: a
 `Framed` head (the ascendancy's art at 216pt, the name in Cinzel at `text-4xl`, the promise in gold, its skills at 56pt,
 three facts), then a Segmented of its stages with a pin on the player's, and the one thing to do next in a gold frame. A
 stage opens with its part of the passive tree (the way it adds in `primary`, what is had in `trim`, the rest `border`,

@@ -580,3 +580,11 @@ test("Path of Exile's areas: what to do there later, its links", async () => {
   expect(app.texts()).toContain("Physical Damage");
   expect(app.texts()).toContain("On visit 2");
 });
+
+// The build guides are read on the website: the tab has the campaign alone, whatever an earlier POBT kept.
+test("the tab shows no build guide", async () => {
+  const chosen = { build: "poe1-juggernaut-boneshatter", variant: "start", stage: null };
+  const app = await start(TENCENT, "en", { ...TENCENT_REALM, "leveling.build": JSON.stringify({ view: "guide", brief: false, done: [], poe1: chosen, poe2: { ...chosen, build: null } }) });
+  await app.waitFor("id:leveling-now", { timeout: 15000 });
+  for (const id of ["view-guide", "build-guide", "build-now"]) expect(app.shows(`id:${id}`)).toBe(false);
+});
