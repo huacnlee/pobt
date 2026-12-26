@@ -1,6 +1,6 @@
 // What a build guide's page is made of, for the app (../BuildGuide.tsx) and the website (website/src/pages/guides): what
 // is new in a stage, the part of the passive tree to draw, the texts to copy. No NSH in it.
-import { type Build, type GameRef, type Gear, type LinkGroup, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Targets, type Variant, VARIANTS } from "./builds";
+import { type Build, type GameRef, type Gear, type LinkGroup, namesOf, type Route, shownIn, type Slot, SLOT_BASES, type Stage, type Targets, type Variant, VARIANTS } from "./builds";
 
 export const linksOf = (s: Stage, v: Variant): LinkGroup[] => shownIn(s.links, v);
 
@@ -136,10 +136,10 @@ export function boardOf(b: Build, refs: GameRef, s: Stage, v: Variant, set: 1 | 
 
 /** What a stage's passives give beside those it names, on the way to them: how many have the same stats; the notables
  * first. */
-export function onTheWay(refs: GameRef, now: number[]): { count: number; name?: string; stats: string[] }[] {
+export function onTheWay(route: Route, now: number[]): { count: number; name?: string; stats: string[] }[] {
   const out = new Map<string, { count: number; name?: string; stats: string[] }>();
   for (const id of now) {
-    const n = refs.way[id];
+    const n = route.way[id];
     if (!n?.stats.length) continue;
     const key = (n.name ?? "") + n.stats.join("\n");
     const had = out.get(key);
@@ -153,8 +153,17 @@ const ELEMENT = /Fire|Cold|Lightning|火焰|冰霜|闪电/;
 /** What a vendor's or a stash's window takes to light the items with one of `parts` (each a stat's words in the game's
  * language, `.*` where the rolls are). */
 export function merchantSearch(parts: string[]): string {
+  const exact = searchOf(parts);
+  // a whole chapter's: what is said of a stat goes, its name finds it as well
+  return exact.length <= MOST ? exact : searchOf(parts.flatMap((p) => p.split("|")).map((p) => p.replace(SAID, "").replace(/ damage to Attacks$/, " Damage")));
+}
+/** The letters the box takes. */
+const MOST = 250;
+const SAID = /^(?:increased |to |Adds\.\*to\.\*|Gain\.\*of Damage as Extra |of )(?=[A-Z]|maximum |all |Level )/;
+
+function searchOf(parts: string[]): string {
   const all = [...new Set(parts.flatMap((p) => p.split("|")))];
-  // one that another finds as well is left out: the box takes 250 letters
+  // one that another finds as well is left out
   const own = all.filter((p) => !all.some((o) => o !== p && new RegExp(o).test(p)));
   // the same of several elements is said once
   const same = new Map<string, string[]>();
@@ -179,6 +188,18 @@ export function takenBy(b: Build, route: Route, s: Stage, v: Variant): { had: nu
   return { had, now: route.taken[v][s.id]! };
 }
 
+/** What each weapon set alone has by a stage's end; empty lists where the build has none. */
+export const setsOf = (route: Route, s: Stage, v: Variant): [number[], number[]] => route.sets?.[v][s.id] ?? [[], []];
+
+/** `takenBy` with what only one weapon set has. */
+function withSets(b: Build, route: Route, s: Stage, v: Variant): { had: number[]; now: number[] } {
+  const { had, now } = takenBy(b, route, s, v);
+  const before = b.stages[b.stages.indexOf(s) - 1];
+  const old = new Set(before ? setsOf(route, before, v).flat() : []);
+  const own = [...new Set(setsOf(route, s, v).flat())].filter((id) => !had.includes(id) && !now.includes(id));
+  return { had: [...had, ...own.filter((id) => old.has(id))], now: [...now, ...own.filter((id) => !old.has(id))] };
+}
+
 export interface TreePart {
   /** The size of the drawing; every place below is in it. */
   width: number;
@@ -196,8 +217,8 @@ export interface TreePart {
  * near, with what was taken before and comes later where it shows. With no stage, the whole way of the guide. */
 export function treePart(b: Build, refs: GameRef, s: Stage | null, v: Variant, width: number, tall: number): TreePart {
   const route = refs.routes[b.id]!;
-  const { had, now } = s ? takenBy(b, route, s, v) : { had: [], now: Object.values(route.taken[v]).flat() };
-  const all = new Set(Object.values(route.taken[v]).flat());
+  const { had, now } = s ? withSets(b, route, s, v) : { had: [], now: Object.values(route.taken[v]).flat() };
+  const all = new Set([...Object.values(route.taken[v]).flat(), ...Object.values(route.sets?.[v] ?? {}).flat(2)]);
   const state = (id: number): "had" | "now" | "later" => (id === route.start || had.includes(id) ? "had" : now.includes(id) ? "now" : "later");
   const shown = now.length ? now : had.length ? had : [route.start];
   // framed by the stage's own way and where it leaves what was taken
@@ -214,7 +235,7 @@ export function treePart(b: Build, refs: GameRef, s: Stage | null, v: Variant, w
   const inside = ([x, y]: [number, number]) => x >= 0 && y >= 0 && x <= width && y <= height;
   const ids = [route.start, ...all].filter((id) => inside(at(route.places[id]!)));
   const place = (id: number) => at(route.places[id]!);
-  const node = new Map(Object.entries(refs.passives).map(([name, p]) => [p.node, name]));
+  const node = new Map(namesOf(b).passive.map((name) => [refs.passives[name]!.node, name]));
   return {
     width,
     height,
@@ -255,11 +276,14 @@ export function pobXml(b: Build, refs: GameRef, v: Variant, shown: Stage, title:
     const { had, now } = takenBy(b, route, s, v);
     const asc = route.ascended[s.id]!;
     const masteries = route.masteries[v][s.id] ?? [];
-    const nodes = [route.start, ...had, ...now, ...asc, ...masteries.map(([node]) => node)].join(",");
+    const own = setsOf(route, s, v);
+    // Path of Building has a passive in one set or for both
+    const alone = own.map((ids, i) => ids.filter((id) => !own[1 - i]!.includes(id)));
+    const nodes = [route.start, ...had, ...now, ...new Set(own.flat()), ...asc, ...masteries.map(([node]) => node)].join(",");
     const effects = masteries.length ? ` masteryEffects="${masteries.map((m) => `{${m.join(",")}}`).join(",")}"` : "";
-    const own = asc.length ? cls.ascendancy : 0;
-    const id = b.game === "poe2" ? ` classInternalId="${cls.class}"${own ? ` ascendancyInternalId="${cls.id}"` : ""}` : "";
-    return `<Spec title="${escape(title(s))}" treeVersion="${refs.tree}" classId="${cls.class}" ascendClassId="${own}"${id} nodes="${nodes}"${effects}></Spec>`;
+    const chosen = asc.length ? cls.ascendancy : 0;
+    const id = b.game === "poe2" ? ` classInternalId="${cls.class}"${chosen ? ` ascendancyInternalId="${cls.id}"` : ""}` : "";
+    return `<Spec title="${escape(title(s))}" treeVersion="${refs.tree}" classId="${cls.class}" ascendClassId="${chosen}"${id} nodes="${nodes}"${effects}>${alone.map((ids, i) => (ids.length ? `<WeaponSet${i + 1} nodes="${ids.join(",")}"/>` : "")).join("")}</Spec>`;
   });
   const sets = b.stages.map((s, i) => {
     const groups = pobLinks(refs, s, v).map((l) => {
@@ -307,9 +331,10 @@ export function pobCode(xml: string): string {
 }
 
 /** What a picture of the tree was made of, to tell one that is behind its guide (scripts/guide-pictures.mjs). */
-export function treeKey(p: { had: number[]; now: number[] }): string {
+export function treeKey(p: { had: number[]; now: number[]; sets?: number[][] }): string {
   let h = 5381;
-  for (const c of `${[...p.had].sort((a, b) => a - b)}|${[...p.now].sort((a, b) => a - b)}`) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+  const own = p.sets?.some((x) => x.length) ? `|${p.sets.map((x) => [...x].sort((a, b) => a - b)).join("|")}` : "";
+  for (const c of `${[...p.had].sort((a, b) => a - b)}|${[...p.now].sort((a, b) => a - b)}${own}`) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
   return h.toString(36);
 }
 

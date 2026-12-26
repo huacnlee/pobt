@@ -11,8 +11,8 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { takenBy, treeKey } from "../src/leveling/core/guide-page.ts";
-import { SLOT_BASES, VARIANTS } from "../src/leveling/core/builds.ts";
+import { setsOf, takenBy, treeKey } from "../src/leveling/core/guide-page.ts";
+import { namesOf, SLOT_BASES, VARIANTS } from "../src/leveling/core/builds.ts";
 
 const root = join(import.meta.dir, "..");
 const out = join(root, "website/public/game");
@@ -65,8 +65,9 @@ for (const game of games) {
 // ---- the trees
 const jobs = [];
 const places = Object.fromEntries(games.map((g) => {
-  const n = had[g].geometry.nodes;
-  return [g, new Map(n.id.map((id, i) => [id, [n.x[i], n.y[i], n.asc[i] ? had[g].geometry.asc[n.asc[i] - 1].id : null]]))];
+  // the places are the same for every class
+  const { nodes: n, asc } = Object.values(had[g].trees)[0].geometry;
+  return [g, new Map(n.id.map((id, i) => [id, [n.x[i], n.y[i], n.asc[i] ? asc[n.asc[i] - 1].id : null]]))];
 }));
 /** The part of the tree round `ids`, no narrower than `least`, of the shape `wide` to 1. */
 function frame(game, ids, pad, least, wide) {
@@ -94,10 +95,11 @@ for (const b of builds) {
     }
     // where the guides' passives are in it, in percent
     const spots = {};
-    for (const [n, { node }] of Object.entries(g.passives)) {
+    for (const n of namesOf(b).passive) {
+      const { node } = g.passives[n];
       const [x, y, of] = places[b.game].get(node) ?? [];
       const at = [((x - box.x) / box.w) * 100, ((y - box.y) / box.h) * 100].map((p) => Math.round(p * 100) / 100);
-      if (([...picture.had, ...picture.now].includes(node) || (kind === "ascend" && of === ascId)) && at.every((p) => p > 0 && p < 100)) spots[n] = at;
+      if (([...picture.had, ...picture.now, ...(picture.sets ?? []).flat()].includes(node) || (kind === "ascend" && of === ascId)) && at.every((p) => p > 0 && p < 100)) spots[n] = at;
     }
     const to = kind === "whole" ? (manifest[b.game].whole[b.id] ??= {}) : ((trees[stage] ??= {})[kind] ??= {});
     to[variant] = { file, widths, h: Math.round((box.h * widths.at(-1)) / box.w), of: treeKey(picture), spots };
@@ -106,13 +108,17 @@ for (const b of builds) {
   for (const v of VARIANTS) {
     // one for the guide: all that is had in the end
     const end = takenBy(b, route, b.stages.at(-1), v);
-    add("", v, "whole", { had: [route.start], now: [...end.had, ...end.now] }, frame(b.game, [route.start, ...VARIANTS.flatMap((w) => Object.values(route.taken[w]).flat())], pad, least, 1.25), [1600]);
+    add("", v, "whole", { had: [route.start], now: [...end.had, ...end.now], sets: setsOf(route, b.stages.at(-1), v) }, frame(b.game, [route.start, ...VARIANTS.flatMap((w) => [...Object.values(route.taken[w]).flat(), ...Object.values(route.sets?.[w] ?? {}).flat(2)])], pad, least, 1.25), [1600]);
     let asc = [];
     for (const s of b.stages) {
       const t = takenBy(b, route, s, v);
-      const all = { had: [route.start, ...t.had], now: t.now };
-      const joints = route.edges.filter(([x, z]) => t.now.includes(x) !== t.now.includes(z)).flat().filter((id) => all.had.includes(id));
-      add(s.id, v, "part", all, frame(b.game, t.now.length ? [...t.now, ...joints] : all.had, pad, least, 1.25), [720, 1280]);
+      const before = b.stages[b.stages.indexOf(s) - 1];
+      const was = before ? setsOf(route, before, v) : [[], []];
+      const sets = setsOf(route, s, v);
+      const all = { had: [route.start, ...t.had], now: t.now, sets };
+      const added = [...t.now, ...sets.flatMap((x, n) => x.filter((id) => !was[n].includes(id)))];
+      const joints = route.edges.filter(([x, z]) => added.includes(x) !== added.includes(z)).flat().filter((id) => all.had.includes(id));
+      add(s.id, v, "part", all, frame(b.game, added.length ? [...added, ...joints] : all.had, pad, least, 1.25), [720, 1280]);
       const mine = route.ascended[s.id];
       if (mine.some((id) => !asc.includes(id))) {
         const ids = [...places[b.game]].filter(([, p]) => p[2] === ascId).map(([id]) => id);
@@ -127,7 +133,7 @@ for (const b of builds) {
 const page = await Bun.build({ entrypoints: [join(import.meta.dir, "guide-pictures.page.ts")], target: "browser" });
 if (!page.success) throw new AggregateError(page.logs);
 const script = await page.outputs[0].text();
-const allowed = new Set(games.flatMap((g) => had[g].art.images.map((i) => (i.absolute ? i.path : `${had[g].art.root}/${i.path}`))));
+const allowed = new Set(games.flatMap((g) => Object.values(had[g].trees).flatMap(({ art }) => art.images.map((i) => (i.absolute ? i.path : `${art.root}/${i.path}`)))));
 let sizes = 0;
 const done = Promise.withResolvers();
 const server = Bun.serve({
@@ -138,8 +144,11 @@ const server = Bun.serve({
   async fetch(q) {
     const url = new URL(q.url);
     const arg = decodeURIComponent(url.search.slice(1));
-    if (url.pathname === "/jobs") return Response.json({ jobs, games });
-    if (url.pathname === "/game") return Response.json({ art: had[arg].art, geometry: had[arg].geometry });
+    if (url.pathname === "/jobs") return Response.json({ jobs });
+    if (url.pathname === "/tree") {
+      const [game, classId] = arg.split("/");
+      return Response.json(had[game].trees[classId]);
+    }
     if (url.pathname === "/file") return allowed.has(arg) ? new Response(Bun.file(arg)) : new Response("", { status: 404 });
     if (url.pathname === "/save") {
       const { file } = await keep(Buffer.from(await q.arrayBuffer()), arg, 1600, 74);

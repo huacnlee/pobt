@@ -2131,6 +2131,36 @@
  },
  "poe2": {
   "gems": {
+   "Amanamu's Tithe": {
+    "file": "poe2/gems/amanamu-s-tithe.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Ancestral Advantage": {
+    "file": "poe2/gems/ancestral-advantage.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Ancestral Call I": {
+    "file": "poe2/gems/ancestral-call-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Ancestral Call II": {
+    "file": "poe2/gems/ancestral-call-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Armour Demolisher II": {
+    "file": "poe2/gems/armour-demolisher-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Attrition": {
+    "file": "poe2/gems/attrition.webp",
+    "w": 108,
+    "h": 108
+   },
    "Barrage": {
     "file": "poe2/gems/barrage.webp",
     "w": 108,
@@ -2151,6 +2181,26 @@
     "w": 108,
     "h": 108
    },
+   "Blade Conduit": {
+    "file": "poe2/gems/blade-conduit.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Blasphemy": {
+    "file": "poe2/gems/blasphemy.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Blood of the Arena": {
+    "file": "poe2/gems/blood-of-the-arena.webp",
+    "w": 80,
+    "h": 80
+   },
+   "Bloodied Blade": {
+    "file": "poe2/gems/bloodied-blade.webp",
+    "w": 108,
+    "h": 108
+   },
    "Brutality I": {
     "file": "poe2/gems/brutality-i.webp",
     "w": 108,
@@ -2161,8 +2211,38 @@
     "w": 108,
     "h": 108
    },
+   "Burgeon I": {
+    "file": "poe2/gems/burgeon-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Burgeon II": {
+    "file": "poe2/gems/burgeon-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Cadigan's Masterwork": {
+    "file": "poe2/gems/cadigan-s-masterwork.webp",
+    "w": 80,
+    "h": 80
+   },
+   "Cannibalism I": {
+    "file": "poe2/gems/cannibalism-i.webp",
+    "w": 108,
+    "h": 108
+   },
    "Cannibalism II": {
     "file": "poe2/gems/cannibalism-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Chain II": {
+    "file": "poe2/gems/chain-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Chaos Attunement": {
+    "file": "poe2/gems/chaos-attunement.webp",
     "w": 108,
     "h": 108
    },
@@ -2181,8 +2261,23 @@
     "w": 108,
     "h": 108
    },
+   "Charged Slash": {
+    "file": "poe2/gems/charged-slash.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Clarity I": {
+    "file": "poe2/gems/clarity-i.webp",
+    "w": 108,
+    "h": 108
+   },
    "Clarity II": {
     "file": "poe2/gems/clarity-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Close Combat I": {
+    "file": "poe2/gems/close-combat-i.webp",
     "w": 108,
     "h": 108
    },
@@ -2201,13 +2296,43 @@
     "w": 108,
     "h": 108
    },
+   "Cold Mastery": {
+    "file": "poe2/gems/cold-mastery.webp",
+    "w": 108,
+    "h": 108
+   },
    "Combat Frenzy": {
     "file": "poe2/gems/combat-frenzy.webp",
     "w": 108,
     "h": 108
    },
+   "Conceal": {
+    "file": "poe2/gems/conceal.webp",
+    "w": 108,
+    "h": 108
+   },
    "Concentrated Area": {
     "file": "poe2/gems/concentrated-area.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Concussive Trap": {
+    "file": "poe2/gems/concussive-trap.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Considered Casting": {
+    "file": "poe2/gems/considered-casting.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Contagion": {
+    "file": "poe2/gems/contagion.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Controlled Destruction": {
+    "file": "poe2/gems/controlled-destruction.webp",
     "w": 108,
     "h": 108
    },
@@ -2221,13 +2346,63 @@
     "w": 108,
     "h": 108
    },
+   "Culling Strike II": {
+    "file": "poe2/gems/culling-strike-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Cyclone": {
+    "file": "poe2/gems/cyclone.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Dart Traps": {
+    "file": "poe2/gems/dart-traps.webp",
+    "w": 80,
+    "h": 80
+   },
+   "Deep Freeze": {
+    "file": "poe2/gems/deep-freeze.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Defensive Stance": {
+    "file": "poe2/gems/defensive-stance.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Defiance Banner": {
+    "file": "poe2/gems/defiance-banner.webp",
+    "w": 108,
+    "h": 108
+   },
    "Deliberation": {
     "file": "poe2/gems/deliberation.webp",
     "w": 108,
     "h": 108
    },
+   "Echoing Cry": {
+    "file": "poe2/gems/echoing-cry.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Echoing Strikes": {
+    "file": "poe2/gems/echoing-strikes.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Efficiency I": {
+    "file": "poe2/gems/efficiency-i.webp",
+    "w": 108,
+    "h": 108
+   },
    "Efficiency II": {
     "file": "poe2/gems/efficiency-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Electrocuting Arrow": {
+    "file": "poe2/gems/electrocuting-arrow.webp",
     "w": 108,
     "h": 108
    },
@@ -2256,6 +2431,36 @@
     "w": 108,
     "h": 108
    },
+   "Elemental Weakness": {
+    "file": "poe2/gems/elemental-weakness.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Ember Fusillade": {
+    "file": "poe2/gems/ember-fusillade.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Enduring Legacy": {
+    "file": "poe2/gems/enduring-legacy.webp",
+    "w": 80,
+    "h": 80
+   },
+   "Engage": {
+    "file": "poe2/gems/engage.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Eroding Sands": {
+    "file": "poe2/gems/eroding-sands.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Essence Drain": {
+    "file": "poe2/gems/essence-drain.webp",
+    "w": 108,
+    "h": 108
+   },
    "Eternal Mark": {
     "file": "poe2/gems/eternal-mark.webp",
     "w": 108,
@@ -2266,6 +2471,16 @@
     "w": 108,
     "h": 108
    },
+   "Ethereal Knives": {
+    "file": "poe2/gems/ethereal-knives.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Execute II": {
+    "file": "poe2/gems/execute-ii.webp",
+    "w": 108,
+    "h": 108
+   },
    "Explosive Grenade": {
     "file": "poe2/gems/explosive-grenade.webp",
     "w": 108,
@@ -2273,6 +2488,11 @@
    },
    "Fire Mastery": {
     "file": "poe2/gems/fire-mastery.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Fire Trap": {
+    "file": "poe2/gems/fire-trap.webp",
     "w": 108,
     "h": 108
    },
@@ -2301,13 +2521,53 @@
     "w": 108,
     "h": 108
    },
+   "Freezing Trap": {
+    "file": "poe2/gems/freezing-trap.webp",
+    "w": 108,
+    "h": 108
+   },
    "Frost Bomb": {
     "file": "poe2/gems/frost-bomb.webp",
     "w": 108,
     "h": 108
    },
+   "Frost Wall": {
+    "file": "poe2/gems/frost-wall.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Gladiator's Prowess": {
+    "file": "poe2/gems/gladiator-s-prowess.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Harmonic Remnants II": {
+    "file": "poe2/gems/harmonic-remnants-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Heavy Swing": {
+    "file": "poe2/gems/heavy-swing.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Heft": {
+    "file": "poe2/gems/heft.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Heightened Curse": {
+    "file": "poe2/gems/heightened-curse.webp",
+    "w": 108,
+    "h": 108
+   },
    "Herald of Ash": {
     "file": "poe2/gems/herald-of-ash.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Herald of Blood": {
+    "file": "poe2/gems/herald-of-blood.webp",
     "w": 108,
     "h": 108
    },
@@ -2331,6 +2591,11 @@
     "w": 108,
     "h": 108
    },
+   "Ice Nova": {
+    "file": "poe2/gems/ice-nova.webp",
+    "w": 108,
+    "h": 108
+   },
    "Ice Shot": {
     "file": "poe2/gems/ice-shot.webp",
     "w": 108,
@@ -2341,8 +2606,33 @@
     "w": 108,
     "h": 108
    },
+   "Ignite II": {
+    "file": "poe2/gems/ignite-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Impaling Blade I": {
+    "file": "poe2/gems/impaling-blade-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Innervate": {
+    "file": "poe2/gems/innervate.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Intimidate": {
+    "file": "poe2/gems/intimidate.webp",
+    "w": 108,
+    "h": 108
+   },
    "Knockback": {
     "file": "poe2/gems/knockback.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Life Leech III": {
+    "file": "poe2/gems/life-leech-iii.webp",
     "w": 108,
     "h": 108
    },
@@ -2351,8 +2641,23 @@
     "w": 108,
     "h": 108
    },
+   "Lightning Attunement": {
+    "file": "poe2/gems/lightning-attunement.webp",
+    "w": 108,
+    "h": 108
+   },
    "Lightning Rod": {
     "file": "poe2/gems/lightning-rod.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Living Lightning I": {
+    "file": "poe2/gems/living-lightning-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Living Lightning II": {
+    "file": "poe2/gems/living-lightning-ii.webp",
     "w": 108,
     "h": 108
    },
@@ -2381,8 +2686,18 @@
     "w": 108,
     "h": 108
    },
+   "Medved's Felling": {
+    "file": "poe2/gems/medved-s-felling.webp",
+    "w": 108,
+    "h": 108
+   },
    "Mirage Deadeye": {
     "file": "poe2/gems/mirage-deadeye.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Mobility": {
+    "file": "poe2/gems/mobility.webp",
     "w": 108,
     "h": 108
    },
@@ -2396,8 +2711,28 @@
     "w": 108,
     "h": 108
    },
+   "Null Trap": {
+    "file": "poe2/gems/null-trap.webp",
+    "w": 108,
+    "h": 108
+   },
    "Oil Grenade": {
     "file": "poe2/gems/oil-grenade.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Open Wound II": {
+    "file": "poe2/gems/open-wound-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Orb of Storms": {
+    "file": "poe2/gems/orb-of-storms.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Overabundance I": {
+    "file": "poe2/gems/overabundance-i.webp",
     "w": 108,
     "h": 108
    },
@@ -2405,6 +2740,11 @@
     "file": "poe2/gems/overabundance-ii.webp",
     "w": 108,
     "h": 108
+   },
+   "Parry": {
+    "file": "poe2/gems/parry.webp",
+    "w": 80,
+    "h": 80
    },
    "Permafrost Bolts": {
     "file": "poe2/gems/permafrost-bolts.webp",
@@ -2418,6 +2758,11 @@
    },
    "Potent Exposure": {
     "file": "poe2/gems/potent-exposure.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Pounce": {
+    "file": "poe2/gems/pounce.webp",
     "w": 108,
     "h": 108
    },
@@ -2436,8 +2781,28 @@
     "w": 108,
     "h": 108
    },
+   "Rage I": {
+    "file": "poe2/gems/rage-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Rage II": {
+    "file": "poe2/gems/rage-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Rage III": {
+    "file": "poe2/gems/rage-iii.webp",
+    "w": 108,
+    "h": 108
+   },
    "Rageforged II": {
     "file": "poe2/gems/rageforged-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Raging Spirits": {
+    "file": "poe2/gems/raging-spirits.webp",
     "w": 108,
     "h": 108
    },
@@ -2456,8 +2821,33 @@
     "w": 108,
     "h": 108
    },
+   "Rearm I": {
+    "file": "poe2/gems/rearm-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Rearm II": {
+    "file": "poe2/gems/rearm-ii.webp",
+    "w": 108,
+    "h": 108
+   },
    "Ricochet II": {
     "file": "poe2/gems/ricochet-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Rising Tempest": {
+    "file": "poe2/gems/rising-tempest.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Ritualistic Curse": {
+    "file": "poe2/gems/ritualistic-curse.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Scrap Collector": {
+    "file": "poe2/gems/scrap-collector.webp",
     "w": 108,
     "h": 108
    },
@@ -2471,6 +2861,11 @@
     "w": 108,
     "h": 108
    },
+   "Sevira's Devotion": {
+    "file": "poe2/gems/sevira-s-devotion.webp",
+    "w": 108,
+    "h": 108
+   },
    "Shard Scavenger": {
     "file": "poe2/gems/shard-scavenger.webp",
     "w": 108,
@@ -2481,8 +2876,43 @@
     "w": 108,
     "h": 108
    },
+   "Shrapnel Trap": {
+    "file": "poe2/gems/shrapnel-trap.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Shroud": {
+    "file": "poe2/gems/shroud.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Siphon Elements": {
+    "file": "poe2/gems/siphon-elements.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Snap": {
+    "file": "poe2/gems/snap.webp",
+    "w": 108,
+    "h": 108
+   },
    "Snipe": {
     "file": "poe2/gems/snipe.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Spell Cascade": {
+    "file": "poe2/gems/spell-cascade.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Spell Echo": {
+    "file": "poe2/gems/spell-echo.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Stun II": {
+    "file": "poe2/gems/stun-ii.webp",
     "w": 108,
     "h": 108
    },
@@ -2491,13 +2921,78 @@
     "w": 80,
     "h": 80
    },
+   "Swift Affliction I": {
+    "file": "poe2/gems/swift-affliction-i.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Sword Slash": {
+    "file": "poe2/gems/sword-slash.webp",
+    "w": 80,
+    "h": 80
+   },
+   "Thunderstorm": {
+    "file": "poe2/gems/thunderstorm.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Tireless": {
+    "file": "poe2/gems/tireless.webp",
+    "w": 108,
+    "h": 108
+   },
    "Tornado Shot": {
     "file": "poe2/gems/tornado-shot.webp",
     "w": 108,
     "h": 108
    },
+   "Unleash": {
+    "file": "poe2/gems/unleash.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Uruk's Smelting": {
+    "file": "poe2/gems/uruk-s-smelting.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Viper Strike": {
+    "file": "poe2/gems/viper-strike.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Vitality I": {
+    "file": "poe2/gems/vitality-i.webp",
+    "w": 108,
+    "h": 108
+   },
    "Vitality II": {
     "file": "poe2/gems/vitality-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Volcano": {
+    "file": "poe2/gems/volcano.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Vorana's Siege": {
+    "file": "poe2/gems/vorana-s-siege.webp",
+    "w": 108,
+    "h": 108
+   },
+   "War Banner": {
+    "file": "poe2/gems/war-banner.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Wildfire": {
+    "file": "poe2/gems/wildfire.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Wind Blades": {
+    "file": "poe2/gems/wind-blades.webp",
     "w": 108,
     "h": 108
    },
@@ -2510,17 +3005,107 @@
     "file": "poe2/gems/window-of-opportunity-i.webp",
     "w": 108,
     "h": 108
+   },
+   "Window of Opportunity II": {
+    "file": "poe2/gems/window-of-opportunity-ii.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Zenith I": {
+    "file": "poe2/gems/zenith-i.webp",
+    "w": 108,
+    "h": 108
    }
   },
   "items": {
+   "Altar Robe": {
+    "file": "poe2/items/altar-robe.webp",
+    "w": 209,
+    "h": 312
+   },
+   "Amber Amulet": {
+    "file": "poe2/items/amber-amulet.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Amethyst Ring": {
+    "file": "poe2/items/amethyst-ring.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Amphora Trap": {
+    "file": "poe2/items/amphora-trap.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Arced Blade": {
+    "file": "poe2/items/arced-blade.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Arming Longsword": {
+    "file": "poe2/items/arming-longsword.webp",
+    "w": 157,
+    "h": 312
+   },
    "Artillery Bow": {
     "file": "poe2/items/artillery-bow.webp",
     "w": 157,
     "h": 312
    },
+   "Ashen Staff": {
+    "file": "poe2/items/ashen-staff.webp",
+    "w": 80,
+    "h": 312
+   },
+   "Asphyxia's Wrath": {
+    "file": "poe2/items/asphyxia-s-wrath.webp",
+    "w": 209,
+    "h": 312
+   },
+   "Baroque Gloves": {
+    "file": "poe2/items/baroque-gloves.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Basket Trap": {
+    "file": "poe2/items/basket-trap.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Bastard Sword": {
+    "file": "poe2/items/bastard-sword.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Berek's Grip": {
+    "file": "poe2/items/berek-s-grip.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Bladed Trap": {
+    "file": "poe2/items/bladed-trap.webp",
+    "w": 212,
+    "h": 212
+   },
    "Bleak Crossbow": {
     "file": "poe2/items/bleak-crossbow.webp",
     "w": 156,
+    "h": 312
+   },
+   "Blood Price": {
+    "file": "poe2/items/blood-price.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Bloodstone Amulet": {
+    "file": "poe2/items/bloodstone-amulet.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Bone Wand": {
+    "file": "poe2/items/bone-wand.webp",
+    "w": 107,
     "h": 312
    },
    "Broadhead Quiver": {
@@ -2528,14 +3113,84 @@
     "w": 209,
     "h": 312
    },
+   "Cadiro's Gambit": {
+    "file": "poe2/items/cadiro-s-gambit.webp",
+    "w": 209,
+    "h": 312
+   },
+   "Changeling Talisman": {
+    "file": "poe2/items/changeling-talisman.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Chiming Staff": {
+    "file": "poe2/items/chiming-staff.webp",
+    "w": 80,
+    "h": 312
+   },
+   "Clamping Trap": {
+    "file": "poe2/items/clamping-trap.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Clay Trap": {
+    "file": "poe2/items/clay-trap.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Clockwork Trap": {
+    "file": "poe2/items/clockwork-trap.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Colossal Life Flask": {
+    "file": "poe2/items/colossal-life-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Colossal Mana Flask": {
+    "file": "poe2/items/colossal-mana-flask.webp",
+    "w": 105,
+    "h": 212
+   },
    "Constricting Command": {
     "file": "poe2/items/constricting-command.webp",
     "w": 212,
     "h": 212
    },
+   "Crone Knife": {
+    "file": "poe2/items/crone-knife.webp",
+    "w": 107,
+    "h": 312
+   },
    "Cultist Bow": {
     "file": "poe2/items/cultist-bow.webp",
     "w": 157,
+    "h": 312
+   },
+   "Dark Staff": {
+    "file": "poe2/items/dark-staff.webp",
+    "w": 80,
+    "h": 312
+   },
+   "Double Belt": {
+    "file": "poe2/items/double-belt.webp",
+    "w": 212,
+    "h": 108
+   },
+   "Dread Longsword": {
+    "file": "poe2/items/dread-longsword.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Dualstring Bow": {
+    "file": "poe2/items/dualstring-bow.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Elementalist Robe": {
+    "file": "poe2/items/elementalist-robe.webp",
+    "w": 209,
     "h": 312
    },
    "Engraved Crossbow": {
@@ -2543,10 +3198,85 @@
     "w": 157,
     "h": 312
    },
+   "Face Mask": {
+    "file": "poe2/items/face-mask.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Flourished Longsword": {
+    "file": "poe2/items/flourished-longsword.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Gargantuan Life Flask": {
+    "file": "poe2/items/gargantuan-life-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Gargantuan Mana Flask": {
+    "file": "poe2/items/gargantuan-mana-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Gauze Wraps": {
+    "file": "poe2/items/gauze-wraps.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Gelid Staff": {
+    "file": "poe2/items/gelid-staff.webp",
+    "w": 80,
+    "h": 312
+   },
+   "Giant Life Flask": {
+    "file": "poe2/items/giant-life-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Giant Mana Flask": {
+    "file": "poe2/items/giant-mana-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Glass Shank": {
+    "file": "poe2/items/glass-shank.webp",
+    "w": 107,
+    "h": 312
+   },
    "Goldrim": {
     "file": "poe2/items/goldrim.webp",
     "w": 212,
     "h": 212
+   },
+   "Grand Life Flask": {
+    "file": "poe2/items/grand-life-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Grand Mana Flask": {
+    "file": "poe2/items/grand-mana-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Greater Life Flask": {
+    "file": "poe2/items/greater-life-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Greater Mana Flask": {
+    "file": "poe2/items/greater-mana-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Greatsword": {
+    "file": "poe2/items/greatsword.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Greentusk": {
+    "file": "poe2/items/greentusk.webp",
+    "w": 209,
+    "h": 312
    },
    "Grip of Winter": {
     "file": "poe2/items/grip-of-winter.webp",
@@ -2563,20 +3293,70 @@
     "w": 212,
     "h": 212
    },
+   "Hiltless": {
+    "file": "poe2/items/hiltless.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Hungering Longsword": {
+    "file": "poe2/items/hungering-longsword.webp",
+    "w": 157,
+    "h": 312
+   },
    "Hyrri's Ire": {
     "file": "poe2/items/hyrri-s-ire.webp",
     "w": 209,
     "h": 312
+   },
+   "Icicle Staff": {
+    "file": "poe2/items/icicle-staff.webp",
+    "w": 80,
+    "h": 312
+   },
+   "Imperial Robe": {
+    "file": "poe2/items/imperial-robe.webp",
+    "w": 209,
+    "h": 312
+   },
+   "Iron Ring": {
+    "file": "poe2/items/iron-ring.webp",
+    "w": 108,
+    "h": 108
    },
    "Jade Amulet": {
     "file": "poe2/items/jade-amulet.webp",
     "w": 108,
     "h": 108
    },
+   "Jaw Trap": {
+    "file": "poe2/items/jaw-trap.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Lead Trap": {
+    "file": "poe2/items/lead-trap.webp",
+    "w": 212,
+    "h": 212
+   },
    "Leather Vest": {
     "file": "poe2/items/leather-vest.webp",
     "w": 209,
     "h": 312
+   },
+   "Lithe Blade": {
+    "file": "poe2/items/lithe-blade.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Marabout Garb": {
+    "file": "poe2/items/marabout-garb.webp",
+    "w": 209,
+    "h": 312
+   },
+   "Medallion Trap": {
+    "file": "poe2/items/medallion-trap.webp",
+    "w": 212,
+    "h": 212
    },
    "Medium Life Flask": {
     "file": "poe2/items/medium-life-flask.webp",
@@ -2593,14 +3373,54 @@
     "w": 157,
     "h": 312
    },
+   "Montante": {
+    "file": "poe2/items/montante.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Noble Circlet": {
+    "file": "poe2/items/noble-circlet.webp",
+    "w": 212,
+    "h": 212
+   },
    "Obliterator Bow": {
     "file": "poe2/items/obliterator-bow.webp",
     "w": 157,
     "h": 312
    },
+   "Paralysing Staff": {
+    "file": "poe2/items/paralysing-staff.webp",
+    "w": 80,
+    "h": 312
+   },
+   "Pearl Ring": {
+    "file": "poe2/items/pearl-ring.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Primed Quiver": {
+    "file": "poe2/items/primed-quiver.webp",
+    "w": 209,
+    "h": 312
+   },
+   "Prismatic Ring": {
+    "file": "poe2/items/prismatic-ring.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Pyrophyte Staff": {
+    "file": "poe2/items/pyrophyte-staff.webp",
+    "w": 80,
+    "h": 312
+   },
    "Rampart Raptor": {
     "file": "poe2/items/rampart-raptor.webp",
     "w": 157,
+    "h": 312
+   },
+   "Ravenous Staff": {
+    "file": "poe2/items/ravenous-staff.webp",
+    "w": 80,
     "h": 312
    },
    "Rawhide Belt": {
@@ -2613,8 +3433,53 @@
     "w": 212,
     "h": 212
    },
+   "Reaping Staff": {
+    "file": "poe2/items/reaping-staff.webp",
+    "w": 80,
+    "h": 312
+   },
    "Recurve Bow": {
     "file": "poe2/items/recurve-bow.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Rending Staff": {
+    "file": "poe2/items/rending-staff.webp",
+    "w": 80,
+    "h": 312
+   },
+   "Rippled Longsword": {
+    "file": "poe2/items/rippled-longsword.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Ritual Sword": {
+    "file": "poe2/items/ritual-sword.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Roaring Staff": {
+    "file": "poe2/items/roaring-staff.webp",
+    "w": 80,
+    "h": 312
+   },
+   "Ryslatha's Coil": {
+    "file": "poe2/items/ryslatha-s-coil.webp",
+    "w": 212,
+    "h": 108
+   },
+   "Sanctified Staff": {
+    "file": "poe2/items/sanctified-staff.webp",
+    "w": 80,
+    "h": 312
+   },
+   "Sapphire Ring": {
+    "file": "poe2/items/sapphire-ring.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Saw Blade": {
+    "file": "poe2/items/saw-blade.webp",
     "w": 157,
     "h": 312
    },
@@ -2623,10 +3488,55 @@
     "w": 212,
     "h": 212
    },
+   "Shortbow": {
+    "file": "poe2/items/shortbow.webp",
+    "w": 157,
+    "h": 312
+   },
+   "Silver Charm": {
+    "file": "poe2/items/silver-charm.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Simple Dagger": {
+    "file": "poe2/items/simple-dagger.webp",
+    "w": 107,
+    "h": 312
+   },
+   "Skycrown Tiara": {
+    "file": "poe2/items/skycrown-tiara.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Snare Trap": {
+    "file": "poe2/items/snare-trap.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Solar Amulet": {
+    "file": "poe2/items/solar-amulet.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Spike Trap": {
+    "file": "poe2/items/spike-trap.webp",
+    "w": 212,
+    "h": 212
+   },
    "Splinterheart": {
     "file": "poe2/items/splinterheart.webp",
     "w": 157,
     "h": 312
+   },
+   "Stellar Amulet": {
+    "file": "poe2/items/stellar-amulet.webp",
+    "w": 108,
+    "h": 108
+   },
+   "Stone Charm": {
+    "file": "poe2/items/stone-charm.webp",
+    "w": 108,
+    "h": 108
    },
    "Sturdy Crossbow": {
     "file": "poe2/items/sturdy-crossbow.webp",
@@ -2648,20 +3558,95 @@
     "w": 108,
     "h": 108
    },
+   "The Fallen Formation": {
+    "file": "poe2/items/the-fallen-formation.webp",
+    "w": 209,
+    "h": 312
+   },
    "The Pandemonius": {
     "file": "poe2/items/the-pandemonius.webp",
     "w": 108,
     "h": 108
+   },
+   "Titan Mitts": {
+    "file": "poe2/items/titan-mitts.webp",
+    "w": 212,
+    "h": 212
    },
    "Topaz Ring": {
     "file": "poe2/items/topaz-ring.webp",
     "w": 108,
     "h": 108
    },
+   "Transcendent Life Flask": {
+    "file": "poe2/items/transcendent-life-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Transcendent Mana Flask": {
+    "file": "poe2/items/transcendent-mana-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Uhtred's Chalice": {
+    "file": "poe2/items/uhtred-s-chalice.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Ultimate Life Flask": {
+    "file": "poe2/items/ultimate-life-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Ultimate Mana Flask": {
+    "file": "poe2/items/ultimate-mana-flask.webp",
+    "w": 105,
+    "h": 212
+   },
+   "Urn Trap": {
+    "file": "poe2/items/urn-trap.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Utility Belt": {
+    "file": "poe2/items/utility-belt.webp",
+    "w": 212,
+    "h": 108
+   },
+   "Vampiric Longsword": {
+    "file": "poe2/items/vampiric-longsword.webp",
+    "w": 157,
+    "h": 312
+   },
    "Varnished Crossbow": {
     "file": "poe2/items/varnished-crossbow.webp",
     "w": 157,
     "h": 312
+   },
+   "Vermeil Circlet": {
+    "file": "poe2/items/vermeil-circlet.webp",
+    "w": 212,
+    "h": 212
+   },
+   "Vile Robe": {
+    "file": "poe2/items/vile-robe.webp",
+    "w": 209,
+    "h": 312
+   },
+   "Voltaic Staff": {
+    "file": "poe2/items/voltaic-staff.webp",
+    "w": 80,
+    "h": 312
+   },
+   "Votive Raiment": {
+    "file": "poe2/items/votive-raiment.webp",
+    "w": 209,
+    "h": 312
+   },
+   "Wake of Destruction": {
+    "file": "poe2/items/wake-of-destruction.webp",
+    "w": 212,
+    "h": 212
    },
    "Wanderlust": {
     "file": "poe2/items/wanderlust.webp",
@@ -2672,6 +3657,16 @@
     "file": "poe2/items/warden-bow.webp",
     "w": 157,
     "h": 312
+   },
+   "Warlord Cuirass": {
+    "file": "poe2/items/warlord-cuirass.webp",
+    "w": 209,
+    "h": 312
+   },
+   "Wide Belt": {
+    "file": "poe2/items/wide-belt.webp",
+    "w": 212,
+    "h": 108
    },
    "Yoke of Suffering": {
     "file": "poe2/items/yoke-of-suffering.webp",
@@ -2690,6 +3685,11 @@
     "w": 64,
     "h": 64
    },
+   "Adrenaline Rush": {
+    "file": "poe2/passives/adrenaline-rush.webp",
+    "w": 64,
+    "h": 64
+   },
    "Afterimage": {
     "file": "poe2/passives/afterimage.webp",
     "w": 64,
@@ -2699,6 +3699,26 @@
     "file": "poe2/passives/agile-succession.webp",
     "w": 64,
     "h": 64
+   },
+   "All Natural": {
+    "file": "poe2/passives/all-natural.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Armed to the Teeth": {
+    "file": "poe2/passives/armed-to-the-teeth.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Backup Plan": {
+    "file": "poe2/passives/backup-plan.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Battle Dance": {
+    "file": "poe2/passives/battle-dance.webp",
+    "w": 128,
+    "h": 128
    },
    "Battle Trance": {
     "file": "poe2/passives/battle-trance.webp",
@@ -2710,8 +3730,53 @@
     "w": 64,
     "h": 64
    },
+   "Blazing Arms": {
+    "file": "poe2/passives/blazing-arms.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Blighted Barbs": {
+    "file": "poe2/passives/blighted-barbs.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Blood Magic": {
+    "file": "poe2/passives/blood-magic.webp",
+    "w": 128,
+    "h": 128
+   },
    "Blurred Motion": {
     "file": "poe2/passives/blurred-motion.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Breaking Point": {
+    "file": "poe2/passives/breaking-point.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Brutal": {
+    "file": "poe2/passives/brutal.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Careful Aim": {
+    "file": "poe2/passives/careful-aim.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Careful Planning": {
+    "file": "poe2/passives/careful-planning.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Catalysis": {
+    "file": "poe2/passives/catalysis.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Catalytic Trigger": {
+    "file": "poe2/passives/catalytic-trigger.webp",
     "w": 64,
     "h": 64
    },
@@ -2720,23 +3785,93 @@
     "w": 128,
     "h": 128
    },
+   "Clever Construction": {
+    "file": "poe2/passives/clever-construction.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Climate Change": {
+    "file": "poe2/passives/climate-change.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Colossal Weapon": {
+    "file": "poe2/passives/colossal-weapon.webp",
+    "w": 64,
+    "h": 64
+   },
    "Coming Calamity": {
     "file": "poe2/passives/coming-calamity.webp",
     "w": 64,
     "h": 64
    },
-   "Death from Afar": {
-    "file": "poe2/passives/death-from-afar.webp",
+   "Concussive Attack": {
+    "file": "poe2/passives/concussive-attack.webp",
     "w": 128,
     "h": 128
+   },
+   "Cruel Methods": {
+    "file": "poe2/passives/cruel-methods.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Crushing Judgement": {
+    "file": "poe2/passives/crushing-judgement.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Curved Weapon": {
+    "file": "poe2/passives/curved-weapon.webp",
+    "w": 64,
+    "h": 64
    },
    "Deep Freeze": {
     "file": "poe2/passives/deep-freeze.webp",
     "w": 64,
     "h": 64
    },
+   "Defensive Styles": {
+    "file": "poe2/passives/defensive-styles.webp",
+    "w": 128,
+    "h": 128
+   },
    "Defiance": {
     "file": "poe2/passives/defiance.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Devastating Devices": {
+    "file": "poe2/passives/devastating-devices.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Devastation": {
+    "file": "poe2/passives/devastation.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Dizzying Sweep": {
+    "file": "poe2/passives/dizzying-sweep.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Echoing Flames": {
+    "file": "poe2/passives/echoing-flames.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Echoing Frost": {
+    "file": "poe2/passives/echoing-frost.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Echoing Thunder": {
+    "file": "poe2/passives/echoing-thunder.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Efficient Casting": {
+    "file": "poe2/passives/efficient-casting.webp",
     "w": 64,
     "h": 64
    },
@@ -2745,10 +3880,30 @@
     "w": 128,
     "h": 128
    },
+   "Effortless Grace": {
+    "file": "poe2/passives/effortless-grace.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Elemental Force": {
+    "file": "poe2/passives/elemental-force.webp",
+    "w": 64,
+    "h": 64
+   },
    "Emboldened Avatar": {
     "file": "poe2/passives/emboldened-avatar.webp",
     "w": 128,
     "h": 128
+   },
+   "Empowering Infusions": {
+    "file": "poe2/passives/empowering-infusions.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Endless Blizzard": {
+    "file": "poe2/passives/endless-blizzard.webp",
+    "w": 64,
+    "h": 64
    },
    "Endless Munitions": {
     "file": "poe2/passives/endless-munitions.webp",
@@ -2757,6 +3912,11 @@
    },
    "Enduring Deflection": {
     "file": "poe2/passives/enduring-deflection.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Engineering Enigma": {
+    "file": "poe2/passives/engineering-enigma.webp",
     "w": 64,
     "h": 64
    },
@@ -2775,13 +3935,33 @@
     "w": 64,
     "h": 64
    },
+   "Expert Planning": {
+    "file": "poe2/passives/expert-planning.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Exploit the Elements": {
+    "file": "poe2/passives/exploit-the-elements.webp",
+    "w": 64,
+    "h": 64
+   },
    "Feathered Fletching": {
     "file": "poe2/passives/feathered-fletching.webp",
     "w": 128,
     "h": 128
    },
+   "Finality": {
+    "file": "poe2/passives/finality.webp",
+    "w": 64,
+    "h": 64
+   },
    "Forces of Nature": {
     "file": "poe2/passives/forces-of-nature.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Formative Years": {
+    "file": "poe2/passives/formative-years.webp",
     "w": 128,
     "h": 128
    },
@@ -2789,6 +3969,21 @@
     "file": "poe2/passives/frantic-fighter.webp",
     "w": 64,
     "h": 64
+   },
+   "Frantic Reach": {
+    "file": "poe2/passives/frantic-reach.webp",
+    "w": 128,
+    "h": 128
+   },
+   "From the Shadows": {
+    "file": "poe2/passives/from-the-shadows.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Frozen Limit": {
+    "file": "poe2/passives/frozen-limit.webp",
+    "w": 128,
+    "h": 128
    },
    "Full Salvo": {
     "file": "poe2/passives/full-salvo.webp",
@@ -2800,8 +3995,88 @@
     "w": 128,
     "h": 128
    },
+   "Gem Enthusiast": {
+    "file": "poe2/passives/gem-enthusiast.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Giantslayer": {
+    "file": "poe2/passives/giantslayer.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Glaciation": {
+    "file": "poe2/passives/glaciation.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Greatsword": {
+    "file": "poe2/passives/greatsword.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Guts and Glory": {
+    "file": "poe2/passives/guts-and-glory.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Hastening Barrier": {
+    "file": "poe2/passives/hastening-barrier.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Heavy Blade": {
+    "file": "poe2/passives/heavy-blade.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Heavy Drinker": {
+    "file": "poe2/passives/heavy-drinker.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Heavy Frost": {
+    "file": "poe2/passives/heavy-frost.webp",
+    "w": 64,
+    "h": 64
+   },
    "Honed Instincts": {
     "file": "poe2/passives/honed-instincts.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Ice Storm": {
+    "file": "poe2/passives/ice-storm.webp",
+    "w": 64,
+    "h": 64
+   },
+   "In the Thick of It": {
+    "file": "poe2/passives/in-the-thick-of-it.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Inspiring Leader": {
+    "file": "poe2/passives/inspiring-leader.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Iron Reflexes": {
+    "file": "poe2/passives/iron-reflexes.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Killer Instinct": {
+    "file": "poe2/passives/killer-instinct.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Lightning Storm": {
+    "file": "poe2/passives/lightning-storm.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Manifold Master": {
+    "file": "poe2/passives/manifold-master.webp",
     "w": 128,
     "h": 128
    },
@@ -2815,6 +4090,16 @@
     "w": 64,
     "h": 64
    },
+   "Mass Hysteria": {
+    "file": "poe2/passives/mass-hysteria.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Master Fletching": {
+    "file": "poe2/passives/master-fletching.webp",
+    "w": 64,
+    "h": 64
+   },
    "Mindful Awareness": {
     "file": "poe2/passives/mindful-awareness.webp",
     "w": 64,
@@ -2825,23 +4110,93 @@
     "w": 128,
     "h": 128
    },
+   "Momentum": {
+    "file": "poe2/passives/momentum.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Nimble Hands": {
+    "file": "poe2/passives/nimble-hands.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Overexposure": {
+    "file": "poe2/passives/overexposure.webp",
+    "w": 64,
+    "h": 64
+   },
    "Overwhelm": {
     "file": "poe2/passives/overwhelm.webp",
     "w": 64,
     "h": 64
+   },
+   "Paralysed in Fear": {
+    "file": "poe2/passives/paralysed-in-fear.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Paranoia": {
+    "file": "poe2/passives/paranoia.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Perpetual Motion": {
+    "file": "poe2/passives/perpetual-motion.webp",
+    "w": 128,
+    "h": 128
    },
    "Polish That Gear": {
     "file": "poe2/passives/polish-that-gear.webp",
     "w": 128,
     "h": 128
    },
+   "Polished Iron": {
+    "file": "poe2/passives/polished-iron.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Potent Incantation": {
+    "file": "poe2/passives/potent-incantation.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Practiced Signs": {
+    "file": "poe2/passives/practiced-signs.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Precision Salvo": {
+    "file": "poe2/passives/precision-salvo.webp",
+    "w": 64,
+    "h": 64
+   },
    "Primal Sundering": {
     "file": "poe2/passives/primal-sundering.webp",
     "w": 128,
     "h": 128
    },
+   "Principal Infusion": {
+    "file": "poe2/passives/principal-infusion.webp",
+    "w": 128,
+    "h": 128
+   },
    "Projectile Proximity Specialisation": {
     "file": "poe2/passives/projectile-proximity-specialisation.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Quick Fingers": {
+    "file": "poe2/passives/quick-fingers.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Quicksand Hourglass": {
+    "file": "poe2/passives/quicksand-hourglass.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Raw Power": {
+    "file": "poe2/passives/raw-power.webp",
     "w": 128,
     "h": 128
    },
@@ -2870,10 +4225,60 @@
     "w": 128,
     "h": 128
    },
+   "Ripping Blade": {
+    "file": "poe2/passives/ripping-blade.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Roil": {
+    "file": "poe2/passives/roil.webp",
+    "w": 64,
+    "h": 64
+   },
    "Run and Gun": {
     "file": "poe2/passives/run-and-gun.webp",
     "w": 128,
     "h": 128
+   },
+   "Sacrificial Blood": {
+    "file": "poe2/passives/sacrificial-blood.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Sanguine Rite": {
+    "file": "poe2/passives/sanguine-rite.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Saqawal's Hide": {
+    "file": "poe2/passives/saqawal-s-hide.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Saqawal's Talon": {
+    "file": "poe2/passives/saqawal-s-talon.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Secrets of the Orb": {
+    "file": "poe2/passives/secrets-of-the-orb.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Shadewalk": {
+    "file": "poe2/passives/shadewalk.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Specialty Sapper": {
+    "file": "poe2/passives/specialty-sapper.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Spirit of Daresso": {
+    "file": "poe2/passives/spirit-of-daresso.webp",
+    "w": 64,
+    "h": 64
    },
    "Spray and Pray": {
     "file": "poe2/passives/spray-and-pray.webp",
@@ -2885,6 +4290,26 @@
     "w": 128,
     "h": 128
    },
+   "Storm Swell": {
+    "file": "poe2/passives/storm-swell.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Stormbreaker": {
+    "file": "poe2/passives/stormbreaker.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Stripped Defences": {
+    "file": "poe2/passives/stripped-defences.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Sturdy Metal": {
+    "file": "poe2/passives/sturdy-metal.webp",
+    "w": 64,
+    "h": 64
+   },
    "Subterfuge Mask": {
     "file": "poe2/passives/subterfuge-mask.webp",
     "w": 64,
@@ -2892,6 +4317,31 @@
    },
    "Suppressing Fire": {
     "file": "poe2/passives/suppressing-fire.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Tactical Retreat": {
+    "file": "poe2/passives/tactical-retreat.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Target: The Lord's Labyrinth": {
+    "file": "poe2/passives/target-the-lord-s-labyrinth.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Tempered Defences": {
+    "file": "poe2/passives/tempered-defences.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Tenfold Attacks": {
+    "file": "poe2/passives/tenfold-attacks.webp",
+    "w": 64,
+    "h": 64
+   },
+   "The Grand Heist": {
+    "file": "poe2/passives/the-grand-heist.webp",
     "w": 128,
     "h": 128
    },
@@ -2905,8 +4355,23 @@
     "w": 128,
     "h": 128
    },
+   "Thin Ice": {
+    "file": "poe2/passives/thin-ice.webp",
+    "w": 64,
+    "h": 64
+   },
    "Thrill of Battle": {
     "file": "poe2/passives/thrill-of-battle.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Traditions of Combat": {
+    "file": "poe2/passives/traditions-of-combat.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Unerring Impact": {
+    "file": "poe2/passives/unerring-impact.webp",
     "w": 64,
     "h": 64
    },
@@ -2914,11 +4379,61 @@
     "file": "poe2/passives/unleash-hell.webp",
     "w": 128,
     "h": 128
+   },
+   "Vampiric Embrace": {
+    "file": "poe2/passives/vampiric-embrace.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Vengeful Fury": {
+    "file": "poe2/passives/vengeful-fury.webp",
+    "w": 64,
+    "h": 64
+   },
+   "Voracious": {
+    "file": "poe2/passives/voracious.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Weak Points": {
+    "file": "poe2/passives/weak-points.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Weapon Mastery: Conviction": {
+    "file": "poe2/passives/weapon-mastery-conviction.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Weapon Mastery: Determination": {
+    "file": "poe2/passives/weapon-mastery-determination.webp",
+    "w": 128,
+    "h": 128
+   },
+   "Weapon Mastery: Pinpoint": {
+    "file": "poe2/passives/weapon-mastery-pinpoint.webp",
+    "w": 128,
+    "h": 128
    }
   },
   "classes": {
+   "Chronomancer": {
+    "file": "poe2/classes/chronomancer.webp",
+    "w": 900,
+    "h": 900
+   },
    "Deadeye": {
     "file": "poe2/classes/deadeye.webp",
+    "w": 900,
+    "h": 900
+   },
+   "Infiltrator": {
+    "file": "poe2/classes/infiltrator.webp",
+    "w": 900,
+    "h": 900
+   },
+   "Master at Arms": {
+    "file": "poe2/classes/master-at-arms.webp",
     "w": 900,
     "h": 900
    },
@@ -2939,15 +4454,19 @@
         1280
        ],
        "h": 1024,
-       "of": "ywi2hk",
+       "of": "dzip58",
        "spots": {
         "Clean Shot": [
-         82.41,
-         60.3
+         51.55,
+         30.27
         ],
         "Honed Instincts": [
-         58.49,
-         51.67
+         37.03,
+         25.03
+        ],
+        "Primal Sundering": [
+         75.48,
+         86.01
         ]
        }
       },
@@ -2958,15 +4477,19 @@
         1280
        ],
        "h": 1024,
-       "of": "ywi2hk",
+       "of": "dzip58",
        "spots": {
         "Clean Shot": [
-         82.41,
-         60.3
+         51.55,
+         30.27
         ],
         "Honed Instincts": [
-         58.49,
-         51.67
+         37.03,
+         25.03
+        ],
+        "Primal Sundering": [
+         75.48,
+         86.01
         ]
        }
       }
@@ -2981,23 +4504,11 @@
         1280
        ],
        "h": 1024,
-       "of": "cp8g2i",
+       "of": "1sjlkii",
        "spots": {
-        "Clean Shot": [
-         12.98,
-         25.9
-        ],
         "Deep Freeze": [
-         93.62,
-         47.03
-        ],
-        "Honed Instincts": [
-         5.5,
-         23.2
-        ],
-        "Primal Sundering": [
-         25.3,
-         54.59
+         91.37,
+         31.71
         ]
        }
       },
@@ -3008,23 +4519,11 @@
         1280
        ],
        "h": 1024,
-       "of": "cp8g2i",
+       "of": "1sjlkii",
        "spots": {
-        "Clean Shot": [
-         12.98,
-         25.9
-        ],
         "Deep Freeze": [
-         93.62,
-         47.03
-        ],
-        "Honed Instincts": [
-         5.5,
-         23.2
-        ],
-        "Primal Sundering": [
-         25.3,
-         54.59
+         91.37,
+         31.71
         ]
        }
       }
@@ -3169,15 +4668,47 @@
         1280
        ],
        "h": 1024,
-       "of": "rjyuz2",
+       "of": "11gisbq",
        "spots": {
+        "Beastial Skin": [
+         80.33,
+         13.12
+        ],
+        "Careful Aim": [
+         15.09,
+         29.13
+        ],
+        "Clean Shot": [
+         20.6,
+         6.78
+        ],
+        "Coming Calamity": [
+         90.53,
+         38.03
+        ],
+        "Deep Freeze": [
+         94.06,
+         26.03
+        ],
+        "Escape Velocity": [
+         51.18,
+         30.76
+        ],
+        "Honed Instincts": [
+         13.78,
+         4.32
+        ],
         "Marked Agility": [
-         35.81,
-         86.86
+         64.78,
+         93.74
         ],
         "Marked for Sickness": [
-         45.36,
-         74.9
+         69.33,
+         88.04
+        ],
+        "Primal Sundering": [
+         31.82,
+         32.92
         ]
        }
       },
@@ -3188,15 +4719,47 @@
         1280
        ],
        "h": 1024,
-       "of": "rjyuz2",
+       "of": "11gisbq",
        "spots": {
+        "Beastial Skin": [
+         80.33,
+         13.12
+        ],
+        "Careful Aim": [
+         15.09,
+         29.13
+        ],
+        "Clean Shot": [
+         20.6,
+         6.78
+        ],
+        "Coming Calamity": [
+         90.53,
+         38.03
+        ],
+        "Deep Freeze": [
+         94.06,
+         26.03
+        ],
+        "Escape Velocity": [
+         51.18,
+         30.76
+        ],
+        "Honed Instincts": [
+         13.78,
+         4.32
+        ],
         "Marked Agility": [
-         35.81,
-         86.86
+         64.78,
+         93.74
         ],
         "Marked for Sickness": [
-         45.36,
-         74.9
+         69.33,
+         88.04
+        ],
+        "Primal Sundering": [
+         31.82,
+         32.92
         ]
        }
       }
@@ -3258,6 +4821,40 @@
       }
      }
     },
+    "act3b": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act3b-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "7eopxc",
+       "spots": {
+        "Quick Fingers": [
+         71,
+         52.87
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-deadeye-ice-shot/act3b-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "7eopxc",
+       "spots": {
+        "Quick Fingers": [
+         71,
+         52.87
+        ]
+       }
+      }
+     }
+    },
     "act4": {
      "part": {
       "start": {
@@ -3267,23 +4864,31 @@
         1280
        ],
        "h": 1024,
-       "of": "1sygd6c",
+       "of": "b4mz9t",
        "spots": {
         "Beastial Skin": [
-         59.02,
-         26.97
+         76.7,
+         49.98
         ],
         "Coming Calamity": [
-         79.98,
-         78.15
-        ],
-        "Death from Afar": [
-         31.46,
-         87.13
+         93.08,
+         89.98
         ],
         "Deep Freeze": [
-         87.23,
-         53.5
+         98.75,
+         70.72
+        ],
+        "Enhanced Reflexes": [
+         76.7,
+         27.97
+        ],
+        "Escape Velocity": [
+         29.88,
+         78.32
+        ],
+        "Precision Salvo": [
+         13.69,
+         67.95
         ]
        }
       },
@@ -3294,23 +4899,31 @@
         1280
        ],
        "h": 1024,
-       "of": "1sygd6c",
+       "of": "b4mz9t",
        "spots": {
         "Beastial Skin": [
-         59.02,
-         26.97
+         76.7,
+         49.98
         ],
         "Coming Calamity": [
-         79.98,
-         78.15
-        ],
-        "Death from Afar": [
-         31.46,
-         87.13
+         93.08,
+         89.98
         ],
         "Deep Freeze": [
-         87.23,
-         53.5
+         98.75,
+         70.72
+        ],
+        "Enhanced Reflexes": [
+         76.7,
+         27.97
+        ],
+        "Escape Velocity": [
+         29.88,
+         78.32
+        ],
+        "Precision Salvo": [
+         13.69,
+         67.95
         ]
        }
       }
@@ -3325,35 +4938,63 @@
         1280
        ],
        "h": 1024,
-       "of": "vriafu",
+       "of": "1w81p1b",
        "spots": {
         "Beastial Skin": [
-         64.24,
-         35.33
+         64.29,
+         37.84
+        ],
+        "Catalysis": [
+         40.09,
+         77.61
+        ],
+        "Clean Shot": [
+         1.87,
+         31.21
         ],
         "Coming Calamity": [
-         80.16,
-         74.18
-        ],
-        "Death from Afar": [
-         43.31,
-         81
+         74.95,
+         63.86
         ],
         "Deep Freeze": [
-         85.66,
-         55.47
+         78.64,
+         51.33
         ],
         "Enhanced Reflexes": [
-         64.24,
-         13.94
+         64.29,
+         23.52
         ],
         "Escape Velocity": [
-         18.75,
-         62.85
+         33.83,
+         56.27
         ],
-        "Feathered Fletching": [
-         92.18,
-         82.26
+        "Essence of the Mountain": [
+         3.88,
+         4.74
+        ],
+        "Master Fletching": [
+         19.62,
+         43.06
+        ],
+        "Precision Salvo": [
+         23.3,
+         49.53
+        ],
+        "Primal Sundering": [
+         13.6,
+         58.53
+        ],
+        "Quick Fingers": [
+         88.71,
+         30.67
+        ],
+        "Storm Swell": [
+         43.07,
+         7.73
+        ],
+        "The Wild Cat": [
+         57.52,
+         88.4
         ]
        }
       },
@@ -3364,35 +5005,63 @@
         1280
        ],
        "h": 1024,
-       "of": "vriafu",
+       "of": "1w81p1b",
        "spots": {
         "Beastial Skin": [
-         64.24,
-         35.33
+         64.29,
+         37.84
+        ],
+        "Catalysis": [
+         40.09,
+         77.61
+        ],
+        "Clean Shot": [
+         1.87,
+         31.21
         ],
         "Coming Calamity": [
-         80.16,
-         74.18
-        ],
-        "Death from Afar": [
-         43.31,
-         81
+         74.95,
+         63.86
         ],
         "Deep Freeze": [
-         85.66,
-         55.47
+         78.64,
+         51.33
         ],
         "Enhanced Reflexes": [
-         64.24,
-         13.94
+         64.29,
+         23.52
         ],
         "Escape Velocity": [
-         18.75,
-         62.85
+         33.83,
+         56.27
         ],
-        "Feathered Fletching": [
-         92.18,
-         82.26
+        "Essence of the Mountain": [
+         3.88,
+         4.74
+        ],
+        "Master Fletching": [
+         19.62,
+         43.06
+        ],
+        "Precision Salvo": [
+         23.3,
+         49.53
+        ],
+        "Primal Sundering": [
+         13.6,
+         58.53
+        ],
+        "Quick Fingers": [
+         88.71,
+         30.67
+        ],
+        "Storm Swell": [
+         43.07,
+         7.73
+        ],
+        "The Wild Cat": [
+         57.52,
+         88.4
         ]
        }
       }
@@ -3407,55 +5076,59 @@
         1280
        ],
        "h": 1024,
-       "of": "1jmfwn2",
+       "of": "1laa93i",
        "spots": {
         "Agile Succession": [
-         38.72,
-         6.82
+         23.23,
+         13.91
         ],
         "Beastial Skin": [
-         81.66,
-         35.23
+         71.78,
+         46.04
         ],
-        "Clean Shot": [
-         16.61,
-         28.32
+        "Catalysis": [
+         43.26,
+         92.91
         ],
         "Coming Calamity": [
-         92.76,
-         62.34
-        ],
-        "Death from Afar": [
-         67.05,
-         67.1
+         84.34,
+         76.71
         ],
         "Deep Freeze": [
-         96.6,
-         49.29
+         88.68,
+         61.94
         ],
         "Enhanced Reflexes": [
-         81.66,
-         20.31
+         71.78,
+         29.17
         ],
         "Escape Velocity": [
-         49.92,
-         54.44
+         35.88,
+         67.76
         ],
         "Essence of the Mountain": [
-         18.7,
-         0.75
+         0.58,
+         7.04
         ],
-        "Honed Instincts": [
-         9.2,
-         25.65
+        "Feathered Fletching": [
+         93.83,
+         83.08
+        ],
+        "Master Fletching": [
+         19.13,
+         52.19
+        ],
+        "Precision Salvo": [
+         23.48,
+         59.82
         ],
         "Primal Sundering": [
-         28.83,
-         56.79
+         12.04,
+         70.42
         ],
-        "The Wild Cat": [
-         74.6,
-         87.91
+        "Storm Swell": [
+         46.77,
+         10.56
         ]
        }
       },
@@ -3466,55 +5139,59 @@
         1280
        ],
        "h": 1024,
-       "of": "1jmfwn2",
+       "of": "1laa93i",
        "spots": {
         "Agile Succession": [
-         38.72,
-         6.82
+         23.23,
+         13.91
         ],
         "Beastial Skin": [
-         81.66,
-         35.23
+         71.78,
+         46.04
         ],
-        "Clean Shot": [
-         16.61,
-         28.32
+        "Catalysis": [
+         43.26,
+         92.91
         ],
         "Coming Calamity": [
-         92.76,
-         62.34
-        ],
-        "Death from Afar": [
-         67.05,
-         67.1
+         84.34,
+         76.71
         ],
         "Deep Freeze": [
-         96.6,
-         49.29
+         88.68,
+         61.94
         ],
         "Enhanced Reflexes": [
-         81.66,
-         20.31
+         71.78,
+         29.17
         ],
         "Escape Velocity": [
-         49.92,
-         54.44
+         35.88,
+         67.76
         ],
         "Essence of the Mountain": [
-         18.7,
-         0.75
+         0.58,
+         7.04
         ],
-        "Honed Instincts": [
-         9.2,
-         25.65
+        "Feathered Fletching": [
+         93.83,
+         83.08
+        ],
+        "Master Fletching": [
+         19.13,
+         52.19
+        ],
+        "Precision Salvo": [
+         23.48,
+         59.82
         ],
         "Primal Sundering": [
-         28.83,
-         56.79
+         12.04,
+         70.42
         ],
-        "The Wild Cat": [
-         74.6,
-         87.91
+        "Storm Swell": [
+         46.77,
+         10.56
         ]
        }
       }
@@ -3585,74 +5262,94 @@
         1280
        ],
        "h": 1024,
-       "of": "8d74iw",
+       "of": "1kb0684",
        "spots": {
         "Agile Succession": [
-         52.99,
+         47.45,
          17.63
         ],
         "Beastial Skin": [
-         84.17,
+         78.62,
          38.26
         ],
+        "Careful Aim": [
+         27.04,
+         50.91
+        ],
+        "Catalysis": [
+         60.31,
+         68.35
+        ],
         "Clean Shot": [
-         36.94,
+         31.39,
          33.24
         ],
         "Coming Calamity": [
-         92.23,
+         86.69,
          57.95
         ],
-        "Death from Afar": [
-         73.56,
-         61.41
-        ],
         "Deep Freeze": [
-         95.02,
+         89.47,
          48.47
         ],
         "Enduring Deflection": [
-         63.32,
+         57.78,
          91.25
         ],
         "Enhanced Reflexes": [
-         84.17,
+         78.62,
          27.43
         ],
         "Escape Velocity": [
-         61.12,
+         55.58,
          52.21
         ],
         "Essence of the Mountain": [
-         38.45,
+         32.91,
          13.22
         ],
         "Feathered Fletching": [
-         98.32,
+         92.78,
          62.04
         ],
         "Honed Instincts": [
-         31.55,
+         26.01,
          31.3
         ],
         "Marked for Sickness": [
-         75.47,
+         69.92,
          97.5
         ],
+        "Master Fletching": [
+         44.82,
+         42.21
+        ],
         "Mindful Awareness": [
-         36.08,
+         30.53,
          4.95
         ],
+        "Precision Salvo": [
+         47.61,
+         47.11
+        ],
         "Primal Sundering": [
-         45.81,
+         40.27,
          53.91
         ],
+        "Quick Fingers": [
+         97.09,
+         32.84
+        ],
+        "Storm Swell": [
+         62.57,
+         15.48
+        ],
         "Subterfuge Mask": [
-         59.33,
+         53.79,
          18.37
         ],
         "The Wild Cat": [
-         79.04,
+         73.5,
          76.51
         ]
        }
@@ -3664,74 +5361,94 @@
         1280
        ],
        "h": 1024,
-       "of": "8d74iw",
+       "of": "1kb0684",
        "spots": {
         "Agile Succession": [
-         52.99,
+         47.45,
          17.63
         ],
         "Beastial Skin": [
-         84.17,
+         78.62,
          38.26
         ],
+        "Careful Aim": [
+         27.04,
+         50.91
+        ],
+        "Catalysis": [
+         60.31,
+         68.35
+        ],
         "Clean Shot": [
-         36.94,
+         31.39,
          33.24
         ],
         "Coming Calamity": [
-         92.23,
+         86.69,
          57.95
         ],
-        "Death from Afar": [
-         73.56,
-         61.41
-        ],
         "Deep Freeze": [
-         95.02,
+         89.47,
          48.47
         ],
         "Enduring Deflection": [
-         63.32,
+         57.78,
          91.25
         ],
         "Enhanced Reflexes": [
-         84.17,
+         78.62,
          27.43
         ],
         "Escape Velocity": [
-         61.12,
+         55.58,
          52.21
         ],
         "Essence of the Mountain": [
-         38.45,
+         32.91,
          13.22
         ],
         "Feathered Fletching": [
-         98.32,
+         92.78,
          62.04
         ],
         "Honed Instincts": [
-         31.55,
+         26.01,
          31.3
         ],
         "Marked for Sickness": [
-         75.47,
+         69.92,
          97.5
         ],
+        "Master Fletching": [
+         44.82,
+         42.21
+        ],
         "Mindful Awareness": [
-         36.08,
+         30.53,
          4.95
         ],
+        "Precision Salvo": [
+         47.61,
+         47.11
+        ],
         "Primal Sundering": [
-         45.81,
+         40.27,
          53.91
         ],
+        "Quick Fingers": [
+         97.09,
+         32.84
+        ],
+        "Storm Swell": [
+         62.57,
+         15.48
+        ],
         "Subterfuge Mask": [
-         59.33,
+         53.79,
          18.37
         ],
         "The Wild Cat": [
-         79.04,
+         73.5,
          76.51
         ]
        }
@@ -3789,6 +5506,1342 @@
         "Projectile Proximity Specialisation": [
          51.9,
          57.93
+        ]
+       }
+      }
+     }
+    }
+   },
+   "poe2-duelist-cyclone": {
+    "act1": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "vy6o2b",
+       "spots": {
+        "Devastation": [
+         33.57,
+         52.5
+        ],
+        "Finality": [
+         34.32,
+         76.11
+        ],
+        "Overwhelm": [
+         54.2,
+         89.61
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "vy6o2b",
+       "spots": {
+        "Devastation": [
+         33.57,
+         52.5
+        ],
+        "Finality": [
+         34.32,
+         76.11
+        ],
+        "Overwhelm": [
+         54.2,
+         89.61
+        ]
+       }
+      }
+     }
+    },
+    "act2": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1mvi0np",
+       "spots": {
+        "Armed to the Teeth": [
+         63.15,
+         55.74
+        ],
+        "Colossal Weapon": [
+         36.7,
+         84.62
+        ],
+        "Devastation": [
+         11.57,
+         53.07
+        ],
+        "Finality": [
+         12.4,
+         79.13
+        ],
+        "Guts and Glory": [
+         59.8,
+         35.11
+        ],
+        "Overwhelm": [
+         34.33,
+         94.03
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1mvi0np",
+       "spots": {
+        "Armed to the Teeth": [
+         63.15,
+         55.74
+        ],
+        "Colossal Weapon": [
+         36.7,
+         84.62
+        ],
+        "Devastation": [
+         11.57,
+         53.07
+        ],
+        "Finality": [
+         12.4,
+         79.13
+        ],
+        "Guts and Glory": [
+         59.8,
+         35.11
+        ],
+        "Overwhelm": [
+         34.33,
+         94.03
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act2-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "ca5vyo",
+       "spots": {
+        "Defensive Styles": [
+         55.59,
+         45.52
+        ],
+        "Formative Years": [
+         49.27,
+         60.76
+        ],
+        "Manifold Master": [
+         83.04,
+         46.41
+        ],
+        "Traditions of Combat": [
+         42.98,
+         45.52
+        ],
+        "Weapon Mastery: Conviction": [
+         83.08,
+         28.24
+        ],
+        "Weapon Mastery: Determination": [
+         75.44,
+         34.09
+        ],
+        "Weapon Mastery: Pinpoint": [
+         83.08,
+         22.38
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act2-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "ca5vyo",
+       "spots": {
+        "Defensive Styles": [
+         55.59,
+         45.52
+        ],
+        "Formative Years": [
+         49.27,
+         60.76
+        ],
+        "Manifold Master": [
+         83.04,
+         46.41
+        ],
+        "Traditions of Combat": [
+         42.98,
+         45.52
+        ],
+        "Weapon Mastery: Conviction": [
+         83.08,
+         28.24
+        ],
+        "Weapon Mastery: Determination": [
+         75.44,
+         34.09
+        ],
+        "Weapon Mastery: Pinpoint": [
+         83.08,
+         22.38
+        ]
+       }
+      }
+     }
+    },
+    "act2b": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act2b-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1vcpx5d",
+       "spots": {
+        "Colossal Weapon": [
+         58.8,
+         9.89
+        ],
+        "Curved Weapon": [
+         61.38,
+         13.11
+        ],
+        "Finality": [
+         46.64,
+         7.14
+        ],
+        "Overwhelm": [
+         57.62,
+         14.6
+        ],
+        "Spirit of Daresso": [
+         33.44,
+         94.26
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act2b-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1vcpx5d",
+       "spots": {
+        "Colossal Weapon": [
+         58.8,
+         9.89
+        ],
+        "Curved Weapon": [
+         61.38,
+         13.11
+        ],
+        "Finality": [
+         46.64,
+         7.14
+        ],
+        "Overwhelm": [
+         57.62,
+         14.6
+        ],
+        "Spirit of Daresso": [
+         33.44,
+         94.26
+        ]
+       }
+      }
+     }
+    },
+    "act3": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "moqgwv",
+       "spots": {
+        "Battle Dance": [
+         74.88,
+         29.54
+        ],
+        "Battle Trance": [
+         25.05,
+         16.76
+        ],
+        "Perpetual Motion": [
+         60.07,
+         17.99
+        ],
+        "Ripping Blade": [
+         65.31,
+         89.16
+        ],
+        "Spirit of Daresso": [
+         56,
+         94.16
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "moqgwv",
+       "spots": {
+        "Battle Dance": [
+         74.88,
+         29.54
+        ],
+        "Battle Trance": [
+         25.05,
+         16.76
+        ],
+        "Perpetual Motion": [
+         60.07,
+         17.99
+        ],
+        "Ripping Blade": [
+         65.31,
+         89.16
+        ],
+        "Spirit of Daresso": [
+         56,
+         94.16
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act3-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "79w49f",
+       "spots": {
+        "Defensive Styles": [
+         55.59,
+         45.52
+        ],
+        "Formative Years": [
+         49.27,
+         60.76
+        ],
+        "Manifold Master": [
+         83.04,
+         46.41
+        ],
+        "Traditions of Combat": [
+         42.98,
+         45.52
+        ],
+        "Weapon Mastery: Conviction": [
+         83.08,
+         28.24
+        ],
+        "Weapon Mastery: Determination": [
+         75.44,
+         34.09
+        ],
+        "Weapon Mastery: Pinpoint": [
+         83.08,
+         22.38
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act3-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "79w49f",
+       "spots": {
+        "Defensive Styles": [
+         55.59,
+         45.52
+        ],
+        "Formative Years": [
+         49.27,
+         60.76
+        ],
+        "Manifold Master": [
+         83.04,
+         46.41
+        ],
+        "Traditions of Combat": [
+         42.98,
+         45.52
+        ],
+        "Weapon Mastery: Conviction": [
+         83.08,
+         28.24
+        ],
+        "Weapon Mastery: Determination": [
+         75.44,
+         34.09
+        ],
+        "Weapon Mastery: Pinpoint": [
+         83.08,
+         22.38
+        ]
+       }
+      }
+     }
+    },
+    "act4": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "4v8gfm",
+       "spots": {
+        "Battle Dance": [
+         91.28,
+         40.73
+        ],
+        "Battle Trance": [
+         46.38,
+         29.21
+        ],
+        "Heavy Blade": [
+         73.9,
+         87.77
+        ],
+        "Perpetual Motion": [
+         77.94,
+         30.32
+        ],
+        "Ripping Blade": [
+         82.66,
+         94.46
+        ],
+        "Spirit of Daresso": [
+         74.27,
+         98.97
+        ],
+        "Tempered Defences": [
+         27.55,
+         18.71
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "4v8gfm",
+       "spots": {
+        "Battle Dance": [
+         91.28,
+         40.73
+        ],
+        "Battle Trance": [
+         46.38,
+         29.21
+        ],
+        "Heavy Blade": [
+         73.9,
+         87.77
+        ],
+        "Perpetual Motion": [
+         77.94,
+         30.32
+        ],
+        "Ripping Blade": [
+         82.66,
+         94.46
+        ],
+        "Spirit of Daresso": [
+         74.27,
+         98.97
+        ],
+        "Tempered Defences": [
+         27.55,
+         18.71
+        ]
+       }
+      }
+     }
+    },
+    "act5": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act5-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "3olprh",
+       "spots": {
+        "Armed to the Teeth": [
+         89.79,
+         31.19
+        ],
+        "Backup Plan": [
+         50.04,
+         31.51
+        ],
+        "Blazing Arms": [
+         14.34,
+         61.31
+        ],
+        "Colossal Weapon": [
+         64.08,
+         59.25
+        ],
+        "Curved Weapon": [
+         69.08,
+         65.51
+        ],
+        "Devastation": [
+         39.66,
+         28.6
+        ],
+        "Effortless Grace": [
+         79.18,
+         16.09
+        ],
+        "Finality": [
+         40.46,
+         53.92
+        ],
+        "Guts and Glory": [
+         86.53,
+         11.14
+        ],
+        "Heavy Drinker": [
+         16.28,
+         74.59
+        ],
+        "Mass Hysteria": [
+         22.18,
+         85.82
+        ],
+        "Overwhelm": [
+         61.78,
+         68.4
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act5-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "3olprh",
+       "spots": {
+        "Armed to the Teeth": [
+         89.79,
+         31.19
+        ],
+        "Backup Plan": [
+         50.04,
+         31.51
+        ],
+        "Blazing Arms": [
+         14.34,
+         61.31
+        ],
+        "Colossal Weapon": [
+         64.08,
+         59.25
+        ],
+        "Curved Weapon": [
+         69.08,
+         65.51
+        ],
+        "Devastation": [
+         39.66,
+         28.6
+        ],
+        "Effortless Grace": [
+         79.18,
+         16.09
+        ],
+        "Finality": [
+         40.46,
+         53.92
+        ],
+        "Guts and Glory": [
+         86.53,
+         11.14
+        ],
+        "Heavy Drinker": [
+         16.28,
+         74.59
+        ],
+        "Mass Hysteria": [
+         22.18,
+         85.82
+        ],
+        "Overwhelm": [
+         61.78,
+         68.4
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act5-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "1sq78hh",
+       "spots": {
+        "Defensive Styles": [
+         55.59,
+         45.52
+        ],
+        "Formative Years": [
+         49.27,
+         60.76
+        ],
+        "Manifold Master": [
+         83.04,
+         46.41
+        ],
+        "Traditions of Combat": [
+         42.98,
+         45.52
+        ],
+        "Weapon Mastery: Conviction": [
+         83.08,
+         28.24
+        ],
+        "Weapon Mastery: Determination": [
+         75.44,
+         34.09
+        ],
+        "Weapon Mastery: Pinpoint": [
+         83.08,
+         22.38
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/act5-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "1sq78hh",
+       "spots": {
+        "Defensive Styles": [
+         55.59,
+         45.52
+        ],
+        "Formative Years": [
+         49.27,
+         60.76
+        ],
+        "Manifold Master": [
+         83.04,
+         46.41
+        ],
+        "Traditions of Combat": [
+         42.98,
+         45.52
+        ],
+        "Weapon Mastery: Conviction": [
+         83.08,
+         28.24
+        ],
+        "Weapon Mastery: Determination": [
+         75.44,
+         34.09
+        ],
+        "Weapon Mastery: Pinpoint": [
+         83.08,
+         22.38
+        ]
+       }
+      }
+     }
+    },
+    "maps": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/maps-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "9tjgxq",
+       "spots": {
+        "Armed to the Teeth": [
+         74.1,
+         27.87
+        ],
+        "Backup Plan": [
+         57.2,
+         28.01
+        ],
+        "Battle Dance": [
+         50.48,
+         81.22
+        ],
+        "Battle Trance": [
+         28.7,
+         75.64
+        ],
+        "Brutal": [
+         48.7,
+         4.74
+        ],
+        "Colossal Weapon": [
+         63.17,
+         39.81
+        ],
+        "Cruel Methods": [
+         53.69,
+         44.28
+        ],
+        "Crushing Judgement": [
+         57.06,
+         80.89
+        ],
+        "Curved Weapon": [
+         65.3,
+         42.47
+        ],
+        "Devastation": [
+         52.78,
+         26.77
+        ],
+        "Finality": [
+         53.13,
+         37.54
+        ],
+        "Greatsword": [
+         32,
+         61.42
+        ],
+        "Guts and Glory": [
+         72.72,
+         19.34
+        ],
+        "Iron Reflexes": [
+         61.56,
+         95.26
+        ],
+        "Mass Hysteria": [
+         45.35,
+         51.1
+        ],
+        "Overwhelm": [
+         62.19,
+         43.7
+        ],
+        "Perpetual Motion": [
+         44.01,
+         76.18
+        ],
+        "Polished Iron": [
+         36.2,
+         24.43
+        ],
+        "Sturdy Metal": [
+         47.76,
+         9.9
+        ],
+        "Tempered Defences": [
+         19.57,
+         70.54
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/maps-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "9tjgxq",
+       "spots": {
+        "Armed to the Teeth": [
+         74.1,
+         27.87
+        ],
+        "Backup Plan": [
+         57.2,
+         28.01
+        ],
+        "Battle Dance": [
+         50.48,
+         81.22
+        ],
+        "Battle Trance": [
+         28.7,
+         75.64
+        ],
+        "Brutal": [
+         48.7,
+         4.74
+        ],
+        "Colossal Weapon": [
+         63.17,
+         39.81
+        ],
+        "Cruel Methods": [
+         53.69,
+         44.28
+        ],
+        "Crushing Judgement": [
+         57.06,
+         80.89
+        ],
+        "Curved Weapon": [
+         65.3,
+         42.47
+        ],
+        "Devastation": [
+         52.78,
+         26.77
+        ],
+        "Finality": [
+         53.13,
+         37.54
+        ],
+        "Greatsword": [
+         32,
+         61.42
+        ],
+        "Guts and Glory": [
+         72.72,
+         19.34
+        ],
+        "Iron Reflexes": [
+         61.56,
+         95.26
+        ],
+        "Mass Hysteria": [
+         45.35,
+         51.1
+        ],
+        "Overwhelm": [
+         62.19,
+         43.7
+        ],
+        "Perpetual Motion": [
+         44.01,
+         76.18
+        ],
+        "Polished Iron": [
+         36.2,
+         24.43
+        ],
+        "Sturdy Metal": [
+         47.76,
+         9.9
+        ],
+        "Tempered Defences": [
+         19.57,
+         70.54
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/maps-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "56u3m5",
+       "spots": {
+        "Defensive Styles": [
+         55.59,
+         45.52
+        ],
+        "Formative Years": [
+         49.27,
+         60.76
+        ],
+        "Manifold Master": [
+         83.04,
+         46.41
+        ],
+        "Traditions of Combat": [
+         42.98,
+         45.52
+        ],
+        "Weapon Mastery: Conviction": [
+         83.08,
+         28.24
+        ],
+        "Weapon Mastery: Determination": [
+         75.44,
+         34.09
+        ],
+        "Weapon Mastery: Pinpoint": [
+         83.08,
+         22.38
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/maps-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "56u3m5",
+       "spots": {
+        "Defensive Styles": [
+         55.59,
+         45.52
+        ],
+        "Formative Years": [
+         49.27,
+         60.76
+        ],
+        "Manifold Master": [
+         83.04,
+         46.41
+        ],
+        "Traditions of Combat": [
+         42.98,
+         45.52
+        ],
+        "Weapon Mastery: Conviction": [
+         83.08,
+         28.24
+        ],
+        "Weapon Mastery: Determination": [
+         75.44,
+         34.09
+        ],
+        "Weapon Mastery: Pinpoint": [
+         83.08,
+         22.38
+        ]
+       }
+      }
+     }
+    },
+    "endgame": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/endgame-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "14n6yp6",
+       "spots": {
+        "Battle Dance": [
+         30.02,
+         66.86
+        ],
+        "Battle Trance": [
+         1.78,
+         59.62
+        ],
+        "Blazing Arms": [
+         19.04,
+         14.29
+        ],
+        "Colossal Weapon": [
+         46.47,
+         13.16
+        ],
+        "Cruel Methods": [
+         34.17,
+         18.96
+        ],
+        "Crushing Judgement": [
+         38.54,
+         66.44
+        ],
+        "Finality": [
+         33.45,
+         10.22
+        ],
+        "Gem Enthusiast": [
+         47.53,
+         87.6
+        ],
+        "Giantslayer": [
+         80.97,
+         91.54
+        ],
+        "Greatsword": [
+         6.05,
+         41.18
+        ],
+        "Heavy Blade": [
+         19.08,
+         96.44
+        ],
+        "Iron Reflexes": [
+         44.38,
+         85.07
+        ],
+        "Mass Hysteria": [
+         23.36,
+         27.81
+        ],
+        "Overwhelm": [
+         45.2,
+         18.2
+        ],
+        "Perpetual Motion": [
+         21.62,
+         60.32
+        ],
+        "Saqawal's Hide": [
+         68,
+         20.45
+        ],
+        "Saqawal's Talon": [
+         72,
+         17.57
+        ],
+        "Voracious": [
+         24.78,
+         10.69
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/endgame-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "14n6yp6",
+       "spots": {
+        "Battle Dance": [
+         30.02,
+         66.86
+        ],
+        "Battle Trance": [
+         1.78,
+         59.62
+        ],
+        "Blazing Arms": [
+         19.04,
+         14.29
+        ],
+        "Colossal Weapon": [
+         46.47,
+         13.16
+        ],
+        "Cruel Methods": [
+         34.17,
+         18.96
+        ],
+        "Crushing Judgement": [
+         38.54,
+         66.44
+        ],
+        "Finality": [
+         33.45,
+         10.22
+        ],
+        "Gem Enthusiast": [
+         47.53,
+         87.6
+        ],
+        "Giantslayer": [
+         80.97,
+         91.54
+        ],
+        "Greatsword": [
+         6.05,
+         41.18
+        ],
+        "Heavy Blade": [
+         19.08,
+         96.44
+        ],
+        "Iron Reflexes": [
+         44.38,
+         85.07
+        ],
+        "Mass Hysteria": [
+         23.36,
+         27.81
+        ],
+        "Overwhelm": [
+         45.2,
+         18.2
+        ],
+        "Perpetual Motion": [
+         21.62,
+         60.32
+        ],
+        "Saqawal's Hide": [
+         68,
+         20.45
+        ],
+        "Saqawal's Talon": [
+         72,
+         17.57
+        ],
+        "Voracious": [
+         24.78,
+         10.69
+        ]
+       }
+      }
+     }
+    },
+    "late": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-duelist-cyclone/late-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "6bi23z",
+       "spots": {
+        "Adrenaline Rush": [
+         35.67,
+         62.72
+        ],
+        "Armed to the Teeth": [
+         38.9,
+         15.85
+        ],
+        "Battle Dance": [
+         10.67,
+         79.62
+        ],
+        "Blazing Arms": [
+         0.56,
+         31.16
+        ],
+        "Blurred Motion": [
+         69.47,
+         91.98
+        ],
+        "Cruel Methods": [
+         14.5,
+         35.46
+        ],
+        "Defiance": [
+         17.87,
+         48.15
+        ],
+        "Devastation": [
+         13.42,
+         14.54
+        ],
+        "Gem Enthusiast": [
+         26.81,
+         98.73
+        ],
+        "Guts and Glory": [
+         37.25,
+         5.66
+        ],
+        "Iron Reflexes": [
+         23.91,
+         96.4
+        ],
+        "Momentum": [
+         35.72,
+         67.77
+        ],
+        "Perpetual Motion": [
+         2.94,
+         73.58
+        ],
+        "Sanguine Rite": [
+         82.12,
+         87.31
+        ],
+        "Saqawal's Hide": [
+         45.68,
+         36.84
+        ],
+        "Saqawal's Talon": [
+         49.36,
+         34.18
+        ],
+        "Unerring Impact": [
+         47.33,
+         15.72
+        ],
+        "Vampiric Embrace": [
+         82.12,
+         90.15
+        ],
+        "Voracious": [
+         5.84,
+         27.84
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-duelist-cyclone/late-part-rich",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1u9c5ne",
+       "spots": {
+        "Adrenaline Rush": [
+         71.1,
+         63.33
+        ],
+        "Armed to the Teeth": [
+         73.3,
+         31.33
+        ],
+        "Battle Dance": [
+         54.02,
+         74.87
+        ],
+        "Battle Trance": [
+         36.25,
+         70.31
+        ],
+        "Blood Magic": [
+         9.18,
+         6.03
+        ],
+        "Blurred Motion": [
+         94.18,
+         83.31
+        ],
+        "Defiance": [
+         58.94,
+         53.38
+        ],
+        "Devastation": [
+         55.9,
+         30.43
+        ],
+        "Frantic Fighter": [
+         41.32,
+         73.08
+        ],
+        "Giantslayer": [
+         86.09,
+         90.4
+        ],
+        "Greatsword": [
+         38.94,
+         58.7
+        ],
+        "Guts and Glory": [
+         72.17,
+         24.37
+        ],
+        "Heavy Blade": [
+         47.14,
+         93.49
+        ],
+        "In the Thick of It": [
+         51.33,
+         53.96
+        ],
+        "Inspiring Leader": [
+         47.48,
+         73.98
+        ],
+        "Iron Reflexes": [
+         63.07,
+         86.33
+        ],
+        "Momentum": [
+         71.13,
+         66.78
+        ],
+        "Paranoia": [
+         52.27,
+         53.65
+        ],
+        "Perpetual Motion": [
+         48.74,
+         70.75
+        ],
+        "Ripping Blade": [
+         50.61,
+         96.13
+        ],
+        "Tactical Retreat": [
+         42.17,
+         72.47
+        ],
+        "Tempered Defences": [
+         28.8,
+         66.15
+        ],
+        "Thrill of Battle": [
+         53.22,
+         53.33
+        ],
+        "Vengeful Fury": [
+         9.11,
+         12.75
         ]
        }
       }
@@ -4498,6 +7551,1404 @@
       }
      }
     }
+   },
+   "poe2-shadow-concussive-trap": {
+    "act1": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1k8ecp8",
+       "spots": {
+        "Nimble Hands": [
+         60.54,
+         55.66
+        ],
+        "Weak Points": [
+         67.34,
+         18.62
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1k8ecp8",
+       "spots": {
+        "Nimble Hands": [
+         60.54,
+         55.66
+        ],
+        "Weak Points": [
+         67.34,
+         18.62
+        ]
+       }
+      }
+     }
+    },
+    "act1b": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act1b-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "11wpti5",
+       "spots": {
+        "Careful Planning": [
+         37.1,
+         48.3
+        ],
+        "Concussive Attack": [
+         77.34,
+         22.09
+        ],
+        "Nimble Hands": [
+         22.6,
+         77.91
+        ],
+        "Weak Points": [
+         30.65,
+         33.98
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act1b-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "11wpti5",
+       "spots": {
+        "Careful Planning": [
+         37.1,
+         48.3
+        ],
+        "Concussive Attack": [
+         77.34,
+         22.09
+        ],
+        "Nimble Hands": [
+         22.6,
+         77.91
+        ],
+        "Weak Points": [
+         30.65,
+         33.98
+        ]
+       }
+      }
+     }
+    },
+    "act2": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "67ovw4",
+       "spots": {
+        "Careful Planning": [
+         17.43,
+         52.12
+        ],
+        "Catalytic Trigger": [
+         81.76,
+         67.9
+        ],
+        "Concussive Attack": [
+         39.22,
+         37.92
+        ],
+        "Engineering Enigma": [
+         81.74,
+         56.42
+        ],
+        "From the Shadows": [
+         27.13,
+         72.76
+        ],
+        "Killer Instinct": [
+         78.74,
+         34.05
+        ],
+        "Nimble Hands": [
+         9.57,
+         68.15
+        ],
+        "Paralysed in Fear": [
+         30.66,
+         80.56
+        ],
+        "Shadewalk": [
+         12.09,
+         73.33
+        ],
+        "Specialty Sapper": [
+         90.43,
+         56.42
+        ],
+        "Weak Points": [
+         13.93,
+         44.36
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "67ovw4",
+       "spots": {
+        "Careful Planning": [
+         17.43,
+         52.12
+        ],
+        "Catalytic Trigger": [
+         81.76,
+         67.9
+        ],
+        "Concussive Attack": [
+         39.22,
+         37.92
+        ],
+        "Engineering Enigma": [
+         81.74,
+         56.42
+        ],
+        "From the Shadows": [
+         27.13,
+         72.76
+        ],
+        "Killer Instinct": [
+         78.74,
+         34.05
+        ],
+        "Nimble Hands": [
+         9.57,
+         68.15
+        ],
+        "Paralysed in Fear": [
+         30.66,
+         80.56
+        ],
+        "Shadewalk": [
+         12.09,
+         73.33
+        ],
+        "Specialty Sapper": [
+         90.43,
+         56.42
+        ],
+        "Weak Points": [
+         13.93,
+         44.36
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act2-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "xknqig",
+       "spots": {
+        "Expert Planning": [
+         72.3,
+         34.71
+        ],
+        "Target: The Lord's Labyrinth": [
+         66.31,
+         80.52
+        ],
+        "The Grand Heist": [
+         15.05,
+         68.09
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act2-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "xknqig",
+       "spots": {
+        "Expert Planning": [
+         72.3,
+         34.71
+        ],
+        "Target: The Lord's Labyrinth": [
+         66.31,
+         80.52
+        ],
+        "The Grand Heist": [
+         15.05,
+         68.09
+        ]
+       }
+      }
+     }
+    },
+    "act3": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "11d754k",
+       "spots": {
+        "Clever Construction": [
+         85.15,
+         10.99
+        ],
+        "Devastating Devices": [
+         90.99,
+         21.43
+        ],
+        "Dizzying Sweep": [
+         8.98,
+         78.67
+        ],
+        "Killer Instinct": [
+         31.64,
+         93.55
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "11d754k",
+       "spots": {
+        "Clever Construction": [
+         85.15,
+         10.99
+        ],
+        "Devastating Devices": [
+         90.99,
+         21.43
+        ],
+        "Dizzying Sweep": [
+         8.98,
+         78.67
+        ],
+        "Killer Instinct": [
+         31.64,
+         93.55
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act3-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "wds9ej",
+       "spots": {
+        "Expert Planning": [
+         72.3,
+         34.71
+        ],
+        "Target: The Lord's Labyrinth": [
+         66.31,
+         80.52
+        ],
+        "The Grand Heist": [
+         15.05,
+         68.09
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act3-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "wds9ej",
+       "spots": {
+        "Expert Planning": [
+         72.3,
+         34.71
+        ],
+        "Target: The Lord's Labyrinth": [
+         66.31,
+         80.52
+        ],
+        "The Grand Heist": [
+         15.05,
+         68.09
+        ]
+       }
+      }
+     }
+    },
+    "act4": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "qf050y",
+       "spots": {
+        "Blighted Barbs": [
+         46.11,
+         11.78
+        ],
+        "Clever Construction": [
+         64.2,
+         38.86
+        ],
+        "Devastating Devices": [
+         70.45,
+         50.05
+        ],
+        "Frantic Reach": [
+         58.99,
+         87.34
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "qf050y",
+       "spots": {
+        "Blighted Barbs": [
+         46.11,
+         11.78
+        ],
+        "Clever Construction": [
+         64.2,
+         38.86
+        ],
+        "Devastating Devices": [
+         70.45,
+         50.05
+        ],
+        "Frantic Reach": [
+         58.99,
+         87.34
+        ]
+       }
+      }
+     }
+    },
+    "act5": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act5-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "3q506z",
+       "spots": {
+        "Careful Planning": [
+         25.47,
+         83.91
+        ],
+        "Catalytic Trigger": [
+         62.77,
+         93.06
+        ],
+        "Clever Construction": [
+         94.79,
+         21.34
+        ],
+        "Concussive Attack": [
+         38.11,
+         75.68
+        ],
+        "Devastating Devices": [
+         98.47,
+         27.93
+        ],
+        "Dizzying Sweep": [
+         46.72,
+         64.05
+        ],
+        "Engineering Enigma": [
+         62.76,
+         86.41
+        ],
+        "Frantic Reach": [
+         91.72,
+         49.9
+        ],
+        "From the Shadows": [
+         31.1,
+         95.88
+        ],
+        "Heavy Frost": [
+         61.59,
+         7.24
+        ],
+        "Killer Instinct": [
+         61.02,
+         73.44
+        ],
+        "Nimble Hands": [
+         20.92,
+         93.21
+        ],
+        "Shadewalk": [
+         22.38,
+         96.21
+        ],
+        "Specialty Sapper": [
+         67.79,
+         86.41
+        ],
+        "Stripped Defences": [
+         14.79,
+         38.54
+        ],
+        "Thin Ice": [
+         61.59,
+         13.02
+        ],
+        "Weak Points": [
+         23.44,
+         79.42
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/act5-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "3q506z",
+       "spots": {
+        "Careful Planning": [
+         25.47,
+         83.91
+        ],
+        "Catalytic Trigger": [
+         62.77,
+         93.06
+        ],
+        "Clever Construction": [
+         94.79,
+         21.34
+        ],
+        "Concussive Attack": [
+         38.11,
+         75.68
+        ],
+        "Devastating Devices": [
+         98.47,
+         27.93
+        ],
+        "Dizzying Sweep": [
+         46.72,
+         64.05
+        ],
+        "Engineering Enigma": [
+         62.76,
+         86.41
+        ],
+        "Frantic Reach": [
+         91.72,
+         49.9
+        ],
+        "From the Shadows": [
+         31.1,
+         95.88
+        ],
+        "Heavy Frost": [
+         61.59,
+         7.24
+        ],
+        "Killer Instinct": [
+         61.02,
+         73.44
+        ],
+        "Nimble Hands": [
+         20.92,
+         93.21
+        ],
+        "Shadewalk": [
+         22.38,
+         96.21
+        ],
+        "Specialty Sapper": [
+         67.79,
+         86.41
+        ],
+        "Stripped Defences": [
+         14.79,
+         38.54
+        ],
+        "Thin Ice": [
+         61.59,
+         13.02
+        ],
+        "Weak Points": [
+         23.44,
+         79.42
+        ]
+       }
+      }
+     }
+    },
+    "maps": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/maps-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "r5fzfz",
+       "spots": {
+        "Careful Planning": [
+         50.12,
+         95.78
+        ],
+        "Concussive Attack": [
+         62.76,
+         87.56
+        ],
+        "Dizzying Sweep": [
+         71.37,
+         75.92
+        ],
+        "Engineering Enigma": [
+         87.41,
+         98.28
+        ],
+        "Heavy Frost": [
+         86.24,
+         19.11
+        ],
+        "Killer Instinct": [
+         85.67,
+         85.31
+        ],
+        "Overexposure": [
+         15.08,
+         9.16
+        ],
+        "Specialty Sapper": [
+         92.44,
+         98.28
+        ],
+        "Stripped Defences": [
+         39.44,
+         50.41
+        ],
+        "Tenfold Attacks": [
+         84.93,
+         88.77
+        ],
+        "Thin Ice": [
+         86.24,
+         24.89
+        ],
+        "Weak Points": [
+         48.1,
+         91.29
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/maps-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "r5fzfz",
+       "spots": {
+        "Careful Planning": [
+         50.12,
+         95.78
+        ],
+        "Concussive Attack": [
+         62.76,
+         87.56
+        ],
+        "Dizzying Sweep": [
+         71.37,
+         75.92
+        ],
+        "Engineering Enigma": [
+         87.41,
+         98.28
+        ],
+        "Heavy Frost": [
+         86.24,
+         19.11
+        ],
+        "Killer Instinct": [
+         85.67,
+         85.31
+        ],
+        "Overexposure": [
+         15.08,
+         9.16
+        ],
+        "Specialty Sapper": [
+         92.44,
+         98.28
+        ],
+        "Stripped Defences": [
+         39.44,
+         50.41
+        ],
+        "Tenfold Attacks": [
+         84.93,
+         88.77
+        ],
+        "Thin Ice": [
+         86.24,
+         24.89
+        ],
+        "Weak Points": [
+         48.1,
+         91.29
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/maps-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "1y99xmi",
+       "spots": {
+        "Expert Planning": [
+         72.3,
+         34.71
+        ],
+        "Target: The Lord's Labyrinth": [
+         66.31,
+         80.52
+        ],
+        "The Grand Heist": [
+         15.05,
+         68.09
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-shadow-concussive-trap/maps-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "1y99xmi",
+       "spots": {
+        "Expert Planning": [
+         72.3,
+         34.71
+        ],
+        "Target: The Lord's Labyrinth": [
+         66.31,
+         80.52
+        ],
+        "The Grand Heist": [
+         15.05,
+         68.09
+        ]
+       }
+      }
+     }
+    }
+   },
+   "poe2-sorceress-frost-wall": {
+    "act1": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "z58fct",
+       "spots": {
+        "Elemental Force": [
+         40.5,
+         48.33
+        ],
+        "Potent Incantation": [
+         42.1,
+         14.02
+        ],
+        "Raw Power": [
+         40.5,
+         62.84
+        ],
+        "Stripped Defences": [
+         71.51,
+         17.43
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act1-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "z58fct",
+       "spots": {
+        "Elemental Force": [
+         40.5,
+         48.33
+        ],
+        "Potent Incantation": [
+         42.1,
+         14.02
+        ],
+        "Raw Power": [
+         40.5,
+         62.84
+        ],
+        "Stripped Defences": [
+         71.51,
+         17.43
+        ]
+       }
+      }
+     }
+    },
+    "act2": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1rqn4w2",
+       "spots": {
+        "Elemental Force": [
+         51.97,
+         81.18
+        ],
+        "Empowering Infusions": [
+         48.44,
+         34.64
+        ],
+        "Overexposure": [
+         50.46,
+         14.08
+        ],
+        "Potent Incantation": [
+         53.21,
+         54.63
+        ],
+        "Raw Power": [
+         51.97,
+         92.42
+        ],
+        "Stormbreaker": [
+         50.46,
+         7.26
+        ],
+        "Stripped Defences": [
+         75.97,
+         57.27
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act2-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1rqn4w2",
+       "spots": {
+        "Elemental Force": [
+         51.97,
+         81.18
+        ],
+        "Empowering Infusions": [
+         48.44,
+         34.64
+        ],
+        "Overexposure": [
+         50.46,
+         14.08
+        ],
+        "Potent Incantation": [
+         53.21,
+         54.63
+        ],
+        "Raw Power": [
+         51.97,
+         92.42
+        ],
+        "Stormbreaker": [
+         50.46,
+         7.26
+        ],
+        "Stripped Defences": [
+         75.97,
+         57.27
+        ]
+       }
+      }
+     },
+     "ascend": {
+      "start": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act2-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "19cv7bx",
+       "spots": {
+        "Quicksand Hourglass": [
+         35.3,
+         25.81
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act2-ascend",
+       "widths": [
+        440,
+        880
+       ],
+       "h": 880,
+       "of": "19cv7bx",
+       "spots": {
+        "Quicksand Hourglass": [
+         35.3,
+         25.81
+        ]
+       }
+      }
+     }
+    },
+    "act3": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "n8moxy",
+       "spots": {
+        "Climate Change": [
+         53.65,
+         38.97
+        ],
+        "Elemental Force": [
+         45.54,
+         89.19
+        ],
+        "Empowering Infusions": [
+         42.9,
+         54.47
+        ],
+        "Endless Blizzard": [
+         51.55,
+         5.42
+        ],
+        "Frozen Limit": [
+         44.46,
+         28.43
+        ],
+        "Glaciation": [
+         53.59,
+         9.82
+        ],
+        "Overexposure": [
+         44.41,
+         39.14
+        ],
+        "Potent Incantation": [
+         46.46,
+         69.38
+        ],
+        "Principal Infusion": [
+         47.01,
+         88.2
+        ],
+        "Raw Power": [
+         45.54,
+         97.56
+        ],
+        "Roil": [
+         57.09,
+         59.25
+        ],
+        "Stormbreaker": [
+         44.41,
+         34.06
+        ],
+        "Stripped Defences": [
+         63.44,
+         71.35
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act3-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "n8moxy",
+       "spots": {
+        "Climate Change": [
+         53.65,
+         38.97
+        ],
+        "Elemental Force": [
+         45.54,
+         89.19
+        ],
+        "Empowering Infusions": [
+         42.9,
+         54.47
+        ],
+        "Endless Blizzard": [
+         51.55,
+         5.42
+        ],
+        "Frozen Limit": [
+         44.46,
+         28.43
+        ],
+        "Glaciation": [
+         53.59,
+         9.82
+        ],
+        "Overexposure": [
+         44.41,
+         39.14
+        ],
+        "Potent Incantation": [
+         46.46,
+         69.38
+        ],
+        "Principal Infusion": [
+         47.01,
+         88.2
+        ],
+        "Raw Power": [
+         45.54,
+         97.56
+        ],
+        "Roil": [
+         57.09,
+         59.25
+        ],
+        "Stormbreaker": [
+         44.41,
+         34.06
+        ],
+        "Stripped Defences": [
+         63.44,
+         71.35
+        ]
+       }
+      }
+     }
+    },
+    "act4": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1lwm0wl",
+       "spots": {
+        "All Natural": [
+         7.9,
+         51.5
+        ],
+        "Breaking Point": [
+         19.02,
+         43.47
+        ],
+        "Empowering Infusions": [
+         89.37,
+         53.04
+        ],
+        "Frozen Limit": [
+         92.21,
+         5.56
+        ],
+        "Overexposure": [
+         92.12,
+         25.09
+        ],
+        "Potent Incantation": [
+         95.85,
+         80.21
+        ],
+        "Sacrificial Blood": [
+         35.03,
+         62.7
+        ],
+        "Stormbreaker": [
+         92.12,
+         15.82
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act4-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1lwm0wl",
+       "spots": {
+        "All Natural": [
+         7.9,
+         51.5
+        ],
+        "Breaking Point": [
+         19.02,
+         43.47
+        ],
+        "Empowering Infusions": [
+         89.37,
+         53.04
+        ],
+        "Frozen Limit": [
+         92.21,
+         5.56
+        ],
+        "Overexposure": [
+         92.12,
+         25.09
+        ],
+        "Potent Incantation": [
+         95.85,
+         80.21
+        ],
+        "Sacrificial Blood": [
+         35.03,
+         62.7
+        ],
+        "Stormbreaker": [
+         92.12,
+         15.82
+        ]
+       }
+      }
+     }
+    },
+    "act5": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act5-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1rsieqi",
+       "spots": {
+        "Climate Change": [
+         45.28,
+         9.05
+        ],
+        "Echoing Flames": [
+         90.12,
+         75.95
+        ],
+        "Echoing Frost": [
+         87.23,
+         69.66
+        ],
+        "Echoing Thunder": [
+         93.03,
+         69.66
+        ],
+        "Elemental Force": [
+         32.24,
+         89.78
+        ],
+        "Empowering Infusions": [
+         28,
+         33.97
+        ],
+        "Ice Storm": [
+         36.22,
+         24.82
+        ],
+        "Lightning Storm": [
+         33.32,
+         31.11
+        ],
+        "Overexposure": [
+         30.43,
+         9.31
+        ],
+        "Potent Incantation": [
+         33.73,
+         57.94
+        ],
+        "Principal Infusion": [
+         34.61,
+         88.19
+        ],
+        "Roil": [
+         50.81,
+         41.64
+        ],
+        "Secrets of the Orb": [
+         11.23,
+         24.91
+        ],
+        "Stormbreaker": [
+         30.43,
+         1.14
+        ],
+        "Stripped Defences": [
+         61.02,
+         61.11
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/act5-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "1rsieqi",
+       "spots": {
+        "Climate Change": [
+         45.28,
+         9.05
+        ],
+        "Echoing Flames": [
+         90.12,
+         75.95
+        ],
+        "Echoing Frost": [
+         87.23,
+         69.66
+        ],
+        "Echoing Thunder": [
+         93.03,
+         69.66
+        ],
+        "Elemental Force": [
+         32.24,
+         89.78
+        ],
+        "Empowering Infusions": [
+         28,
+         33.97
+        ],
+        "Ice Storm": [
+         36.22,
+         24.82
+        ],
+        "Lightning Storm": [
+         33.32,
+         31.11
+        ],
+        "Overexposure": [
+         30.43,
+         9.31
+        ],
+        "Potent Incantation": [
+         33.73,
+         57.94
+        ],
+        "Principal Infusion": [
+         34.61,
+         88.19
+        ],
+        "Roil": [
+         50.81,
+         41.64
+        ],
+        "Secrets of the Orb": [
+         11.23,
+         24.91
+        ],
+        "Stormbreaker": [
+         30.43,
+         1.14
+        ],
+        "Stripped Defences": [
+         61.02,
+         61.11
+        ]
+       }
+      }
+     }
+    },
+    "maps": {
+     "part": {
+      "start": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/maps-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "9xg575",
+       "spots": {
+        "Efficient Casting": [
+         89.31,
+         23.43
+        ],
+        "Elemental Force": [
+         43.6,
+         60.71
+        ],
+        "Exploit the Elements": [
+         12.07,
+         18.63
+        ],
+        "Hastening Barrier": [
+         14.8,
+         45.91
+        ],
+        "Potent Incantation": [
+         45.88,
+         11.87
+        ],
+        "Practiced Signs": [
+         53.42,
+         74.92
+        ],
+        "Principal Infusion": [
+         47.24,
+         58.27
+        ],
+        "Raw Power": [
+         43.6,
+         81.37
+        ],
+        "Stripped Defences": [
+         87.75,
+         16.73
+        ]
+       }
+      },
+      "rich": {
+       "file": "poe2/trees/poe2-sorceress-frost-wall/maps-part",
+       "widths": [
+        720,
+        1280
+       ],
+       "h": 1024,
+       "of": "9xg575",
+       "spots": {
+        "Efficient Casting": [
+         89.31,
+         23.43
+        ],
+        "Elemental Force": [
+         43.6,
+         60.71
+        ],
+        "Exploit the Elements": [
+         12.07,
+         18.63
+        ],
+        "Hastening Barrier": [
+         14.8,
+         45.91
+        ],
+        "Potent Incantation": [
+         45.88,
+         11.87
+        ],
+        "Practiced Signs": [
+         53.42,
+         74.92
+        ],
+        "Principal Infusion": [
+         47.24,
+         58.27
+        ],
+        "Raw Power": [
+         43.6,
+         81.37
+        ],
+        "Stripped Defences": [
+         87.75,
+         16.73
+        ]
+       }
+      }
+     }
+    }
    }
   },
   "whole": {
@@ -4508,78 +8959,98 @@
       1600
      ],
      "h": 1280,
-     "of": "41xu7c",
+     "of": "swmo04",
      "spots": {
       "Agile Succession": [
-       43.13,
+       41.12,
        16.49
       ],
       "Beastial Skin": [
-       72.28,
+       70.26,
        35.78
       ],
+      "Careful Aim": [
+       22.03,
+       47.61
+      ],
+      "Catalysis": [
+       53.14,
+       63.91
+      ],
       "Clean Shot": [
-       28.12,
+       26.11,
        31.08
       ],
       "Coming Calamity": [
-       79.82,
+       77.8,
        54.18
       ],
-      "Death from Afar": [
-       62.37,
-       57.41
-      ],
       "Deep Freeze": [
-       82.43,
+       80.41,
        45.32
       ],
       "Enduring Deflection": [
-       52.79,
+       50.77,
        85.32
       ],
       "Enhanced Reflexes": [
-       72.28,
+       70.26,
        25.65
       ],
       "Escape Velocity": [
-       50.73,
+       48.71,
        48.82
       ],
       "Essence of the Mountain": [
-       29.54,
+       27.52,
        12.36
       ],
       "Feathered Fletching": [
-       85.52,
+       83.5,
        58.01
       ],
       "Honed Instincts": [
-       23.09,
+       21.07,
        29.27
       ],
       "Marked Agility": [
-       60.78,
+       58.77,
        95.37
       ],
       "Marked for Sickness": [
-       64.15,
+       62.13,
        91.16
       ],
+      "Master Fletching": [
+       38.66,
+       39.47
+      ],
       "Mindful Awareness": [
-       27.32,
+       25.3,
        4.63
       ],
+      "Precision Salvo": [
+       41.27,
+       44.04
+      ],
       "Primal Sundering": [
-       36.42,
+       34.4,
        50.41
       ],
+      "Quick Fingers": [
+       87.53,
+       30.7
+      ],
+      "Storm Swell": [
+       55.25,
+       14.47
+      ],
       "Subterfuge Mask": [
-       49.06,
+       47.04,
        17.18
       ],
       "The Wild Cat": [
-       67.49,
+       65.47,
        71.54
       ]
      }
@@ -4590,79 +9061,317 @@
       1600
      ],
      "h": 1280,
-     "of": "41xu7c",
+     "of": "swmo04",
      "spots": {
       "Agile Succession": [
-       43.13,
+       41.12,
        16.49
       ],
       "Beastial Skin": [
-       72.28,
+       70.26,
        35.78
       ],
+      "Careful Aim": [
+       22.03,
+       47.61
+      ],
+      "Catalysis": [
+       53.14,
+       63.91
+      ],
       "Clean Shot": [
-       28.12,
+       26.11,
        31.08
       ],
       "Coming Calamity": [
-       79.82,
+       77.8,
        54.18
       ],
-      "Death from Afar": [
-       62.37,
-       57.41
-      ],
       "Deep Freeze": [
-       82.43,
+       80.41,
        45.32
       ],
       "Enduring Deflection": [
-       52.79,
+       50.77,
        85.32
       ],
       "Enhanced Reflexes": [
-       72.28,
+       70.26,
        25.65
       ],
       "Escape Velocity": [
-       50.73,
+       48.71,
        48.82
       ],
       "Essence of the Mountain": [
-       29.54,
+       27.52,
        12.36
       ],
       "Feathered Fletching": [
-       85.52,
+       83.5,
        58.01
       ],
       "Honed Instincts": [
-       23.09,
+       21.07,
        29.27
       ],
       "Marked Agility": [
-       60.78,
+       58.77,
        95.37
       ],
       "Marked for Sickness": [
-       64.15,
+       62.13,
        91.16
       ],
+      "Master Fletching": [
+       38.66,
+       39.47
+      ],
       "Mindful Awareness": [
-       27.32,
+       25.3,
        4.63
       ],
+      "Precision Salvo": [
+       41.27,
+       44.04
+      ],
       "Primal Sundering": [
-       36.42,
+       34.4,
        50.41
       ],
+      "Quick Fingers": [
+       87.53,
+       30.7
+      ],
+      "Storm Swell": [
+       55.25,
+       14.47
+      ],
       "Subterfuge Mask": [
-       49.06,
+       47.04,
        17.18
       ],
       "The Wild Cat": [
-       67.49,
+       65.47,
        71.54
+      ]
+     }
+    }
+   },
+   "poe2-duelist-cyclone": {
+    "start": {
+     "file": "poe2/trees/poe2-duelist-cyclone/whole",
+     "widths": [
+      1600
+     ],
+     "h": 1280,
+     "of": "rw3ran",
+     "spots": {
+      "Adrenaline Rush": [
+       66.68,
+       61.9
+      ],
+      "Armed to the Teeth": [
+       68.79,
+       31.27
+      ],
+      "Battle Dance": [
+       50.33,
+       72.95
+      ],
+      "Battle Trance": [
+       33.32,
+       68.59
+      ],
+      "Blazing Arms": [
+       43.72,
+       41.28
+      ],
+      "Blurred Motion": [
+       88.77,
+       81.03
+      ],
+      "Cruel Methods": [
+       52.84,
+       44.09
+      ],
+      "Defiance": [
+       55.04,
+       52.38
+      ],
+      "Devastation": [
+       52.13,
+       30.41
+      ],
+      "Gem Enthusiast": [
+       60.88,
+       85.44
+      ],
+      "Giantslayer": [
+       81.03,
+       87.82
+      ],
+      "Greatsword": [
+       35.89,
+       57.48
+      ],
+      "Guts and Glory": [
+       67.71,
+       24.61
+      ],
+      "Heavy Blade": [
+       43.74,
+       90.78
+      ],
+      "Iron Reflexes": [
+       58.99,
+       83.92
+      ],
+      "Momentum": [
+       66.71,
+       65.21
+      ],
+      "Perpetual Motion": [
+       45.28,
+       69.01
+      ],
+      "Ripping Blade": [
+       47.06,
+       93.31
+      ],
+      "Sanguine Rite": [
+       97.04,
+       77.98
+      ],
+      "Saqawal's Hide": [
+       73.22,
+       44.99
+      ],
+      "Saqawal's Talon": [
+       75.63,
+       43.25
+      ],
+      "Tempered Defences": [
+       26.18,
+       64.61
+      ],
+      "Unerring Impact": [
+       74.3,
+       31.18
+      ],
+      "Vampiric Embrace": [
+       97.04,
+       79.83
+      ],
+      "Voracious": [
+       47.18,
+       39.11
+      ]
+     }
+    },
+    "rich": {
+     "file": "poe2/trees/poe2-duelist-cyclone/whole-rich",
+     "widths": [
+      1600
+     ],
+     "h": 1280,
+     "of": "1x0yxyy",
+     "spots": {
+      "Adrenaline Rush": [
+       66.68,
+       61.9
+      ],
+      "Armed to the Teeth": [
+       68.79,
+       31.27
+      ],
+      "Battle Dance": [
+       50.33,
+       72.95
+      ],
+      "Battle Trance": [
+       33.32,
+       68.59
+      ],
+      "Blood Magic": [
+       7.41,
+       7.05
+      ],
+      "Blurred Motion": [
+       88.77,
+       81.03
+      ],
+      "Defiance": [
+       55.04,
+       52.38
+      ],
+      "Devastation": [
+       52.13,
+       30.41
+      ],
+      "Frantic Fighter": [
+       38.18,
+       71.24
+      ],
+      "Giantslayer": [
+       81.03,
+       87.82
+      ],
+      "Greatsword": [
+       35.89,
+       57.48
+      ],
+      "Guts and Glory": [
+       67.71,
+       24.61
+      ],
+      "Heavy Blade": [
+       43.74,
+       90.78
+      ],
+      "In the Thick of It": [
+       47.75,
+       52.94
+      ],
+      "Inspiring Leader": [
+       44.07,
+       72.1
+      ],
+      "Iron Reflexes": [
+       58.99,
+       83.92
+      ],
+      "Momentum": [
+       66.71,
+       65.21
+      ],
+      "Paranoia": [
+       48.65,
+       52.64
+      ],
+      "Perpetual Motion": [
+       45.28,
+       69.01
+      ],
+      "Ripping Blade": [
+       47.06,
+       93.31
+      ],
+      "Tactical Retreat": [
+       38.98,
+       70.65
+      ],
+      "Tempered Defences": [
+       26.18,
+       64.61
+      ],
+      "Thrill of Battle": [
+       49.56,
+       52.33
+      ],
+      "Vengeful Fury": [
+       7.33,
+       13.49
       ]
      }
     }
@@ -4837,6 +9546,418 @@
       "Thrill of Battle": [
        22.01,
        50.87
+      ]
+     }
+    }
+   },
+   "poe2-shadow-concussive-trap": {
+    "start": {
+     "file": "poe2/trees/poe2-shadow-concussive-trap/whole",
+     "widths": [
+      1600
+     ],
+     "h": 1280,
+     "of": "hbcvwv",
+     "spots": {
+      "Careful Planning": [
+       34.39,
+       78.77
+      ],
+      "Catalytic Trigger": [
+       65.06,
+       86.3
+      ],
+      "Clever Construction": [
+       91.4,
+       27.31
+      ],
+      "Concussive Attack": [
+       44.78,
+       72.01
+      ],
+      "Devastating Devices": [
+       94.43,
+       32.73
+      ],
+      "Dizzying Sweep": [
+       51.86,
+       62.44
+      ],
+      "Engineering Enigma": [
+       65.05,
+       80.82
+      ],
+      "Frantic Reach": [
+       88.87,
+       50.8
+      ],
+      "From the Shadows": [
+       39.02,
+       88.61
+      ],
+      "Heavy Frost": [
+       64.1,
+       15.72
+      ],
+      "Killer Instinct": [
+       63.62,
+       70.16
+      ],
+      "Nimble Hands": [
+       30.65,
+       86.42
+      ],
+      "Overexposure": [
+       5.57,
+       7.54
+      ],
+      "Paralysed in Fear": [
+       40.7,
+       92.33
+      ],
+      "Shadewalk": [
+       31.85,
+       88.89
+      ],
+      "Specialty Sapper": [
+       69.2,
+       80.82
+      ],
+      "Stripped Defences": [
+       25.61,
+       41.45
+      ],
+      "Tenfold Attacks": [
+       63.02,
+       73
+      ],
+      "Thin Ice": [
+       64.1,
+       20.47
+      ],
+      "Weak Points": [
+       32.72,
+       75.08
+      ]
+     }
+    },
+    "rich": {
+     "file": "poe2/trees/poe2-shadow-concussive-trap/whole",
+     "widths": [
+      1600
+     ],
+     "h": 1280,
+     "of": "hbcvwv",
+     "spots": {
+      "Careful Planning": [
+       34.39,
+       78.77
+      ],
+      "Catalytic Trigger": [
+       65.06,
+       86.3
+      ],
+      "Clever Construction": [
+       91.4,
+       27.31
+      ],
+      "Concussive Attack": [
+       44.78,
+       72.01
+      ],
+      "Devastating Devices": [
+       94.43,
+       32.73
+      ],
+      "Dizzying Sweep": [
+       51.86,
+       62.44
+      ],
+      "Engineering Enigma": [
+       65.05,
+       80.82
+      ],
+      "Frantic Reach": [
+       88.87,
+       50.8
+      ],
+      "From the Shadows": [
+       39.02,
+       88.61
+      ],
+      "Heavy Frost": [
+       64.1,
+       15.72
+      ],
+      "Killer Instinct": [
+       63.62,
+       70.16
+      ],
+      "Nimble Hands": [
+       30.65,
+       86.42
+      ],
+      "Overexposure": [
+       5.57,
+       7.54
+      ],
+      "Paralysed in Fear": [
+       40.7,
+       92.33
+      ],
+      "Shadewalk": [
+       31.85,
+       88.89
+      ],
+      "Specialty Sapper": [
+       69.2,
+       80.82
+      ],
+      "Stripped Defences": [
+       25.61,
+       41.45
+      ],
+      "Tenfold Attacks": [
+       63.02,
+       73
+      ],
+      "Thin Ice": [
+       64.1,
+       20.47
+      ],
+      "Weak Points": [
+       32.72,
+       75.08
+      ]
+     }
+    }
+   },
+   "poe2-sorceress-frost-wall": {
+    "start": {
+     "file": "poe2/trees/poe2-sorceress-frost-wall/whole",
+     "widths": [
+      1600
+     ],
+     "h": 1280,
+     "of": "1y9vpbl",
+     "spots": {
+      "All Natural": [
+       14.23,
+       45.06
+      ],
+      "Breaking Point": [
+       19.36,
+       41.36
+      ],
+      "Climate Change": [
+       60.81,
+       32.75
+      ],
+      "Echoing Flames": [
+       84.25,
+       67.71
+      ],
+      "Echoing Frost": [
+       82.74,
+       64.43
+      ],
+      "Echoing Thunder": [
+       85.77,
+       64.43
+      ],
+      "Efficient Casting": [
+       69.57,
+       62.24
+      ],
+      "Elemental Force": [
+       54,
+       74.94
+      ],
+      "Empowering Infusions": [
+       51.79,
+       45.77
+      ],
+      "Endless Blizzard": [
+       59.05,
+       4.55
+      ],
+      "Exploit the Elements": [
+       43.26,
+       60.6
+      ],
+      "Frozen Limit": [
+       53.1,
+       23.89
+      ],
+      "Glaciation": [
+       60.76,
+       8.25
+      ],
+      "Hastening Barrier": [
+       44.19,
+       69.9
+      ],
+      "Ice Storm": [
+       56.08,
+       40.99
+      ],
+      "Lightning Storm": [
+       54.57,
+       44.28
+      ],
+      "Overexposure": [
+       53.05,
+       32.89
+      ],
+      "Potent Incantation": [
+       54.78,
+       58.3
+      ],
+      "Practiced Signs": [
+       57.35,
+       79.78
+      ],
+      "Principal Infusion": [
+       55.24,
+       74.11
+      ],
+      "Raw Power": [
+       54,
+       81.98
+      ],
+      "Roil": [
+       63.7,
+       49.78
+      ],
+      "Sacrificial Blood": [
+       26.74,
+       50.23
+      ],
+      "Secrets of the Orb": [
+       43.02,
+       41.04
+      ],
+      "Stormbreaker": [
+       53.05,
+       28.62
+      ],
+      "Stripped Defences": [
+       69.04,
+       59.95
+      ]
+     }
+    },
+    "rich": {
+     "file": "poe2/trees/poe2-sorceress-frost-wall/whole",
+     "widths": [
+      1600
+     ],
+     "h": 1280,
+     "of": "1y9vpbl",
+     "spots": {
+      "All Natural": [
+       14.23,
+       45.06
+      ],
+      "Breaking Point": [
+       19.36,
+       41.36
+      ],
+      "Climate Change": [
+       60.81,
+       32.75
+      ],
+      "Echoing Flames": [
+       84.25,
+       67.71
+      ],
+      "Echoing Frost": [
+       82.74,
+       64.43
+      ],
+      "Echoing Thunder": [
+       85.77,
+       64.43
+      ],
+      "Efficient Casting": [
+       69.57,
+       62.24
+      ],
+      "Elemental Force": [
+       54,
+       74.94
+      ],
+      "Empowering Infusions": [
+       51.79,
+       45.77
+      ],
+      "Endless Blizzard": [
+       59.05,
+       4.55
+      ],
+      "Exploit the Elements": [
+       43.26,
+       60.6
+      ],
+      "Frozen Limit": [
+       53.1,
+       23.89
+      ],
+      "Glaciation": [
+       60.76,
+       8.25
+      ],
+      "Hastening Barrier": [
+       44.19,
+       69.9
+      ],
+      "Ice Storm": [
+       56.08,
+       40.99
+      ],
+      "Lightning Storm": [
+       54.57,
+       44.28
+      ],
+      "Overexposure": [
+       53.05,
+       32.89
+      ],
+      "Potent Incantation": [
+       54.78,
+       58.3
+      ],
+      "Practiced Signs": [
+       57.35,
+       79.78
+      ],
+      "Principal Infusion": [
+       55.24,
+       74.11
+      ],
+      "Raw Power": [
+       54,
+       81.98
+      ],
+      "Roil": [
+       63.7,
+       49.78
+      ],
+      "Sacrificial Blood": [
+       26.74,
+       50.23
+      ],
+      "Secrets of the Orb": [
+       43.02,
+       41.04
+      ],
+      "Stormbreaker": [
+       53.05,
+       28.62
+      ],
+      "Stripped Defences": [
+       69.04,
+       59.95
       ]
      }
     }

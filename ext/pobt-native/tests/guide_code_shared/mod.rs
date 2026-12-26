@@ -17,8 +17,8 @@ const MODULE: &str = r#"return function(s)
 				if not gem.gemData then unknown[#unknown + 1] = gem.nameSpec end
 			end
 		end
-		local used, asc = b.spec:CountAllocNodes()
-		return { gems = gems, unknown = table.concat(unknown, ", "), used = used, asc = asc,
+		local used, asc, _, _, set1, set2 = b.spec:CountAllocNodes()
+		return { gems = gems, unknown = table.concat(unknown, ", "), used = used, asc = asc, set1 = set1 or 0, set2 = set2 or 0,
 			class = b.spec.curClassName, ascendancy = b.spec.curAscendClassName }
 	end
 	return ops
@@ -26,7 +26,7 @@ end"#;
 
 // what the app copies, by the guide's own functions
 const MAKE: &str = r#"
-const { pobCode, pobLinks, pobXml, takenBy } = await import("./src/leveling/core/guide-page.ts");
+const { pobCode, pobLinks, pobXml, setsOf, takenBy } = await import("./src/leveling/core/guide-page.ts");
 const { readdirSync, readFileSync } = await import("node:fs");
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const refs = json("src/leveling/data/builds-ref.json");
@@ -37,7 +37,9 @@ for (const f of readdirSync("src/leveling/builds").filter((f) => f.startsWith(pr
     const r = refs[b.game];
     const stages = b.stages.map((s) => {
       const { had, now } = takenBy(b, r.routes[b.id], s, v);
-      return { title: s.name.en, used: had.length + now.length + (r.routes[b.id].masteries[v][s.id]?.length ?? 0), asc: r.routes[b.id].ascended[s.id].length, gems: pobLinks(r, s, v).flatMap((l) => l.gems).length };
+      const [one, two] = setsOf(r.routes[b.id], s, v);
+      const sets = { set1: one.filter((n) => !two.includes(n)).length, set2: two.filter((n) => !one.includes(n)).length };
+      return { title: s.name.en, ...sets, used: had.length + now.length + new Set([...one, ...two]).size + (r.routes[b.id].masteries[v][s.id]?.length ?? 0), asc: r.routes[b.id].ascended[s.id].length, gems: pobLinks(r, s, v).flatMap((l) => l.gems).length };
     });
     out.push({ id: b.id, variant: v, class: b.class, ascendancy: b.ascendancy, stages, code: pobCode(pobXml(b, r, v, b.stages.at(-1), (s) => s.name.en)) });
   }
@@ -79,7 +81,7 @@ pub fn opened(dir: &str, game: &str) {
             call("settle", json!({}));
             let r = call("guide.read", json!({}));
             assert_eq!(r["unknown"], "", "{what} {}", s["title"]);
-            for k in ["gems", "used", "asc"] {
+            for k in ["gems", "used", "asc", "set1", "set2"] {
                 assert_eq!(r[k], s[k], "{what} {}: {k}", s["title"]);
             }
             assert_eq!(r["class"], g["class"], "{what}");

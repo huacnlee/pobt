@@ -49,8 +49,11 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   of, and an example character where its author shared one. Each guide names whose guides it is made from. It opens at
   your character's stage with the one thing to do next, game words explain themselves as the pointer rests on them,
   Whole setup shows a stage on one screen and copies it (as a Path of Building code, too), and gems and gear open on the
-  trade site of your realm. First builds: Three-Trigger Deadeye (Path of Exile), Ice Shot Deadeye and Permafrost
-  Mercenary (Path of Exile 2). They are pages of the website, too, in English and Chinese.
+  trade site of your realm. First builds: Three-Trigger Deadeye (Path of Exile); Ice Shot Deadeye, Permafrost
+  Mercenary, Frost Wall Sorceress, Concussive Trap Shadow and Cyclone Duelist (Path of Exile 2), with what to take in
+  each weapon set. They are pages of the website, too, in English and Chinese.
+- Tencent, Path of Exile 2: a trade search takes the mods of version 1.0, such as levels of trap skills, and their
+  Chinese is Tencent's.
 - Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
   Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to

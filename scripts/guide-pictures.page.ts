@@ -14,6 +14,8 @@ export interface Job {
   widths: number[];
   had: number[];
   now: number[];
+  /** What only one weapon set has, in its colour. */
+  sets?: number[][];
 }
 
 type Columns = { id: number[]; x: number[]; y: number[]; asc: number[] };
@@ -23,6 +25,8 @@ interface Game {
 }
 
 const HALF = "#808080";
+/** The weapon sets' colours, those of the game: the page's key has them too (guide.css). */
+const SET_GLOW = ["#ff4d3d", "#39e08a"];
 const loaded = new Map<string, Promise<ImageBitmap>>();
 const image = (url: string) => {
   let p = loaded.get(url);
@@ -85,6 +89,7 @@ function paint(job: Job, r: Ready, width: number): OffscreenCanvas {
   const had = new Set(job.had);
   const now = new Set(job.now);
   const both = new Set([...had, ...now]);
+  const sets = (job.sets ?? []).map((ids) => new Set(ids));
   const layer = (nodes: typeof near, taken: Set<number>, joins: ((a: number, b: number) => boolean) | null) => {
     const canvas = new OffscreenCanvas(width, height);
     const cx = canvas.getContext("2d")!;
@@ -116,16 +121,25 @@ function paint(job: Job, r: Ready, width: number): OffscreenCanvas {
   cx.filter = `drop-shadow(0 0 ${3 * k}px #ffe9a8) drop-shadow(0 0 ${12 * k}px #ffb52e)`;
   cx.drawImage(fresh, 0, 0);
   cx.filter = "none";
+  sets.forEach((own, i) => {
+    if (!own.size) return;
+    const all = new Set([...both, ...own]);
+    const colour = SET_GLOW[i]!;
+    cx.filter = `drop-shadow(0 0 ${3 * k}px ${colour}) drop-shadow(0 0 ${10 * k}px ${colour})`;
+    cx.drawImage(layer(some(own), all, (a, b) => all.has(a) && all.has(b) && (own.has(a) || own.has(b))), 0, 0);
+    cx.filter = "none";
+  });
   // over the glow of the lines beside them, what was there before
   cx.drawImage(layer(some(had), both, () => false), 0, 0);
   return out;
 }
 
 async function run() {
-  const { jobs, games } = (await (await fetch("/jobs")).json()) as { jobs: Job[]; games: string[] };
-  for (const game of games) {
-    const r = await ready((await (await fetch(`/game?${game}`)).json()) as Game);
-    for (const job of jobs.filter((j) => j.game === game)) {
+  const { jobs } = (await (await fetch("/jobs")).json()) as { jobs: Job[] };
+  const treeOf = (j: Job) => `${j.game}/${j.classId}`;
+  for (const tree of new Set(jobs.map(treeOf))) {
+    const r = await ready((await (await fetch(`/tree?${tree}`)).json()) as Game);
+    for (const job of jobs.filter((j) => treeOf(j) === tree)) {
       for (const width of job.widths) {
         const blob = await paint(job, r, width).convertToBlob({ type: "image/png" });
         await fetch(`/save?${encodeURIComponent(`${job.file}@${width}`)}`, { method: "POST", body: blob });
