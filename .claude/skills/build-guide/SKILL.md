@@ -30,7 +30,7 @@ Five guides for each game at most, one for each class: a second for a class repl
 1. The game's own build planner files (`.build`), or a Path of Building code saved in a text file.
 2. The guide's page, saved from the person's own browser. Only the open tab's text is kept: open each tab (each level
    range) and save each one as its own `.html`.
-3. The page read while open in the person's own browser, a tab at a time.
+3. The page read while open in the person's own browser: see below.
 
 If the site shows a CAPTCHA, blocks you or answers 403, stop and ask the person to save the page. Try no other way in.
 Keep all of it in a scratch folder: an author's files and text are never committed.
@@ -40,8 +40,23 @@ bun .claude/skills/build-guide/read-source.mjs "$POB2" <file or folder>...     #
 bun .claude/skills/build-guide/page-text.mjs <page.html>... > page.txt          # a saved page as text, names kept in their sentences
 ```
 
+Reading an open page with a script:
+
+- Read paragraph by paragraph, by the `textContent` of each `p` and `li` with no other in it: `innerText` breaks a
+  sentence at the names in it.
+- A stage's tab usually switches every section at once. Click it by its exact name, from a list you wrote down first; never
+  every button of a section, which also presses what leaves the page.
+- Wait after the click, then check that the gems are not those of the stage before. Two stages with the same gems mean the
+  page had not switched yet: read the second again.
+- Keep only paragraphs not seen in an earlier stage. Collect them in the page and fetch them in pieces under 1000 characters;
+  start a long read, and fetch its result later. One browser tab for each guide.
+- With `.build` files too, compare their gems with the page's, stage by stage: what differs was read wrong, or the author
+  changed only one of them.
+
 ### 3. What sources get wrong
 
+- **Leftovers of older patches** contradict each other: a skill swapped to at level 15 in one tab and at 31 in another. The
+  game's data says from which level it can be had; record the conflict in `unverified` if that does not settle it.
 - **Gear in a `.build` is the build's final gear**, the same in every stage. Take a stage's gear from the author's words.
 - **Its levels are not the items' levels**: a base's `level_interval` is what somebody typed. The game's data decides.
 - **Passives repeat**, and those with a `weapon_set` are apart: they hold in one weapon set only, and are paid with
