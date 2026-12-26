@@ -1009,6 +1009,7 @@ fn register(l: Lua) {
         ("ImgLoad", n_img_load),
         ("ImgUri", n_img_uri),
         ("ImgAtlas", n_img_atlas),
+        ("ImgSmaller", n_img_smaller),
         ("ArtLoad", n_art_load),
         ("ArtRect", n_art_rect),
         ("ArtArc", n_art_arc),
@@ -1758,6 +1759,13 @@ native!(n_img_atlas, |l| {
         }
         None => 0,
     }
+});
+
+// `ImgSmaller(json)`: the smaller copies of image files, `[[uri, w, h], …]` (images::smaller_of's JSON).
+native!(n_img_smaller, |l| {
+    let files = serde_json::from_str::<Vec<(String, u32, u32)>>(&l.string(1).unwrap_or_default()).unwrap_or_default();
+    l.push_str(&images::smaller_of(&files));
+    1
 });
 
 native!(n_art_load, |l| {

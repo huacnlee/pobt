@@ -310,6 +310,7 @@ return function(s)
 	-- backgrounds and each node's artwork in each state. Images are `{ path, w, h }` (relative to `root`, POB's folder);
 	-- sprites `[image, u0, v0, u1, v1, w, h]` (the part of the image, as fractions, and its size in POB's art pixels:
 	-- PassiveTreeView:DrawAsset draws it `w × 2.66` tree units wide). Nodes are columns of sprite numbers (0: none).
+	-- PoE2's images also come with their `smaller` copies (a half, a quarter, an eighth), for a view that shows them small.
 	function ops.art()
 		local sp = spec()
 		local tree = sp.tree
@@ -381,6 +382,9 @@ return function(s)
 		-- (skills-disabled), else the icon at POB's halfGray.
 		local poe2 = tree.ddsMap ~= nil
 		local art2
+		-- the images whose smaller copies draw as they do: the host's pages, and a picture that is a file of its own. A
+		-- sheet of POB's has its sprites side by side, which run into each other made smaller.
+		local whole = { }
 		if poe2 then
 			local handles, byName = { }, { }
 			for file, names in pairs(tree.ddsCoords) do
@@ -431,6 +435,7 @@ return function(s)
 					local p = a.pages[c[1]]
 					if not a.images[c[1]] then
 						images[#images + 1] = { path = p.uri, w = p.w, h = p.h, absolute = true }
+						whole[#images] = true
 						a.images[c[1]] = #images
 					end
 					return a.images[c[1]], c[2] / p.w, c[3] / p.h, (c[2] + c[4]) / p.w, (c[3] + c[5]) / p.h, c[4], c[5]
@@ -462,6 +467,10 @@ return function(s)
 					local c = type(at[2]) == "table" and at[2]
 					local img, u0, v0, u1, v1, lw, lh = layer(handle(at[1]), (c and c[5] or at[2]) - 1)
 					if img and c and (lw or 0) > 0 and (lh or 0) > 0 then
+						-- parts of a layer side by side, but for a picture that has the layer to itself
+						if c[3] * c[4] * 2 < lw * lh then
+							whole[img] = false
+						end
 						local du, dv = (u1 - u0) / lw, (v1 - v0) / lh
 						u0, v0, u1, v1 = u0 + c[1] * du, v0 + c[2] * dv, u0 + (c[1] + c[3]) * du, v0 + (c[2] + c[4]) * dv
 						lw, lh = c[3], c[4]
@@ -474,6 +483,11 @@ return function(s)
 					local img = image(asset.handle)
 					if img then
 						local uv = type(asset[1]) == "number" and asset or { 0, 0, 1, 1 }
+						if uv ~= asset and whole[img] == nil then
+							whole[img] = true
+						elseif uv == asset then
+							whole[img] = false
+						end
 						sprites[#sprites + 1] = { img, uv[1], uv[2], uv[3], uv[4], w or asset.width or images[img].w, h or asset.height or images[img].h,
 							off and 1 or nil }
 						out = #sprites
@@ -833,6 +847,20 @@ return function(s)
 			end
 		end
 		table.sort(extra)
+		if __sg and __sg.ImgSmaller then
+			local list, at = { }, { }
+			for i, img in ipairs(images) do
+				if whole[i] and img.absolute then
+					list[#list + 1] = { img.path, img.w, img.h }
+					at[#at + 1] = i
+				end
+			end
+			for k, uris in ipairs(#list > 0 and s.json.decode(__sg.ImgSmaller(s.json.encode(list))) or { }) do
+				if #uris > 0 then
+					images[at[k]].smaller = uris
+				end
+			end
+		end
 		return {
 			connectors = conn,
 			connArt = connArt,

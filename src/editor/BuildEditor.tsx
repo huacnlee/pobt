@@ -315,9 +315,10 @@ function Header() {
   );
 }
 
-const PAGES: Record<PageKey, () => JSX.Element> = {
+/** Each page; `shown`: whether it is the one shown. */
+const PAGES: Record<PageKey, (shown: () => boolean) => JSX.Element> = {
   overview: () => <OverviewPage />,
-  tree: () => <TreePage />,
+  tree: (shown) => <TreePage shown={shown()} />,
   skills: () => <SkillsPage />,
   items: () => <ItemsPage />,
   calcs: () => <CalcsPage />,
@@ -391,7 +392,7 @@ function BuildView() {
                   style={{ visibility: shown() === key() ? "visible" : "hidden" }}
                   accessibilityElementsHidden={shown() !== key()}
                 >
-                  {PAGES[key()]()}
+                  {PAGES[key()](() => shown() === key())}
                 </View>
               )}
             </Each>

@@ -72,7 +72,8 @@ type ClickAnswer = {
 /** How many search results the list shows. */
 const RESULTS = 60;
 
-export function TreePage() {
+/** `shown`: whether the page shows; it stays made when another does. */
+export function TreePage(props: { shown?: boolean }) {
   // read again after each recalculation, and after a change POB does not recalculate for (the weapon set the tree
   // allocates for: `reads`)
   const reads = signal(0);
@@ -354,6 +355,7 @@ export function TreePage() {
               className={state()?.className ?? ""}
               classId={state()?.classId ?? 0}
               art={art()}
+              shown={props.shown}
               jewels={state()?.jewels ?? []}
               ascShift={state()?.ascShift ?? undefined}
               view={state()?.view}
