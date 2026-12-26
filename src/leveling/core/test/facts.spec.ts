@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { Campaign } from "../campaign";
-import { actMap, areaLinks, type Facts, marksOf, missedBefore, questsIn, questsOfAct, REWARDS, rewardsIn } from "../facts";
+import { actRoute, layRoute, nextOf, STATION, stationOf } from "../act-route";
+import { areaLinks, type Facts, marksOf, missedBefore, questsIn, questsOfAct, REWARDS, rewardsIn } from "../facts";
 import { type GuideFile, laterGuides } from "../guide";
 import { NOTE_MAX, readPreset, writePreset } from "../presets";
 import facts1 from "../../data/facts-poe1.json";
@@ -18,9 +19,9 @@ const [P1, P2] = GAMES;
 const ALL = new Set<string>(REWARDS);
 const areasOf = (g: (typeof GAMES)[number], act: string) => g.campaign.acts.find((a) => a.act === act)!.areas;
 
-test("every area of both campaigns but the interludes has its facts, each name in the four languages", () => {
+test("every place of both campaigns has its facts, each name in the four languages", () => {
   for (const { campaign, facts } of GAMES) {
-    const wanted = Object.keys(campaign.areas).filter((id) => !campaign.areas[id].act.startsWith("I"));
+    const wanted = Object.keys(campaign.areas).filter((id) => !campaign.areas[id].gone && !campaign.areas[id].of);
     expect(Object.keys(facts.areas).sort()).toEqual(wanted.sort());
     const names = [
       ...Object.values(facts.quests).flatMap((q) => [q.name, ...(q.rewards ?? []).map((r) => r.text)]),
@@ -35,20 +36,64 @@ test("every area of both campaigns but the interludes has its facts, each name i
   }
 });
 
-test("an act's map: every area once, none on another, the way on a step at a time", () => {
+test("an act's way: every area once, each walked to from where the data says", () => {
   for (const { campaign, facts } of GAMES)
     for (const { act, areas } of campaign.acts) {
-      const map = actMap(facts, areas);
-      if (act.startsWith("I")) {
-        expect(map).toBeNull();
-        continue;
+      const way = actRoute(campaign, facts, act)!;
+      expect(way.flatMap((s) => [s.id, ...s.sides.map((x) => x.id)]).sort()).toEqual([...areas].sort());
+      for (const [i, s] of way.entries()) {
+        if (s.linked) expect(facts.areas[s.id].to).toContain(way[i - 1].id);
+        // what is beside it is entered from it, or from what is before that
+        for (const [k, x] of s.sides.entries()) {
+          const from = x.depth ? s.sides.slice(0, k).findLast((y) => y.depth === x.depth - 1)!.id : s.id;
+          expect(facts.areas[x.id].to).toContain(from);
+          expect(facts.areas[x.id].story).toBeFalsy();
+        }
       }
-      expect(map!.nodes.map((n) => n.id)).toEqual(areas);
-      expect(new Set(map!.nodes.map((n) => `${n.col}:${n.row}`)).size).toBe(areas.length);
-      expect(map!.cols).toBeGreaterThanOrEqual(map!.rows);
-      const at = new Map(map!.nodes.map((n) => [n.id, map!.down ? n.row : n.col]));
-      for (const [a, b] of map!.edges) expect(Math.abs(at.get(a)! - at.get(b)!)).toBeLessThanOrEqual(1);
     }
+});
+
+test("an act's way starts where it is come into, and leaves what may be skipped aside", () => {
+  const act1 = actRoute(P2.campaign, P2.facts, "1")!;
+  expect(act1.slice(0, 3).map((s) => s.id)).toEqual(["G1_1", "G1_town", "G1_2"]);
+  // the Mud Burrow, off Clearfell
+  expect(act1[2].sides).toEqual([{ id: "G1_3", depth: 0 }]);
+  expect(act1.map((s) => s.id)).toContain("G1_9");
+  expect(actRoute(P2.campaign, P2.facts, "5")![0].id).toBe("G5_1");
+  expect(actRoute(P1.campaign, P1.facts, "1")![0].id).toBe("1_1_1");
+  // from the town to another branch: not walked from the last area of the one before
+  const act2 = actRoute(P2.campaign, P2.facts, "2")!;
+  expect(act2.find((s) => s.id === "G2_10_2")!.linked).toBe(true);
+  expect(act2.find((s) => s.id === "G2_2")!.linked).toBe(false);
+  expect(actRoute(P2.campaign, { areas: {}, quests: {} }, "1")).toBeNull();
+});
+
+test("the way in any width: no two areas in one place, none past the edge", () => {
+  for (const { campaign, facts } of GAMES)
+    for (const { act } of campaign.acts)
+      for (const width of [100, 300, 640, 1180, 2400]) {
+        const { spots, cols, cell, height } = layRoute(actRoute(campaign, facts, act)!, width);
+        expect(new Set(spots.map((s) => `${s.col}:${s.row}`)).size).toBe(spots.length);
+        expect(cols * cell).toBeLessThanOrEqual(width);
+        for (const [i, s] of spots.entries()) {
+          expect(s.col).toBeLessThan(cols);
+          expect(s.top + STATION.height + s.sides.length * STATION.side).toBeLessThanOrEqual(height);
+          // the next is beside it, or under it
+          const n = spots[i + 1];
+          if (n) expect(Math.abs(n.col - s.col) + (n.row - s.row)).toBe(1);
+          for (const x of spots) if (x.row > s.row) expect(x.top).toBeGreaterThan(s.top + STATION.height + s.sides.length * STATION.side);
+        }
+      }
+});
+
+test("where the player is on the way, and what is next", () => {
+  const act1 = actRoute(P2.campaign, P2.facts, "1")!;
+  expect(stationOf(act1, "G1_3")).toBe(2);
+  expect(stationOf(act1, "G2_1")).toBe(-1);
+  expect(nextOf(act1, "G1_3", new Set(["G1_1", "G1_town", "G1_2", "G1_3"]))).toBe("G1_4");
+  // back in town, the way goes on past where they have been
+  expect(nextOf(act1, "G1_town", new Set(["G1_1", "G1_town", "G1_2", "G1_4"]))).toBe("G1_5");
+  expect(nextOf(act1, "G2_1", new Set())).toBeUndefined();
 });
 
 test("what an area gives, by the kinds asked for", () => {
@@ -103,6 +148,9 @@ test("a preset shared and read back; what is none, or the other game's, told", (
   expect(readPreset(writePreset("poe1", preset), P2.campaign)).toBe("game");
   expect(readPreset("hello", P1.campaign)).toBe("format");
   expect(readPreset("{}", P1.campaign)).toBe("format");
+  // a note on an area gone from the campaign is kept
+  const old = { name: "", routes: {}, notes: { P1_1: "north first" } };
+  expect(readPreset(writePreset("poe2", old), P2.campaign)).toEqual(old);
   const odd = JSON.stringify({ format: "pobt-leveling-route", version: 1, game: "poe1", name: 3, routes: { "3": "no", "9": "x" }, notes: { nowhere: "x", constructor: "y", "1_1_2": "a".repeat(5000), "1_1_3": 4 } });
   expect(readPreset(odd, P1.campaign)).toEqual({ name: "", routes: {}, notes: { "1_1_2": "a".repeat(NOTE_MAX) } });
 });

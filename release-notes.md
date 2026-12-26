@@ -26,6 +26,9 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   lost), and POBT finds which passives to refund and what to take instead, in an order the game accepts, applied as one
   change. Passives whose condition is off in the configuration are kept and listed. In Path of Exile 2 the other weapon
   set is checked too.
+- Leveling (Path of Exile 2): the 1.0 campaign for every client, Tencent's too: Acts 1 to 6, the old interludes gone.
+  Areas, levels, ways between them and names in each language are the game's own, and an area the story brings you back
+  to shows as visited and as where you are. Runs, notes and shared routes that name an old area still open.
 - Passive tree, Plan points: the plan keeps your attribute requirements, reservations, skill costs and resistances (Keep
   requirements, on by default) and says which one stopped it. Path of Exile 2's attribute passives are taken as the
   attribute you lack, or the one that helps most. Each step shows its effective HP, and the whole plan is calculated
@@ -57,8 +60,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   setup shows a stage on one screen and copies it (as a Path of Building code, too), and gems and gear open on the trade
   site of your realm. First builds: Ice Shot Deadeye (Path of
   Exile) and Permafrost Mercenary (Path of Exile 2).
-- Leveling: a map of each act, its areas joined by the ways between them and marked with bosses, waypoints and rewards.
-  Press one for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
+- Leveling: a map of each act: the way through it as the story goes, in rows that fit the window, with where you are,
+  what is next, what you passed by, and what may be skipped beside the way. Areas show their level, bosses, waypoints
+  and rewards; rest on one for more. With a Path of Exile 2 client on the computer, the game's own icons and paintings
+  are shown (its files are only read). The overlay names the next area too. Press an area for its page: steps, what to do there later, quests and rewards, bosses, recipes, and links to other areas.
 - Leveling: write your own notes on areas, keep them in route presets to share or import, and choose which rewards to
   show.
 - Leveling: the overlay shows an area's rewards and your note, and on Windows can show only over the game.

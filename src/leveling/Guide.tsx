@@ -8,7 +8,8 @@ import { t } from "nsh/i18n";
 import { Badge, Button, Card, DragsWindow, FieldRow, IconButton, Modal, Popover, Segmented, Slider, Spinner, Switch as Toggle, windowDrag } from "../ui";
 import { tx } from "../market/data/i18n";
 import { language } from "../editor/i18n";
-import { type Campaign, type Lang, nameIn } from "./core/campaign";
+import { type Campaign, type Lang, nameIn, placeOf, placesOf } from "./core/campaign";
+import { actRoute, nextOf } from "./core/act-route";
 import { areaLinks, type Facts, rewardsIn } from "./core/facts";
 import { ARROWS, type Guide, type GuideFile, guideFor, plainText, ROUTES, textIn } from "./core/guide";
 import { AreaFactsList, AreaNote, LaterSteps, NotBeen, RewardTags } from "./Areas";
@@ -65,7 +66,9 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
     const h = here();
     return h && props.campaign.areas[h.id];
   };
-  const visited = () => props.w.progress.runs.at(-1)?.visited ?? [];
+  const visited = computed(() => placesOf(props.campaign, props.w.progress.runs.at(-1)?.visited ?? []));
+  // what is there is known of the place, by whichever id the story has it now
+  const place = () => placeOf(props.campaign, here()?.id ?? "");
   const links = computed(() => areaLinks(props.campaign, here()?.act));
   const objective = () => {
     const g = here()?.guide;
@@ -114,7 +117,7 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
         )}
       </If>
       <If when={props.facts && known()}>
-        <NotBeen campaign={props.campaign} facts={props.facts!} id={here()!.id} visited={visited()} onArea={props.onArea} />
+        <NotBeen campaign={props.campaign} facts={props.facts!} id={place()} visited={visited()} onArea={props.onArea} />
       </If>
       <If when={here()?.guide} else={<Text class="text-sm text-muted-foreground">{here() ? t("leveling.noGuide") : t("leveling.noArea")}</Text>}>
         {(g) => (
@@ -135,11 +138,11 @@ export function GuideCard(props: { w: Watched; campaign: Campaign; file: GuideFi
       </If>
       <If when={known()}>
         <If when={props.file}>{(file) => <LaterSteps campaign={props.campaign} file={file()} id={here()!.id} now={objective()} onArea={props.onArea} />}</If>
-        <If when={props.facts}>{(f) => <AreaFactsList campaign={props.campaign} facts={f()} id={here()!.id} onArea={props.onArea} />}</If>
+        <If when={props.facts}>{(f) => <AreaFactsList campaign={props.campaign} facts={f()} id={place()} onArea={props.onArea} />}</If>
         <AreaNote campaign={props.campaign} id={here()!.id} />
       </If>
       <Text class="text-xs text-muted-foreground">{here()?.guide?.own ? t("leveling.guideCreditPoe2db") : t("leveling.guideCredit")}</Text>
-      <If when={props.facts?.areas[here()?.id ?? ""]}>
+      <If when={props.facts?.areas[place()]}>
         <Text class="text-xs text-muted-foreground">{t("leveling.factsCredit", { site: props.campaign.game === "poe2" ? "poe2db" : "poedb" })}</Text>
       </If>
     </Card>
@@ -197,8 +200,17 @@ function OverlayContent(props: {
     const h = props.here();
     const c = props.campaign();
     const f = c && facts()?.[c.game];
-    return h && f ? rewardsIn(f, h.id, new Set(levelingSettings().rewards)) : [];
+    return h && f ? rewardsIn(f, placeOf(c, h.id), new Set(levelingSettings().rewards)) : [];
   };
+  // the story's next area
+  const next = computed(() => {
+    const [h, c, run] = [props.here(), props.campaign(), props.w()?.progress.runs.at(-1)];
+    const f = c && facts()?.[c.game];
+    const at = h && c && c.areas[h.id];
+    if (!f || !at || at.gone) return undefined;
+    const id = nextOf(actRoute(c, f, at.act) ?? [], placeOf(c, h.id), placesOf(c, run?.visited ?? []));
+    return id && nameIn(c.areas[id].name, lang());
+  });
   const note = () => {
     const h = props.here();
     const c = props.campaign();
@@ -222,6 +234,7 @@ function OverlayContent(props: {
         <IconButton icon="x" size="sm" label={t("leveling.overlayClose")} onPress={props.onClose} />
       </View>
       <WatchLine w={props.w} campaign={props.campaign} />
+      <If when={next()}>{(n) => <Text class="text-xs text-muted-foreground" testID="overlay-next">{`${t("leveling.next")}: ${n()}`}</Text>}</If>
       <If when={mini()}>
         {(m) => (
           <View class="flex-row items-start gap-2">

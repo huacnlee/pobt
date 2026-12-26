@@ -1,6 +1,6 @@
 // What is in each area of a campaign (src/leveling/data/facts-<game>.json, made by scripts/leveling-facts.mjs from
 // poedb's and poe2db's pages of the game's files): where it leads, its bosses, the quests finished in it and what they
-// give; and the act's map laid out from where its areas lead. No NSH in it.
+// give. No NSH in it.
 import type { Campaign, Names } from "./campaign";
 import { pieces, type Piece } from "./guide";
 
@@ -37,6 +37,9 @@ export interface AreaFacts {
   recipes?: Names[];
   /** A trial of ascendancy. */
   trial?: boolean;
+  /** The story has a step in it (`story`); only quests that may be skipped have (`optional`). Neither: not known. */
+  story?: boolean;
+  optional?: boolean;
 }
 
 export interface Facts {
@@ -71,80 +74,6 @@ export function marksOf(facts: Facts, id: string, kinds: ReadonlySet<string>): A
   if (f.trial && kinds.has("trial")) out.add("trial");
   if (f.points?.some((p) => /^(Chest|TreasureMap)/.test(p.icon))) out.add("treasure");
   return [...out];
-}
-
-/** An area's place on its act's map: its column (how many areas from the act's start) and its row. */
-export interface Node {
-  id: string;
-  col: number;
-  row: number;
-}
-
-export interface ActMap {
-  /** The way on goes down, not right: whichever makes the map wider than tall. */
-  down: boolean;
-  nodes: Node[];
-  /** The ways between areas of the act, each once. */
-  edges: [string, string][];
-  cols: number;
-  rows: number;
-}
-
-/** The map of an act: its areas by how far each is from the act's first area, what is behind an area beside it, the
- * longest way on straight and the others under it, no two in one place. An area nothing is known to lead to stands on
- * a row of its own under the rest. Null when nothing is known of where the act's areas lead. */
-export function actMap(facts: Facts, areas: string[]): ActMap | null {
-  const own = new Set(areas);
-  const ways = (id: string) => (facts.areas[id]?.to ?? []).filter((x) => own.has(x));
-  const root = areas.find((id) => ways(id).length);
-  if (!root) return null;
-  // the tree of the shortest ways from the start; the areas in the order the act meets them
-  const col = new Map([[root, 0]]);
-  const children = new Map<string, string[]>();
-  const queue = [root];
-  for (const id of queue) {
-    const next = ways(id).filter((x) => !col.has(x)).sort((a, b) => areas.indexOf(a) - areas.indexOf(b));
-    for (const x of next) col.set(x, col.get(id)! + 1);
-    children.set(id, next);
-    queue.push(...next);
-  }
-  const deep = new Map<string, number>();
-  for (const id of [...queue].reverse()) deep.set(id, Math.max(0, ...children.get(id)!.map((x) => deep.get(x)! + 1)));
-
-  const row = new Map<string, number>();
-  // a part of the tree placed with its first area on row 0: the rows it takes, by column
-  type Part = { rows: Map<string, number>; low: Map<number, number>; high: Map<number, number> };
-  const place = (id: string): Part => {
-    const at = col.get(id)!;
-    const part: Part = { rows: new Map([[id, 0]]), low: new Map([[at, 0]]), high: new Map([[at, 0]]) };
-    const kids = [...children.get(id)!].sort((a, b) => deep.get(b)! - deep.get(a)!);
-    kids.forEach((kid, i) => {
-      const sub = place(kid);
-      let shift = i ? 1 : 0;
-      for (const [c, low] of sub.low) if (part.high.has(c)) shift = Math.max(shift, part.high.get(c)! + 1 - low);
-      for (const [x, r] of sub.rows) {
-        const c = col.get(x)!;
-        part.rows.set(x, r + shift);
-        part.low.set(c, Math.min(part.low.get(c) ?? r + shift, r + shift));
-        part.high.set(c, Math.max(part.high.get(c) ?? r + shift, r + shift));
-      }
-    });
-    return part;
-  };
-  for (const [id, r] of place(root).rows) row.set(id, r);
-  const last = Math.max(...row.values());
-  areas.filter((id) => !col.has(id)).forEach((id, i) => {
-    col.set(id, i);
-    row.set(id, last + 1);
-  });
-
-  const edges: [string, string][] = [];
-  for (const id of areas) for (const x of ways(id)) if (!edges.some(([a, b]) => a === x && b === id)) edges.push([id, x]);
-  const cols = Math.max(...col.values()) + 1;
-  const rows = Math.max(...row.values()) + 1;
-  const down = rows > cols;
-  const nodes = areas.map((id) => (down ? { id, col: row.get(id)!, row: col.get(id)! } : { id, col: col.get(id)!, row: row.get(id)! }));
-  return down ? { down, nodes, edges, cols: rows, rows: cols } : { down, nodes, edges, cols, rows };
 }
 
 /** The areas of the act before `id` the player has not been to, its town aside: those on the way to it from the act's start, and those

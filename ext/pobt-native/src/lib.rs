@@ -10,6 +10,7 @@ pub mod account;
 pub mod ai;
 pub mod bridge;
 mod browser;
+mod campaign_art;
 pub mod dds;
 pub mod frame;
 pub mod host;
@@ -888,6 +889,13 @@ impl Pob {
     /// the overlay to show the game through; "" once written, or why not.
     pub async fn leveling_clear_map(src: String, dst: String) -> String {
         bridge::off_thread(move || leveling::clear_map(&src, &dst)).await.unwrap_or_default()
+    }
+
+    /// The Leveling tab: the game's pictures of `wanted` (JSON `["painting/OldForest", "map/Boss", "reward/Book"]`),
+    /// from the player's Path of Exile 2 client (read only), kept in the cache: JSON `{ name: file }` of those it has,
+    /// `{}` with no client found (`campaign_art.rs`).
+    pub async fn leveling_art(wanted: String) -> String {
+        bridge::off_thread(move || campaign_art::art(&wanted)).await.unwrap_or_default()
     }
 
     /// The Leveling tab: the whole lines of the game's log `path` from byte `from` (a number) with one of `marks` (JSON

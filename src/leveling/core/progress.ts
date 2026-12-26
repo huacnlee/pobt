@@ -148,7 +148,8 @@ export function advance(progress: Progress, events: LogEvent[], campaign: Campai
     current.lastAt = e.at;
     if (!current.visited.includes(e.id)) current.visited.push(e.id);
     const area = campaign.areas[e.id];
-    const act = area?.act;
+    // an area gone from the campaign (an old log's) is of no act of it
+    const act = area?.gone ? undefined : area?.act;
     if (act && !current.splits.some((s) => s.act === act)) current.splits.push({ act, at: e.at });
     // a visit: into an area of the campaign from another one, or into the same again after the town where the guide
     // counts so; the flags it sets
