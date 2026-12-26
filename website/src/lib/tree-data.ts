@@ -12,7 +12,7 @@ export interface TreeFile {
   maxZoom: number;
   ring: number;
   bounds: [number, number, number, number];
-  /** The ascendancies: POB's id, and the name (Path of Exile renamed some). */
+  /** The guides' ascendancies: POB's id, and the name (Path of Exile renamed some). */
   asc: [string, string][];
   /** Path of Exile 2: where an ascendancy is shown, by its id. */
   shifts: Record<string, { dx: number; dy: number }>;
@@ -24,6 +24,10 @@ export interface TreeFile {
   classArt: ArtData["classArt"];
   groups: ArtData["groups"];
   connArt: ArtData["connArt"];
+  /** By ascendancy: the passives that are others with its class, `[id, on, off, hover, effect]`. */
+  own: Record<string, [number, number, number, number, number][]>;
+  /** `[a, b]`, or an arc's `[a, b, x, y, radius, from, sweep]`. */
+  edges: Geometry["edges"];
   nodes: Record<"id" | "x" | "y" | "t" | "r" | "hit" | "asc" | "on" | "off" | "hover" | "frameOn" | "frameOff" | "effect" | "under", number[]>;
   /** `[a, b, kind, set, …Normal quad, …Active quad where it is another]`. */
   connectors: number[][];
@@ -33,6 +37,8 @@ export interface TreeFile {
  * in the tree's nodes. */
 export interface WordsFile {
   of: number[];
+  /** By ascendancy: the passives that are others with its class. */
+  own: Record<string, [number, number][]>;
   texts: string[][];
 }
 
@@ -44,6 +50,12 @@ export interface Tree {
   shift: AscShift | undefined;
 }
 
+/** The words of passive `id` for a build of `ascendancy` (POB's id). */
+export function wordsOf(w: WordsFile, f: TreeFile, ascendancy: string): (id: number) => string[] | undefined {
+  const at = new Map([...f.nodes.id.map((id, i) => [id, w.of[i]!] as const), ...(w.own[ascendancy] ?? [])]);
+  return (id) => w.texts[at.get(id)!];
+}
+
 /** What the app's drawing takes of the tree, its images' addresses starting with `root`, for a build of `ascendancy`. */
 export function readTree(f: TreeFile, root: string, ascendancy: string): Tree {
   const images: ArtData["images"] = f.images.map(([w, h, path, ...smaller]) => ({ path: root + path, w, h, absolute: true, smaller: smaller.map((s) => root + s) }));
@@ -51,7 +63,17 @@ export function readTree(f: TreeFile, root: string, ascendancy: string): Tree {
     const [iw, ih] = f.images[image! - 1]!;
     return [image!, x! / iw, y! / ih, (x! + w!) / iw, (y! + h!) / ih, wide!, tall!];
   });
-  const n = f.nodes;
+  const own = f.asc.find(([id, name]) => name === ascendancy || id === ascendancy);
+  if (!own) throw new Error(`no ascendancy ${ascendancy} in the tree`);
+  // the other guides' ascendancies are not this page's
+  const mine = f.asc.indexOf(own) + 1;
+  const kept = f.nodes.asc.flatMap((a, i) => (!a || a === mine ? [i] : []));
+  const n = Object.fromEntries(Object.entries(f.nodes).map(([col, list]) => [col, kept.map((i) => list[i]!)])) as TreeFile["nodes"];
+  const row = new Map(n.id.map((id, i) => [id, i]));
+  for (const [id, ...sprites] of f.own[own[0]] ?? []) {
+    const i = row.get(id);
+    if (i !== undefined) [n.on[i], n.off[i], n.hover[i], n.effect[i]] = sprites;
+  }
   const none = n.id.map(() => 0);
   const art = makeArt({
     key: f.key,
@@ -61,10 +83,10 @@ export function readTree(f: TreeFile, root: string, ascendancy: string): Tree {
     ...(f.scale !== null && { artScale: f.scale }),
     background: f.background,
     classArt: f.classArt,
-    groups: f.groups,
+    groups: f.groups.filter((g) => !g[4] || g[4] === mine),
     asc: f.asc.map(([id]) => ({ id })),
     nodes: { id: n.id, baseOn: n.on, basePath: none, baseOff: n.off, baseHover: n.hover, frameOn: n.frameOn, framePath: none, frameOff: n.frameOff, effect: n.effect, under: n.under },
-    connectors: f.connectors.map(([a, b, kind, set, ...quads]) => (kind === 0 ? [a!, b!, 0, ...quads, set!] : [a!, b!, kind!, ...quads, ...(quads.length > 7 ? [] : quads), set!])),
+    connectors: f.connectors.filter(([a, b]) => row.has(a!) && row.has(b!)).map(([a, b, kind, set, ...quads]) => (kind === 0 ? [a!, b!, 0, ...quads, set!] : [a!, b!, kind!, ...quads, ...(quads.length > 7 ? [] : quads), set!])),
     connArt: f.connArt,
     named: {},
     radii: [],
@@ -72,7 +94,7 @@ export function readTree(f: TreeFile, root: string, ascendancy: string): Tree {
   const geometry: Geometry = {
     key: f.key,
     nodes: { id: n.id, x: n.x, y: n.y, t: n.t, r: n.r, hit: n.hit, asc: n.asc, name: [] },
-    edges: [],
+    edges: f.edges,
     asc: f.asc.map(([id, name]) => ({ id, name, class: "" })),
     classes: [],
     ring: f.ring,
@@ -80,8 +102,6 @@ export function readTree(f: TreeFile, root: string, ascendancy: string): Tree {
     maxZoom: f.maxZoom,
     bounds: f.bounds,
   };
-  const own = f.asc.find(([id, name]) => name === ascendancy || id === ascendancy);
-  if (!own) throw new Error(`no ascendancy ${ascendancy} in the tree`);
   const to = f.shifts[own[0]];
   const shift = to && { id: own[0], ...to };
   return { art, model: buildModel(geometry, undefined, shift), ascendancy: own[0], shift };

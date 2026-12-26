@@ -11,6 +11,7 @@ import { ART_SCALE, type Art, drawConnector, drawHovered, drawSized, drawSprite,
 import { type Detail, detailOf, type ImageUse, imageUses, sameDetail } from "./detail";
 import { artNodes, type AscShift, connectorsOf, type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
 import { fitView, pobScale as scaleAt, toTree as treePoint, zoomAbout as zoomed, zoomLimits } from "./view";
+import { circles, drawWeaponSets, edgePath } from "./marks";
 import { wheelAction } from "./wheel";
 import { tt } from "./strings";
 import { benchSeconds, DRAG_LAP, DRAG_RADIUS, MAX_LEVEL, runTreeBench, WHEEL_MS } from "./bench";
@@ -313,25 +314,6 @@ export function TreeView(props: TreeViewProps) {
     else if (key === "0") fit();
   };
 
-  const edgePath = (cx: CanvasRenderingContext2D, e: Edge) => {
-    if (e.arc) {
-      cx.moveTo(e.cx + e.r * Math.cos(e.a0), e.cy + e.r * Math.sin(e.a0));
-      cx.arc(e.cx, e.cy, e.r, e.a0, e.a0 + e.sweep);
-    } else {
-      cx.moveTo(e.x1, e.y1);
-      cx.lineTo(e.x2, e.y2);
-    }
-  };
-
-  const circles = (cx: CanvasRenderingContext2D, nodes: PlacedNode[], grow = 0) => {
-    cx.beginPath();
-    for (const n of nodes) {
-      const r = n.r + grow;
-      cx.moveTo(n.x + r, n.y);
-      cx.arc(n.x, n.y, r, 0, TAU);
-    }
-  };
-
   // what the tree shows, in PassiveTreeView:Draw's order with POB's own art: the background, the class's art, group
   // backgrounds; masteries and effects (layer 15); connectors (layer 20); the other nodes, socketed jewels and jewel
   // radius rings (layer 25). The whole tree is recorded, and only again when the allocation, the art, the jewels or
@@ -353,7 +335,7 @@ export function TreeView(props: TreeViewProps) {
       drawn = new Set();
       drawArt(cx, m, { ...detailed(m, art), drawn });
     } else drawPlain(cx, m);
-    drawWeaponSets(cx, m);
+    if (props.weaponSets) drawWeaponSets(cx, m, props.alloc, props.weaponSets, width);
     cx.restore();
   };
 
@@ -418,43 +400,6 @@ export function TreeView(props: TreeViewProps) {
   };
 
   const jewelsById = () => new Map(props.jewels.map((j) => [j[0], j] as const));
-
-  // PoE2's weapon set passives over the tree, in their set's colour (PassiveTreeView's WEAPONSET<n>): the connectors
-  // between allocated nodes one of which is a set's, then a faint halo and a ring round each of the set's nodes, all
-  // translucent
-  const drawWeaponSets = (cx: CanvasRenderingContext2D, m: TreeModel) => {
-    const w = props.weaponSets;
-    if (!w?.of.size) return;
-    const alloc = props.alloc;
-    w.colours.forEach((colour, i) => {
-      const set = i + 1;
-      const edges = m.edges.filter((e) => alloc.has(e.a) && alloc.has(e.b) && (w.of.get(e.a) === set || w.of.get(e.b) === set));
-      const nodes = [...w.of].filter(([, s]) => s === set).map(([id]) => m.byId.get(id)).filter((n): n is PlacedNode => !!n);
-      if (!edges.length && !nodes.length) return;
-      cx.strokeStyle = colour;
-      // the set's path, thick enough to follow zoomed out, translucent so the connectors' art shows through
-      if (edges.length) {
-        cx.globalAlpha = 0.55;
-        cx.beginPath();
-        for (const e of edges) edgePath(cx, e);
-        cx.lineWidth = width(1.5, 9);
-        cx.stroke();
-      }
-      if (nodes.length) {
-        // a faint halo round each of the set's nodes (a band outside the frame: the node's art stays clear), then a
-        // translucent ring on its frame
-        cx.globalAlpha = 0.18;
-        circles(cx, nodes, 16);
-        cx.lineWidth = width(0, 14);
-        cx.stroke();
-        cx.globalAlpha = 0.7;
-        circles(cx, nodes, 6);
-        cx.lineWidth = width(1.25, 6);
-        cx.stroke();
-      }
-      cx.globalAlpha = 1;
-    });
-  };
 
   // without POB's art (until it has loaded): lines, arcs and circles
   const drawPlain = (cx: CanvasRenderingContext2D, m: TreeModel) => {

@@ -6,7 +6,7 @@ import type { PlacedNode } from "../../../src/editor/pages/tree/layout";
 import { wheelAction } from "../../../src/editor/pages/tree/wheel";
 import type { ChapterTree, NamedNode, TreeOfGuide } from "../lib/guide-tree";
 import type { Card } from "../lib/guides";
-import { readTree, type TreeFile, type WordsFile } from "../lib/tree-data";
+import { readTree, type TreeFile, type WordsFile, wordsOf } from "../lib/tree-data";
 import { all } from "./bar";
 import type { Cards } from "./cards";
 import { type Box, TreeCanvas } from "./tree-canvas";
@@ -87,11 +87,11 @@ export function startTree(cards: Cards): void {
     });
     const tree = readTree(file, guide.root, guide.ascendancy);
     await images.small(tree.art.data.images);
-    live = show(tree, images, words);
+    live = show(tree, images, words.then((w) => wordsOf(w, file, tree.ascendancy)));
     near.disconnect();
   }
 
-  function show(tree: ReturnType<typeof readTree>, images: TreeImages, words: Promise<WordsFile>): LiveTree {
+  function show(tree: ReturnType<typeof readTree>, images: TreeImages, words: Promise<ReturnType<typeof wordsOf>>): LiveTree {
     const element = root!.querySelector("canvas")!;
     const anchor = root!.querySelector<HTMLElement>(".tree-at")!;
     const hint = root!.querySelector<HTMLElement>(".tree-hint")!;
@@ -114,7 +114,11 @@ export function startTree(cards: Cards): void {
     const [pad, least] = ROOM[game];
     const boxes: Record<View, () => Box> = {
       part: () => boxOf(chapter!.now.length ? [...chapter!.now, ...chapter!.joints] : [guide.start, ...chapter!.had], pad, least),
-      whole: () => model.bounds,
+      whole: () => {
+        const b = canvas.bounds;
+        const room = (b.x1 - b.x0) * 0.015;
+        return { x0: b.x0 - room, y0: b.y0 - room, x1: b.x1 + room, y1: b.y1 + room };
+      },
       ascend: () => boxOf(model.nodes.filter((n) => n.ascendancy === tree.ascendancy).map((n) => n.id), 160, 0),
     };
     const mark = (v: View | null) => {
@@ -150,18 +154,17 @@ export function startTree(cards: Cards): void {
     };
 
     // ---- a passive's card
-    let text: WordsFile | undefined;
+    let text: ReturnType<typeof wordsOf> | undefined;
     void words.then((w) => (text = w), () => {});
-    const at = new Map(model.nodes.map((n, i) => [n.id, i]));
     const cardOf = (n: PlacedNode, better: () => void): Card | null => {
-      const [en, cn, tw, ...stats] = text?.texts[text.of[at.get(n.id)!]!] ?? [];
+      const [en, cn, tw, ...stats] = text?.(n.id) ?? [];
       if (!en) return null;
       const title = document.documentElement.lang === "en" ? en : cn!;
       const kind = n.ascendancy && n.kind !== "ascStart" ? guide.kinds.ascendancy : guide.kinds[n.kind];
       return { kind: "passive", title, what: kind, text: stats, how: named.get(n.id)?.why ?? [], names: { en, cn: cn!, ...(tw && { tw }) }, picture: canvas.icon(n, better) };
     };
     const point = (n: PlacedNode, pinned: boolean) => {
-      const card = cardOf(n, () => over === n.id && cards.of() === anchor && point(n, cards.pinned()));
+      const card = cardOf(n, () => over === n.id && cards.picture(anchor, canvas.icon(n, () => {})!));
       if (!card) return;
       const { x, y, r } = canvas.placeOf(n);
       const half = Math.max(r, 8);
@@ -192,39 +195,68 @@ export function startTree(cards: Cards): void {
         cx.strokeStyle = "#fff6e0";
         cx.stroke();
       }
-      const size = Math.min(15, Math.max(9, 8 + canvas.view.s * 24));
-      cx.font = `700 ${Math.round(size * 1.15)}px ${body}`;
+      cx.font = `700 ${Math.round(badge() * 1.15)}px ${body}`;
       cx.textAlign = "center";
       cx.textBaseline = "middle";
-      for (const { id, n, own } of named.values()) {
-        const node = n && model.byId.get(id);
-        if (!node) continue;
-        const { x, y, r } = canvas.placeOf(node);
-        const far = (r + size) * 0.74;
-        const [bx, by] = [x + far, y - far];
+      for (const { node, item, x, y, size } of badges()) {
         cx.beginPath();
-        cx.arc(bx, by, size, 0, Math.PI * 2);
-        cx.fillStyle = own ? "#cfe3f2" : "#d8bd85";
+        cx.arc(x, y, size, 0, Math.PI * 2);
+        cx.fillStyle = item.own ? "#cfe3f2" : "#d8bd85";
         cx.shadowColor = "#000";
         cx.shadowBlur = 6;
         cx.fill();
         cx.shadowBlur = 0;
         cx.fillStyle = "#140d05";
-        cx.fillText(String(n), bx, by + size * 0.07);
+        cx.fillText(String(item.n), x, y + size * 0.07);
+        if (node.id !== over) continue;
+        cx.lineWidth = 2;
+        cx.strokeStyle = "#fff6e0";
+        cx.stroke();
       }
     };
+    const badge = () => Math.min(14, Math.max(9, 8 + canvas.view.s * 20));
+    /** Which way of its passive each number stands, for the scale they were last put for. */
+    let ways: { s: number; of: Map<number, number>; for: typeof named } | undefined;
+    /** The numbers, each beside its passive, clear of it and as far as can be of the others and of the way. */
+    function badges() {
+      const size = badge();
+      const { s } = canvas.view;
+      const spot = (node: PlacedNode, way: number) => {
+        const { x, y, r } = canvas.placeOf(node);
+        const far = r * 1.25 + size + 2;
+        return { x: x + Math.cos(way) * far, y: y + Math.sin(way) * far };
+      };
+      const all = [...named.values()].flatMap((item) => (item.n && model.byId.has(item.id) ? [{ item, node: model.byId.get(item.id)! }] : []));
+      if (ways?.s !== s || ways.for !== named) {
+        ways = { s, of: new Map(), for: named };
+        const put: { x: number; y: number }[] = [];
+        for (const { node } of all) {
+          const reach = (node.r * 2 + 260) + (size * 4) / s;
+          const near = model.nodes.filter((m) => m !== node && Math.abs(m.x - node.x) < reach && Math.abs(m.y - node.y) < reach).map((m) => ({ ...canvas.placeOf(m), lit: canvas.isLit(m.id) }));
+          const joined = model.edges.filter((e) => e.a === node.id || e.b === node.id).map((e) => model.byId.get(e.a === node.id ? e.b : e.a)!).map((m) => Math.atan2(m.y - node.y, m.x - node.x));
+          const cost = (way: number) => {
+            const p = spot(node, way);
+            const over = (q: { x: number; y: number }, r: number) => Math.max(0, size + r + 1 - Math.hypot(q.x - p.x, q.y - p.y));
+            let sum = 0;
+            for (const m of near) sum += over(m, m.r) * (m.lit ? 3 : 1);
+            for (const q of put) sum += over(q, size) * 4;
+            for (const a of joined) sum += Math.max(0, 0.7 - Math.abs(Math.atan2(Math.sin(a - way), Math.cos(a - way)))) * size * 2;
+            return sum;
+          };
+          // up and to the right first
+          const way = [-1, 0, -2, -3, 1, 3, 4, 2].map((k) => (k * Math.PI) / 4).reduce((best, w) => (cost(w) < cost(best) - 0.01 ? w : best));
+          ways.of.set(node.id, way);
+          put.push(spot(node, way));
+        }
+      }
+      return all.map(({ item, node }) => ({ item, node, size, ...spot(node, ways!.of.get(node.id)!) }));
+    }
     /** The passive at a point: its number is it too. */
     const nodeAt = (x: number, y: number, reach: number) => {
-      const size = Math.min(15, Math.max(9, 8 + canvas.view.s * 24));
-      for (const { id, n } of named.values()) {
-        const node = n && model.byId.get(id);
-        if (!node) continue;
-        const p = canvas.placeOf(node);
-        const far = (p.r + size) * 0.74;
-        if (Math.hypot(p.x + far - x, p.y - far - y) <= size) return node;
-      }
+      const b = badges().find((q) => Math.hypot(q.x - x, q.y - y) <= q.size);
+      if (b) return b.node;
       const n = canvas.at(x, y, reach);
-      return n && (n.kind !== "classStart" && n.kind !== "ascStart") ? n : undefined;
+      return n && n.kind !== "classStart" && n.kind !== "ascStart" ? n : undefined;
     };
 
     // ---- the pointer
@@ -289,6 +321,8 @@ export function startTree(cards: Cards): void {
       if (!n || again) return;
       hovered(n);
       point(n, true);
+      // a finger has the card's button: a press of a mouse copies at once
+      if ((e as PointerEvent).pointerType !== "touch") cards.copy(anchor);
     });
     element.addEventListener("pointerleave", (e) => {
       if (e.pointerType === "touch" || held.size) return;
@@ -297,7 +331,7 @@ export function startTree(cards: Cards): void {
     element.addEventListener(
       "wheel",
       (e) => {
-        if (!isOpen()) {
+        if (!isOpen() && !e.ctrlKey && !e.metaKey) {
           // the page scrolls: how to zoom is said for a moment
           hint.hidden = false;
           clearTimeout(hinting);

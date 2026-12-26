@@ -83,10 +83,58 @@ export function halved({ data, w, h }) {
   return { data: out, w: hw, h: hh };
 }
 
+/** The tree without the ascendancies no guide is of: a page shows its build's alone. */
+function ofGuides(geometry, classes) {
+  const asc = geometry.asc.filter((a) => classes.some(([, name]) => a.name === name || a.id === name));
+  const to = geometry.asc.map((a) => asc.indexOf(a) + 1);
+  const n = geometry.nodes;
+  const kept = n.id.flatMap((_, i) => (!n.asc[i] || to[n.asc[i] - 1] ? [i] : []));
+  const nodes = Object.fromEntries(Object.entries(n).map(([k, list]) => [k, kept.map((i) => (k === "asc" && list[i] ? to[list[i] - 1] : list[i]))]));
+  const has = new Set(nodes.id);
+  return { ...geometry, asc, nodes, edges: geometry.edges.filter(([a, b]) => has.has(a) && has.has(b)) };
+}
+
+/** `art` with the sprites it lacks of the builds in `trees` (by ascendancy), and each one's passives drawn otherwise:
+ * `[id, on, off, hover, effect]`. */
+function withOwn(art, trees, geometry) {
+  const has = new Set(geometry.nodes.id);
+  const [images, sprites] = [[...art.images], [...art.sprites]];
+  const imageAt = new Map(images.map((i, n) => [i.path, n + 1]));
+  const keyOf = (of, [image, ...rest]) => JSON.stringify([of.images[image - 1].path, ...rest]);
+  const known = new Map(sprites.map((s, n) => [keyOf(art, s), n + 1]));
+  const own = {};
+  for (const [asc, { art: other }] of Object.entries(trees)) {
+    const number = (s) => {
+      if (!s) return 0;
+      const sprite = other.sprites[Math.abs(s) - 1];
+      const key = keyOf(other, sprite);
+      if (!known.has(key)) {
+        const image = other.images[sprite[0] - 1];
+        if (!imageAt.has(image.path)) imageAt.set(image.path, images.push(image));
+        known.set(key, sprites.push([imageAt.get(image.path), ...sprite.slice(1)]));
+      }
+      return Math.sign(s) * known.get(key);
+    };
+    const row = new Map(art.nodes.id.map((id, i) => [id, i]));
+    own[asc] = other.nodes.id.flatMap((id, i) => {
+      if (!has.has(id) || !row.has(id)) return [];
+      const cols = ["baseOn", "baseOff", "baseHover", "effect"];
+      const now = cols.map((c) => number(other.nodes[c][i]));
+      return cols.some((c, k) => keyed(art, art.nodes[c][row.get(id)]) !== keyed({ images, sprites }, now[k])) ? [[id, ...now]] : [];
+    });
+  }
+  return { art: { ...art, images, sprites }, own };
+}
+/** What sprite `s` of `art` shows. */
+const keyed = (art, s) => (s ? `${Math.sign(s)}${JSON.stringify([art.images[art.sprites[Math.abs(s) - 1][0] - 1].path, ...art.sprites[Math.abs(s) - 1].slice(1)])}` : "");
+
 /** Writes the tree of one game to `out` (public/game/<game>/tree). `raw`: what
  * ext/pobt-native/tests/guide_pictures.rs says of it; `classes`: `[class id, ascendancy]` of the guides, as they name it. */
-export async function packTree({ art, geometry, words, shifts }, { classes, out }) {
+export async function packTree(raw, { classes, out }) {
   mkdirSync(out, { recursive: true });
+  const { words, shifts } = raw;
+  const geometry = ofGuides(raw.geometry, classes);
+  const { art, own } = withOwn(raw.art, raw.own, geometry);
   const decoded = new Map();
   const pixels = (i) => {
     const img = art.images[i];
@@ -109,7 +157,10 @@ export async function packTree({ art, geometry, words, shifts }, { classes, out 
   const classArt = art.classArt.filter(([c, , , , who]) => classes.some(([own, asc]) => own === c && (!who || who === "*" || who === asc || who === idOf(asc))));
   for (const [, s, x, y] of classArt) use(s, "class", x, y);
   use(art.background, "ground");
-  for (const [x, y, s] of art.groups) use(s, "group", x, y);
+  // the art numbers the ascendancies in an order of its own
+  const ascOf = (at) => (at ? geometry.asc.findIndex((a) => a.id === art.asc[at - 1].id) + 1 : 0);
+  const groups = art.groups.filter((g) => !g[4] || ascOf(g[4]));
+  for (const [x, y, s] of groups) use(s, "group", x, y);
   const at = new Map(geometry.nodes.id.map((id, i) => [id, [geometry.nodes.x[i], geometry.nodes.y[i]]]));
   const n = art.nodes;
   const shown = n.id.flatMap((id, i) => (at.has(id) ? [i] : []));
@@ -122,7 +173,9 @@ export async function packTree({ art, geometry, words, shifts }, { classes, out 
     use(n.frameOn[i], "frame", ...p);
     use(n.effect[i], n.effect[i] < 0 ? "lit" : "effect", ...p);
   }
-  const connectors = art.connectors.filter((c) => at.has(c[0]) && at.has(c[1]));
+  for (const [id, on, off, hover, effect] of Object.values(own).flat()) for (const [s, kind] of [[on, "on"], [off, "off"], [hover, "off"], [effect, effect < 0 ? "lit" : "effect"]]) use(s, kind, ...at.get(id));
+  // in an order of its own: Path of Building's is another each time
+  const connectors = art.connectors.filter((c) => at.has(c[0]) && at.has(c[1])).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3] || a[4] - b[4]);
   // a connection is lit or not: the way a click would take is the app's
   const connArt = art.connArt.map((of, i) => (of ? [of[0], 0, of[2]].map((s, state) => (use(s, `line${Math.floor(i / 10)}${state}`), s ?? 0)) : [0, 0, 0]));
 
@@ -196,8 +249,6 @@ export async function packTree({ art, geometry, words, shifts }, { classes, out 
   const { id, x, y, t, r, hit, asc } = geometry.nodes;
   const index = new Map(n.id.map((node, i) => [node, i]));
   const art1 = (col) => id.map((node) => (index.has(node) ? as(n[col][index.get(node)]) : 0));
-  // the art numbers the ascendancies in an order of its own
-  const ascOf = (at) => (at ? geometry.asc.findIndex((a) => a.id === art.asc[at - 1].id) + 1 : 0);
   const tree = {
     key: geometry.key,
     scale: art.artScale ?? null,
@@ -207,6 +258,9 @@ export async function packTree({ art, geometry, words, shifts }, { classes, out 
     bounds: geometry.bounds,
     asc: geometry.asc.map((a) => [a.id, a.name]),
     shifts: Object.fromEntries(Object.values(shifts).flatMap((s) => (s ? [[s.id, { dx: s.dx, dy: s.dy }]] : []))),
+    // each passive that is another with an ascendancy's class
+    own: Object.fromEntries(Object.entries(own).map(([asc, list]) => [idOf(asc), list.map(([node, ...sprites]) => [node, ...sprites.map(as)])])),
+    edges: geometry.edges.map(([a, b, ...arc]) => [a, b, ...arc.map((v, i) => (i < 3 ? Math.round(v) : v))]).sort((a, b) => a[0] - b[0] || a[1] - b[1]),
     images: images.map((i) => [i.w, i.h, ...i.copies]),
     sprites: [...numbers.keys()].map((s) => {
       const c = cellOf.get(s);
@@ -216,7 +270,7 @@ export async function packTree({ art, geometry, words, shifts }, { classes, out 
     }),
     background: as(art.background),
     classArt: classArt.map(([c, s, ...rest]) => [c, as(s), ...rest]),
-    groups: art.groups.map(([gx, gy, s, half, asc]) => [gx, gy, as(s), half, ascOf(asc)]),
+    groups: groups.map(([gx, gy, s, half, asc]) => [gx, gy, as(s), half, ascOf(asc)]),
     connArt: connArt.map((of) => of.map(as)),
     nodes: { id, x, y, t, r, hit, asc, on: art1("baseOn"), off: art1("baseOff"), hover: art1("baseHover"), frameOn: art1("frameOn"), frameOff: art1("frameOff"), effect: art1("effect"), under: id.map((node) => (index.has(node) ? n.under[index.get(node)] : 0)) },
     // an orbit's art lit is mostly where it is unlit
@@ -231,14 +285,15 @@ export async function packTree({ art, geometry, words, shifts }, { classes, out 
   for (const [language, of] of Object.entries({ en: null, "zh-CN": "zh-rCN" })) {
     const texts = [];
     const known = new Map();
-    const places = id.map((node) => {
-      const { name, stats, own } = words[node];
+    const place = ({ name, stats, own }) => {
       const text = [name, plain(own["zh-rCN"].name) ?? name, plain(own["zh-rTW"].name) ?? "", ...statLines(stats, of ? own[of].stats : []).map(uncoloured)];
       const key = JSON.stringify(text);
       if (!known.has(key)) known.set(key, texts.push(text) - 1);
       return known.get(key);
-    });
-    writeFileSync(join(out, `words.${language}.json`), JSON.stringify({ of: places, texts }));
+    };
+    const places = id.map((node) => place(words[node]));
+    const others = Object.entries(raw.own).map(([asc, o]) => [idOf(asc), Object.entries(o.words).filter(([node, w]) => at.has(+node) && JSON.stringify(w) !== JSON.stringify(words[node])).map(([node, w]) => [+node, place(w)])]);
+    writeFileSync(join(out, `words.${language}.json`), JSON.stringify({ of: places, own: Object.fromEntries(others), texts }));
   }
   const kb = (f) => Math.round(statSync(join(out, f)).size / 1024);
   const files = images.flatMap((i) => i.copies.filter((c) => !c.includes("#")));

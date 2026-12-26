@@ -4,15 +4,17 @@
 import { type Detail, detailOf, type ImageUse, imageUses } from "../../../src/editor/pages/tree/detail";
 import { artNodes, type AscShift, connectorsOf, nodeAt, type PlacedNode, type TreeModel } from "../../../src/editor/pages/tree/layout";
 import { type Art, ART_SCALE, type Connector, drawHovered, type NodeSprites, type Paint, paintTree, shiftedFor, spriteExtent } from "../../../src/editor/pages/tree/paint";
+import { drawWeaponSets, edgePath, type WeaponSets } from "../../../src/editor/pages/tree/marks";
 import { fitView, type Place, type Size, toTree, zoomAbout, zoomLimits } from "../../../src/editor/pages/tree/view";
 import type { Tree } from "../lib/tree-data";
 import type { TreeImages } from "./tree-images";
 
 export type Box = { x0: number; y0: number; x1: number; y1: number };
-/** The passives taken: before this chapter, and in it. */
+/** The passives taken: before this chapter, and in it; those of a weapon set alone among them. */
 export interface Lit {
   had: Set<number>;
   now: Set<number>;
+  sets?: WeaponSets;
 }
 interface Placed extends Box {
   n: PlacedNode;
@@ -35,6 +37,13 @@ const BEYOND = 0.25;
 const WHOLE = 1400;
 const GROUND = "#0b0c0f";
 const GLOW = ["#ffb52e", "#ffe9a8"] as const;
+
+/** What is taken stands out however small the tree is: the least width of its lines and half widths of its passives, in
+ * points; the way's colours before this chapter and in it. */
+const LEAST = { line: 2.6, normal: 2.2, notable: 7 };
+/** How wide the tree's own lit lines are, in its units. */
+const LINE = 22;
+const WAY = ["#cdb27a", "#fff0c4"] as const;
 
 const meets = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 
@@ -89,6 +98,8 @@ export class TreeCanvas {
   private readonly lines: (Box & { c: Connector })[];
   private readonly groups: (Box & { g: Art["data"]["groups"][number] })[];
   private readonly uses: ImageUse[];
+  /** Everything there is to see. */
+  readonly bounds: Box;
   private sheet: Sheet | undefined;
   private layer: Sheet | undefined;
   private whole: Sheet | undefined;
@@ -119,6 +130,8 @@ export class TreeCanvas {
       return { n, s, x0: n.x - r, y0: n.y - r, x1: n.x + r, y1: n.y + r };
     });
     const moved = (asc: string | undefined) => (shift && asc === shift.id ? shift : { dx: 0, dy: 0 });
+    const main = this.nodes.filter((p) => p.n.kind !== "ascStart");
+    this.bounds = { x0: Math.min(...main.map((p) => p.x0)), y0: Math.min(...main.map((p) => p.y0)), x1: Math.max(...main.map((p) => p.x1)), y1: Math.max(...main.map((p) => p.y1)) };
     this.lines = data.connectors.map((c) => {
       const { dx, dy } = moved(model.byId.get(c[0]!)?.ascendancy);
       const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
@@ -134,6 +147,12 @@ export class TreeCanvas {
       }
       return { ...box, c };
     });
+    for (const g of data.groups) {
+      const e = art.groupAsc(g) && !(shift && art.groupAsc(g) === shift.id) ? spriteExtent(art, g[2]) : undefined;
+      if (!e) continue;
+      const b = this.bounds;
+      Object.assign(b, { x0: Math.min(b.x0, g[0] - e.hw), y0: Math.min(b.y0, g[1] - e.hh), x1: Math.max(b.x1, g[0] + e.hw), y1: Math.max(b.y1, g[1] + e.hh) });
+    }
     this.groups = data.groups.map((g) => {
       const { dx, dy } = moved(art.groupAsc(g));
       const { hw, hh } = spriteExtent(art, g[2]) ?? { hw: 0, hh: 0 };
@@ -178,7 +197,7 @@ export class TreeCanvas {
   }
   pan(dx: number, dy: number): void {
     // some of the tree stays in the view
-    const b = this.model.bounds;
+    const b = this.bounds;
     const { width, height } = this.size;
     const { x, y, s } = this.view;
     const keep = (at: number, lo: number, hi: number, side: number) => Math.min(side * 0.75 - lo * s, Math.max(side * 0.25 - hi * s, at));
@@ -228,10 +247,12 @@ export class TreeCanvas {
     const p = toTree(this.view, { x, y });
     return nodeAt(this.model, p.x, p.y, least / this.view.s);
   }
+  isLit = (id: number): boolean => this.lit.had.has(id) || this.lit.now.has(id);
   /** Where a node is on the canvas, and how large, in points. */
   placeOf(n: PlacedNode): { x: number; y: number; r: number } {
     const { x, y, s } = this.view;
-    return { x: x + n.x * s, y: y + n.y * s, r: n.r * s };
+    const taken = this.isLit(n.id);
+    return { x: x + n.x * s, y: y + n.y * s, r: Math.max(n.r * s, !taken ? 0 : n.kind === "normal" ? LEAST.normal : LEAST.notable) };
   }
 
   // ---- the drawing
@@ -300,7 +321,7 @@ export class TreeCanvas {
   }
 
   private makeWhole(): void {
-    const b = this.model.bounds;
+    const b = this.bounds;
     const s = WHOLE / (b.x1 - b.x0);
     this.whole ??= sheetOf(WHOLE, Math.round((b.y1 - b.y0) * s));
     this.whole.at = { x: -b.x0 * s, y: -b.y0 * s, s };
@@ -319,8 +340,6 @@ export class TreeCanvas {
     const both = new Set([...this.lit.had, ...this.lit.now]);
     const part = { ...data, connectors: this.lines.filter((l) => meets(l, box)).map((l) => l.c), groups: this.groups.filter((g) => meets(g, box)).map((g) => g.g) };
     const nodes = this.nodes.filter((n) => meets(n, box));
-    const b = this.model.bounds;
-    const bounds = { x0: Math.max(b.x0, box.x0), y0: Math.max(b.y0, box.y0), x1: Math.min(b.x1, box.x1), y1: Math.min(b.y1, box.y1) };
     const put = (cx: CanvasRenderingContext2D, only: { nodes: Placed[]; connectors: Connector[] } | null) => {
       cx.setTransform(at.s, 0, 0, at.s, at.x, at.y);
       cx.imageSmoothingEnabled = true;
@@ -330,7 +349,8 @@ export class TreeCanvas {
       paintTree(onto, art, {
         classId: this.classId,
         own: this.own,
-        bounds,
+        // the background goes on to the edge of the view
+        bounds: box,
         nodes: only?.nodes ?? nodes,
         on: (id) => both.has(id),
         connector: connectorsOf(this.model, both),
@@ -345,6 +365,7 @@ export class TreeCanvas {
     cx.fillStyle = GROUND;
     cx.fillRect(0, 0, canvas.width, canvas.height);
     put(cx, null);
+    this.way(cx, at, this.lit.had, both, WAY[0]);
 
     const now = this.lit.now;
     const fresh = nodes.filter((p) => now.has(p.n.id));
@@ -354,7 +375,9 @@ export class TreeCanvas {
       const { layer } = this;
       layer.cx.setTransform(1, 0, 0, 1, 0, 0);
       layer.cx.clearRect(0, 0, canvas.width, canvas.height);
-      put(layer.cx, { nodes: fresh, connectors: joins });
+      put(layer.cx, { nodes: [], connectors: joins });
+      this.way(layer.cx, at, now, both, WAY[1]);
+      put(layer.cx, { nodes: fresh, connectors: [] });
       const p = at.s / this.ratio;
       const wide = [Math.min(40, Math.max(7, p * 200)), Math.min(14, Math.max(2, p * 60))];
       GLOW.forEach((colour, i) => {
@@ -367,7 +390,60 @@ export class TreeCanvas {
       // over the glow of the lines beside them, what was there before
       put(cx, { nodes: nodes.filter((q) => this.lit.had.has(q.n.id)), connectors: [] });
     }
+    this.taken(cx, at, nodes, { ...this.art, detail, drawn });
+    if (this.lit.sets) {
+      cx.setTransform(at.s, 0, 0, at.s, at.x, at.y);
+      drawWeaponSets(cx, this.model, both, this.lit.sets, (screen, world) => (screen * this.ratio) / at.s + world);
+      cx.setTransform(1, 0, 0, 1, 0, 0);
+    }
     this.images.need(data.images, wanted, detail, drawn);
+  }
+
+  /** Where the tree's own lines are too thin to follow, a line over those between the passives taken, one of them of
+   * `of`, no thinner than can be seen. */
+  private way(cx: CanvasRenderingContext2D, at: Place, of: Set<number>, both: Set<number>, colour: string): void {
+    const least = (LEAST.line * this.ratio) / at.s;
+    if (least < LINE) return;
+    const now = this.lit.now;
+    cx.setTransform(at.s, 0, 0, at.s, at.x, at.y);
+    cx.lineCap = "round";
+    cx.lineWidth = least;
+    cx.strokeStyle = colour;
+    cx.beginPath();
+    for (const e of this.model.edges) if (both.has(e.a) && both.has(e.b) && (of === now ? now.has(e.a) || now.has(e.b) : !now.has(e.a) && !now.has(e.b))) edgePath(cx, e);
+    cx.stroke();
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  /** The passives taken again, where they are smaller than can be seen: as large as that. */
+  private taken(cx: CanvasRenderingContext2D, at: Place, nodes: Placed[], art: Art): void {
+    const point = at.s / this.ratio;
+    const onto = new Onto(cx, this.images.get);
+    const small: PlacedNode[] = [];
+    for (const { n, s } of nodes) {
+      if (!this.isLit(n.id) || n.kind === "classStart" || n.kind === "ascStart") continue;
+      const large = n.kind !== "normal";
+      const k = (large ? LEAST.notable : LEAST.normal) / (n.r * point);
+      if (k <= 1) continue;
+      if (!large) {
+        small.push(n);
+        continue;
+      }
+      cx.setTransform(at.s * k, 0, 0, at.s * k, at.x + n.x * at.s, at.y + n.y * at.s);
+      drawHovered(onto, art, s, true, 0, 0);
+    }
+    if (small.length) {
+      cx.setTransform(at.s, 0, 0, at.s, at.x, at.y);
+      cx.beginPath();
+      const r = (LEAST.normal * this.ratio) / at.s;
+      for (const n of small) {
+        cx.moveTo(n.x + r, n.y);
+        cx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      }
+      cx.fillStyle = WAY[1];
+      cx.fill();
+    }
+    cx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
   /** A node's icon as a picture's address, for its card; `better` runs once a sharper one can be made. */
