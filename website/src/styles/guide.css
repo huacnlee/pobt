@@ -127,32 +127,28 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 /* what is read in lines: room between them for the pictures of the names */
 :where(.chapter, .more) :is(p, li, dt, dd):not(.from, .key, .quiet, .of-set) { line-height: 2; }
 
-/* ---- a name: its picture, then its word; the border says what kind it is */
+/* ---- a name: its picture, then its word; a picture that is missing is a mark in the colour of its kind */
 .n { --edge: var(--trim); color: var(--bright); font-weight: 600; white-space: nowrap; }
 .scripted .n { cursor: pointer; }
-.n img, .n .mark { display: inline-block; vertical-align: -.36em; width: 1.6em; height: 1.6em; margin-right: .3em; object-fit: contain; border: 1px solid var(--edge); background: #050607; }
+.n img, .n .mark { display: inline-block; vertical-align: -.36em; width: 1.6em; height: 1.6em; margin-right: .3em; object-fit: contain; }
 .n .name { white-space: normal; }
 .n.str { --edge: var(--str); } .n.dex { --edge: var(--dex); } .n.int { --edge: var(--int); } .n.white { --edge: var(--white); }
 .n.support img, .n.support .mark, .n.passive img, .n.passive .mark { border-radius: 50%; }
 .n.unique { --edge: var(--unique); }
-/* dark and tall as the game draws them: on a lighter ground, as tall as the place is */
-.n:is(.base, .unique, .gear) img { background: #1f1d19; filter: brightness(1.8); }
+/* dark and tall as the game draws them: brighter, as tall as the place is */
+.n:is(.base, .unique, .gear) img { filter: brightness(1.9); }
 .n:is(.base, .unique, .gear):not(.big, .bare) img { width: auto; min-width: 1.1em; max-width: 2.2em; height: 2em; vertical-align: -.6em; }
 .n .mark { background: radial-gradient(circle at 35% 30%, #fff8, transparent 30%), var(--edge); }
 .scripted .n:hover .name, .n[aria-expanded='true'] .name { color: #fff6e0; }
-.n:hover img, .n[aria-expanded='true'] img { box-shadow: 0 0 0 2px var(--gold); }
-.n.gem img { border: 0; background: none; box-shadow: none; }
-.n.gem:hover img, .n.gem[aria-expanded='true'] img { filter: brightness(1.25); }
-/* pressed, a name is copied: a small mark on its picture says so */
+/* lit, not framed, where the pointer is */
+.n:hover img, .n[aria-expanded='true'] img { filter: brightness(1.25); }
+.n:is(.base, .unique, .gear):is(:hover, [aria-expanded='true']) img { filter: brightness(2.4); }
 .n { position: relative; }
-@media (hover: hover) { .copies-it:is(:hover, :focus-visible):not(.item)::after { content: ''; position: absolute; left: calc(1.6em - 11px); top: calc(100% - 15px); width: 18px; height: 18px; border: 1px solid var(--trim-hi); background: #14120d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23d8bd85' stroke-width='1.8'%3E%3Cpath d='M7 7V3h10v10h-4M3 7h10v10H3z'/%3E%3C/svg%3E") center/12px no-repeat; pointer-events: none; } }
-.n.big.copies-it:is(:hover, :focus-visible)::after { left: calc(50% - 40px); top: 50px; }
-.point .n.big.copies-it:is(:hover, :focus-visible)::after { left: -4px; top: 38px; }
 #said { position: fixed; z-index: 160; transform: translateX(-50%); padding: 2px 14px; background: var(--gold); color: var(--ink); font-weight: 700; white-space: nowrap; pointer-events: none; }
 #said:not(.on) { opacity: 0; }
 .n.term { color: inherit; font-weight: inherit; white-space: normal; text-decoration: underline dotted var(--trim-hi); text-underline-offset: 4px; }
 .n.big { display: inline-flex; flex-direction: column; align-items: center; width: 104px; font-size: 14px; font-weight: 400; line-height: 1.35; text-align: center; vertical-align: top; }
-.n.big img, .n.big .mark { width: 64px; height: 64px; margin: 0 0 8px; border-width: 2px; }
+.n.big img, .n.big .mark { width: 64px; height: 64px; margin: 0 0 8px; }
 .n.bare img, .n.bare .mark { width: 38px; height: 38px; margin: 0; display: block; }
 .n.bare .name { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .area { color: var(--gold-hi); font-weight: 700; }
@@ -312,12 +308,13 @@ html:has(#v-start:checked) [data-only='rich'], html:has(#v-rich:checked) [data-o
 #card .card-close { display: none; width: 40px; height: 40px; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--muted); }
 #card .how { margin-top: 4px; color: var(--muted); font-size: 14px; }
 .card-mods { margin: 6px 0 10px; padding: 8px 0; border-block: 1px solid var(--line); list-style: none; font-size: 14px; color: #9aa4e8; }
-.card-does { position: absolute; top: 8px; right: 8px; display: flex; }
+.card-does { position: absolute; top: 11px; right: 12px; display: flex; gap: 4px; }
 .card-head .name { margin-right: 72px; }
-#card .card-does > * { place-items: center; width: 36px; height: 36px; padding: 0; border: 0; background: none; color: var(--gold); }
+/* no higher than the name's own line: what is under it stays clear of them */
+#card .card-does > * { place-items: center; width: 26px; height: 26px; padding: 0; border: 0; background: none; color: var(--gold); }
 #card .card-does > :not(.card-close) { display: grid; }
-#card .card-does > :hover { color: #fff6e0; background: #2a2113; }
-.card-does svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+@media (hover: hover) { #card .card-does > :hover { color: #fff6e0; background: #2a2113; } }
+.card-does svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 #card .card-names { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 10px; font-size: 13px; }
 .card-names button { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--trim); }
 

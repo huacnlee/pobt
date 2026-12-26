@@ -189,7 +189,6 @@ export function startCards(market: Market): Cards {
     n.setAttribute("role", "button");
     n.setAttribute("aria-haspopup", "dialog");
     n.setAttribute("aria-expanded", "false");
-    if (copied(cards[n.dataset.ref!]!)) n.classList.add("copies-it");
     if (!n.textContent!.trim() || n.classList.contains("spot")) n.setAttribute("aria-label", cards[n.dataset.ref!]!.title);
   }
   /** Time to cross from the name to its card. */
@@ -203,6 +202,10 @@ export function startCards(market: Market): Cards {
     pressed = true;
     finger = e.pointerType === "touch";
     setTimeout(() => (pressed = false), 400);
+  });
+  // a mouse leaves no focus on a name: the next key pressed would draw a frame round it
+  document.addEventListener("mousedown", (e) => {
+    if (nameAt(e)) e.preventDefault();
   });
   document.addEventListener("pointerover", (e) => {
     if (e.pointerType === "touch" || pinned) return;
