@@ -1,8 +1,11 @@
 // What a guide's page tells its passive tree (components/TreeView.astro, scripts/tree.ts): each chapter's passives in
 // each variant, which of them it names and why, and the part of the tree it is about.
-import { shownIn, type Stage, type Variant, VARIANTS } from "../../../src/leveling/core/builds";
-import { ascendIn, takenBy } from "../../../src/leveling/core/guide-page";
+import { namesOf, shownIn, type Stage, type Variant, VARIANTS } from "../../../src/leveling/core/builds";
+import { ascendIn, setsOf, withSets } from "../../../src/leveling/core/guide-page";
 import type { Guide } from "./guides";
+
+/** The weapon sets' colours, Path of Building's WEAPONSET1 and 2: the page's words have them too (guide.css). */
+export const SET_COLOURS = ["#dd0022", "#33ff77"];
 
 /** A passive a chapter names. */
 export interface NamedNode {
@@ -16,6 +19,8 @@ export interface NamedNode {
 export interface ChapterTree {
   had: number[];
   now: number[];
+  /** Those of the two only one weapon set has. */
+  sets?: [number[], number[]];
   /** The ascendancy's: had before, and taken in this chapter. */
   ascHad: number[];
   ascNow: number[];
@@ -30,6 +35,8 @@ export interface TreeOfGuide {
   ascendancy: string;
   start: number;
   chapters: Record<string, Record<Variant, ChapterTree>>;
+  /** The weapon sets' colours. */
+  colours: string[];
   /** The passives the page names, and which they are. */
   named: [string, number][];
 }
@@ -38,7 +45,8 @@ function chapter(g: Guide, s: Stage, v: Variant): ChapterTree {
   const { b, refs, t } = g;
   const route = refs.routes[b.id]!;
   const before = b.stages[b.stages.indexOf(s) - 1];
-  const { had, now } = takenBy(b, route, s, v);
+  const { had, now } = withSets(b, route, s, v);
+  const sets = setsOf(route, s, v);
   const chosen = (x: Stage | undefined) => (x ? (route.masteries[v][x.id] ?? []).map(([node]) => node) : []);
   const [masteries, masteriesHad] = [chosen(s), chosen(before)];
   const ascended = (x: Stage | undefined) => (x ? route.ascended[x.id]! : []);
@@ -51,6 +59,7 @@ function chapter(g: Guide, s: Stage, v: Variant): ChapterTree {
   return {
     had: [...had, ...masteriesHad.filter((id) => masteries.includes(id))],
     now: [...now, ...masteries.filter((id) => !masteriesHad.includes(id))],
+    ...(sets.some((x) => x.length) && { sets }),
     ascHad: ascended(s).filter((id) => ascended(before).includes(id)),
     ascNow: ascended(s).filter((id) => !ascended(before).includes(id)),
     named: [
@@ -67,6 +76,7 @@ export const treeOf = (g: Guide, root: string): TreeOfGuide => ({
   classId: g.refs.classes[g.b.ascendancy]!.class,
   ascendancy: g.b.ascendancy,
   start: g.refs.routes[g.b.id]!.start,
-  named: Object.entries(g.refs.passives).map(([name, p]) => [name, p.node]),
+  colours: SET_COLOURS,
+  named: [...namesOf(g.b).passive].map((name) => [name, g.refs.passives[name]!.node]),
   chapters: Object.fromEntries(g.b.stages.map((s) => [s.id, Object.fromEntries(VARIANTS.map((v) => [v, chapter(g, s, v)])) as Record<Variant, ChapterTree>])),
 });

@@ -5,12 +5,30 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { pagesOf } from "../../scripts/guide-tree.mjs";
-import type { TreeOfGuide } from "../src/lib/guide-tree";
-import { readTree, type TreeFile, type WordsFile } from "../src/lib/tree-data";
+import { SET_COLOURS, type TreeOfGuide } from "../src/lib/guide-tree";
+import { readTree, type TreeFile, type WordsFile, wordsOf } from "../src/lib/tree-data";
 
 const dist = join(import.meta.dir, "../dist");
 const game = join(dist, "game");
 const json = <T>(path: string) => JSON.parse(readFileSync(path, "utf8")) as T;
+
+test("the page's words have the weapon sets' colours the tree has", () => {
+  const css = readFileSync(join(import.meta.dir, "../src/styles/guide.css"), "utf8");
+  SET_COLOURS.forEach((colour, i) => expect(css).toContain(`.s${i + 1} { --set: ${colour}; }`));
+});
+
+test.if(existsSync(join(game, "poe2/tree")))("a passive that is another for a class is that class's", () => {
+  const root = join(game, "poe2/tree");
+  const file = json<TreeFile>(join(root, "tree.json"));
+  const words = json<WordsFile>(join(root, "words.en.json"));
+  const of = (ascendancy: string) => {
+    const tree = readTree(file, "", ascendancy);
+    return [wordsOf(words, file, tree.ascendancy)(11037)?.[0], tree.art.byNode.get(11037)!.baseOn] as const;
+  };
+  const [ranger, duelist] = [of("Deadeye"), of("Master at Arms")];
+  expect([ranger[0], duelist[0]]).toEqual(["Volatile Catalyst", "Combatant"]);
+  expect(duelist[1]).not.toBe(ranger[1]);
+});
 
 test("images laid out on a page keep clear of each other and of its edge", () => {
   const items = Array.from({ length: 900 }, (_, i) => ({ w: 20 + ((i * 37) % 90), h: 15 + ((i * 53) % 70), x: (i % 30) * 100, y: Math.floor(i / 30) * 100 }));
@@ -37,7 +55,11 @@ for (const g of existsSync(game) ? ["poe1", "poe2"] : []) {
   describe(g, () => {
     test("every image and its smaller copies are there, at their sizes", async () => {
       // what a page loads before the tree shows, and the most one image of it takes
-      for (const f of readdirSync(root)) expect(statSync(join(root, f)).size, f).toBeLessThan(720 * 1024);
+      for (const f of readdirSync(root)) {
+        // the numbers are sent packed
+        const size = f.endsWith(".json") ? Bun.gzipSync(readFileSync(join(root, f))).length : statSync(join(root, f)).size;
+        expect(size, f).toBeLessThan((f.endsWith(".json") ? 300 : 720) * 1024);
+      }
       const sizes = new Map<string, { width: number; height: number }>();
       for (const name of readdirSync(root).filter((f) => f.endsWith(".webp"))) {
         const { width, height } = await sharp(join(root, name)).metadata();
@@ -77,12 +99,16 @@ for (const g of existsSync(game) ? ["poe1", "poe2"] : []) {
           const guide = JSON.parse(/id="tree-data">(.*?)<\/script>/s.exec(html)![1]!) as TreeOfGuide;
           const tree = readTree(file, "", guide.ascendancy);
           const has = (ids: number[]) => expect(ids.filter((n) => !tree.art.byNode.has(n))).toEqual([]);
+          // the other ascendancies are not on the page
+          expect(new Set(tree.model.nodes.flatMap((n) => (n.ascendancy ? [n.ascendancy] : [])))).toEqual(new Set([tree.ascendancy]));
           has([guide.start, ...guide.named.map(([, n]) => n)]);
           for (const [stage, of] of Object.entries(guide.chapters))
             for (const [variant, c] of Object.entries(of)) {
               has([...c.had, ...c.now, ...c.ascHad, ...c.ascNow, ...c.joints, ...c.named.map((n) => n.id)]);
               expect(c.now.filter((n) => c.had.includes(n))).toEqual([]);
               for (const n of [...c.ascHad, ...c.ascNow]) expect(tree.model.byId.get(n)!.ascendancy).toBe(tree.ascendancy);
+              // the weapon sets' passives are among the chapter's
+              for (const n of c.sets?.flat() ?? []) expect([...c.had, ...c.now]).toContain(n);
               expect(html).toContain(`data-stage="${stage}"`);
               expect(["start", "rich"]).toContain(variant);
             }

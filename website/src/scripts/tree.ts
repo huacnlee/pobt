@@ -143,7 +143,7 @@ export function startTree(cards: Cards): void {
       const c = chapter!;
       named = new Map(c.named.map((n) => [n.id, n]));
       const start = c.ascHad.length + c.ascNow.length && ascStart !== undefined ? [ascStart] : [];
-      canvas.light({ had: new Set([guide.start, ...start, ...c.had, ...c.ascHad]), now: new Set([...c.now, ...c.ascNow]) });
+      canvas.light({ had: new Set([guide.start, ...start, ...c.had, ...c.ascHad]), now: new Set([...c.now, ...c.ascNow]), sets: c.sets && { colours: guide.colours, of: new Map(c.sets.flatMap((ids, i) => ids.map((id) => [id, i + 1] as const))) } });
       const ascend = buttons.find((b) => b.dataset.view === "ascend")!;
       ascend.hidden = !start.length;
     };
