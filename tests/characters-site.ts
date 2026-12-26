@@ -1,11 +1,13 @@
 // The accounts' sites, stood in for inside the app: their calls answer at once, which a test's own stand-ins (promises)
 // cannot. One character, Exile, a level higher each time its account is read; made the builds folder's One.
 import { writeFile } from "fs/promises";
-import { homedir } from "os";
+import { Storage } from "nsh";
 import { Pob } from "pobt/native";
+import { FOLDER } from "./folder";
 
+const folder = await Storage.getItem(FOLDER);
 /** What was asked of the sites, in order: a file, for the test to read. */
-export const ASKED = `${homedir().replace(/\\/g, "/")}/.pobt-test/asked.json`;
+const ASKED = `${folder}/asked.json`;
 const asked: string[] = [];
 
 const site = Pob as unknown as Record<string, unknown>;
@@ -28,7 +30,7 @@ site.accountStart = (kind: string, json: string) => {
   asked.push(kind === "export" ? `export ${character.name} ${character.level}` : `characters ${account.name}`);
   void writeFile(ASKED, JSON.stringify(asked));
   let result: unknown;
-  if (kind === "export") result = { code: Pob.readBuildFile(`${homedir().replace(/\\/g, "/")}/.pobt-test/builds/One.xml`), untranslated: 0, missing: [] };
+  if (kind === "export") result = { code: Pob.readBuildFile(`${folder}/builds/One.xml`), untranslated: 0, missing: [] };
   else {
     kept = [read(account)];
     result = kept[0];
