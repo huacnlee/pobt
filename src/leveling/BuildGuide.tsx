@@ -178,6 +178,7 @@ const targetName = (k: TargetKey): string => {
   if (k === "energyShield") return t("leveling.build.energyShield");
   if (k === "suppress") return t("leveling.build.suppress");
   if (k === "mana") return t("leveling.build.mana");
+  if (k === "manaUses") return t("leveling.build.manaUses");
   if (k === "accuracyOverLife") return t("leveling.build.accuracyOverLife");
   return t("leveling.build.dps");
 };
