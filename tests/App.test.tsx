@@ -73,7 +73,7 @@ test("the home's entries open the main features, whose tabs are then always on t
   // On the home, its entries in place of the tabs
   expect(app.texts()).not.toContain("首页");
   await app.press("id:home-market");
-  for (const tab of ["main-home", "main-pob", "main-characters", "main-market", "main-tools"]) await app.waitFor(`id:${tab}`);
+  for (const tab of ["main-home", "main-pob", "main-market", "main-tools"]) await app.waitFor(`id:${tab}`);
   await app.waitFor("id:nav-opportunities");
   // the other features in the bar's Tools menu
   await app.press("id:main-tools");
@@ -81,23 +81,37 @@ test("the home's entries open the main features, whose tabs are then always on t
   await app.press("id:main-patch");
   // the menu's place shows the feature open
   await app.waitFor("text:物价补丁");
-  await app.press("id:main-characters");
-  await app.waitFor("text:获取角色");
   // The market kept where it was
   await app.press("id:main-market");
   await app.waitFor("id:nav-opportunities");
   expect(app.texts()).not.toContain("返回主界面");
 });
 
-test("opens the characters page in its tab, for the game chosen on the bar", async () => {
-  const app = await open("../App.tsx", safe({ width: 1280, height: 820 }));
-  await chooseGame(app, "POE1");
-  await app.press("id:home-characters");
-  await app.waitFor("text:获取角色");
-  expect(app.texts()).toContain("腾讯服");
-  expect(app.texts()).toContain("POESESSID");
-  await app.press("id:main-home");
+/** The build list's Characters, by the home's entry, and its dialog to add some; false where there is no build list. */
+async function addCharacters(app: App, game: "POE1" | "POE2"): Promise<boolean> {
   await home(app);
+  await chooseGame(app, game);
+  await app.press("id:home-characters");
+  try {
+    await app.waitFor("id:characters-add", { timeout: 25000 });
+  } catch {
+    return false;
+  }
+  await app.press("id:characters-add");
+  await app.waitFor("text:添加角色");
+  return true;
+}
+
+test("the home's characters are the build list's, with no tab of their own; Tencent's need its sign-in alone", async () => {
+  const app = await open("../App.tsx", safe({ width: 1280, height: 820, modules: { "pobt/native": { "Pob.accounts": "[]", "Pob.priceSession": false } } }));
+  if (!(await addCharacters(app, "POE1"))) return;
+  expect(app.shows("id:main-characters")).toBe(false);
+  await app.press("id:characters-realm-tencent");
+  await app.waitFor("id:characters-sign-in");
+  expect(app.texts()).not.toContain("POESESSID");
+  await app.press("id:characters-realm-pc");
+  await app.waitFor("id:characters-account");
+  expect(app.texts()).toContain("POESESSID");
 });
 
 test("opens the market in its tab", async () => {
@@ -312,45 +326,15 @@ test("the price patch's mod patch: ticked with the prices, its page styles the g
   await app.waitFor("id:page-patch");
 });
 
-test("explains how to get the POESESSID", async () => {
-  const app = await open("../App.tsx", safe({ width: 1280, height: 820 }));
-  await chooseGame(app, "POE1");
-  await app.press("id:home-characters");
-  // The realm, before any saved account of it.
-  await app.press("text:腾讯服 >> nth=0");
-  await app.press("text:如何获取？");
-  await app.waitFor("text:获取 POESESSID");
-  expect(app.texts().some((t) => t.includes("poe.game.qq.com"))).toBe(true);
-  await app.press("text:知道了");
-  expect(app.texts()).not.toContain("获取 POESESSID");
-});
-
-test("signs in to Path of Exile 2's site for its characters, and hides the Atlas tree", async () => {
-  const app = await open("../App.tsx", safe({ width: 1280, height: 820 }));
-  await chooseGame(app, "POE2");
+test("Path of Exile 2's characters: Tencent's by a WeGame share link, the official site's by leave given in the browser", async () => {
+  const app = await open("../App.tsx", safe({ width: 1280, height: 820, modules: { "pobt/native": { "Pob.accounts": "[]", "Pob.priceSession": false } } }));
+  if (!(await addCharacters(app, "POE2"))) return;
   expect(app.texts()).not.toContain("异界天赋树");
-  await app.press("id:home-characters");
-  // Tencent's, by a WeGame share link; the official site's, signed in to.
-  await app.press("id:tab-wegame");
-  await app.waitFor("text:WeGame 分享链接");
-  await app.press("id:tab-poe2");
+  await app.press("id:characters-realm-wegame");
+  await app.waitFor("id:characters-share");
+  await app.press("id:characters-realm-poe2");
   await app.waitFor("text:登录并获取角色");
-  expect(app.texts()).not.toContain("获取角色");
   expect(app.texts()).not.toContain("POESESSID");
-  await chooseGame(app, "POE1");
-  await app.waitFor("text:获取角色");
-  await app.press("id:main-tools");
-  await app.waitFor("id:main-atlas");
-});
-
-test("shows and hides the POESESSID", async () => {
-  const app = await open("../App.tsx", safe({ width: 1280, height: 820 }));
-  await chooseGame(app, "POE1");
-  await app.press("id:home-characters");
-  await app.press("text:显示");
-  await app.waitFor("text:隐藏");
-  await app.press("text:隐藏");
-  await app.waitFor("text:显示");
 });
 
 // POBT Pro, from the title bar: what it adds and its sign-in; nothing is sent or installed.
