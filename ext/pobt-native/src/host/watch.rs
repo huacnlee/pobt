@@ -141,7 +141,7 @@ fn work_on(work: Work) -> Result<Json, String> {
             let shared = Shared::new();
             shared.translate.store(false, Ordering::SeqCst);
             let l = Lua::new().ok_or("cannot create a Lua state")?;
-            enter(l, &work.pob_dir, &shared);
+            enter(l, &work.pob_dir, &shared)?;
             let out = calculate_in(l, &work.pob_dir, &shared, work.source, &work.place, &work.guide);
             HOST.with(|h| *h.borrow_mut() = None);
             l.close();

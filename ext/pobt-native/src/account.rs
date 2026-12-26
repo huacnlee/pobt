@@ -470,16 +470,6 @@ fn set_step(step: &str) {
     }
 }
 
-/// A job that cannot start, failed with `error` at once; false while one runs.
-pub fn fail(kind: &str, error: &str) -> bool {
-    let mut job = JOB.lock().unwrap();
-    if job.as_ref().is_some_and(|p| p.state == "running") {
-        return false;
-    }
-    *job = Some(Progress { kind: kind.into(), state: "failed".into(), error: error.into(), ..Default::default() });
-    true
-}
-
 /// Starts a job, `characters` or `export`, in the background; false while
 /// one runs.
 pub fn start(kind: &str, request: Request) -> bool {
@@ -1110,7 +1100,7 @@ mod tests {
 
     /// A Path of Exile 2 character, as its API gives it, made a build by the
     /// Path of Building 2 of `POB2_DIR`. Ignored by default: it runs the
-    /// whole of POB, and changes the process's folder.
+    /// whole of POB.
     #[test]
     #[ignore = "runs the whole of POB 2"]
     fn exports_a_poe2_character() {
@@ -1140,7 +1130,7 @@ mod tests {
 
     /// A Tencent character, its items in Chinese, made a build by the POB of
     /// `POB_DIR`, whose code holds them in English. Ignored by default: it
-    /// runs the whole of POB, and changes the process's folder.
+    /// runs the whole of POB.
     #[test]
     #[ignore = "runs the whole of POB"]
     fn exports_a_tencent_character() {

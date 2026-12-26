@@ -19,6 +19,8 @@ use std::{
 pub type lua_State = c_void;
 pub type lua_CFunction = unsafe extern "C" fn(*mut lua_State) -> c_int;
 
+pub type lua_Reader = unsafe extern "C" fn(*mut lua_State, *mut c_void, *mut usize) -> *const c_char;
+
 pub const LUA_REGISTRYINDEX: c_int = -10000;
 pub const LUA_GLOBALSINDEX: c_int = -10002;
 pub const LUA_MULTRET: c_int = -1;
@@ -80,6 +82,7 @@ lua_api! {
     lua_close: fn(*mut lua_State);
     luaL_loadbuffer: fn(*mut lua_State, *const c_char, usize, *const c_char) -> c_int;
     luaL_loadfile: fn(*mut lua_State, *const c_char) -> c_int;
+    lua_load: fn(*mut lua_State, lua_Reader, *mut c_void, *const c_char) -> c_int;
     lua_pcall: fn(*mut lua_State, c_int, c_int, c_int) -> c_int;
     lua_gettop: fn(*mut lua_State) -> c_int;
     lua_settop: fn(*mut lua_State, c_int);
@@ -330,6 +333,42 @@ impl Lua {
             return Err(msg);
         }
         Ok(())
+    }
+
+    /// `load` for the file at `path`, a piece at a time as Lua's own `loadfile` reads it: POB's data files are many
+    /// megabytes.
+    pub fn load_file(self, path: &Path, name: &str) -> Result<(), String> {
+        use std::io::Read;
+        struct Pieces {
+            file: std::fs::File,
+            piece: Box<[u8]>,
+            begun: bool,
+            failed: Option<std::io::Error>,
+        }
+        unsafe extern "C" fn next(_: *mut lua_State, data: *mut c_void, size: *mut usize) -> *const c_char {
+            let p = unsafe { &mut *(data as *mut Pieces) };
+            // room before the first piece, for a first line that is not Lua ("#@") to be made a comment
+            let n = p.file.read(&mut p.piece[2..]).unwrap_or_else(|e| {
+                p.failed = Some(e);
+                0
+            });
+            let from = if !p.begun && n > 0 && p.piece[2] == b'#' { 0 } else { 2 };
+            p.begun = true;
+            unsafe { *size = if n == 0 { 0 } else { n + 2 - from } };
+            p.piece[from..].as_ptr() as *const c_char
+        }
+        let cannot = |e: std::io::Error| format!("cannot open {name}: {e}");
+        let file = std::fs::File::open(path).map_err(cannot)?;
+        let mut pieces = Pieces { file, piece: vec![b'-'; 64 << 10].into(), begun: false, failed: None };
+        let chunk = CString::new(format!("@{name}")).unwrap();
+        let rc = unsafe { (api().lua_load)(self.0, next, &raw mut pieces as *mut c_void, chunk.as_ptr()) };
+        let failed = pieces.failed.map(cannot);
+        if rc == 0 && failed.is_none() {
+            return Ok(());
+        }
+        let msg = failed.or_else(|| self.string(-1)).unwrap_or_default();
+        self.pop(1);
+        Err(msg)
     }
 
     /// Calls the function below `nargs` arguments with a traceback handler.

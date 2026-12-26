@@ -576,15 +576,8 @@ impl Pob {
     }
 
     /// The text of the build file at `path` (POBT_BUILD, for development and tests), or "" when it cannot be read.
-    /// A relative path is taken from the folder POBT started in, even once `service_start` has moved the process into
-    /// POB's folder.
     pub fn read_build_file(path: String) -> String {
-        let p = std::path::PathBuf::from(&path);
-        let p = match host::service::FIRST_DIR.get() {
-            Some(dir) if p.is_relative() => dir.join(p),
-            _ => p,
-        };
-        std::fs::read_to_string(p).unwrap_or_default()
+        std::fs::read_to_string(path).unwrap_or_default()
     }
 
     /// Where the build screens' Path of Building stands, as JSON `{ state: "idle" | "loading" | "ready" | "failed",
@@ -1147,14 +1140,6 @@ impl Pob {
     /// runs; `account_progress` says how it goes.
     pub fn account_start(kind: String, json: String) -> bool {
         let Ok(request) = serde_json::from_str::<account::Request>(&json) else { return false };
-        if kind == "export" {
-            // A POB of its own, beside the build screens' (either game's); the classic one of the other game, drawing
-            // its frames, needs the process's folder all along.
-            let busy = session().is_some() && lua::loaded_from().is_some_and(|d| d != std::path::Path::new(&request.pob_dir));
-            if busy {
-                return account::fail(&kind, "restart");
-            }
-        }
         account::start(&kind, request)
     }
 

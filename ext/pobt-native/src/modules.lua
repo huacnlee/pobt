@@ -8,22 +8,6 @@ local native = ...
 -- Native modules built for another Lua cannot load into this one.
 package.cpath = ""
 
--- POB's LuaJIT skips a first line starting with "#" (POB's "#@" header);
--- this one takes only "#!".
-local loadfileLua = loadfile
-function loadfile(name)
-	local f = name and io.open(name, "rb")
-	if not f then
-		return loadfileLua(name)
-	end
-	local code = f:read("*a")
-	f:close()
-	if code:sub(1, 1) == "#" then
-		code = "--" .. code
-	end
-	return loadstring(code, "@" .. name)
-end
-
 -- lcurl
 
 local curl = setmetatable({ }, {

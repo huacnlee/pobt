@@ -3,7 +3,7 @@
 // the process's working directory, which was the other game's by then, downloaded its update there, and the next start
 // put it in. On two copies of `POB2_DIR`, in the temporary folder, that differ in their address and in one file
 // (`Data/Whose.lua`), and an update server of the test's own: skipped without it (or `POB_DIR`).
-use pobt_native::{host::{export, service::{request, start, status}}, settings::update_copy};
+use pobt_native::{host::{self, Shared, export, service::{request, start, status}}, settings::{Game, update_copy}};
 use serde_json::json;
 use std::{
     collections::HashMap,
@@ -97,9 +97,10 @@ fn copy(from: &Path, name: &str, server: &Server, root: &str, online: u32) -> Pa
             }
         }
     }
-    // a folder of its own for each test: a process keeps the DLLs it loaded from one
+    // a folder of its own for each test: a process keeps the DLLs it loaded from one; named as many are, which no code
+    // page of Windows holds all of
     static COPIES: AtomicUsize = AtomicUsize::new(0);
-    let to = std::env::temp_dir().join(format!("pobt-update-{}-{}{name}", std::process::id(), COPIES.fetch_add(1, Ordering::Relaxed)));
+    let to = std::env::temp_dir().join(format!("pobt-update-{}-{}{name}-流放之路 패스 é", std::process::id(), COPIES.fetch_add(1, Ordering::Relaxed)));
     files(from, &to);
     std::fs::write(to.join("manifest.xml"), manifest(root, name, 1)).unwrap();
     std::fs::write(to.join("Data/Whose.lua"), whose(name, 1)).unwrap();
@@ -206,11 +207,17 @@ fn switching_while_it_checks() {
 fn exporting_beside_the_other_game() {
     let Some(two) = two() else { return };
     ready(&two.b);
-    let char = json!({
-        "name": "Other", "class": "Witch", "level": 10, "league": "Standard", "equipment": [], "skills": [], "jewels": [],
-        "passives": { "hashes": [], "specialisations": {}, "skill_overrides": {}, "jewel_data": {}, "quest_stats": [] },
-    });
-    export(two.a.clone(), "Other".into(), char.to_string(), String::new(), String::new(), |_| {}).unwrap();
+    // as each game's site gives one
+    let (char, items, passives) = if two.a.join(Game::Poe2.exe()).is_file() {
+        let passives = json!({ "hashes": [], "specialisations": {}, "skill_overrides": {}, "jewel_data": {}, "quest_stats": [] });
+        let char = json!({ "name": "Other", "class": "Witch", "level": 10, "league": "Standard", "equipment": [], "skills": [], "jewels": [], "passives": passives });
+        (char, String::new(), String::new())
+    } else {
+        let char = json!({ "name": "Other", "class": "Witch", "classId": 3, "ascendancyClass": 0, "level": 10, "league": "Standard" });
+        let passives = json!({ "hashes": [], "items": [], "mastery_effects": {}, "jewel_data": {} });
+        (char, json!({ "items": [] }).to_string(), passives.to_string())
+    };
+    export(two.a.clone(), "Other".into(), char.to_string(), items, passives, |_| {}).unwrap();
     two.b_is_its_own();
 }
 
@@ -227,6 +234,73 @@ fn its_own_update_goes_in() {
     assert_eq!(std::fs::read_to_string(two.a.join("Data/Whose.lua")).unwrap(), whose("a", 2));
     ready(&two.a);
     assert_eq!(ask("pobUpdate")["version"], "2");
+}
+
+/// The other game's update, whole, as an older POBT left it in the folder `dir`.
+fn leave_the_others(dir: &Path, two: &Two) {
+    let d = dir.display().to_string().replace('\\', "/");
+    let other = [Game::Poe1, Game::Poe2].into_iter().find(|g| !dir.join(g.exe()).is_file()).unwrap();
+    let text = two.server.files.lock().unwrap()["/a/manifest.xml"].clone();
+    let exe = format!("<File name=\"{}\" part=\"runtime\" sha1=\"1\"/></PoBVersion>", other.exe().replace(' ', "{space}"));
+    let update = dir.join("Update");
+    std::fs::write(update.join("manifest.xml"), String::from_utf8(text).unwrap().replace("</PoBVersion>", &exe)).unwrap();
+    std::fs::write(update.join("Data{slash}Whose.lua"), whose("a", 2)).unwrap();
+    let ops = format!("move \"{d}/Update/Data{{slash}}Whose.lua\" \"{d}/Data/Whose.lua\"\nmove \"{d}/Update/manifest.xml\" \"{d}/manifest.xml\"");
+    std::fs::write(update.join("opFile.txt"), ops).unwrap();
+}
+
+/// What an older POBT left of the other game's update is thrown away at the first start after POBT's own update: that
+/// Path of Building runs as it was, and the builds kept in its folder stay.
+#[test]
+fn what_an_older_pobt_left_is_thrown_away() {
+    let Some(two) = two() else { return };
+    let build = two.b.join("Builds/Mine.xml");
+    std::fs::create_dir_all(build.parent().unwrap()).unwrap();
+    std::fs::write(&build, "<PathOfBuilding/>").unwrap();
+    leave_the_others(&two.b, &two);
+    ready(&two.b);
+    let read = |file: &str| std::fs::read_to_string(two.b.join(file)).unwrap();
+    assert_eq!(read("Data/Whose.lua"), whose("b", 1));
+    assert!(read("manifest.xml").contains("/b/"));
+    assert!(!two.b.join("Update/opFile.txt").exists() && !two.b.join("Update/manifest.xml").exists());
+    assert_eq!(std::fs::read_to_string(&build).unwrap(), "<PathOfBuilding/>");
+}
+
+/// The classic window's Update button puts in the update of its own folder, and none of the other game's.
+#[test]
+fn the_classic_ones_button() {
+    let Some(two) = two() else { return };
+    two.server.hold(None);
+    let classic = Shared::new();
+    let thread = host::start(two.a.clone(), classic.clone()).unwrap();
+    let ask = |code: &str| {
+        let before = classic.reports.lock().unwrap().len();
+        classic.run_lua.lock().unwrap().push(format!("__sg.Report(tostring({code}))"));
+        until(code, || classic.reports.lock().unwrap().len() > before);
+        classic.reports.lock().unwrap().last().unwrap().clone()
+    };
+    until("the classic one", || classic.loaded.load(Ordering::SeqCst));
+    until("the update", || ask("launch.updateAvailable") == "normal");
+    let session = classic.session.load(Ordering::SeqCst);
+    classic.run_lua.lock().unwrap().push("launch:ApplyUpdate(launch.updateAvailable)".into());
+    until("the classic one again", || classic.session.load(Ordering::SeqCst) > session);
+    until("its new version", || ask("launch.versionNumber") == "2");
+    let read = |file: &str| std::fs::read_to_string(two.a.join(file)).unwrap();
+    assert_eq!(read("Data/Whose.lua"), whose("a", 2));
+
+    // the other game's, waiting there: the button says why not, and nothing of it goes in
+    let own = read("manifest.xml");
+    leave_the_others(&two.a, &two);
+    std::fs::write(two.a.join("Data/Whose.lua"), whose("a", 3)).unwrap();
+    let session = classic.session.load(Ordering::SeqCst);
+    classic.run_lua.lock().unwrap().push("launch.updateAvailable = 'normal' launch:ApplyUpdate('normal')".into());
+    let said = ask("launch.promptMsg");
+    assert!(said.contains("it is for"), "{said}");
+    assert_eq!(ask("launch.updateAvailable"), "nil");
+    assert_eq!((read("Data/Whose.lua"), read("manifest.xml")), (whose("a", 3), own));
+    assert_eq!(classic.session.load(Ordering::SeqCst), session);
+    classic.quit.store(true, Ordering::SeqCst);
+    until("the classic one to quit", || thread.is_finished());
 }
 
 /// The Path of Building a test runs on, the user's own maybe, is never looked up or updated, though the test asks:
