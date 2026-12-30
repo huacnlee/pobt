@@ -239,6 +239,86 @@ static const luaL_Reg NATIVE[] = {{"Read", n_read}, {"Compile", n_compile}, {"Wr
   {"Rename", n_rename}, {"MakeDir", n_mkdir}, {"List", n_list}, {"GetTime", n_now}, {"Log", n_log},
   {"Deflate", n_deflate}, {"Inflate", n_inflate}, {0, 0}};
 
+// Lua's memory. POB makes millions of tables and strings, and Lua says how large what it frees was: blocks come from
+// lists by their size, cut from larger pieces, which the C library's allocator is several times slower at. Sizes go by
+// 8 bytes to 512, then by quarters of a power of two to 256 KB.
+#define SMALL 512
+#define LARGE (256 << 10)
+#define PIECE (1 << 20)
+static void *freed[64 + 1 + 40];
+static char *piece, *piece_end;
+
+static size_t class_of(size_t n, size_t *size) {
+  if (n <= SMALL) {
+    size_t c = (n + 7) / 8;
+    *size = c * 8;
+    return c;
+  }
+  int top = 31 - __builtin_clz((uint32_t)n - 1);
+  size_t quarter = (size_t)1 << (top - 2), over = (n - 1 - ((size_t)1 << top)) / quarter;
+  *size = ((size_t)1 << top) + (over + 1) * quarter;
+  return 65 + (top - 9) * 4 + over;
+}
+
+static void *take(size_t n) {
+  size_t size, c = class_of(n, &size);
+  void *p = freed[c];
+  if (p) {
+    freed[c] = *(void **)p;
+    return p;
+  }
+  if ((size_t)(piece_end - piece) < size) {
+    // what is left of the last piece goes to the lists
+    while (piece_end - piece >= 8) {
+      size_t left = piece_end - piece;
+      if (left > SMALL) left = SMALL;
+      *(void **)piece = freed[left / 8];
+      freed[left / 8] = piece;
+      piece += left / 8 * 8;
+    }
+    piece = malloc(PIECE);
+    if (!piece) {
+      piece_end = NULL;
+      return NULL;
+    }
+    piece_end = piece + PIECE;
+  }
+  p = piece;
+  piece += size;
+  return p;
+}
+
+static void give(void *p, size_t n) {
+  size_t size, c = class_of(n, &size);
+  *(void **)p = freed[c];
+  freed[c] = p;
+}
+
+static void *memory(void *ud, void *p, size_t was, size_t n) {
+  (void)ud;
+  if (!p) was = 0;
+  if (was > LARGE && n > LARGE) return realloc(p, n);
+  if (was && n && was <= LARGE && n <= LARGE) {
+    size_t a, b;
+    if (class_of(was, &a) == class_of(n, &b)) return p;
+  }
+  void *out = NULL;
+  if (n) {
+    out = n > LARGE ? malloc(n) : take(n);
+    if (!out) return NULL;
+    if (was) memcpy(out, p, was < n ? was : n);
+  }
+  if (was > LARGE) free(p);
+  else if (was) give(p, was);
+  return out;
+}
+
+static int panic(lua_State *l) {
+  const char *why = lua_tostring(l, -1);
+  if (why) host_log(why, strlen(why));
+  return 0;
+}
+
 static int traceback(lua_State *l) {
   luaL_traceback(l, l, lua_tostring(l, 1), 1);
   return 1;
@@ -248,8 +328,9 @@ EXPORT(alloc) void *pobt_alloc(size_t n) { return malloc(n); }
 EXPORT(release) void pobt_release(void *p) { free(p); }
 
 EXPORT(open) int pobt_open(void) {
-  L = luaL_newstate();
+  L = lua_newstate(memory, NULL);
   if (!L) return 0;
+  lua_atpanic(L, panic);
   luaL_openlibs(L);
   luaL_newlib(L, BIT);
   lua_pushvalue(L, -1);
