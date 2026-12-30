@@ -6,6 +6,7 @@ import { Button, confirm, Icon, Modal, Select, Text, toast } from "../ui";
 import { t, tr } from "./i18n";
 import { share, shareSites } from "./pages/overview/data";
 import { build, exportCode, service } from "./session";
+import { ON_WEB, webLink } from "../on-web";
 
 const fill = (text: string, ...args: (string | number)[]) => args.reduce<string>((s, a, i) => s.replace(`{${i}}`, String(a)), text);
 
@@ -27,6 +28,10 @@ export function ShareDialog(props: { onClose: () => void }) {
     nsmetry.track("build_code_copy", { game: service.game() ?? "" });
     copied.set(true);
     setTimeout(() => copied.set(false), 1500);
+  };
+  const copyLink = async () => {
+    await Clipboard.writeText(webLink(service.game() ?? "poe1", await exportCode()));
+    toast(t("ovShared"));
   };
   const upload = async () => {
     const id = site();
@@ -68,9 +73,17 @@ export function ShareDialog(props: { onClose: () => void }) {
           <Text variant="label" tone="muted">
             {t("copyCode")}
           </Text>
-          <View class="flex-row">
+          <View class="flex-row gap-2">
             <Button label={copied() ? t("copied") : t("copyCode")} icon="copy" onPress={() => void copy()} />
+            <If when={ON_WEB}>
+              <Button label={t("copyWebLink")} icon="link" onPress={() => void copyLink()} />
+            </If>
           </View>
+          <If when={ON_WEB}>
+            <Text variant="caption" tone="muted">
+              {t("webLinkHint")}
+            </Text>
+          </If>
         </View>
         {/* POB's Share: published on a site */}
         <View class="gap-1.5">

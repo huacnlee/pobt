@@ -5,6 +5,7 @@
 
 pub mod art;
 pub mod elevate;
+pub mod escapes;
 mod filters;
 pub mod account;
 pub mod ai;

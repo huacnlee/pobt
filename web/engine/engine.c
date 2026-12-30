@@ -131,28 +131,37 @@ static int n_deflate(lua_State *l) {
   return bad ? 0 : 1;
 }
 
-static int n_inflate(lua_State *l) {
-  size_t n;
-  const char *data = luaL_checklstring(l, 1, &n);
+// `data` (zlib or gzip, by its header) inflated, to free; NULL when it is not whole.
+static char *inflated(const char *data, size_t n, size_t *size) {
   z_stream z = {0};
   z.next_in = (Bytef *)data;
   z.avail_in = n;
-  // zlib or gzip, by its header
-  if (inflateInit2(&z, 15 + 32)) return 0;
-  size_t room = n * 4 + 1024, size = 0;
+  if (inflateInit2(&z, 15 + 32)) return NULL;
+  size_t room = n * 4 + 1024;
   char *out = malloc(room);
   int r;
+  *size = 0;
   do {
-    if (size == room) out = realloc(out, room *= 2);
-    z.next_out = (Bytef *)out + size;
-    z.avail_out = room - size;
+    if (*size == room) out = realloc(out, room *= 2);
+    z.next_out = (Bytef *)out + *size;
+    z.avail_out = room - *size;
     r = inflate(&z, Z_NO_FLUSH);
-    size = room - z.avail_out;
-  } while (r == Z_OK && (z.avail_in || !z.avail_out) && size < (128u << 20));
+    *size = room - z.avail_out;
+  } while (r == Z_OK && (z.avail_in || !z.avail_out) && *size < (128u << 20));
   inflateEnd(&z);
-  if (r == Z_STREAM_END) lua_pushlstring(l, out, size);
+  if (r == Z_STREAM_END) return out;
   free(out);
-  return r == Z_STREAM_END ? 1 : 0;
+  return NULL;
+}
+
+static int n_inflate(lua_State *l) {
+  size_t n, size;
+  const char *data = luaL_checklstring(l, 1, &n);
+  char *out = inflated(data, n, &size);
+  if (!out) return 0;
+  lua_pushlstring(l, out, size);
+  free(out);
+  return 1;
 }
 
 // LuaJIT's `bit`: 32 bits, signed answers.
@@ -378,4 +387,17 @@ EXPORT(length) size_t pobt_length(void) {
   size_t n = 0;
   lua_tolstring(L, -1, &n);
   return n;
+}
+
+// The page's own use of zlib, for a file POB opens while its Lua runs, where the browser's (asynchronous) is no use:
+// the data inflated, to release, its size before it; NULL when it is not whole.
+EXPORT(inflate) char *pobt_inflate(const char *data, size_t n) {
+  size_t size;
+  char *out = inflated(data, n, &size);
+  if (!out) return NULL;
+  char *p = malloc(size + 8);
+  *(uint32_t *)p = size;
+  memcpy(p + 8, out, size);
+  free(out);
+  return p;
 }

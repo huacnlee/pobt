@@ -3,6 +3,7 @@
 // were in. A compass comes from poelab's page shown in POBT (which asks for it itself), a file of it the player
 // downloaded (opened or dropped), or its JSON pasted; POBT itself asks poelab for nothing.
 import { readFile } from "fs/promises";
+import { pathOf } from "../dropped";
 import { signal, Storage } from "nsh";
 import type { Lang, Names } from "./core/campaign";
 import { type Compass, CompassError, difficultyOf, type LabDifficulty, type LabRun, type PageMessage, parseCompass, readPageMessage } from "./core/lab";
@@ -112,11 +113,7 @@ export async function takeCompassFile(file: File | string): Promise<Compass | nu
   let text: string;
   try {
     if (typeof file !== "string") text = await file.text();
-    else {
-      // file:///C:/Users/… on Windows, file:///home/… elsewhere
-      const path = decodeURIComponent(new URL(file).pathname).replace(/^\/([A-Za-z]:)/, "$1");
-      text = await readFile(path, "utf8");
-    }
+    else text = await readFile(pathOf(file), "utf8");
   } catch {
     labNotice.set({ kind: "error", key: "readFailed" });
     return null;

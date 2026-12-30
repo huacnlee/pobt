@@ -14,6 +14,9 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   its links, passive tree and gear. It takes the place of the Permafrost version for later maps.
 - Website, Three-Trigger Deadeye guide: the last chapter now goes from level 93 to 98 with a finished Tornado Shot character, its
   links, passive tree and gear. It takes the place of the chapter for middle maps.
+- Editor: drop a build's file on the window, an XML of Path of Building or a text file with a build code or link, to open it.
+- Editor, the build's check: says when no skill is in use, and by how much Spirit is over in Path of Exile 2 (how much is
+  reserved, of how much).
 
 ## 0.16.0 — 2026-12-26
 

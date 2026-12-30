@@ -64,6 +64,10 @@ fn review_poe2() {
     };
     wait_ready(dir);
     call("new", json!({}));
+    // a build with no skill in use, which one that is takes away
+    let r = call("review.read", json!({}));
+    check_shape(&r);
+    assert_eq!(find(&r, "main:none").map(|f| f["code"].clone()), Some(json!("skillNone")), "{}", r["findings"]);
     let g = call("skills.newGroup", json!({}))["group"].as_u64().unwrap();
     call("skills.setGem", json!({ "group": g, "id": "Metadata/Items/Gems/SkillGemFireball" }));
     call("settle", json!({}));
@@ -74,6 +78,7 @@ fn review_poe2() {
     show(&r);
     check_shape(&r);
     assert_eq!(r["level"], 70);
+    assert!(find(&r, "main:none").is_none(), "{}", r["findings"]);
     // naked and unsupported: every resistance short, the main skill alone, the gear slots empty, no pantheon in PoE2
     assert_eq!(find(&r, "resist:FireResist").map(|f| f["severity"].clone()), Some(json!("high")), "{}", r["findings"]);
     assert_eq!(find(&r, "main:supports").map(|f| f["args"][1].clone()), Some(json!(0)), "{}", r["findings"]);
@@ -107,6 +112,10 @@ fn review_poe2() {
     let f = find(&r, "main:barrage").unwrap_or_else(|| panic!("{}", r["findings"]));
     let n = |i: usize| f["args"][i].as_str().unwrap().replace(',', "").parse::<f64>().unwrap();
     assert!(n(1) > n(2) * 5.0 && n(2) > 0.0, "{f}");
+    // more Spirit reserved than there is, by how much: over, reserved, total
+    let f = findings(&r).iter().find(|f| f["code"] == "spiritOver").unwrap_or_else(|| panic!("{}", r["findings"]));
+    let n = |i: usize| f["args"][i].as_f64().unwrap();
+    assert!(n(0) > 0.0 && n(1) - n(2) == n(0), "{f}");
     assert!(find(&r, "main:noDamage").is_none(), "{}", r["findings"]);
 
     // a minion's damage is damage

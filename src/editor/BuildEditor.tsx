@@ -1,12 +1,13 @@
 // POBT's own build editor on the official Path of Building, running with no window: POB's builds (shared with POB),
 // then a build with its sidebar and pages. Every number is POB's; the screens are POBT's.
 import { Clipboard, computed, effect, type JSX, keymap, signal, Storage, untracked, View } from "nsh";
+import { droppedFile } from "../dropped";
 import { usePlannerSync } from "./planner";
 import { PlannerDialog } from "./PlannerDialog";
 import { ShareDialog } from "./ShareDialog";
 import { plannerSync, ps } from "./planner";
 import { LoadoutSwitcher } from "./Loadouts";
-import { Button, ButtonGroup, Empty, Modal, ProgressBar, Tabs, Text, TextArea, Input, type TabItem } from "../ui";
+import { Button, ButtonGroup, Empty, Modal, ProgressBar, Tabs, Text, TextArea, Input, toast, type TabItem } from "../ui";
 import { BuildList } from "./BuildList";
 import { FADE } from "../ui/motion";
 import { t, tr } from "./i18n";
@@ -22,11 +23,12 @@ import { TradePage } from "./pages/Trade";
 import { SkillsPage } from "./pages/Skills";
 import { TreePage } from "./pages/Tree";
 import { Pob } from "pobt/native";
-import { build, exportCode, openBuild, saveBuild, service, startService, step, type Game } from "./session";
+import { build, exportCode, openBuild, openBuildFile, saveBuild, service, startService, step, type Game } from "./session";
 import { Sidebar } from "./Sidebar";
 import { OpenBuilds } from "./OpenBuilds";
 import { PobUpdateNotice } from "./PobUpdateNotice";
 import { nsmetry } from "../analytics";
+import { ON_WEB } from "../on-web";
 import { loadArt } from "./art";
 import { ColoredText } from "./ColoredText";
 import { editorHeader, type GroupKey, groupPages, registerGroupPage } from "../pro/registry";
@@ -61,7 +63,7 @@ export const compareShown = (key: string): boolean => page() === "compare" && gr
 export const tradeShown = (key: string): boolean => page() === "trade" && groupPage("trade") === key;
 
 // The free app's page of a group: the AI analysis, under Analysis.
-registerGroupPage("analysis", { key: "ai", label: () => t("aiTab"), order: 50, render: () => <AnalysisPage /> });
+if (!ON_WEB) registerGroupPage("analysis", { key: "ai", label: () => t("aiTab"), order: 50, render: () => <AnalysisPage /> });
 type EditorView = "list" | "import" | "build";
 /** The build open in POB, by its file (its name, for one never saved); null without one. */
 const openKey = computed(() => {
@@ -150,7 +152,7 @@ function OpenBuild(props: { onCancel: () => void }) {
     <View class="flex-1 items-center justify-center p-8">
       <View class="w-full max-w-xl gap-3 rounded-(--radius) border border-border bg-card p-5">
         <Text variant="title">{t("importTitle")}</Text>
-        <Text tone="muted">{t("importHint")}</Text>
+        <Text tone="muted">{`${t("importHint")} ${t("dropBuild")}`}</Text>
         <TextArea
           value={text()}
           onChange={(v) => text.set(v)}
@@ -420,8 +422,16 @@ export function BuildEditor(props: { game: Game; file?: string; onBack: () => vo
       }
     });
   }
+  // a build's file dropped anywhere on the editor opens beside the builds open
+  const drop = (e: Parameters<typeof droppedFile>[0]) => {
+    const file = droppedFile(e);
+    if (!file || service.state() !== "ready" || build.busy()) return;
+    void openBuildFile(file)
+      .then(() => view.set("build"))
+      .catch((err) => toast(`${t("importFailed")}: ${String((err as Error).message ?? err)}`, "error"));
+  };
   return (
-    <View class="flex-1 bg-background">
+    <View class="flex-1 bg-background" onFileDrop={drop}>
       <If when={service.state() === "ready"} else={<Starting />}>
         <PobUpdateNotice />
         <If when={view() === "build" && (build.open() || build.loading() !== null)} else={

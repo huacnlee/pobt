@@ -158,6 +158,18 @@ export class Engine {
     return out;
   }
 
+  /** `data` (zlib or gzip) inflated, at once: also while Lua runs (a file it opens). */
+  inflate(data) {
+    const p = this.x.alloc(data.length);
+    new Uint8Array(this.x.memory.buffer, p, data.length).set(data);
+    const at = this.x.inflate(p, data.length);
+    this.x.release(p);
+    if (!at) throw new Error("a file is not whole");
+    const out = new Uint8Array(this.x.memory.buffer, at + 8, new DataView(this.x.memory.buffer).getUint32(at, true)).slice();
+    this.x.release(at);
+    return out;
+  }
+
   /** Runs a chunk of Lua; what it returns, as text. */
   run(code, name) {
     return this.#with([code, `@${name}`], (c, n, at) => this.x.run(c, n, at));
@@ -168,9 +180,11 @@ export class Engine {
   }
 
   /** Boots Path of Building and the app's service on it, as host/service.rs `boot` does; `init`'s answer.
-   * `lua`: web.lua, boot.lua, prelude.lua, modules.lua, service.lua and `modules`, [name, source] in their order. */
-  boot(lua) {
+   * `lua`: web.lua, boot.lua, prelude.lua, modules.lua, service.lua and `modules`, [name, source] in their order;
+   * `art`: the index of the tree's pictures (pack.mjs), `pictures` the address they are at. */
+  boot(lua, art, pictures) {
     this.run(lua.web, "pobt/web.lua");
+    if (art) this.call("__web_art", art, pictures);
     this.run(lua.boot, "pobt/boot.lua");
     this.call("__web_modules", lua.stand_ins);
     this.run(lua.prelude, "pobt/prelude.lua");

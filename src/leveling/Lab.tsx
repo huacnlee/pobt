@@ -4,6 +4,7 @@
 // they lead (LabMaps.tsx), the way to Izaro marked; the whole layout under it; a press on a room of it tells POBT the
 // player is there. On the page and, while the player is in the Labyrinth, in the overlay in place of the area's map.
 import { computed, openUrl, Picker, signal, Text, View, WebView, type WebViewRef } from "nsh";
+import { droppedFile } from "../dropped";
 import { Window, type WindowRef } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import { Badge, Button, Card, IconButton, Input, Segmented, toast } from "../ui";
@@ -289,8 +290,8 @@ export function LabCard(props: { w: Watched }) {
     if (file.file) void takeCompassFile(file.file);
     else labNotice.set({ kind: "error", key: "readFailed" });
   };
-  const drop = (e: { uris: string[]; files: { file: File | null }[] }) => {
-    const file = e.files.find((f) => f.file)?.file ?? e.uris.find((u) => u.startsWith("file:"));
+  const drop = (e: Parameters<typeof droppedFile>[0]) => {
+    const file = droppedFile(e);
     if (file) void takeCompassFile(file);
   };
   return (

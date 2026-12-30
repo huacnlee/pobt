@@ -220,19 +220,7 @@ const ESCAPE_COLORS: [Color; 10] = [
     [0.4, 0.4, 0.4, 1.0],
 ];
 
-/// Length of the colour escape at the start of `s` (`^7`, `^xRRGGBB`), or 0.
-pub fn escape_len(s: &[u8]) -> usize {
-    if s.len() < 2 || s[0] != b'^' {
-        return 0;
-    }
-    if s[1].is_ascii_digit() {
-        return 2;
-    }
-    if (s[1] == b'x' || s[1] == b'X') && s.len() >= 8 && s[2..8].iter().all(u8::is_ascii_hexdigit) {
-        return 8;
-    }
-    0
-}
+pub use crate::escapes::{escape_len, strip_escapes};
 
 /// The colour of an escape `escape_len` accepted (alpha 1).
 pub fn escape_color(s: &[u8]) -> Color {
@@ -241,21 +229,6 @@ pub fn escape_color(s: &[u8]) -> Color {
     }
     let hex = |i: usize| u8::from_str_radix(std::str::from_utf8(&s[i..i + 2]).unwrap_or("0"), 16).unwrap_or(0) as f32 / 255.0;
     [hex(2), hex(4), hex(6), 1.0]
-}
-
-pub fn strip_escapes(s: &[u8]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(s.len());
-    let mut i = 0;
-    while i < s.len() {
-        let n = escape_len(&s[i..]);
-        if n > 0 {
-            i += n;
-        } else {
-            out.push(s[i]);
-            i += 1;
-        }
-    }
-    out
 }
 
 /// Advance of one char of a line, POB style: tabs are four spaces.

@@ -5,8 +5,11 @@ import { linkMoved, linkSaved } from "../characters/links";
 import { codeOfWeGameShare, isWeGameShare } from "./wegame-share";
 import { batch, signal } from "nsh";
 import { Pob } from "pobt/native";
+import { type Dropped, nameOf, pathOf } from "../dropped";
 import type { AiProgress } from "../analysis";
 import { appGame } from "../app-settings";
+import { ON_WEB } from "../on-web";
+import { t } from "./i18n";
 import { serviceStarted } from "../pro/registry";
 import { noteOpen } from "./recent/opened";
 import { byPath, close, EMPTY, type Kept, moved, neighbour, type OpenBuild, type OpenState, refresh, settle, type Who } from "./open/core";
@@ -423,12 +426,21 @@ async function source(input: string): Promise<{ xml?: string; code?: string }> {
   if (/^https?:\/\//i.test(text)) {
     const url = await pob<string | null>("link", { url: text });
     if (!url) throw new PobError("Path of Building does not know this site");
-    const res = await fetch(url);
+    const res = await fetch(url).catch((e) => {
+      // most of these sites let no other page read them
+      throw ON_WEB ? new PobError(t("linkOnWeb")) : e;
+    });
     if (!res.ok) throw new PobError(`HTTP ${res.status}`);
     const body = (await res.text()).trim();
     return body.startsWith("<") ? { xml: body } : { code: body };
   }
   return { code: text };
+}
+
+/** Opens a build's file (dropped on the editor): Path of Building's XML, or a text file holding a build code or a link. */
+export async function openBuildFile(file: Dropped): Promise<void> {
+  const text = typeof file === "string" ? Pob.readBuildFile(pathOf(file)) : await file.text();
+  await openBuild(text, nameOf(file).replace(/\.(xml|txt|build)$/i, ""));
 }
 
 /** Opens a pasted build beside the builds open. */

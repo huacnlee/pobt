@@ -250,6 +250,57 @@ local function files(spec, dirs)
 	return out
 end
 
+-- The pictures of the passive tree, made ahead (pack.mjs): the host's images.rs answers by their file.
+
+local pictures, ids = { files = { }, pages = { } }, { }
+
+-- `code`: a chunk returning `{ files = { [path] = { w, h, layers, page, atlas } }, pages = { [page] = { smaller¡­ } } }`;
+-- `base`: the address the pages are at.
+function __web_art(code, base)
+	pictures = assert(load(code, "@pobt/art"))()
+	pictures.base = base
+	return ""
+end
+
+local function picture(path)
+	path = path:gsub("\\", "/"):gsub("^" .. FOLDER .. "/", "")
+	local file = pictures.files[path]
+	if file then
+		ids[#ids + 1] = file
+		return #ids, file.w, file.h, file.layers
+	elseif pictures.base and path:find("^TreeData/") then
+		ids[#ids + 1] = false
+		return #ids, 0, 0, 1
+	end
+	-- a picture of POB's own screens: nothing asks for it
+	ids[#ids + 1] = false
+	return #ids, 1, 1, 1
+end
+
+local function pictureUri(id, index)
+	local file = ids[id]
+	if file and index == 0 then
+		return pictures.base .. file.page, file.w, file.h
+	end
+end
+
+local function atlas(id)
+	local file = ids[id]
+	return file and file.atlas and (file.atlas:gsub('"uri":"', '"uri":"' .. pictures.base))
+end
+
+local function smaller(json)
+	return (json:gsub('%["([^"]*)",%d+,%d+%]', function(uri)
+		uri = uri:gsub("\\/", "/")
+		local own = pictures.pages[uri:sub(#pictures.base + 1)] or { }
+		local out = { }
+		for i, page in ipairs(own) do
+			out[i] = '"' .. pictures.base .. page .. '"'
+		end
+		return "[" .. table.concat(out, ",") .. "]"
+	end))
+end
+
 __sg = setmetatable({
 	Paths = function() return FOLDER, FOLDER, USER end,
 	Log = function(text) web.Log(tostring(text)) end,
@@ -270,6 +321,9 @@ __sg = setmetatable({
 	DrawStringWidth = width,
 	DrawStringCursorIndex = function() return 1 end,
 	Translate = function(text) return text end,
-	ImgLoad = function() return 1, 1, 1, 1 end,
+	ImgLoad = picture,
+	ImgUri = pictureUri,
+	ImgAtlas = atlas,
+	ImgSmaller = smaller,
 	IsSubScriptRunning = function() return false end,
 }, { __index = function() return nothing end })

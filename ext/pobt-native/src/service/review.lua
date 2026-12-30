@@ -251,6 +251,19 @@ return function(s)
 		local mainGroup = b.skillsTab and b.skillsTab.socketGroupList[b.mainSocketGroup]
 		local skillName = mainSkill and mainSkill.activeEffect and mainSkill.activeEffect.grantedEffect and mainSkill.activeEffect.grantedEffect.name or ""
 		local flags = s.skillFlags(mainSkill)
+		-- no skill in use at all: what is shown is a bare weapon's attack
+		local anySkill = false
+		for _, group in ipairs(b.skillsTab and b.skillsTab.socketGroupList or { }) do
+			if group.enabled ~= false and group.slotEnabled ~= false and #(group.displaySkillList or { }) > 0 then
+				anySkill = true
+				break
+			end
+		end
+		if not anySkill then
+			add("main:none", "high", "main skill", "skillNone", { },
+				"No skill gem is in use: the damage shown is a plain weapon attack's",
+				"Add a skill gem on the Skills page, or enable a socket group.")
+		end
 		if skillName ~= "" and flags.disable then
 			local reason = plain(mainSkill.disableReason or "")
 			add("main:disabled", "high", "main skill", "mainDisabled", { skillName, reason },
@@ -370,7 +383,13 @@ return function(s)
 		for _, raw in ipairs(b.controls.warnings and b.controls.warnings.lines or { }) do
 			local line = plain(raw)
 			local id = "pob:" .. line:gsub("%d+", "#")
-			if line:find("^You do not have enough ") then
+			-- PoE2's Spirit: POB says it is negative, here with how much is reserved over what there is
+			if line == "Your unreserved Spirit is negative" and num(output.SpiritUnreserved) < 0 then
+				local total, over = num(output.Spirit), -num(output.SpiritUnreserved)
+				add(id, "high", "cost", "spiritOver", { over, total + over, total },
+					string.format("%d Spirit short: %d reserved of %d", over, total + over, total),
+					"Turn off a persistent skill you do not use, reserve more efficiently, or get more Spirit (an amulet or body armour, the campaign's rewards).")
+			elseif line:find("^You do not have enough ") then
 				add(id, (skillName ~= "" and line:find(skillName, 1, true)) and "high" or "medium", "cost", "pob", { line }, line,
 					"Free up the pool: reserve less (or more efficiently), add to the pool, or lower the skill's cost.", "pobCost")
 			elseif line:find("requirement of ", 1, true) then

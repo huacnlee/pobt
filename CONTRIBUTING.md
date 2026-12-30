@@ -140,6 +140,10 @@ accept on that POB, fetched with `latest` and `--builds`. The baseline names it,
 files from then on; a POB of your own that updated itself names only its version, which CI finds only if it was released.
 The fetched POB has no timeless jewels' seeds, so a build with a timeless jewel is left out of the corpus.
 
+The build editor also runs in a browser (`web/`, [its README](web/README.md)): the same `src/editor` and service Lua, on
+Path of Building in a Web Worker. A change to `service/*.lua` or to POB's calls is checked there too, by
+`node web/engine/golden.mjs poe1 "$POB_DIR"`.
+
 The website is in `website/` (Astro, Bun): `bun install && bun run dev`; `bun run test` builds it and checks the pages.
 Its build guides (`/guides/`) are made from the app's own files in `src/leveling` (`website/src/lib/guides.ts`), so a guide
 added there is a page more.

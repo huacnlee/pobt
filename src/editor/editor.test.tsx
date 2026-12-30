@@ -264,3 +264,13 @@ test("tree_respec_searches_and_applies", async () => {
   await app.press("text:Apply");
   await app.waitFor("text:Respec applied to the tree", { timeout: 15000 });
 });
+
+// Needs an installed Path of Building. A build's file dropped on the window opens beside the build open.
+test("opens a build's file dropped on the editor", async () => {
+  const app = await open("./editor.fixture.tsx", WIDE);
+  await app.waitFor("text:Total Life", { timeout: 25000 });
+  // the test's own folder (its URL is asset:/… or file:///…), as a file manager drags a file from it
+  const file = `file:///${new URL("./testdata/dropped.xml", import.meta.url).href.replace(/^[a-z]+:\/*/, "")}`;
+  await app.dropFiles("text:Total Life", [file]);
+  await app.waitUntil(() => app.texts().some((t) => t.includes("107 / 123")), { timeout: 30000 });
+});

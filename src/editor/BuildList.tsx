@@ -14,6 +14,7 @@ import { t, tr } from "./i18n";
 import { pobConfiguring } from "../app-settings";
 import { build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openBuilds, openFile, pobUpdate, renameEntry, service, type SortMode } from "./session";
 import { nsmetry } from "../analytics";
+import { ON_WEB } from "../on-web";
 import { className, listingBuilds, loadEveryBuild, rememberedMode, shown, usedAgo } from "./BuildPicker";
 import { loadOpened } from "./recent/opened";
 import { PopularBuilds } from "./ninja/NinjaBuilds";
@@ -200,7 +201,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
   const error = signal("");
   // Recent (every build, the most recently written or opened first), Characters (the accounts' own), Folders (POB's tree)
   // or Popular (what poe.ninja says a league plays most): remembered
-  const { mode, set: setMode } = rememberedMode("builds.listMode", ["recent", "characters", "folders", "popular"] as const);
+  const { mode, set: setMode } = rememberedMode("builds.listMode", ON_WEB ? (["recent", "folders"] as const) : (["recent", "characters", "folders", "popular"] as const));
   effect(() => {
     if (!showCharacters()) return;
     later(() => {
@@ -438,16 +439,16 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
         <View class="items-center gap-1">
           <Title width={560} />
           <GoldRule width={460} />
-          <Subtitle>{t("buildsHint")}</Subtitle>
+          <Subtitle>{t(ON_WEB ? "buildsHintWeb" : "buildsHint")}</Subtitle>
         </View>
         <View class="flex-row items-center gap-3">
           <Segmented
             label={t("builds")}
             items={[
               { value: "recent", label: t("pickerRecent"), testID: "builds-recent" },
-              { value: "characters", label: ch("tab"), testID: "builds-characters" },
+              ...(ON_WEB ? [] : [{ value: "characters", label: ch("tab"), testID: "builds-characters" }]),
               { value: "folders", label: t("pickerFolders"), testID: "builds-folders" },
-              { value: "popular", label: t("pickerPopular"), testID: "builds-popular" },
+              ...(ON_WEB ? [] : [{ value: "popular", label: t("pickerPopular"), testID: "builds-popular" }]),
             ]}
             value={mode()}
             onChange={(v) => setMode(v as "recent" | "characters" | "folders" | "popular")}
@@ -490,7 +491,9 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
             ]}
           />
           {/* each game's Path of Building (install it, choose its folder), in the list's place with a way back */}
-          <BrassButton label={t("pobConfigure")} dark onPress={() => pobConfiguring.set(true)} testID="builds-config" />
+          <If when={!ON_WEB}>
+            <BrassButton label={t("pobConfigure")} dark onPress={() => pobConfiguring.set(true)} testID="builds-config" />
+          </If>
           <BrassButton label={t("importCode")} onPress={props.onImport} />
         </View>
         <If when={error() || build.error() || top.error()}>
@@ -559,11 +562,12 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
         </View>
         <View class="flex-row items-center gap-3">
           <Text class="flex-1 truncate" style={{ fontFamily: BODY, fontSize: 12, color: C.muted }}>
-            {top()?.buildPath ?? ""}
-            {"  ·  "}
+            {ON_WEB ? "" : `${top()?.buildPath ?? ""}  ·  `}
             {t("openHint")}
           </Text>
-          <PobUpdateBar />
+          <If when={!ON_WEB}>
+            <PobUpdateBar />
+          </If>
         </View>
       </View>
       <NameDialog
