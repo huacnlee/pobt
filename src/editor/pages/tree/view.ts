@@ -27,5 +27,15 @@ export function zoomAbout(view: Place, px: number, py: number, factor: number, {
   return { x: px - (px - view.x) * k, y: py - (py - view.y) * k, s };
 }
 
+/** Whether any of `points` of the tree is on the screen. */
+export const shows = (v: Place, size: Size, points: Iterable<{ x: number; y: number }>): boolean => {
+  for (const p of points) {
+    const x = v.x + p.x * v.s;
+    const y = v.y + p.y * v.s;
+    if (x >= 0 && x <= size.width && y >= 0 && y <= size.height) return true;
+  }
+  return false;
+};
+
 /** The point of the tree at a point of the screen. */
 export const toTree = (view: Place, p: { x: number; y: number }) => ({ x: (p.x - view.x) / view.s, y: (p.y - view.y) / view.s });

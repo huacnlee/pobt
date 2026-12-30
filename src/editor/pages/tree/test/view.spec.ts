@@ -1,6 +1,6 @@
 // The view of the tree: run with `bun test src/editor/pages/tree/test`.
 import { expect, test } from "bun:test";
-import { fitView, toTree, zoomAbout, zoomLimits } from "../view";
+import { fitView, shows, toTree, zoomAbout, zoomLimits } from "../view";
 
 const size = { width: 800, height: 600 };
 const limits = zoomLimits({ size: 20000, maxZoom: 12 }, size);
@@ -25,4 +25,14 @@ test("a box is shown whole, in the middle", () => {
   const v = fitView({ x0: -1000, y0: 0, x1: 1000, y1: 500 }, size);
   expect(v.s).toBeCloseTo(0.4);
   expect(toTree(v, { x: 400, y: 300 })).toEqual({ x: 0, y: 250 });
+});
+
+test("a view kept from a window of another size may show none of what is allocated", () => {
+  const nodes = [{ x: 0, y: 0 }, { x: 900, y: -400 }];
+  expect(shows({ x: 400, y: 300, s: 0.1 }, size, nodes)).toBe(true);
+  // the offset of a larger window: the tree's centre is past the corner of this one
+  expect(shows({ x: 400 - 915, y: 300 + 656, s: 0.1 }, size, nodes)).toBe(false);
+  // one of them at the edge is enough
+  expect(shows({ x: 710, y: 640, s: 0.1 }, size, nodes)).toBe(true);
+  expect(shows({ x: 400, y: 300, s: 0.1 }, size, [])).toBe(false);
 });

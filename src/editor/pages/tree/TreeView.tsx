@@ -8,13 +8,15 @@ import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
 import { tr } from "../../i18n";
 import { ART_SCALE, type Art, drawConnector, drawHovered, drawSized, drawSprite, drawTinted, loadTinted, paintTree, shiftedFor } from "./art";
+import { type Box, type Boxed, boxed, within } from "./cull";
 import { type Detail, detailOf, type ImageUse, imageUses, sameDetail } from "./detail";
 import { artNodes, type AscShift, connectorsOf, type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
-import { fitView, pobScale as scaleAt, toTree as treePoint, zoomAbout as zoomed, zoomLimits } from "./view";
+import { fitView, type Place, pobScale as scaleAt, shows, toTree as treePoint, zoomAbout as zoomed, zoomLimits } from "./view";
 import { circles, drawWeaponSets, edgePath } from "./marks";
 import { wheelAction } from "./wheel";
 import { tt } from "./strings";
 import { benchSeconds, DRAG_LAP, DRAG_RADIUS, MAX_LEVEL, runTreeBench, WHEEL_MS } from "./bench";
+import { ON_WEB } from "../../../on-web";
 import { Pob } from "pobt/native";
 
 /** A line of POB's node tooltip (PassiveTreeView:AddNodeTooltip). */
@@ -91,6 +93,11 @@ async function decoded(urls: string[]): Promise<void> {
 /** How long the view rests before the art is drawn again for it, in ms. */
 const REST = 120;
 
+/** In a browser: how much further than the view the drawing of the tree goes, each side, of the view's width and height;
+ * less where that would be more than `MOST` pixels. */
+const BEYOND = 0.5;
+const MOST = 32e6;
+
 /** The time, in POB's units (GetTime × 0.00003), the jewel rings are drawn at: about 35° apart, a pair. */
 const RING_TIME = 0.25;
 
@@ -124,7 +131,44 @@ export function TreeView(props: TreeViewProps) {
     panY.set(y);
     scale.set(s);
     viewTick.set(++ticks);
+    if (ON_WEB && !covered()) lay();
     rested();
+  };
+
+  // In a browser a canvas runs all its commands again at each change of a value they read, the whole tree's thousands at
+  // each step of a drag. There the tree is drawn on a sheet larger than the view, for one place of it (`sheet`), and the
+  // sheet is moved and scaled with the view; it is drawn again once the view goes past it, or rests at another scale.
+  const sheet = signal<(Place & { width: number; height: number; mx: number; my: number }) | undefined>(undefined);
+  /** Whether all of the tree there is in the view is on the sheet. */
+  const covered = () => {
+    const m = props.model;
+    const at = untracked(sheet);
+    if (!m || !at || at.width !== size.width || at.height !== size.height) return false;
+    const k = view.s / at.s;
+    const has = (pan: number, was: number, side: number, margin: number, lo: number, hi: number) =>
+      Math.max(0, pan + lo * view.s) >= pan - k * (was + margin) - 1 && Math.min(side, pan + hi * view.s) <= pan + k * (side + margin - was) + 1;
+    return has(view.x, at.x, size.width, at.mx, m.bounds.x0, m.bounds.x1) && has(view.y, at.y, size.height, at.my, m.bounds.y0, m.bounds.y1);
+  };
+  /** Draws the sheet for the view as it is. */
+  const lay = () => {
+    // not before the first view of a tree is chosen
+    if (!size.width || !size.height || fitted === null) return;
+    const { width, height } = size;
+    const most = (Math.sqrt(MOST / (width * height * untracked(pixelRatio) ** 2)) - 1) / 2;
+    const beyond = Math.max(0, Math.min(BEYOND, most));
+    sheet.set({ ...view, width, height, mx: Math.round(width * beyond), my: Math.round(height * beyond) });
+  };
+  /** At rest: at the view's own scale, and with room again to move. */
+  const settle = () => {
+    const at = untracked(sheet);
+    if (!at) return;
+    const far = Math.abs(view.x - at.x) > at.mx / 2 || Math.abs(view.y - at.y) > at.my / 2;
+    if (Math.abs(view.s / at.s - 1) > 1e-6 || far || !covered()) lay();
+  };
+  /** The sheet as the view has it now: its corner, and how much it is stretched, following the animated values. */
+  const laid = (at: Place & { mx: number; my: number }) => {
+    const k = scale.div(at.s);
+    return [{ translateX: panX.add(at.mx).sub(k.mul(at.x + at.mx)) }, { translateY: panY.add(at.my).sub(k.mul(at.y + at.my)) }, { scale: k }];
   };
 
   // The copy of each image of the art the canvases draw (detail.ts): for the view it rests on, set once its images are
@@ -172,7 +216,10 @@ export function TreeView(props: TreeViewProps) {
   let resting: ReturnType<typeof setTimeout> | undefined;
   const rested = () => {
     clearTimeout(resting);
-    resting = setTimeout(() => void untracked(choose), REST);
+    resting = setTimeout(() => {
+      if (ON_WEB) settle();
+      void untracked(choose);
+    }, REST);
   };
   cleanup(() => {
     clearTimeout(resting);
@@ -221,8 +268,10 @@ export function TreeView(props: TreeViewProps) {
     const m = props.model;
     if (!m || !size.width || !size.height) return;
     const v = fitView(m.bounds, size);
-    setView(v.x, v.y, v.s);
     fitted = m.key.split(":")[0]!;
+    setView(v.x, v.y, v.s);
+    // a view gone to at once is sharp at once
+    if (ON_WEB) lay();
   };
 
   /** The view POB opens the build with: its saved zoomLevel and offset (PassiveTreeView's zoomX / zoomY: where the
@@ -236,8 +285,15 @@ export function TreeView(props: TreeViewProps) {
       fit();
       return;
     }
-    setView(size.width / 2 + (v?.x ?? 0), size.height / 2 + (v?.y ?? 0), s);
+    const place = { x: size.width / 2 + (v?.x ?? 0), y: size.height / 2 + (v?.y ?? 0), s };
+    // its offset is in the pixels of the window it was saved in: in another it may show none of the build
+    const taken = [...props.alloc].flatMap((id) => m.byId.get(id) ?? []);
+    if (taken.length && !shows(place, size, taken)) {
+      fit();
+      return;
+    }
     fitted = m.key.split(":")[0]!;
+    setView(place.x, place.y, place.s);
   };
 
   const zoomAbout = (px: number, py: number, factor: number) => {
@@ -323,33 +379,53 @@ export function TreeView(props: TreeViewProps) {
   /** Draws `draw` shifted where the build's ascendancy is shown, when `asc` is it. */
   const atAsc = (cx: CanvasRenderingContext2D, asc: string | undefined, draw: () => void) => shiftedFor(cx, props.ascShift, asc, draw);
 
-  const drawTree = (cx: CanvasRenderingContext2D) => {
+  /** Draws the tree; `at`: for one place of the view, not following it, and only what is on the sheet there. */
+  const drawTree = (cx: CanvasRenderingContext2D, at?: Place & { width: number; height: number; mx: number; my: number }) => {
     const m = props.model;
     if (!m) return;
+    const across: typeof width = at ? ((screen: number, world = 0) => screen / at.s + world) as unknown as typeof width : width;
     cx.save();
-    cx.translate(panX, panY);
-    cx.scale(scale, scale);
+    if (at) {
+      cx.translate(at.x + at.mx, at.y + at.my);
+      cx.scale(at.s, at.s);
+    } else {
+      cx.translate(panX, panY);
+      cx.scale(scale, scale);
+    }
     cx.lineCap = "round";
     const art = props.art;
     if (art) {
       drawn = new Set();
-      drawArt(cx, m, { ...detailed(m, art), drawn });
-    } else drawPlain(cx, m);
-    if (props.weaponSets) drawWeaponSets(cx, m, props.alloc, props.weaponSets, width);
+      drawArt(cx, m, { ...detailed(m, art), drawn }, at && { x0: (-at.x - at.mx) / at.s, y0: (-at.y - at.my) / at.s, x1: (at.width + at.mx - at.x) / at.s, y1: (at.height + at.my - at.y) / at.s });
+    } else drawPlain(cx, m, across);
+    if (props.weaponSets) drawWeaponSets(cx, m, props.alloc, props.weaponSets, across);
     cx.restore();
   };
 
-  const drawArt = (cx: CanvasRenderingContext2D, m: TreeModel, art: Art) => {
+  /** The boxes of the tree's art, made once for a tree, its art and its jewels'. */
+  let boxes: { model: TreeModel; data: Art["data"]; over: number; of: Boxed } | undefined;
+  const boxesOf = (m: TreeModel, art: Art): Boxed => {
+    const over = Math.max(0, ...props.jewels.map((j) => {
+      const sp = art.data.sprites[(art.data.named[j[1]] ?? 0) - 1];
+      return sp ? Math.max(sp[5], sp[6]) * (art.data.artScale ?? ART_SCALE) : 0;
+    }));
+    if (boxes?.model !== m || boxes.data !== art.data || boxes.over !== over) boxes = { model: m, data: art.data, over, of: boxed(art, m, props.ascShift, over) };
+    return boxes.of;
+  };
+
+  /** `box`: draws only what is within it. */
+  const drawArt = (cx: CanvasRenderingContext2D, m: TreeModel, art: Art, box?: Box) => {
+    const part = box && within(boxesOf(m, art), art.data, box);
     const alloc = props.alloc;
     const tint = props.tint;
     const tints = tint?.size ? tinted() : undefined;
     const own = new Set(props.ascendancies);
     const jewels = jewelsById();
-    paintTree(cx, art, {
+    paintTree(cx, part ? { ...art, data: part.data } : art, {
       classId: props.classId,
       own,
       bounds: m.bounds,
-      nodes: artNodes(m, art),
+      nodes: part?.nodes ?? artNodes(m, art),
       on: (id) => shownOn(m.byId.get(id)!),
       connector: connectorsOf(m, alloc),
       at: (asc, draw) => atAsc(cx, asc, draw),
@@ -402,14 +478,14 @@ export function TreeView(props: TreeViewProps) {
   const jewelsById = () => new Map(props.jewels.map((j) => [j[0], j] as const));
 
   // without POB's art (until it has loaded): lines, arcs and circles
-  const drawPlain = (cx: CanvasRenderingContext2D, m: TreeModel) => {
+  const drawPlain = (cx: CanvasRenderingContext2D, m: TreeModel, across: typeof width) => {
     const alloc = props.alloc;
     const on: Edge[] = [];
     const off: Edge[] = [];
     for (const e of m.edges) (alloc.has(e.a) && alloc.has(e.b) ? on : off).push(e);
     for (const [list, colour, w] of [
-      [off, token("muted-foreground"), width(1.5, 8)],
-      [on, token("primary"), width(2, 14)],
+      [off, token("muted-foreground"), across(1.5, 8)],
+      [on, token("primary"), across(2, 14)],
     ] as const) {
       if (!list.length) continue;
       cx.beginPath();
@@ -426,7 +502,7 @@ export function TreeView(props: TreeViewProps) {
       cx.fillStyle = lit ? token("primary") : token("card");
       cx.fill();
       cx.strokeStyle = lit ? token("primary") : token("muted-foreground");
-      cx.lineWidth = width(1, 4);
+      cx.lineWidth = across(1, 4);
       cx.stroke();
     }
     // node power and trees compared: POB's colours filled in
@@ -572,6 +648,15 @@ export function TreeView(props: TreeViewProps) {
 
   return (
     <View class="relative flex-1 overflow-hidden bg-background">
+      <If when={ON_WEB ? sheet() : undefined}>
+        {(at) => (
+          <Canvas
+            accessibilityElementsHidden
+            style={{ position: "absolute", pointerEvents: "none", left: -at().mx, top: -at().my, width: at().width + at().mx * 2, height: at().height + at().my * 2, transformOrigin: "0 0", transform: laid(at()) }}
+            draw={(cx) => drawTree(props.probe?.onDraw?.(cx) ?? cx, at())}
+          />
+        )}
+      </If>
       <Canvas
         accessibilityLabel={tt("treeLabel")}
         accessibilityHint={tt("treeHint")}
@@ -628,7 +713,7 @@ export function TreeView(props: TreeViewProps) {
             focused = f.seq;
             later(() => centre(f.id));
           }
-          drawTree(props.probe?.onDraw?.(cx) ?? cx);
+          if (!ON_WEB) drawTree(props.probe?.onDraw?.(cx) ?? cx);
         }}
       />
       <Canvas class="absolute inset-0" style={{ pointerEvents: "none" }} accessibilityElementsHidden draw={(cx) => drawMarks(cx)} />

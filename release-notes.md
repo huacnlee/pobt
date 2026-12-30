@@ -17,6 +17,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 - Website: the build editor runs in the browser, for both games, with nothing to install. Builds are kept in the browser,
   unsaved changes too, a link can carry a whole build, and sixteen sample builds are there to try it with.
 - Editor: drop a build's file on the window, an XML of Path of Building or a text file with a build code or link, to open it.
+- Website: a build guide's passive tree moves and zooms without hitches.
+- Editor: a build whose saved view of the passive tree shows none of its passives opens on the whole tree.
 - Editor, the build's check: says when no skill is in use, and by how much Spirit is over in Path of Exile 2 (how much is
   reserved, of how much).
 

@@ -2,24 +2,23 @@
 // layout.ts). A drawing of the tree a little larger than the view is kept (the sheet) and moved with it, and made again
 // when the view goes past it or rests at another scale; under it, for what it has not, the whole tree small.
 import { copyFor, type Detail, detailOf, type ImageUse, imageUses } from "../../../src/editor/pages/tree/detail";
-import { artNodes, type AscShift, connectorsOf, nodeAt, type PlacedNode, type TreeModel } from "../../../src/editor/pages/tree/layout";
+import { type Box, type Boxed, boxed, type BoxedNode, within } from "../../../src/editor/pages/tree/cull";
+import { type AscShift, connectorsOf, nodeAt, type PlacedNode, type TreeModel } from "../../../src/editor/pages/tree/layout";
 import { type Art, ART_SCALE, type Connector, drawHovered, type NodeSprites, type Paint, paintTree, shiftedFor, spriteExtent } from "../../../src/editor/pages/tree/paint";
 import { drawWeaponSets, edgePath, type WeaponSets } from "../../../src/editor/pages/tree/marks";
 import { fitView, type Place, type Size, toTree, zoomAbout, zoomLimits } from "../../../src/editor/pages/tree/view";
 import type { Tree } from "../lib/tree-data";
 import type { TreeImages } from "./tree-images";
 
-export type Box = { x0: number; y0: number; x1: number; y1: number };
+export type { Box };
+type Rect = { x: number; y: number; w: number; h: number };
 /** The passives taken: before this chapter, and in it; those of a weapon set alone among them. */
 export interface Lit {
   had: Set<number>;
   now: Set<number>;
   sets?: WeaponSets;
 }
-interface Placed extends Box {
-  n: PlacedNode;
-  s: NodeSprites;
-}
+type Placed = BoxedNode;
 interface Sheet {
   canvas: HTMLCanvasElement;
   cx: CanvasRenderingContext2D;
@@ -42,8 +41,6 @@ const LEAST = { line: 2.6, normal: 2.2, notable: 6 };
 /** How wide the tree's own lit lines are, in its units. */
 const LINE = 22;
 const WAY = ["#cdb27a", "#fff0c4"] as const;
-
-const meets = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 
 /** A canvas whose `drawImage` takes an image's address, as NSH's does. */
 class Onto implements Paint {
@@ -90,13 +87,14 @@ export class TreeCanvas {
   private readonly own: Set<string>;
   private readonly cx: CanvasRenderingContext2D;
   private lit: Lit = { had: new Set(), now: new Set() };
+  private readonly all: Boxed;
   private readonly nodes: Placed[];
-  private readonly lines: (Box & { c: Connector })[];
-  private readonly groups: (Box & { g: Art["data"]["groups"][number] })[];
   private readonly uses: ImageUse[];
   /** Everything there is to see. */
   readonly bounds: Box;
   private sheet: Sheet | undefined;
+  /** The images the sheet holds. */
+  private held = new Set<number>();
   private layer: Sheet | undefined;
   private whole: Sheet | undefined;
   /** The sheet, or the whole tree's drawing, is of another state than the tree's. */
@@ -117,44 +115,16 @@ export class TreeCanvas {
     this.cx = canvas.getContext("2d")!;
     const data = art.data;
     this.uses = imageUses(data, model, data.artScale ?? ART_SCALE, shift);
-    this.nodes = artNodes(model, art).map(({ n, s }) => {
-      let r = 0;
-      for (const sprite of [s.baseOn, s.baseOff, s.frameOn, s.frameOff, s.effect]) {
-        const e = sprite ? spriteExtent(art, Math.abs(sprite)) : undefined;
-        if (e) r = Math.max(r, e.hw, e.hh);
-      }
-      return { n, s, x0: n.x - r, y0: n.y - r, x1: n.x + r, y1: n.y + r };
-    });
-    const moved = (asc: string | undefined) => (shift && asc === shift.id ? shift : { dx: 0, dy: 0 });
+    this.all = boxed(art, model, shift);
+    this.nodes = this.all.nodes;
     const main = this.nodes.filter((p) => p.n.kind !== "ascStart");
     this.bounds = { x0: Math.min(...main.map((p) => p.x0)), y0: Math.min(...main.map((p) => p.y0)), x1: Math.max(...main.map((p) => p.x1)), y1: Math.max(...main.map((p) => p.y1)) };
-    this.lines = data.connectors.map((c) => {
-      const { dx, dy } = moved(model.byId.get(c[0]!)?.ascendancy);
-      const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-      for (const at of c[2] === 0 ? [3] : [3, 10]) {
-        const [ox, oy, ux, uy, vx, vy, t] = c.slice(at, at + 7) as [number, number, number, number, number, number, number];
-        const k = c[2] === 0 ? Math.max(1, t) : 1;
-        for (const [x, y] of [[0, 0], [ux * k, uy * k], [vx, vy], [ux * k + vx, uy * k + vy]] as const) {
-          box.x0 = Math.min(box.x0, ox + x + dx);
-          box.x1 = Math.max(box.x1, ox + x + dx);
-          box.y0 = Math.min(box.y0, oy + y + dy);
-          box.y1 = Math.max(box.y1, oy + y + dy);
-        }
-      }
-      return { ...box, c };
-    });
     for (const g of data.groups) {
       const e = art.groupAsc(g) && !(shift && art.groupAsc(g) === shift.id) ? spriteExtent(art, g[2]) : undefined;
       if (!e) continue;
       const b = this.bounds;
       Object.assign(b, { x0: Math.min(b.x0, g[0] - e.hw), y0: Math.min(b.y0, g[1] - e.hh), x1: Math.max(b.x1, g[0] + e.hw), y1: Math.max(b.y1, g[1] + e.hh) });
     }
-    this.groups = data.groups.map((g) => {
-      const { dx, dy } = moved(art.groupAsc(g));
-      const { hw, hh } = spriteExtent(art, g[2]) ?? { hw: 0, hh: 0 };
-      // a half's top is as tall again above its centre
-      return { g, x0: g[0] + dx - hw, y0: g[1] + dy - hh * 2, x1: g[0] + dx + hw, y1: g[1] + dy + hh * 2 };
-    });
   }
 
   // ---- what it shows
@@ -308,8 +278,26 @@ export class TreeCanvas {
     const [mx, my] = [Math.round(width * BEYOND), Math.round(height * BEYOND)];
     const [w, h] = [width + mx * 2, height + my * 2];
     if (this.sheet?.canvas.width !== w || this.sheet.canvas.height !== h) this.sheet = sheetOf(w, h);
-    this.sheet.at = { x: at.x + mx, y: at.y + my, s: at.s };
-    this.tree(this.sheet);
+    const { sheet } = this;
+    const was = sheet.at;
+    const same = !this.stale && Math.abs(was.s / at.s - 1) < 1e-6;
+    // moved by whole pixels, what it has stays as it is: only what comes into it is drawn
+    const [dx, dy] = same ? [Math.round(at.x + mx - was.x), Math.round(at.y + my - was.y)] : [w, h];
+    if (Math.abs(dx) < w && Math.abs(dy) < h) {
+      sheet.at = { x: was.x + dx, y: was.y + dy, s: was.s };
+      sheet.cx.globalCompositeOperation = "copy";
+      sheet.cx.drawImage(sheet.canvas, dx, dy);
+      sheet.cx.globalCompositeOperation = "source-over";
+      // and the edge of what it had again: what glows beyond it shines into it
+      const far = this.glow(at.s).far;
+      const [wide, high] = [Math.min(w, Math.abs(dx) + far), Math.min(h, Math.abs(dy) + far)];
+      if (dx) this.tree(sheet, { x: dx > 0 ? 0 : w - wide, y: 0, w: wide, h });
+      if (dy) this.tree(sheet, { x: 0, y: dy > 0 ? 0 : h - high, w, h: high });
+    } else {
+      sheet.at = { x: at.x + mx, y: at.y + my, s: at.s };
+      this.held = new Set();
+      this.tree(sheet);
+    }
     this.stale = false;
     this.images.tidy();
   }
@@ -322,24 +310,37 @@ export class TreeCanvas {
     this.tree(this.whole);
   }
 
-  /** Draws the tree on `sheet`, as its `at` says: all of it in the app's way, then this chapter's part again, glowing. */
-  private tree(sheet: Sheet): void {
+  /** How wide the two glows of this chapter's part are at a scale, and how far from it they reach, in pixels. */
+  private glow(s: number): { wide: number[]; far: number } {
+    const p = s / this.ratio;
+    const wide = [Math.min(40, Math.max(7, p * 200)), Math.min(14, Math.max(2, p * 60))].map((w) => w * this.ratio);
+    return { wide, far: Math.ceil(wide[0]! * 1.5) };
+  }
+
+  /** Draws the tree on `sheet` (on its part `on`, in pixels), as its `at` says: all of it in the app's way, then this
+   * chapter's part again, glowing. */
+  private tree(sheet: Sheet, on: Rect = { x: 0, y: 0, w: sheet.canvas.width, h: sheet.canvas.height }): void {
     const { canvas, at } = sheet;
+    // what glows outside the part shines into it
+    const { wide, far } = this.glow(at.s);
+    const x = Math.max(0, on.x - far);
+    const y = Math.max(0, on.y - far);
+    const part: Rect = { x, y, w: Math.min(canvas.width, on.x + on.w + far) - x, h: Math.min(canvas.height, on.y + on.h + far) - y };
     const { data } = this.art;
-    const box = { x0: -at.x / at.s, y0: -at.y / at.s, x1: (canvas.width - at.x) / at.s, y1: (canvas.height - at.y) / at.s };
+    const box = { x0: (part.x - at.x) / at.s, y0: (part.y - at.y) / at.s, x1: (part.x + part.w - at.x) / at.s, y1: (part.y + part.h - at.y) / at.s };
     // the copies for this scale: the view is told as the sheet's, whose pixels are the screen's
     const wanted = detailOf(data, this.uses, { x: at.x, y: at.y, s: at.s, width: canvas.width, height: canvas.height, ratio: 1 });
     const detail = this.images.best(data.images, wanted);
-    const drawn = new Set<number>();
+    // a part drawn again leaves the others' images in use
+    const drawn = sheet === this.sheet ? this.held : new Set<number>();
     const both = new Set([...this.lit.had, ...this.lit.now]);
-    const part = { ...data, connectors: this.lines.filter((l) => meets(l, box)).map((l) => l.c), groups: this.groups.filter((g) => meets(g, box)).map((g) => g.g) };
-    const nodes = this.nodes.filter((n) => meets(n, box));
+    const { nodes, data: seen } = within(this.all, data, box);
     const put = (cx: CanvasRenderingContext2D, only: { nodes: Placed[]; connectors: Connector[] } | null) => {
       cx.setTransform(at.s, 0, 0, at.s, at.x, at.y);
       cx.imageSmoothingEnabled = true;
       cx.imageSmoothingQuality = "medium";
       const onto = new Onto(cx, this.images.get);
-      const art: Art = { ...this.art, data: only ? { ...part, connectors: only.connectors } : part, detail, drawn };
+      const art: Art = { ...this.art, data: only ? { ...seen, connectors: only.connectors } : seen, detail, drawn };
       paintTree(onto, art, {
         classId: this.classId,
         own: this.own,
@@ -354,30 +355,37 @@ export class TreeCanvas {
       cx.setTransform(1, 0, 0, 1, 0, 0);
     };
     const { cx } = sheet;
-    cx.setTransform(1, 0, 0, 1, 0, 0);
+    /** Keeps what is drawn on `to` until its `restore` to `r`. */
+    const clip = (to: CanvasRenderingContext2D, r: Rect) => {
+      to.setTransform(1, 0, 0, 1, 0, 0);
+      to.save();
+      to.beginPath();
+      to.rect(r.x, r.y, r.w, r.h);
+      to.clip();
+    };
+    clip(cx, on);
     cx.globalAlpha = 1;
     cx.fillStyle = GROUND;
-    cx.fillRect(0, 0, canvas.width, canvas.height);
+    cx.fillRect(on.x, on.y, on.w, on.h);
     put(cx, null);
     this.way(cx, at, this.lit.had, both, WAY[0]);
 
     const now = this.lit.now;
     const fresh = nodes.filter((p) => now.has(p.n.id));
-    const joins = part.connectors.filter((c) => both.has(c[0]!) && both.has(c[1]!) && (now.has(c[0]!) || now.has(c[1]!)));
+    const joins = seen.connectors.filter((c) => both.has(c[0]!) && both.has(c[1]!) && (now.has(c[0]!) || now.has(c[1]!)));
     if (fresh.length || joins.length) {
       if (this.layer?.canvas.width !== canvas.width || this.layer.canvas.height !== canvas.height) this.layer = sheetOf(canvas.width, canvas.height);
       const { layer } = this;
-      layer.cx.setTransform(1, 0, 0, 1, 0, 0);
-      layer.cx.clearRect(0, 0, canvas.width, canvas.height);
+      clip(layer.cx, part);
+      layer.cx.clearRect(part.x, part.y, part.w, part.h);
       put(layer.cx, { nodes: [], connectors: joins });
       this.way(layer.cx, at, now, both, WAY[1]);
       put(layer.cx, { nodes: fresh, connectors: [] });
-      const p = at.s / this.ratio;
-      const wide = [Math.min(40, Math.max(7, p * 200)), Math.min(14, Math.max(2, p * 60))];
+      layer.cx.restore();
       GLOW.forEach((colour, i) => {
         cx.shadowColor = colour;
-        cx.shadowBlur = wide[i]! * this.ratio;
-        cx.drawImage(layer.canvas, 0, 0);
+        cx.shadowBlur = wide[i]!;
+        cx.drawImage(layer.canvas, part.x, part.y, part.w, part.h, part.x, part.y, part.w, part.h);
       });
       cx.shadowColor = "transparent";
       cx.shadowBlur = 0;
@@ -388,8 +396,8 @@ export class TreeCanvas {
     if (this.lit.sets) {
       cx.setTransform(at.s, 0, 0, at.s, at.x, at.y);
       drawWeaponSets(cx, this.model, both, this.lit.sets, (screen, world) => (screen * this.ratio) / at.s + world);
-      cx.setTransform(1, 0, 0, 1, 0, 0);
     }
+    cx.restore();
     this.images.need(data.images, wanted, detail, drawn);
   }
 
