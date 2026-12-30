@@ -117,7 +117,7 @@ export POB_DIR="C:/Path of Building Community" POB2_DIR="C:/Path of Building Com
 bun scripts/golden.mjs                # compare both games (check poe1 / check poe2: one)
 bun scripts/golden.mjs accept         # take this run as the baselines, on the POB versions in those folders
 bun scripts/fetch-pob.mjs v2.69.1 <dir> --builds          # a POB release that opens builds, as CI fetches it
-bun scripts/fetch-pob.mjs v0.28.0 <dir> --builds --poe2   # Path of Building for Path of Exile 2's
+bun scripts/fetch-pob.mjs latest <dir> --builds --poe2    # what users run now, Path of Building for Path of Exile 2's
 ```
 
 The same builds check what must hold whatever the build is (`ext/pobt-native/tests/invariants.rs`): saved over and over,
@@ -132,9 +132,12 @@ cargo test --test invariants --manifest-path ext/pobt-native/Cargo.toml   # INVA
 
 CI compares on the POB version each baseline names (`bun scripts/golden.mjs version poe1`), so a change of POBT's is
 all that moves a number there: accept a change it makes on purpose. The nightly Golden workflow
-(`.github/workflows/golden.yml`) compares the same baselines with POB's latest releases; when one moves numbers it
-fails with the report: fix what is POBT's, then accept on that POB (fetched with `--builds`, or your own once it has
-updated), and CI fetches it from then on. The fetched POB has no timeless jewels' seeds, so a build with a timeless
+(`.github/workflows/golden.yml`) compares the same baselines with the POB users run now. POB updates itself from the
+`manifest.xml` of its master branch, which can name a version that has no release (0.28.1 for Path of Exile 2): the
+script then fetches the latest release and puts the files changed since over it, `v0.28.0+<commit of master>`. When the
+nightly run moves numbers it fails with the report: fix what is POBT's, then accept on that POB, fetched with `latest`
+and `--builds`. The baseline names it, commit and all, and CI fetches the same files from then on; a POB of your own
+that updated itself names only its version, which CI finds only if it was released. The fetched POB has no timeless jewels' seeds, so a build with a timeless
 jewel is left out of the corpus.
 
 The website is in `website/` (Astro, Bun): `bun install && bun run dev`; `bun run test` builds it and checks the pages.
