@@ -117,7 +117,7 @@ export POB_DIR="C:/Path of Building Community" POB2_DIR="C:/Path of Building Com
 bun scripts/golden.mjs                # compare both games (check poe1 / check poe2: one)
 bun scripts/golden.mjs accept         # take this run as the baselines, on the POB versions in those folders
 bun scripts/fetch-pob.mjs v2.69.1 <dir> --builds          # a POB release that opens builds, as CI fetches it
-bun scripts/fetch-pob.mjs v0.27.0 <dir> --builds --poe2   # Path of Building for Path of Exile 2's
+bun scripts/fetch-pob.mjs v0.28.0 <dir> --builds --poe2   # Path of Building for Path of Exile 2's
 ```
 
 The same builds check what must hold whatever the build is (`ext/pobt-native/tests/invariants.rs`): saved over and over,
