@@ -133,12 +133,12 @@ cargo test --test invariants --manifest-path ext/pobt-native/Cargo.toml   # INVA
 CI compares on the POB version each baseline names (`bun scripts/golden.mjs version poe1`), so a change of POBT's is
 all that moves a number there: accept a change it makes on purpose. The nightly Golden workflow
 (`.github/workflows/golden.yml`) compares the same baselines with the POB users run now. POB updates itself from the
-`manifest.xml` of its master branch, which can name a version that has no release (0.28.1 for Path of Exile 2): the
-script then fetches the latest release and puts the files changed since over it, `v0.28.0+<commit of master>`. When the
-nightly run moves numbers it fails with the report: fix what is POBT's, then accept on that POB, fetched with `latest`
-and `--builds`. The baseline names it, commit and all, and CI fetches the same files from then on; a POB of your own
-that updated itself names only its version, which CI finds only if it was released. The fetched POB has no timeless jewels' seeds, so a build with a timeless
-jewel is left out of the corpus.
+`manifest.xml` of its master branch, which can name a version that has no release (0.28.1 for Path of Exile 2):
+`scripts/fetch-pob.mjs` then fetches the latest release and puts the files changed since over it, which it calls
+`v0.28.0+<commit of master>`. When the nightly run moves numbers it fails with the report: fix what is POBT's, then
+accept on that POB, fetched with `latest` and `--builds`. The baseline names it, commit and all, and CI fetches the same
+files from then on; a POB of your own that updated itself names only its version, which CI finds only if it was released.
+The fetched POB has no timeless jewels' seeds, so a build with a timeless jewel is left out of the corpus.
 
 The website is in `website/` (Astro, Bun): `bun install && bun run dev`; `bun run test` builds it and checks the pages.
 Its build guides (`/guides/`) are made from the app's own files in `src/leveling` (`website/src/lib/guides.ts`), so a guide

@@ -105,6 +105,12 @@ fn pob_made(dir: &Path) -> Value {
     pob
 }
 
+/// That, for a report: the version, and what was fetched when the version alone does not say.
+fn pob_name(pob: &Value) -> String {
+    let version = pob["version"].as_str().unwrap_or("none");
+    pob["fetched"].as_str().map_or_else(|| version.to_string(), |fetched| format!("{version} ({fetched})"))
+}
+
 /// One build of the corpus as POB opened it, or why it did not.
 fn record(xml: &str, id: &str) -> Value {
     let summary = match call("open", json!({ "xml": xml, "name": id })) {
@@ -254,7 +260,7 @@ fn corpus(game: &str) -> Vec<(String, String)> {
 /// anything differs.
 fn run(game: &str, dir: PathBuf, accept: bool) -> Option<String> {
     let pob = pob_made(&dir);
-    let version = pob["version"].as_str().unwrap_or("").to_string();
+    let name = pob_name(&pob);
     assert_eq!(start(dir.clone()), "");
     while status().contains("\"loading\"") {
         std::thread::sleep(std::time::Duration::from_millis(50));
@@ -266,7 +272,7 @@ fn run(game: &str, dir: PathBuf, accept: bool) -> Option<String> {
     let builds: BTreeMap<String, Value> = corpus(game).into_iter().map(|(id, xml)| (id.clone(), record(&xml, &id))).collect();
     let seconds = started.elapsed().as_secs_f64();
     let errors = builds.values().filter(|b| b.get("error").is_some()).count();
-    eprintln!("{game}: {} builds on Path of Building {version} in {seconds:.1} s, {errors} did not open", builds.len());
+    eprintln!("{game}: {} builds on Path of Building {name} in {seconds:.1} s, {errors} did not open", builds.len());
 
     let baseline = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/golden/{game}.json"));
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("golden");
@@ -281,9 +287,9 @@ fn run(game: &str, dir: PathBuf, accept: bool) -> Option<String> {
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_else(|| json!({ "pob": {}, "builds": {} }));
     let diff = compare(base["builds"].as_object().unwrap_or(&Map::new()), &builds);
-    let made = base["pob"]["version"].as_str().unwrap_or("none");
+    let made = pob_name(&base["pob"]);
     let mut report = vec![format!(
-        "{game}: {} builds on Path of Building {version} (the baseline's: {made}), {seconds:.1} s",
+        "{game}: {} builds on Path of Building {name}, the baseline's: {made}, {seconds:.1} s",
         builds.len()
     )];
     if diff.is_empty() {
