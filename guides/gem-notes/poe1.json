@@ -578,5 +578,9 @@
  "Wave of Conviction": {
   "en": "A wave that lowers the resistance of the enemies it hits.",
   "zh-rCN": "向前推出一道波，被打中的敌人抗性降低。"
+ },
+ "Dash": {
+  "en": "A quick move a short way ahead.",
+  "zh-rCN": "向前冲一小段距离。"
  }
 }

@@ -86,6 +86,13 @@ test("a build code's trees, by the stages of a guide", () => {
   expect(() => treesFor(b, stages, { act3: "act 9" }, trees)).toThrow('no stage of the source has "act 9"');
 });
 
+test("what a quest gave costs no point and is not in the tree", () => {
+  const quest = node(9, "Old Skull", { isQuestReward: true, isFreeAllocate: true });
+  const own = indexOf({ ...data, treeData: { nodes: [...data.treeData.nodes, quest] } });
+  const [s] = stagesOfXml('<PathOfBuilding2><Tree><Spec title="Act 1" nodes="1,2,9"/></Tree></PathOfBuilding2>', own);
+  expect(treeOfStage(s, own, map)).toMatchObject({ points: 1, tree: { nodes: [2], unordered: true }, said: [] });
+});
+
 test("a passive some classes have by another name goes by the class's", () => {
   const own = indexOf({ ...data, treeData: { nodes: [node(3, "Big Storm", { isNotable: true, options: { Monk: { name: "Big Calm" } } })] } });
   const names = (ascendancy) => [...stageOfPlanner(planner({ passives: [{ id: "n3" }], ascendancy }), own, "").passives.names.keys()];

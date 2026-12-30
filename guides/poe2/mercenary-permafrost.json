@@ -9,7 +9,11 @@
       "author": "lundburgerr",
       "title": "[1.0] Mercenary Permafrost bolts League Starter",
       "link": "https://mobalytics.gg/poe-2/builds/lundburgerr-merc-permafrost-league-starter",
-      "updated": "2026-12-15"
+      "updated": "2026-12-15",
+      "note": {
+        "en": "The campaign and maps, to level 80",
+        "zh-rCN": "剧情和 80 级前的异界"
+      }
     }
   ],
   "class": "Mercenary",
@@ -24,8 +28,8 @@
     "zh-rCN": "先冻住，再炸碎。"
   },
   "summary": {
-    "en": "{gem:Permafrost Bolts} {term:freeze} a pack, {gem:Fragmentation Rounds} {term:consume} the freeze and explode. Both work from act 1 into maps.",
-    "zh-rCN": "{gem:Permafrost Bolts} 让敌人{term:freeze}，{gem:Fragmentation Rounds} {term:consume}冰冻并爆炸。从第 1 章一直用到异界。"
+    "en": "{gem:Permafrost Bolts} {term:freeze} a pack, {gem:Fragmentation Rounds} {term:consume} the freeze and explode. Both work from act 1 to level 80; then change to {gem:Incendiary Shot} and {gem:Oil Grenade}, which kill nearly anything in T15 maps at once.",
+    "zh-rCN": "{gem:Permafrost Bolts} 让敌人{term:freeze}，{gem:Fragmentation Rounds} {term:consume}冰冻并爆炸。从第 1 章用到 80 级，之后转 {gem:Incendiary Shot} 加 {gem:Oil Grenade}，T15 异界的怪物基本都能秒杀。"
   },
   "suits": {
     "en": "A first character of a league that plays with a crossbow.",
@@ -67,8 +71,8 @@
   "rotation": [
     {
       "when": {
-        "en": "Packs",
-        "zh-rCN": "清小怪"
+        "en": "Before level 80, packs",
+        "zh-rCN": "80 级前，清小怪"
       },
       "gems": [
         "Permafrost Bolts",
@@ -81,8 +85,8 @@
     },
     {
       "when": {
-        "en": "Bosses: set up",
-        "zh-rCN": "首领：起手"
+        "en": "Before level 80, bosses: set up",
+        "zh-rCN": "80 级前，首领：起手"
       },
       "gems": [
         "Thunderstorm",
@@ -97,8 +101,8 @@
     },
     {
       "when": {
-        "en": "Bosses: frozen",
-        "zh-rCN": "首领：冻住后"
+        "en": "Before level 80, bosses: frozen",
+        "zh-rCN": "80 级前，首领：冻住后"
       },
       "gems": [
         "Explosive Grenade",
@@ -109,6 +113,61 @@
         "en": "{gem:Explosive Grenade} (campaign only), then {gem:Fragmentation Rounds}: 2 shots on a rare, 3 on a unique boss. Then {gem:Plasma Blast}, and start over.",
         "zh-rCN": "先扔 {gem:Explosive Grenade}（只在剧情用），再射 {gem:Fragmentation Rounds}：稀有怪 2 发，传奇首领 3 发。然后 {gem:Plasma Blast}，从头再来。"
       }
+    },
+    {
+      "when": {
+        "en": "From level 80, start the fire",
+        "zh-rCN": "80 级后，起火"
+      },
+      "gems": [
+        "Oil Grenade",
+        "Incendiary Shot"
+      ],
+      "how": {
+        "en": "{gem:Oil Grenade} under the enemies, then {gem:Incendiary Shot} at them: the oil catches fire.",
+        "zh-rCN": "先用 {gem:Oil Grenade} 在怪物脚下铺油，再用 {gem:Incendiary Shot} 射怪物，点燃油面。"
+      }
+    },
+    {
+      "when": {
+        "en": "From level 80, spread the fire",
+        "zh-rCN": "80 级后，引火"
+      },
+      "gems": [
+        "Oil Grenade"
+      ],
+      "how": {
+        "en": "Keep throwing {gem:Oil Grenade} next to the burning ground: the fire spreads to the new oil.",
+        "zh-rCN": "不断把 {gem:Oil Grenade} 扔到燃烧地面旁边，火会引到新铺的油上。"
+      }
+    },
+    {
+      "when": {
+        "en": "From level 80, bosses",
+        "zh-rCN": "80 级后，首领"
+      },
+      "gems": [
+        "Oil Grenade",
+        "Rapid Shot",
+        "Incendiary Shot"
+      ],
+      "how": {
+        "en": "{gem:Oil Grenade} under the boss, {gem:Rapid Shot} to build up Heat, then light the oil with {gem:Incendiary Shot}: with Heat, the ground burns harder.",
+        "zh-rCN": "在首领脚下用 {gem:Oil Grenade} 铺油，{gem:Rapid Shot} 攒热度，再用 {gem:Incendiary Shot} 点燃：有热度，地面燃烧的伤害更高。"
+      }
+    },
+    {
+      "when": {
+        "en": "From level 80, flying enemies",
+        "zh-rCN": "80 级后，飞行怪"
+      },
+      "gems": [
+        "Tornado"
+      ],
+      "how": {
+        "en": "Put {gem:Tornado} where the ground burns, under the enemies.",
+        "zh-rCN": "把 {gem:Tornado} 放到怪物脚下正在燃烧的地面上。"
+      }
     }
   ],
   "mechanics": [
@@ -117,16 +176,28 @@
       "zh-rCN": "{gem:Fragmentation Rounds} 只有打中冻住的敌人才爆炸，并会消耗冰冻。"
     },
     {
-      "en": "After a freeze is used up, a boss cannot be frozen again for a few seconds. Do your other damage then.",
-      "zh-rCN": "冰冻被消耗后，首领有几秒冻不上，这时用别的技能打伤害。"
+      "en": "{gem:Fragmentation Rounds} use up the freeze of a boss, which cannot be frozen again for a few seconds. Do your other damage then.",
+      "zh-rCN": "{gem:Fragmentation Rounds} 消耗冰冻后，首领有几秒冻不上，这时用别的技能打伤害。"
     },
     {
-      "en": "In the campaign, one {term:weaponset} is enough: change bolts by hand.",
-      "zh-rCN": "剧情里用一个{term:weaponset}就够，手动切换弩箭。"
+      "en": "In the campaign, one {term:weaponset} is enough: change between {gem:Permafrost Bolts} and {gem:Fragmentation Rounds} by hand.",
+      "zh-rCN": "剧情里用一个{term:weaponset}就够，手动切换 {gem:Permafrost Bolts} 和 {gem:Fragmentation Rounds}。"
     },
     {
       "en": "Optional (added by POBT): fire both bolts without swapping by hand. Put the same crossbow in both {term:weaponset}s, {gem:Permafrost Bolts} on set 1 and {gem:Fragmentation Rounds} on set 2. In the skill panel, pick {gem:Permafrost Bolts} and choose its {gem:Crossbow Shot} attack; then pick {gem:Fragmentation Rounds}, switch it on and choose {gem:Crossbow Shot} too. Left and right click now each fire their own bolt.",
       "zh-rCN": "可选（POBT 补充）：不用手动换弹，直接射两种弩箭。两个{term:weaponset}放同一把弩，组一用 {gem:Permafrost Bolts}，组二用 {gem:Fragmentation Rounds}。在技能面板选中 {gem:Permafrost Bolts}，选它的 {gem:Crossbow Shot} 攻击；再选中 {gem:Fragmentation Rounds}，启用后同样选 {gem:Crossbow Shot}。之后左键和右键各射各的弩箭。"
+    },
+    {
+      "en": "From level 80, most of the damage is the burning ground: keep it burning, and keep enemies in it.",
+      "zh-rCN": "80 级后，伤害主要来自燃烧的地面：别让火断掉，让怪物待在火里。"
+    },
+    {
+      "en": "From level 80, {gem:Elemental Focus} is a must on {gem:Oil Grenade} and {gem:Rapid Shot}: more elemental damage, but no ignites of their own, so that every ignite comes from {gem:Incendiary Shot}. Never put it on {gem:Incendiary Shot}, which could not ignite any more.",
+      "zh-rCN": "80 级后，{gem:Oil Grenade} 和 {gem:Rapid Shot} 必须带 {gem:Elemental Focus}：元素伤害更高，但自己不会点燃，保证点燃都由 {gem:Incendiary Shot} 打出来。{gem:Incendiary Shot} 千万别带，否则它也点不着敌人。"
+    },
+    {
+      "en": "From level 80, on bosses: {gem:Rapid Shot} builds Heat, and {gem:Incendiary Shot} uses it up for ignites twice as strong, which makes the burning ground hurt more. Packs do not need it.",
+      "zh-rCN": "80 级后，打首领：{gem:Rapid Shot} 攒热度，{gem:Incendiary Shot} 消耗热度，点燃强度翻倍，地面燃烧的伤害也更高。清小怪不用攒。"
     }
   ],
   "ascend": [
@@ -184,7 +255,7 @@
         "en": "A bonus for the support colour you have most of. Red: hits on you have no critical damage bonus. Blue: skills cost 30% less. Green: you slow down 40% less while shooting on the move.",
         "zh-rCN": "按数量最多的辅助宝石颜色给加成。红：你被击中时不受暴击额外伤害。蓝：技能消耗降低 30%。绿：边走边射的减速减少 40%。"
       },
-      "stage": "late"
+      "stage": "ignite"
     }
   ],
   "variants": {
@@ -2399,147 +2470,144 @@
       }
     },
     {
-      "id": "late",
+      "id": "ignite",
       "name": {
-        "en": "Later maps, balanced",
-        "zh-rCN": "后期异界，均衡版"
+        "en": "From level 80: change to ignite",
+        "zh-rCN": "80 级后：转点燃"
       },
       "from": 80,
-      "to": 95,
+      "to": 90,
       "acts": [],
       "goal": {
-        "en": "Wear {unique:Coward's Legacy} to count as on low life, and take armour and evasion on the tree.",
-        "zh-rCN": "戴上 {unique:Coward's Legacy}，一直算作低血；天赋补护甲和闪避。"
+        "en": "Leave the freeze behind: cover the ground with {gem:Oil Grenade}, light it with {gem:Incendiary Shot}, and let it burn.",
+        "zh-rCN": "放弃冰冻：用 {gem:Oil Grenade} 铺油，{gem:Incendiary Shot} 点火，靠燃烧的地面打伤害。"
       },
       "links": [
         {
           "gems": [
-            "Fragmentation Rounds",
-            "Magnified Area II",
+            "Incendiary Shot",
             "Elemental Armament II",
+            "Ignite III",
+            "Searing Flame I",
             "Close Combat II",
-            "Execute III",
-            "Elemental Penetration"
+            "Swift Affliction II"
           ],
           "role": {
-            "en": "Blows up what is frozen.",
-            "zh-rCN": "引爆冻住的敌人。"
+            "en": "Lights the oil.",
+            "zh-rCN": "点燃油面。"
           },
           "why": {
-            "en": "{gem:Execute III} gives more damage while you are on low life, which the belt makes permanent.",
-            "zh-rCN": "低血时 {gem:Execute III} 伤害更高，腰带让你一直算作低血。"
-          },
-          "set": 2
-        },
-        {
-          "gems": [
-            "Permafrost Bolts",
-            "Cold Attunement",
-            "Ice Bite II",
-            "Freeze",
-            "Elemental Armament II",
-            "Execute III"
-          ],
-          "role": {
-            "en": "Freezes.",
-            "zh-rCN": "负责冰冻。"
-          },
-          "set": 1
-        },
-        {
-          "gems": [
-            "Plasma Blast",
-            "Volt",
-            "Elemental Armament II",
-            "Close Combat II",
-            "Deliberation",
-            "Elemental Penetration"
-          ],
-          "role": {
-            "en": "For bosses, when the freeze is used up.",
-            "zh-rCN": "打首领，冰冻用完后射。"
-          },
-          "set": 2
-        },
-        {
-          "gems": [
-            "Herald of Ice",
-            "Magnified Area II",
-            "Elemental Armament II",
-            "Elemental Focus",
-            "Execute III",
-            "Elemental Penetration"
-          ],
-          "role": {
-            "en": "Always on.",
-            "zh-rCN": "常开。"
-          }
-        },
-        {
-          "gems": [
-            "Freezing Mark",
-            "Prolonged Duration II",
-            "Eternal Mark",
-            "Charged Mark"
-          ],
-          "role": {
-            "en": "Mark a boss: it freezes more easily.",
-            "zh-rCN": "标记首领，让它更容易冻住。"
-          },
-          "set": 2
-        },
-        {
-          "gems": [
-            "Thunderstorm",
-            "Prolonged Duration II",
-            "Blazing Critical",
-            "Magnified Area II",
-            "Lightning Mastery"
-          ],
-          "role": {
-            "en": "Helps freeze bosses.",
-            "zh-rCN": "帮忙冻住首领。"
+            "en": "Shoot the enemies standing in oil, and the whole patch catches fire. It also ignites those it hits: twice as strongly with Heat, and longer from close by.",
+            "zh-rCN": "射站在油面上的怪物，整片油面就会烧起来。它也会点燃打中的敌人：有热度时点燃强度翻倍，贴近射持续更久。"
           }
         },
         {
           "gems": [
             "Oil Grenade",
-            "Potent Exposure",
+            "Elemental Focus",
+            "Short Fuse II",
             "Encroaching Ground",
-            "Persistent Ground II",
             "Magnified Area II"
           ],
           "role": {
-            "en": "For bosses.",
-            "zh-rCN": "打首领用。"
-          },
-          "set": 2
-        },
-        {
-          "gems": [
-            "Overwhelming Presence",
-            "Precision I",
-            "Direstrike I"
-          ],
-          "role": {
-            "en": "Always on.",
-            "zh-rCN": "常开。"
+            "en": "Main damage: the oil burning on the ground. The oil also slows, and lowers resistances.",
+            "zh-rCN": "主要伤害：地上燃烧的油。油面还会减速、降低抗性。"
           },
           "why": {
-            "en": "{gem:Direstrike I} gives attack damage on low life.",
-            "zh-rCN": "低血时 {gem:Direstrike I} 提高攻击伤害。"
+            "en": "Fire spreads from burning ground to new oil, so keep throwing. {gem:Short Fuse II} makes it burst much sooner, {gem:Encroaching Ground} lets the oil spread.",
+            "zh-rCN": "燃烧的地面会引燃新铺的油，所以要不断扔。{gem:Short Fuse II} 让它更快炸开，{gem:Encroaching Ground} 让油面慢慢扩大。"
           }
         },
         {
           "gems": [
-            "War Banner",
-            "Prolonged Duration II",
-            "Magnified Area II",
-            "Direstrike II"
+            "Rapid Shot",
+            "Elemental Armament II",
+            "Elemental Focus",
+            "Rapid Attacks II"
           ],
           "role": {
-            "en": "Always on. Place the banner when its Glory is full.",
-            "zh-rCN": "常开。荣耀满了就插旗。"
+            "en": "For bosses: builds up Heat, so that the ground burns harder.",
+            "zh-rCN": "打首领用：攒热度，提高地面燃烧的伤害。"
+          },
+          "why": {
+            "en": "{gem:Elemental Focus} keeps it from igniting, and so does it for {gem:Oil Grenade}.",
+            "zh-rCN": "带 {gem:Elemental Focus}，自己不会点燃敌人；{gem:Oil Grenade} 也一样。"
+          }
+        },
+        {
+          "gems": [
+            "Tornado",
+            "Swift Affliction II",
+            "Prolonged Duration II"
+          ],
+          "role": {
+            "en": "For flying enemies: carries the burning ground up to them.",
+            "zh-rCN": "对付飞行怪：把地面的燃烧带到空中。"
+          },
+          "why": {
+            "en": "Burning ground does nothing to enemies in the air. A {gem:Tornado} placed on it takes up the burning and passes it to every enemy inside, flying ones too. It also pulls enemies together.",
+            "zh-rCN": "燃烧地面烧不到飞行的怪物。{gem:Tornado} 放在燃烧地面上，会吸收燃烧效果，施加给风暴里的所有敌人，包括飞行怪。它还能把敌人吸到一起。"
+          }
+        },
+        {
+          "gems": [
+            "Infernal Cry",
+            "Fire Attunement",
+            "Biting Frost I",
+            "Ice Bite II",
+            "Cooldown Recovery II"
+          ],
+          "role": {
+            "en": "Enemies near you explode when they die.",
+            "zh-rCN": "让附近的敌人死亡时爆炸。"
+          }
+        },
+        {
+          "gems": [
+            "Berserk"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Herald of Ash"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Overwhelming Presence"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Withering Presence",
+            "Prolonged Duration II",
+            "Chaos Mastery"
+          ],
+          "role": {
+            "en": "Always on.",
+            "zh-rCN": "常开。"
+          }
+        },
+        {
+          "gems": [
+            "Scavenged Plating",
+            "Prolonged Duration II"
+          ],
+          "role": {
+            "en": "Always on: fully breaking armour gives you armour.",
+            "zh-rCN": "常开：完全破甲后，自己获得护甲。"
           }
         },
         {
@@ -2554,200 +2622,316 @@
       ],
       "main": [
         {
-          "clear": "Fragmentation Rounds"
+          "clear": "Incendiary Shot"
         }
       ],
       "passives": [
         {
           "names": [
-            "Defiance"
+            "Honed Blade"
           ],
           "why": {
-            "en": "80% armour and evasion on low life.",
-            "zh-rCN": "低血时护甲和闪避提高 80%。"
+            "en": "{term:anoint} the amulet with Diluted Liquid Guilt, Liquid Disgust, Diluted Liquid Ire. Accuracy, and 50% increased damage with hits on rares and bosses.",
+            "zh-rCN": "给项链{term:anoint}：稀释的液化内疚、液化憎恶、稀释的液化愤怒。加命中，击中稀有怪和首领的伤害提高 50%。"
+          },
+          "anoint": true
+        },
+        {
+          "names": [
+            "Blazing Arms",
+            "Ichlotl's Inferno",
+            "Battle Trance"
+          ],
+          "why": {
+            "en": "Fire damage, easier ignites, and more rage; each point of rage adds fire damage.",
+            "zh-rCN": "火焰伤害、更容易点燃、怒火上限；每点怒火再加火焰伤害。"
           },
           "drop": [
-            "Light on your Feet",
             "Battle Dance",
-            "Short Shot"
+            "Forces of Nature",
+            "Reusable Ammunition",
+            "Giantslayer",
+            "Curved Weapon",
+            "Fearful Paralysis",
+            "Overwhelm",
+            "Sand in the Eyes",
+            "Unexpected Finesse",
+            "Full Salvo",
+            "Crushing Judgement",
+            "Crystal Elixir",
+            "Emboldened Avatar",
+            "Short Shot",
+            "Colossal Weapon",
+            "Efficient Loading",
+            "Light on your Feet",
+            "Rapid Reload",
+            "Adrenaline Rush",
+            "Authority",
+            "Spray and Pray"
           ]
         },
         {
           "names": [
-            "Redblade Discipline",
-            "Mutewind Agility",
-            "Brinerot Ferocity",
-            "Path of the Renegade"
+            "Engineered Blaze",
+            "Coagulation"
           ],
           "why": {
-            "en": "Resistances, and part of your armour works against fire, cold, lightning and chaos.",
-            "zh-rCN": "加抗性，护甲的一部分也能抵挡火焰、冰霜、闪电和混沌伤害。"
+            "en": "Larger attacks after igniting, and larger oil on the ground.",
+            "zh-rCN": "点燃敌人后攻击范围变大，地上的油面也更大。"
           }
         },
         {
           "names": [
-            "Saqawal's Hide",
-            "Saqawal's Talon",
+            "Tempered Defences",
             "Tolerant Equipment",
-            "Leather Bound Gauntlets"
+            "Insulated Treads",
+            "Saqawal's Hide",
+            "Saqawal's Talon"
           ],
           "why": {
-            "en": "Armour and evasion.",
-            "zh-rCN": "护甲和闪避。"
+            "en": "Armour and evasion. With a helmet of more armour than evasion, you cannot bleed.",
+            "zh-rCN": "护甲和闪避。头盔护甲高于闪避时，免疫流血。"
           }
         },
         {
           "names": [
-            "Strong Chin",
-            "Feel no Pain",
-            "Insulated Treads"
+            "Hard to Kill",
+            "Battle-hardened",
+            "Gem Enthusiast"
           ],
           "why": {
-            "en": "Armour and evasion, and you are stunned, frozen and shocked less easily.",
-            "zh-rCN": "护甲和闪避，也更不容易被晕眩、冰冻和感电。"
+            "en": "Life regeneration, and critical hits hurt you less. {passive:Gem Enthusiast} pays for 10 supports of a colour: red life, blue mana, green movement speed.",
+            "zh-rCN": "生命再生，被暴击时受伤更少。{passive:Gem Enthusiast} 按颜色算，插满 10 颗辅助才生效：红加生命，蓝加魔力，绿加移动速度。"
           }
+        },
+        {
+          "names": [
+            "Arsonist",
+            "Searing Heat",
+            "Smoke Inhalation",
+            "Stopping Power",
+            "Incendiary",
+            "Danger Close",
+            "Deterioration",
+            "Fast Acting Toxins"
+          ],
+          "why": {
+            "en": "For {gem:Incendiary Shot}: ignites are stronger and deal their damage faster.",
+            "zh-rCN": "给 {gem:Incendiary Shot}：点燃更强，伤害打出得更快。"
+          },
+          "set": 1
+        },
+        {
+          "names": [
+            "Cluster Bombs",
+            "Volatile Catalyst",
+            "Multitasking",
+            "Run and Gun",
+            "Adrenaline Rush",
+            "Authority",
+            "Spray and Pray"
+          ],
+          "why": {
+            "en": "For {gem:Oil Grenade}: one more grenade, a larger area and shorter cooldowns, so that more ground is covered in oil.",
+            "zh-rCN": "给 {gem:Oil Grenade}：多扔一颗，范围更大，冷却更短，油铺得更广更勤。"
+          },
+          "set": 2
         }
       ],
       "tree": {
         "nodes": [
-          244,
+          364,
           1019,
           1221,
           2455,
+          2814,
           2843,
           2847,
-          3365,
-          3717,
-          3985,
-          3995,
-          4364,
-          7062,
+          3446,
+          7716,
           8092,
-          8697,
-          9020,
-          9164,
-          9535,
+          8493,
+          9290,
           9736,
-          9737,
-          10998,
-          12311,
+          11786,
+          11916,
           13081,
-          13708,
-          14997,
-          16484,
-          16680,
-          17077,
-          17118,
-          17340,
+          14205,
+          14926,
+          16347,
+          17702,
+          18157,
           18923,
-          19998,
-          20397,
-          20779,
+          19129,
+          19598,
+          20952,
           21274,
-          21438,
+          21387,
+          21721,
           21755,
-          22532,
-          23702,
-          23736,
-          23888,
-          24009,
-          24813,
+          21762,
           24922,
-          24963,
-          25513,
-          25619,
-          27853,
+          25753,
+          25990,
+          27082,
+          28175,
+          28304,
           28370,
-          29399,
-          30082,
-          31189,
-          32354,
-          32555,
-          32561,
-          33887,
-          33974,
-          34433,
-          35739,
+          29447,
+          31626,
+          31903,
+          32932,
+          32976,
+          34201,
+          34202,
+          35265,
           35743,
-          36522,
-          37767,
-          38779,
-          38814,
-          38895,
-          39298,
+          36044,
+          37258,
+          37276,
           41210,
-          42169,
-          42250,
-          42410,
-          43423,
-          43431,
-          43562,
+          41447,
+          43461,
           43578,
-          44430,
           44605,
-          44836,
-          47363,
-          47856,
-          48137,
+          45037,
+          45137,
           48588,
           48635,
+          49285,
           49657,
-          50239,
-          51336,
-          51446,
-          51463,
-          51825,
-          51847,
-          51850,
+          50516,
+          50609,
+          51048,
+          51299,
+          51561,
           52125,
-          52576,
-          53683,
+          52373,
+          52556,
+          52746,
+          53719,
           54099,
-          54127,
           54282,
+          55066,
           55802,
           56608,
-          56818,
+          56910,
           56978,
           58109,
           58814,
           59028,
           59281,
-          59289,
+          59740,
           59915,
-          61309,
           61318,
-          61396,
-          62051,
+          61976,
           62237,
-          62510,
-          63445,
+          62498,
           63526,
-          63731,
-          64119,
-          64140,
-          64550,
-          64665
+          64471
         ],
-        "unordered": true
+        "unordered": true,
+        "sets": [
+          [
+            55,
+            4525,
+            8510,
+            12245,
+            12293,
+            13030,
+            14343,
+            17717,
+            24367,
+            26952,
+            27262,
+            28876,
+            36298,
+            36325,
+            39884,
+            44487,
+            49110,
+            54148,
+            54746,
+            55449,
+            58713,
+            59661,
+            62310,
+            64326
+          ],
+          [
+            3109,
+            4364,
+            8810,
+            9737,
+            11037,
+            12451,
+            14572,
+            17077,
+            17340,
+            20397,
+            21077,
+            23360,
+            23736,
+            24813,
+            29514,
+            33751,
+            36114,
+            36169,
+            36522,
+            48429,
+            51463,
+            52274,
+            53566,
+            62051
+          ]
+        ],
+        "attributes": {
+          "int": [
+            2847,
+            8493,
+            17702,
+            20952,
+            21274,
+            21755,
+            21762,
+            28304,
+            28370,
+            37258,
+            48635,
+            49657,
+            51048,
+            52125,
+            54099,
+            54282,
+            55802,
+            56608,
+            58109,
+            63526
+          ],
+          "str": [
+            3446,
+            18923,
+            21387,
+            24922,
+            27082,
+            28175,
+            51561,
+            53719,
+            56978,
+            61976,
+            62498,
+            64471
+          ],
+          "dex": [
+            31903,
+            34201,
+            35265,
+            51299,
+            58814
+          ]
+        }
       },
       "gear": [
-        {
-          "at": [
-            "belt"
-          ],
-          "slot": {
-            "en": "Belt",
-            "zh-rCN": "腰带"
-          },
-          "want": {
-            "en": "You always count as on low life. It also curses you with Despair and takes 10 to 20 Strength.",
-            "zh-rCN": "一直算作低血。代价是自己被施加绝望诅咒，还会减 10 到 20 力量。"
-          },
-          "uniques": [
-            "Coward's Legacy"
-          ]
-        },
         {
           "at": [
             "weapon"
@@ -2757,71 +2941,21 @@
             "zh-rCN": "弩"
           },
           "want": {
-            "en": "Same as before.",
-            "zh-rCN": "和之前一样。"
+            "en": "{base:Elegant Crossbow} with physical damage, elemental attack damage and attack skill levels.",
+            "zh-rCN": "{base:Elegant Crossbow}：物理伤害、攻击元素伤害、攻击技能等级。"
           },
           "bases": [
-            "Desolate Crossbow"
+            "Elegant Crossbow"
           ],
           "search": {
             "category": "weapon.crossbow",
             "stats": [
-              "explicit|Adds # to # Cold Damage",
               "explicit|#% increased Physical Damage",
-              "explicit|#% increased Attack Speed (Local)",
               "explicit|Adds # to # Physical Damage",
+              "explicit|#% increased Elemental Damage with Attacks",
               "explicit|# to Level of all Attack Skills"
             ],
-            "atLeast": 5
-          }
-        },
-        {
-          "at": [
-            "amulet"
-          ],
-          "slot": {
-            "en": "Amulet",
-            "zh-rCN": "项链"
-          },
-          "want": {
-            "en": "{term:spirit} and projectile skill levels.",
-            "zh-rCN": "{term:spirit}和投射物技能等级。"
-          },
-          "bases": [
-            "Amber Amulet"
-          ],
-          "search": {
-            "category": "accessory.amulet",
-            "stats": [
-              "explicit|# to Level of all Projectile Skills"
-            ],
-            "atLeast": 1
-          }
-        },
-        {
-          "at": [
-            "helmet"
-          ],
-          "slot": {
-            "en": "Helmet",
-            "zh-rCN": "头盔"
-          },
-          "want": {
-            "en": "Life, armour and evasion.",
-            "zh-rCN": "生命、护甲和闪避。"
-          },
-          "bases": [
-            "Gladiatorial Helm"
-          ],
-          "search": {
-            "category": "armour.helmet",
-            "stats": [
-              "explicit|# to maximum Life",
-              "explicit|# to Armour (Local)",
-              "explicit|# to Evasion Rating (Local)",
-              "explicit|#% increased Armour and Evasion"
-            ],
-            "atLeast": 4
+            "atLeast": 3
           }
         },
         {
@@ -2833,21 +2967,101 @@
             "zh-rCN": "胸甲"
           },
           "want": {
-            "en": "Life, armour and evasion.",
-            "zh-rCN": "生命、护甲和闪避。"
+            "en": "Resistances for every filled socket. The build has four sockets with runes.",
+            "zh-rCN": "每个镶了符文的孔都加抗性。参考角色镶满了四孔。"
+          },
+          "uniques": [
+            "Morior Invictus"
+          ]
+        },
+        {
+          "at": [
+            "belt"
+          ],
+          "slot": {
+            "en": "Belt",
+            "zh-rCN": "腰带"
+          },
+          "want": {
+            "en": "Makes both rings stronger.",
+            "zh-rCN": "放大两枚戒指的属性。"
+          },
+          "uniques": [
+            "Ingenuity"
+          ]
+        },
+        {
+          "at": [
+            "ring"
+          ],
+          "slot": {
+            "en": "Rings",
+            "zh-rCN": "戒指"
+          },
+          "want": {
+            "en": "Physical and fire damage to attacks, and resistances. {unique:Ingenuity} makes them count for more.",
+            "zh-rCN": "攻击附加物理和火焰伤害，再补抗性。{unique:Ingenuity} 会放大它们。"
           },
           "bases": [
-            "Death Mail"
+            "Ruby Ring",
+            "Unset Ring"
           ],
           "search": {
-            "category": "armour.chest",
+            "category": "accessory.ring",
+            "stats": [
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "explicit|Adds # to # Fire damage to Attacks",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "amulet"
+          ],
+          "slot": {
+            "en": "Amulet",
+            "zh-rCN": "项链"
+          },
+          "want": {
+            "en": "{term:spirit}: all five auras together take 150. Then life.",
+            "zh-rCN": "{term:spirit}：五个常开技能一共占 150。其次是生命。"
+          },
+          "bases": [
+            "Gold Amulet"
+          ],
+          "search": {
+            "category": "accessory.amulet",
             "stats": [
               "explicit|# to maximum Life",
-              "explicit|# to Armour (Local)",
-              "explicit|# to Evasion Rating (Local)",
-              "explicit|#% increased Armour and Evasion"
+              "pseudo|+#% total Elemental Resistance"
             ],
-            "atLeast": 4
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "helmet"
+          ],
+          "slot": {
+            "en": "Helmet",
+            "zh-rCN": "头盔"
+          },
+          "want": {
+            "en": "Life, resistances, and armour that works on elemental damage.",
+            "zh-rCN": "生命、抗性、护甲对元素伤害生效。"
+          },
+          "bases": [
+            "Warmonger Greathelm"
+          ],
+          "search": {
+            "category": "armour.helmet",
+            "stats": [
+              "explicit|# to maximum Life",
+              "pseudo|+#% total Elemental Resistance"
+            ],
+            "atLeast": 2
           }
         },
         {
@@ -2859,20 +3073,20 @@
             "zh-rCN": "手套"
           },
           "want": {
-            "en": "Life and armour.",
-            "zh-rCN": "生命和护甲。"
+            "en": "Physical and fire damage to attacks, life leech, resistances.",
+            "zh-rCN": "攻击附加物理和火焰伤害、生命偷取、抗性。"
           },
           "bases": [
-            "Massive Mitts"
+            "Vaal Mitts"
           ],
           "search": {
             "category": "armour.gloves",
             "stats": [
-              "explicit|# to maximum Life",
-              "explicit|# to Armour (Local)",
-              "explicit|#% increased Armour (Local)"
+              "explicit|Adds # to # Physical Damage to Attacks",
+              "explicit|Adds # to # Fire damage to Attacks",
+              "explicit|Leech #% of Physical Attack Damage as Life"
             ],
-            "atLeast": 3
+            "atLeast": 2
           }
         },
         {
@@ -2884,50 +3098,157 @@
             "zh-rCN": "鞋子"
           },
           "want": {
-            "en": "Life, 35% movement speed, armour and evasion.",
-            "zh-rCN": "生命、35% 移动速度、护甲和闪避。"
+            "en": "30% movement speed, life, resistances.",
+            "zh-rCN": "30% 移动速度、生命、抗性。"
           },
           "bases": [
-            "Blacksteel Sabatons"
+            "Wanderer Shoes"
           ],
           "search": {
             "category": "armour.boots",
             "stats": [
-              "explicit|# to maximum Life",
               "explicit|#% increased Movement Speed",
-              "explicit|#% increased Armour and Evasion"
+              "explicit|# to maximum Life",
+              "pseudo|+#% total Elemental Resistance"
             ],
             "atLeast": 3
+          }
+        },
+        {
+          "at": [
+            "flask"
+          ],
+          "slot": {
+            "en": "Mana flask",
+            "zh-rCN": "魔力药剂"
+          },
+          "want": {
+            "en": "Mana can go above its maximum while it works. It drains life when you have no Runic Ward.",
+            "zh-rCN": "生效时魔力可以超出上限。没有符文结界时会掉血。"
+          },
+          "uniques": [
+            "Uhtred's Chalice"
+          ]
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Jewel: beside Tolerant Equipment",
+            "zh-rCN": "珠宝：容错装备旁的插槽"
+          },
+          "want": {
+            "en": "Heart of the Well, a unique Diamond with stats that differ from one to the next. Look for damage gained as extra fire first: this character has 12%, with 13% skill duration, 3% cooldown recovery, and debuffs on you ending 7% faster.",
+            "zh-rCN": "泉井之心（传奇宝钻），每颗词缀不同，优先挑额外火焰伤害。参考角色这颗：额外获得相当于 12% 伤害的火焰伤害、技能持续时间 +13%、冷却恢复 +3%、身上的减益消失快 7%。"
+          },
+          "bases": [
+            "Diamond"
+          ]
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Jewel: beside Ichlotl's Inferno",
+            "zh-rCN": "珠宝：伊柯洛塔的狱火旁的插槽"
+          },
+          "want": {
+            "en": "Stronger ailments, a better chance to inflict them, and damage with hits on rares and bosses.",
+            "zh-rCN": "异常状态强度、施加异常状态几率、击中稀有怪和首领的伤害。"
+          },
+          "bases": [
+            "Emerald"
+          ],
+          "search": {
+            "category": "jewel",
+            "stats": [
+              "explicit|#% increased Magnitude of Ailments you inflict",
+              "explicit|#% increased chance to inflict Ailments",
+              "explicit|#% increased Damage with Hits against Rare and Unique Enemies"
+            ],
+            "atLeast": 2
+          }
+        },
+        {
+          "at": [
+            "jewel"
+          ],
+          "slot": {
+            "en": "Jewel: beside Coagulation",
+            "zh-rCN": "珠宝：凝血旁的插槽"
+          },
+          "want": {
+            "en": "Elemental damage, a better chance to inflict ailments, and area of effect.",
+            "zh-rCN": "元素伤害、施加异常状态几率、范围。"
+          },
+          "bases": [
+            "Sapphire"
+          ],
+          "search": {
+            "category": "jewel",
+            "stats": [
+              "explicit|#% increased Elemental Damage",
+              "explicit|#% increased chance to inflict Ailments",
+              "explicit|#% increased Area of Effect"
+            ],
+            "atLeast": 2
           }
         }
       ],
       "gearUnordered": true,
       "steps": [
         {
-          "id": "direstrike",
+          "id": "swap",
           "text": {
-            "en": "To fit {gem:Direstrike I} and {gem:Direstrike II}, get 42 {term:spirit} on the helmet and full {term:quality} on {gem:War Banner}.",
-            "zh-rCN": "想同时放下 {gem:Direstrike I} 和 {gem:Direstrike II}，头盔要有 42 {term:spirit}，{gem:War Banner} 要满{term:quality}。"
+            "en": "Change skills, passives and gear together. The freeze passives do nothing for ignites: 65 passives of the stage before are gone.",
+            "zh-rCN": "技能、天赋、装备一起换。冰冻天赋对点燃没用，上一阶段的天赋有 65 个不再保留。"
           }
         },
         {
-          "id": "glass",
+          "id": "sets",
           "text": {
-            "en": "Optional: the author's page also has a glass cannon version, with {unique:Constricting Command} and {unique:Coward's Legacy} and without the armour and evasion passives. See the link in the credits.",
-            "zh-rCN": "可选：作者的页面还有一个玻璃大炮版，用 {unique:Constricting Command} 加 {unique:Coward's Legacy}，不点护甲闪避天赋。见署名处的链接。"
+            "en": "Put the crossbow in both {term:weaponset}s. In the skill panel, tie {gem:Incendiary Shot} to set 1 and {gem:Oil Grenade} to set 2: each then gets the passives meant for it.",
+            "zh-rCN": "两个{term:weaponset}都放这把弩。在技能面板里，把 {gem:Incendiary Shot} 绑到武器组 1，{gem:Oil Grenade} 绑到武器组 2，才能各自吃到对应的天赋。"
+          }
+        },
+        {
+          "id": "attributes",
+          "text": {
+            "en": "The gems and gear ask for 131 Strength, 85 Dexterity and 141 Intelligence.",
+            "zh-rCN": "宝石和装备需要 131 力量、85 敏捷、141 智慧。"
+          }
+        },
+        {
+          "id": "stay",
+          "text": {
+            "en": "Or stay with the freeze: the guide's page has versions for later maps too. See the link in the credits.",
+            "zh-rCN": "也可以继续玩冰冻：原攻略页面有后期异界的版本，见署名处的链接。"
+          }
+        },
+        {
+          "id": "source",
+          "text": {
+            "en": "This chapter is not by the author in the credits. It follows the build code of one level 90 character, and how a player of this build uses it.",
+            "zh-rCN": "这一章不是署名作者写的，参考的是一个 90 级角色的构筑代码和玩家提供的打法。"
           }
         }
       ],
       "spike": {
-        "en": "{unique:Coward's Legacy}, with {gem:Execute III} and {gem:Direstrike II}.",
-        "zh-rCN": "{unique:Coward's Legacy}，配 {gem:Execute III} 和 {gem:Direstrike II}。"
+        "en": "A large patch of burning oil under the enemies: once changed, it kills nearly any monster in T15 maps at once, says a player of this build.",
+        "zh-rCN": "敌人脚下烧着一大片油。玩家实测：转好点燃后，T15 异界的怪物基本都能秒杀。"
       }
     }
   ],
   "unverified": [
     {
-      "en": "Written at the league's start; the part from act 5 on has not been updated since.",
-      "zh-rCN": "写于赛季开始时，第 5 章以后的内容此后没有更新。"
+      "en": "Written at the league's start; the part from act 5 to level 80 has not been updated since.",
+      "zh-rCN": "写于赛季开始时，第 5 章到 80 级的内容此后没有更新。"
+    },
+    {
+      "en": "From level 80 on, this is not the credited author's: it is made from the build code of one level 90 character, and a player's words on how it is played. Which weapon set the skills other than Incendiary Shot and Oil Grenade are used with, nobody has said.",
+      "zh-rCN": "80 级后的内容不是署名作者的，来自一个 90 级角色的构筑代码，以及玩家对打法的说明。除燃烧射击和黏油榴弹外，其他技能用哪个武器组，没有人说明过。"
     }
   ],
   "ours": [
@@ -2937,6 +3258,7 @@
     "The tags, facts and each stage's `spike`, put together from the author's text.",
     "What passives, uniques and skills do: the game's data.",
     "Act 4, Herald of Ash with Searing Flame III: POBT's own addition, asked for by the user; what they do is the game's data.",
-    "Acts 5 and 6, the attributes needed and had: worked out from the game's data. Which attribute the small passives take is not said: the author's file does not show it."
+    "Acts 5 and 6, the attributes needed and had: worked out from the game's data. Which attribute the small passives take is not said: the author's file does not show it.",
+    "The stage from level 80, asked for by the user in place of the author's later maps: links, passives and gear are those of a build code the user gave (level 90; the user wants no name credited for it). Said by the user: the burning ground is the main damage, Incendiary Shot at enemies in oil lights it (the game's data does not show this: the gem is no detonator skill), more Oil Grenades spread it, Tornado is for flying enemies (the gem's text agrees: it takes up an elemental ground's debuff). Elemental Focus on the other attacks, so that only Incendiary Shot ignites: the user's reading, which the gem's text and the code's links agree with. Rapid Shot is for bosses, its Heat makes the burning ground stronger: said by the user; the gem's data has twice the ignite with Heat, and says nothing of the ground. Incendiary Shot on weapon set 1 and Oil Grenade on set 2: said by the user; the passives of each set agree. The same crossbow in both sets: said by the user too. What the other skills are for: worked out from the game's data. That it kills nearly any monster in T15 maps at once: said by the user, from play; not computed. Extra fire damage first on Heart of the Well: said by the user."
   ]
 }

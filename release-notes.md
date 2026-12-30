@@ -10,6 +10,10 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
   about any app that is not notarized: allow it in System Settings, Privacy & Security.
 - Website: a Path of Exile 2 build guide is downloaded for the game's Build Planner chapter by chapter, by a larger button
   at the top of each chapter. The one file for the whole guide is gone: the game showed only the part for your level.
+- Website, Permafrost Mercenary guide: from level 80 it now changes to an ignite build, Incendiary Shot with Oil Grenade, with
+  its links, passive tree and gear. It takes the place of the Permafrost version for later maps.
+- Website, Three-Trigger Deadeye guide: the last chapter now goes from level 93 to 98 with a finished Tornado Shot character, its
+  links, passive tree and gear. It takes the place of the chapter for middle maps.
 
 ## 0.16.0 — 2026-12-26
 

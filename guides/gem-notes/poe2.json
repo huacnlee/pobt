@@ -39,6 +39,10 @@
   "en": "More damage for the minion skill you command.",
   "zh-rCN": "提高指令型召唤技能的伤害。"
  },
+ "Biting Frost I": {
+  "en": "More damage to a frozen enemy, but uses the freeze up.",
+  "zh-rCN": "对冻住的敌人伤害更高，但会消耗冰冻。"
+ },
  "Blade Conduit": {
   "en": "Lightning around you that leaves shocked ground.",
   "zh-rCN": "在身边落雷，留下感电地面。"
@@ -94,6 +98,10 @@
  "Chaos Attunement": {
   "en": "Adds chaos damage, costs more mana.",
   "zh-rCN": "附加混沌伤害，耗魔更多。"
+ },
+ "Chaos Mastery": {
+  "en": "One more level for a chaos skill.",
+  "zh-rCN": "混沌技能等级 +1。"
  },
  "Charge Profusion I": {
   "en": "A chance for one more charge.",
@@ -252,8 +260,8 @@
   "zh-rCN": "目标身上异常越多伤害越高，但自己冻不住敌人。"
  },
  "Elemental Focus": {
-  "en": "Much more elemental damage, but cannot freeze.",
-  "zh-rCN": "元素伤害大增，但自己冻不住敌人。"
+  "en": "More elemental damage, but cannot freeze, shock or ignite.",
+  "zh-rCN": "元素伤害更高，但自己不能冰冻、感电或点燃敌人。"
  },
  "Elemental Penetration": {
   "en": "Ignores part of the target's resistance.",
@@ -310,6 +318,10 @@
  "Explosive Grenade": {
   "en": "A grenade that goes off after a moment.",
   "zh-rCN": "扔出去过一会儿爆炸的榴弹。"
+ },
+ "Fire Attunement": {
+  "en": "Adds fire damage; cold and lightning damage go down.",
+  "zh-rCN": "附加火焰伤害，冰霜和闪电伤害降低。"
  },
  "Fire Mastery": {
   "en": "One more level for a fire skill.",
@@ -419,9 +431,21 @@
   "en": "Sets enemies on fire more often, and they burn faster.",
   "zh-rCN": "更容易点燃，烧得也更快。"
  },
+ "Ignite III": {
+  "en": "Ignites more easily, and the burn deals its damage faster.",
+  "zh-rCN": "更容易点燃，点燃的伤害打出得更快。"
+ },
  "Impaling Blade I": {
   "en": "Now and then a huge sword comes out of the ground in front.",
   "zh-rCN": "隔一会儿，前方地下会刺出一把巨剑。"
+ },
+ "Incendiary Shot": {
+  "en": "Burning bolts that split and ignite. Stronger ignites when it uses up Heat.",
+  "zh-rCN": "射出会分裂的火焰弩箭并点燃敌人。消耗热度时点燃更强。"
+ },
+ "Infernal Cry": {
+  "en": "A shout: enemies near you explode when they die.",
+  "zh-rCN": "战吼：附近的敌人死亡时爆炸。"
  },
  "Innervate": {
   "en": "Shocking something gives you lightning damage for a while.",
@@ -607,6 +631,10 @@
   "en": "Casts much faster.",
   "zh-rCN": "施法快很多。"
  },
+ "Rapid Shot": {
+  "en": "A stream of hot bolts. It builds Heat, which other skills use up.",
+  "zh-rCN": "连射灼热弩箭并积攒热度，供其他技能消耗。"
+ },
  "Rearm I": {
   "en": "The trap has a chance to go off again.",
   "zh-rCN": "陷阱炸完有几率再炸一次。"
@@ -626,6 +654,10 @@
  "Ritualistic Curse": {
   "en": "The curse covers more ground, and takes longer to land.",
   "zh-rCN": "诅咒范围更大，生效慢一点。"
+ },
+ "Scavenged Plating": {
+  "en": "Always on: fully breaking an enemy's armour gives you armour and thorns.",
+  "zh-rCN": "常开：完全破掉敌人的护甲后，自己获得护甲和荆棘。"
  },
  "Scrap Collector": {
   "en": "Always on: traps leave scrap, and enough scrap is one more trap.",
@@ -654,6 +686,10 @@
  "Short Fuse I": {
   "en": "Grenades go off sooner.",
   "zh-rCN": "榴弹更快爆炸。"
+ },
+ "Short Fuse II": {
+  "en": "Goes off much sooner, for less damage.",
+  "zh-rCN": "炸得快很多，伤害降低。"
  },
  "Shrapnel Trap": {
   "en": "Sprays metal and impales what is near. Comes with the trap weapon.",
@@ -695,6 +731,10 @@
   "en": "Damage over time hurts more and ends sooner.",
   "zh-rCN": "持续伤害更高，但时间更短。"
  },
+ "Swift Affliction II": {
+  "en": "More damage over time, for a shorter while.",
+  "zh-rCN": "持续伤害更高，但时间更短。"
+ },
  "Sword Slash": {
   "en": "The sword's plain attack.",
   "zh-rCN": "剑的普通攻击。"
@@ -706,6 +746,10 @@
  "Tireless": {
   "en": "The shout's bonus sometimes is not used up.",
   "zh-rCN": "战吼的强化次数有几率不消耗。"
+ },
+ "Tornado": {
+  "en": "A storm that pulls enemies in and hurts them over time.",
+  "zh-rCN": "把敌人吸进来并持续造成伤害的风暴。"
  },
  "Tornado Shot": {
   "en": "A whirlwind that swallows your arrows and throws out copies.",
@@ -770,6 +814,10 @@
  "Window of Opportunity II": {
   "en": "Even more damage when let go at the right moment, which is shorter.",
   "zh-rCN": "掐准时机松手伤害更高，比一代还多，时机同样较短。"
+ },
+ "Withering Presence": {
+  "en": "Always on: enemies near you wither, and take more chaos damage.",
+  "zh-rCN": "常开：让身边的敌人枯萎，受到的混沌伤害提高。"
  },
  "Zenith I": {
   "en": "More spell damage while your mana is nearly full.",

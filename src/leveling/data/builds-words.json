@@ -36,6 +36,7 @@
       "Calling Wand": "召唤法杖",
       "Carnal Armour": "禁礼之甲",
       "Citrine Amulet": "黄晶护身符",
+      "Cobalt Jewel": "钴蓝珠宝",
       "Colossal Life Flask": "高阶生命药剂",
       "Colossal Tower Shield": "巨型塔盾",
       "Conqueror's Helmet": "霸王战盔",
@@ -50,7 +51,6 @@
       "Deicide Mask": "弑神之面",
       "Diamond Flask": "宝钻药剂",
       "Divine Life Flask": "不朽生命药剂",
-      "Dragonscale Boots": "龙鳞长靴",
       "Eternal Burgonet": "永恒坚盔",
       "Eternal Life Flask": "永恒生命药剂",
       "Ezomyte Burgonet": "艾兹麦坚盔",
@@ -63,6 +63,7 @@
       "Gold Ring": "金光戒指",
       "Granite Flask": "坚岩药剂",
       "Harlequin Mask": "鹰喙之面",
+      "Harpyskin Gloves": "鹰妖皮手套",
       "Heavy Arrow Quiver": "重矢箭袋",
       "Heavy Belt": "重革腰带",
       "Hypnotic Eye Jewel": "安睡之凝珠宝",
@@ -82,11 +83,9 @@
       "Medium Cluster Jewel": "中型星团珠宝",
       "Onyx Amulet": "黑曜护身符",
       "Phantom Boots": "幻影长靴",
-      "Phantom Mitts": "幻影护手",
       "Praetor Crown": "领主战冠",
       "Precursor Gauntlets": "先驱护手",
       "Precursor Greaves": "先驱胫甲",
-      "Primal Arrow Quiver": "原矢箭袋",
       "Profane Wand": "亵渎法杖",
       "Prophecy Wand": "箴言法杖",
       "Quartz Flask": "石英药剂",
@@ -99,7 +98,6 @@
       "Ruby Ring": "红玉戒指",
       "Rustic Sash": "素布腰带",
       "Saintly Chainmail": "圣洁锁甲",
-      "Sanguine Raiment": "血痕之衣",
       "Sapphire Ring": "蓝玉戒指",
       "Searching Eye Jewel": "锐利之凝珠宝",
       "Serrated Arrow Quiver": "锯齿箭袋",
@@ -117,6 +115,7 @@
       "Stygian Vise": "深渊腰带",
       "Sulphur Flask": "硫磺药剂",
       "Sundering Axe": "裂甲巨斧",
+      "Syndicate's Garb": "辛迪加之装",
       "Thicket Bow": "林野猎弓",
       "Titan Gauntlets": "巨人护手",
       "Titan Greaves": "巨人胫甲",
@@ -125,6 +124,7 @@
       "Turquoise Amulet": "青玉护身符",
       "Two-Stone Ring": "双玉戒指",
       "Unset Ring": "潜能之戒",
+      "Velour Boots": "丝绒之靴",
       "Vile Staff": "毒牙长杖",
       "Woodsplitter": "柴斧"
     },
@@ -269,6 +269,10 @@
         "name": "嚣狂之旋风斩",
         "text": "引导此技能，向指定地点移动，同时不断旋转，攻击你周围区域内的敌人。引导此技能时，你无法被击退。"
       },
+      "Dash": {
+        "name": "冲刺",
+        "text": "朝目标位置进行一连串快速传送。若使用“原地攻击”选项，则方向反转。与其他闪现技能共享冷却时间。"
+      },
       "Decoy Totem": {
         "name": "诱饵图腾",
         "text": "召唤一个图腾，嘲讽周围的怪物攻击它。"
@@ -308,10 +312,6 @@
       "Endurance Charge on Melee Stun": {
         "name": "近战击晕获得耐力球",
         "text": "辅助近战攻击技能。"
-      },
-      "Ensnaring Arrow": {
-        "name": "诱捕之箭",
-        "text": "射出一支箭矢，箭矢会留在其最终目标身后的地面上，并将该敌人束缚于此。被诱捕的敌人试图突破圈套时移动速度总降。若敌人离开效果区域，圈套将被突破。"
       },
       "Faster Attacks": {
         "name": "快速攻击",
@@ -437,10 +437,6 @@
         "name": "威吓战吼",
         "text": "发出战吼，嘲讽周围敌人攻击使用者，并增助之后的攻击。使用者与周围友军获得一个提供移动速度的增益效果。"
       },
-      "Invert the Rules": {
-        "name": "逆转规则",
-        "text": "辅助任何击中敌人的技能。"
-      },
       "Leap Slam": {
         "name": "跃击",
         "text": "跃入空中，落地时用武器对落点处的敌人造成伤害并将其击退。落点上的敌人会被推开。需要斧、锤、短杖、剑或长杖。"
@@ -508,10 +504,6 @@
       "Multistrike": {
         "name": "多重打击",
         "text": "辅助近战攻击技能，使其在使用时重复两次，每次以一个随机敌人为目标。无法辅助瓦尔技能、吟唱技能、旅行技能、反击技能或触发技能。"
-      },
-      "Overcharge": {
-        "name": "过载",
-        "text": "辅助任何击中敌人的技能。"
       },
       "Pierce": {
         "name": "穿透",
@@ -673,10 +665,6 @@
         "name": "瓦尔：优雅",
         "text": "施放一个临时光环，为你和友军提供额外的攻击闪避几率，并使你受到的被压制法术伤害为厄运。"
       },
-      "Vaal Haste": {
-        "name": "瓦尔：迅捷",
-        "text": "施放一个临时光环，提高你与友军的移动速度、攻击速度和施法速度。"
-      },
       "Vaal Molten Shell": {
         "name": "瓦尔：熔岩护盾",
         "text": null
@@ -725,7 +713,9 @@
       "(150-200)% increased Armour and Evasion": "该装备的护甲与闪避提高 (150-200)%",
       "(150-200)% increased Evasion Rating": "该装备的闪避值提高 (150-200)%",
       "(2-3)% of Physical Attack Damage Leeched as Life": "物理攻击伤害的 (2-3)% 会转化为生命偷取",
+      "(20-30)% increased Damage with Hits against Rare monsters": "击中伤害对稀有怪物提高 (20-30)%",
       "(20-30)% increased Stun Duration on Enemies": "敌人的晕眩时间延长 (20-30)%",
+      "(20-40)% increased Charge Recovery": "充能回复量提高 (20-40)%",
       "(20-60)% increased Armour and Energy Shield": "该装备的护甲与能量护盾提高 (20-60)%",
       "(210-250)% increased Energy Shield": "该装备的能量护盾提高 (210-250)%",
       "(25-50)% increased Duration of Shrine Effects on you": "你身上的神龛效果持续时间延长 (25-50)%",
@@ -740,12 +730,16 @@
       "(40-50)% increased Physical Damage taken": "受到的物理伤害提高 (40-50)%",
       "(40-60)% less Duration": "总持续时间额外缩短 (40-60)%",
       "(40-75)% increased Ignite Duration on Enemies": "敌人被点燃的持续时间延长 (40-75)%",
+      "(5-10) to (12-24) Added Physical Damage with Bow Attacks": "弓类攻击附加 (5-10) 到 (12-24) 点物理伤害",
       "(5-10)% increased Experience Gain of Gems": "技能石经验值获取提高 (5-10)%",
       "(50-100)% increased Effect of Socketed Abyss Jewels": "插槽内的深渊珠宝效果提高 (50-100)%",
       "(60-75)% increased Global Critical Strike Chance": "攻击和法术暴击率提高 (60-75)%",
       "(7-10)% increased Cast Speed": "施法速度加快 (7-10)%",
+      "(7-14)% increased Attack Speed": "攻击速度加快 (7-14)%",
       "(8-12)% increased Attack Speed": "攻击速度加快 (8-12)%",
+      "+(10-15)% to Lightning Resistance": "+(10-15)% 闪电抗性",
       "+(10-16) to all Attributes": "全属性 +(10-16)",
+      "+(10-20) to Dexterity and Intelligence": "+(10-20) 敏捷与智慧",
       "+(10-20) to Strength": "+(10-20) 力量",
       "+(10-20)% to all Elemental Resistances": "+(10-20)% 所有元素抗性",
       "+(100-125)% to Melee Critical Strike Multiplier": "+(100-125)% 近战攻击暴击伤害加成",
@@ -764,6 +758,7 @@
       "+(20-40) to Strength": "+(20-40) 力量",
       "+(20-40) to all Attributes": "全属性 +(20-40)",
       "+(23-31)% to Chaos Resistance": "+(23-31)% 混沌抗性",
+      "+(25-40) to maximum Life": "+(25-40) 最大生命",
       "+(25-50)% to Global Critical Strike Multiplier": "+(25-50)% 全域暴击伤害加成",
       "+(30-40) to Intelligence": "+(30-40) 智慧",
       "+(30-40)% to Cold Resistance": "+(30-40)% 冰霜抗性",
@@ -771,9 +766,12 @@
       "+(31-53)% to Chaos Resistance": "+(31-53)% 混沌抗性",
       "+(4-6)% Chance to Block Spell Damage during Effect": "生效期间，法术伤害格挡几率 +(4-6)%",
       "+(40-50) to Strength": "+(40-50) 力量",
+      "+(40-55) to Dexterity": "+(40-55) 敏捷",
+      "+(40-55) to Strength": "+(40-55) 力量",
       "+(40-60) to Dexterity": "+(40-60) 敏捷",
       "+(40-60) to Strength": "+(40-60) 力量",
       "+(40-80) to Dexterity": "+(40-80) 敏捷",
+      "+(50-60) to maximum Life": "+(50-60) 最大生命",
       "+(50-75)% to Fire Resistance": "+(50-75)% 火焰抗性",
       "+(6-15)% to all Elemental Resistances": "+(6-15)% 所有元素抗性",
       "+(60-100) to maximum Life": "+(60-100) 最大生命",
@@ -832,6 +830,7 @@
       "+8% chance to Suppress Spell Damage": "法术伤害压制率 +8%",
       "+8% to Cold Resistance": "+8% 冰霜抗性",
       "+8% to Lightning Resistance": "+8% 闪电抗性",
+      "-(20-10)% to all Elemental Resistances": "-(20-10)% 所有元素抗性",
       "0.4% of Attack Damage Leeched as Life": "攻击伤害的 0.4% 转化为生命偷取",
       "0.4% of Attack Damage Leeched as Mana": "攻击伤害的 0.4% 转化为魔力偷取",
       "0.4% of Physical Attack Damage Leeched as Life": "物理攻击伤害的 0.4% 会转化为生命偷取",
@@ -971,6 +970,7 @@
       "8% increased Accuracy Rating with Bows": "弓类攻击的命中值提高 8%",
       "8% increased Armour": "该装备的护甲提高 8%",
       "8% increased Critical Strike Chance per Power Charge": "每个暴击球暴击率降低 8%",
+      "8% increased Evasion Rating": "该装备的闪避值提高 8%",
       "8% increased Fire Damage": "火焰伤害提高 8%",
       "8% increased Mana Regeneration Rate per Power Charge": "每个暴击球使魔力再生速度提高 8%",
       "8% increased Mana Reservation Efficiency of Skills": "技能的魔力保留效能提高 8%",
@@ -978,6 +978,8 @@
       "8% increased Spell Damage while holding a Shield": "法术伤害在持盾牌时提高 8%",
       "8% increased maximum Mana": "魔力上限提高 8%",
       "Adds (10-12) to (24-28) Cold Damage to Attacks": "攻击附加 (10-12) 至 (24-28) 冰霜伤害",
+      "Adds (14-16) to (20-22) Cold Damage": "该装备附加 (14-16) - (20-22) 基础冰霜伤害",
+      "Adds (14-16) to (20-22) Lightning Damage": "该装备附加 (14-16) - (20-22) 基础闪电伤害",
       "Adds (14-16) to (30-32) Fire Damage to Attacks": "攻击附加 (14-16) 至 (30-32) 火焰伤害",
       "Adds 1 to (15-20) Physical Damage to Attacks": "攻击附加 1 至 (15-20) 物理伤害",
       "Adds 1 to (60-68) Lightning Damage to Attacks": "攻击附加 1 至 (60-68) 闪电伤害",
@@ -1000,6 +1002,7 @@
       "Axe Attacks deal 18% increased Damage with Ailments": "斧类攻击造成的异常状态伤害提高 18%",
       "Axe Attacks deal 8% increased Damage with Hits and Ailments": "斧类攻击造成的击中和异常状态伤害提高 8%",
       "Bleeding you inflict deals Damage 5% Faster": "你造成的流血的伤害生效速度加快 5%",
+      "Bow Attacks Sacrifice a random Damageable Minion to fire (1-3) additional Arrow": "弓类攻击牺牲一个可受伤害的随机召唤生物，并额外发射 (1-3) 支箭矢",
       "Bow Attacks have Culling Strike": "弓类攻击带终结效果",
       "Can Consume 4 Uncorrupted Support Gems": "可以吞噬 4 个未腐化的辅助宝石",
       "Commanded leadership over (10000-18000) warriors under Akoya": "获得阿克雅麾下 (10000-18000) 名武士的领导权",
@@ -1008,9 +1011,11 @@
       "Drops Shocked Ground while moving, lasting 2 seconds": "移动时留下感电地面，持续 2 秒",
       "Enemies Killed near corpses affected by your Curses explode, dealing": "灵枢附近被击败的敌人被诅咒引爆，则造成等同它们",
       "Enemies near corpses affected by your Curses are Blinded": "灵枢附近的敌人受到诅咒影响时致盲",
+      "Enemies you Kill during Effect have a (20-30)% chance to Explode, dealing a tenth of their maximum Life as Damage of a Random Element": "生效期间，被你击败的敌人有 (20-30)% 几率爆炸，造成其最大生命值十分之一的随机元素伤害",
       "Extra gore": "更明显打击效果",
       "Far Shot": "远射",
       "Flasks applied to you have 5% increased Effect": "你身上的药剂效果提高 5%",
+      "Gain (10-15)% of Physical Damage as Extra Chaos Damage": "获得额外混沌伤害，其数值等同于物理伤害的 (10-15)%",
       "Gain (10-20) Life per Enemy Killed": "每击败一名敌人获得(10-20)点生命",
       "Gain 1 Rage on Melee Hit": "近战击中时获得 1 点怒火",
       "Gain 2 Mana per Enemy Hit with Attacks": "攻击每击中一名敌人获得2点魔力",
@@ -1025,6 +1030,7 @@
       "Has not Consumed any Gems": "尚未吞噬任何宝石",
       "Historic": "史实",
       "Melee Skills have 10% increased Area of Effect": "近战技能的范围扩大 10%",
+      "Minions deal (30-50)% increased Damage": "召唤生物的伤害提高 (30-50)%",
       "Minions deal 10% increased Damage": "召唤生物的伤害提高 10%",
       "Minions deal 12% increased Damage": "召唤生物的伤害提高 12%",
       "Minions deal 15% increased Damage": "召唤生物的伤害提高 15%",
@@ -1035,10 +1041,16 @@
       "Minions have 3% increased Cast Speed": "召唤生物的施法速度加快 3%",
       "Minions have 4% increased Attack Speed": "召唤生物的攻击速度加快 4%",
       "Minions have 4% increased Cast Speed": "召唤生物的施法速度加快 4%",
+      "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments": "你避免感电的几率加成也适用于所有元素异常状态",
       "Non-Aura Curses you inflict are not removed from Dying Enemies": "你施放的非光环类诅咒不会因垂死的敌人而移除",
+      "Only affects Passives in Massive Ring": "只影响 巨大 环形范围内的天赋",
+      "Passage": "通途",
       "Passive Skills in Radius also grant +4% to Chaos Resistance": "范围内的天赋还会使混沌抗性 +4%",
+      "Passive Skills in Radius can be Allocated without being connected to your tree": "范围内的天赋技能无需连接到你的天赋树即可配置",
       "Passives in radius are Conquered by the Karui": "范围内的天赋被卡鲁抑制",
       "Precision has 100% increased Mana Reservation Efficiency": "精准的魔力保留效能提高 100%",
+      "Projectile Attack Skills have +10% to Critical Strike Multiplier": "投射物攻击技能的暴击伤害加成 +10%",
+      "Projectile Attack Skills have 10% increased Critical Strike Chance": "投射物攻击技能的暴击率提高 10%",
       "Projectile Attack Skills have 20% increased Critical Strike Chance": "投射物攻击技能的暴击率提高 20%",
       "Projectile Attack Skills have 25% increased Critical Strike Chance": "投射物攻击技能的暴击率提高 25%",
       "Projectiles cannot collide with Enemies in Close Range": "投射物无视近距离的敌人",
@@ -1053,15 +1065,28 @@
       "Staff Attacks deal 10% increased Damage with Hits and Ailments": "长杖攻击造成的击中和异常状态伤害提高 10%",
       "Trigger Level 1 Create Lesser Shrine when you Kill an Enemy": "当你击败敌人时，触发 1 级创造低等神龛",
       "Trigger Level 5 Rain of Arrows when you Attack with a Bow": "当你使用弓箭攻击时触发 5 级的箭雨",
+      "When you Kill a Rare monster, you gain its Modifiers for 60 seconds": "当你击败稀有怪物时，会获得该怪物属性修正 60 秒",
       "You and Allies within 7.5 metres gain 50% increased Damage": "你和 7.5 米范围内的友军伤害提高 50%",
       "You can apply an additional Curse": "你能施加一个额外诅咒",
       "Your Curse Limit is equal to your maximum Power Charges": "你的诅咒限制等于你的最大暴击球数量",
       "Your Hexes can affect Hexproof Enemies": "你的魔蛊可以影响无咒的敌人"
     },
     "merchant": {
+      "enchant|Added Small Passive Skills grant: 10% increased Projectile Damage": {
+        "cn": "增加的小天赋获得：投射物伤害提高 10",
+        "en": "Added Small Passive Skills grant: 10% increased Projectile Damage"
+      },
+      "enchant|Added Small Passive Skills grant: 15% increased Critical Strike Chance": {
+        "cn": "增加的小天赋获得：暴击率提高 15",
+        "en": "Added Small Passive Skills grant: 15% increased Critical Strike Chance"
+      },
       "explicit|# to # Added Cold Damage with Bow Attacks": {
         "cn": "弓类攻击附加.*点冰霜伤害",
         "en": "to.*Added Cold Damage with Bow Attacks"
+      },
+      "explicit|# to # Added Fire Damage with Bow Attacks": {
+        "cn": "弓类攻击附加.*点火焰伤害",
+        "en": "to.*Added Fire Damage with Bow Attacks"
       },
       "explicit|# to # Added Lightning Damage with Bow Attacks": {
         "cn": "弓类攻击附加.*点闪电伤害",
@@ -1087,10 +1112,6 @@
         "cn": "攻击速度加快",
         "en": "increased Attack Speed"
       },
-      "explicit|#% increased Attack Speed if you've dealt a Critical Strike Recently": {
-        "cn": "若你近期内打出过暴击，则攻击速度加快",
-        "en": "increased Attack Speed if you've dealt a Critical Strike Recently"
-      },
       "explicit|#% increased Cast Speed": {
         "cn": "施法速度加快",
         "en": "increased Cast Speed"
@@ -1110,6 +1131,10 @@
       "explicit|#% increased Elemental Damage with Attack Skills": {
         "cn": "攻击技能元素伤害提高|攻击技能的元素伤害提高",
         "en": "increased Elemental Damage with Attack Skills"
+      },
+      "explicit|#% increased Evasion Rating (Local)": {
+        "cn": "该装备的闪避值提高",
+        "en": "increased Evasion Rating"
       },
       "explicit|#% increased Evasion and Energy Shield (Local)": {
         "cn": "该装备的闪避与能量护盾提高",
@@ -1150,10 +1175,6 @@
       "explicit|#% increased Spell Damage": {
         "cn": "法术伤害提高",
         "en": "increased Spell Damage"
-      },
-      "explicit|#% increased effect of Non-Curse Auras from your Skills": {
-        "cn": "你技能的非诅咒类光环效果提高",
-        "en": "increased effect of Non-Curse Auras from your Skills"
       },
       "explicit|#% increased maximum Life": {
         "cn": "生命上限提高",
@@ -1234,6 +1255,42 @@
       "explicit|+#% to Physical Damage over Time Multiplier": {
         "cn": "物理持续伤害加成",
         "en": "to Physical Damage over Time Multiplier"
+      },
+      "explicit|1 Added Passive Skill is Arcing Shot": {
+        "cn": "其中 1 个增加的天赋为弧光箭",
+        "en": "1 Added Passive Skill is Arcing Shot"
+      },
+      "explicit|1 Added Passive Skill is Calamitous": {
+        "cn": "其中 1 个增加的天赋为灾殃",
+        "en": "1 Added Passive Skill is Calamitous"
+      },
+      "explicit|1 Added Passive Skill is Eye to Eye": {
+        "cn": "其中 1 个增加的天赋为以眼还眼",
+        "en": "1 Added Passive Skill is Eye to Eye"
+      },
+      "explicit|1 Added Passive Skill is Feed the Fury": {
+        "cn": "其中 1 个增加的天赋为怒火盛宴",
+        "en": "1 Added Passive Skill is Feed the Fury"
+      },
+      "explicit|1 Added Passive Skill is Fuel the Fight": {
+        "cn": "其中 1 个增加的天赋为充能备战",
+        "en": "1 Added Passive Skill is Fuel the Fight"
+      },
+      "explicit|1 Added Passive Skill is Martial Prowess": {
+        "cn": "其中 1 个增加的天赋为武艺精湛",
+        "en": "1 Added Passive Skill is Martial Prowess"
+      },
+      "explicit|1 Added Passive Skill is Pressure Points": {
+        "cn": "其中 1 个增加的天赋为直攻要害",
+        "en": "1 Added Passive Skill is Pressure Points"
+      },
+      "explicit|1 Added Passive Skill is Quick Getaway": {
+        "cn": "其中 1 个增加的天赋为逃之夭夭",
+        "en": "1 Added Passive Skill is Quick Getaway"
+      },
+      "explicit|1 Added Passive Skill is Streamlined": {
+        "cn": "其中 1 个增加的天赋为流线作业",
+        "en": "1 Added Passive Skill is Streamlined"
       },
       "explicit|Adds # to # Cold Damage (Local)": {
         "cn": "增加.*冰霜伤害|该装备附加.*基础冰霜伤害",
@@ -1319,9 +1376,17 @@
         "cn": "攻击击中有.*的几率使目标身上的流血效果变为恶性",
         "en": "chance to Aggravate Bleeding on targets you Hit with Attacks"
       },
+      "implicit|#% chance to Avoid being Shocked": {
+        "cn": "几率避免被感电",
+        "en": "chance to Avoid being Shocked"
+      },
       "implicit|#% increased Action Speed": {
         "cn": "行动速度加快",
         "en": "increased Action Speed"
+      },
+      "implicit|Corrupted Blood cannot be inflicted on you": {
+        "cn": "腐化之血无法施加于你",
+        "en": "Corrupted Blood cannot be inflicted on you"
       },
       "implicit|Gain # Rage on Attack Hit": {
         "cn": "攻击击中时获得.*点怒火",
@@ -1515,6 +1580,14 @@
         "stats": [
           "生命上限提高 10%",
           "生命在击败敌人时恢复 2%"
+        ]
+      },
+      "Blood Siphon": {
+        "name": "血液抽取",
+        "stats": [
+          "生命上限提高 10%",
+          "每击败一名敌人获得10点生命",
+          "+20 力量"
         ]
       },
       "Bloodless": {
@@ -1953,6 +2026,14 @@
           "穿刺持续时间延长 50%"
         ]
       },
+      "Harrier": {
+        "name": "海猎鹰",
+        "stats": [
+          "攻击速度加快 8%",
+          "施法速度提高 6%",
+          "移动速度加快 5%"
+        ]
+      },
       "Hatchet Master": {
         "name": "斧刃宗师",
         "stats": [
@@ -2019,6 +2100,13 @@
           "药剂的回复速度加快 30%"
         ]
       },
+      "Hired Killer": {
+        "name": "生命撷取",
+        "stats": [
+          "生命上限提高 7%",
+          "生命在击败敌人时恢复 2%"
+        ]
+      },
       "Holy Dominion": {
         "name": "神圣统御",
         "stats": [
@@ -2041,6 +2129,12 @@
         "stats": [
           "被击中时有 25% 的几率获得耐力球",
           "静止时护甲提高 50%"
+        ]
+      },
+      "Infused": {
+        "name": "灌注",
+        "stats": [
+          "暴击球数量上限 +1"
         ]
       },
       "Instability": {
@@ -2419,12 +2513,6 @@
           "你造成的流血的伤害生效速度加快 15%"
         ]
       },
-      "Selective Precision": {
-        "name": "定向精准",
-        "stats": [
-          "弹幕的首次与最终射击发射的投射物会归返"
-        ]
-      },
       "Shaman's Dominion": {
         "name": "萨满圣域",
         "stats": [
@@ -2532,12 +2620,6 @@
         "stats": [
           "生命上限提高 10%",
           "8% 几率避免元素异常状态"
-        ]
-      },
-      "Thief's Craft": {
-        "name": "盗贼工艺",
-        "stats": [
-          "+30 智慧"
         ]
       },
       "Thrill of Battle": {
@@ -2660,6 +2742,13 @@
           "流血持续时间提高 20%"
         ]
       },
+      "Will of Blades": {
+        "name": "利刃意志",
+        "stats": [
+          "暴击率提高 40%",
+          "物理伤害提高 20%"
+        ]
+      },
       "Wood, Stone, and Spell": {
         "name": "砖石与法术",
         "stats": [
@@ -2713,6 +2802,7 @@
         "Barrage of Volley Fire": "齐发之弹幕",
         "Basalt Flask": "石化药剂",
         "Battlemage's Cry": "魔武战号",
+        "Bismuth Flask": "灰岩药剂",
         "Blast Rain": "爆裂箭雨",
         "Blastchain Mine Support": "链爆地雷（辅）",
         "Blink Arrow": "闪现射击",
@@ -2752,6 +2842,7 @@
         "Crystal Belt": "水晶腰带",
         "Cyclone": "旋风斩",
         "Cyclone of Tumult": "嚣狂之旋风斩",
+        "Dash": "冲刺",
         "Decoy Totem": "诱饵图腾",
         "Deicide Mask": "弑神之面",
         "Desecrate": "亵渎",
@@ -2759,14 +2850,12 @@
         "Determination": "坚定",
         "Diamond Flask": "宝钻药剂",
         "Divine Life Flask": "不朽生命药剂",
-        "Dragonscale Boots": "龙鳞长靴",
         "Elemental Damage with Attacks Support": "武器元素伤害（辅）",
         "Elemental Focus Support": "元素集中（辅）",
         "Elemental Hit of the Spectrum": "光谱之元素打击",
         "Elemental Weakness": "元素要害",
         "Empower Support": "赋予（辅）",
         "Endurance Charge on Melee Stun Support": "近战击晕获得耐力球（辅）",
-        "Ensnaring Arrow": "诱捕之箭",
         "Eternal Burgonet": "永恒坚盔",
         "Eternal Life Flask": "永恒生命药剂",
         "Ezomyte Burgonet": "艾兹麦坚盔",
@@ -2798,6 +2887,7 @@
         "Granite Flask": "坚岩药剂",
         "Ground Slam": "裂地之击",
         "Harlequin Mask": "鹰喙之面",
+        "Harpyskin Gloves": "鹰妖皮手套",
         "Heavy Arrow Quiver": "重矢箭袋",
         "Heavy Belt": "重革腰带",
         "Herald of Ash": "灰烬之捷",
@@ -2814,7 +2904,6 @@
         "Infused Channelling Support": "灌能吟唱（辅）",
         "Inspiration Support": "启迪（辅）",
         "Intimidating Cry": "威吓战吼",
-        "Invert the Rules Support": "逆转规则（辅）",
         "Iron Ring": "锻铁戒指",
         "Jade Amulet": "翠玉护身符",
         "Jade Flask": "翠玉药剂",
@@ -2850,9 +2939,7 @@
         "Multiple Totems Support": "多重图腾（辅）",
         "Multistrike Support": "多重打击（辅）",
         "Onyx Amulet": "黑曜护身符",
-        "Overcharge Support": "过载（辅）",
         "Phantom Boots": "幻影长靴",
-        "Phantom Mitts": "幻影护手",
         "Pierce Support": "穿透（辅）",
         "Power Charge On Critical Support": "暴击获得暴击球（辅）",
         "Praetor Crown": "领主战冠",
@@ -2860,7 +2947,6 @@
         "Precursor Gauntlets": "先驱护手",
         "Precursor Greaves": "先驱胫甲",
         "Pride": "尊严",
-        "Primal Arrow Quiver": "原矢箭袋",
         "Prismatic Jewel": "三相珠宝",
         "Prismatic Ring": "三相戒指",
         "Profane Wand": "亵渎法杖",
@@ -2888,7 +2974,6 @@
         "Rustic Sash": "素布腰带",
         "Ruthless Support": "无情（辅）",
         "Saintly Chainmail": "圣洁锁甲",
-        "Sanguine Raiment": "血痕之衣",
         "Sapphire Ring": "蓝玉戒指",
         "Scholar's Robe": "学者之袍",
         "Searching Eye Jewel": "锐利之凝珠宝",
@@ -2926,6 +3011,7 @@
         "Summon Stone Golem": "召唤巨石魔像",
         "Sunder": "大地震击",
         "Sundering Axe": "裂甲巨斧",
+        "Syndicate's Garb": "辛迪加之装",
         "Tempest Shield": "暴风之盾",
         "Temporal Chains": "时空锁链",
         "Thicket Bow": "林野猎弓",
@@ -2945,8 +3031,9 @@
         "Ursine Pelt": "熊首皮盔",
         "Vaal Discipline": "瓦尔：纪律",
         "Vaal Grace": "瓦尔：优雅",
-        "Vaal Haste": "瓦尔：迅捷",
         "Vaal Molten Shell": "瓦尔：熔岩护盾",
+        "Velour Boots": "丝绒之靴",
+        "Vile Arrow Quiver": "恶矢箭袋",
         "Vile Staff": "毒牙长杖",
         "Viridian Jewel": "翠绿珠宝",
         "Vitality": "活力",
@@ -2979,6 +3066,7 @@
         "Calling Wand": "呼喚法杖",
         "Carnal Armour": "禁禮之甲",
         "Citrine Amulet": "黃晶護身符",
+        "Cobalt Jewel": "鈷藍珠寶",
         "Colossal Life Flask": "高階生命藥劑",
         "Colossal Tower Shield": "巨型塔盾",
         "Conqueror's Helmet": "征服者的頭盔",
@@ -2993,7 +3081,6 @@
         "Deicide Mask": "弒神之面",
         "Diamond Flask": "寶鑽藥劑",
         "Divine Life Flask": "不朽生命藥劑",
-        "Dragonscale Boots": "龍鱗長靴",
         "Eternal Burgonet": "永恆堅盔",
         "Eternal Life Flask": "永恆生命藥劑",
         "Ezomyte Burgonet": "艾茲麥堅盔",
@@ -3006,6 +3093,7 @@
         "Gold Ring": "金光戒指",
         "Granite Flask": "堅岩藥劑",
         "Harlequin Mask": "鷹喙之面",
+        "Harpyskin Gloves": "妖羽皮手套",
         "Heavy Arrow Quiver": "沉頓箭袋",
         "Heavy Belt": "重革腰帶",
         "Hypnotic Eye Jewel": "催眠之眼珠寶",
@@ -3025,11 +3113,9 @@
         "Medium Cluster Jewel": "中型星團珠寶",
         "Onyx Amulet": "黑曜護身符",
         "Phantom Boots": "魅影長靴",
-        "Phantom Mitts": "魅影護手",
         "Praetor Crown": "領主戰冠",
         "Precursor Gauntlets": "先行者護手",
         "Precursor Greaves": "先行者脛甲",
-        "Primal Arrow Quiver": "始祖箭袋",
         "Profane Wand": "褻瀆法杖",
         "Prophecy Wand": "箴言法杖",
         "Quartz Flask": "石英藥劑",
@@ -3042,7 +3128,6 @@
         "Ruby Ring": "紅玉戒指",
         "Rustic Sash": "素布腰帶",
         "Saintly Chainmail": "聖潔鎖甲",
-        "Sanguine Raiment": "樂觀之衣",
         "Sapphire Ring": "藍玉戒指",
         "Searching Eye Jewel": "勘查之眼珠寶",
         "Serrated Arrow Quiver": "鋸齒箭袋",
@@ -3060,6 +3145,7 @@
         "Stygian Vise": "冥河腰帶",
         "Sulphur Flask": "硫磺藥劑",
         "Sundering Axe": "裂甲巨斧",
+        "Syndicate's Garb": "密教束衣",
         "Thicket Bow": "林野獵弓",
         "Titan Gauntlets": "巨人護手",
         "Titan Greaves": "巨人脛甲",
@@ -3068,6 +3154,7 @@
         "Turquoise Amulet": "青玉護身符",
         "Two-Stone Ring": "雙玉戒指",
         "Unset Ring": "潛能之戒",
+        "Velour Boots": "絲絨長靴",
         "Vile Staff": "毒牙長杖",
         "Woodsplitter": "柴斧"
       },
@@ -3107,6 +3194,7 @@
         "Convocation": "號召",
         "Cyclone": "旋風斬",
         "Cyclone of Tumult": "旋風斬．騷動",
+        "Dash": "幻步",
         "Decoy Totem": "誘餌圖騰",
         "Desecrate": "褻瀆",
         "Despair": "絕望",
@@ -3117,7 +3205,6 @@
         "Elemental Weakness": "元素要害",
         "Empower": "賦予輔助",
         "Endurance Charge on Melee Stun": "近戰擊暈獲得耐力球輔助",
-        "Ensnaring Arrow": "誘捕箭矢",
         "Faster Attacks": "快速攻擊輔助",
         "Feeding Frenzy": "豢養狂熱輔助",
         "Fist of War": "拳霸輔助",
@@ -3149,7 +3236,6 @@
         "Infused Channelling": "注入引導輔助",
         "Inspiration": "啟發輔助",
         "Intimidating Cry": "威嚇戰吼",
-        "Invert the Rules": "規則逆反輔助",
         "Leap Slam": "躍擊",
         "Lifetap": "活栓輔助",
         "Lightning Arrow": "閃電箭矢",
@@ -3167,7 +3253,6 @@
         "Multiple Projectiles": "多重投射物輔助",
         "Multiple Totems": "多重圖騰輔助",
         "Multistrike": "多重打擊輔助",
-        "Overcharge": "超負荷輔助",
         "Pierce": "穿透輔助",
         "Power Charge On Critical": "暴擊獲得暴擊球輔助",
         "Precision": "精準",
@@ -3208,7 +3293,6 @@
         "Unleash": "釋放輔助",
         "Vaal Discipline": "瓦爾‧紀律",
         "Vaal Grace": "瓦爾‧優雅",
-        "Vaal Haste": "瓦爾‧迅捷",
         "Vaal Molten Shell": "瓦爾‧熔岩護盾",
         "Vitality": "活力",
         "Void Manipulation": "虛空操縱輔助",
@@ -3239,6 +3323,7 @@
         "Bastion Breaker": "堡壘破壞者",
         "Battle Trance": "戰鬥狂熱",
         "Blood Drinker": "嗜血者",
+        "Blood Siphon": "血液抽取",
         "Bloodless": "無血之體",
         "Bloodletting": "出血",
         "Bone Barrier": "骸骨屏障",
@@ -3297,6 +3382,7 @@
         "Gravepact": "亡靈之約",
         "Hard Knocks": "靜修",
         "Harpooner": "魚叉手",
+        "Harrier": "海獵鷹",
         "Hatchet Master": "斧刃宗師",
         "Headsman": "獵頭者",
         "Heart and Soul": "心與靈",
@@ -3306,9 +3392,11 @@
         "Heartseeker": "刺心者",
         "Hematophagy": "吸血",
         "Herbalism": "藥草學",
+        "Hired Killer": "受雇殺手",
         "Holy Dominion": "聖御",
         "Impact": "衝擊",
         "Inexorable": "無可避免",
+        "Infused": "灌注",
         "Instability": "聚能之界",
         "Intuition": "直覺",
         "Inveterate": "根深蒂固",
@@ -3360,7 +3448,6 @@
         "Sanctum of Thought": "靈思聖殿",
         "Savage Intensity": "野性強化",
         "Savage Wounds": "殘疤",
-        "Selective Precision": "細選精準",
         "Shaman's Dominion": "薩滿領地",
         "Shamanistic Fury": "薩滿之怒",
         "Sione's Ambition": "西奧妮的野心",
@@ -3376,7 +3463,6 @@
         "Steelwood Stance": "鋼木之姿",
         "Testudo": "龜甲盾",
         "Thick Skin": "強化之膚",
-        "Thief's Craft": "盜賊工藝",
         "Thrill of Battle": "戰鬥亢奮",
         "Tireless": "冷酷",
         "Unflinching": "永不動搖",
@@ -3393,6 +3479,7 @@
         "Weathered Hunter": "夜之狩獵",
         "Whirling Barrier": "杖影屏障",
         "Wicked Blade": "殘靈刀刃",
+        "Will of Blades": "刀刃意志",
         "Wood, Stone, and Spell": "木頭、石頭和法術",
         "Wrecking Ball": "崩雷",
         "Written in Blood": "血書"
@@ -3409,16 +3496,20 @@
         "Darkness Enthroned": "夜惡降臨",
         "Death Rush": "亡者呼喚",
         "Dying Sun": "滅日",
+        "Headhunter": "獵首",
         "Hyrri's Truth": "西里的真理",
         "Kaom's Sign": "岡姆的遠見",
         "Leer Cast": "共鳴之面",
         "Lethal Pride": "致命的驕傲",
         "Lioneye's Paws": "獅眼的鬥志",
+        "Oriath's End": "奧瑞亞之終",
         "Prismweave": "幻彩菱織",
         "Rat's Nest": "鼠巢",
         "Replica Reckless Defence": "贗品．魯莽防禦",
         "Rumi's Concoction": "魯米的靈藥",
         "Ryslatha's Coil": "瑞斯拉薩之纏",
+        "Spinehail": "脊雹",
+        "Stormshroud": "風暴籠罩",
         "Tanu Ahi": "埋火",
         "The Covenant": "血誓",
         "The Fledgling": "幼雛",
@@ -3428,6 +3519,7 @@
         "The Light of Meaning": "意涵之光",
         "The Magnate": "堅毅之環",
         "The Taming": "元素之章",
+        "Thread of Hope": "希望之絃",
         "Unnatural Instinct": "神感",
         "Wake of Destruction": "覆滅之兆"
       }
@@ -3444,16 +3536,20 @@
       "Darkness Enthroned": "夜临",
       "Death Rush": "亡者呼唤",
       "Dying Sun": "逝日",
+      "Headhunter": "猎首",
       "Hyrri's Truth": "西里的真相",
       "Kaom's Sign": "冈姆的远见",
       "Leer Cast": "共鸣之面",
       "Lethal Pride": "致命的骄傲",
       "Lioneye's Paws": "狮眼的斗志",
+      "Oriath's End": "奥瑞亚的尽头",
       "Prismweave": "幻彩菱织",
       "Rat's Nest": "鼠巢",
       "Replica Reckless Defence": "鲁莽防御【仿品】",
       "Rumi's Concoction": "鲁米的灵药",
       "Ryslatha's Coil": "瑞斯拉萨的线圈",
+      "Spinehail": "棘雹",
+      "Stormshroud": "暴风遮罩",
       "Tanu Ahi": "烈火送葬",
       "The Covenant": "血誓",
       "The Fledgling": "雏鸟",
@@ -3463,6 +3559,7 @@
       "The Light of Meaning": "意义的光辉",
       "The Magnate": "坚毅之环",
       "The Taming": "元素之章",
+      "Thread of Hope": "希望之线",
       "Unnatural Instinct": "超自然本能",
       "Wake of Destruction": "覆灭之兆"
     }
@@ -3474,7 +3571,6 @@
       "Amethyst Ring": "紫晶戒指",
       "Artillery Bow": "轰击弓",
       "Azure Amulet": "碧蓝项链",
-      "Blacksteel Sabatons": "黑钢战靴",
       "Bleak Crossbow": "刺骨战弩",
       "Bloodstone Amulet": "血岩项链",
       "Bombard Crossbow": "轰炸战弩",
@@ -3490,12 +3586,14 @@
       "Corroded Longsword": "锈斑长剑",
       "Crone Knife": "巫妪小刀",
       "Cultist Bow": "教徒弓",
-      "Death Mail": "死亡锁甲",
       "Desolate Crossbow": "苍凉战弩",
+      "Diamond": "宝钻",
       "Double Belt": "双重腰带",
       "Dragonscale Boots": "龙鳞长靴",
       "Dualstring Bow": "双弦弓",
+      "Elegant Crossbow": "典雅战弩",
       "Embossed Boots": "浮雕靴",
+      "Emerald": "翡翠",
       "Face Mask": "覆颜面具",
       "Gargantuan Life Flask": "恢弘生命药剂",
       "Gargantuan Mana Flask": "恢弘魔力药剂",
@@ -3503,7 +3601,7 @@
       "Gelid Staff": "冰寒长杖",
       "Giant Life Flask": "巨型生命药剂",
       "Giant Mana Flask": "巨型魔力药剂",
-      "Gladiatorial Helm": "角斗士头盔",
+      "Gold Amulet": "帝金项链",
       "Grand Bracers": "宏伟护腕",
       "Grand Life Flask": "优质生命药剂",
       "Grand Mana Flask": "优质魔力药剂",
@@ -3518,7 +3616,6 @@
       "Leather Buckler": "皮制轻盾",
       "Leather Vest": "皮革背心",
       "Marabout Garb": "遁世束衣",
-      "Massive Mitts": "巨型护手",
       "Medium Life Flask": "中型生命药剂",
       "Medium Mana Flask": "中型魔力药剂",
       "Padded Leggings": "衬垫绑腿",
@@ -3528,6 +3625,7 @@
       "Recurve Bow": "反曲弓",
       "Ruby Ring": "红玉戒指",
       "Rusted Cuirass": "锈蚀胸甲",
+      "Sapphire": "蓝玉",
       "Sapphire Charm": "蓝玉咒符",
       "Shabby Hood": "破旧兜帽",
       "Shortbow": "短弓",
@@ -3550,10 +3648,13 @@
       "Unset Ring": "潜能之戒",
       "Urn Trap": "古瓮陷阱",
       "Utility Belt": "万用腰带",
+      "Vaal Mitts": "瓦尔护手",
       "Varnished Crossbow": "浸漆战弩",
       "Vermeil Circlet": "朱砂头冠",
+      "Wanderer Shoes": "游荡者便鞋",
       "Warden Bow": "监守弓",
       "Warlord Cuirass": "督军胸甲",
+      "Warmonger Greathelm": "好战者巨盔",
       "Wide Belt": "宽大腰带",
       "Wooden Buckler": "木制轻盾",
       "Zealot Bow": "狂热弓"
@@ -3589,6 +3690,10 @@
       },
       "Berserk": {
         "name": "盛怒",
+        "text": null
+      },
+      "Biting Frost I": {
+        "name": "刺骨寒意 I",
         "text": null
       },
       "Blade Conduit": {
@@ -3645,6 +3750,10 @@
       },
       "Chaos Attunement": {
         "name": "混沌协调",
+        "text": null
+      },
+      "Chaos Mastery": {
+        "name": "混沌专精",
         "text": null
       },
       "Charge Profusion I": {
@@ -3755,14 +3864,6 @@
         "name": "从容不迫",
         "text": "辅助可在移动时使用的技能，使你在使用这些技能时移动速度减慢，但造成更多伤害。"
       },
-      "Direstrike I": {
-        "name": "蛮勇打击 I",
-        "text": null
-      },
-      "Direstrike II": {
-        "name": "蛮勇打击 II",
-        "text": null
-      },
       "Echoing Cry": {
         "name": "回荡战嚎",
         "text": "辅助战吼。被辅助技能产生两次回响，每次范围都会变大，但效果降低，并且需要你在使用前移动一定距离。"
@@ -3839,12 +3940,12 @@
         "name": "处决 II",
         "text": null
       },
-      "Execute III": {
-        "name": "处决 III",
-        "text": null
-      },
       "Explosive Grenade": {
         "name": "高爆榴弹",
+        "text": null
+      },
+      "Fire Attunement": {
+        "name": "火焰协调",
         "text": null
       },
       "Fire Trap": {
@@ -3951,9 +4052,21 @@
         "name": "点燃 II",
         "text": null
       },
+      "Ignite III": {
+        "name": "点燃 III",
+        "text": null
+      },
       "Impaling Blade I": {
         "name": "穿刺之刃 I",
         "text": null
+      },
+      "Incendiary Shot": {
+        "name": "燃烧射击",
+        "text": null
+      },
+      "Infernal Cry": {
+        "name": "炽焰战吼",
+        "text": "发出战吼，若周围有敌人，则增助之后的近战攻击。战吼范围内的敌人会变得不稳定，并在死亡时自燃。可消耗一个耐力球来跳过该技能的冷却时间。"
       },
       "Innervate": {
         "name": "闪电支配",
@@ -4123,6 +4236,10 @@
         "name": "快速施法 II",
         "text": "辅助法术，使其施法速度更快。"
       },
+      "Rapid Shot": {
+        "name": "快速射击",
+        "text": null
+      },
       "Rearm I": {
         "name": "重新武装 I",
         "text": null
@@ -4139,8 +4256,16 @@
         "name": "仪祭诅咒",
         "text": null
       },
+      "Scavenged Plating": {
+        "name": "装甲回收",
+        "text": null
+      },
       "Scrap Collector": {
         "name": "废料回收",
+        "text": null
+      },
+      "Searing Flame I": {
+        "name": "焚躯烈焰 I",
         "text": null
       },
       "Searing Flame II": {
@@ -4161,6 +4286,10 @@
       },
       "Short Fuse I": {
         "name": "短暂引信 I",
+        "text": null
+      },
+      "Short Fuse II": {
+        "name": "短暂引信 II",
         "text": null
       },
       "Shrapnel Trap": {
@@ -4199,6 +4328,10 @@
         "name": "极速腐化 I",
         "text": null
       },
+      "Swift Affliction II": {
+        "name": "极速腐化 II",
+        "text": null
+      },
       "Sword Slash": {
         "name": "剑挥砍",
         "text": null
@@ -4209,6 +4342,10 @@
       },
       "Tireless": {
         "name": "冷酷",
+        "text": null
+      },
+      "Tornado": {
+        "name": "龙卷旋风",
         "text": null
       },
       "Tornado Shot": {
@@ -4275,22 +4412,29 @@
         "name": "大好时机 II",
         "text": null
       },
+      "Withering Presence": {
+        "name": "凋零姿态",
+        "text": null
+      },
       "Zenith I": {
         "name": "天顶 I",
         "text": null
       }
     },
     "lines": {
+      "(-10-10)% reduced Charm Charges used": "使用的咒符充能降低 (-10-10)%",
+      "(-20-20)% reduced Charm Charges gained": "获得的咒符充能降低 (-20-20)%",
       "(10-15)% increased Attack Speed": "攻击速度提高 (10-15)%",
       "(10-15)% reduced Charm Charges used": "使用的咒符充能降低 (10-15)%",
-      "(10-15)% reduced Flask Charges used": "使用的药剂充能降低 (10-15)%",
       "(15-20)% increased Cooldown Recovery Rate": "冷却回复速度提高 (15-20)%",
       "(20-25)% Chance to gain a charge when you kill an enemy": "击败敌人时有 (20-25)% 的几率获得一点充能",
+      "(20-30)% increased bonuses gained from left Equipped Ring": "装备左边戒指获得的加成提高 (20-30)%",
+      "(20-30)% increased bonuses gained from right Equipped Ring": "装备右边戒指获得的加成提高 (20-30)%",
       "(200-300)% increased Amount Recovered": "回复量提高 (200-300)%",
-      "(30-40)% increased Life and Mana Recovery from Flasks": "药剂的生命和魔力回复提高 (30-40)%",
       "(30-40)% more maximum Physical Attack Damage": "物理攻击伤害上限总增 (30-40)%",
       "(30-50)% increased Flask Life Recovery rate": "药剂生命回复速度提高 (30-50)%",
       "(30-60)% increased Armour and Energy Shield": "护甲与能量护盾提高 (30-60)%",
+      "(300-400)% increased Armour, Evasion and Energy Shield": "护甲，闪避与能量护盾提高 (300-400)%",
       "(50-60)% reduced maximum Charges": "充能上限降低 (50-60)%",
       "(8-12) Life Regeneration per second": "生命每秒再生 (8-12)",
       "(8-12)% increased Attack Speed": "攻击速度提高 (8-12)%",
@@ -4304,7 +4448,6 @@
       "+(10-20)% to Cold and Lightning Resistances": "+(10-20)% 冰霜与闪电抗性",
       "+(12-16)% to Cold and Lightning Resistances": "+(12-16)% 冰霜与闪电抗性",
       "+(180-220) to maximum Life": "+(180-220) 生命上限",
-      "+(20-30) to Dexterity": "+(20-30) 敏捷",
       "+(80-100) to maximum Life": "+(80-100) 生命上限",
       "+(80-120) to maximum Life": "+(80-120) 生命上限",
       "+0.1 metres to Melee Strike Range with Swords": "剑类近战打击范围 +0.1 米",
@@ -4326,7 +4469,6 @@
       "+8 to Evasion Rating": "+8 点闪避值",
       "+8 to Maximum Rage": "+8 怒火上限",
       "+8 to Strength": "+8 力量",
-      "-(20-10) to Strength": "-(20-10) 力量",
       "10% increased Accuracy Rating": "命中值提高 10%",
       "10% increased Accuracy Rating with Melee Weapons": "近战武器增加10%命中值",
       "10% increased Armour": "护甲提高 10%",
@@ -4344,7 +4486,9 @@
       "10% increased Elemental Infusion duration": "元素灌注持续时间提高 10%",
       "10% increased Fire Damage": "火焰伤害提高 10%",
       "10% increased Flask Effect Duration": "药剂效果的持续时间延长 10%",
+      "10% increased Grenade Area of Effect": "榴弹的效果范围提高 10%",
       "10% increased Lightning Damage": "闪电伤害提高 10%",
+      "10% increased Magnitude of Ailments you inflict": "你造成的异常状态强度提高 10%",
       "10% increased Melee Damage": "近战伤害提高 10%",
       "10% increased Movement Speed": "移动速度提高 10%",
       "10% increased Projectile Damage": "投射物伤害提高 10%",
@@ -4352,13 +4496,17 @@
       "10% increased Stun Buildup": "晕眩积蓄值提高 10%",
       "12% increased Area of Effect for Attacks": "攻击技能的效果区域提高 12%",
       "12% increased Armour and Evasion Rating": "护甲和闪避值提高 12%",
+      "12% increased Attack Damage against Bleeding Enemies": "攻击伤害对流血的敌人提高 12%",
       "12% increased Attack Damage while moving": "移动时攻击伤害提高 12%",
       "12% increased Cold Damage": "冰霜伤害提高 12%",
       "12% increased Damage with Crossbows": "战弩的伤害提高 12%",
       "12% increased Damage with Hits against Enemies affected by Elemental Ailments": "对元素异常状态的敌人的击中伤害提高 12%",
       "12% increased Damage with Swords": "剑类伤害提高 12%",
       "12% increased Elemental Damage with Attacks": "攻击技能的元素伤害提高 12%",
+      "12% increased Fire Damage": "火焰伤害提高 12%",
       "12% increased Freeze Buildup": "冻结积蓄值提高 12%",
+      "12% increased Grenade Damage": "榴弹伤害提高 12%",
+      "12% increased Ignite Magnitude": "点燃强度提高 12%",
       "12% increased Impale Magnitude": "穿刺强度提高 12%",
       "12% increased Physical Damage": "物理伤害提高 12%",
       "12% increased Spell Damage with Spells that cost Life": "消耗生命的法术造成的法术伤害提高 12%",
@@ -4371,10 +4519,12 @@
       "15% increased Armour": "护甲提高 15%",
       "15% increased Attack Damage": "攻击伤害提高 15%",
       "15% increased Attack Damage while moving": "移动时攻击伤害提高 15%",
+      "15% increased Cooldown Recovery Rate for Grenade Skills": "榴弹技能的冷却回复速度提高 15%",
       "15% increased Critical Hit Chance with One Handed Melee Weapons": "近战单手武器的攻击暴击率提高 15%",
       "15% increased Crossbow Reload speed": "战弩装填速度提高 15%",
       "15% increased Evasion Rating": "闪避值提高 15%",
       "15% increased Exposure Effect": "曝露效果提高 15%",
+      "15% increased Flammability Magnitude": "易燃强度提高 15%",
       "15% increased Freeze Buildup": "冻结积蓄值提高 15%",
       "15% increased Immobilisation Buildup": "不可移动积蓄提高 15%",
       "15% increased Melee Damage": "近战伤害提高 15%",
@@ -4395,11 +4545,13 @@
       "20% increased Armour and Evasion Rating": "护甲和闪避值提高 20%",
       "20% increased Damage against Immobilised Enemies": "对不可移动敌人的伤害提高 20%",
       "20% increased Evasion Rating if you have Hit an Enemy Recently": "若你近期内击中过敌人，则闪避值提高 20%",
+      "20% increased Flammability Magnitude": "易燃强度提高 20%",
       "20% increased Glory generation for Banner Skills": "旗帜技能的荣耀产生速度提高 20%",
       "20% increased Life Recovery from Flasks": "药剂的生命回复提高 20%",
       "20% increased Melee Damage": "近战伤害提高 20%",
       "20% increased Physical Damage": "物理伤害提高 20%",
       "20% increased Stun Threshold": "晕眩阈值提高 20%",
+      "20% of Flask Recovery applied Instantly": "20% 的药剂回复量立即生效",
       "24% increased Damage with Hits against Enemies that are on Low Life": "击中低血的敌人时，伤害提高 24%",
       "24% increased Flammability Magnitude": "易燃强度提高 24%",
       "25% increased Armour": "护甲提高 25%",
@@ -4431,7 +4583,8 @@
       "40% increased Melee Damage against Heavy Stunned enemies": "对重度晕眩的敌人的近战伤害提高 40%",
       "5% increased Accuracy Rating": "命中值提高 5%",
       "5% increased Attack Speed": "攻击速度提高 5%",
-      "5% increased Movement Speed": "移动速度提高 5%",
+      "5% increased Bleeding Duration": "流血持续时间延长 5%",
+      "5% increased Cooldown Recovery Rate": "冷却回复速度提高 5%",
       "5% increased Movement Speed Penalty from using Skills while moving": "移动时使用技能的移动速度惩罚提高 5%",
       "5% reduced Slowing Potency of Debuffs on You": "你受到的异常状态的减速强度降低 5%",
       "50% chance to Avoid being Stunned while Channelling": "引导时有 50% 几率避免被晕眩",
@@ -4439,9 +4592,11 @@
       "6% increased Attack Area Damage": "攻击范围伤害提高 6%",
       "6% increased Cooldown Recovery Rate for throwing Traps": "投掷陷阱冷却回复速度提高 6%",
       "6% increased Hazard Area of Effect": "危害效果范围提高 6%",
+      "6% increased Magnitude of Damaging Ailments you inflict": "你造成的伤害性异常状态强度提高 6%",
       "6% increased Physical Damage": "物理伤害提高 6%",
       "6% increased Spell Damage": "法术伤害提高 6%",
       "6% increased Spell Damage with Spells that cost Life": "消耗生命的法术造成的法术伤害提高 6%",
+      "6% increased chance to inflict Ailments": "造成异常状态的几率提高 6%",
       "70% reduced Recovery rate": "回复速度降低 70%",
       "8% increased Attack Damage": "攻击伤害提高 8%",
       "8% increased Attack Damage while moving": "移动时攻击伤害提高 8%",
@@ -4487,6 +4642,7 @@
       "Cruel Methods": "凶残手段",
       "Curved Weapon": "曲刃战械",
       "Damage per 10 Blood Loss on you": "附加 # 到 # 点物理伤害",
+      "Damaging Ailments deal damage 5% faster": "伤害型异常状态生效速度加快 5%",
       "Defiance": "抗争",
       "Drop Shocked Ground while moving, lasting 8 seconds": "移动时留下感电地面，持续 8 秒",
       "Effortless Grace": "从容优雅",
@@ -4500,7 +4656,6 @@
       "Gain 1 Satiated each second while standing on Blood Ground": "站在鲜血地面上时每秒获得1层吃饱喝足",
       "Gain 2 Rage when Hit by an Enemy": "被敌人击中时获得 2 点怒火",
       "Gain 5 Rage when Hit by an Enemy": "被敌人击中时获得 5 点怒火",
-      "Gain Deflection Rating equal to 8% of Evasion Rating": "获得相当于闪避值 8% 的偏转值",
       "Gain additional Stun Threshold equal to 30% of Item Armour on Equipped Armour Items": "获得额外晕眩阈值，相当于已装备护甲物品上物品护甲的 30%",
       "Giantslayer": "巨人克星",
       "Grants 1 Passive Skill Point": "给予1天赋点",
@@ -4513,6 +4668,8 @@
       "Heavy Drinker": "鲸吞豪饮",
       "Hits against you have (35-50)% reduced Critical Hit Chance while you are Chilled": "你处于冰缓状态时，对你造成的击中暴击率降低 (35-50)%",
       "Hits do not remove the Parried Debuff while in your Main Hand": "主手装备时，击中时不会移除被招架减益",
+      "Ignites you inflict deal Damage 4% faster": "你造成的点燃的伤害生效速度加快 4%",
+      "Ignites you inflict deal Damage 6% faster": "你造成的点燃的伤害生效速度加快 6%",
       "Ignore all Movement Penalties from Armour": "无视护甲所带来的移动速度降低效果",
       "Inspiring Leader": "领袖英姿",
       "Iron Reflexes": "霸体",
@@ -4525,6 +4682,7 @@
       "Physical damage taken this way causes Blood Loss": "以此方式受到的物理伤害会造成失血",
       "Polished Iron": "辉光之钢",
       "Quick Sand": "流沙",
+      "Regenerate 0.2% of maximum Life per second": "生命每秒再生 0.2%",
       "Require (2-4) fewer enemies to be Surrounded": "被包围需要的敌人减少 (2-4) 名",
       "Ripping Blade": "裂伤之刃",
       "Sand in the Eyes": "障目飞沙",
@@ -4546,16 +4704,10 @@
       "Vengeful Fury": "复仇之怒",
       "Wind Skills which can be boosted by Elemental Ground Surfaces count\nas being boosted by Shocked Ground": "可被元素地面效果加持的风系技能视作被感电地面加持",
       "You are Blood-Soaked": "你处于浸血状态",
-      "You are Cursed with Despair": "你遭到了绝望诅咒",
       "You can apply +2 Maximum Impales on targets": "你可以对目标施加的穿刺上限 +2",
-      "You count as on Low Life": "你视作低血",
       "You have Onslaught while at maximum Satiated": "当你有最大吃饱喝足时拥有猛攻"
     },
     "merchant": {
-      "explicit|# to Armour (Local)": {
-        "cn": "护甲",
-        "en": "to Armour"
-      },
       "explicit|# to Dexterity": {
         "cn": "敏捷",
         "en": "to Dexterity"
@@ -4604,13 +4756,13 @@
         "cn": "生命上限",
         "en": "to maximum Life"
       },
+      "explicit|#% increased Area of Effect": {
+        "cn": "效果区域提高",
+        "en": "increased Area of Effect"
+      },
       "explicit|#% increased Armour (Local)": {
         "cn": "护甲提高",
         "en": "increased Armour"
-      },
-      "explicit|#% increased Armour and Evasion": {
-        "cn": "护甲与闪避提高",
-        "en": "increased Armour and Evasion"
       },
       "explicit|#% increased Armour from Equipped Body Armour": {
         "cn": "装备身体护甲的护甲提高",
@@ -4632,6 +4784,18 @@
         "cn": "弓类技能伤害提高",
         "en": "increased Damage with Bow Skills"
       },
+      "explicit|#% increased Damage with Hits against Rare and Unique Enemies": {
+        "cn": "击中稀有和传奇敌人的伤害提高",
+        "en": "increased Damage with Hits against Rare and Unique Enemies"
+      },
+      "explicit|#% increased Elemental Damage": {
+        "cn": "元素伤害提高",
+        "en": "increased Elemental Damage"
+      },
+      "explicit|#% increased Elemental Damage with Attacks": {
+        "cn": "攻击技能的元素伤害提高",
+        "en": "increased Elemental Damage with Attacks"
+      },
       "explicit|#% increased Energy Shield": {
         "cn": "能量护盾提高",
         "en": "increased Energy Shield"
@@ -4644,6 +4808,10 @@
         "cn": "闪避与能量护盾提高",
         "en": "increased Evasion and Energy Shield"
       },
+      "explicit|#% increased Magnitude of Ailments you inflict": {
+        "cn": "你造成的异常状态强度提高",
+        "en": "increased Magnitude of Ailments you inflict"
+      },
       "explicit|#% increased Movement Speed": {
         "cn": "移动速度提高",
         "en": "increased Movement Speed"
@@ -4655,6 +4823,10 @@
       "explicit|#% increased Spell Damage": {
         "cn": "法术伤害提高",
         "en": "increased Spell Damage"
+      },
+      "explicit|#% increased chance to inflict Ailments": {
+        "cn": "造成异常状态的几率提高",
+        "en": "increased chance to inflict Ailments"
       },
       "explicit|#% of Recovery applied Instantly": {
         "cn": "立即回复.*回复量",
@@ -4762,6 +4934,12 @@
           "元素伤害提高 30%"
         ]
       },
+      "Arsonist": {
+        "name": "纵火狂囚",
+        "stats": [
+          "你造成的点燃的伤害生效速度加快 18%"
+        ]
+      },
       "Authority": {
         "name": "权威",
         "stats": [
@@ -4774,6 +4952,28 @@
         "stats": [
           "移动时攻击伤害提高 35%",
           "移动时使用技能的移动速度惩罚提高 5%"
+        ]
+      },
+      "Battle Trance": {
+        "name": "战斗迷神",
+        "stats": [
+          "+8 最大怒火"
+        ]
+      },
+      "Battle-hardened": {
+        "name": "历战老兵",
+        "stats": [
+          "对你的击中的暴击伤害加成降低 20%",
+          "护甲和闪避值提高 20%",
+          "+5 力量和敏捷"
+        ]
+      },
+      "Blazing Arms": {
+        "name": "怒火武装",
+        "stats": [
+          "火焰伤害提高 16%",
+          "易燃强度提高 30%",
+          "攻击伤害提高 16%"
         ]
       },
       "Blighted Barbs": {
@@ -4804,14 +5004,6 @@
           "你造成的非伤害性异常状态强度提高 30%"
         ]
       },
-      "Brinerot Ferocity": {
-        "name": "海盗凶残",
-        "stats": [
-          "攻击速度加快 4%",
-          "+8% 闪电抗性",
-          "+30%的护甲值也会套用至闪电伤害"
-        ]
-      },
       "Careful Planning": {
         "name": "审慎计划",
         "stats": [
@@ -4837,6 +5029,20 @@
         "stats": [
           "针对冰冻的敌人时，获得等同于25%冰冷伤害的额外火焰伤害",
           "冻结积蓄值提高 20%"
+        ]
+      },
+      "Cluster Bombs": {
+        "name": "集束炸弹",
+        "stats": [
+          "榴弹引爆时间提高 50%",
+          "榴弹技能发射 1 个额外投射物"
+        ]
+      },
+      "Coagulation": {
+        "name": "凝血",
+        "stats": [
+          "对流血幅度的增减同时套用至鲜血地面的持续伤害",
+          "你所创造的地面拥有20%更多范围效果"
         ]
       },
       "Colossal Weapon": {
@@ -4873,15 +5079,22 @@
           "+10 敏捷"
         ]
       },
+      "Danger Close": {
+        "name": "危险近距",
+        "stats": [
+          "技能会消耗热能以获得等同于15%伤害的额外火焰伤害",
+          "攻击技能的效果区域提高 5%"
+        ]
+      },
       "Defensive Styles": {
         "name": "防御架势",
         "stats": []
       },
-      "Defiance": {
-        "name": "抗争",
+      "Deterioration": {
+        "name": "退化",
         "stats": [
-          "护甲和闪避值提高 20%",
-          "低血时，护甲和闪避值提高 80%"
+          "你已经受到伤害型异常状态时不会再受到伤害异常状态",
+          "你造成的伤害性异常状态强度提高 20%"
         ]
       },
       "Devastating Devices": {
@@ -4972,6 +5185,12 @@
           "技能可以额外发射 1 个投射物"
         ]
       },
+      "Engineered Blaze": {
+        "name": "匠造烈焰",
+        "stats": [
+          "你在过去8秒内每点燃一名敌人，即增加4%攻击范围效果，至多40%"
+        ]
+      },
       "Engineering Enigma": {
         "name": "工程谜团",
         "stats": [
@@ -4998,17 +5217,16 @@
           "对稀有或传奇敌人造成异常状态的几率提高 30%"
         ]
       },
+      "Fast Acting Toxins": {
+        "name": "速效毒素",
+        "stats": [
+          "伤害型异常状态生效速度加快 12%"
+        ]
+      },
       "Fearful Paralysis": {
         "name": "恐惧麻痹",
         "stats": [
           "当你对敌人施加不可移动时，敌人被威吓 4 秒"
-        ]
-      },
-      "Feel no Pain": {
-        "name": "不惧疼痛",
-        "stats": [
-          "晕眩门槛提高 20%",
-          "护甲和闪避值提高 20%"
         ]
       },
       "Finality": {
@@ -5100,6 +5318,13 @@
           "伤害穿透 18% 冰霜抗性"
         ]
       },
+      "Hard to Kill": {
+        "name": "不灭之躯",
+        "stats": [
+          "药剂生命回复速度提高 40%",
+          "生命每秒再生 0.75%"
+        ]
+      },
       "Hastening Barrier": {
         "name": "疾速屏障",
         "stats": [
@@ -5114,12 +5339,25 @@
           "击中忽略被冻结的敌人的非负值元素抗性"
         ]
       },
+      "Honed Blade": {
+        "name": "砥砺之刃",
+        "stats": [
+          "命中值提高 15%",
+          "击中稀有和传奇敌人的伤害提高 % 50%"
+        ]
+      },
       "Ice Storm": {
         "name": "冰风暴",
         "stats": [
           "获得等同于6%冰冷伤害的额外闪电伤害",
           "你受到的冰缓效果降低 15%",
           "你造成的冰缓强度提高 15%"
+        ]
+      },
+      "Ichlotl's Inferno": {
+        "name": "伊柯洛塔的狱火",
+        "stats": [
+          "每点怒火还会使火焰伤害提高 1%"
         ]
       },
       "Implanted Gems": {
@@ -5130,6 +5368,13 @@
         "name": "刀山火海",
         "stats": [
           "被包围每秒再生 2.5% 生命"
+        ]
+      },
+      "Incendiary": {
+        "name": "烈火焚烧",
+        "stats": [
+          "易燃强度提高 60%",
+          "对燃烧的敌人造成的击中伤害提高 30%"
         ]
       },
       "Insulated Treads": {
@@ -5144,12 +5389,6 @@
         "stats": [
           "当你满血时攻击伤害提高 40%",
           "当你低血时你的攻击伤害提高 60%"
-        ]
-      },
-      "Leather Bound Gauntlets": {
-        "name": "皮缚手甲",
-        "stats": [
-          "装备的手套每1物品护甲+1最大闪避值"
         ]
       },
       "Light on your Feet": {
@@ -5184,12 +5423,11 @@
           "攻击速度加快 6%"
         ]
       },
-      "Mutewind Agility": {
-        "name": "哑风敏捷",
+      "Multitasking": {
+        "name": "多管齐下",
         "stats": [
-          "移动速度提高 3%",
-          "+8% 冰霜抗性",
-          "+30%的护甲值也会套用至冰冷伤害"
+          "技能效果持续时间提高 15%",
+          "冷却回复速度提高 12%"
         ]
       },
       "Nimble Hands": {
@@ -5224,13 +5462,6 @@
         "name": "偏执",
         "stats": [
           "包围效果范围提高 50%"
-        ]
-      },
-      "Path of the Renegade": {
-        "name": "叛徒之路",
-        "stats": [
-          "+8% 混沌抗性",
-          "+20%的护甲值也会套用至混沌伤害"
         ]
       },
       "Potent Incantation": {
@@ -5276,14 +5507,6 @@
           "+10 智慧"
         ]
       },
-      "Redblade Discipline": {
-        "name": "红刃纪律",
-        "stats": [
-          "+8% 火焰抗性",
-          "晕眩门槛提高 20%",
-          "+30%的护甲值也会套用至火焰伤害"
-        ]
-      },
       "Remorseless": {
         "name": "无情冷面",
         "stats": [
@@ -5320,6 +5543,13 @@
           "法术技能的效果区域提高 25%"
         ]
       },
+      "Run and Gun": {
+        "name": "炮轰战术",
+        "stats": [
+          "移动时使用技能的移动速度惩罚降低 5%",
+          "移动时，投射物攻击有 12% 的几率额外发射两个投射物"
+        ]
+      },
       "Sacrificial Blood": {
         "name": "献祭之血",
         "stats": [
@@ -5348,6 +5578,13 @@
           "护甲和闪避值提高 25%"
         ]
       },
+      "Searing Heat": {
+        "name": "灼热气息",
+        "stats": [
+          "易燃强度提高 100%",
+          "你造成的点燃的伤害生效速度加快 10%"
+        ]
+      },
       "Secrets of the Orb": {
         "name": "法球之秘",
         "stats": [
@@ -5369,6 +5606,13 @@
           "投射物伤害提高 20%"
         ]
       },
+      "Smoke Inhalation": {
+        "name": "燎烟窒息",
+        "stats": [
+          "你造成的点燃的伤害生效速度加快 12%",
+          "敌人受到伤害性异常状态的持续时间提高 15%"
+        ]
+      },
       "Specialty Sapper": {
         "name": "专业工兵",
         "stats": [
@@ -5385,6 +5629,13 @@
           "移动时使用技能的移动速度惩罚降低 5%"
         ]
       },
+      "Stopping Power": {
+        "name": "制止力",
+        "stats": [
+          "弩箭速度提高 15%",
+          "你造成的点燃的伤害生效速度加快 12%"
+        ]
+      },
       "Stormbreaker": {
         "name": "风暴克星",
         "stats": [
@@ -5395,13 +5646,6 @@
         "name": "剥夺防御",
         "stats": [
           "你造成的曝露使受影响的总抗性额外降低 5%"
-        ]
-      },
-      "Strong Chin": {
-        "name": "强韧甲壳",
-        "stats": [
-          "获得等同于头盔的闪避值和护甲中最低者的晕眩阈值",
-          "护甲和闪避值提高 25%"
         ]
       },
       "Tactical Retreat": {
@@ -5417,6 +5661,13 @@
           "你秘密进入了帝王的迷宫，将其中的防御工事占为己用：",
           null,
           "获得技能: 飞镖陷阱"
+        ]
+      },
+      "Tempered Defences": {
+        "name": "钢化防御",
+        "stats": [
+          "该装备的护甲提高 25%",
+          "+15%的护甲值也会套用至元素伤害"
         ]
       },
       "Tenfold Attacks": {
@@ -5463,6 +5714,13 @@
         "stats": [
           "攻击伤害提高 20%",
           "移动时命中值提高 30%"
+        ]
+      },
+      "Volatile Catalyst": {
+        "name": "动荡催化剂",
+        "stats": [
+          "效果区域提高 8%",
+          "冷却回复速度提高 10%"
         ]
       },
       "Voracious": {
@@ -5521,7 +5779,7 @@
         "Azure Amulet": "碧蓝项链",
         "Barrage": "弹幕",
         "Berserk": "盛怒",
-        "Blacksteel Sabatons": "黑钢战靴",
+        "Biting Frost I": "刺骨寒意 I",
         "Blade Conduit": "轰雷之剑",
         "Blasphemy": "诅咒光环",
         "Blazing Critical": "炽烈绝杀",
@@ -5541,6 +5799,7 @@
         "Cannibalism II": "吞灵 II",
         "Chain II": "连锁 II",
         "Chaos Attunement": "混沌协调",
+        "Chaos Mastery": "混沌专精",
         "Charge Profusion I": "能量球激增 I",
         "Charge Profusion II": "能量球激增 II",
         "Charged Mark": "充能印记",
@@ -5574,15 +5833,12 @@
         "Cyclone": "旋风斩",
         "Dart Traps": "飞镖陷阱",
         "Deadly Herald": "致命之捷",
-        "Death Mail": "死亡锁甲",
         "Deep Freeze": "深度冻结",
         "Defensive Stance": "防御姿态",
         "Defiance Banner": "抗争战旗",
         "Deliberation": "从容不迫",
         "Desolate Crossbow": "苍凉战弩",
         "Diamond": "宝钻",
-        "Direstrike I": "蛮勇打击 I",
-        "Direstrike II": "蛮勇打击 II",
         "Double Belt": "双重腰带",
         "Dousing Charm": "浸润咒符",
         "Dragonscale Boots": "龙鳞长靴",
@@ -5592,6 +5848,7 @@
         "Efficiency I": "效能 I",
         "Efficiency II": "效能 II",
         "Electrocuting Arrow": "电殛箭",
+        "Elegant Crossbow": "典雅战弩",
         "Elemental Armament I": "元素军械 I",
         "Elemental Armament II": "元素军械 II",
         "Elemental Focus": "元素集中",
@@ -5599,6 +5856,7 @@
         "Elemental Weakness": "元素要害",
         "Ember Fusillade": "灰烬连射",
         "Embossed Boots": "浮雕靴",
+        "Emerald": "翡翠",
         "Encroaching Ground": "侵蚀地面",
         "Enduring Legacy": "不灭传承",
         "Engage": "迅猛突刺",
@@ -5607,10 +5865,10 @@
         "Eternal Mark": "永恒印记",
         "Ethereal Knives": "虚空匕首",
         "Execute II": "处决 II",
-        "Execute III": "处决 III",
         "Explosive Grenade": "高爆榴弹",
         "Face Mask": "覆颜面具",
         "Fierce Greathelm": "刚烈巨盔",
+        "Fire Attunement": "火焰协调",
         "Fire Trap": "火焰陷阱",
         "Fork": "分叉",
         "Fragmentation Rounds": "碎裂弹药",
@@ -5627,10 +5885,11 @@
         "Giant Life Flask": "巨型生命药剂",
         "Giant Mana Flask": "巨型魔力药剂",
         "Gladiator's Prowess": "角斗士的勇武",
-        "Gladiatorial Helm": "角斗士头盔",
+        "Gold Amulet": "帝金项链",
         "Grand Bracers": "宏伟护腕",
         "Grand Life Flask": "优质生命药剂",
         "Grand Mana Flask": "优质魔力药剂",
+        "Grand Regalia": "恢弘盛装",
         "Greater Life Flask": "良质生命药剂",
         "Greater Mana Flask": "良质魔力药剂",
         "Greatsword": "双手巨剑",
@@ -5651,7 +5910,10 @@
         "Ice Shot": "冰霜射击",
         "Ice-Tipped Arrows": "冰尖箭矢",
         "Ignite II": "点燃 II",
+        "Ignite III": "点燃 III",
         "Impaling Blade I": "穿刺之刃 I",
+        "Incendiary Shot": "燃烧射击",
+        "Infernal Cry": "炽焰战吼",
         "Innervate": "闪电支配",
         "Intimidate": "威吓",
         "Iron Ring": "锻铁戒指",
@@ -5673,10 +5935,8 @@
         "Lunar Bombardment": "月华轰击",
         "Magnified Area I": "范围扩大 I",
         "Magnified Area II": "范围扩大 II",
-        "Mail Belt": "环锁腰带",
         "Maim": "瘫痪",
         "Marabout Garb": "遁世束衣",
-        "Massive Mitts": "巨型护手",
         "Medium Life Flask": "中型生命药剂",
         "Medium Mana Flask": "中型魔力药剂",
         "Medved's Felling": "梅德维德的砍伐",
@@ -5709,6 +5969,7 @@
         "Rapid Attacks I": "快速攻击 I",
         "Rapid Attacks II": "快速攻击 II",
         "Rapid Casting II": "快速施法 II",
+        "Rapid Shot": "快速射击",
         "Rawhide Belt": "生皮腰带",
         "Rawhide Boots": "生皮短靴",
         "Rearm I": "重新武装 I",
@@ -5719,8 +5980,11 @@
         "Ruby Ring": "红玉戒指",
         "Rusted Cuirass": "锈蚀胸甲",
         "Sanctuary Sword": "庇护之剑",
+        "Sapphire": "蓝玉",
         "Sapphire Charm": "蓝玉咒符",
+        "Scavenged Plating": "装甲回收",
         "Scrap Collector": "废料回收",
+        "Searing Flame I": "焚躯烈焰 I",
         "Searing Flame II": "焚躯烈焰 II",
         "Searing Flame III": "焚躯烈焰 III",
         "Secured Leggings": "牢靠绑腿",
@@ -5728,6 +5992,7 @@
         "Shabby Hood": "破旧兜帽",
         "Shard Scavenger": "碎片回收",
         "Short Fuse I": "短暂引信 I",
+        "Short Fuse II": "短暂引信 II",
         "Shortbow": "短弓",
         "Shrapnel Trap": "破片陷阱",
         "Shroud": "幽影",
@@ -5746,6 +6011,7 @@
         "Sturdy Crossbow": "坚固战弩",
         "Suede Bracers": "绒皮护腕",
         "Swift Affliction I": "极速腐化 I",
+        "Swift Affliction II": "极速腐化 II",
         "Sword Slash": "剑挥砍",
         "Tense Crossbow": "紧弦战弩",
         "Thawing Charm": "融冰咒符",
@@ -5753,6 +6019,7 @@
         "Tireless": "冷酷",
         "Titan Mitts": "泰坦护手",
         "Topaz Ring": "黄玉戒指",
+        "Tornado": "龙卷旋风",
         "Tornado Shot": "龙卷射击",
         "Transcendent Life Flask": "非凡生命药剂",
         "Transcendent Mana Flask": "非凡魔力药剂",
@@ -5764,6 +6031,7 @@
         "Urn Trap": "古瓮陷阱",
         "Uruk's Smelting": "厄罗克的熔炼术",
         "Utility Belt": "万用腰带",
+        "Vaal Mitts": "瓦尔护手",
         "Varnished Crossbow": "浸漆战弩",
         "Vermeil Circlet": "朱砂头冠",
         "Viper Cap": "毒蝰帽",
@@ -5774,15 +6042,18 @@
         "Volcano": "火山",
         "Volt": "电伏积聚",
         "Vorana's Siege": "沃拉娜的 破城弩",
+        "Wanderer Shoes": "游荡者便鞋",
         "War Banner": "战旗",
         "Warden Bow": "监守弓",
         "Warlord Cuirass": "督军胸甲",
+        "Warmonger Greathelm": "好战者巨盔",
         "Wide Belt": "宽大腰带",
         "Wildfire": "野火",
         "Wind Blades": "疾风刃",
         "Wind Dancer": "风舞者",
         "Window of Opportunity I": "大好时机 I",
         "Window of Opportunity II": "大好时机 II",
+        "Withering Presence": "凋零姿态",
         "Wooden Buckler": "木制轻盾",
         "Zealot Bow": "狂热弓",
         "Zenith I": "天顶 I"
@@ -5795,7 +6066,6 @@
         "Amethyst Ring": "紫晶戒指",
         "Artillery Bow": "砲火弓",
         "Azure Amulet": "蒼藍項鍊",
-        "Blacksteel Sabatons": "烏鋼鎧靴",
         "Bleak Crossbow": "無情十字弓",
         "Bloodstone Amulet": "血石項鍊",
         "Bombard Crossbow": "轟擊十字弓",
@@ -5810,18 +6080,20 @@
         "Corroded Longsword": "腐蝕長劍",
         "Crone Knife": "巫婆小刀",
         "Cultist Bow": "教徒之弓",
-        "Death Mail": "死亡鎖甲",
         "Desolate Crossbow": "蒼涼十字弓",
+        "Diamond": "鑽石",
         "Double Belt": "雙層腰帶",
         "Dragonscale Boots": "龍鱗長靴",
         "Dualstring Bow": "雙弦弓",
+        "Elegant Crossbow": "優雅十字弓",
         "Embossed Boots": "浮雕長靴",
+        "Emerald": "翠綠碧雲",
         "Face Mask": "護臉之面",
         "Gauze Wraps": "紗布裹手",
         "Gelid Staff": "極寒長杖",
         "Giant Life Flask": "巨型生命藥劑",
         "Giant Mana Flask": "巨型魔力藥劑",
-        "Gladiatorial Helm": "衛士之盔",
+        "Gold Amulet": "帝金護身符",
         "Grand Bracers": "宏偉護腕",
         "Grand Life Flask": "優質生命藥劑",
         "Grand Mana Flask": "優質魔力藥劑",
@@ -5835,7 +6107,6 @@
         "Laced Sandals": "飾帶便鞋",
         "Leather Vest": "皮革背心",
         "Marabout Garb": "修士裝束",
-        "Massive Mitts": "巨型長手套",
         "Medium Life Flask": "中型生命藥劑",
         "Medium Mana Flask": "中型魔力藥劑",
         "Padded Leggings": "襯墊護腿",
@@ -5845,6 +6116,7 @@
         "Recurve Bow": "反曲弓",
         "Ruby Ring": "紅玉戒指",
         "Rusted Cuirass": "生鏽胸甲",
+        "Sapphire": "藍玉",
         "Sapphire Charm": "藍寶石的禮器",
         "Shabby Hood": "破舊兜帽",
         "Shortbow": "短弓",
@@ -5860,10 +6132,13 @@
         "Unset Ring": "潛能之戒",
         "Urn Trap": "甕陷阱",
         "Utility Belt": "實用腰帶",
+        "Vaal Mitts": "瓦爾長手套",
         "Varnished Crossbow": "亮漆十字弓",
         "Vermeil Circlet": "鍍金頭環",
+        "Wanderer Shoes": "漫遊者輕鞋",
         "Warden Bow": "守護者之弓",
         "Warlord Cuirass": "總督胸甲",
+        "Warmonger Greathelm": "狂戰者巨盔",
         "Wide Belt": "寬大腰帶",
         "Zealot Bow": "狂熱者之弓"
       },
@@ -5875,6 +6150,7 @@
         "Attrition": "損耗",
         "Barrage": "彈幕輔助",
         "Berserk": "狂戰",
+        "Biting Frost I": "刺骨冰霜I",
         "Blasphemy": "詛咒光環輔助",
         "Blazing Critical": "燃焰暴擊",
         "Brutality I": "野性殘暴 I",
@@ -5886,6 +6162,7 @@
         "Cannibalism II": "食人 II",
         "Chain II": "連鎖 II",
         "Chaos Attunement": "混沌同調",
+        "Chaos Mastery": "混沌專精",
         "Charge Profusion I": "充能滿盈 I",
         "Charge Profusion II": "充能滿盈 II",
         "Charged Mark": "蓄電印記",
@@ -5910,8 +6187,6 @@
         "Defensive Stance": "防禦姿態",
         "Defiance Banner": "反抗之旗",
         "Deliberation": "審慎",
-        "Direstrike I": "極惡打擊 I",
-        "Direstrike II": "極惡打擊 II",
         "Echoing Cry": "迴響戰吼",
         "Efficiency I": "效率 I",
         "Efficiency II": "效率 II",
@@ -5928,8 +6203,8 @@
         "Eternal Mark": "永恆印記",
         "Ethereal Knives": "虛空匕首",
         "Execute II": "處刑 II",
-        "Execute III": "處刑 III",
         "Explosive Grenade": "爆炸擲彈",
+        "Fire Attunement": "火焰曲調",
         "Fire Trap": "火焰陷阱",
         "Fork": "分裂輔助",
         "Fragmentation Rounds": "分裂彈藥",
@@ -5956,6 +6231,9 @@
         "Ice Shot": "冰霜射擊",
         "Ice-Tipped Arrows": "冰鏃箭矢",
         "Ignite II": "點燃 II",
+        "Ignite III": "點燃 III",
+        "Incendiary Shot": "烈焰射擊",
+        "Infernal Cry": "煉獄戰吼",
         "Innervate": "亢奮輔助",
         "Knockback": "擊退輔助",
         "Life Leech III": "生命偷取 III",
@@ -5993,13 +6271,17 @@
         "Rapid Attacks I": "疾速攻擊 I",
         "Rapid Attacks II": "疾速攻擊 II",
         "Rapid Casting II": "疾速施法 II",
+        "Rapid Shot": "疾射",
         "Rearm I": "重新佈署 I",
         "Rearm II": "重新佈署 II",
         "Rising Tempest": "崛起風暴",
         "Ritualistic Curse": "儀式詛咒",
+        "Scavenged Plating": "拾荒者護板",
+        "Searing Flame I": "燒灼烈焰 I",
         "Searing Flame II": "燒灼烈焰 II",
         "Shard Scavenger": "碎片清除者",
         "Short Fuse I": "易怒 I",
+        "Short Fuse II": "易怒 II",
         "Shrapnel Trap": "彈片陷阱",
         "Shroud": "幽影",
         "Siphon Elements": "虹吸元素",
@@ -6009,9 +6291,11 @@
         "Spell Echo": "施放迴響輔助",
         "Stun II": "暈眩 II",
         "Swift Affliction I": "極速苦痛 I",
+        "Swift Affliction II": "極速苦痛 II",
         "Sword Slash": "劍刃斬",
         "Thunderstorm": "閃電風暴",
         "Tireless": "冷酷",
+        "Tornado": "龍捲風",
         "Tornado Shot": "龍捲射擊",
         "Unleash": "釋放輔助",
         "Uruk's Smelting": "厄羅克的鍛鍊",
@@ -6025,30 +6309,37 @@
         "Wind Dancer": "風魔舞者",
         "Window of Opportunity I": "機會之窗 I",
         "Window of Opportunity II": "機會之窗 II",
+        "Withering Presence": "凋零光環",
         "Zenith I": "極盛 I"
       },
       "passives": {
         "Adrenaline Rush": "腎上腺素",
         "Advanced Thaumaturgy": "進階奇術",
         "All Natural": "純然天性",
+        "Arsonist": "縱火",
         "Authority": "權威",
         "Battle Dance": "戰舞",
+        "Battle Trance": "戰鬥狂熱",
+        "Battle-hardened": "固守戰場",
+        "Blazing Arms": "炽焰武臂",
         "Blighted Barbs": "凋落尖刺",
         "Blinding Strike": "致盲打擊",
         "Blood Magic": "祭血術",
         "Breaking Point": "臨界點",
-        "Brinerot Ferocity": "海盜兇殘",
         "Careful Planning": "審慎計畫",
         "Catalytic Trigger": "催化觸發",
         "Clever Construction": "聰明的建設",
         "Climate Change": "氣候變遷",
+        "Cluster Bombs": "團簇炸彈",
+        "Coagulation": "凝血",
         "Colossal Weapon": "巨無霸武器",
         "Concussive Attack": "連續攻擊",
         "Crushing Judgement": "粉碎審判",
         "Crystal Elixir": "水晶靈藥",
         "Curved Weapon": "彎曲武器",
+        "Danger Close": "危險近距",
         "Defensive Styles": "防禦架勢",
-        "Defiance": "抗爭",
+        "Deterioration": "惡化",
         "Devastating Devices": "破壞設置",
         "Devastation": "毀滅",
         "Dizzying Sweep": "眩旋橫掃",
@@ -6062,12 +6353,13 @@
         "Empowering Infusions": "強化灌注",
         "Endless Blizzard": "無盡暴雪",
         "Endless Munitions": "無限彈藥",
+        "Engineered Blaze": "工匠之焰",
         "Engineering Enigma": "工程謎團",
         "Essence of Virtue": "結晶美德",
         "Expert Planning": "專業規劃",
         "Exploit the Elements": "元素弱點",
+        "Fast Acting Toxins": "速效毒素",
         "Fearful Paralysis": "恐懼癱瘓",
-        "Feel no Pain": "不痛不癢",
         "Finality": "終結",
         "Forces of Nature": "自然之力",
         "Formative Years": "成長歲月",
@@ -6081,25 +6373,27 @@
         "Gem Studded": "鑲嵌的寶石",
         "Giantslayer": "泰坦殺手",
         "Glaciation": "急凍化",
+        "Hard to Kill": "不易死亡",
         "Hastening Barrier": "加速屏障",
         "Heavy Frost": "厚重冰霜",
+        "Honed Blade": "砥礪之刃",
         "Ice Storm": "冰風暴",
+        "Ichlotl's Inferno": "伊克羅特之獄炎",
         "Implanted Gems": "植入寶石",
         "In the Thick of It": "深入其中",
+        "Incendiary": "爆燃",
         "Insulated Treads": "絕緣步伐",
         "Killer Instinct": "殺手本能",
-        "Leather Bound Gauntlets": "皮革綁縛護手",
         "Light on your Feet": "輕快腳步",
         "Lightning Storm": "閃電風暴",
         "Manifold Master": "多重大師",
         "Mass Hysteria": "群體癲狂",
-        "Mutewind Agility": "啞風敏捷",
+        "Multitasking": "一心多用",
         "Nimble Hands": "靈巧雙手",
         "Overexposure": "過度曝曬",
         "Overwhelm": "鎮壓",
         "Paralysed in Fear": "恐懼癱瘓",
         "Paranoia": "偏執",
-        "Path of the Renegade": "叛徒之路",
         "Potent Incantation": "強力咒語",
         "Practiced Signs": "熟練符印",
         "Principal Infusion": "主要灌注",
@@ -6107,26 +6401,29 @@
         "Quicksand Hourglass": "流沙沙漏",
         "Rapid Reload": "疾速裝填",
         "Raw Power": "原始力量",
-        "Redblade Discipline": "紅刃紀律",
         "Remorseless": "殘酷無情",
         "Reusable Ammunition": "可重複使用的彈藥",
         "Rhythm of Ice": "冰霜節奏",
         "Ricochet": "彈射",
         "Roil": "翻騰",
+        "Run and Gun": "打帶跑",
         "Sacrificial Blood": "獻祭鮮血",
         "Sand in the Eyes": "飛沙入眼",
         "Saqawal's Hide": "斯卡沃之羽",
         "Saqawal's Talon": "斯卡沃之爪",
+        "Searing Heat": "灼熱",
         "Secrets of the Orb": "球體秘術",
         "Shadewalk": "影行",
         "Short Shot": "短距離射擊",
+        "Smoke Inhalation": "吞雲吐霧",
         "Specialty Sapper": "專業工兵",
         "Spray and Pray": "隨興掃射",
+        "Stopping Power": "制止力",
         "Stormbreaker": "風暴破壞者",
         "Stripped Defences": "剝離防禦",
-        "Strong Chin": "強力下顎",
         "Tactical Retreat": "戰術性撤退",
         "Target: The Lord's Labyrinth": "目標：帝王試煉迷宮",
+        "Tempered Defences": "緩和防禦",
         "Tenfold Attacks": "十重打擊",
         "The Grand Heist": "宏偉劫盜",
         "Thin Ice": "如履薄冰",
@@ -6134,6 +6431,7 @@
         "Tolerant Equipment": "容錯裝置",
         "Traditions of Combat": "戰鬥傳統",
         "Unexpected Finesse": "出奇靈巧",
+        "Volatile Catalyst": "易爆催化劑",
         "Voracious": "貪婪",
         "Weak Points": "弱點",
         "Weapon Mastery: Conviction": "武器專精：信念",
@@ -6145,8 +6443,9 @@
         "Berek's Grip": "貝雷克的冰與雷之曲",
         "Blood Price": "血償",
         "Constricting Command": "限制之令",
-        "Coward's Legacy": "懦夫的遺產",
         "Hiltless": "長卷",
+        "Ingenuity": "獨創",
+        "Morior Invictus": "不敗亡者",
         "Ryslatha's Coil": "瑞斯拉薩之纏",
         "The Fallen Formation": "殞落之形",
         "Wake of Destruction": "覆滅之兆"
@@ -6157,9 +6456,10 @@
       "Berek's Grip": "贝雷克的冰与雷之曲",
       "Blood Price": "血债",
       "Constricting Command": "收缩指令",
-      "Coward's Legacy": "懦夫之遗",
       "Greentusk": "翠绿獠牙",
       "Hiltless": "无击",
+      "Ingenuity": "奇思妙想",
+      "Morior Invictus": "无生之辱",
       "Pale Sovereign's Demand": "苍白王谕",
       "Ryslatha's Coil": "瑞斯拉萨的线圈",
       "The Fallen Formation": "溃灭之阵",

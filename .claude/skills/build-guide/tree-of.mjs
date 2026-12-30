@@ -37,6 +37,8 @@ export function treeOfStage(s, index, map) {
       continue;
     }
     if (n.classStartIndex != null || n.classesStart) continue;
+    // what a quest gave is in a build code among the passives, and costs no point
+    if (n.isQuestReward) continue;
     (p.set ? sets[p.set - 1] : nodes).add(id);
     if (p.attribute) (attributes[p.attribute] ??= new Set()).add(id);
   }
