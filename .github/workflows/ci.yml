@@ -111,12 +111,12 @@ jobs:
       - name: Find the baselines' Path of Building versions
         id: pob
         run: |
-          echo "poe1=v$(bun scripts/golden.mjs version poe1)" >> "$GITHUB_OUTPUT"
-          echo "poe2=v$(bun scripts/golden.mjs version poe2)" >> "$GITHUB_OUTPUT"
+          echo "poe1=$(bun scripts/golden.mjs version poe1)" >> "$GITHUB_OUTPUT"
+          echo "poe2=$(bun scripts/golden.mjs version poe2)" >> "$GITHUB_OUTPUT"
           echo "POB_DIR=$RUNNER_TEMP/pob-golden" >> "$GITHUB_ENV"
           echo "POB2_DIR=$RUNNER_TEMP/pob2-golden" >> "$GITHUB_ENV"
 
-      # Each release as POBT installs it, with the trees' data a build needs (not their art)
+      # Each as POBT installs it, with the trees' data a build needs (not their art)
       - uses: actions/cache@v4
         id: pob-cache
         with:

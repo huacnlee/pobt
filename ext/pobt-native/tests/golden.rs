@@ -95,6 +95,22 @@ fn pob_version(dir: &Path) -> String {
         .to_string()
 }
 
+/// What a baseline says of the POB that made it: its version, and what `scripts/fetch-pob.mjs` was given to fetch it
+/// (its `fetched.txt`) when that is a version POB did not release, which CI could not find by its number.
+fn pob_made(dir: &Path) -> Value {
+    let mut pob = json!({ "version": pob_version(dir) });
+    if let Ok(fetched) = std::fs::read_to_string(dir.join("fetched.txt")) {
+        pob["fetched"] = json!(fetched.trim());
+    }
+    pob
+}
+
+/// That, for a report: the version, and what was fetched when the version alone does not say.
+fn pob_name(pob: &Value) -> String {
+    let version = pob["version"].as_str().unwrap_or("none");
+    pob["fetched"].as_str().map_or_else(|| version.to_string(), |fetched| format!("{version} ({fetched})"))
+}
+
 /// One build of the corpus as POB opened it, or why it did not.
 fn record(xml: &str, id: &str) -> Value {
     let summary = match call("open", json!({ "xml": xml, "name": id })) {
@@ -142,11 +158,10 @@ fn record(xml: &str, id: &str) -> Value {
 }
 
 /// The file: what made it, then one build per line, so a new one reads as a diff.
-fn write(path: &Path, game: &str, version: &str, builds: &BTreeMap<String, Value>) {
+fn write(path: &Path, game: &str, pob: &Value, builds: &BTreeMap<String, Value>) {
     let mut text = format!(
-        "{{\n\"game\": {},\n\"pob\": {},\n\"tolerance\": {TOLERANCE:e},\n\"builds\": {{\n",
-        json!(game),
-        json!({ "version": version })
+        "{{\n\"game\": {},\n\"pob\": {pob},\n\"tolerance\": {TOLERANCE:e},\n\"builds\": {{\n",
+        json!(game)
     );
     for (i, (id, b)) in builds.iter().enumerate() {
         text.push_str(&format!("{}: {b}{}\n", json!(id), if i + 1 < builds.len() { "," } else { "" }));
@@ -244,7 +259,8 @@ fn corpus(game: &str) -> Vec<(String, String)> {
 /// Runs `game`'s corpus on the POB in `dir`: the baseline written anew (`accept`), or compared with; the report, if
 /// anything differs.
 fn run(game: &str, dir: PathBuf, accept: bool) -> Option<String> {
-    let version = pob_version(&dir);
+    let pob = pob_made(&dir);
+    let name = pob_name(&pob);
     assert_eq!(start(dir.clone()), "");
     while status().contains("\"loading\"") {
         std::thread::sleep(std::time::Duration::from_millis(50));
@@ -256,24 +272,24 @@ fn run(game: &str, dir: PathBuf, accept: bool) -> Option<String> {
     let builds: BTreeMap<String, Value> = corpus(game).into_iter().map(|(id, xml)| (id.clone(), record(&xml, &id))).collect();
     let seconds = started.elapsed().as_secs_f64();
     let errors = builds.values().filter(|b| b.get("error").is_some()).count();
-    eprintln!("{game}: {} builds on Path of Building {version} in {seconds:.1} s, {errors} did not open", builds.len());
+    eprintln!("{game}: {} builds on Path of Building {name} in {seconds:.1} s, {errors} did not open", builds.len());
 
     let baseline = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/golden/{game}.json"));
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("golden");
     if accept {
-        write(&baseline, game, &version, &builds);
+        write(&baseline, game, &pob, &builds);
         eprintln!("{game}: written {}", baseline.display());
         return None;
     }
-    write(&out.join(format!("{game}.json")), game, &version, &builds);
+    write(&out.join(format!("{game}.json")), game, &pob, &builds);
     let base: Value = std::fs::read_to_string(&baseline)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_else(|| json!({ "pob": {}, "builds": {} }));
     let diff = compare(base["builds"].as_object().unwrap_or(&Map::new()), &builds);
-    let made = base["pob"]["version"].as_str().unwrap_or("none");
+    let made = pob_name(&base["pob"]);
     let mut report = vec![format!(
-        "{game}: {} builds on Path of Building {version} (the baseline's: {made}), {seconds:.1} s",
+        "{game}: {} builds on Path of Building {name}, the baseline's: {made}, {seconds:.1} s",
         builds.len()
     )];
     if diff.is_empty() {

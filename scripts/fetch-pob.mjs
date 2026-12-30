@@ -4,23 +4,59 @@
 // jewels' tables (their `.lua` and `.json`), not the trees' art nor the timeless jewels' seeds, so a timeless jewel's
 // passives are not what they are with all of POB; `--poe2` fetches Path of Building for Path of Exile 2 (`POB2_DIR`).
 //
-//   node scripts/fetch-pob.mjs <tag> <dir> [--builds] [--poe2]
-import { mkdirSync, writeFileSync } from "node:fs";
+// POB updates itself from the manifest.xml of its master branch, which can be ahead of its latest release: 0.28.1 for
+// Path of Exile 2 was never released. `<tag>+<commit>` is the release as its own updater (UpdateCheck.lua) leaves it
+// at that commit of master: the files whose checksum differs are replaced, those no longer listed are removed.
+// `latest` is what users run now: the latest release, with master's commit when its manifest differs. Without a
+// folder, the name is printed and nothing else is done (GH_TOKEN, if set, is used to ask GitHub).
+//
+//   node scripts/fetch-pob.mjs <tag>[+<commit>] <dir> [--builds] [--poe2]
+//   node scripts/fetch-pob.mjs latest [<dir>] [--builds] [--poe2]
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { inflateRawSync } from "node:zlib";
 
 const flags = process.argv.slice(2).filter((a) => a.startsWith("--"));
-const [tag, out] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-if (!tag || !out || flags.some((f) => f !== "--builds" && f !== "--poe2")) {
-  console.error("usage: node scripts/fetch-pob.mjs <tag> <dir> [--builds] [--poe2]");
+let [version, out] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+if (!version || (!out && version !== "latest") || flags.some((f) => f !== "--builds" && f !== "--poe2")) {
+  console.error("usage: node scripts/fetch-pob.mjs <tag>[+<commit>]|latest <dir> [--builds] [--poe2]");
   process.exit(2);
 }
 const builds = flags.includes("--builds");
 const SKIP = ["TreeData/", "Data/TimelessJewelData/"];
 const skipped = (name) => SKIP.some((s) => name.startsWith(s)) && !(builds && /\.(lua|json)$/.test(name));
-const release = flags.includes("--poe2")
-  ? `https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/download/${tag}/PathOfBuildingCommunity-PoE2-Portable.zip`
-  : `https://github.com/PathOfBuildingCommunity/PathOfBuilding/releases/download/${tag}/PathOfBuildingCommunity-Portable.zip`;
+const poe2 = flags.includes("--poe2");
+const repo = `PathOfBuildingCommunity/${poe2 ? "PathOfBuilding-PoE2" : "PathOfBuilding"}`;
+
+async function get(url, headers = {}, status = 200) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url, { headers });
+      if (res.status !== status) throw new Error(`HTTP ${res.status}`);
+      return Buffer.from(await res.arrayBuffer());
+    } catch (e) {
+      if (attempt === 3) throw new Error(`${url}: ${e.message}`);
+    }
+  }
+}
+
+if (version === "latest") {
+  const token = process.env.GH_TOKEN;
+  const api = async (path) =>
+    JSON.parse(await get(`https://api.github.com/repos/${repo}/${path}`, token ? { Authorization: `Bearer ${token}` } : {}));
+  const manifest = (ref) => get(`https://raw.githubusercontent.com/${repo}/${ref}/manifest.xml`);
+  const { tag_name } = await api("releases/latest");
+  // The commit that last changed the manifest, not master's last: those since change nothing a user gets.
+  const [{ sha }] = await api("commits?sha=master&path=manifest.xml&per_page=1");
+  version = (await manifest(tag_name)).equals(await manifest(sha)) ? tag_name : `${tag_name}+${sha}`;
+  if (!out) {
+    console.log(version);
+    process.exit(0);
+  }
+}
+const [tag, commit] = version.split("+");
+const release = `https://github.com/${repo}/releases/download/${tag}/PathOfBuildingCommunity-${poe2 ? "PoE2-" : ""}Portable.zip`;
 
 // The release's redirect, once: the storage behind it serves ranges.
 const head = await fetch(release, { method: "HEAD" });
@@ -29,17 +65,9 @@ const url = head.url;
 const size = Number(head.headers.get("content-length"));
 
 async function range(start, end) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const res = await fetch(url, { headers: { Range: `bytes=${start}-${end - 1}` } });
-      if (res.status !== 206) throw new Error(`HTTP ${res.status}`);
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length !== end - start) throw new Error(`${buf.length} of ${end - start} bytes`);
-      return buf;
-    } catch (e) {
-      if (attempt === 3) throw new Error(`bytes ${start}-${end - 1}: ${e.message}`);
-    }
-  }
+  const buf = await get(url, { Range: `bytes=${start}-${end - 1}` }, 206);
+  if (buf.length !== end - start) throw new Error(`${buf.length} of ${end - start} bytes`);
+  return buf;
 }
 
 // The central directory, from the end of central directory record (no zip64: the archive is under 4 GB).
@@ -106,10 +134,52 @@ async function extract(run) {
   }
 }
 
-// A few runs at a time.
-const queue = [...runs];
-await Promise.all(Array.from({ length: 8 }, async () => {
-  while (queue.length) await extract(queue.shift());
-}));
+// A few at a time.
+async function each(items, work) {
+  const queue = [...items];
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (queue.length) await work(queue.shift());
+  }));
+}
+await each(runs, extract);
 const bytes = runs.reduce((n, r) => n + r.end - r.start, 0);
 console.log(`${kept.length} files of ${tag} (${(bytes / 1e6).toFixed(1)} MB in ${runs.length} requests) into ${out}`);
+
+/// A manifest's files by their path in the folder, with the part they are of.
+function files(manifest) {
+  const found = [...manifest.matchAll(/<File ([^>]*)>/g)].map(([, attributes]) => {
+    const { name, part, sha1 } = Object.fromEntries([...attributes.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+    return [name.replaceAll("{space}", " "), { part, sha1 }];
+  });
+  if (!found.length) throw new Error("a manifest without files");
+  return new Map(found);
+}
+
+// The checksum is of the file with either line ending: the release has CRLF, the repository LF.
+const sha1 = (buf) => createHash("sha1").update(buf).digest("hex");
+const matches = (buf, sum) => sha1(buf) === sum || sha1(Buffer.from(buf.toString("latin1").replaceAll("\n", "\r\n"), "latin1")) === sum;
+
+// Which POB this is, for the golden baseline made on it (ext/pobt-native/tests/golden.rs): its manifest has only the
+// version, which no release may have.
+const fetched = join(out, "fetched.txt");
+rmSync(fetched, { force: true });
+if (commit) {
+  const at = join(out, "manifest.xml");
+  const manifest = (await get(`https://raw.githubusercontent.com/${repo}/${commit}/manifest.xml`)).toString();
+  const [before, after] = [files(readFileSync(at, "utf8")), files(manifest)];
+  const sources = new Map([...manifest.matchAll(/<Source part="(\w+)"[^>]* url="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+  const changed = [...after].filter(([name, file]) => !skipped(name) && before.get(name)?.sha1 !== file.sha1);
+  await each(changed, async ([name, { part, sha1: sum }]) => {
+    const from = sources.get(part).replace("{branch}", commit) + name.split("/").map(encodeURIComponent).join("/");
+    const file = await get(from);
+    if (!matches(file, sum)) throw new Error(`${from}: not the file the manifest names`);
+    mkdirSync(dirname(join(out, name)), { recursive: true });
+    writeFileSync(join(out, name), file);
+  });
+  const removed = [...before.keys()].filter((name) => !after.has(name));
+  for (const name of removed) rmSync(join(out, name), { force: true });
+  // An installed POB's manifest names its platform and branch: without them POB starts in its development mode.
+  writeFileSync(at, manifest.replace(/<Version number="([^"]*)"/, '$& platform="win32" branch="master"'));
+  writeFileSync(fetched, version);
+  console.log(`${changed.length} files replaced and ${removed.length} removed, as of ${commit}`);
+}

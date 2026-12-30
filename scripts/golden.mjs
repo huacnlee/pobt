@@ -4,7 +4,7 @@
 // in the cargo target's tmp/golden/<game>.txt.
 //
 //   bun scripts/golden.mjs [check|accept] [poe1|poe2]
-//   bun scripts/golden.mjs version <poe1|poe2>   # the POB version a baseline was made with (CI fetches that one)
+//   bun scripts/golden.mjs version <poe1|poe2>   # the POB a baseline was made on, as fetch-pob.mjs takes it (for CI)
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -18,7 +18,8 @@ if ((game && game !== "poe1" && game !== "poe2") || (mode === "version" && !game
 const native = join(import.meta.dir, "..", "ext", "pobt-native");
 
 if (mode === "version") {
-  console.log(JSON.parse(readFileSync(join(native, "tests", "golden", `${game}.json`), "utf8")).pob.version);
+  const { pob } = JSON.parse(readFileSync(join(native, "tests", "golden", `${game}.json`), "utf8"));
+  console.log(pob.fetched ?? `v${pob.version}`);
   process.exit(0);
 }
 
