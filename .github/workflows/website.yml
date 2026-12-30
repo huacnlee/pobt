@@ -1,5 +1,7 @@
 # Builds the website (website/, Astro with Bun) and publishes it to GitHub Pages at https://huacnlee.github.io/pobt/
 # (astro.config.mjs sets that `site` and `base`). The site serves install.ps1, so a change to it goes out with it.
+# With it goes the build editor in the browser (web/), at /pobt/app/: the job `web` makes it, on Windows as the app is.
+# Run by hand on another branch, it builds everything and publishes nothing.
 # The repository's Pages source must be "GitHub Actions" (Settings → Pages).
 name: Website
 on:
@@ -17,6 +19,18 @@ on:
       - "src/leveling/data/now.json"
       - "src/leveling/data/poe1.json"
       - "src/leveling/data/poe2.json"
+      # what the editor in the browser is made of
+      - "web/**"
+      - "src/**"
+      - "assets/**"
+      - "locales/**"
+      - "trs/**"
+      - "nsh.json"
+      - "nsh.lock"
+      - "theme.json"
+      - "ext/pobt-native/src/**"
+      - "ext/pobt-native/examples/web_art.rs"
+      - "ext/pobt-native/tests/golden/**"
       - ".github/workflows/website.yml"
   workflow_dispatch:
 
@@ -24,19 +38,101 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || github.ref }}
   cancel-in-progress: false
 
 defaults:
   run:
     shell: bash
-    working-directory: website
 
 jobs:
-  build:
-    runs-on: ubuntu-24.04
+  web:
+    runs-on: windows-latest
+    env:
+      CARGO_TERM_COLOR: always
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            ext/pobt-native
+            web/words
+          key: web
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.15.2
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: v0.12.0
+
+      # The Path of Building the golden baselines were made on: the numbers the page gives are checked against them.
+      - name: Find Path of Building's versions
+        id: pob
+        run: |
+          echo "poe1=$(bun scripts/golden.mjs version poe1)" >> "$GITHUB_OUTPUT"
+          echo "poe2=$(bun scripts/golden.mjs version poe2)" >> "$GITHUB_OUTPUT"
+          echo "POB_DIR=$RUNNER_TEMP/pob-all" >> "$GITHUB_ENV"
+          echo "POB2_DIR=$RUNNER_TEMP/pob2-all" >> "$GITHUB_ENV"
+
+      # Lua's sources are a dependency of the app; zlib's are not, on Windows
+      - name: Engine and dictionary
+        run: |
+          cargo fetch --locked --manifest-path ext/pobt-native/Cargo.toml
+          mkdir -p "$RUNNER_TEMP/zlib"
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/zlib.crate" https://static.crates.io/crates/libz-sys/libz-sys-1.1.29.crate
+          echo "85bc9657773828b90eeb625adff10eeac83cc21bbfd8e23a03eaa8a33c9e28d9  $(cygpath -u "$RUNNER_TEMP")/zlib.crate" | sha256sum -c -
+          tar -xzf "$(cygpath -u "$RUNNER_TEMP")/zlib.crate" -C "$(cygpath -u "$RUNNER_TEMP")/zlib"
+          export ZLIB_SRC="$(cygpath -u "$RUNNER_TEMP")/zlib/libz-sys-1.1.29/src/zlib"
+          bash web/engine/build.sh "$PWD/target/web-engine/engine.wasm"
+          cd web/words && cargo build --release --locked --target wasm32-unknown-unknown
+
+      # Path of Building's files and pictures as the page downloads them: the same until one of these changes
+      - uses: actions/cache@v4
+        id: pack
+        with:
+          path: target/web-site/pob
+          key: web-pob-${{ steps.pob.outputs.poe1 }}-${{ steps.pob.outputs.poe2 }}-${{ hashFiles('web/pack.mjs', 'web/engine/**', 'scripts/fetch-pob.mjs', 'ext/pobt-native/examples/web_art.rs', 'ext/pobt-native/src/images.rs') }}
+
+      - name: Pack Path of Building
+        if: steps.pack.outputs.cache-hit != 'true'
+        run: |
+          (cd website && bun install --frozen-lockfile)
+          bun scripts/fetch-pob.mjs "${{ steps.pob.outputs.poe1 }}" "$POB_DIR" --all
+          bun scripts/fetch-pob.mjs "${{ steps.pob.outputs.poe2 }}" "$POB2_DIR" --all --poe2
+          node web/engine/golden.mjs poe1 "$POB_DIR"
+          node web/engine/golden.mjs poe2 "$POB2_DIR"
+          cargo build --release --locked --example web_art --manifest-path ext/pobt-native/Cargo.toml
+          bun web/pack.mjs target/web-site/pob
+
+      - name: Build
+        run: bun web/build.mjs target/web-site --app-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-app
+          path: target/web-site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  build:
+    needs: web
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-app
+          path: target/web-site
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -51,12 +147,15 @@ jobs:
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-        run: bun run build
+        run: |
+          bun run build
+          test -f dist/app/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website/dist
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
     permissions:

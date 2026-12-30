@@ -2,7 +2,7 @@
 // timeless jewels' data, 17 MB of its 650 MB, read out of the release's zip with ranged requests. `--builds` keeps what
 // opening a build needs besides (the golden builds, ext/pobt-native/tests/golden.rs): the trees' data and the timeless
 // jewels' tables (their `.lua` and `.json`), not the trees' art nor the timeless jewels' seeds, so a timeless jewel's
-// passives are not what they are with all of POB; `--poe2` fetches Path of Building for Path of Exile 2 (`POB2_DIR`).
+// passives are not what they are with all of POB; `--all` keeps everything (the web's build, web/pack.mjs); `--poe2` fetches Path of Building for Path of Exile 2 (`POB2_DIR`).
 //
 // POB updates itself from the manifest.xml of its master branch, which can be ahead of its latest release: 0.28.1 for
 // Path of Exile 2 was never released. `<tag>+<commit>` is the release as its own updater (UpdateCheck.lua) leaves it
@@ -10,8 +10,8 @@
 // `latest` is what users run now: the latest release, with master's commit when its manifest differs. Without a
 // folder, the name is printed and nothing else is done (GH_TOKEN, if set, is used to ask GitHub).
 //
-//   node scripts/fetch-pob.mjs <tag>[+<commit>] <dir> [--builds] [--poe2]
-//   node scripts/fetch-pob.mjs latest [<dir>] [--builds] [--poe2]
+//   node scripts/fetch-pob.mjs <tag>[+<commit>] <dir> [--builds|--all] [--poe2]
+//   node scripts/fetch-pob.mjs latest [<dir>] [--builds|--all] [--poe2]
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -19,13 +19,14 @@ import { inflateRawSync } from "node:zlib";
 
 const flags = process.argv.slice(2).filter((a) => a.startsWith("--"));
 let [version, out] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-if (!version || (!out && version !== "latest") || flags.some((f) => f !== "--builds" && f !== "--poe2")) {
-  console.error("usage: node scripts/fetch-pob.mjs <tag>[+<commit>]|latest <dir> [--builds] [--poe2]");
+if (!version || (!out && version !== "latest") || flags.some((f) => !["--builds", "--all", "--poe2"].includes(f))) {
+  console.error("usage: node scripts/fetch-pob.mjs <tag>[+<commit>]|latest <dir> [--builds|--all] [--poe2]");
   process.exit(2);
 }
 const builds = flags.includes("--builds");
 const SKIP = ["TreeData/", "Data/TimelessJewelData/"];
-const skipped = (name) => SKIP.some((s) => name.startsWith(s)) && !(builds && /\.(lua|json)$/.test(name));
+const all = flags.includes("--all");
+const skipped = (name) => !all && SKIP.some((s) => name.startsWith(s)) && !(builds && /\.(lua|json)$/.test(name));
 const poe2 = flags.includes("--poe2");
 const repo = `PathOfBuildingCommunity/${poe2 ? "PathOfBuilding-PoE2" : "PathOfBuilding"}`;
 

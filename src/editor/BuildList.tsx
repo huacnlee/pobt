@@ -10,11 +10,13 @@ import { BODY, BrassButton, C, DISPLAY, Gate, GoldRule, Plaque, Subtitle, textIn
 import { WASH } from "../ui/motion";
 import { adding, CharacterList } from "../characters/CharacterList";
 import { ch } from "../characters/strings";
-import { t, tr } from "./i18n";
+import { language, t, tr } from "./i18n";
 import { pobConfiguring } from "../app-settings";
 import { build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openBuilds, openFile, pobUpdate, renameEntry, service, type SortMode } from "./session";
 import { nsmetry } from "../analytics";
-import { ON_WEB } from "../on-web";
+import { ON_WEB, website } from "../on-web";
+import { SampleBuilds } from "./SampleBuilds";
+import { Pob } from "pobt/native";
 import { className, listingBuilds, loadEveryBuild, rememberedMode, shown, usedAgo } from "./BuildPicker";
 import { loadOpened } from "./recent/opened";
 import { PopularBuilds } from "./ninja/NinjaBuilds";
@@ -201,7 +203,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
   const error = signal("");
   // Recent (every build, the most recently written or opened first), Characters (the accounts' own), Folders (POB's tree)
   // or Popular (what poe.ninja says a league plays most): remembered
-  const { mode, set: setMode } = rememberedMode("builds.listMode", ON_WEB ? (["recent", "folders"] as const) : (["recent", "characters", "folders", "popular"] as const));
+  const { mode, set: setMode } = rememberedMode("builds.listMode", ON_WEB ? (["recent", "folders", "samples"] as const) : (["recent", "characters", "folders", "popular"] as const));
   effect(() => {
     if (!showCharacters()) return;
     later(() => {
@@ -448,13 +450,13 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
               { value: "recent", label: t("pickerRecent"), testID: "builds-recent" },
               ...(ON_WEB ? [] : [{ value: "characters", label: ch("tab"), testID: "builds-characters" }]),
               { value: "folders", label: t("pickerFolders"), testID: "builds-folders" },
-              ...(ON_WEB ? [] : [{ value: "popular", label: t("pickerPopular"), testID: "builds-popular" }]),
+              ...(ON_WEB ? [{ value: "samples", label: t("samples"), testID: "builds-samples" }] : [{ value: "popular", label: t("pickerPopular"), testID: "builds-popular" }]),
             ]}
             value={mode()}
-            onChange={(v) => setMode(v as "recent" | "characters" | "folders" | "popular")}
+            onChange={(v) => setMode(v as "recent" | "characters" | "folders" | "popular" | "samples")}
           />
           {/* the search and, by folder, its order: one field; Popular has none */}
-          <If when={mode() !== "popular"}>
+          <If when={mode() !== "popular" && mode() !== "samples"}>
           <View class="flex-row items-center">
             <Input
               value={typed()}
@@ -516,13 +518,15 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
             }}
           >
             <If when={mode() !== "popular"} else={<PopularBuilds game={service.game() ?? "poe1"} />}>
+            <If when={mode() !== "samples"} else={<SampleBuilds onOpened={props.onOpened} />}>
             <If when={mode() !== "characters"} else={<CharacterList game={service.game() ?? "poe1"} query={typed()} onOpened={props.onOpened} onListed={props.onListed} />}>
             <If
               when={mode() === "folders"}
               else={
                 <If
                   when={recent().length}
-                  else={<Empty class="flex-1" title={listingBuilds() ? "" : t(typed() ? "pickerNone" : "emptyFolder")} description={listingBuilds() || typed() ? "" : t("emptyFolderHint")} />}
+                  // who has no build yet starts from a sample, on the web
+                  else={<If when={ON_WEB && !typed() && !listingBuilds()} else={<Empty class="flex-1" title={listingBuilds() ? "" : t(typed() ? "pickerNone" : "emptyFolder")} description={listingBuilds() || typed() ? "" : t("emptyFolderHint")} />}><SampleBuilds onOpened={props.onOpened} /></If>}
                 >
                   <Scroll class="flex-1" scrollbar>
                     <Each of={recent()} key={(e: BuildEntry & { usedAt: number; opened?: boolean; compared?: boolean }) => e.path}>
@@ -549,6 +553,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
             </If>
             </If>
             </If>
+            </If>
           </View>
           <View style={{ position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", pointerEvents: "box-none" }}>
             <View style={{ width: 260 }}>
@@ -569,6 +574,15 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
             <PobUpdateBar />
           </If>
         </View>
+        <If when={ON_WEB}>
+          <View class="flex-row items-center gap-4 px-4 py-3" style={{ borderWidth: 1, borderColor: C.trimHi, backgroundColor: C.panel }}>
+            <View class="flex-1 gap-0.5">
+              <Text style={{ fontFamily: BODY, fontSize: 15, fontWeight: "700", color: C.goldHi }}>{t("desktopTitle")}</Text>
+              <Text style={{ fontFamily: BODY, fontSize: 13, color: C.text }}>{t("desktopMore")}</Text>
+            </View>
+            <BrassButton label={t("desktopGet")} onPress={() => Pob.openUrl(`${website(language())}#download`)} testID="desktop-get" />
+          </View>
+        </If>
       </View>
       <NameDialog
         open={!!nameDialog()}

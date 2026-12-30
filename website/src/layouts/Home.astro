@@ -8,6 +8,8 @@ import Header from '../components/Header.astro';
 import { copy, POB, SHOT, SPONSOR, ZIP, type Language } from '../lib/copy';
 import { guideCopy } from '../lib/guide-copy';
 import { guides, homePath, indexPath } from '../lib/guides';
+import { ONLINE } from '../lib/online';
+import { onlineCopy, samplesOf } from '../lib/online-copy';
 import { picture } from '../lib/pictures';
 
 interface Props {
@@ -22,6 +24,8 @@ const scriptUrl = new URL('install.ps1', site).href;
 const command = `irm ${scriptUrl} | iex`;
 const unixCommand = `curl -fsSL ${new URL('install.sh', site).href} | bash`;
 const gt = guideCopy[language];
+const o = onlineCopy[language];
+const faq = ONLINE ? [...o.faq, ...t.faq] : t.faq;
 // each game's guides, with the art of its first's ascendancy
 const games = (['poe2', 'poe1'] as const)
   .map((game) => ({ game, own: guides.filter((b) => b.game === game) }))
@@ -46,10 +50,34 @@ const games = (['poe2', 'poe1'] as const)
           <h1><img src={`${base}ui/title.png`} width="760" height="105" alt="Path of Building" /></h1>
           <div class="rule" aria-hidden="true"><span></span></div>
           <p class="subtitle">{t.subtitle}</p>
-          <p class="intro">{t.intro}</p>
-          <a class="plaque red big" href={ZIP}><span>{t.download}</span></a>
-          <p class="note">{t.downloadNote}</p>
-          <a class="text-link" href="#script">{t.scriptLink}</a>
+          {ONLINE ? (
+            <Fragment>
+              <p class="intro short">{o.intro}</p>
+              <div class="versions" role="group" aria-label={o.choose}>
+                <section class="card">
+                  <h2>{o.web.title}</h2>
+                  <p>{o.web.who}</p>
+                  <ul>{o.web.points.map((p) => <li>{p}</li>)}</ul>
+                  <a class="plaque red big" href={ONLINE}><span>{o.web.button}</span></a>
+                  <a class="text-link" href="#samples">{o.samplesTitle}</a>
+                </section>
+                <section class="card">
+                  <h2>{o.desktop.title}</h2>
+                  <p>{o.desktop.who}</p>
+                  <ul>{o.desktop.points.map((p) => <li>{p}</li>)}</ul>
+                  <a class="plaque brass big" href={ZIP}><span>{t.download}</span></a>
+                  <a class="text-link" href="#script">{t.scriptLink}</a>
+                </section>
+              </div>
+            </Fragment>
+          ) : (
+            <Fragment>
+              <p class="intro">{t.intro}</p>
+              <a class="plaque red big" href={ZIP}><span>{t.download}</span></a>
+              <p class="note">{t.downloadNote}</p>
+              <a class="text-link" href="#script">{t.scriptLink}</a>
+            </Fragment>
+          )}
         </div>
       </section>
 
@@ -65,6 +93,47 @@ const games = (['poe2', 'poe1'] as const)
           </a>
         ))}
       </section>
+
+      {ONLINE && (
+        <Fragment>
+          <section class="shell section" id="online">
+            <div class="section-heading">
+              <h2>{o.stepsTitle}</h2>
+            </div>
+            <ol class="steps three">
+              {o.steps.map(([title, body], i) => (
+                <li class="card">
+                  <span class="step-number">{['I', 'II', 'III'][i]}</span>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section class="shell section" id="samples">
+            <div class="section-heading">
+              <h2>{o.samplesTitle}</h2>
+              <p>{o.samplesIntro}</p>
+            </div>
+            {(['poe2', 'poe1'] as const).map((game) => (
+              <Fragment>
+                <h3 class="samples-game">{gt.game[game]}</h3>
+                <ul class="samples">
+                  {samplesOf(game, language).map((s) => (
+                    <li>
+                      <a class="card" href={`${ONLINE}#${game}/sample:${s.id}`}>
+                        <small>{s.ascendancy}</small>
+                        <b>{s.skill}</b>
+                        <span>{o.open} →</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </Fragment>
+            ))}
+          </section>
+        </Fragment>
+      )}
 
       <section class="shell shot">
         <figure>
@@ -182,7 +251,7 @@ const games = (['poe2', 'poe1'] as const)
         </div>
         <div class="faq">
           {
-            t.faq.map(([q, a]) => (
+            faq.map(([q, a]) => (
               <details class="card">
                 <summary>{q}</summary>
                 <p>{a}</p>

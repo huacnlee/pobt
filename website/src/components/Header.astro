@@ -2,6 +2,8 @@
 import { copy, SPONSOR, type Language } from '../lib/copy';
 import { guideCopy } from '../lib/guide-copy';
 import { homePath, indexPath, LANGUAGES } from '../lib/guides';
+import { ONLINE } from '../lib/online';
+import { onlineCopy } from '../lib/online-copy';
 import Menu from './Menu.astro';
 
 interface Props {
@@ -13,6 +15,7 @@ interface Props {
 }
 const { language, paths, guides } = Astro.props;
 const t = copy[language];
+const o = onlineCopy[language];
 const base = import.meta.env.BASE_URL;
 const NAMES: Record<Language, string> = { en: 'English', 'zh-CN': '简体中文' };
 ---
@@ -26,7 +29,14 @@ const NAMES: Record<Language, string> = { en: 'English', 'zh-CN': '简体中文'
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.6 6.4 4 3 4v14c3.4 0 6.5.6 9 2.5 2.5-1.9 5.6-2.5 9-2.5V4c-3.4 0-6.5.6-9 2.5zM12 6.5v14M6.5 8.5c1 .1 2 .3 3 .7M6.5 12c1 .1 2 .3 3 .7M17.5 8.5c-1 .1-2 .3-3 .7M17.5 12c-1 .1-2 .3-3 .7" /></svg>
       <span>{guideCopy[language].guides}</span>
     </a>
+    {ONLINE && (
+      <a class="to-guides to-online" href={ONLINE}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5h18v15H3zM3 9h18M6 6.8h.01M9 6.8h.01M10 11.5l5 3-5 3z" /></svg>
+        <span>{o.nav}</span>
+      </a>
+    )}
     <nav aria-label="Primary">
+      {ONLINE && <a href={`${homePath(language)}#download`}>{o.download}</a>}
       <a class="sponsor-link" href={SPONSOR} rel="noopener">♥ {t.nav.sponsor}</a>
       {paths && (
         <Menu label={t.nav.language} class="languages">

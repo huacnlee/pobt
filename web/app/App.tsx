@@ -1,22 +1,22 @@
 // POBT on the web: the build editor (src/editor) on the official Path of Building running in this page, under a bar
 // with the game, the language and the way to the desktop app, which has the rest (web/README.md).
-import { effect, mount, Text as Plain, View } from "nsh";
+import { mount, Text as Plain, View } from "nsh";
 import { appGame, appSettings, chooseAppGame, saveSettings } from "../../src/app-settings";
 import { BuildEditor, editorBack, editorBackLabel, showEditorView } from "../../src/editor/BuildEditor";
-import { language, useLanguage } from "../../src/editor/i18n";
-import { openBuild, service } from "../../src/editor/session";
-import { linkedBuild } from "../../src/on-web";
-import { Button, IconButton, later, Segmented, Select, toast, Toaster } from "../../src/ui";
-import { C, DISPLAY } from "../../src/ui/launcher";
+import { language, t, useLanguage } from "../../src/editor/i18n";
+import { loadSamples, openSample } from "../../src/editor/SampleBuilds";
+import { openBuild } from "../../src/editor/session";
+import { linkedBuild, website } from "../../src/on-web";
+import { IconButton, Segmented, Select, toast, Toaster } from "../../src/ui";
+import { BrassButton, C, DISPLAY } from "../../src/ui/launcher";
+import { keepOpenBuilds } from "./open";
 import { Pob } from "pobt/native";
 
-const SITE = "https://huacnlee.github.io/pobt/";
-
-const WORDS: Record<string, { poe1: string; poe2: string; game: string; language: string; desktop: string; back: string }> = {
-  en: { poe1: "Path of Exile", poe2: "Path of Exile 2", game: "Game", language: "Language", desktop: "Get the desktop app", back: "Back" },
-  "zh-rCN": { poe1: "流放之路", poe2: "流放之路 2", game: "游戏", language: "语言", desktop: "下载桌面版", back: "返回" },
-  "zh-rTW": { poe1: "流亡黯道", poe2: "流亡黯道 2", game: "遊戲", language: "語言", desktop: "下載桌面版", back: "返回" },
-  "ko-KR": { poe1: "패스 오브 엑자일", poe2: "패스 오브 엑자일 2", game: "게임", language: "언어", desktop: "데스크톱 앱 받기", back: "뒤로" },
+const WORDS: Record<string, { poe1: string; poe2: string; game: string; language: string; home: string }> = {
+  en: { poe1: "Path of Exile", poe2: "Path of Exile 2", game: "Game", language: "Language", home: "POBT website" },
+  "zh-rCN": { poe1: "流放之路", poe2: "流放之路 2", game: "游戏", language: "语言", home: "POBT 官网" },
+  "zh-rTW": { poe1: "流亡黯道", poe2: "流亡黯道 2", game: "遊戲", language: "語言", home: "POBT 官網" },
+  "ko-KR": { poe1: "패스 오브 엑자일", poe2: "패스 오브 엑자일 2", game: "게임", language: "언어", home: "POBT 웹사이트" },
 };
 const LANGUAGES = [
   { value: "", title: "English" },
@@ -37,7 +37,9 @@ function Bar() {
       <If when={editorBackLabel()}>
         {(label) => <IconButton icon="chevron-left" label={label()} onPress={() => void editorBack()} />}
       </If>
-      <Plain style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: "700", letterSpacing: 3, color: C.goldHi }}>POBT</Plain>
+      <View role="link" accessibilityLabel={w().home} onPress={() => Pob.openUrl(website(language()))} class="cursor-pointer rounded-(--radius) hover:opacity-80">
+        <Plain style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: "700", letterSpacing: 3, color: C.goldHi }}>POBT</Plain>
+      </View>
       <Segmented
         label={w().game}
         items={[
@@ -49,23 +51,27 @@ function Bar() {
       />
       <View class="flex-1" />
       <Select label={w().language} options={LANGUAGES} value={language() ?? ""} onChange={choose} class="w-32" />
-      <Button size="sm" label={w().desktop} onPress={() => Pob.openUrl(SITE)} />
+      <BrassButton label={t("desktopGet")} onPress={() => Pob.openUrl(`${website(language())}#download`)} testID="bar-desktop" />
     </View>
   );
 }
 
 function App() {
   void useLanguage(appSettings().language);
-  const linked = linkedBuild();
-  if (linked) {
-    chooseAppGame(linked.game);
-    let opened = false;
-    effect(() => {
-      if (opened || service.state() !== "ready" || service.game() !== linked.game) return;
-      opened = true;
-      later(() => void openBuild(linked.code).then(() => showEditorView("build"), (e) => toast(String((e as Error).message ?? e), "error")));
-    });
-  }
+  let linked = linkedBuild();
+  if (linked) chooseAppGame(linked.game);
+  keepOpenBuilds((game) => {
+    const l = linked;
+    if (l?.game !== game) return null;
+    linked = null;
+    const open = async () => {
+      const sample = l.sample ? (await loadSamples(game)).find((s) => s.id === l.sample) : undefined;
+      if (sample) await openSample(sample);
+      else if (l.code) await openBuild(l.code);
+      showEditorView("build");
+    };
+    return () => open().catch((e) => void toast(String((e as Error).message ?? e), "error"));
+  });
   return (
     <View class="flex-1 bg-background">
       <Bar />

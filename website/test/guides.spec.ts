@@ -296,3 +296,22 @@ test("a chapter has only the ways to play that are its own", () => {
   expect(shown("Bosses", "Some Item's Skill")).toBe("1111");
   expect(shown("Packs")).toBe("1111");
 });
+
+// the site has POBT in the browser when web/build.mjs's folder is there (web-app.mjs)
+describe("POBT in the browser", () => {
+  const online = existsSync(join(dist, "app/index.html"));
+  const samples = JSON.parse(readFileSync(join(root, "../web/samples.json"), "utf8")) as Record<string, { id: string }[]>;
+  for (const path of ["index.html", "zh-CN/index.html"])
+    test(`${path}: ${online ? "leads to it and to its samples" : "says nothing of it"}`, () => {
+      const html = read(path);
+      const links = all(html, /href="([^"]*\/app\/[^"]*)"/g);
+      const opens = Object.entries(samples).flatMap(([game, list]) => list.map((s) => `${base}/app/#${game}/sample:${s.id}`));
+      expect(links.filter((l) => l.includes("#")).sort()).toEqual(online ? opens.sort() : []);
+      expect(links.filter((l) => l === `${base}/app/`)).toHaveLength(online ? 2 : 0);
+      for (const id of ["download", "script"]) expect(html).toContain(` id="${id}"`);
+      expect(html).toContain("pobt-windows-x86_64.zip");
+    });
+  test("every page's bar has it", () => {
+    for (const { path } of pages) expect(read(path).includes(`class="to-guides to-online" href="${base}/app/"`), path).toBe(online);
+  });
+});

@@ -28,6 +28,10 @@ bun web/build.mjs target/web-site                                               
 `NAMES` is a folder with RePoE's lists `<game>-base_items.json` and `<game>-uniques.json`, which the app keeps in
 `cache/art`. Serve `target/web-site` by any static server, over https or on localhost.
 
+The website (`website/`) has it at `<base>app/`, with links to it on the home page and in the bar on top: `bun run dev`
+serves the folder, `bun run build` copies it into `dist/app` (`WEB_APP` names another folder). A website built where the
+folder is not there has neither the page nor the links. The Website workflow builds both and publishes them.
+
 ## Checking
 
 ```sh
@@ -41,7 +45,9 @@ bun test web/engine/test                        # LuaJIT's syntax in Lua 5.2
   need the game's folder, a program of the computer, or a site that answers no web page.
 - A build by its link where the site does not let other pages read it (pobb.in, for one). Its code and its file open.
 - `#poe1/<code>` or `#poe2/<code>` after the address opens that build. A browser sends that part to no server.
-- Saved builds are in the browser. Clearing the site's data deletes them.
+- Builds are in the browser (IndexedDB): those saved, and those open with their unsaved changes (`app/open.ts`), which open
+  again with the page. Clearing the site's data deletes them.
+- `samples.json` names the sample builds, of the golden builds; `#poe2/sample:<id>` after the address opens one.
 
 ## Publishing
 

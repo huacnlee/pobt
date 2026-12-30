@@ -1,0 +1,22 @@
+{
+  "poe2": [
+    { "id": "lich-hexblast", "ascendancy": "Lich", "skill": "Hexblast", "zh": ["巫妖", "魔蛊爆炸"] },
+    { "id": "chronomancer-flameblast", "ascendancy": "Chronomancer", "skill": "Flameblast", "zh": ["塑时术师", "烈焰爆破"] },
+    { "id": "pathfinder-viper-strike", "ascendancy": "Pathfinder", "skill": "Viper Strike", "zh": ["追猎者", "毒蛇打击"] },
+    { "id": "invoker-cast-on-crit-comet", "ascendancy": "Invoker", "skill": "Comet", "zh": ["祈求者", "彗星落"] },
+    { "id": "titan-supercharged-slam", "ascendancy": "Titan", "skill": "Supercharged Slam", "zh": ["泰坦", "蓄威神锤"] },
+    { "id": "martial-artist-whirling-assault", "ascendancy": "Martial Artist", "skill": "Whirling Assault", "zh": ["武圣", "旋风击"] },
+    { "id": "shaman-spark-spell-totem", "ascendancy": "Shaman", "skill": "Spark", "zh": ["萨满", "电球"] },
+    { "id": "gemling-cluster-grenade", "ascendancy": "Gemling Legionnaire", "skill": "Cluster Grenade", "zh": ["古灵使徒斗士", "集束榴弹"] }
+  ],
+  "poe1": [
+    { "id": "elementalist-penance-brand", "ascendancy": "Elementalist", "skill": "Penance Brand", "zh": ["元素使", "忏悔烙印"] },
+    { "id": "necromancer-animate-weapon", "ascendancy": "Necromancer", "skill": "Animate Weapon", "zh": ["召唤师", "幻化武器"] },
+    { "id": "pathfinder-poisonous-concoction", "ascendancy": "Pathfinder", "skill": "Poisonous Concoction", "zh": ["追猎者", "毒爆灵药"] },
+    { "id": "reliquarian-wave-of-conviction", "ascendancy": "Reliquarian", "skill": "Wave of Conviction", "zh": ["守藏者", "定罪波"] },
+    { "id": "berserker-charged-dash", "ascendancy": "Berserker", "skill": "Charged Dash", "zh": ["暴徒", "蓄力疾风闪"] },
+    { "id": "gladiator-divine-retribution", "ascendancy": "Gladiator", "skill": "Divine Retribution", "zh": ["卫士", "神圣报应"] },
+    { "id": "trickster-cyclone-cast-while-channelling", "ascendancy": "Trickster", "skill": "Cyclone", "zh": ["欺诈师", "旋风斩"] },
+    { "id": "hierophant-icestorm", "ascendancy": "Hierophant", "skill": "Icestorm", "zh": ["圣宗", "冰风暴"] }
+  ]
+}

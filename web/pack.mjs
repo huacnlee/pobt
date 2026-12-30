@@ -5,6 +5,7 @@
 //
 //   engine.wasm, words.wasm, *.mjs   the engine (web/engine/build.sh), the dictionary (web/words), what runs them
 //   lua.json                         the app's Lua (ext/pobt-native/src)
+//   samples/<game>.json              the sample builds (web/samples.json), as build codes
 //   trs/<language>.z                 a language's dictionary: its files' names and sizes as JSON, a line, their text
 //   <game>/index.json, core.z        POB's files read as it starts and opens a build, in one download
 //   <game>/files/                    its others, each downloaded when POB opens it
@@ -52,6 +53,19 @@ for (const name of NOTICES) copyFileSync(join(here, `engine/licenses/${name}.txt
 put("words.wasm", readFileSync(join(here, "words/target/wasm32-unknown-unknown/release/pobt_words.wasm")));
 for (const f of ["engine/engine.mjs", "engine/worker.mjs", "words/words.mjs"]) put(f.split("/")[1], readFileSync(join(here, f)));
 put("lua.json", JSON.stringify(sources()));
+
+// the sample builds (web/samples.json), of the golden builds: public ones, without whose account and character they are,
+// and with the tree as a new build shows it, not where and at what its player last looked
+const CORPUS = join(root, "ext/pobt-native/tests/golden/corpus");
+for (const [game, list] of Object.entries(JSON.parse(readFileSync(join(here, "samples.json"), "utf8")))) {
+  const from = JSON.parse(readFileSync(join(CORPUS, game, "sources.json"), "utf8"));
+  const samples = list.map(({ id, ascendancy, skill }) => {
+    const xml = readFileSync(join(CORPUS, game, `${id}.xml`), "utf8").replace(/\s(?:last)?(?:Account|Character)Hash="[^"]*"/gi, "").replace(/<TreeView [^>]*\/>/, "");
+    const source = /https:\/\/[^\s,]+/.exec(from[id])[0];
+    return { id, ascendancy, skill, level: +/<Build [^>]*\blevel="(\d+)"/.exec(xml)[1], source, code: deflateSync(xml, { level: 9 }).toString("base64url") };
+  });
+  put(`samples/${game}.json`, JSON.stringify(samples));
+}
 
 for (const lang of LANGUAGES) {
   const list = [];

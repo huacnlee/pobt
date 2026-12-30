@@ -213,6 +213,16 @@ export async function switchTo(id: number): Promise<void> {
   await run(() => pob("open", { xml: b.xml, path, name, unsaved }), name, id);
 }
 
+/** Opens again the builds kept from the last time (`s`: every one with its XML), the one shown then in front, or behind
+ * another about to be opened (`behind`). */
+export async function restoreBuilds(s: OpenState, behind = false): Promise<void> {
+  const list = s.list.filter((b) => b.xml);
+  const shown = list.find((b) => b.id === s.active) ?? list.at(-1);
+  if (!shown || openBuilds().list.length) return;
+  openBuilds.set({ ...s, list, active: null });
+  if (!behind) await switchTo(shown.id);
+}
+
 /** Closes open build `id`, its unsaved changes lost (the screens ask first). The one shown gives its place to the next
  * one open; with none left, nothing is shown. */
 export async function closeOpen(id: number): Promise<void> {

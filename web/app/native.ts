@@ -9,6 +9,8 @@ type Page = {
   tint(cells: unknown[]): Promise<object>;
   address(): string;
   link(): string;
+  opened: { keep(game: string, json: string): Promise<void>; kept(game: string): Promise<string> };
+  samples(game: string): Promise<string>;
 };
 /** What is used of a browser's own globals, which NSH's types do not have. */
 type Browser = {
@@ -17,10 +19,17 @@ type Browser = {
   navigator: { language: string };
   localStorage: { getItem(key: string): string | null; setItem(key: string, value: string): void };
   open(url: string, target: string, features: string): void;
-  document: { createElement(name: "a"): { href: string; download: string; click(): void } };
+  CSSStyleSheet: new () => { replaceSync(css: string): void };
+  document: { adoptedStyleSheets: unknown[]; createElement(name: "a"): { href: string; download: string; click(): void } };
 };
-const { parent, location, navigator, localStorage, document, open } = globalThis as unknown as Browser;
+const { parent, location, navigator, localStorage, document, open, CSSStyleSheet } = globalThis as unknown as Browser;
 const page = parent.__pobt;
+
+// NSH's web runtime gives a scroll view's bar a z-index over everything, and the view no layer of its own to keep it in:
+// the bar was drawn over popovers. To go once NSH's own `.nsh-scroll` has it.
+const layers = new CSSStyleSheet();
+layers.replaceSync(".nsh-scroll { isolation: isolate; }");
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, layers];
 
 const SETTINGS = "pobt.settings";
 const never = () => new Promise<string>(() => {});
@@ -52,6 +61,11 @@ const known = {
     if (name === "POBT_WEB_PAGE") return page.address();
     return name === "POBT_WEB_LINK" ? page.link() : "";
   },
+
+  // what only the page has (src/on-web.ts `WEB`)
+  keep: (game: string, json: string) => page.opened.keep(game, json),
+  kept: (game: string) => page.opened.kept(game),
+  samples: (game: string) => page.samples(game),
 
   serviceStart: (game: string) => page.service.start(game),
   serviceStatus: () => JSON.stringify(page.service.status()),

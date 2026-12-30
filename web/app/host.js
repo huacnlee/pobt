@@ -46,6 +46,8 @@ function service() {
     },
     status: () => status,
     request(op, args) {
+      // a build saved is there to stay: not to be cleared when the disk fills up
+      if (op === "save") void navigator.storage?.persist?.();
       if (!running) return Promise.reject(new Error("Path of Building does not run"));
       const { asked, worker } = running;
       return new Promise((done, failed) => {
@@ -154,7 +156,7 @@ async function tint(cells) {
   let x = 0;
   let y = 0;
   let row = 0;
-  const out = cells.map(([url, sx, sy, w, h, rgb]) => {
+  const out = cells.map(([url, sx, sy, w, h]) => {
     const img = images.get(url);
     if (!img || w > SIDE || h > SIDE) return null;
     if (x + w > SIDE) [x, y, row] = [0, y + row + 2, 0];
@@ -162,22 +164,45 @@ async function tint(cells) {
       pages.push(draw(SIDE, SIDE));
       [x, y, row] = [0, 0, 0];
     }
-    const c = pages.at(-1)[1];
-    // the colour over the part multiplied, then its own alpha again, on a canvas of its own size
-    const [part, p] = draw(w, h);
-    p.drawImage(img, sx, sy, w, h, 0, 0, w, h);
-    p.globalCompositeOperation = "multiply";
-    p.fillStyle = `#${rgb.toString(16).padStart(6, "0")}`;
-    p.fillRect(0, 0, w, h);
-    p.globalCompositeOperation = "destination-in";
-    p.drawImage(img, sx, sy, w, h, 0, 0, w, h);
-    c.drawImage(part, x, y);
+    pages.at(-1)[1].drawImage(img, sx, sy, w, h, x, y, w, h);
     const cell = [pages.length, x, y, w, h];
     x += w + 2;
     row = Math.max(row, h);
     return cell;
   });
+  // each pixel's colour multiplied and its alpha kept: a canvas's own multiply lets the colour into what is see-through
+  pages.forEach(([, c], i) => {
+    const data = c.getImageData(0, 0, SIDE, SIDE);
+    out.forEach((cell, n) => {
+      if (cell?.[0] !== i + 1) return;
+      const [, left, top, w, h] = cell;
+      const m = [16, 8, 0].map((bits) => ((cells[n][5] >> bits) & 255) / 255);
+      for (let v = top; v < top + h; v++)
+        for (let at = (v * SIDE + left) * 4, end = at + w * 4; at < end; at += 4) for (let k = 0; k < 3; k++) data.data[at + k] *= m[k];
+    });
+    c.putImageData(data, 0, 0);
+  });
   return { pages: await Promise.all(pages.map(async ([canvas]) => ({ uri: await address(canvas) }))), cells: out };
+}
+
+/** The builds open in the editor (open.ts), of each game, kept in the browser. */
+function opened() {
+  const db = new Promise((done, failed) => {
+    const r = indexedDB.open("pobt-open", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("games");
+    r.onsuccess = () => done(r.result);
+    r.onerror = () => failed(r.error);
+  });
+  // a browser that keeps nothing: they last as long as the page
+  db.catch(() => {});
+  const ask = async (mode, of) => {
+    const r = of((await db).transaction("games", mode).objectStore("games"));
+    return new Promise((done, failed) => ((r.onsuccess = () => done(r.result)), (r.onerror = () => failed(r.error))));
+  };
+  return {
+    keep: (game, json) => ask("readwrite", (s) => s.put(json, game)).then(() => {}, () => {}),
+    kept: (game) => ask("readonly", (s) => s.get(game)).then((json) => json ?? "", () => ""),
+  };
 }
 
 // a link's build (src/on-web.ts) is taken out of the address, so loading the page again does not open it again
@@ -190,6 +215,8 @@ export async function createHost() {
     words: await dictionary(),
     pictures: pictures(),
     tint,
+    opened: opened(),
+    samples: (game) => fetch(`${base}samples/${game}.json`).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`samples: ${r.status}`)))),
     address: () => location.origin + location.pathname,
     link() {
       const now = link;
