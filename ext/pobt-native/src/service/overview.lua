@@ -59,8 +59,9 @@ return function(s)
 		end
 	end
 
-	-- The main skill's DPS: the first of these POB's sidebar shows (it shows one total per skill).
-	local MAIN_DPS = { "CombinedDPS", "WithImpaleDPS", "WithPoisonDPS", "WithIgniteDPS", "WithBleedDPS", "WithDotDPS", "TotalDPS", "TotalDot" }
+	-- The main skill's DPS: the first of these POB's sidebar shows (it shows one total per skill). A skill it counts by
+	-- the use (a slow slam, a trap, a trigger) has no DPS there but the damage of one: the last three.
+	local MAIN_DPS = { "CombinedDPS", "WithImpaleDPS", "WithPoisonDPS", "WithIgniteDPS", "WithBleedDPS", "WithDotDPS", "TotalDPS", "TotalDot", "CombinedAvg", "AverageDamage", "AverageHit" }
 	local DEFENCE = { "TotalEHP", "Life", "EnergyShield", "Mana", "Spirit" }
 	-- the columns under the headline: how it hits, and what keeps it alive besides its pools
 	local OFFENCE = { "Speed", "CritChance", "CritMultiplier", "HitChance" }
