@@ -7,13 +7,13 @@
   <a href="README.md">English</a> | 简体中文 · <a href="https://huacnlee.github.io/pobt/zh-CN/">官网</a>
 </p>
 
-<p align="center"><img src="website/public/screenshots/launcher.webp" alt="POBT 启动界面" width="800"></p>
+<p align="center"><img src="website/public/screenshots/app-home.webp" alt="POBT 首页" width="800"></p>
 
 <p align="center">
-  <img src="website/public/screenshots/tree-zh.webp" alt="天赋树" width="49%">
-  <img src="website/public/screenshots/skills-zh.webp" alt="技能" width="49%">
-  <img src="website/public/screenshots/items-zh.webp" alt="物品" width="49%">
-  <img src="website/public/screenshots/calcs-zh.webp" alt="计算" width="49%">
+  <img src="website/public/screenshots/app-tree.webp" alt="天赋树" width="49%">
+  <img src="website/public/screenshots/app-overview.webp" alt="构筑总览" width="49%">
+  <img src="website/public/screenshots/app-market.webp" alt="市场" width="49%">
+  <img src="website/public/screenshots/app-filters.webp" alt="物品过滤器" width="49%">
 </p>
 
 POBT 直接运行你电脑上已有的 [Path of Building Community](https://pathofbuilding.community/)（流放之路 1 和 2），
