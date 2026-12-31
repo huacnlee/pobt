@@ -2,6 +2,8 @@
 // What every page of the site says of itself to a browser, a search engine and a link's preview.
 import { LANGUAGES } from '../lib/guides';
 import type { Language } from '../lib/copy';
+import latin from '../fonts/alegreya-sc-500.woff2?url';
+import han from '../fonts/noto-serif-sc-home.woff2?url';
 
 interface Props {
   language: Language;
@@ -24,6 +26,7 @@ const base = import.meta.env.BASE_URL;
 <link rel="canonical" href={url(paths[language])} />
 {LANGUAGES.map((l) => <link rel="alternate" hreflang={l} href={url(paths[l])} />)}
 <link rel="alternate" hreflang="x-default" href={url(paths.en)} />
+{[latin, ...(language === 'en' ? [] : [han])].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
 <link rel="icon" type="image/png" href={`${base}favicon.png`} />
 <link rel="sitemap" href={`${base}sitemap.xml`} />
 <meta property="og:site_name" content="POBT" />

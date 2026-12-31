@@ -1,7 +1,5 @@
 ---
 // The privacy page, at privacy.html: what POBT's usage statistics send (English only).
-import '@fontsource/cinzel/600.css';
-import '@fontsource/cinzel/700.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import { REPO } from '../lib/copy';
@@ -45,7 +43,6 @@ const base = import.meta.env.BASE_URL;
       <div class="shell foot-row">
         <nav aria-label="Links">
           <a href={base}>POBT</a>
-          <i aria-hidden="true">◆</i>
           <a href={REPO} rel="noopener">GitHub</a>
         </nav>
       </div>

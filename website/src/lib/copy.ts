@@ -1,55 +1,74 @@
-// The site copy, English and Simplified Chinese.
+// The site copy, English and Simplified Chinese. Every feature named here is in README.md or release-notes.md.
 
 export type Language = "en" | "zh-CN";
+
+import type { ShotName } from "./shots";
 
 export const REPO = "https://github.com/huacnlee/pobt";
 export const ZIP = `${REPO}/releases/latest/download/pobt-windows-x86_64.zip`;
 export const RELEASES = `${REPO}/releases`;
 export const POB = "https://pathofbuilding.community/";
 export const SPONSOR = "https://github.com/sponsors/huacnlee";
-/** The screenshots, under the site's base (public/screenshots). */
-export const SHOT = "screenshots/launcher.webp";
+/** How Claude Code is given POBT's MCP server, as the app's MCP guide says it. */
+export const MCP = "claude mcp add --transport http pobt http://127.0.0.1:49271/mcp";
 
-export interface Shot {
-  src: string;
-  alt: string;
+/** A short title and what it is, in a sentence or two. */
+export type Point = [title: string, text: string];
+
+/** A feature with a section of its own. */
+export interface Feature {
+  title: string;
+  text: string;
+  points: Point[];
 }
 
 export interface Copy {
   title: string;
   description: string;
   skip: string;
-  nav: { github: string; sponsor: string; language: string };
-  subtitle: string;
+  nav: { site: string; home: string; download: string; github: string; sponsor: string; language: string };
+  headline: string;
   intro: string;
-  download: string;
-  downloadNote: string;
-  scriptLink: string;
-  shotAlt: string;
-  /** The build editor's pages, in this language; then an AI analysis. */
-  shots: Shot[];
-  shotAi: Shot;
-  featuresTitle: string;
-  features: string[];
-  /** Importing characters: what it does. */
-  charactersTitle: string;
-  charactersText: string[];
-  perfTitle: string;
-  perfIntro: string;
-  perfHead: [string, string, string];
-  perfRows: [string, string, string][];
-  perfNote: string;
-  installTitle: string;
-  installIntro: string;
-  steps: [string, string][];
-  scriptTitle: string;
-  scriptIntro: string;
+  online: string;
+  downloadWindows: string;
+  otherSystems: string;
+  /** What each screenshot shows. */
+  shots: Record<ShotName, string>;
+  /** Another painting behind the first screen. */
+  painting: string;
+  skills: { title: string; text: string };
+  gear: { title: string; text: string };
+  market: { title: string; text: string };
+  /** The four languages of the example. */
+  languages: { title: string; choose: string; text: string };
+  /** What works on the whole build at once: the link in full, with a guide's as its picture, then the others. */
+  optimisers: { link: Point; from: (guide: string) => string; others: Point[] };
+  bench: Feature;
+  details: { points: Point[] };
+  ai: Feature & { connect: string };
+  start: Feature;
+  beside: { title: string; text: string };
+  leveling: Feature & { route: string; level: (n: number) => string; here: string; next: string; caption: string };
+  price: { title: string; text: string; keys: string; result: string };
+  patch: { title: string; text: string; before: string; after: string; item: string; label: string; risk: string };
+  filters: { title: string; text: string };
+  tools: Point[];
+  guidesTitle: string;
+  guidesText: string;
+  allGuides: (n: number) => string;
+  treeAlt: (guide: string) => string;
+  downloadTitle: string;
+  downloadIntro: string;
+  windowsSteps: string[];
+  orScript: string;
+  unixText: string;
+  macNote: string;
+  linuxNote: string;
+  unixNote: string;
   copy: string;
   copied: string;
   readScript: string;
-  unixTitle: string;
-  unixIntro: string;
-  unixNote: string;
+  allReleases: string;
   requireTitle: string;
   requirements: string[];
   faqTitle: string;
@@ -67,74 +86,144 @@ export const copy: Record<Language, Copy> = {
   en: {
     title: "POBT — Path of Building in your language",
     description:
-      "POBT runs Path of Building Community with its interface translated to Simplified Chinese, Traditional Chinese or Korean. Free, open source, for Windows, macOS and Linux.",
+      "POBT runs Path of Building Community with its interface translated to Simplified Chinese, Traditional Chinese or Korean, and helps beside the game with leveling, prices and filters. Free, open source, for Windows, macOS and Linux.",
     skip: "Skip to content",
-    nav: { github: "GitHub", sponsor: "Sponsor", language: "Language" },
-    subtitle: "Your Path of Building, in your language",
+    nav: { site: "Site", home: "Home", download: "Download", github: "GitHub", sponsor: "Sponsor", language: "Language" },
+    headline: "Path of Building, in your language",
     intro:
-      "POBT runs the Path of Building Community you already have, with its whole interface translated: skills, items, passives, calculations. Simplified Chinese, Traditional Chinese and Korean, switchable any time.",
-    download: "Download for Windows",
-    downloadNote: "Free · .zip · 64-bit Windows 10 / 11 · no installer needed",
-    scriptLink: "or install with a script · macOS and Linux",
-    shotAlt: "The POBT launcher: pick Path of Exile or Path of Exile 2 and a language, then Start.",
-    shots: [
-      { src: "screenshots/tree-en.webp", alt: "The passive tree" },
-      { src: "screenshots/skills-en.webp", alt: "Skills and gems" },
-      { src: "screenshots/items-en.webp", alt: "Items, with Path of Building's comparison" },
-      { src: "screenshots/calcs-en.webp", alt: "The calculations" },
+      "Plan builds for Path of Exile 1 and 2 with Path of Building's own calculations, in Simplified Chinese, Traditional Chinese, Korean or English. Then keep it open while you play, for leveling, prices and filters.",
+    online: "Open in the browser",
+    downloadWindows: "Download for Windows",
+    otherSystems: "macOS and Linux",
+    shots: {
+      overview: "A Deadeye build's overview: its illustration and stats, equipped gear, skills and the largest hits it survives",
+      tree: "The passive tree zoomed in on the Deadeye, with the build's passives lit",
+      gear: "The build's equipped items laid out as in the game, with their runes",
+      item: "A bow's item card with its modifiers and the runes in its sockets",
+      skills: "A skill with its stats and support gems, beside the build's other skills",
+      filters: "Item filters: the drops worth picking up stand out with beams and labels",
+      market: "The market: items by price with their trends",
+    },
+    painting: "Another painting",
+    skills: { title: "Skills and their supports", text: "Each skill with its damage and its supports in one place. The optimiser tries every support on the whole build and shows what each slot gains." },
+    gear: { title: "Gear as you wear it", text: "Your items where they are in the game, sockets and runes included. Point at one to see what it does for the build." },
+    market: { title: "Know what it costs", text: "Prices, trends and trades worth making in your realm and league, with a watchlist that alerts you." },
+    languages: {
+      title: "In your language, or in English",
+      choose: "Language of the example",
+      text: "Ctrl+Shift+T switches to English and back. A corrected translation reaches you within a few hours, with no new version to install.",
+    },
+    optimisers: {
+      link: ["The whole link", "POBT searches every support of a group together, over two passes, and shows each socket before and after. A support that waits for a condition you have off is kept, and says so."],
+      from: (guide) => `The link shown is from the ${guide} guide.`,
+      others: [
+        ["The next points", "Name a stat and a number of points. The plan comes in steps, each with what it adds and its effective HP."],
+        ["The respec", "Choose up to 20 points and a goal: damage, survival, or points freed with nothing lost. The order is one the game accepts."],
+        ["The runes", "For Path of Exile 2, other runes and soul cores for the sockets you wear, one by one and together."],
+      ],
+    },
+    bench: {
+      title: "Room to try things",
+      text: "The editor is built for changing your mind.",
+      points: [
+        ["Undo the whole build", "Passives, items, gems and configuration step back together, up to the last 100 changes."],
+        ["Several builds open", "Switch between them from the build's name. Each stays as you left it, unsaved changes and all."],
+        ["Scenes, side by side", "Mapping, a boss, the training dummy: one table gives the build's DPS, EHP and max hit in every one."],
+        ["A review of the build", "Its problems in order of weight, each with a button to the page where you can fix it."],
+        ["Loadouts", "The campaign, early maps and endgame in one build, each with its own tree, skills and gear."],
+        ["Where a number comes from", "Press a stat on the Calcs page for its steps and every item, passive and gem in it."],
+      ],
+    },
+    details: {
+      points: [
+        ["Stash search", "Pick a base and the mods you want, and POBT writes the shortest regex for the game's own search box."],
+        ["Names to paste", "Copy an item or gem by the name your game client uses, ready for its trade search."],
+        ["Node power", "Path of Building's heat map on the tree, with a report of the passives worth most."],
+        ["Timeless jewels", "In Path of Exile, search the seeds by the stats you weigh. Each result has its trade search."],
+      ],
+    },
+    ai: {
+      title: "A second opinion on your build",
+      text: "Claude Code or Codex, if you have one on your computer, rates the open build and says what to change first. It runs as you signed it in, and POBT keeps no key.",
+      points: [
+        ["Six parts, one score", "Damage, defence, recovery, ailments, utility and gear, each rated with its reasons."],
+        ["Open to your agent", "Over MCP, an agent on your computer can read, change and save builds. Each change shows in the editor at once."],
+      ],
+      connect: "Connect Claude Code",
+    },
+    start: {
+      title: "Start from a build you already have",
+      text: "Your Path of Building files stay where they are. POBT reads the same builds folder and saves to the same files.",
+      points: [
+        ["Your characters", "Open a character of your account as a build, and update it later with one press. Tencent's realm works too."],
+        ["A code or a link", "Paste a Path of Building code or a link to a shared build."],
+        ["Popular builds", "See what a league plays most on poe.ninja, and open a character's build from there."],
+        ["The game's Build Planner", "In Path of Exile 2, keep the build you edit in step with the game's own planner."],
+      ],
+    },
+    beside: {
+      title: "And while you play",
+      text: "The desktop app has the game's other chores in tabs of their own, for both games, on the official realm and on Tencent's.",
+    },
+    leveling: {
+      title: "The campaign, one area at a time",
+      text: "POBT follows the game's log, so it knows where you are, what to do there and where to go next. There is nothing to tick.",
+      points: [
+        ["An overlay", "The area's short guide, its direction and its map in a small window over the game. It can be read aloud."],
+        ["Is my character keeping up?", "One line on what to improve first: resistances, damage, old gems or a reward you missed."],
+        ["The labyrinth", "In Path of Exile, the day's layout from poelab, with the room you are in and the way to Izaro."],
+      ],
+      route: "Path of Exile 2, Act 1",
+      level: (n) => `Level ${n}`,
+      here: "You are here",
+      next: "Next",
+      caption: "Part of the act's route, from the data the app uses.",
+    },
+    price: {
+      title: "Price check",
+      text: "Point at an item and press the hotkey. The cheapest live listings of your realm's trade site show over the game, with filters to change and search again.",
+      keys: "The default hotkey: Ctrl and D",
+      result: "The cheapest live listings",
+    },
+    patch: {
+      title: "Price patch",
+      text: "Write today's prices into the game's item names, so you read them on the ground, in tooltips and in the stash.",
+      before: "Before",
+      after: "After",
+      item: "Divine Orb",
+      label: "Divine Orb ‹172C›",
+      risk: "It changes the game's files, which Grinding Gear Games and Tencent do not endorse. Restore puts them back. The price shown is an example.",
+    },
+    filters: {
+      title: "Item filters",
+      text: "Install all seven strictness levels of NeverSink's filter at once and keep them up to date, or import a filter of your own.",
+    },
+    tools: [
+      ["Market", "Prices by category, a heat map, each item's history, a watchlist with alerts and a ledger of your trades."],
+      ["Atlas tree", "Plan the Atlas passives of Path of Exile, see the stats added up, and import or export a link."],
+      ["Command palette", "Ctrl+K searches your builds, passives, items, skills and calculations, in your language or in English."],
     ],
-    shotAi: { src: "screenshots/ai-en.webp", alt: "An AI analysis of a build: its score, what to do first, and each part rated" },
-    featuresTitle: "What it does",
-    features: [
-      "Translates Path of Building for Path of Exile 1 and 2",
-        "Adds Simplified Chinese, Traditional Chinese and Korean",
-        "Your Path of Building files are never modified",
-        "Ctrl+Shift+T switches to English and back",
-        "Updates itself when a new version is out",
-        "Starts faster and idles at a sixth of the CPU of Path of Building's own program",
-    ],
-    charactersTitle: "Import characters",
-    charactersText: [
-      "From the Tools menu, list the characters of an account and make one a build: copy its code, or save it among Path of Building's.",
-      "Path of Exile: the official site's realms (PC, Xbox, PlayStation), or Tencent's with its POESESSID; Tencent's Chinese items go back to English first.",
-      "Path of Exile 2: signed in to pathofexile.com in the browser, as Path of Building 2 does; Tencent's, by a WeGame share link.",
-    ],
-    perfTitle: "In place of Path of Building's own program",
-    perfIntro:
-      "POBT runs Path of Building's own code with its own program in place of Path of Building.exe and its graphics runtime. On the same PC, with the same build open on the passive tree:",
-    perfHead: ["", "POBT 0.2.0", "Path of Building 2.68.1"],
-    perfRows: [
-      ["Start to the build on screen", "2.70 s", "3.38 s"],
-      ["Start to the build list", "1.51 s", "1.87 s"],
-      ["CPU while idle", "8.0% of a core", "46.4% of a core"],
-      ["Private memory", "893 MB", "1,011 MB"],
-      ["Peak private memory while loading", "1,007 MB", "1,507 MB"],
-      ["Working set", "725 MB", "517 MB"],
-      ["Native files to run it", "50 MB (20 MB zipped)", "28 MB (11 MB zipped)"],
-    ],
-    perfNote:
-      "The official 0.2.0 release, medians of 5 warm runs on an i7-13700KF, 32 GB, RTX 3060 Ti, Windows 11, both windows 1600×1000 in front, POBT showing Chinese. Path of Building uses less working set and less disk; POBT starts faster, uses less private memory and a sixth of the CPU at idle.",
-    installTitle: "Install in a minute",
-    installIntro: "No setup program and no scripts: unpack the zip and run it.",
-    steps: [
-      ["Download", "Get pobt-windows-x86_64.zip with the button above."],
-      ["Unpack", "Right-click the zip and choose Extract All, to any folder you like."],
-      ["Run POBT.exe", "Windows may ask whether to run it, as with any new program: choose More info, then Run anyway."],
-      ["Pick your POB", "POBT finds Path of Building on its own; if not, choose its folder, or Install downloads it for you. Pick the game and the language, then Start."],
-    ],
-    scriptTitle: "Prefer a script?",
-    scriptIntro: "In PowerShell, this installs POBT to your user folder with Start menu and desktop shortcuts, and updates it when run again.",
+    guidesTitle: "Build guides, from the first area to maps",
+    allGuides: (n) => `All ${n} build guides`,
+    guidesText: "Each follows one author's own build and links to it: the gems, passives and gear of every stage, and what to have before going on.",
+    treeAlt: (guide) => `The passive tree of the ${guide} guide, its whole path lit`,
+    downloadTitle: "Get POBT",
+    downloadIntro: "It needs Path of Building Community, for either game or both. If you have none, POBT installs it for you.",
+    windowsSteps: ["Unpack the zip to any folder.", "Run POBT.exe. If Windows asks, choose More info, then Run anyway.", "Pick your game and language, then Start."],
+    orScript: "Or install and update it from PowerShell, with shortcuts:",
+    unixText: "Run this in a terminal. Run it again to update.",
+    macNote: "Apple silicon. Puts POBT.app in Applications.",
+    linuxNote: "x86_64 and arm64. Adds a pobt command and an app launcher entry.",
+    unixNote: "The script checks the download's checksum first.",
     copy: "Copy",
     copied: "Copied",
     readScript: "Read the script",
-    unixTitle: "macOS and Linux",
-    unixIntro: "On macOS (Apple silicon) or Linux (x86_64, arm64), run this in a terminal to install POBT, and again to update it.",
-    unixNote: "It checks the download's checksum, then puts POBT.app in Applications on macOS; on Linux it installs to ~/.local/share/pobt with a pobt command and an app launcher entry.",
+    allReleases: "All versions",
     requireTitle: "What you need",
     requirements: [
       "64-bit Windows 10 or 11, macOS on Apple silicon, or Linux (x86_64, arm64)",
-      "Path of Building Community for Path of Exile 1, 2 or both: POBT installs it if you have none",
-      "Microsoft YaHei, which Windows includes, for the text",
+      "Path of Building Community",
+      "On Windows, Microsoft YaHei for the text, which Windows includes",
     ],
     faqTitle: "Questions",
     faq: [
@@ -143,13 +232,21 @@ export const copy: Record<Language, Copy> = {
         "No. It runs Path of Building's own code and files as they are; your builds stay where Path of Building keeps them, and Path of Building still runs on its own.",
       ],
       [
+        "Path of Building has an update: does POBT keep up?",
+        "Yes. POBT runs the Path of Building you have installed. Once an update has been downloaded, the build list shows a button to apply it.",
+      ],
+      ["Can I switch back to English?", "Press Ctrl+Shift+T at any time, or choose English as the language in the title bar."],
+      [
+        "Does POBT touch the game?",
+        "Leveling only reads the game's log and pictures. The price check copies an item as you would with Ctrl+C. Item filters go in the game's filter folder. Only the price patch changes the game's own files, and only when you run it.",
+      ],
+      [
+        "Why does POBT ask to start as administrator on Windows?",
+        "Tencent's client runs as administrator, and Windows keeps other programs' hotkeys from it. If you say no, everything but the price check's hotkey works.",
+      ],
+      [
         "How is this different from PoeCharm?",
         "POBT is a new program with the same idea, built on Native Shell. It uses the translations PoeCharm2's contributors wrote.",
-      ],
-      ["Can I switch back to English?", "Press Ctrl+Shift+T while POBT runs, or pick English in the launcher."],
-      [
-        "Path of Building has an update: does POBT keep up?",
-        "Yes. POBT runs whatever Path of Building you have installed, so update Path of Building as usual.",
       ],
       [
         "A translation is wrong or missing.",
@@ -157,7 +254,7 @@ export const copy: Record<Language, Copy> = {
       ],
     ],
     sponsorTitle: "Support POBT",
-    sponsorIntro: "POBT is free and always will be. If it saves you time in your builds, you can support its development on GitHub Sponsors.",
+    sponsorIntro: "Most of POBT is free. If it helps you, you can support its development as a sponsor on GitHub, or by buying POBT Pro in the app, which adds tools for trading and for taking a build further apart.",
     sponsorButton: "Sponsor",
     creditsTitle: "Thanks",
     credits: [
@@ -170,84 +267,152 @@ export const copy: Record<Language, Copy> = {
   },
   "zh-CN": {
     title: "POBT — 中文版 Path of Building",
-    description: "POBT 让 Path of Building Community 显示简体中文、繁體中文或한국어界面。免费、开源，适用于 Windows、macOS 和 Linux。",
+    description:
+      "POBT 让 Path of Building Community 显示简体中文、繁體中文或한국어界面，还能在游戏旁边帮你练级、查价和管理过滤器。免费、开源，适用于 Windows、macOS 和 Linux。",
     skip: "跳到正文",
-    nav: { github: "GitHub", sponsor: "赞助", language: "语言" },
-    subtitle: "POB 构筑的多语言翻译",
-    intro:
-      "POBT 直接运行你电脑上已有的 Path of Building Community，并把整个界面翻译成中文：技能、物品、天赋、计算结果，一应俱全。支持简体中文、繁體中文和한국어，随时切换。",
-    download: "下载 Windows 版",
-    downloadNote: "免费 · zip 压缩包 · 64 位 Windows 10 / 11 · 无需安装",
-    scriptLink: "或用脚本安装 · macOS 与 Linux",
-    shotAlt: "POBT 启动界面：选择流放之路或流放之路 2 和语言，然后启动。",
-    shots: [
-      { src: "screenshots/tree-zh.webp", alt: "天赋树" },
-      { src: "screenshots/skills-zh.webp", alt: "技能与宝石" },
-      { src: "screenshots/items-zh.webp", alt: "物品，带 Path of Building 的对比" },
-      { src: "screenshots/calcs-zh.webp", alt: "计算页" },
+    nav: { site: "网站", home: "首页", download: "下载", github: "GitHub", sponsor: "赞助", language: "语言" },
+    headline: "中文版 Path of Building",
+    intro: "用 Path of Building 自己的计算规划流放之路 1 和 2 的构筑，界面支持简体中文、繁體中文、한국어和英文。进了游戏也用得上：练级、查价、过滤器都在里面。",
+    online: "在线使用",
+    downloadWindows: "下载 Windows 版",
+    otherSystems: "macOS 与 Linux",
+    shots: {
+      overview: "锐眼构筑的总览：插画与主要数值、已装备的物品、技能，以及可承受的最大击中",
+      tree: "放大到锐眼升华的天赋树，构筑已点的天赋亮起",
+      gear: "按游戏内的位置摆放的已装备物品，以及镶嵌的符文",
+      item: "一把弓的物品卡：词缀，以及插槽里的符文",
+      skills: "技能的数值和辅助宝石，旁边是构筑的其他技能",
+      filters: "物品过滤器：值得捡的掉落带着光柱和醒目的标签",
+      market: "市场：按价格排列的物品和走势",
+    },
+    painting: "换一张插画",
+    skills: { title: "技能和辅助，一眼看全", text: "每个技能的伤害和辅助宝石放在一起。优化时用整个构筑逐个试算辅助，并列出每个插槽的提升。" },
+    gear: { title: "装备就是身上的样子", text: "物品放在游戏里的位置，插槽和符文也在。鼠标停在物品上，就能看到它给构筑带来什么。" },
+    market: { title: "先看清价格", text: "所选服务器和赛季的价格、走势和值得做的交易，还有带提醒的自选。" },
+    languages: { title: "四种语言，随时切换", choose: "示例的语言", text: "按 Ctrl+Shift+T 切换英文，再按一次回到中文。翻译修正后几小时内就会送到，不用等新版本。" },
+    optimisers: {
+      link: ["整组辅助", "POBT 把一组技能的所有辅助放在一起搜索两轮，并列出每个插槽的前后变化。等待某个条件的辅助会保留并注明。"],
+      from: (guide) => `图中的连接来自攻略“${guide}”。`,
+      others: [
+        ["接下来的天赋点", "给出一项属性和点数，规划会分步列出，每一步都写明提升和有效生命。"],
+        ["洗点", "选择最多 20 点和目标：伤害、生存，或不损失地省出点数。顺序都是游戏允许的。"],
+        ["符文", "流放之路 2 里，为身上的插槽试换其他符文和灵核，逐个算，也一起算。"],
+      ],
+    },
+    bench: {
+      title: "放手去试",
+      text: "想法随时会变，编辑器跟得上。",
+      points: [
+        ["撤销整个构筑", "天赋、物品、宝石和配置一起回退，最多 100 步。"],
+        ["同时打开多个构筑", "点构筑的名称就能切换。每个都保持离开时的样子，没保存的改动也在。"],
+        ["场景对比", "刷图、打首领、打木桩，一张表列出构筑在每个场景下的 DPS、EHP 和最大承受伤害。"],
+        ["构筑检查", "按轻重列出构筑的问题，每一条都能直接跳到修改它的页面。"],
+        ["多套配装", "剧情、开荒、终局放在同一个构筑里，各有自己的天赋树、技能和装备。"],
+        ["数字的来历", "在计算页点一项数值，就能看到计算步骤和其中的每件物品、天赋和宝石。"],
+      ],
+    },
+    details: {
+      points: [
+        ["仓库搜索", "选好底材和想要的词缀，POBT 写出游戏搜索框能用的最短正则。"],
+        ["复制名称", "按你的客户端里的名字复制物品或宝石，直接粘贴到交易搜索。"],
+        ["节点强度", "天赋树上的 Path of Building 热力图，以及最有价值天赋的报告。"],
+        ["永恒珠宝", "流放之路里按你看重的属性搜索种子，每个结果都带交易搜索。"],
+      ],
+    },
+    ai: {
+      title: "让 AI 也看看你的构筑",
+      text: "如果电脑上装了 Claude Code 或 Codex，它可以给打开的构筑打分，并告诉你先改什么。AI 以你已登录的身份运行，POBT 不保存任何密钥。",
+      points: [
+        ["六个方面，一个总分", "伤害、防御、恢复、异常状态、功能和装备分别评分，并说明原因。"],
+        ["开放给你的 AI", "通过 MCP，本机的 AI 可以读取、修改和保存构筑，每次改动都立刻显示在编辑器里。"],
+      ],
+      connect: "连接 Claude Code",
+    },
+    start: {
+      title: "从你已有的构筑开始",
+      text: "Path of Building 的文件不会移动。POBT 读取同一个构筑文件夹，保存时也写回同一个文件。",
+      points: [
+        ["我的角色", "把账号里的角色打开为构筑，之后一键更新。腾讯服也支持。"],
+        ["分享码或链接", "粘贴 Path of Building 分享码，或别人分享的构筑链接。"],
+        ["热门构筑", "在 poe.ninja 上看赛季里玩得最多的构筑，并直接打开其中角色的构筑。"],
+        ["游戏内 BuildPlanner", "流放之路 2 里，编辑中的构筑可以自动同步到游戏自己的 BuildPlanner。"],
+      ],
+    },
+    beside: { title: "进了游戏也用得上", text: "桌面版把游戏里的其他琐事也放进了各自的页面，两代游戏都支持，国际服和腾讯服都能用。" },
+    leveling: {
+      title: "剧情走到哪，攻略跟到哪",
+      text: "POBT 读取游戏日志，知道你在哪、这里要做什么、下一站去哪。全程不用你勾选。",
+      points: [
+        ["悬浮窗", "在游戏上方的小窗里显示区域简要攻略、方向和地图，还可以语音播报。"],
+        ["角色跟得上吗？", "用一句话说出最该先改善的：抗性、伤害、过时的宝石，或漏掉的奖励。"],
+        ["帝王试炼", "流放之路里显示 poelab 当天的布局、你所在的房间和去伊泽洛的路。"],
+      ],
+      route: "流放之路 2 第 1 章",
+      level: (n) => `等级 ${n}`,
+      here: "你在这里",
+      next: "下一站",
+      caption: "本章路线的一部分，数据与应用内相同。",
+    },
+    price: {
+      title: "查价",
+      text: "指着物品按快捷键，所选服务器交易网站上最便宜的实时挂单就显示在游戏上方，还可以调整条件重新搜索。",
+      keys: "默认快捷键：Ctrl 加 D",
+      result: "最便宜的实时挂单",
+    },
+    patch: {
+      title: "物价补丁",
+      text: "把当天价格写进游戏的物品名，地上、物品说明和仓库里都能直接看到。",
+      before: "之前",
+      after: "之后",
+      item: "神圣石",
+      label: "神圣石 ‹172C›",
+      risk: "它会修改游戏文件，这不受 Grinding Gear Games 或腾讯认可；点“还原”可以改回去。图中价格仅为示例。",
+    },
+    filters: {
+      title: "物品过滤器",
+      text: "NeverSink 过滤器的 7 档一次装好并保持更新，也可以导入你自己的过滤器。",
+    },
+    tools: [
+      ["市场", "分类价格、热力图、物品走势、带提醒的自选，以及记录交易的账本。"],
+      ["异界天赋树", "规划流放之路的异界天赋，汇总所有属性，并导入或导出链接。"],
+      ["命令面板", "按 Ctrl+K 搜索构筑、天赋、物品、技能和计算结果，中文名和英文名都能搜。"],
     ],
-    shotAi: { src: "screenshots/ai-zh.webp", alt: "构筑的 AI 分析：总分、优先改进项与各项评分" },
-    featuresTitle: "功能",
-    features: [
-      "翻译流放之路 1 与 2 的 Path of Building",
-      "新增简体中文、繁體中文与한국어",
-      "绝不修改你的 Path of Building 文件",
-      "Ctrl+Shift+T 随时切换英文",
-      "有新版本时自动更新",
-      "比 Path of Building 自带的程序启动更快，空闲时 CPU 只用六分之一",
-    ],
-    charactersTitle: "角色导入",
-    charactersText: [
-      "从「工具」菜单打开，列出账号下的角色，一键复制 POB 代码，或保存到 Path of Building 的构筑列表。",
-      "流放之路：国际服（PC、Xbox、PS）或填写 POESESSID 的腾讯服；腾讯服的中文物品会先翻译回英文。",
-      "流放之路 2：国际服像 Path of Building 2 一样在浏览器里登录 pathofexile.com 授权；腾讯服粘贴 WeGame 角色分享链接即可。",
-    ],
-    perfTitle: "可以代替 Path of Building 自带的程序",
-    perfIntro:
-      "POBT 运行的是 Path of Building 自己的代码，只是用 POBT 自己的程序代替了 Path of Building.exe 和它的图形运行时。在同一台电脑上，打开同一个 BD、停在天赋树页：",
-    perfHead: ["", "POBT 0.2.0", "Path of Building 2.68.1"],
-    perfRows: [
-      ["启动到看到 BD", "2.70 秒", "3.38 秒"],
-      ["启动到看到 BD 列表", "1.51 秒", "1.87 秒"],
-      ["空闲时 CPU", "单核的 8.0%", "单核的 46.4%"],
-      ["私有内存", "893 MB", "1,011 MB"],
-      ["加载 BD 时的私有内存峰值", "1,007 MB", "1,507 MB"],
-      ["工作集内存", "725 MB", "517 MB"],
-      ["运行需要的原生文件", "50 MB（压缩后 20 MB）", "28 MB（压缩后 11 MB）"],
-    ],
-    perfNote:
-      "数据为官方 0.2.0 发布版 5 次热启动的中位数；测试机为 i7-13700KF、32 GB 内存、RTX 3060 Ti、Windows 11，两个窗口都是 1600×1000 且在前台，POBT 显示中文。Path of Building 的工作集内存和磁盘占用更少；POBT 启动更快、私有内存更少，空闲 CPU 只有六分之一。",
-    installTitle: "一分钟装好",
-    installIntro: "不用安装程序，也不用敲命令：解压就能用。",
-    steps: [
-      ["下载", "点上面的按钮下载 pobt-windows-x86_64.zip。"],
-      ["解压", "右键压缩包，选“全部解压缩”，放到任意文件夹。"],
-      ["运行 POBT.exe", "第一次运行新程序时 Windows 可能会提示：点“更多信息”，再点“仍要运行”。"],
-      ["选择 POB", "POBT 会自动找到 Path of Building；找不到时手动选择它的文件夹，或点“安装”自动下载。选好游戏和语言，点“启动”。"],
-    ],
-    scriptTitle: "想用脚本安装？",
-    scriptIntro: "在 PowerShell 中运行这条命令，会把 POBT 安装到用户目录，并创建开始菜单和桌面快捷方式；再次运行即可更新。",
+    guidesTitle: "流派攻略，从第一个区域到异界",
+    allGuides: (n) => `查看全部 ${n} 篇流派攻略`,
+    guidesText: "每篇都跟随一位作者自己的构筑，并附上原作链接：每个阶段的宝石、天赋和装备，以及继续之前要准备什么。",
+    treeAlt: (guide) => `攻略“${guide}”的天赋树，整条路线已点亮`,
+    downloadTitle: "下载 POBT",
+    downloadIntro: "需要 Path of Building Community，两代游戏任一或全部。没有的话，POBT 可以帮你安装。",
+    windowsSteps: ["把压缩包解压到任意文件夹。", "运行 POBT.exe。Windows 提示时，点“更多信息”，再点“仍要运行”。", "选好游戏和语言，点“启动”。"],
+    orScript: "也可以在 PowerShell 里安装和更新，并创建快捷方式：",
+    unixText: "在终端里运行这条命令，再次运行即可更新。",
+    macNote: "Apple 芯片。POBT.app 会放进“应用程序”。",
+    linuxNote: "x86_64 与 arm64。会添加 pobt 命令和应用启动器入口。",
+    unixNote: "脚本会先校验下载的文件。",
     copy: "复制",
     copied: "已复制",
     readScript: "查看脚本",
-    unixTitle: "macOS 与 Linux",
-    unixIntro: "在 macOS（Apple 芯片）或 Linux（x86_64、arm64）的终端里运行这条命令即可安装 POBT；再次运行即可更新。",
-    unixNote: "脚本会先校验下载文件，再把 POBT.app 放进 macOS 的“应用程序”；Linux 上安装到 ~/.local/share/pobt，并添加 pobt 命令和应用启动器入口。",
+    allReleases: "所有版本",
     requireTitle: "运行需要",
-    requirements: ["64 位 Windows 10 或 11、Apple 芯片的 macOS，或 Linux（x86_64、arm64）", "Path of Building Community（流放之路 1、2 任一或全部）：没有的话 POBT 可以帮你安装", "系统自带的微软雅黑字体"],
+    requirements: ["64 位 Windows 10 或 11、Apple 芯片的 macOS，或 Linux（x86_64、arm64）", "Path of Building Community", "Windows 上使用系统自带的微软雅黑字体"],
     faqTitle: "常见问题",
     faq: [
       [
         "POBT 会改动我的 Path of Building 吗？",
-        "不会。POBT 原样运行 Path of Building 自己的代码和文件；你的 BD 仍保存在原来的位置，Path of Building 也照常可以单独运行。",
+        "不会。POBT 原样运行 Path of Building 自己的代码和文件；你的构筑仍保存在原来的位置，Path of Building 也照常可以单独运行。",
       ],
+      ["Path of Building 更新了，POBT 跟得上吗？", "跟得上。POBT 运行的就是你安装的 Path of Building。更新下载好后，构筑列表会出现更新按钮。"],
+      ["能切回英文吗？", "随时按 Ctrl+Shift+T，或在标题栏把语言选为 English。"],
+      [
+        "POBT 会动游戏吗？",
+        "剧情攻略只读取游戏日志和图片；查价像你按 Ctrl+C 一样复制物品；物品过滤器放在游戏的过滤器文件夹里。只有物价补丁会修改游戏自己的文件，而且只在你运行它时才会改。",
+      ],
+      ["为什么在 Windows 上启动时要管理员权限？", "腾讯客户端以管理员身份运行，Windows 不让普通程序的快捷键对它生效。选“否”的话，除了查价快捷键，其他功能都能用。"],
       ["和 PoeCharm 有什么不同？", "POBT 是基于 Native Shell 重写的新程序，思路相同，使用 PoeCharm2 贡献者们整理的翻译。"],
-      ["能切回英文吗？", "运行中按 Ctrl+Shift+T，或在启动界面选择 English。"],
-      ["Path of Building 更新了，POBT 跟得上吗？", "跟得上。POBT 运行的就是你安装的 Path of Building，照常更新 Path of Building 即可。"],
       ["发现翻译错误或缺失？", "翻译是仓库里的 CSV 文件，欢迎在 GitHub 提 Issue 或 Pull Request。"],
     ],
     sponsorTitle: "支持 POBT",
-    sponsorIntro: "POBT 免费，以后也会一直免费。如果它帮你省下了构筑的时间，欢迎通过 GitHub Sponsors 支持它的开发。",
+    sponsorIntro: "POBT 绝大多数功能都是免费的。如果它帮到了你，可以在 GitHub 上赞助，或在应用里购买 POBT Pro 来支持开发。Pro 另外提供交易和深入分析构筑的工具。",
     sponsorButton: "赞助",
     creditsTitle: "致谢",
     credits: [

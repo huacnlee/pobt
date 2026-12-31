@@ -1,0 +1,14 @@
+---
+// A command to paste in a terminal, with a button that copies it.
+interface Props {
+  id: string;
+  command: string;
+  copy: string;
+  copied: string;
+}
+const { id, command, copy, copied } = Astro.props;
+---
+<div class="command">
+  <pre><code id={id}>{command}</code></pre>
+  <button class="button small" type="button" data-copy={id} data-copied={copied}>{copy}</button>
+</div>

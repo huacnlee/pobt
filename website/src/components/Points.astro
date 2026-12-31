@@ -1,0 +1,11 @@
+---
+// What a feature also does, each a short title and a sentence.
+import type { Point } from '../lib/copy';
+
+interface Props {
+  points: Point[];
+}
+---
+<dl class="points">
+  {Astro.props.points.map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}
+</dl>

@@ -64,10 +64,7 @@ export interface GuideCopy {
   ascend: string;
   anoint: string;
   refund: string;
-  part: string;
-  wholeTree: string;
   zoom: string;
-  zoomHint: string;
   zoomIn: string;
   zoomOut: string;
   fit: string;
@@ -213,10 +210,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     ascend: "Ascendancy",
     anoint: "Anoint your amulet with it",
     refund: "Refund",
-    part: "This chapter",
-    wholeTree: "Whole tree",
     zoom: "Zoom",
-    zoomHint: "Click the tree or hold Ctrl to zoom with the wheel",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
     fit: "Back to the view",
@@ -352,10 +346,7 @@ export const guideCopy: Record<Language, GuideCopy> = {
     ascend: "升华",
     anoint: "用项链涂油获得",
     refund: "洗掉",
-    part: "本章",
-    wholeTree: "整棵树",
     zoom: "放大",
-    zoomHint: "点一下天赋盘或按住 Ctrl，再用滚轮缩放",
     zoomIn: "放大",
     zoomOut: "缩小",
     fit: "回到视图",

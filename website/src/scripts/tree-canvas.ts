@@ -32,7 +32,9 @@ const REST = 120;
 const BEYOND = 0.25;
 /** The width of the whole tree's small drawing, in pixels. */
 const WHOLE = 1400;
-const GROUND = "#0b0c0f";
+/** The closest zoom of a low canvas, in pixels a tree unit. */
+const NEAREST = 0.7;
+const GROUND = "#080808";
 const GLOW = ["#ffb52e", "#ffe9a8"] as const;
 
 /** What is taken stands out however small the tree is: the least width of its lines and half widths of its passives, in
@@ -178,7 +180,11 @@ export class TreeCanvas {
     this.zoom(far(to) / far(from), (from.x + other.x) / 2, (from.y + other.y) / 2);
     this.pan((to.x - from.x) / 2, (to.y - from.y) / 2);
   }
-  private limits = () => zoomLimits(this.model, this.size);
+  /** The app's, whose closest is by the height of the canvas; one as low as a page's still comes near enough to read. */
+  private limits = () => {
+    const { min, max } = zoomLimits(this.model, this.size);
+    return { min, max: Math.max(max, NEAREST) };
+  };
 
   /** The view of all of `box`, no nearer than the closest zoom. */
   viewOf(box: Box): Place {

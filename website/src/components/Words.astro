@@ -1,0 +1,49 @@
+---
+// The same few lines of a build in POBT's four languages: the build's stats are those of the screenshots, the words those of
+// the app's dictionaries (trs/). The language is chosen with radio buttons, so it works with no script.
+import { copy, type Language } from '../lib/copy';
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+const t = copy[language].languages;
+
+const VALUES = ['4.95', '65.02%', '100%', '4,011,001.8', '2,978'];
+const ALL = [
+  {
+    lang: 'zh-CN', name: '简体中文', tabs: ['天赋树', '技能', '物品', '计算'], skill: '龙卷射击', as: '锐眼',
+    stats: ['攻击速率', '暴击率', '命中率', '结合 DPS', '最大生命'],
+    mods: ['攻击速度提高 10%', '+118 最大生命', '弓类攻击发射一支额外箭矢'],
+  },
+  {
+    lang: 'zh-TW', name: '繁體中文', tabs: ['天賦', '技能', '物品', '計算'], skill: '龍捲射擊', as: '銳眼',
+    stats: ['攻擊速度', '暴擊率', '命中率', '綜合秒傷', '最大生命'],
+    mods: ['增加 10% 攻擊速度', '+118 最大生命', '弓的攻擊額外發射 1 支箭矢'],
+  },
+  {
+    lang: 'ko', name: '한국어', tabs: ['트리', '스킬', '아이템', '계산'], skill: '회오리 사격', as: '데드아이',
+    stats: ['공격 속도', '치명타 확률', '명중률', '결합 DPS', '총 생명력'],
+    mods: ['공격 속도 10% 증가', '생명력 최대치 +118', '활 공격 시 화살 1개 추가 발사'],
+  },
+  {
+    lang: 'en', name: 'English', tabs: ['Tree', 'Skills', 'Items', 'Calcs'], skill: 'Tornado Shot', as: 'Deadeye',
+    stats: ['Attack Rate', 'Crit Chance', 'Hit Chance', 'Combined DPS', 'Total Life'],
+    mods: ['10% increased Attack Speed', '+118 to maximum Life', 'Bow Attacks fire an additional Arrow'],
+  },
+];
+---
+<div class="words panel">
+  <fieldset>
+    <legend class="unseen">{t.choose}</legend>
+    {ALL.map((x, i) => <label lang={x.lang}><input type="radio" name="words" value={x.lang} checked={i === 0} /><span>{x.name}</span></label>)}
+  </fieldset>
+  {ALL.map((x) => (
+    <div class="said" data-lang={x.lang} lang={x.lang}>
+      <p class="said-tabs">{x.tabs.map((s, i) => <span class:list={{ on: i === 1 }}>{s}</span>)}</p>
+      <p class="said-skill"><b>{x.skill}</b> <span>{x.as}</span></p>
+      <dl>{x.stats.map((s, i) => <div><dt>{s}</dt><dd>{VALUES[i]}</dd></div>)}</dl>
+      <ul>{x.mods.map((m) => <li>{m}</li>)}</ul>
+    </div>
+  ))}
+</div>

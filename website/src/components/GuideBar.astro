@@ -16,7 +16,7 @@ const { t, b } = g;
 const language = g.language;
 const realm = language === 'en' ? 'official' : 'tencent';
 const games = [b.game, b.game === 'poe1' ? 'poe2' : 'poe1'] as const;
-const icon = (x: Build) => picture(x.game, 'gems', x.icon);
+const icon = (x: Build) => picture(x.game, 'classes', x.ascendancy);
 const own = icon(b);
 const each = guides.map((x) => ({ x, name: g.words(x.name), cls: g.cls(x.ascendancy), icon: icon(x) }));
 const leagues = { official: LEAGUES.official[b.game][0], tencent: LEAGUES.tencent[b.game][0] };

@@ -23,12 +23,6 @@ const alt = t.treeAlt([...new Set(g.b.stages.flatMap((s) => s.passives.flatMap((
       <canvas tabindex="0" role="img" aria-label={alt} />
       <img class="still" src={files.still.src} width={files.still.w} height={files.still.h} alt={alt} loading="lazy" decoding="async" />
       <span class="tree-at" aria-hidden="true" />
-      <p class="tree-hint js" hidden>{t.zoomHint}</p>
-      <div class="tree-views js" role="group" aria-label={t.passives}>
-        <button type="button" data-view="part" aria-pressed="true">{t.part}</button>
-        <button type="button" data-view="ascend" aria-pressed="false" hidden>{t.ascend}</button>
-        <button type="button" data-view="whole" aria-pressed="false">{t.wholeTree}</button>
-      </div>
       <div class="tree-tools js">
         <button type="button" data-tool="full" aria-label={t.fullScreen} title={t.fullScreen} aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" /></svg></button>
         <button type="button" data-tool="fit" aria-label={t.fit} title={t.fit}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M10 3v14M6 7l-3 3 3 3M14 7l3 3-3 3M7 6l3-3 3 3M7 14l3 3 3-3" /></svg></button>

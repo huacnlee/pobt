@@ -1,0 +1,30 @@
+---
+// A screenshot of the app, or a part of one, no wider than it is in the app.
+import { copy, type Language } from '../lib/copy';
+import { type ShotName, shotFile, shotUrl, SCALE, SIZES, SMALL, smallUrl } from '../lib/shots';
+
+interface Props {
+  name: ShotName;
+  language: Language;
+  /** Shown as the page opens. */
+  first?: boolean;
+  /** No frame of its own: it has one in the picture. */
+  bare?: boolean;
+}
+const { name, language, first = false, bare = false } = Astro.props;
+const { width, height } = SIZES[name];
+const wide = Math.round(width / SCALE);
+const file = shotFile(name);
+---
+<div class:list={['window', `shot-${name}`, { bare }]} style={`max-width:${wide}px`}>
+  <img
+    src={shotUrl(file)}
+    srcset={width > SMALL ? `${smallUrl(file)} ${SMALL}w, ${shotUrl(file)} ${width}w` : undefined}
+    sizes={width > SMALL ? `(max-width: ${wide}px) 96vw, ${wide}px` : undefined}
+    width={width}
+    height={height}
+    alt={copy[language].shots[name]}
+    loading={first ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</div>

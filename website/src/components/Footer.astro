@@ -17,13 +17,9 @@ const base = import.meta.env.BASE_URL;
   <div class="shell foot-row">
     <nav aria-label="Links">
       <a class="keep" href={indexPath(language)}>{guideCopy[language].guides}</a>
-      <i aria-hidden="true">◆</i>
       <a href="https://poe.ninja" rel="noopener">poe.ninja</a>
-      <i aria-hidden="true">◆</i>
       <a href={POB} rel="noopener">POB</a>
-      <i aria-hidden="true">◆</i>
       <a href={REPO} rel="noopener">GitHub</a>
-      <i aria-hidden="true">◆</i>
       <a class="sponsor-link" href={SPONSOR} rel="noopener">♥ {t.nav.sponsor}</a>
     </nav>
     <p>{t.footer} · <a href={`${base}privacy.html`}>Privacy</a></p>

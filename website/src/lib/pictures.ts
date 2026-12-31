@@ -1,7 +1,7 @@
 // The game's pictures the pages show: public/game with its manifest.json, made by scripts/guide-pictures.mjs from the
 // app's sources. All of the game's art on the site is in that one folder: without it the pages draw their own marks
 // and trees. With it a picture missing, or a tree behind its guide, ends the build.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Build, GameRef } from "../../../src/leveling/core/builds";
 import { treeKey, wholeWay } from "../../../src/leveling/core/guide-page";
@@ -28,6 +28,11 @@ const AGAIN = "run scripts/guide-pictures.mjs";
 const url = (file: string) => `${import.meta.env.BASE_URL}game/${file}`;
 
 export const hasPictures = manifest !== null;
+
+const SCENES = join(FILE, "../scenes");
+/** The paintings behind the home's first screen, those of the app's own home: one of them at random. Empty without the
+ * game's pictures. */
+export const scenes = (): string[] => (existsSync(SCENES) ? readdirSync(SCENES).filter((f) => f.endsWith(".webp")).map((f) => url(`scenes/${f}`)) : []);
 
 export function picture(game: string, kind: Kind, name: string): { src: string; w: number; h: number } | null {
   if (!manifest) return null;

@@ -3,8 +3,6 @@
 // tree, where to go, and what to have before its boss; the rest is folded under it. Both variants and every chapter are
 // in the page, so it reads whole with no script. The scripts add the rest (scripts/): the choices kept, one chapter at a
 // time, a name's card, the tree's zoom.
-import '@fontsource/cinzel/600.css';
-import '@fontsource/cinzel/700.css';
 import '../styles/global.css';
 import '../styles/guide.css';
 import Board from '../components/Board.astro';
@@ -41,7 +39,6 @@ const paths = { en: guidePath('en', b.id), 'zh-CN': guidePath('zh-CN', b.id) };
 const abs = (path: string) => new URL(path, Astro.site).href;
 const og = `${base}guides/${b.id}.png`;
 const art = picture(b.game, 'classes', b.ascendancy);
-const icon = picture(b.game, 'gems', b.icon);
 const others = guides.filter((x) => x.id !== b.id).sort((x, y) => Number(y.game === b.game) - Number(x.game === b.game)).slice(0, 6);
 const authors = b.credits.filter((c, i) => b.credits.findIndex((x) => x.author === c.author) === i);
 
@@ -118,7 +115,6 @@ const ld = [
       <div class="head">
         {art && <img class="head-art" src={art.src} width={art.w} height={art.h} alt="" />}
         <div class="shell">
-          {icon && <img class="head-icon" src={icon.src} width={icon.w} height={icon.h} alt={g.gem(b.icon)} />}
           <div>
             <h1>{name}</h1>
             <p class="promise">{words(b.promise)}</p>
@@ -142,8 +138,8 @@ const ld = [
             <p class="copies js">
               {variantsOf(b).map((v) => (
                 <Fragment>
-                  <button class="plaque dark small" type="button" data-only={v} data-copy-text={g.code(v)} data-copied={t.copied}><span>{t.copyCode}</span></button>
-                  <button class="plaque dark small" type="button" data-only={v} data-copy-text={g.linksText(v)} data-copied={t.copied}><span>{t.copyLinks}</span></button>
+                  <button class="button small" type="button" data-only={v} data-copy-text={g.code(v)} data-copied={t.copied}><span>{t.copyCode}</span></button>
+                  <button class="button small" type="button" data-only={v} data-copy-text={g.linksText(v)} data-copied={t.copied}><span>{t.copyLinks}</span></button>
                 </Fragment>
               ))}
             </p>
@@ -292,7 +288,7 @@ const ld = [
             </section>}
             </div>
             {!next && b.next && <p class="after">{t.goesOn(b.next.author)}{language === 'en' ? ': ' : '：'}<a href={b.next.link} target="_blank" rel="noopener">{b.next.title}</a></p>}
-            {next && <p class="onward js"><a class="plaque brass" href={`#${next.id}`}><span>{t.nextStage(words(next.name))}</span></a></p>}
+            {next && <p class="onward js"><a class="button primary" href={`#${next.id}`}><span>{t.nextStage(words(next.name))}</span></a></p>}
           </article>
         ))}
 

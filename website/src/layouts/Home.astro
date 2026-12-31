@@ -1,16 +1,21 @@
 ---
-import '@fontsource/cinzel/600.css';
-import '@fontsource/cinzel/700.css';
 import '../styles/global.css';
+import '../styles/home.css';
+import Command from '../components/Command.astro';
 import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
-import { copy, POB, SHOT, SPONSOR, ZIP, type Language } from '../lib/copy';
+import Points from '../components/Points.astro';
+import ShotOf from '../components/Shot.astro';
+import Words from '../components/Words.astro';
+import { firstAct } from '../lib/act';
+import { copy, MCP, RELEASES, SPONSOR, ZIP, type Language } from '../lib/copy';
 import { guideCopy } from '../lib/guide-copy';
-import { guides, homePath, indexPath } from '../lib/guides';
+import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
 import { ONLINE } from '../lib/online';
 import { onlineCopy, samplesOf } from '../lib/online-copy';
-import { picture } from '../lib/pictures';
+import { picture, scenes } from '../lib/pictures';
+import { shotFile, shotUrl, SIZES } from '../lib/shots';
 
 interface Props {
   language: Language;
@@ -20,289 +25,360 @@ const { language } = Astro.props;
 const t = copy[language];
 const base = import.meta.env.BASE_URL;
 const site = new URL(base, Astro.site);
-const scriptUrl = new URL('install.ps1', site).href;
-const command = `irm ${scriptUrl} | iex`;
+const command = `irm ${new URL('install.ps1', site).href} | iex`;
 const unixCommand = `curl -fsSL ${new URL('install.sh', site).href} | bash`;
 const gt = guideCopy[language];
 const o = onlineCopy[language];
-const faq = ONLINE ? [...o.faq, ...t.faq] : t.faq;
-// each game's guides, with the art of its first's ascendancy
-const games = (['poe2', 'poe1'] as const)
-  .map((game) => ({ game, own: guides.filter((b) => b.game === game) }))
-  .filter((x) => x.own.length > 0)
-  .map((x) => ({ ...x, art: picture(x.game, 'classes', x.own[0]!.ascendancy) }));
+const faq = ONLINE ? [...t.faq, ...o.faq] : t.faq;
+
+// a few of the guides, each of another ascendancy, on the way to the page with all of them
+const faces = ['poe2-shadow-concussive-trap', 'poe2-sorceress-frost-wall', 'poe2-duelist-cyclone', 'poe1-necromancer-poison-srs', 'poe1-juggernaut-boneshatter']
+  .map((id) => guides.find((b) => b.id === id))
+  .filter((b) => b !== undefined)
+  .map((b) => new Guide(b, language));
+
+// a link of a guide, for the groove, a Deadeye's first: its main skill's last one, six sockets long
+const linked = guides.map((b) => ({ g: new Guide(b, language), gems: b.stages.at(-1)!.links[0]?.gems ?? [] })).filter((x) => x.g.b.game === 'poe1' && x.gems.length === 6)
+  .sort((a, b) => Number(b.g.b.ascendancy === 'Deadeye') - Number(a.g.b.ascendancy === 'Deadeye'))[0]!;
+const sockets = linked.gems.map((name) => ({ name: linked.g.gem(name), icon: linked.g.icon({ kind: 'gem', name }) }));
+
+const paintings = scenes();
+const stops = firstAct(language, 3, 8);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'POBT',
+  description: t.description,
+  url: new URL(homePath(language), Astro.site).href,
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Windows, macOS, Linux',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+};
 ---
 <!doctype html>
 <html lang={language}>
   <head>
-    <Head language={language} title={t.title} description={t.description} paths={{ en: base, 'zh-CN': `${base}zh-CN/` }} image={{ src: `${base}${SHOT}`, width: 1924, height: 1276, alt: t.shotAlt }} />
+    <Head language={language} title={t.title} description={t.description} paths={{ en: base, 'zh-CN': `${base}zh-CN/` }} image={{ src: shotUrl(shotFile('overview')), ...SIZES.overview, alt: t.shots.overview }}>
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+    </Head>
   </head>
-  <body>
+  <body class="home">
     <a class="skip" href="#main">{t.skip}</a>
     <Header language={language} paths={{ en: homePath('en'), 'zh-CN': homePath('zh-CN') }} />
 
     <main id="main">
-      <section class="hero" id="download">
-        <div class="backdrop" id="backdrop" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
-        <div class="gate" aria-hidden="true"></div>
-        <div class="beam" aria-hidden="true"></div>
-        <div class="shell hero-text">
-          <h1><img src={`${base}ui/title.png`} width="760" height="105" alt="Path of Building" /></h1>
-          <div class="rule" aria-hidden="true"><span></span></div>
-          <p class="subtitle">{t.subtitle}</p>
-          {ONLINE ? (
-            <Fragment>
-              <p class="intro short">{o.intro}</p>
-              <div class="versions" role="group" aria-label={o.choose}>
-                <section class="card">
-                  <h2>{o.web.title}</h2>
-                  <p>{o.web.who}</p>
-                  <ul>{o.web.points.map((p) => <li>{p}</li>)}</ul>
-                  <a class="plaque red big" href={ONLINE}><span>{o.web.button}</span></a>
-                  <a class="text-link" href="#samples">{o.samplesTitle}</a>
-                </section>
-                <section class="card">
-                  <h2>{o.desktop.title}</h2>
-                  <p>{o.desktop.who}</p>
-                  <ul>{o.desktop.points.map((p) => <li>{p}</li>)}</ul>
-                  <a class="plaque brass big" href={ZIP}><span>{t.download}</span></a>
-                  <a class="text-link" href="#script">{t.scriptLink}</a>
-                </section>
-              </div>
-            </Fragment>
-          ) : (
-            <Fragment>
-              <p class="intro">{t.intro}</p>
-              <a class="plaque red big" href={ZIP}><span>{t.download}</span></a>
-              <p class="note">{t.downloadNote}</p>
-              <a class="text-link" href="#script">{t.scriptLink}</a>
-            </Fragment>
-          )}
+      <section class="hero">
+        {paintings.length > 0 && (
+          <div class="painting" data-paintings={JSON.stringify(paintings)} aria-hidden="true">
+            <img alt="" decoding="async" fetchpriority="high" />
+            <noscript><img class="on" src={paintings[0]} alt="" /></noscript>
+          </div>
+        )}
+        {/* before the page is drawn: one of the paintings, another at each visit */}
+        <script is:inline>
+          {
+            const box = document.querySelector('[data-paintings]');
+            if (box) {
+              const all = JSON.parse(box.dataset.paintings);
+              const show = (n) => {
+                const at = (n + all.length) % all.length;
+                box.dataset.at = at;
+                const next = new Image();
+                next.alt = '';
+                next.onload = () => {
+                  box.append(next);
+                  next.getBoundingClientRect();
+                  next.className = 'on';
+                  setTimeout(() => { while (box.firstElementChild !== next) box.firstElementChild.remove(); }, 900);
+                };
+                next.src = all[at];
+              };
+              show(Math.floor(Math.random() * all.length));
+              // the header lies clear on the painting until the page is scrolled
+              const bar = document.querySelector('body > header');
+              const lie = () => bar.classList.toggle('clear', scrollY < 24);
+              lie();
+              addEventListener('scroll', lie, { passive: true });
+              addEventListener('click', (e) => {
+                const step = e.target.closest?.('[data-turn]');
+                if (step) show(Number(box.dataset.at) + Number(step.dataset.turn));
+              });
+            }
+          }
+        </script>
+        <div class="shell">
+          <div class="first">
+            <h1>{t.headline}</h1>
+            <p class="lead">{t.intro}</p>
+            <div class="actions">
+              {ONLINE && <a class="button primary big" href={ONLINE}>{t.online}</a>}
+              <a class:list={['button', 'big', { primary: !ONLINE, glass: ONLINE }]} href={ZIP}>{t.downloadWindows}</a>
+              <a class="button big glass" href="#unix">{t.otherSystems}</a>
+            </div>
+            {paintings.length > 1 && (
+              <p class="turn"><button type="button" data-turn="-1" aria-label={t.painting}>‹</button><button type="button" data-turn="1" aria-label={t.painting}>›</button></p>
+            )}
+          </div>
+          <ShotOf name="overview" language={language} first />
         </div>
       </section>
 
-      <section class="shell to-games" id="guides" aria-label={gt.guides}>
-        {games.map(({ game, own, art }) => (
-          <a class="card" href={`${indexPath(language)}?game=${game}`}>
-            {art && <img src={art.src} width={art.w} height={art.h} alt="" />}
-            <span>
-              <small>{gt.guides}</small>
-              <b>{gt.game[game]}</b>
-              <span>{gt.count(own.length)}</span>
-            </span>
-          </a>
-        ))}
+      <section class="shell feature wide-left" id="features">
+        <ShotOf name="tree" language={language} />
+        <div class="say">
+          <h2>{t.bench.title}</h2>
+          <p>{t.bench.text}</p>
+          <Points points={t.bench.points} />
+        </div>
+      </section>
+
+      <section class="shell feature wide-right" id="items">
+        <div class="say">
+          <h2>{t.gear.title}</h2>
+          <p>{t.gear.text}</p>
+          <Points points={t.details.points} />
+        </div>
+        <div class="worn">
+          <ShotOf name="gear" language={language} bare />
+          <ShotOf name="item" language={language} bare />
+        </div>
+      </section>
+
+      <section class="shell feature stacked" id="skills">
+        <div class="wide-left">
+          <ShotOf name="skills" language={language} />
+          <div class="say">
+            <h2>{t.skills.title}</h2>
+            <p>{t.skills.text}</p>
+            <Points points={[t.optimisers.link, ...t.optimisers.others]} />
+          </div>
+        </div>
+        <div class="link-plate">
+          <ol class="groove">
+            {sockets.map(({ name, icon }) => (
+              <li>
+                <span class="socket">{icon && <img src={icon.src} width={icon.w} height={icon.h} alt="" loading="lazy" decoding="async" />}</span>
+                <span>{name}</span>
+              </li>
+            ))}
+          </ol>
+          <p class="small">{t.optimisers.from(linked.g.words(linked.g.b.name))}</p>
+        </div>
+      </section>
+
+      <section class="shell feature pair">
+        <div>
+          <div class="say">
+            <h2>{t.filters.title}</h2>
+            <p>{t.filters.text}</p>
+          </div>
+          <ShotOf name="filters" language={language} />
+        </div>
+        <div>
+          <div class="say">
+            <h2>{t.market.title}</h2>
+            <p>{t.market.text}</p>
+          </div>
+          <ShotOf name="market" language={language} />
+        </div>
+      </section>
+
+      <section class="shell feature languages-row" id="languages">
+        <div class="say">
+          <h2>{t.languages.title}</h2>
+          <p>{t.languages.text}</p>
+        </div>
+        <Words language={language} />
+      </section>
+
+      <section class="beside" id="play">
+        <div class="shell">
+          <div class="say centre">
+            <h2>{t.beside.title}</h2>
+            <p>{t.beside.text}</p>
+          </div>
+
+          <div class="leveling panel">
+            <div class="say">
+              <h3>{t.leveling.title}</h3>
+              <p>{t.leveling.text}</p>
+              <Points points={t.leveling.points} />
+            </div>
+            <figure>
+              <h4>{t.leveling.route}</h4>
+              <ol class="route">
+                {stops.map((s) => (
+                  <li class={s.at}>
+                    <b>{s.name}</b>
+                    <span>{t.leveling.level(s.level)}</span>
+                    {s.gives.map((g) => <em>{g}</em>)}
+                    {(s.at === 'here' || s.at === 'next') && <i>{t.leveling[s.at]}</i>}
+                  </li>
+                ))}
+              </ol>
+              <figcaption>{t.leveling.caption}</figcaption>
+            </figure>
+          </div>
+
+          <div class="duo">
+            <section class="panel">
+              <div class="scene" role="img" aria-label={`${t.price.keys}. ${t.price.result}`}>
+                <p class="keys" aria-hidden="true"><kbd>Ctrl</kbd><kbd>D</kbd></p>
+                <p class="result" aria-hidden="true">{t.price.result}</p>
+              </div>
+              <h3>{t.price.title}</h3>
+              <p>{t.price.text}</p>
+            </section>
+            <section class="panel">
+              <dl class="scene labels">
+                <div><dt>{t.patch.before}</dt><dd>{t.patch.item}</dd></div>
+                <div class="after"><dt>{t.patch.after}</dt><dd>{t.patch.label}</dd></div>
+              </dl>
+              <h3>{t.patch.title}</h3>
+              <p>{t.patch.text}</p>
+              <p class="small">{t.patch.risk}</p>
+            </section>
+          </div>
+          <Points points={t.tools} />
+        </div>
       </section>
 
       {ONLINE && (
-        <Fragment>
-          <section class="shell section" id="online">
-            <div class="section-heading">
-              <h2>{o.stepsTitle}</h2>
-            </div>
-            <ol class="steps three">
-              {o.steps.map(([title, body], i) => (
-                <li class="card">
-                  <span class="step-number">{['I', 'II', 'III'][i]}</span>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
-                </li>
+        <section class="shell feature stacked" id="online">
+          <div class="say">
+            <h2>{o.stepsTitle}</h2>
+            <p>{o.who}</p>
+          </div>
+          <Points points={o.steps} />
+          <div class="samples panel" id="samples">
+            <h3>{o.samplesTitle}</h3>
+            <p>{o.samplesIntro}</p>
+            <div>
+              {(['poe2', 'poe1'] as const).map((game) => (
+                <section>
+                  <h4>{gt.game[game]}</h4>
+                  <ul>
+                    {samplesOf(game, language).map((s) => (
+                      <li><a href={`${ONLINE}#${game}/sample:${s.id}`}><b>{s.skill}</b> <span>{s.ascendancy}</span></a></li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ol>
-          </section>
-          <section class="shell section" id="samples">
-            <div class="section-heading">
-              <h2>{o.samplesTitle}</h2>
-              <p>{o.samplesIntro}</p>
             </div>
-            {(['poe2', 'poe1'] as const).map((game) => (
-              <Fragment>
-                <h3 class="samples-game">{gt.game[game]}</h3>
-                <ul class="samples">
-                  {samplesOf(game, language).map((s) => (
-                    <li>
-                      <a class="card" href={`${ONLINE}#${game}/sample:${s.id}`}>
-                        <small>{s.ascendancy}</small>
-                        <b>{s.skill}</b>
-                        <span>{o.open} →</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </Fragment>
-            ))}
-          </section>
-        </Fragment>
+          </div>
+        </section>
       )}
 
-      <section class="shell shot">
-        <figure>
-          <img src={`${base}${SHOT}`} width="1924" height="1276" alt={t.shotAlt} loading="lazy" />
-        </figure>
-        <div class="shots">
-          {t.shots.map((s) => <img src={`${base}${s.src}`} width="1924" height="1276" alt={s.alt} loading="lazy" />)}
+      <section class="shell feature stacked" id="guides">
+        <div class="say">
+          <h2>{t.guidesTitle}</h2>
+          <p>{t.guidesText}</p>
         </div>
-        <figure class="ai-shot">
-          <img src={`${base}${t.shotAi.src}`} width="1924" height="1276" alt={t.shotAi.alt} loading="lazy" />
-        </figure>
-      </section>
-
-      <section class="shell section">
-        <div class="section-heading">
-          <h2>{t.featuresTitle}</h2>
-        </div>
-        <ul class="features">
-          {t.features.map((f) => <li class="card">{f}</li>)}
-        </ul>
-      </section>
-
-      <section class="shell section" id="characters">
-        <div class="section-heading">
-          <h2>{t.charactersTitle}</h2>
-          {t.charactersText.map((line) => <p>{line}</p>)}
-        </div>
-      </section>
-
-      <section class="shell section" id="performance">
-        <div class="section-heading">
-          <h2>{t.perfTitle}</h2>
-          <p>{t.perfIntro}</p>
-        </div>
-        <div class="perf card">
-          <table>
-            <thead>
-              <tr>{t.perfHead.map((h) => <th scope="col">{h}</th>)}</tr>
-            </thead>
-            <tbody>
-              {
-                t.perfRows.map(([metric, pobt, pob]) => (
-                  <tr>
-                    <th scope="row">{metric}</th>
-                    <td>{pobt}</td>
-                    <td>{pob}</td>
-                  </tr>
-                ))
-              }
-            </tbody>
-          </table>
-        </div>
-        <p class="perf-note">{t.perfNote}</p>
-      </section>
-
-      <section class="shell section" id="install">
-        <div class="section-heading">
-          <h2>{t.installTitle}</h2>
-          <p>{t.installIntro}</p>
-        </div>
-        <ol class="steps">
-          {
-            t.steps.map(([title, body], i) => (
-              <li class="card">
-                <span class="step-number">{['I', 'II', 'III', 'IV'][i]}</span>
-                <h3>{title}</h3>
-                <p>{body}</p>
+        <ul class="faces">
+          {faces.map((g) => {
+            const art = picture(g.b.game, 'classes', g.b.ascendancy);
+            return (
+              <li>
+                <a href={guidePath(language, g.b.id)}>
+                  <span class="portrait">{art && <img src={art.src} width={art.w} height={art.h} alt="" loading="lazy" decoding="async" />}</span>
+                  <b>{g.words(g.b.name)}</b>
+                  <small>{gt.game[g.b.game]}</small>
+                </a>
               </li>
-            ))
-          }
-        </ol>
-      </section>
-
-      <section class="shell section split" id="script">
-        <div class="section-heading">
-          <h2>{t.scriptTitle}</h2>
-          <p>{t.scriptIntro}</p>
-        </div>
-        <div>
-          <div class="command card">
-            <pre><code id="command">{command}</code></pre>
-            <button class="plaque brass small" type="button" data-copy="command" data-copied={t.copied}><span>{t.copy}</span></button>
-          </div>
-          <a class="text-link script-link" href={`${base}install.ps1`}>{t.readScript}</a>
-        </div>
-      </section>
-
-      <section class="shell section split" id="unix">
-        <div class="section-heading">
-          <h2>{t.unixTitle}</h2>
-          <p>{t.unixIntro}</p>
-        </div>
-        <div>
-          <div class="command card">
-            <pre><code id="unix-command">{unixCommand}</code></pre>
-            <button class="plaque brass small" type="button" data-copy="unix-command" data-copied={t.copied}><span>{t.copy}</span></button>
-          </div>
-          <p class="perf-note">{t.unixNote}</p>
-          <a class="text-link script-link" href={`${base}install.sh`}>{t.readScript}</a>
-        </div>
-      </section>
-
-      <section class="shell section split">
-        <div class="section-heading">
-          <h2>{t.requireTitle}</h2>
-        </div>
-        <ul class="requirements">
-          {t.requirements.map((r, i) => <li>{i === 1 ? <a href={POB} rel="noopener">{r}</a> : r}</li>)}
+            );
+          })}
         </ul>
+        <p class="to-all"><a class="button big" href={indexPath(language)}>{t.allGuides(guides.length)}</a></p>
       </section>
 
-      <section class="shell section" id="faq">
-        <div class="section-heading">
-          <h2>{t.faqTitle}</h2>
+      <section class="shell feature wide-right" id="ai">
+        <div class="say">
+          <h2>{t.ai.title}</h2>
+          <p>{t.ai.text}</p>
+          <Points points={t.ai.points} />
         </div>
+        <div>
+          <h3 class="connect">{t.ai.connect}</h3>
+          <Command id="mcp-command" command={MCP} copy={t.copy} copied={t.copied} />
+        </div>
+      </section>
+
+      <section class="shell feature stacked" id="characters">
+        <div class="say">
+          <h2>{t.start.title}</h2>
+          <p>{t.start.text}</p>
+        </div>
+        <Points points={t.start.points} />
+      </section>
+
+      <section class="shell feature stacked" id="download">
+        <div class="say">
+          <h2>{t.downloadTitle}</h2>
+          <p>{t.downloadIntro}</p>
+        </div>
+        <div class="downloads">
+          <section class="panel" id="install">
+            <h3>Windows</h3>
+            <a class="button primary big" href={ZIP}>{t.downloadWindows}</a>
+            <ol>{t.windowsSteps.map((s) => <li>{s}</li>)}</ol>
+            <div id="script">
+              <p>{t.orScript}</p>
+              <Command id="command" command={command} copy={t.copy} copied={t.copied} />
+              <a class="text-link" href={`${base}install.ps1`}>{t.readScript}</a>
+            </div>
+          </section>
+          <section class="panel" id="unix">
+            <h3>{t.otherSystems}</h3>
+            <p>{t.unixText}</p>
+            <Command id="unix-command" command={unixCommand} copy={t.copy} copied={t.copied} />
+            <dl>
+              <div><dt>macOS</dt><dd>{t.macNote}</dd></div>
+              <div><dt>Linux</dt><dd>{t.linuxNote}</dd></div>
+            </dl>
+            <p class="small">{t.unixNote}</p>
+            <a class="text-link" href={`${base}install.sh`}>{t.readScript}</a>
+          </section>
+        </div>
+        <div class="needs">
+          <h3>{t.requireTitle}</h3>
+          <ul>{t.requirements.map((r) => <li>{r}</li>)}</ul>
+          <a class="text-link" href={RELEASES} rel="noopener">{t.allReleases}</a>
+        </div>
+      </section>
+
+      <section class="shell feature faq-row" id="faq">
+        <h2>{t.faqTitle}</h2>
         <div class="faq">
-          {
-            faq.map(([q, a]) => (
-              <details class="card">
-                <summary>{q}</summary>
-                <p>{a}</p>
-              </details>
-            ))
-          }
+          {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
         </div>
       </section>
 
-      <section class="shell section sponsor" id="sponsor">
-        <div class="section-heading">
+      <section class="shell feature closing">
+        <div id="sponsor">
           <h2>{t.sponsorTitle}</h2>
           <p>{t.sponsorIntro}</p>
+          <a class="button" href={SPONSOR} rel="noopener">♥ {t.sponsorButton}</a>
         </div>
-        <a class="plaque red" href={SPONSOR} rel="noopener"><span>♥ {t.sponsorButton}</span></a>
-      </section>
-
-      <section class="shell section">
-        <div class="section-heading">
+        <div>
           <h2>{t.creditsTitle}</h2>
+          <dl class="credits">
+            {t.credits.map(([name, what, href]) => <div><dt><a href={href} rel="noopener">{name}</a></dt><dd>{what}</dd></div>)}
+          </dl>
         </div>
-        <ul class="credits">
-          {
-            t.credits.map(([name, what, href]) => (
-              <li class="card">
-                <a href={href} rel="noopener">{name}</a>
-                <p>{what}</p>
-              </li>
-            ))
-          }
-        </ul>
       </section>
     </main>
 
-    <Footer language={language} />
+    <Footer language={language} art />
 
     <script>
-      import { startGate } from '../scripts/gate';
-      const backdrop = document.getElementById('backdrop');
-      if (backdrop) startGate(backdrop).catch((e) => { backdrop.dataset.error = String(e); console.warn('backdrop:', e); });
-    </script>
-    <script>
       for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+        const own = button.textContent;
         button.addEventListener('click', async () => {
-          const text = document.getElementById(button.dataset.copy!)?.textContent ?? '';
-          const label = button.querySelector('span')!;
-          const text0 = label.textContent;
           try {
-            await navigator.clipboard.writeText(text);
-            label.textContent = button.dataset.copied ?? text0;
-            setTimeout(() => (label.textContent = text0), 1600);
+            await navigator.clipboard.writeText(document.getElementById(button.dataset.copy!)?.textContent ?? '');
+            button.textContent = button.dataset.copied ?? own;
+            setTimeout(() => (button.textContent = own), 1600);
           } catch {}
         });
       }

@@ -1,7 +1,7 @@
 // The passive tree of a guide's page: one canvas for all its chapters, moved to the place of the one shown, with that
 // chapter's passives lit. The game's tree is loaded as it comes near the screen. Dragging moves it and a press on a
-// passive shows its card; the wheel scrolls the page until the tree has been pressed, and again after Escape or once
-// the pointer is elsewhere.
+// passive shows its card; the wheel zooms it where the pointer is, but a page being scrolled goes on past
+// it, and so it does once the tree is as small as it gets.
 import type { PlacedNode } from "../../../src/editor/pages/tree/layout";
 import { wheelAction } from "../../../src/editor/pages/tree/wheel";
 import type { ChapterTree, NamedNode, TreeOfGuide } from "../lib/guide-tree";
@@ -13,7 +13,7 @@ import { type Box, TreeCanvas } from "./tree-canvas";
 import { TreeImages } from "./tree-images";
 
 type Kind = PlacedNode["kind"];
-type View = "part" | "whole" | "ascend";
+type View = "part" | "whole";
 /** The tree of the page, for the tests to measure. */
 export interface LiveTree {
   canvas: TreeCanvas;
@@ -25,9 +25,11 @@ export interface LiveTree {
 const FINGER = 22;
 const POINTER = 9;
 /** Round a chapter's passives, in the tree's units, and the least it shows across. */
-const ROOM = { poe1: [420, 2300], poe2: [620, 3400] } as const;
+const ROOM = { poe1: [700, 6600], poe2: [500, 7000] } as const;
 /** The bytes of decoded art kept: less where the pointer is a finger, on a phone. */
 const MOST = matchMedia("(pointer: coarse)").matches ? 96e6 : 224e6;
+/** A page being scrolled keeps the wheel until it has rested this long, in ms. */
+const REST = 250;
 const GLIDE = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420;
 
 const json = async <T>(url: string): Promise<T> => {
@@ -94,7 +96,6 @@ export function startTree(cards: Cards): void {
   function show(tree: ReturnType<typeof readTree>, images: TreeImages, words: Promise<ReturnType<typeof wordsOf>>): LiveTree {
     const element = root!.querySelector("canvas")!;
     const anchor = root!.querySelector<HTMLElement>(".tree-at")!;
-    const hint = root!.querySelector<HTMLElement>(".tree-hint")!;
     const done = root!.querySelector<HTMLElement>(".tree-done")!;
     const canvas = new TreeCanvas(element, tree, guide.classId, images);
     const { model } = tree;
@@ -103,7 +104,6 @@ export function startTree(cards: Cards): void {
 
     // ---- the views
     let view: View | null = "part";
-    const buttons = all<HTMLButtonElement>("[data-view]", root!);
     const boxOf = (ids: number[], pad: number, least: number): Box => {
       const at = ids.map((id) => model.byId.get(id)!);
       const [xs, ys] = [at.map((n) => n.x), at.map((n) => n.y)];
@@ -119,23 +119,17 @@ export function startTree(cards: Cards): void {
         const room = (b.x1 - b.x0) * 0.015;
         return { x0: b.x0 - room, y0: b.y0 - room, x1: b.x1 + room, y1: b.y1 + room };
       },
-      ascend: () => boxOf(model.nodes.filter((n) => n.ascendancy === tree.ascendancy).map((n) => n.id), 160, 0),
-    };
-    const mark = (v: View | null) => {
-      view = v;
-      for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.view === v));
     };
     const go = (v: View, ms = GLIDE) => {
-      mark(v);
+      view = v;
       cards.hide(anchor);
       canvas.glide(canvas.viewOf(boxes[v]()), ms);
     };
     /** The reader moves it: it is none of the views any more. */
     const own = () => {
-      if (view) mark(null);
+      view = null;
       if (cards.of() === anchor) cards.hide(anchor);
     };
-    for (const b of buttons) b.addEventListener("click", () => go(b.dataset.view as View));
 
     // ---- the chapter
     let named = new Map<number, NamedNode>();
@@ -144,8 +138,6 @@ export function startTree(cards: Cards): void {
       named = new Map(c.named.map((n) => [n.id, n]));
       const start = c.ascHad.length + c.ascNow.length && ascStart !== undefined ? [ascStart] : [];
       canvas.light({ had: new Set([guide.start, ...start, ...c.had, ...c.ascHad]), now: new Set([...c.now, ...c.ascNow]), sets: c.sets && { colours: guide.colours, of: new Map(c.sets.flatMap((ids, i) => ids.map((id) => [id, i + 1] as const))) } });
-      const ascend = buttons.find((b) => b.dataset.view === "ascend")!;
-      ascend.hidden = !start.length;
     };
     changed = () => {
       light();
@@ -201,12 +193,15 @@ export function startTree(cards: Cards): void {
       for (const { node, item, x, y, size } of badges()) {
         cx.beginPath();
         cx.arc(x, y, size, 0, Math.PI * 2);
-        cx.fillStyle = item.own ? "#cfe3f2" : "#d8bd85";
+        cx.fillStyle = "#1c1c1e";
         cx.shadowColor = "#000";
         cx.shadowBlur = 6;
         cx.fill();
         cx.shadowBlur = 0;
-        cx.fillStyle = "#140d05";
+        cx.lineWidth = 1;
+        cx.strokeStyle = item.own ? "#cfe3f2" : "#8a8a90";
+        cx.stroke();
+        cx.fillStyle = item.own ? "#cfe3f2" : "#f2f1ef";
         cx.fillText(String(item.n), x, y + size * 0.07);
         if (node.id !== over) continue;
         cx.lineWidth = 2;
@@ -260,17 +255,18 @@ export function startTree(cards: Cards): void {
     };
 
     // ---- the pointer
-    let hinting = 0;
     const open = (on: boolean) => {
       root!.classList.toggle("open", on);
       done.hidden = !on || !matchMedia("(pointer: coarse)").matches || root!.classList.contains("full");
-      if (on) hint.hidden = true;
     };
     const isOpen = () => root!.classList.contains("open");
     const place = (e: { clientX: number; clientY: number }) => {
       const box = element.getBoundingClientRect();
       return { x: e.clientX - box.left, y: e.clientY - box.top };
     };
+    /** When the wheel last scrolled the page, and when it last zoomed the tree. */
+    let [scrolled, zoomed] = [-REST, -REST];
+    window.addEventListener("wheel", (e) => e.timeStamp !== zoomed && (scrolled = e.timeStamp), { passive: true });
     const held = new Map<number, { x: number; y: number }>();
     let moved = false;
     element.addEventListener("pointerdown", (e) => {
@@ -331,20 +327,20 @@ export function startTree(cards: Cards): void {
     element.addEventListener(
       "wheel",
       (e) => {
-        if (!isOpen() && !e.ctrlKey && !e.metaKey) {
-          // the page scrolls: how to zoom is said for a moment
-          hint.hidden = false;
-          clearTimeout(hinting);
-          hinting = window.setTimeout(() => (hint.hidden = true), 1600);
-          return;
-        }
-        e.preventDefault();
+        // the page is being scrolled and the tree came under the pointer: it scrolls on until the wheel rests
+        const always = full() || e.ctrlKey || e.metaKey;
+        if (!always && e.timeStamp - scrolled < REST) return;
         const p = place(e);
+        const was = canvas.view.s;
         own();
         hovered(null);
         // a browser gives a notch of a mouse as three lines, or in points
         const lines = e.deltaMode === 1;
         canvas.zoom(wheelAction({ deltaMode: lines ? "lines" : "pixels", delta: { y: lines ? e.deltaY / 3 : e.deltaY } }).zoom, p.x, p.y);
+        // as small as it gets: the wheel is the page's again
+        if (!always && e.deltaY > 0 && canvas.view.s === was) return;
+        zoomed = e.timeStamp;
+        e.preventDefault();
       },
       { passive: false },
     );
