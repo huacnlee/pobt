@@ -112,9 +112,9 @@ const ld = {
             <h1>{t.headline}</h1>
             <p class="lead">{t.intro}</p>
             <div class="actions">
-              {ONLINE && <a class="button primary big" href={ONLINE}>{t.online}</a>}
-              <a class:list={['button', 'big', { primary: !ONLINE, glass: ONLINE }]} href={ZIP}>{t.downloadWindows}</a>
+              <a class="button primary big" href={ZIP}>{t.downloadWindows}</a>
               <a class="button big glass" href="#unix">{t.otherSystems}</a>
+              {ONLINE && <a class="button big glass" href={ONLINE}>{t.online}</a>}
             </div>
             {paintings.length > 1 && (
               <p class="turn"><button type="button" data-turn="-1" aria-label={t.painting}>‹</button><button type="button" data-turn="1" aria-label={t.painting}>›</button></p>
