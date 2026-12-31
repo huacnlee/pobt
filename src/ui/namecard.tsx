@@ -30,7 +30,7 @@ export function NameCard(props: {
       align="start"
       offset={6}
       margin={8}
-      popupClass={`max-w-96 rounded-(--radius) border border-border bg-popover p-3 shadow-lg ${POPUP}`}
+      popupClass={`max-w-96 rounded border border-trim bg-popover p-3 shadow-lg ${POPUP}`}
       popupStartingClass={POPUP_START}
       popupEndingClass={POPUP_END}
       trigger={<View class={props.class}>{props.children}</View>}

@@ -7,7 +7,7 @@ import { type Agent, analysisStrings } from "./analysis";
 import { AnalysisRunning, PANEL, SmallButton } from "./AnalysisView";
 import { language } from "./editor/i18n";
 import { build } from "./editor/session";
-import { BODY, BrassButton as Button, C, DISPLAY, GoldRule as Rule } from "./ui/launcher";
+import { BODY, BrassButton as Button, C, GoldRule as Rule } from "./ui/launcher";
 import { buildTexts, fillErrorText, type FillProgress, plainText, trCheckStrings } from "./trcheck";
 
 export function TranslationCheck(props: { onBack: () => void }) {
@@ -75,7 +75,7 @@ export function TranslationCheck(props: { onBack: () => void }) {
       {/* The build's lines with no translation, and the AI to translate them */}
       <View style={{ ...PANEL, width: 400 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <Text style={{ flex: 1, fontFamily: DISPLAY, fontSize: 16, fontWeight: "700", letterSpacing: 3, color: C.goldHi }}>{s().title}</Text>
+          <Text style={{ flex: 1, fontFamily: BODY, fontSize: 16, fontWeight: "700", color: C.goldHi }}>{s().title}</Text>
           <SmallButton label={s().back} onPress={props.onBack} />
         </View>
         <Rule width={360} />
@@ -126,7 +126,7 @@ export function TranslationCheck(props: { onBack: () => void }) {
         <If when={job()?.state === "failed" || job()?.state === "cancelled" ? job() : null}>
           {(j) => (
             <View style={{ ...PANEL, flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontFamily: DISPLAY, fontSize: 15, fontWeight: "700", color: C.red }}>{s().failed}</Text>
+              <Text style={{ fontFamily: BODY, fontSize: 15, fontWeight: "700", color: C.red }}>{s().failed}</Text>
               <Text style={{ fontFamily: BODY, fontSize: 13, color: C.text, maxWidth: 560, textAlign: "center", lineHeight: 20 }}>
                 {fillErrorText(s(), j().state === "cancelled" ? "cancelled" : j().error)}
               </Text>

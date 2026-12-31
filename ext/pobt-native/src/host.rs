@@ -536,15 +536,18 @@ fn enter(l: Lua, pob_dir: &Path, shared: &Arc<Shared>) -> Result<(), String> {
 /// Has the Lua state `l` open the files POB names from its own folder in `pob_dir`, a whole path (`folder.lua`).
 fn in_folder(l: Lua, pob_dir: &Path) -> Result<(), String> {
     l.load(FOLDER.as_bytes(), "pobt/folder.lua")?;
+    crate::lua_cache::open(l, pob_dir);
     l.push_str(&slash(pob_dir));
-    l.push_fn(n_compile);
+    l.push_str(&pob_dir.to_string_lossy());
+    l.push_closure(n_compile, 1);
     l.pcall(2, 0)
 }
 
-// `compile(path, name)` of folder.lua.
+// `compile(path, name)` of folder.lua, closing over POB's folder.
 native!(n_compile, |l| {
     let (path, name) = (l.string(1).unwrap_or_default(), l.string(2).unwrap_or_default());
-    match l.load_file(Path::new(&path), &name) {
+    let pob_dir = l.string(lua::upvalue_index(1)).unwrap_or_default();
+    match crate::lua_cache::load_file(l, Path::new(&pob_dir), Path::new(&path), &name) {
         Ok(()) => 1,
         Err(e) => {
             l.push_nil();

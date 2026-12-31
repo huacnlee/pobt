@@ -8,12 +8,16 @@ export function currentLeague(leagues: { id: string; text: string }[]): string |
 }
 
 /** A Tencent league's name in the words of another language: "S31赛季（无情专家）" as "S31 League (Ruthless Hardcore)",
- * "永久（专家）" as "Standard (Hardcore)". A name of another form is kept as it is. */
-export function tencentLeagueIn(name: string, w: { season: (n: string) => string; standard: string; ruthless: string; hardcore: string }): string {
-  const m = name.match(/^(?:S(\d+)赛季|(永久))(?:（(无情)?(专家)?）)?$/);
-  if (!m) return name;
-  const base = m[1] ? w.season(m[1]) : w.standard;
-  const kind = [m[3] && w.ruthless, m[4] && w.hardcore].filter(Boolean).join(" ");
+ * "永久（专家）" as "Standard (Hardcore)", and a league called by its own name ("瓦尔克拉斯征服者（专家）") by `named`, its
+ * name in English. A name of another form, or one `named` does not know, is kept as it is. */
+export function tencentLeagueIn(
+  name: string,
+  w: { season: (n: string) => string; standard: string; ruthless: string; hardcore: string; named?: (chinese: string) => string | undefined },
+): string {
+  const m = name.match(/^(?:S(\d+)赛季|(永久)|(.+?))(?:（(无情)?(专家)?）)?$/);
+  const base = m && (m[1] ? w.season(m[1]) : m[2] ? w.standard : w.named?.(m[3]!));
+  if (!m || !base) return name;
+  const kind = [m[4] && w.ruthless, m[5] && w.hardcore].filter(Boolean).join(" ");
   return kind ? `${base} (${kind})` : base;
 }
 

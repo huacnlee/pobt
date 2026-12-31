@@ -53,6 +53,11 @@ export function GameTip(props: {
   );
 }
 
+/** The rule between a game tooltip's parts: gold, fading out to both ends. */
+export function GameRule(props: { class?: string }) {
+  return <View class={`h-px w-4/5 self-center bg-linear-to-r from-transparent via-trim-hi to-transparent ${props.class ?? ""}`} />;
+}
+
 /** The game's tooltip box with no header. */
 export function GameTipPanel(props: { class?: string; children?: JSX.Element }) {
   return <View class={`${GAME_TIP_BOX} px-3 py-2 ${props.class ?? ""}`}>{props.children}</View>;

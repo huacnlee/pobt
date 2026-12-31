@@ -1,6 +1,6 @@
 [package]
 name = "pobt-native"
-version = "0.16.0"
+version = "0.17.0"
 edition = "2024"
 license = "Apache-2.0"
 keywords = ["nshm"]
@@ -17,6 +17,8 @@ nsmetry = "0.1.1"
 # nsh reads where the app takes nsh from in its declared dependencies, and builds the release runner's other crates
 # (nsh-js, ...) from there.
 nsh-core = "0.12.0"
+# The passive tree drawn by the GPU (tree_gpu.rs), of the same release.
+nsh-gpu = "0.12.0"
 log = "0.4"
 ab_glyph = "0.2"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"] }

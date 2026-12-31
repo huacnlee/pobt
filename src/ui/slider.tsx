@@ -24,9 +24,9 @@ export function Slider(props: {
       testID={props.testID}
       // the track takes the presses, as tall as the thumb; the rail inside it, the range and the thumb are centred on it
       trackClass="h-3.5 justify-center"
-      indicatorClass="h-1.5 rounded-full bg-muted"
-      rangeClass="h-1.5 rounded-full bg-primary"
-      thumbClass={`size-3.5 rounded-full border border-primary bg-foreground ${WASH} hover:bg-primary-foreground focus-visible:ring-2 focus-visible:ring-ring`}
+      indicatorClass="h-[3px] rounded-full bg-input"
+      rangeClass="h-[3px] rounded-full bg-primary"
+      thumbClass={`h-3.5 w-2 rounded-[2px] border border-background bg-primary ${WASH} focus-visible:ring-2 focus-visible:ring-ring`}
     />
   );
 }

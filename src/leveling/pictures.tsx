@@ -150,7 +150,7 @@ export function BossPanel(props: { game: Campaign["game"]; name: Names; last?: b
     <View class="flex-row items-center gap-3" testID="leveling-boss">
       <BossFace boss={boss()} last={props.last} size={props.size ?? 72} />
       <View class="flex-1 gap-1">
-        <Text class="font-display text-base text-banner-foreground">{nameIn(props.name, lang())}</Text>
+        <Text class="text-base text-banner-foreground">{nameIn(props.name, lang())}</Text>
         <If when={props.last && !props.brief}>
           <Text class="text-xs text-banner-foreground">{t("leveling.lastBoss")}</Text>
         </If>

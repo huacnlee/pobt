@@ -9,7 +9,7 @@ import { type JSX, resource, signal, Text, View } from "nsh";
 import { Pob } from "pobt/native";
 import { t } from "nsh/i18n";
 import { Accordion, AccordionItem, Badge, Button, Card, Checkbox, confirm, Empty, ErrorState, Field, Icon, IconButton, Popover, ProgressBar, Row, Select, Separator, Spinner, Tabs, toast } from "../ui";
-import { tx } from "../market/data/i18n";
+import { leagueText, tx } from "../market/data/i18n";
 import { appGame, openTab } from "../app-settings";
 import { isTencent, marketRealm } from "../editor/market-realm";
 import { ago } from "../market/ui/format";
@@ -199,7 +199,7 @@ function GamePanel(props: { game: Kept; onConfigure: (i: Install, language: stri
             {/* the client */}
             <Card bodyClass="p-4 gap-2">
               <View class="flex-row items-center gap-3">
-                <Text class="font-display text-lg text-foreground">{clientName(i().game, i().tencent)}</Text>
+                <Text class="text-lg text-foreground">{clientName(i().game, i().tencent)}</Text>
                 <Badge label={i().ggpk ? "Content.ggpk" : "Bundles2"} />
                 <View class="flex-1" />
                 <IconButton icon="folder-open" size="sm" label={t("patch.openFolder")} onPress={() => Pob.openDir(props.game.root)} />
@@ -269,7 +269,7 @@ function GamePanel(props: { game: Kept; onConfigure: (i: Install, language: stri
                   <Text class="text-sm text-foreground">{i().tencent ? t("patch.fromPoecurrency") : t("patch.fromNinja")}</Text>
                 </Line>
                 <Line label={t("patch.league")}>
-                  <Text class="text-sm text-foreground">{prices()?.league ?? "—"}</Text>
+                  <Text class="text-sm text-foreground">{prices()?.league ? leagueText(prices()!.league) : "—"}</Text>
                 </Line>
                 <Line label={t("patch.pricesAt")}>
                   <If when={prices()} else={prices.error() ? <Text class="text-sm text-destructive">{errorText(prices.error())}</Text> : <Spinner size="sm" />}>
@@ -340,8 +340,8 @@ export function PatchPage() {
     }
     return all;
   };
-  // The game and realm of the title bar, as every market screen follows them: its client's folders; with none, those
-  // not read yet or that cannot be read (each says why); never another game's or realm's
+  // The game and realm of the title bar, as every market screen follows them: its client's folders; with none, once
+  // all are read, those that cannot be (each says why); never another game's or realm's
   const wanted = () => ({ game: appGame(), tencent: isTencent(marketRealm(appGame())) });
   const matching = (): Kept[] => {
     const w = wanted();
@@ -351,6 +351,12 @@ export function PatchPage() {
       return i && i.game === w.game && i.tencent === w.tencent;
     });
     return own.length ? own : all.filter((g) => !installOf(g.root));
+  };
+  // None is shown until the client's own is found or all are read: another's folder would flash by.
+  const reading = () => {
+    const w = wanted();
+    const all = list().map((g) => installOf(g.root));
+    return !all.some((i) => i && i.game === w.game && i.tencent === w.tencent) && list().some((g) => !installs()[g.root]);
   };
   const shown = (): Kept | undefined => matching().find((g) => g.root === chosen()) ?? matching()[0];
   const add = async () => {
@@ -365,7 +371,7 @@ export function PatchPage() {
     }
   };
   const page = (
-    <Page
+    <Page art="Act5Town"
       title={t("patch.title")}
       subtitle={t("patch.subtitle")}
       testID="page-patch"
@@ -379,7 +385,7 @@ export function PatchPage() {
         </>
       }
     >
-      <If when={matching().length > 1}>
+      <If when={!reading() && matching().length > 1}>
         <Tabs
           label={t("patch.games")}
           items={matching().map((g) => ({ value: g.root, label: tabLabel(g.root, list()) }))}
@@ -388,7 +394,7 @@ export function PatchPage() {
           class="h-9 border-b border-border"
         />
       </If>
-      <If when={loaded() !== null} else={<Spinner />}>
+      <If when={loaded() !== null && !reading()} else={<View class="h-64 items-center justify-center"><Spinner /></View>}>
         <If when={!loaded()} else={<ErrorState message={loaded()!} />}>
           <If
             when={shown()}

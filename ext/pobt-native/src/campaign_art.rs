@@ -1,6 +1,8 @@
-//! The Leveling tab's pictures of Path of Exile 2: an area's painting (its loading screen), the world map (each act's
+//! The game's own pictures: an area's painting (its loading screen; the home's ground), the pieces of its windows (the
+//! equipment's, the skills'), and the Leveling tab's of Path of Exile 2: the world map (each act's
 //! land, title plate, medallions, bosses' portraits, icons) and what quests give, read from the player's own client
-//! (never written to) and kept as small files in the cache until the client changes. POBT ships none of them: with no client here, the tab draws its own.
+//! (never written to) and kept as small files in the cache until the client changes. POBT ships none of them: with no client
+//! here, the screens draw their own.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
@@ -10,11 +12,15 @@ use std::time::Duration;
 
 use image::{RgbaImage, imageops};
 
-use crate::patch::{Files, Store, apply, index::Index};
+use crate::patch::{Files, Store, apply, dat::Table, index::Index};
 
 /// How wide a painting and an act's land are kept, in pixels.
 const WIDTH: u32 = 1280;
 const LAND_WIDTH: u32 = 1600;
+/// A screen's ground is enlarged to this once, with care, rather than by the canvas at each frame; a card's is as high
+/// as a card on a sharp screen.
+const SCENE_WIDTH: u32 = 2560;
+const CARD_WIDTH: u32 = 960;
 
 const UI: &str = "Art/Textures/Interface/2D/2DArt/UIImages/InGame";
 
@@ -22,11 +28,27 @@ const UI: &str = "Art/Textures/Interface/2D/2DArt/UIImages/InGame";
 /// its file in the game, and the one it is kept as. None when it is no such name.
 fn files_of(wanted: &str) -> Option<(String, String)> {
     let (kind, name) = wanted.split_once('/')?;
+    if kind == "ui" {
+        // a piece of the game's own windows, by its place in the interface's folder (`SkillPanel/SkillPanelExpandGem`)
+        let plain = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_alphanumeric());
+        return name.split('/').all(plain).then(|| (format!("{UI}/{name}.dds"), format!("ui-{}.png", name.replace('/', "-"))));
+    }
+    if kind == "socket" {
+        // what is set in an item's socket, by its name (`socket/Iron Rune`): which picture is the client's to say
+        // (`socket_art`)
+        let named = !name.is_empty() && name.chars().all(|c| c.is_alphanumeric() || " '-,".contains(c));
+        let kept: String = name.chars().map(|c| if c.is_alphanumeric() { c } else { '-' }).collect();
+        return named.then(|| (String::new(), format!("socket-{kept}.png")));
+    }
     if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric()) {
         return None;
     }
     let (path, ext) = match kind {
         "painting" => (format!("Art/Textures/Interface/LoadingImages/{name}.dds"), "jpg"),
+        // the same painting as large as it is, for a screen's ground
+        "scene" => (format!("Art/Textures/Interface/LoadingImages/{name}.dds"), "jpg"),
+        // and small, for a card
+        "card" => (format!("Art/Textures/Interface/LoadingImages/{name}.dds"), "jpg"),
         // an act's land and its title's plate, by the act's number
         "land" => (format!("{UI}/WorldMap/Act{name}/exileconworldmapact{name}.dds"), "jpg"),
         "plate" => (format!("{UI}/ActPopup/ActPopup{name}.dds"), "png"),
@@ -42,7 +64,9 @@ fn files_of(wanted: &str) -> Option<(String, String)> {
         "passive" => (format!("Art/2DArt/SkillIcons/passives/{name}.dds"), "png"),
         _ => return None,
     };
-    Some((path, format!("{kind}-{name}.{ext}")))
+    // the number tells these from the ones kept with less care before
+    let made = if matches!(kind, "scene" | "painting") { "2" } else { "" };
+    Some((path, format!("{kind}{made}-{name}.{ext}")))
 }
 
 /// An area's medallion alone, without the wide empty room around it, as large as it is ever shown.
@@ -63,10 +87,16 @@ fn within(img: RgbaImage, width: u32) -> RgbaImage {
 }
 
 /// A loading screen's painting alone: without the dark edges around it and the game's loading bar under it.
-fn painting(img: &RgbaImage) -> RgbaImage {
+fn painting(img: &RgbaImage, width: u32) -> RgbaImage {
     let (w, h) = img.dimensions();
     let (x, y) = (w / 10, h / 25);
-    within(imageops::crop_imm(img, x, y, w - 2 * x, h * 62 / 100).to_image(), WIDTH)
+    within(imageops::crop_imm(img, x, y, w - 2 * x, h * 62 / 100).to_image(), width)
+}
+
+/// `img` as wide as `width`, larger or smaller, its fine detail kept clear.
+fn crisp(img: &RgbaImage, width: u32) -> RgbaImage {
+    let (w, h) = img.dimensions();
+    imageops::unsharpen(&imageops::resize(img, width, (h * width / w).max(1), imageops::FilterType::Lanczos3), 0.9, 2)
 }
 
 fn keep(dds: Vec<u8>, wanted: &str, to: &Path) -> io::Result<()> {
@@ -74,9 +104,15 @@ fn keep(dds: Vec<u8>, wanted: &str, to: &Path) -> io::Result<()> {
     let img = crate::dds::decode_bytes(dds).ok_or_else(bad)?;
     // written whole, then named: a file cut short is never found
     let part = to.with_extension("part");
-    let jpeg = |img| image::DynamicImage::ImageRgba8(img).to_rgb8().save_with_format(&part, image::ImageFormat::Jpeg);
+    let jpeg = |img| -> image::ImageResult<()> {
+        let to = io::BufWriter::new(std::fs::File::create(&part)?);
+        let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(to, 93);
+        image::DynamicImage::ImageRgba8(img).to_rgb8().write_with_encoder(encoder)
+    };
     match wanted.split('/').next() {
-        Some("painting") => jpeg(painting(&img)),
+        Some("painting") => jpeg(crisp(&painting(&img, u32::MAX), WIDTH)),
+        Some("card") => jpeg(crisp(&painting(&img, u32::MAX), CARD_WIDTH)),
+        Some("scene") => jpeg(crisp(&painting(&img, u32::MAX), SCENE_WIDTH)),
         Some("land") => jpeg(within(img, LAND_WIDTH)),
         Some("node") => medallion(&img).save_with_format(&part, image::ImageFormat::Png),
         _ => img.save_with_format(&part, image::ImageFormat::Png),
@@ -99,12 +135,28 @@ fn changing(root: &Path, quiet: Duration) -> bool {
     changed.is_none_or(|ago| ago < quiet)
 }
 
-/// The pictures of `wanted` from the client in `root`, kept in a folder of `cache`. None when the client is not Path of
-/// Exile 2's.
+/// The picture the game draws in an item's socket for each thing that goes in one (runes, soul cores, idols), by its
+/// name: its `CustomSocketArt` (an item, then a picture), which names most of them.
+fn socket_art(files: &mut Files) -> io::Result<BTreeMap<String, String>> {
+    let items = Table::parse(files.read("data/balance/baseitemtypes.datc64")?)?;
+    let sockets = Table::parse(files.read("data/balance/customsocketart.datc64")?)?;
+    let of = |row| {
+        let name = items.string(sockets.key(row, 0)?, apply::BASE_NAME)?;
+        let art = sockets.string(row, 16)?;
+        // the same picture twice as large, where the client has it
+        let art = art.strip_prefix("Art/2DArt/UIImages/InGame/")?;
+        let path = [format!("{UI}/4K/{art}.dds"), format!("{UI}/{art}.dds")].into_iter().find(|p| files.has(p))?;
+        Some((name, path))
+    };
+    Ok((0..sockets.rows).filter_map(of).collect())
+}
+
+/// The pictures of `wanted` from the client in `root`, kept in a folder of `cache`. None when the client is not the
+/// game's asked for (`poe2`, or Path of Exile's).
 ///
 /// Nothing here can hold the game up: its files are opened to read only, shared with every other use of them (writing,
 /// renaming and deleting too), and closed before a picture is made of what was read.
-fn read(root: &Path, cache: &Path, wanted: &[String], quiet: Duration) -> Option<Answer> {
+fn read(root: &Path, cache: &Path, wanted: &[String], poe2: bool, quiet: Duration) -> Option<Answer> {
     let mut answer = Answer::new();
     let Some(stamp) = apply::stamp(root) else { return Some(answer) };
     let dir = cache.join(&stamp);
@@ -128,13 +180,23 @@ fn read(root: &Path, cache: &Path, wanted: &[String], quiet: Duration) -> Option
     // the file closed before the index is unpacked
     let index = Store::open(root, false).and_then(|mut store| store.read("_.index.bin")).and_then(|bytes| Index::parse(&bytes));
     let Ok(index) = index.map_err(later) else { return Some(answer) };
-    index.find("data/balance/baseitemtypes.datc64")?;
+    if index.find("data/balance/baseitemtypes.datc64").is_some() != poe2 {
+        return None;
+    }
     let mut raw = Vec::new();
     {
         let Ok(mut store) = Store::open(root, false).map_err(later) else { return Some(answer) };
         let mut files = Files::new(&mut store, index);
+        let mut sockets = BTreeMap::new();
+        if missing.iter().any(|(w, ..)| w.starts_with("socket/")) {
+            match socket_art(&mut files) {
+                Ok(found) => sockets = found,
+                Err(e) => log::warn!("leveling: the sockets' pictures: {e}"),
+            }
+        }
         for (w, path, file) in missing {
-            if !files.has(&path) {
+            let path = w.strip_prefix("socket/").map_or(path, |name| sockets.remove(name).unwrap_or_default());
+            if path.is_empty() || !files.has(&path) {
                 answer.insert(w.clone(), None);
                 continue;
             }
@@ -163,10 +225,11 @@ fn read(root: &Path, cache: &Path, wanted: &[String], quiet: Duration) -> Option
     Some(answer)
 }
 
-/// The pictures of `wanted` (JSON `["painting/OldForest", …]`), from the Path of Exile 2 clients found where they are
+/// The pictures of `wanted` (JSON `["painting/OldForest", …]`), from the clients found of Path of Exile 2 (`poe2`) or
+/// Path of Exile, where they are
 /// often installed: JSON `{ name: file }`, "" for a picture no client has, and nothing of one that could not be read
 /// now, as with no such client.
-pub fn art(wanted: &str) -> String {
+pub fn art(wanted: &str, poe2: bool) -> String {
     // one at a time: two pages asking at once would read the same files twice. The clients that are Path of Exile's
     // are kept, until they change: not opened again for every ask.
     static OTHERS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
@@ -176,11 +239,11 @@ pub fn art(wanted: &str) -> String {
     let installs = apply::find_installs();
     let mut answers: BTreeMap<String, String> = BTreeMap::new();
     for root in &installs {
-        let version = format!("{root}|{}", apply::stamp(Path::new(root)).unwrap_or_default());
+        let version = format!("{root}|{poe2}|{}", apply::stamp(Path::new(root)).unwrap_or_default());
         if others.contains(&version) {
             continue;
         }
-        let Some(answer) = read(Path::new(root), &cache, &left, QUIET) else {
+        let Some(answer) = read(Path::new(root), &cache, &left, poe2, QUIET) else {
             others.insert(version);
             continue;
         };
@@ -215,15 +278,16 @@ mod tests {
         assert!(files_of("painting/OldForest").unwrap().0.ends_with("LoadingImages/OldForest.dds"));
         assert!(files_of("act/1BloatedMiller").unwrap().0.ends_with("Act1/WorldMapContentBloatedMiller.dds"));
         assert_eq!(files_of("node/Town").unwrap().1, "node-Town.png");
-        for bad in ["map/", "map/../Boss", "map/a.b", "other/Boss", "Boss", ""] {
+        assert_eq!(files_of("socket/Kolr's Hunt").unwrap().1, "socket-Kolr-s-Hunt.png");
+        for bad in ["socket/", "socket/../a", "ui/../Boss", "ui/a//b", "ui/", "map/", "map/../Boss", "map/a.b", "other/Boss", "Boss", ""] {
             assert!(files_of(bad).is_none(), "{bad}");
         }
     }
 
     #[test]
     fn a_painting_loses_its_edges_and_its_loading_bar() {
-        assert_eq!(painting(&RgbaImage::new(2844, 1600)).dimensions(), (1280, 557));
-        assert_eq!(painting(&RgbaImage::new(1000, 500)).dimensions(), (800, 310));
+        assert_eq!(painting(&RgbaImage::new(2844, 1600), WIDTH).dimensions(), (1280, 557));
+        assert_eq!(painting(&RgbaImage::new(1000, 500), WIDTH).dimensions(), (800, 310));
     }
 
     #[test]
@@ -241,13 +305,13 @@ mod tests {
         let cache = std::env::temp_dir().join("pobt-campaign-art");
         let wanted: Vec<String> = ["painting/OldForest", "land/1", "plate/6", "map/Boss", "act/1BloatedMiller", "node/Town", "node/Player", "reward/Book", "passive/fireresistnode", "map/NoSuch"].map(String::from).to_vec();
         let start = std::time::Instant::now();
-        let first = read(Path::new(&root), &cache, &wanted, QUIET).unwrap();
+        let first = read(Path::new(&root), &cache, &wanted, true, QUIET).unwrap();
         println!("{:?} {first:?}", start.elapsed());
         assert_eq!((first.len(), &first["map/NoSuch"]), (wanted.len(), &None));
         for file in first.values().flatten() {
             assert!(image::open(file).is_ok());
         }
-        assert_eq!(read(Path::new(&root), &cache, &wanted, QUIET).unwrap(), first);
+        assert_eq!(read(Path::new(&root), &cache, &wanted, true, QUIET).unwrap(), first);
     }
 
     /// A client's folder of one picture and the table Path of Exile 2 is known by, in one of the two forms it comes in.
@@ -318,7 +382,7 @@ mod tests {
         for ggpk in [false, true] {
             let (root, cache) = client("forms", ggpk);
             let before = every(&root);
-            let answer = read(&root, &cache, &asked(), Duration::ZERO).unwrap();
+            let answer = read(&root, &cache, &asked(), true, Duration::ZERO).unwrap();
             assert_eq!(image::open(answer["map/Boss"].as_ref().unwrap()).unwrap().to_rgba8().dimensions(), (4, 4));
             assert_eq!(answer["map/NoSuch"], None);
             assert_eq!(every(&root), before);
@@ -332,7 +396,7 @@ mod tests {
             let (root, cache) = client("used", ggpk);
             let file = index_file(&root, ggpk);
             let game = std::fs::OpenOptions::new().read(true).write(true).open(&file).unwrap();
-            assert!(read(&root, &cache, &asked(), Duration::ZERO).unwrap()["map/Boss"].is_some());
+            assert!(read(&root, &cache, &asked(), true, Duration::ZERO).unwrap()["map/Boss"].is_some());
             drop(game);
             // what POBT opens: another program still writes, renames and replaces the file
             let mut store = Store::open(&root, false).unwrap();
@@ -351,9 +415,9 @@ mod tests {
         for ggpk in [false, true] {
             let (root, cache) = client("held", ggpk);
             let held = std::fs::OpenOptions::new().read(true).write(true).share_mode(0).open(index_file(&root, ggpk)).unwrap();
-            assert_eq!(read(&root, &cache, &asked(), Duration::ZERO), Some(Answer::new()));
+            assert_eq!(read(&root, &cache, &asked(), true, Duration::ZERO), Some(Answer::new()));
             drop(held);
-            assert_eq!(read(&root, &cache, &asked(), Duration::ZERO).unwrap().len(), 2);
+            assert_eq!(read(&root, &cache, &asked(), true, Duration::ZERO).unwrap().len(), 2);
         }
     }
 
@@ -363,25 +427,25 @@ mod tests {
             let (root, cache) = client("updated", ggpk);
             let file = index_file(&root, ggpk);
             // just written
-            assert_eq!(read(&root, &cache, &asked(), QUIET), Some(Answer::new()));
-            let first = read(&root, &cache, &asked(), Duration::ZERO).unwrap();
+            assert_eq!(read(&root, &cache, &asked(), true, QUIET), Some(Answer::new()));
+            let first = read(&root, &cache, &asked(), true, Duration::ZERO).unwrap();
             // cut short, as by a download that stopped: at every length, nothing found and nothing worse
             let whole = std::fs::read(&file).unwrap();
             for part in 0..=20 {
                 std::fs::write(&file, &whole[..(whole.len() - 1) * part / 20]).unwrap();
-                let answer = read(&root, &cache, &asked(), Duration::ZERO).unwrap_or_default();
+                let answer = read(&root, &cache, &asked(), true, Duration::ZERO).unwrap_or_default();
                 assert!(!answer.contains_key("map/Boss") || ggpk, "{part}");
             }
             // away, while it is replaced
             std::fs::remove_file(&file).unwrap();
-            assert_eq!(read(&root, &cache, &asked(), Duration::ZERO), Some(Answer::new()));
+            assert_eq!(read(&root, &cache, &asked(), true, Duration::ZERO), Some(Answer::new()));
             // whole again, another version: its own folder of pictures
             let _ = std::fs::remove_file(root.join("Content.ggpk"));
             write(&root, ggpk);
             let again = std::fs::File::options().write(true).open(&file).unwrap();
             again.set_modified(std::time::SystemTime::now() + Duration::from_secs(5)).unwrap();
             drop(again);
-            let second = read(&root, &cache, &asked(), Duration::ZERO).unwrap();
+            let second = read(&root, &cache, &asked(), true, Duration::ZERO).unwrap();
             assert!(second["map/Boss"].is_some());
             assert_ne!(second["map/Boss"], first["map/Boss"]);
         }
@@ -397,7 +461,7 @@ mod tests {
             let mut bytes = whole.clone();
             bytes[at..at + 4].copy_from_slice(&[0xff, 0xff, 0xff, 0x7f]);
             std::fs::write(&file, bytes).unwrap();
-            let _ = read(&root, &cache, &asked(), Duration::ZERO);
+            let _ = read(&root, &cache, &asked(), true, Duration::ZERO);
         }
     }
 }

@@ -1,12 +1,12 @@
-// Fields: 28pt, a bordered field on the background whose border takes the ring colour while focused; on nsh/base's
+// Fields: 26pt, a dark field let into the page whose edge lightens while focused; on nsh/base's
 // Input, NumberInput, Select, Switch and Checkbox.
 import { type InputRef, type JSX, Text, View } from "nsh";
 import { Checkbox as BaseCheckbox, Input as BaseInput, NumberInput, Select as BaseSelect, Switch as BaseSwitch, type SelectItem } from "nsh/base";
 import { Icon, type IconName } from "./icon";
-import { POPUP, POPUP_END, POPUP_START, WASH } from "./motion";
+import { POPUP, POPUP_END, POPUP_START, SUNK, WASH } from "./motion";
 
 /** The frame every field shares. */
-export const FIELD = `rounded-(--radius) border border-input bg-background ${WASH}`;
+export const FIELD = `rounded border border-input bg-background ${WASH}`;
 
 /** A one-line text field, with a well-known icon at its start (a search's). */
 export function Input(props: {
@@ -29,7 +29,8 @@ export function Input(props: {
 }) {
   return (
     <View
-      class={`h-7 flex-row items-center gap-1.5 px-2 ${FIELD} focus-within:border-ring ${props.invalid ? "border-destructive" : ""} ${props.class ?? ""}`}
+      class={`h-[26px] flex-row items-center gap-1.5 px-2 ${FIELD} focus-within:border-ring ${props.invalid ? "border-destructive" : ""} ${props.class ?? ""}`}
+      style={SUNK}
     >
       <If when={props.icon}>{(name) => <Icon name={name()} size="sm" tone="muted" />}</If>
       <BaseInput
@@ -47,7 +48,7 @@ export function Input(props: {
         autoCapitalize="none"
         autoCorrect={false}
         testID={props.testID}
-        class="flex-1 text-sm text-foreground placeholder:text-muted-foreground"
+        class="flex-1 text-xs text-foreground placeholder:text-muted-foreground"
       />
     </View>
   );
@@ -74,7 +75,7 @@ export function TextArea(props: {
       readonly={props.readonly}
       autoCapitalize="none"
       autoCorrect={false}
-      class={`px-2 py-1.5 text-sm text-foreground placeholder:text-muted-foreground ${FIELD} focus:border-ring ${props.class ?? ""}`}
+      class={`px-2 py-1.5 text-xs text-foreground placeholder:text-muted-foreground ${FIELD} focus:border-ring ${props.class ?? ""}`}
     />
   );
 }
@@ -83,7 +84,7 @@ export function TextArea(props: {
 export function Field(props: { label: string; hint?: string; error?: string; children: JSX.Element }) {
   return (
     <View class="gap-1.5">
-      <Text class="text-xs font-medium text-muted-foreground">{props.label}</Text>
+      <Text class="text-[11px] text-muted-foreground">{props.label}</Text>
       {props.children}
       <If when={props.error}>
         <Text role="alert" class="text-xs text-destructive">
@@ -102,7 +103,7 @@ export function FieldRow(props: { label: string; hint?: string; children?: JSX.E
   return (
     <View class="min-h-8 flex-row items-center gap-3 py-0.5">
       <View class="flex-1 gap-0.5">
-        <Text class="text-sm text-foreground">{props.label}</Text>
+        <Text class="text-xs text-foreground">{props.label}</Text>
         <If when={props.hint}>
           <Text class="text-xs text-muted-foreground">{props.hint}</Text>
         </If>
@@ -144,10 +145,11 @@ export function NumberField(props: {
       accessibilityLabel={props.label}
       testID={props.testID}
       controlsRight
-      class={`${props.compact ? "h-5" : "h-7"} flex-row items-center overflow-hidden ${FIELD} focus-within:border-ring ${props.class ?? ""}`}
-      inputClass={`flex-1 text-left tabular-nums text-foreground ${props.compact ? "px-1 text-xs" : "px-2 text-sm"}`}
+      class={`${props.compact ? "h-5" : "h-[26px]"} flex-row items-center overflow-hidden ${FIELD} focus-within:border-ring ${props.class ?? ""}`}
+      inputClass={`flex-1 text-left tabular-nums text-foreground ${props.compact ? "px-1 text-xs" : "px-2 text-xs"}`}
       suffix={props.suffix ? <Text class="pr-2 text-xs text-muted-foreground">{props.suffix}</Text> : undefined}
-      controlsClass="h-full flex-col border-l border-input"
+      style={SUNK}
+      controlsClass="h-full flex-col border-l border-border bg-secondary"
       incrementButtonClass={`${props.compact ? "w-3.5" : "w-5"} flex-1 items-center justify-center ${WASH} hover:bg-accent`}
       decrementButtonClass={`${props.compact ? "w-3.5" : "w-5"} flex-1 items-center justify-center ${WASH} hover:bg-accent`}
       incrementButton={<Icon name="chevron-up" size="xs" tone="muted" />}
@@ -209,20 +211,21 @@ export function Select(props: {
       renderItem={props.renderItem ? (e) => props.renderItem!(e as unknown as Option) : undefined}
       // The popup lines up with the trigger, so the trigger fills the field: the list is as wide as the field and
       // `offset` is the gap below its edge.
-      class={`${props.compact ? "h-5" : "h-7"} select-none flex-row items-stretch ${FIELD} hover:bg-accent/40 focus-visible:border-ring ${props.class ?? ""}`}
-      popupClass={`max-h-80 rounded-(--radius) border border-border bg-popover p-1 shadow-lg ${props.compact ? "min-w-max" : ""} ${POPUP}`}
+      class={`${props.compact ? "h-5" : "h-[26px]"} select-none flex-row items-stretch ${FIELD} hover:bg-accent/40 focus-visible:border-ring ${props.class ?? ""}`}
+      popupClass={`max-h-80 rounded border border-trim bg-popover p-1 shadow-lg ${props.compact ? "min-w-max" : ""} ${POPUP}`}
       popupStartingClass={POPUP_START}
       popupEndingClass={POPUP_END}
-      itemClass={`select-none rounded-sm text-popover-foreground ${props.compact ? "whitespace-nowrap px-1.5 py-0.5 text-xs" : "px-2 py-1 text-sm"} ${WASH} hover:bg-accent focus:bg-accent checked:text-primary`}
-      groupClass="px-2 pt-2 pb-1"
-      searchClass={`mb-1 h-7 px-2 text-sm text-foreground placeholder:text-muted-foreground ${FIELD} focus:border-ring`}
+      // an option's words start where the trigger's do: the popup's own padding is taken off theirs
+      itemClass={`select-none rounded-[3px] text-popover-foreground ${props.compact ? "whitespace-nowrap px-0.5 py-0.5 text-xs" : "px-1 py-1 text-xs"} ${WASH} hover:bg-accent focus:bg-accent checked:font-medium`}
+      groupClass={`${props.compact ? "px-0.5" : "px-1"} pt-2 pb-1`}
+      searchClass={`mb-1 h-[26px] px-[3px] text-xs text-foreground placeholder:text-muted-foreground ${FIELD} focus:border-ring`}
       trigger={
         // The trigger is the app's: the chosen option's title (or the placeholder) and a chevron.
-        <View class={`flex-1 flex-row items-center ${props.compact ? "gap-1 px-1.5" : "gap-2 px-2"}`}>
+        <View class={`flex-1 flex-row items-center ${props.compact ? "gap-1 px-1.5" : "gap-1.5 px-2"}`}>
           <If
             when={props.triggerContent}
             else={
-              <Text class={`flex-1 truncate ${props.compact ? "text-xs" : "text-sm"} ${chosen() ? "text-foreground" : "text-muted-foreground"}`}>{chosen() ?? props.placeholder ?? ""}</Text>
+              <Text class={`flex-1 truncate text-xs ${chosen() ? "text-foreground" : "text-muted-foreground"}`}>{chosen() ?? props.placeholder ?? ""}</Text>
             }
           >
             <View class="flex-1">{props.triggerContent}</View>
@@ -244,11 +247,12 @@ export function Switch(props: { checked: boolean; onChange: (checked: boolean) =
       disabled={props.disabled}
       accessibilityLabel={props.name ?? props.label}
       class="select-none flex-row items-center gap-2 rounded-full focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-      trackClass={`h-5 w-9 rounded-full border border-input bg-muted ${WASH} checked:border-primary checked:bg-primary`}
-      thumbClass="m-0.5 h-3.5 w-3.5 rounded-full bg-foreground transition duration-180 ease-out checked:translate-x-4 checked:bg-primary-foreground motion-reduce:transition-none"
+      trackClass={`h-4 w-7 rounded-full border border-input bg-background ${WASH} checked:border-primary checked:bg-primary`}
+      style={SUNK}
+      thumbClass="m-0.5 h-2.5 w-2.5 rounded-full bg-muted-foreground transition duration-180 ease-out checked:translate-x-3 checked:bg-primary-foreground motion-reduce:transition-none"
     >
       <If when={!props.hideLabel}>
-        <Text class="text-sm text-foreground">{props.label}</Text>
+        <Text class="text-xs text-foreground">{props.label}</Text>
       </If>
     </BaseSwitch>
   );
@@ -270,19 +274,19 @@ export function Checkbox(props: {
       onChange={(e) => props.onChange(e.checked)}
       disabled={props.disabled}
       accessibilityLabel={props.label}
-      class={`select-none flex-row items-start gap-2.5 rounded-sm focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 ${
-        props.hideLabel ? "" : `px-2 py-1.5 ${WASH} hover:bg-accent/60`
+      class={`select-none flex-row gap-2 rounded-[3px] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 ${
+        props.children ? "items-start py-1" : props.hideLabel ? "" : "min-h-[22px] items-center"
       }`}
-      indicatorClass={`h-4 w-4 items-center justify-center rounded-sm border border-input bg-background ${WASH} hover:border-primary/70 checked:border-primary checked:bg-primary ${
-        props.hideLabel ? "" : "mt-0.5"
+      indicatorClass={`h-3.5 w-3.5 items-center justify-center rounded-[3px] border border-trim-hi bg-background ${WASH} checked:border-ring checked:bg-accent ${
+        props.children ? "mt-0.5" : ""
       }`}
       indicator={
         <If when={props.checked}>
-          <Icon name="check" size="xs" tone="on-primary" strokeWidth={3} />
+          <Icon name="check" size="xs" tone="foreground" strokeWidth={3} />
         </If>
       }
     >
-      <If when={!props.hideLabel}>{props.children ?? <Text class="text-sm text-foreground">{props.label}</Text>}</If>
+      <If when={!props.hideLabel}>{props.children ?? <Text class="text-xs text-foreground">{props.label}</Text>}</If>
     </BaseCheckbox>
   );
 }

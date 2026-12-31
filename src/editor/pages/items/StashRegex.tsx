@@ -151,7 +151,7 @@ export function StashRegex(props: { request: { base?: string; n: number } | null
   };
 
   return (
-    <Modal open={props.request !== null} onOpenChange={(o) => !o && props.onClose()} title={rs("title")} description={rs("description")} class="w-[860px]" footer={<Button label={rs("close")} onPress={props.onClose} />}>
+    <Modal open={props.request !== null} onOpenChange={(o) => !o && props.onClose()} title={rs("title")} description={rs("description")} class="w-[860px]">
       <If when={bases()} else={<Empty title={bases.error() ? rs("failed") : rs("loading")} />}>
         <View class="flex-row items-end gap-2">
           <View class="w-56 gap-1">

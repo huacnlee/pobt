@@ -6,6 +6,7 @@
 use std::{
     path::PathBuf,
     sync::{Arc, Mutex, RwLock, RwLockReadGuard, atomic::Ordering, mpsc},
+    time::{Duration, Instant},
 };
 
 use tokio::sync::oneshot;
@@ -46,6 +47,7 @@ const MODULES: &[(&str, &str)] = &[
     ("tree", include_str!("../service/tree.lua")),
     ("calcs", include_str!("../service/calcs.lua")),
     ("notes", include_str!("../service/notes.lua")),
+    ("party", include_str!("../service/party.lua")),
     ("power", include_str!("../service/power.lua")),
     ("gems", include_str!("../service/gems.lua")),
     ("minions", include_str!("../service/minions.lua")),
@@ -256,16 +258,26 @@ fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
             return;
         }
     }
+    // What POB has left to read (`__pobt_idle`: its item databases) is read once no request came for a while.
+    let mut unread = true;
+    let mut answered = Instant::now();
     loop {
         // While a sub script runs (POB's update check, its downloads), what it asks of POB (MakeDir, GetScriptPath:
         // each waits for its answer) is answered within a few milliseconds, not only when the next request comes: an
         // update check makes the folders of each file it brings, thousands of calls.
         let busy = super::with_host(|h| !h.subs.is_empty()).unwrap_or(false);
-        let job = if busy {
-            match jobs.recv_timeout(std::time::Duration::from_millis(4)) {
+        let quiet = unread.then(|| QUIET.saturating_sub(answered.elapsed()));
+        let wait = if busy { Some(quiet.unwrap_or(Duration::MAX).min(Duration::from_millis(4))) } else { quiet };
+        let job = if let Some(wait) = wait {
+            match jobs.recv_timeout(wait) {
                 Ok(job) => job,
                 Err(mpsc::RecvTimeoutError::Timeout) => {
-                    super::run_subscripts(l);
+                    if busy {
+                        super::run_subscripts(l);
+                    }
+                    if unread && answered.elapsed() >= QUIET {
+                        unread = idle(l);
+                    }
                     continue;
                 }
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
@@ -291,8 +303,27 @@ fn serve(pob_dir: PathBuf, jobs: mpsc::Receiver<Job>) {
         super::run_subscripts(l);
         let answer = run(l, &shared, &job.op, &job.args).unwrap_or_else(|e| serde_json::json!({ "err": e }).to_string());
         let _ = job.reply.send(answer);
+        answered = Instant::now();
     }
     l.close();
+}
+
+/// How long no request comes before the service reads what POB has left: those of a page come one after another.
+const QUIET: Duration = Duration::from_millis(300);
+
+/// A slice of what POB has left to read (service.lua `__pobt_idle`); whether there is more.
+fn idle(l: Lua) -> bool {
+    let base = l.top();
+    l.get_global("__pobt_idle");
+    let more = match l.pcall(0, 1) {
+        Ok(()) => l.bool(-1),
+        Err(e) => {
+            log::warn!("reading Path of Building's item databases: {e}");
+            false
+        }
+    };
+    l.set_top(base);
+    more
 }
 
 /// Whether POB started: its main object made and its Init done; else why, without its colour codes. An error it shows

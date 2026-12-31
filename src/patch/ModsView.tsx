@@ -125,7 +125,7 @@ export function ModsPage(props: { root: string; game: Game; language: string; ti
     if (await confirm({ title: t("patch.mods.resetTitle"), description: t("patch.mods.resetAsk"), action: t("patch.mods.reset") })) resetModConfig(props.game);
   };
   return (
-    <Page
+    <Page art="Act5Town"
       title={t("patch.mods.title")}
       subtitle={props.title}
       onBack={props.onBack}

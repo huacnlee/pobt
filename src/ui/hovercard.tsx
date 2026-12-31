@@ -57,10 +57,12 @@ export function HoverCard(props: {
     wasPinned = p;
   });
   const box = () =>
-    `${props.variant === "game" ? "border-0 bg-transparent" : "rounded-(--radius) border border-border bg-popover px-3 py-2 shadow-lg"} ${props.cardClass ?? "max-w-96"}`;
+    `${props.variant === "game" ? "border-0 bg-transparent" : "rounded border border-trim bg-popover px-3 py-2 shadow-lg"} ${props.cardClass ?? "max-w-96"}`;
   return (
     <View
       class={`relative ${props.class ?? ""}`}
+      // The card says it all: a hint here that never shows keeps a cut text inside from showing its own over the card.
+      tooltip={<Tooltip delay={Number.POSITIVE_INFINITY} />}
       onMouseEnter={(e) => {
         props.onHover?.(true);
         if (props.disabled) return;

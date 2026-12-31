@@ -319,7 +319,7 @@ export function Stash() {
     async () => ({ book: await priceBook(), divine: (await fetchSummary()).divine }),
   );
   return (
-    <Page
+    <Page art="SanctumVaults"
       title={t("stash.title")}
       subtitle={t("stash.subtitle")}
       actions={

@@ -37,7 +37,7 @@ test("equips another item in a slot through POB's slot drop-down", async () => {
 test("crafts an item in POB's craft window and adds it to the build", async () => {
   const app = await itemsPage();
   // the crafted rare is named "New Item", shown by its base alone: the list's count says it was added
-  const items = () => Number(/^All items \((\d+)\)$/.exec(app.texts().find((t) => t.startsWith("All items (")) ?? "")?.[1] ?? NaN);
+  const items = () => Number(app.texts()[app.texts().indexOf("All items") + 1] ?? NaN);
   const before = items();
   expect(before).toBeGreaterThan(0);
   await app.press("text:Craft item...");

@@ -57,8 +57,8 @@ export function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undef
   });
   const line = () => [known() && !known()!.gone && actName(known()!.act), known()?.town ? t("leveling.town") : at() && t("leveling.areaLevel", { level: at()!.level })].filter(Boolean).join(" · ");
   return (
-    <View class="overflow-hidden rounded-(--radius) border border-trim bg-game-tip" testID="leveling-now">
-      <If when={artOf(painting())} else={<View class="absolute inset-0 bg-linear-to-r from-banner/50 to-game-tip" />}>
+    <View class="overflow-hidden rounded-(--radius) border border-trim" testID="leveling-now">
+      <If when={artOf(painting())}>
         {(src) => (
           <View class="absolute inset-0" testID="act-painting">
             <Image src={src()} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 40%" }} onError={() => dropArt(src())} />
@@ -115,12 +115,12 @@ export function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undef
                 accessibilityLabel={`${t("leveling.next")}: ${nameIn(props.campaign.areas[to()].name, lang())}`}
                 onPress={() => props.onArea(to())}
                 testID="act-next"
-                class="group min-w-72 flex-[2] cursor-pointer flex-row items-center gap-3 rounded-sm border-2 border-trim-hi bg-banner/85 p-3 transition-colors duration-120 hover:border-gold hover:bg-banner-hi/85 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                class="group min-w-72 flex-[2] cursor-pointer flex-row items-center gap-3 rounded border border-trim-hi p-3 transition-colors duration-120 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
               >
                 <Medallion campaign={props.campaign} facts={props.facts} id={to()} size={64} />
                 <View class="flex-1 gap-0.5">
                   <Label text={t("leveling.next")} />
-                  <Text class="font-display text-xl text-banner-foreground">{nameIn(props.campaign.areas[to()].name, lang())}</Text>
+                  <Text class="text-xl text-banner-foreground">{nameIn(props.campaign.areas[to()].name, lang())}</Text>
                   <If when={way()}>{(how) => <Label text={how()} />}</If>
                   {/* why go, where the way itself does not lead */}
                   <Each of={(props.plan?.lasting ?? []).filter((l) => l.area === to() && props.plan!.route?.some((s) => s.id === to() && s.gift) && rewardKinds().has(l.reward.kind))}>

@@ -1072,6 +1072,60 @@ return function(s)
 		return { mode = sp.allocMode, count = count, colours = colours, nodes = nodes }
 	end
 
+	-- The build's trees in POB's order: `{ title, class, ascendancy, points, version, latest }`.
+	local function trees(b)
+		local out = { }
+		for i, tree in ipairs(b.treeTab.specList) do
+			local used, asc = tree:CountAllocNodes()
+			local version = treeVersions[tree.treeVersion]
+			out[i] = {
+				title = tree.title or "Default",
+				class = tree.curClassName or "",
+				ascendancy = (tree.curAscendClassId or 0) ~= 0 and tree.curAscendClassName or "",
+				points = used,
+				ascPoints = asc,
+				version = version and version.display or tostring(tree.treeVersion),
+				latest = tree.treeVersion:match("^" .. latestTreeVersion) ~= nil,
+			}
+		end
+		return out
+	end
+
+	-- What the header's class drop-downs of POB offer: the classes with their ascendancies, and (PoE1) the secondary
+	-- ascendancies, each `{ id, name }`; id 0 none.
+	local function classes(b)
+		local list, secondary = { }, { }
+		for _, class in ipairs(b.controls.classDrop and b.controls.classDrop.list or { }) do
+			local asc = { }
+			for _, a in ipairs(class.ascendancies or { }) do
+				asc[#asc + 1] = { id = a.ascendClassId, name = a.label }
+			end
+			list[#list + 1] = { id = class.classId, name = class.label, ascendancies = asc }
+		end
+		local drop = b.controls.secondaryAscendDrop
+		if drop and b.UpdateSecondaryAscendancyDropdown then
+			b:UpdateSecondaryAscendancyDropdown()
+			for _, a in ipairs(drop.list or { }) do
+				secondary[#secondary + 1] = { id = a.ascendClassId, name = a.label }
+			end
+		end
+		return { list = list, secondary = #secondary > 1 and secondary or { } }
+	end
+
+	-- How many tattoos the tree holds; nil on a game without them.
+	local function tattooCount(sp)
+		if not (sp.tree.tattoo and sp.tree.tattoo.nodes) then
+			return nil
+		end
+		local n = 0
+		for _, node in pairs(sp.hashOverrides or { }) do
+			if node.isTattoo then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
 	-- What changes as the build changes: the allocation, class and ascendancy, points, the spec list, the search, and
 	-- cluster jewel nodes (`extra`).
 	function ops.read()
@@ -1102,6 +1156,12 @@ return function(s)
 			points = display.str or "",
 			pointsDetail = display.req or "",
 			specs = specControl(),
+			trees = trees(b),
+			activeTree = b.treeTab.activeSpec,
+			classes = classes(b),
+			secondaryId = sp.curSecondaryAscendClassId or 0,
+			ascendId = sp.curAscendClassId or 0,
+			tattoos = tattooCount(sp),
 			search = b.treeTab.viewer.searchStr or "",
 			matches = matches(b.treeTab.viewer.searchStr),
 			extra = { nodes = nodeColumns(extraNodes, ascIndex), edges = extraEdges, asc = asc },
@@ -1168,8 +1228,80 @@ return function(s)
 		return out
 	end
 
-	-- A node under the pointer (`{ id }`): POB's tooltip for it, the path a click would allocate (PassiveTreeView's
-	-- hover path) or the nodes a click would deallocate (its dependants).
+	-- Whether POB opens its tattoo popup on `node` (PassiveTreeView's right click).
+	local function takesTattoo(sp, node)
+		if not (sp.tree.tattoo and sp.tree.tattoo.nodes and s.build().treeTab.ModifyNodePopup) or node.expansionSkill then
+			return false
+		end
+		local first = node.sd and node.sd[1] or ""
+		return (node.isTattoo
+			or node.type == "Normal" and (node.dn == "Strength" or node.dn == "Dexterity" or node.dn == "Intelligence")
+			or node.type == "Notable" and (first:match("+30 to Dexterity") or first:match("+30 to Strength") or first:match("+30 to Intelligence"))
+			or node.type == "Keystone"
+			or node.type == "Mastery" and node.masteryEffects and not node.alloc) and true or false
+	end
+
+	-- The passives of a path traced by hand, as POB's `tracePath`: from the tree out to `node`, the last. Nil without one,
+	-- or when it is not a way POB could have traced (each linked to the one before, the first to an allocated one).
+	local function tracedTo(sp, node, path)
+		if type(path) ~= "table" or #path == 0 or tonumber(path[#path]) ~= node.id then
+			return nil
+		end
+		local out = { }
+		for i, id in ipairs(path) do
+			local n = sp.nodes[tonumber(id)]
+			if not n or i > 1 and not isValueInArray(n.linked, out[i - 1]) then
+				return nil
+			end
+			out[i] = n
+		end
+		local rooted = out[1].alloc
+		for _, other in ipairs(out[1].linked) do
+			rooted = rooted or other.alloc
+		end
+		return rooted and out or nil
+	end
+
+	-- PassiveTreeView's Shift: the pointer came to `{ id }` with `{ path }` traced so far (ids, from the tree out).
+	-- Answers the path as it is then, and whether the node is its end.
+	function ops.trace(a)
+		local sp = spec()
+		local node = nodeOf(a.id)
+		local path = { }
+		for i, id in ipairs(type(a.path) == "table" and a.path or { }) do
+			path[i] = nodeOf(id)
+		end
+		if not node.path or node.type == "ClassStart" or node.type == "AscendClassStart" then
+			return { path = ids(path), on = false }
+		elseif #path == 0 then
+			local way = sp.GetEffectiveAllocationPath and not node.alloc and sp:GetEffectiveAllocationPath(node) or node.path
+			for _, n in ipairs(way) do
+				table.insert(path, 1, n)
+			end
+			return { path = ids(path), on = true }
+		end
+		local last = path[#path]
+		if node == last then
+			return { path = ids(path), on = true }
+		elseif not isValueInArray(node.linked, last) then
+			return { path = ids(path), on = false }
+		end
+		local at = isValueInArray(path, node)
+		if at then
+			-- back along the path: it ends here again (POB keeps what was past it, no longer a line)
+			for i = #path, at + 1, -1 do
+				path[i] = nil
+			end
+		elseif last.type == "Mastery" then
+			return { path = ids(path), on = false }
+		else
+			path[#path + 1] = node
+		end
+		return { path = ids(path), on = true }
+	end
+
+	-- A node under the pointer (`{ id }`; `path`: the one traced to it by hand): POB's tooltip for it, the path a click
+	-- would allocate (PassiveTreeView's hover path) or the nodes a click would deallocate (its dependants).
 	function ops.node(a)
 		local b = s.build()
 		local node = nodeOf(a.id)
@@ -1182,11 +1314,18 @@ return function(s)
 				incSmall = incSmall + n.modList:Sum("INC", nil, "SmallPassiveSkillEffect")
 			end
 		end
-		local lines = tooltipLines(function(tip)
+		local traced = tracedTo(b.spec, node, a.path)
+		local traceMode, tracePath = viewer.traceMode, viewer.tracePath
+		viewer.traceMode, viewer.tracePath = traced and true or false, traced
+		local ok, lines = pcall(tooltipLines, function(tip)
 			viewer:AddNodeTooltip(tip, node, b, incSmall)
 		end)
+		viewer.traceMode, viewer.tracePath = traceMode, tracePath
+		assert(ok, lines)
 		local path = { }
-		if not node.alloc and node.path and #(node.intuitiveLeapLikesAffecting or { }) == 0 then
+		if traced then
+			path = ids(traced)
+		elseif not node.alloc and node.path and #(node.intuitiveLeapLikesAffecting or { }) == 0 then
 			-- PoE2's: the path the weapon set allocated for takes (PassiveSpec:GetEffectiveAllocationPath)
 			local sp = b.spec
 			path = ids(sp.GetEffectiveAllocationPath and sp:GetEffectiveAllocationPath(node) or node.path)
@@ -1258,6 +1397,128 @@ return function(s)
 		return false
 	end
 
+	-- What the node's menu offers beyond a click (`{ id }`): POB's text of it to copy, the effects, attributes or kinds it
+	-- can be changed to while allocated, whether it takes a tattoo, and its jewel socket.
+	function ops.menu(a)
+		local sp = spec()
+		local node = nodeOf(a.id)
+		local text = { node.dn or node.name or "" }
+		for _, line in ipairs(node.sd or { }) do
+			text[#text + 1] = line
+		end
+		local out = {
+			id = node.id,
+			alloc = node.alloc and true or false,
+			reachable = node.path ~= nil,
+			text = table.concat(text, "\n"),
+			tattoo = takesTattoo(sp, node),
+			tattooed = node.isTattoo and true or false,
+			depends = node.alloc and #(node.depends or { }) or 0,
+		}
+		if node.alloc then
+			local options = choicesOf(sp, node)
+			if options then
+				out.choices, out.kind = options, node.isMultipleChoiceVariant and "variant" or "attribute"
+			elseif node.type == "Mastery" and node.masteryEffects then
+				out.choices, out.kind = masteryEffects(node), "mastery"
+			end
+			local slot = s.build().itemsTab.sockets[node.id]
+			out.socket = slot ~= nil and (node.type == "Socket" or node.containJewelSocket and true or false)
+		end
+		return out
+	end
+
+	-- The jewels of the build that fit the socket `{ id }`, as POB's drop-down of it lists them: `{ index, label, detail }`
+	-- (labels in POB's colours, "None" first), and the one chosen.
+	function ops.socket(a)
+		local t = s.build().itemsTab
+		local slot = assert(t.sockets[nodeOf(a.id).id], "no such jewel socket")
+		slot:Populate()
+		slot:UpdateEquippedDetails()
+		local out = { }
+		for i, entry in ipairs(slot.list) do
+			out[i] = {
+				index = i,
+				label = type(entry) == "table" and entry.label or tostring(entry),
+				elsewhere = type(entry) == "table" and entry.detail and slot.items[i] ~= slot.selItemId and true or false,
+			}
+		end
+		return { list = out, selected = slot.selIndex or 1 }
+	end
+
+	-- Puts jewel `{ index }` of that list in the socket `{ id }`, through its drop-down.
+	function ops.equip(a)
+		local t = s.build().itemsTab
+		local slot = assert(t.sockets[nodeOf(a.id).id], "no such jewel socket")
+		slot:Populate()
+		local index = tonumber(a.index)
+		assert(slot.items[index], "no such jewel")
+		s.act(slot, index)
+		return { done = true }
+	end
+
+	-- Runs `f(popup)` on the popup `open` opens, and closes what is left open; answers what `f` does.
+	local function inPopup(open, f)
+		local before = #main.popups
+		local ok, res = pcall(function()
+			open()
+			assert(#main.popups > before, "Path of Building opened nothing")
+			return f(main.popups[1])
+		end)
+		while #main.popups > before do
+			main:ClosePopup()
+		end
+		assert(ok, res)
+		return res
+	end
+
+	-- The tattoos node `{ id }` can take, as POB's popup lists them: `{ id, name, lines }`, how many the tree has, and
+	-- whether this one is tattooed. POB's popup fails on a node with none: an empty list then.
+	function ops.tattoos(a)
+		local sp, tt = spec(), s.build().treeTab
+		local node = nodeOf(a.id)
+		assert(takesTattoo(sp, node), "this passive takes no tattoo")
+		local before = #main.popups
+		local out = { }
+		local ok = pcall(tt.ModifyNodePopup, tt, node)
+		if ok and #main.popups > before then
+			for _, m in ipairs(main.popups[1].controls.modSelect.list) do
+				local tattoo = sp.tree.tattoo.nodes[m.id]
+				out[#out + 1] = { id = m.id, name = tattoo and tattoo.dn or m.label, lines = m.descriptions }
+			end
+		end
+		while #main.popups > before do
+			main:ClosePopup()
+		end
+		return { list = out, count = tattooCount(sp), tattooed = node.isTattoo and true or false }
+	end
+
+	-- Tattoos node `{ id }` with `{ tattoo }`, or without one takes its tattoo away, by the popup's own buttons.
+	function ops.tattoo(a)
+		local tt = s.build().treeTab
+		local node = nodeOf(a.id)
+		if not a.tattoo or a.tattoo == s.json.null then
+			tt:RemoveTattooFromNode(node)
+			tt.modFlag = true
+			changed()
+			return { done = true }
+		end
+		inPopup(function()
+			tt:ModifyNodePopup(node)
+		end, function(popup)
+			local c = popup.controls
+			for i, m in ipairs(c.modSelect.list) do
+				if m.id == a.tattoo then
+					c.modSelect.selIndex = i
+					c.save.onClick()
+					return
+				end
+			end
+			error("no such tattoo")
+		end)
+		return { done = true }
+	end
+
 	-- PoE2: the weapon set the tree allocates for (`{ set }`, 0 the main tree), as PassiveTreeView's Alt+wheel sets it.
 	function ops.allocMode(a)
 		local b = s.build()
@@ -1270,7 +1531,8 @@ return function(s)
 		return { mode = set }
 	end
 
-	-- PassiveTreeView's left click on node `id`: deallocate it (with what depends on it), or allocate the path to it;
+	-- PassiveTreeView's left click on node `id`: deallocate it (with what depends on it), or allocate the path to it (the one
+	-- traced by hand, `path`);
 	-- on another ascendancy's node, change to that ascendancy first (`{ confirm }` when that would reset the tree:
 	-- call again with `choice` "continue" to reset or "connect" to connect a start node of the class).
 	-- A mastery with effects answers `{ masteries }`: choose one with `tree.mastery`.
@@ -1369,6 +1631,7 @@ return function(s)
 			end
 		end
 		node = sp.nodes[node.id] or node
+		local traced = tracedTo(sp, node, a.path)
 		if node.path and not node.alloc then
 			if node.type == "Mastery" and node.masteryEffects then
 				return { masteries = masteryEffects(node) }
@@ -1379,17 +1642,19 @@ return function(s)
 			if options then
 				return { masteries = options, kind = node.isMultipleChoiceVariant and "variant" or "attribute" }
 			end
-			sp:AllocNode(node)
+			sp:AllocNode(node, traced)
 			changed()
 		end
 		return { done = true }
 	end
 
-	-- Chooses mastery effect `effect` for mastery `id`, allocating it, as TreeTab's mastery popup saves it.
+	-- Chooses mastery effect `effect` for mastery `id`, allocating it (by the path traced to it, `path`), as TreeTab's
+	-- mastery popup saves it.
 	function ops.mastery(a)
 		local tt = s.build().treeTab
 		local node = nodeOf(a.id)
 		local sp = spec()
+		local traced = tracedTo(sp, node, a.path)
 		if a.kind == "variant" then
 			local option = assert(node.options and node.options[tonumber(a.effect)], "no such choice")
 			assert(sp:SwitchVariantNode(node.id, option.effectId), "Path of Building did not take that choice")
@@ -1397,7 +1662,7 @@ return function(s)
 			if node.alloc then
 				sp:BuildAllDependsAndPaths()
 			else
-				sp:AllocNode(node)
+				sp:AllocNode(node, traced)
 			end
 			changed()
 			return { done = true }
@@ -1408,13 +1673,19 @@ return function(s)
 			sp.attributeIndex = index
 			node = sp.nodes[node.id] or node
 			if not node.alloc then
-				sp:AllocNode(node)
+				sp:AllocNode(node, traced)
 			end
 			changed()
 			return { done = true }
 		end
 		assert(node.type == "Mastery" and node.masteryEffects, "not a mastery")
-		tt:SaveMasteryPopup(node, { selValue = { id = tonumber(a.effect) } })
+		-- it takes the traced path from the viewer, and closes the popup it is called from: there is none here
+		local viewer, closePopup = tt.viewer, main.ClosePopup
+		local tracePath = viewer.tracePath
+		viewer.tracePath, main.ClosePopup = traced, function() end
+		local ok, err = pcall(tt.SaveMasteryPopup, tt, node, { selValue = { id = tonumber(a.effect) } })
+		viewer.tracePath, main.ClosePopup = tracePath, closePopup
+		assert(ok, err)
 		return { done = true }
 	end
 
@@ -1492,6 +1763,260 @@ return function(s)
 		specControl()
 		s.act(s.build().treeTab.controls.specSelect, tonumber(a.index))
 		return { done = true }
+	end
+
+	-- The build's trees as a whole, for the history: which there are, their names and the one in use. No undo state of
+	-- POB's holds them.
+	local function treesNow()
+		local tt = s.build().treeTab
+		local now = { list = { }, titles = { }, active = tt.activeSpec }
+		for i, tree in ipairs(tt.specList) do
+			now.list[i], now.titles[i] = tree, tree.title or false
+		end
+		return now
+	end
+
+	-- After the list of trees changed, as PassiveSpecListControl does: the item tab's drop-down of them, the loadouts.
+	local function treesChanged()
+		local b = s.build()
+		local tt = b.treeTab
+		tt.modFlag = true
+		b.modFlag = true
+		local names = { }
+		for i, tree in ipairs(tt.specList) do
+			names[i] = tree.title or "Default"
+		end
+		local drop = b.itemsTab.controls.specSelect
+		if drop then
+			drop:SetList(names)
+			drop.selIndex = tt.activeSpec
+		end
+		tt.activeCompareSpec = math.min(tt.activeCompareSpec or 1, #tt.specList)
+		if b.SyncLoadouts then
+			b:SyncLoadouts()
+		end
+	end
+
+	local function putTrees(state)
+		local b = s.build()
+		local tt = b.treeTab
+		for i = #tt.specList, 1, -1 do
+			tt.specList[i] = nil
+		end
+		for i, tree in ipairs(state.list) do
+			tt.specList[i] = tree
+			tree.title = state.titles[i] or nil
+		end
+		if b.spec ~= state.list[state.active] then
+			tt:SetActiveSpec(state.active)
+		else
+			tt.activeSpec = state.active
+		end
+		treesChanged()
+	end
+
+	-- Runs `f`, which changes the list of trees: one change of the build's history.
+	local function changeTrees(f)
+		local before = treesNow()
+		local ok, res = pcall(f, s.build().treeTab)
+		if not ok then
+			putTrees(before)
+			error(res, 0)
+		end
+		treesChanged()
+		local after = treesNow()
+		s.history.record(function()
+			putTrees(before)
+		end, function()
+			putTrees(after)
+		end)
+		return res or { done = true }
+	end
+
+	local function titleOf(text)
+		local title = tostring(text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+		assert(title ~= "", "a tree needs a name")
+		return title
+	end
+
+	local function treeAt(tt, index)
+		return assert(tt.specList[tonumber(index)], "no such tree")
+	end
+
+	-- POB's classes are made with new("Class"):Class(...) in newer POBs, and new("Class", ...) in older ones.
+	local function newTree(b, version)
+		local class = common.classes and common.classes.PassiveSpec
+		if class and rawget(class, "PassiveSpec") then
+			return new("PassiveSpec"):PassiveSpec(b, version)
+		end
+		return new("PassiveSpec", b, version)
+	end
+
+	-- A new, empty tree `{ name }` of the class in use (PassiveSpecListControl's "New"), then in use.
+	function ops.specNew(a)
+		local title = titleOf(a.name)
+		return changeTrees(function(tt)
+			local b = s.build()
+			local tree = newTree(b, latestTreeVersion)
+			tree.title = title
+			tree:SelectClass(b.spec.curClassId)
+			tree:SelectAscendClass(b.spec.curAscendClassId)
+			if tree.SelectSecondaryAscendClass and b.spec.curSecondaryAscendClassId then
+				tree:SelectSecondaryAscendClass(b.spec.curSecondaryAscendClassId)
+			end
+			table.insert(tt.specList, tree)
+			tt:SetActiveSpec(#tt.specList)
+		end)
+	end
+
+	-- A copy `{ name }` of tree `{ index }` ("Copy"), then in use.
+	function ops.specCopy(a)
+		local title = titleOf(a.name)
+		return changeTrees(function(tt)
+			local from = treeAt(tt, a.index)
+			local tree = newTree(s.build(), from.treeVersion)
+			tree.title = title
+			tree.jewels = copyTable(from.jewels)
+			local state = from:CreateUndoState()
+			-- POB's undo state leaves the secondary ascendancy out (service.lua `stateOf`)
+			state.secondaryAscendClassId = state.secondaryAscendClassId or from.curSecondaryAscendClassId
+			tree:RestoreUndoState(state)
+			if tree.BuildClusterJewelGraphs then
+				tree:BuildClusterJewelGraphs()
+			end
+			table.insert(tt.specList, tonumber(a.index) + 1, tree)
+			-- the tree in use may have moved down
+			tt.activeSpec = isValueInArray(tt.specList, s.build().spec) or tt.activeSpec
+			tt:SetActiveSpec(tonumber(a.index) + 1)
+		end)
+	end
+
+	function ops.specRename(a)
+		local title = titleOf(a.name)
+		return changeTrees(function(tt)
+			treeAt(tt, a.index).title = title
+		end)
+	end
+
+	-- Deletes tree `{ index }`; POB keeps the last one.
+	function ops.specDelete(a)
+		return changeTrees(function(tt)
+			local index = tonumber(a.index)
+			treeAt(tt, index)
+			assert(#tt.specList > 1, "the build's last tree stays")
+			table.remove(tt.specList, index)
+			if index == tt.activeSpec then
+				tt:SetActiveSpec(math.max(1, index - 1))
+			else
+				tt.activeSpec = isValueInArray(tt.specList, s.build().spec)
+			end
+		end)
+	end
+
+	-- Moves tree `{ index }` to place `{ to }`.
+	function ops.specMove(a)
+		return changeTrees(function(tt)
+			local tree = treeAt(tt, a.index)
+			treeAt(tt, a.to)
+			table.remove(tt.specList, tonumber(a.index))
+			table.insert(tt.specList, tonumber(a.to), tree)
+			tt.activeSpec = isValueInArray(tt.specList, s.build().spec)
+		end)
+	end
+
+	-- Frees every passive of the tree in use, or (`{ tattoos = true }`) takes its tattoos away (TreeTab's reset popup).
+	function ops.reset(a)
+		local b = s.build()
+		local sp, tt = b.spec, b.treeTab
+		if a.tattoos then
+			for id, node in pairs(copyTable(sp.hashOverrides, true)) do
+				if node.isTattoo then
+					tt:RemoveTattooFromNode(sp.nodes[id])
+				end
+			end
+			tt.modFlag = true
+		else
+			sp:ResetNodes()
+			sp:BuildAllDependsAndPaths()
+		end
+		changed()
+		return { done = true }
+	end
+
+	-- The class drop-down of POB's header: class `{ id }`; `{ confirm }` when that would reset the tree: call again with
+	-- `choice` "continue" or "connect".
+	function ops.class(a)
+		local b = s.build()
+		local sp = b.spec
+		local id = tonumber(a.id)
+		local class = assert(sp.tree.classes[id], "no such class")
+		if id == sp.curClassId then
+			return { done = true }
+		end
+		if sp:CountAllocNodes() ~= 0 and not sp:IsClassConnected(id) and a.choice ~= "continue" then
+			if a.choice ~= "connect" then
+				return { confirm = {
+					title = "Class Change",
+					text = "Changing class to " .. class.name .. " will reset your passive tree.\nThis can be avoided by connecting one of the " .. class.name .. " starting nodes to your tree.",
+					continue = "Continue",
+					connect = "Connect Path",
+				} }
+			elseif not sp:ConnectToClass(id) then
+				return { done = false }
+			end
+		end
+		sp:SelectClass(id)
+		sp:SetWindowTitleWithBuildClass()
+		changed()
+		return { done = true }
+	end
+
+	-- The ascendancy drop-downs: `{ id }`, 0 for none; `secondary`: PoE1's second one.
+	function ops.ascend(a)
+		local sp = spec()
+		local id = tonumber(a.id)
+		if a.secondary then
+			sp:SelectSecondaryAscendClass(id)
+		else
+			assert(sp.curClass.classes[id], "no such ascendancy")
+			sp:SelectAscendClass(id)
+		end
+		sp:SetWindowTitleWithBuildClass()
+		changed()
+		return { done = true }
+	end
+
+	-- The tree in use as a link (TreeTab's "Export Tree"): `official` when it opens on the game's own site.
+	function ops.link()
+		local sp = spec()
+		local url = treeVersions[sp.treeVersion] and treeVersions[sp.treeVersion].url
+		return { url = sp:EncodeURL(url), official = type(url) == "string" and url ~= "" }
+	end
+
+	-- The tree of a link (`{ link, name }`) as a new one, then in use: TreeTab's "Import Tree" popup, filled in and
+	-- pressed, with its own message when it cannot read the link. A PoEURL link leads to the tree's own only through the
+	-- network, by a script POB runs in its window: refused.
+	function ops.linkImport(a)
+		local title = titleOf(a.name)
+		local link = tostring(a.link or ""):gsub("%s", "")
+		assert(link ~= "", "a tree link is needed")
+		assert(not link:match("poeurl%.com/"), "PoEURL links are not read here: open it in a browser and copy the address it leads to")
+		return changeTrees(function(tt)
+			local count = #tt.specList
+			inPopup(function()
+				tt:OpenImportPopup()
+			end, function(popup)
+				local c = popup.controls
+				c.name.buf, c.edit.buf = title, link
+				local before = #main.popups
+				c.import.onClick()
+				if #tt.specList == count then
+					local message = c.msg.label or ""
+					error((message:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")), 0)
+				end
+				return before
+			end)
+		end)
 	end
 
 	return ops

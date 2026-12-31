@@ -6,15 +6,16 @@
 //
 // Motion inventory:
 // - Searching: the progress bar grows with the candidates tried (GROW, 360 ms).
-// - The best links: Rows wash on hover and press (WASH, 120 ms); the chosen one stays lit.
+// - The best links: cards wash on hover and press (WASH, 120 ms); the chosen one has the brass edge.
 // All transitions carry `motion-reduce:` through the ui layer.
 import { cleanup, effect, signal, View } from "nsh";
 import { later } from "../../../ui/later";
-import { Button, Checkbox, Empty, Icon, NumberField, ProgressBar, Row, Text, toast } from "../../../ui";
-import { GameArt } from "../../art";
+import { Button, Checkbox, Empty, Icon, NumberField, ProgressBar, Text, toast } from "../../../ui";
+import { Diamond, Plate, SectionTitle } from "../../../ui/motif";
 import { t, tr } from "../../i18n";
 import { change, pob } from "../../session";
-import { askWaits, type Attr, GEM_TEXT, type Waits, waitsText } from "./data";
+import { arr, askWaits, type Attr, fill, resourceName, s as say, type Waits, waitsText } from "./data";
+import { GemSocket, GROOVE, GROOVE_SHADOW, SocketName } from "./SupportLine";
 
 type Slot = { slot: number; id?: string; name: string; attr: Attr; enabled: boolean };
 type Cost = { resource: string; text: string };
@@ -57,7 +58,6 @@ type Step = {
   progress?: { done: number; total: number; pass: number; slot: number | null };
 };
 
-const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ""));
 const toneOf = (delta: number) => (delta > 0 ? "positive" : delta < 0 ? "negative" : "muted");
 
 export function LinkSearch(props: { group: number; supports: Slot[]; field: string; fieldLabel: string; onApplied: () => void; onClose: () => void }) {
@@ -73,7 +73,7 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
   const result = signal<GroupResult | null>(null);
   const chosen = signal(0);
   const failed = signal("");
-  const applying = signal(false);
+  const applying = signal(-1);
 
   let asks = 0;
   const ask = async (group: number, field: string, slots: number[]) => {
@@ -145,18 +145,17 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
     if (progress()) stop();
   });
 
-  const apply = async () => {
-    const r = result();
-    const alt = r?.alternatives[chosen()];
-    if (!r || !alt) return;
-    applying.set(true);
+  const apply = async (i: number) => {
+    const alt = result()?.alternatives[i];
+    if (!alt || applying() >= 0) return;
+    applying.set(i);
     try {
       await change("gems.applyLink", { group: props.group, gems: alt.gems.map((g) => ({ slot: g.slot, id: g.id })) });
       toast(fill(t("gemOptLinkApplied"), { count: alt.gems.length }));
       props.onApplied();
       props.onClose();
     } finally {
-      applying.set(false);
+      applying.set(-1);
     }
   };
 
@@ -172,14 +171,14 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
     released.set(free);
   };
 
-  // the slots of the chosen link: the group's supports, each with the gem it would hold
-  const shown = () => {
+  // the slots of link `i`: the group's supports, each with the gem it would hold
+  const slotsOf = (i: number) => {
     const r = result();
-    const alt = r?.alternatives[chosen()];
+    const alt = r?.alternatives[i];
     if (!r) return [];
-    return r.slots.map((s) => {
+    return arr(r.slots).map((s) => {
       const to = alt?.gems.find((g) => g.slot === s.slot);
-      return { ...s, to: to ?? s.from, changed: !!to, gain: chosen() === 0 ? s.gain : undefined };
+      return { ...s, to: to ?? s.from, changed: !!to, gain: i === 0 ? s.gain : undefined };
     });
   };
 
@@ -194,8 +193,8 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
         <View class="gap-0.5">
           <Each of={props.supports}>
             {(g) => (
-              <View class="min-h-8 flex-row items-center gap-2 rounded-sm border-b border-border px-2" classList={{ "opacity-50": !g().enabled }}>
-                <GemLabel name={g().name} attr={g().attr} />
+              <View class="min-h-10 flex-row items-center gap-2 border-b border-border/60 px-2" classList={{ "opacity-50": !g().enabled }}>
+                <SocketName name={g().name} attr={g().attr} />
                 <View class="flex-1">
                   <WaitsNote waits={waits().get(g().slot)} />
                 </View>
@@ -217,7 +216,7 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
         <View class="flex-1" />
         <If
           when={progress()}
-          else={<Button variant="primary" icon="sparkles" label={t("gemOptLinkRun")} disabled={!props.supports.length || applying()} onPress={() => void run()} />}
+          else={<Button icon="sparkles" label={t("gemOptLinkRun")} disabled={!props.supports.length || applying() >= 0} onPress={() => void run()} />}
         >
           <Button variant="default" icon="x" label={t("gemOptLinkStop")} onPress={stop} />
         </If>
@@ -249,22 +248,64 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
               when={r().alternatives.length}
               else={<Empty icon="search" title={t("gemOptLinkNone")} description={t("gemOptLinkNoneHint")} />}
             >
+              {/* the best whole links POB calculated in full, each as the rail it would be */}
+              <SectionTitle title={t("gemOptLinkBest")} />
+              <View class="gap-1.5">
+                <Each of={r().alternatives.map((_, i) => i)}>
+                  {(i) => (
+                    <If when={r().alternatives[i()]}>
+                      {(alt) => (
+                        <View class="flex-row items-center gap-3">
+                          <Plate
+                            chosen={chosen() === i()}
+                            onChoose={() => chosen.set(i())}
+                            label={`${alt().pct}: ${slotsOf(i())
+                              .map((x) => tr(x.to.name))
+                              .join(", ")}`}
+                            class="min-w-0 flex-1 flex-row items-center gap-4 px-3 py-2"
+                          >
+                            <LinkRail slots={slotsOf(i())} />
+                            <View class="flex-1" />
+                            <View class="items-end">
+                              <Text variant="mono" tone={toneOf(alt().delta)} class={i() === 0 ? "text-xl" : "text-base"}>
+                                {alt().pct}
+                              </Text>
+                              <Text variant="mono" tone="muted">
+                                {alt().text}
+                              </Text>
+                            </View>
+                          </Plate>
+                          <Button
+                            variant={i() === 0 ? "primary" : "default"}
+                            label={t("gemOptApply")}
+                            tooltip={t("gemOptLinkApply")}
+                            busy={applying() === i()}
+                            disabled={applying() >= 0}
+                            onPress={() => void apply(i())}
+                          />
+                        </View>
+                      )}
+                    </If>
+                  )}
+                </Each>
+              </View>
+
               {/* before → after of the chosen link */}
               <Totals r={r()} alt={r().alternatives[chosen()]} fieldLabel={props.fieldLabel} />
-              <View class="gap-0.5">
-                <Each of={shown()}>
+              <View>
+                <Each of={slotsOf(chosen())}>
                   {(s) => (
-                    <View class="min-h-8 flex-row items-center gap-2 rounded-sm border-b border-border px-2 py-1" classList={{ "opacity-50": !s().enabled }}>
-                      <View class="w-56 flex-row items-center gap-1">
-                        <GemLabel name={s().from.name} attr={s().from.attr} art={s().from.art} />
+                    <View class="min-h-10 flex-row items-center gap-2 border-b border-border/60 px-2 py-1" classList={{ "opacity-50": !s().enabled }}>
+                      <View class="w-56 flex-row items-center gap-1.5">
+                        <SocketName name={s().from.name} attr={s().from.attr} art={s().from.art} muted={s().changed} />
                         <If when={s().kept}>
                           <Icon name="lock" size="xs" tone="muted" />
                         </If>
                       </View>
                       <Icon name="arrow-right" size="xs" tone={s().changed ? "primary" : "muted"} />
                       <View class="flex-1">
-                        <If when={s().changed} else={s().waits ? <WaitsNote waits={s().waits} /> : <Text variant="caption" tone="muted">{"—"}</Text>}>
-                          <GemLabel name={s().to.name} attr={s().to.attr} art={s().to.art} />
+                        <If when={s().changed} else={s().waits ? <WaitsNote waits={s().waits} /> : <Text variant="caption" tone="muted">{say("noEffect")}</Text>}>
+                          <SocketName name={s().to.name} attr={s().to.attr} art={s().to.art} />
                         </If>
                       </View>
                       <If when={s().changed}>
@@ -285,34 +326,9 @@ export function LinkSearch(props: { group: number; supports: Slot[]; field: stri
                   )}
                 </Each>
               </View>
-
-              {/* the best whole links POB calculated in full */}
-              <If when={r().alternatives.length > 1}>
-                <Text variant="label" tone="muted">
-                  {t("gemOptLinkBest")}
-                </Text>
-                <View class="gap-0.5">
-                  <Each of={r().alternatives}>
-                    {(alt) => (
-                      <Row choose selected={r().alternatives.indexOf(alt()) === chosen()} onPress={() => chosen.set(r().alternatives.indexOf(alt()))}>
-                        <View class="flex-1 flex-row flex-wrap items-center gap-x-2">
-                          <Each of={alt().gems}>{(g) => <GemLabel name={g().name} attr={g().attr} art={g().art} small />}</Each>
-                        </View>
-                        <Text variant="mono" class="text-sm">
-                          {alt().text}
-                        </Text>
-                        <Text variant="mono" tone={toneOf(alt().delta)} class="w-16 text-right text-xs">
-                          {alt().pct}
-                        </Text>
-                      </Row>
-                    )}
-                  </Each>
-                </View>
-              </If>
             </If>
-            <View class="flex-row justify-end gap-2">
-              <Button variant="ghost" label={t("gemOptLinkDiscard")} disabled={applying()} onPress={() => result.set(null)} />
-              <Button variant="primary" label={t("gemOptLinkApply")} busy={applying()} disabled={!r().alternatives.length} onPress={() => void apply()} />
+            <View class="flex-row justify-end">
+              <Button variant="ghost" label={t("gemOptLinkDiscard")} disabled={applying() >= 0} onPress={() => result.set(null)} />
             </View>
           </View>
         )}
@@ -361,7 +377,7 @@ function Totals(props: { r: GroupResult; alt?: Alternative; fieldLabel: string }
         {(c) => (
           <View class="flex-row items-center gap-1.5">
             <Text variant="caption" tone="muted">
-              {tr(c().resource)}
+              {resourceName(c().resource)}
             </Text>
             <Text variant="mono" class="text-xs">
               {c().text}
@@ -373,16 +389,20 @@ function Totals(props: { r: GroupResult; alt?: Alternative; fieldLabel: string }
   );
 }
 
-function GemLabel(props: { name: string; attr: Attr; art?: string; small?: boolean }) {
-  const size = () => (props.small ? 16 : 20);
+/** A link as a rail: every slot's gem, a diamond on each that changes. */
+function LinkRail(props: { slots: { to: LinkGem; changed: boolean; enabled: boolean }[] }) {
   return (
-    <View class="flex-row items-center gap-1">
-      <View class="shrink-0 items-center justify-center" style={{ width: size(), height: size() }}>
-        <If when={props.name}>
-          <GameArt name={props.name} id={props.art} size={size()} />
-        </If>
-      </View>
-      <Text class={`truncate ${props.small ? "text-xs" : "text-sm"} ${GEM_TEXT[props.attr]}`}>{tr(props.name)}</Text>
+    <View class={`flex-row items-center gap-1.5 rounded-full border px-2 py-1.5 ${GROOVE}`} style={{ boxShadow: GROOVE_SHADOW }}>
+      <Each of={props.slots}>
+        {(s) => (
+          <View class="relative items-center">
+            <GemSocket name={s().to.name} art={s().to.art} attr={s().to.attr} size={38} off={!s().enabled} />
+            <If when={s().changed}>
+              <Diamond filled size={7} class="absolute -bottom-1" />
+            </If>
+          </View>
+        )}
+      </Each>
     </View>
   );
 }

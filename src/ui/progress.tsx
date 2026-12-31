@@ -10,8 +10,8 @@ export function ProgressBar(props: { value: number | null; class?: string; acces
       indeterminate={props.value === null}
       accessibilityLabel={props.accessibilityLabel}
       class={props.class}
-      trackClass="h-1.5 overflow-hidden rounded-full bg-muted"
-      indicatorClass={`h-full rounded-full bg-primary ${GROW} ${props.value === null ? "w-full animate-pulse" : ""}`}
+      trackClass="h-1 overflow-hidden rounded-[1px] bg-accent"
+      indicatorClass={`h-full bg-ring ${GROW} ${props.value === null ? "w-full animate-pulse" : ""}`}
     />
   );
 }

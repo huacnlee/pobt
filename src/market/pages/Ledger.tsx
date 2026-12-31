@@ -177,7 +177,7 @@ export function Ledger() {
     (ids) => itemIcons(ids.split(",")),
   );
   return (
-    <Page
+    <Page art="CarverVillageLoadingScreen"
       title={t("ledger.title")}
       subtitle={t("ledger.subtitle")}
       actions={<Button label={t("ledger.add")} icon="plus" size="sm" variant="outline" onPress={() => adding.set(true)} />}

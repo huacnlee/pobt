@@ -20,7 +20,7 @@ use super::names::{english_key, labeled, local_key, strip};
 use super::{Files, Store, BUNDLE};
 
 /// BaseItemTypes' name column, and Words' English and shown text (the same in both games).
-const BASE_NAME: usize = 32;
+pub const BASE_NAME: usize = 32;
 const WORD_ENGLISH: usize = 4;
 const WORD_TEXT: usize = 48;
 /// Words' list of unique items' names.

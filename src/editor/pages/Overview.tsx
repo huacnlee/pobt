@@ -1,27 +1,40 @@
 // The build editor's first tab: the build at a glance, as Path of Building calculates it (service/overview.lua). Its
-// header (class, level, main skill, POB's headline numbers as its sidebar formats them), what POB's data points out
-// that one press fixes (a weapon set unused, an empty jewel socket), the build's review (what is wrong with it,
-// worst first: overview/ReviewCard.tsx), the gear, skills and keystones linking to their pages, and sharing: the build
-// code, or POB's own Share to a site.
+// head (overview/Hero.tsx), what POB's data points out that one press fixes (a weapon set unused, an empty jewel
+// socket), the skills with their supports, the build's review (what is wrong with it, worst first:
+// overview/ReviewCard.tsx), and beside them the gear as the game's inventory shows it, growing with the window, the
+// largest hits it survives and its passives (overview/Side.tsx), each leading to its page.
 import { type JSX, resource, Scroll, signal, View } from "nsh";
-import { Badge, Button, Card, Empty, ErrorState, Icon, Skeleton, Text } from "../../ui";
+import { Badge, Button, Card, Empty, ErrorState, Icon, IconButton, Skeleton, Text } from "../../ui";
 import { page, type PageKey } from "../BuildEditor";
-import { ColoredText } from "../ColoredText";
+import { showTarget } from "../goto";
 import { t, tr } from "../i18n";
-import { build } from "../session";
-import { GameArt, GemIcon } from "../art";
+import { build, service } from "../session";
+import { GemIcon } from "../art";
 import { RefHover } from "../RefHover";
-import { ItemHover } from "./items/ItemHover";
-import { RARITY_TEXT } from "./items/ItemTip";
-import { PassiveHover } from "../PassiveHover";
-import { itemTitle, rarityOf, setWeaponSet } from "./items/data";
-import { type Hint, type Overview, readOverview, type Stat } from "./overview/data";
+import { setWeaponSet } from "./items/data";
+import { Equipment } from "./items/Equipment";
+import { type Hint, type Overview, readOverview } from "./overview/data";
+import { Hero } from "./overview/Hero";
 import { ReviewCard } from "./overview/ReviewCard";
+import { hitsTitle, MaxHits, Passives, passivesTitle } from "./overview/Side";
+import { Diamond } from "../../ui/ornament";
+import { SupportLine } from "./skills/SupportLine";
 
 const fill = (text: string, ...args: (string | number)[]) => args.reduce<string>((s, a, i) => s.replace(`{${i}}`, String(a)), text);
 
+/** Under this page width the gear goes below the skills; from it on, the gear's column has its share of the width (a
+ * little more on a wide window, where the skills have room to spare). */
+const WIDE = 860;
+const share = (width: number) => (width >= 1300 ? 0.44 : 0.41);
+/** The page's margins and the gap between its columns. */
+const PAD = 12;
+
 export function OverviewPage() {
   const bump = signal(0);
+  const width = signal(0);
+  const wide = () => width() >= WIDE;
+  const side = () => Math.round((width() - PAD * 2) * share(width()));
+  const column = () => (wide() ? side() : Math.max(0, width() - PAD * 2));
   const data = resource(
     // read while the page shows: POB recalculates on every change elsewhere too
     () => page() === "overview" && build.open() && `${build.revision()}:${bump()}`,
@@ -32,15 +45,24 @@ export function OverviewPage() {
       <If when={!data.error()} else={<ErrorState message={String((data.error() as Error)?.message ?? data.error())} onRetry={() => bump.update((n) => n + 1)} />}>
         <If when={data()} else={<Loading />}>
           {(o) => (
-            <Scroll class="flex-1" scrollbar>
-              <View class="gap-4 p-4">
-                <Head o={o()} />
-                <Hints o={o()} />
-                <ReviewCard />
-                <View class="flex-row gap-4">
+            <Scroll class="flex-1" scrollbar onLayout={(e) => width.set(e.bounds.size.width)}>
+              <View class={`gap-3 p-3 ${wide() ? "flex-row items-start" : ""}`}>
+                <View class={`gap-3 ${wide() ? "min-w-0 flex-1" : ""}`}>
+                  <Hero o={o()} />
+                  <Hints o={o()} />
+                  <Skills o={o()} width={wide() ? width() - PAD * 3 - side() : column()} />
+                  <ReviewCard />
+                </View>
+                <View class="gap-3" style={wide() ? { width: `${share(width()) * 100}%` as const } : undefined}>
                   <Gear o={o()} />
-                  <Skills o={o()} />
-                  <Keystones o={o()} />
+                  <If when={o().maxHits?.length}>
+                    <Glance title={hitsTitle()} to="calcs">
+                      <MaxHits list={o().maxHits!} />
+                    </Glance>
+                  </If>
+                  <Glance title={passivesTitle()} to="tree">
+                    <Passives o={o()} />
+                  </Glance>
                 </View>
               </View>
             </Scroll>
@@ -53,69 +75,10 @@ export function OverviewPage() {
 
 function Loading() {
   return (
-    <View class="gap-4 p-4">
-      <Skeleton class="h-28" />
-      <Skeleton class="h-20" />
+    <View class="gap-3 p-3">
+      <Skeleton class="h-72" />
       <Skeleton class="h-48" />
     </View>
-  );
-}
-
-/** A number of POB's: its label (translated), its value as POB formats it. */
-function Tile(props: { s: Stat; big?: boolean }) {
-  return (
-    <View class="min-w-32 gap-0.5 rounded-(--radius) border border-border bg-background/40 px-3 py-2">
-      <ColoredText text={`${props.s.color ?? "^7"}${tr(props.s.label)}`} raw class="text-xs truncate" />
-      <ColoredText text={props.s.value} raw class={`font-mono ${props.big ? "text-xl" : "text-base"}`} />
-    </View>
-  );
-}
-
-function Head(props: { o: Overview }) {
-  const sum = () => build.sidebar()?.summary;
-  const cls = () => {
-    const s = sum();
-    return tr(s?.ascendClassName && s.ascendClassName !== "None" ? s.ascendClassName : (s?.className ?? ""));
-  };
-  return (
-    <Card>
-      <View class="gap-3">
-        <View class="flex-row items-baseline gap-3">
-          <Text variant="display" tone="primary" class="truncate tracking-widest">
-            {sum()?.name ?? ""}
-          </Text>
-          <Text tone="muted" class="truncate">{`${cls()} · ${t("level")} ${sum()?.level ?? ""}`}</Text>
-          <View class="flex-1" />
-          <If when={props.o.points}>
-            <ColoredText text={props.o.points} raw class="shrink-0 font-mono text-xs" />
-          </If>
-        </View>
-        <If when={props.o.mainSkill.group || props.o.mainSkill.skill}>
-          <View class="flex-row items-center gap-2">
-            <Text variant="caption" tone="muted">
-              {t("ovMainSkill")}
-            </Text>
-            <Text class="truncate">{tr(props.o.mainSkill.group || props.o.mainSkill.skill)}</Text>
-            <If when={props.o.mainSkill.skill && props.o.mainSkill.skill !== props.o.mainSkill.group}>
-              <Badge label={tr(props.o.mainSkill.skill)} tone="primary" />
-            </If>
-          </View>
-        </If>
-        <View class="flex-row flex-wrap gap-2">
-          <Each of={props.o.headline} key={(s) => s.stat}>
-            {(s) => <Tile s={s()} big />}
-          </Each>
-          <Each of={props.o.defence} key={(s) => s.stat}>
-            {(s) => <Tile s={s()} />}
-          </Each>
-        </View>
-        <View class="flex-row flex-wrap gap-2">
-          <Each of={props.o.resists} key={(s) => s.stat}>
-            {(s) => <Tile s={s()} />}
-          </Each>
-        </View>
-      </View>
-    </Card>
   );
 }
 
@@ -173,15 +136,10 @@ function Hints(props: { o: Overview }) {
   );
 }
 
-/** A card of the at-a-glance row: its title leads to its page. */
-function Glance(props: { title: string; to: PageKey; children: JSX.Element }) {
+/** A card of what the build is made of: how many at its title's end, then the way to its page. */
+function Glance(props: { title: string; count?: string; to: PageKey; children: JSX.Element }) {
   return (
-    <Card
-      title={props.title}
-      class="flex-1"
-      bodyClass="p-1"
-      actions={<Button label={t("open")} size="sm" variant="ghost" trailingIcon="arrow-right" onPress={() => page.set(props.to)} />}
-    >
+    <Card title={props.title} count={props.count} bodyClass="" actions={<IconButton icon="external-link" size="sm" label={`${t("open")}: ${props.title}`} onPress={() => page.set(props.to)} />}>
       {props.children}
     </Card>
   );
@@ -189,53 +147,54 @@ function Glance(props: { title: string; to: PageKey; children: JSX.Element }) {
 
 function None() {
   return (
-    <Text tone="muted" variant="caption" class="p-2">
+    <Text tone="muted" variant="caption" class="p-3">
       {t("ovNone")}
     </Text>
   );
 }
 
 function Gear(props: { o: Overview }) {
+  const gear = () => props.o.gear.filter((g) => !g.jewel);
   return (
-    <Glance title={t("ovGear")} to="items">
-      <If when={props.o.gear.length} else={<None />}>
-        <View>
-          <Each of={props.o.gear} key={(g) => g.slot}>
-            {(g) => (
-              <ItemHover id={g().id} rarity={rarityOf(g().rarity)} slot={g().slot} class="min-h-7 flex-row items-center gap-2 px-2">
-                <Text variant="caption" tone="muted" class="w-20 truncate">
-                  {tr(g().label)}
-                </Text>
-                <GameArt name={g().title ?? g().name} base={g().base} unique={rarityOf(g().rarity) === "unique"} size={22} />
-                <Text class={`flex-1 text-sm truncate ${RARITY_TEXT[rarityOf(g().rarity)]}`}>{itemTitle(g())}</Text>
-              </ItemHover>
-            )}
-          </Each>
-        </View>
-      </If>
+    <Glance title={t("ovGear")} count={String(gear().length)} to="items">
+      <Equipment
+        game={service.game() ?? "poe1"}
+        cells={gear().map((g) => ({ slot: g.slot, label: g.label, item: g, sockets: g.sockets, flask: g.flask }))}
+        weaponSet={props.o.weaponSet ?? 1}
+        weaponSets={props.o.weaponSets}
+        onWeaponSet={(set) => void setWeaponSet(set)}
+        onPress={(slot) => (page.set("items"), showTarget({ page: "items", slot }))}
+      />
     </Glance>
   );
 }
 
-function Skills(props: { o: Overview }) {
+function Skills(props: { o: Overview; width: number }) {
+  // the main skill first, then POB's order; side by side where there is room for two
+  const list = () => [...props.o.skills].sort((a, b) => Number(b.main) - Number(a.main));
+  const two = () => props.width >= 820;
   return (
-    <Glance title={tr("Skills")} to="skills">
-      <If when={props.o.skills.length} else={<None />}>
-        <View>
-          <Each of={props.o.skills} key={(s) => s.index}>
+    <Glance title={tr("Skills")} count={String(list().length)} to="skills">
+      <If when={list().length} else={<None />}>
+        <View class="flex-row flex-wrap">
+          <Each of={list()} key={(s) => s.index}>
             {(s) => (
-              // the gem's card, as the Skills page's and the breakdowns' gems have it
-              <RefHover of={s().skill ? { kind: "skill", id: s().skill! } : undefined} class="min-h-7 flex-row items-center gap-2 px-2 hover:bg-accent/60">
-                <View style={{ opacity: s().enabled ? 1 : 0.5 }}>
-                  <GemIcon name={s().gem} art={s().gemArt} size={22} />
+              <View class="flex-row items-center gap-2 border-b border-border/60 px-3 py-1.5" style={{ width: two() ? "50%" : "100%" }} classList={{ "opacity-50": !s().enabled }}>
+                {/* the names in a column of their own, each with its other gems right after it */}
+                <View class="w-52 min-w-0 shrink flex-row items-center gap-2">
+                  {/* the gem's card, as the Skills page's and the breakdowns' gems have it */}
+                  <RefHover of={s().skill ? { kind: "skill", id: s().skill! } : undefined} class="min-w-0 shrink">
+                    <View class="min-w-0 flex-row items-center gap-2">
+                      <GemIcon name={s().gem} art={s().gemArt} size={22} />
+                      <Text class={`shrink truncate ${s().main ? "font-semibold" : ""}`}>{tr(s().name)}</Text>
+                    </View>
+                  </RefHover>
+                  <If when={s().main}>
+                    <Badge label={t("ovMainMark")} tone="primary" />
+                  </If>
                 </View>
-                <Text class="flex-1 text-sm truncate" tone={s().enabled ? "default" : "muted"}>
-                  {tr(s().name)}
-                </Text>
-                <If when={s().main}>
-                  <Badge label={t("ovMainMark")} tone="primary" />
-                </If>
-              </RefHover>
+                <SupportLine supports={s().gems ?? []} />
+              </View>
             )}
           </Each>
         </View>
@@ -243,22 +202,3 @@ function Skills(props: { o: Overview }) {
     </Glance>
   );
 }
-
-function Keystones(props: { o: Overview }) {
-  return (
-    <Glance title={t("ovKeystones")} to="tree">
-      <If when={props.o.keystones.length} else={<None />}>
-        <View>
-          <Each of={props.o.keystones} key={(k) => k.id}>
-            {(k) => (
-              <PassiveHover id={k().id} name={k().name} class="min-h-7 flex-row items-center px-2">
-                <Text class="text-sm truncate">{tr(k().name)}</Text>
-              </PassiveHover>
-            )}
-          </Each>
-        </View>
-      </If>
-    </Glance>
-  );
-}
-

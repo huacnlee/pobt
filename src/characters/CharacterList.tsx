@@ -1,9 +1,10 @@
 // The build list's Characters: every account's characters of the game, each with the build made from it. One is opened
 // as a build, or its build updated, on a press; its other ways are in its menu.
 import { Clipboard, type ContextMenuEvent, Scroll, signal, View } from "nsh";
-import { Menu } from "nsh/desktop";
+import { ContextMenu, DropdownMenu, type Item } from "../ui/context-menu";
 import { accountLabel, accountStrings } from "../accounts";
 import { everyBuild, loadEveryBuild, usedAgo } from "../editor/BuildPicker";
+import { ClassThumb } from "../editor/ClassArt";
 import { language, t, tr } from "../editor/i18n";
 import { build, type Game } from "../editor/session";
 import { Button, confirm, Empty, IconButton, Text, toast } from "../ui";
@@ -19,7 +20,7 @@ export const adding = signal(false);
 
 const nameOf = (path: string) => path.replace(/^.*[\\/]/, "").replace(/\.xml$/i, "");
 
-function CharacterRow(props: { owned: Owned; made?: string; onOpen: () => void; onUpdate: () => void; onMenu: (at?: { x: number; y: number }) => void }) {
+function CharacterRow(props: { owned: Owned; made?: string; onOpen: () => void; onUpdate: () => void; menu: () => Item[] }) {
   const c = () => props.owned.character;
   const hover = signal(false);
   const mine = () => (reading()?.what === keyOf(props.owned) ? reading() : null);
@@ -29,20 +30,25 @@ function CharacterRow(props: { owned: Owned; made?: string; onOpen: () => void; 
       role="button"
       accessibilityLabel={c().name}
       onPress={() => (props.made ? props.onUpdate() : props.onOpen())}
-      onContextMenu={(e: ContextMenuEvent) => props.onMenu(e.pagePosition)}
+      onContextMenu={(e: ContextMenuEvent) => void ContextMenu.popup(props.menu(), e.pagePosition)}
       onMouseEnter={() => hover.set(true)}
       onMouseLeave={() => hover.set(false)}
-      class={`h-12 flex-row items-center gap-3 pr-3 pl-4 ${WASH}`}
-      style={{ backgroundColor: hover() ? "rgba(177,141,78,0.10)" : undefined }}
+      class={`h-12 flex-row items-center gap-3 pr-3 pl-3 ${WASH}`}
+      style={{ backgroundColor: hover() ? "rgba(255,255,255,0.05)" : undefined }}
       testID={`character-${c().name}`}
     >
+      <ClassThumb name={c().class} width={32} height={32} />
       <View class="min-w-0 flex-1">
         <Text class="truncate" style={{ fontFamily: BODY, fontSize: 14, color: C.text }}>
           {c().name}
         </Text>
-        <Text class="truncate" style={{ fontFamily: BODY, fontSize: 12, color: props.made ? C.gold : C.dim }}>
-          {props.made ? ch("madeInto", { name: nameOf(props.made) }) : ch("notYet")}
-        </Text>
+        <If when={props.made}>
+          {(made) => (
+            <Text class="truncate" style={{ fontFamily: BODY, fontSize: 12, color: C.muted }}>
+              {ch("madeInto", { name: nameOf(made()) })}
+            </Text>
+          )}
+        </If>
       </View>
       <Text class="w-36 truncate" style={{ fontFamily: BODY, fontSize: 13, color: C.gold }}>
         {tr(c().class ?? "")}
@@ -62,13 +68,13 @@ function CharacterRow(props: { owned: Owned; made?: string; onOpen: () => void; 
         <Button
           label={mine() ? mine()!.step || "…" : ch(props.made ? "update" : "open")}
           size="sm"
-          variant={props.made ? "primary" : "outline"}
+          variant="outline"
           busy={!!mine()}
           disabled={!!reading()}
           onPress={() => (props.made ? props.onUpdate() : props.onOpen())}
         />
       </View>
-      <IconButton icon="chevron-down" label={c().name} onPress={() => props.onMenu()} testID={`character-menu-${c().name}`} />
+      <DropdownMenu trigger={<IconButton icon="chevron-down" label={c().name} testID={`character-menu-${c().name}`} />} items={props.menu} />
     </View>
   );
 }
@@ -96,12 +102,12 @@ export function CharacterList(props: { game: Game; query: string; onOpened: () =
       failed(e);
       props.onListed();
     });
-  const menu = (o: Owned, at?: { x: number; y: number }) => {
+  const menu = (o: Owned): Item[] => {
     const path = made(o);
     const open = build.open() ? build.sidebar()?.summary.name : undefined;
     const shared = o.account.realm === "wegame";
-    void Menu.popup(
-      [
+    return [
+
         path ? { label: ch("update"), onSelect: () => then(updateBuildAt(path, linkTo(o))) } : null,
         { label: ch(path ? "openNew" : "open"), onSelect: () => then(openCharacter(o)) },
         open ? { label: ch("into", { name: open }), onSelect: () => then(importCharacter(o, { mode: "add", name: o.character.name, config: false })) } : null,
@@ -121,9 +127,7 @@ export function CharacterList(props: { game: Game; query: string; onOpened: () =
             if (await confirm({ title: ch(shared ? "forgetShared" : "forget"), description: `${accountLabel(o.account)}\n${ch("forgetBody")}`, action: accountStrings(language()).remove, destructive: true })) forgetAccount(o.account);
           },
         },
-      ],
-      at,
-    );
+      ];
   };
   return (
     <>
@@ -143,7 +147,7 @@ export function CharacterList(props: { game: Game; query: string; onOpened: () =
           <Each of={shown()} key={keyOf}>
             {(o) => {
               const path = () => made(o());
-              return <CharacterRow owned={o()} made={path()} onOpen={() => then(openCharacter(o()))} onUpdate={() => then(updateBuildAt(path()!, linkTo(o())))} onMenu={(at) => menu(o(), at)} />;
+              return <CharacterRow owned={o()} made={path()} onOpen={() => then(openCharacter(o()))} onUpdate={() => then(updateBuildAt(path()!, linkTo(o())))} menu={() => menu(o())} />;
             }}
           </Each>
         </Scroll>

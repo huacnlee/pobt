@@ -153,7 +153,7 @@ export function Watchlist() {
     toast(fired ? t("watch.fired", { n: fired }) : t("watch.checked"), "info");
   };
   return (
-    <Page
+    <Page art="SanctumArchives"
       title={t("watch.title")}
       subtitle={t("watch.subtitle", { n: watchlist().length })}
       actions={<Button label={t("watch.check")} icon="refresh-cw" size="sm" variant="outline" onPress={refresh} />}

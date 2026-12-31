@@ -5,7 +5,9 @@ import { effect, Scroll, signal, Text, View } from "nsh";
 import { later } from "./ui/later";
 import { Pob } from "pobt/native";
 import { appGame, appSettings } from "./app-settings";
-import { BODY, BrassButton, C, GoldCheckbox, Segmented, TextLink } from "./ui/launcher";
+import { BODY, BrassButton, C, DISPLAY, GoldCheckbox, Segmented, TextLink } from "./ui/launcher";
+import { LootScene } from "./filters-scene";
+import { language } from "./editor/i18n";
 import { Select } from "./ui";
 
 const labels = {
@@ -244,6 +246,15 @@ function Failure() {
   );
 }
 
+/** What the page is for, on its picture. */
+const PITCH: Record<string, [string, string]> = {
+  en: ["See what is worth picking up", "Valuable drops stand out, the rest stays quiet. Installed and kept up to date by POBT."],
+  "zh-rCN": ["值钱的，一眼就看到", "高价值掉落醒目提示，没用的自动隐藏。POBT 帮你安装，并随赛季更新。"],
+  "zh-rTW": ["值錢的，一眼就看到", "高價值掉落醒目提示，沒用的自動隱藏。POBT 幫你安裝，並隨賽季更新。"],
+  "ko-KR": ["값진 아이템이 한눈에", "값비싼 드롭은 돋보이게, 나머지는 조용하게. 설치와 업데이트는 POBT가 합니다."],
+};
+const pitch = () => PITCH[language() ?? "en"] ?? PITCH.en!;
+
 export function Filters() {
   const sources = signal<Source[]>([]);
   effect(() => {
@@ -261,8 +272,12 @@ export function Filters() {
   const current = () => (items().some((i) => i.value === chosen()) ? chosen() : items()[0].value);
   const source = () => sources().find((s) => s.id === current());
   return (
-    <Scroll class="flex-1" contentClass="p-6">
-      <View style={{ gap: 16 }}>
+    <Scroll class="flex-1">
+      <LootScene height={300}>
+        <Text style={{ fontFamily: DISPLAY, fontSize: 32, lineHeight: 40, fontWeight: "700", color: "#efe9dc" }}>{pitch()[0]}</Text>
+        <Text style={{ fontFamily: BODY, fontSize: 13, lineHeight: 20, color: C.gold }}>{pitch()[1]}</Text>
+      </LootScene>
+      <View style={{ gap: 16, paddingHorizontal: 24, paddingBottom: 24 }}>
         <View style={{ width: 480 }}>
           <Segmented items={items()} value={current()} onChange={(v) => chosen.set(v)} />
         </View>

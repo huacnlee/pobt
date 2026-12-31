@@ -3,7 +3,7 @@
 // sections of "### <area>" headings and "- " items (an item's lines after its first indented by two spaces).
 import { Scroll, signal, Text, View } from "nsh";
 import { language } from "./editor/i18n";
-import { Button, Empty, Modal, Row } from "./ui";
+import { Empty, Modal, Row } from "./ui";
 import notesEn from "../release-notes.md?url";
 import notesZh from "../release-notes.zh-CN.md?url";
 
@@ -83,12 +83,11 @@ export function ReleaseNotesHost() {
       onOpenChange={(on) => (on ? openReleaseNotes() : shown.set(false))}
       class="w-[960px]"
       title={strings().title}
-      footer={<Button variant="primary" label={strings().close} onPress={() => shown.set(false)} />}
     >
       <If when={!failed()} else={<Empty icon="triangle-alert" title={strings().failed} />}>
-        <View class="h-[600px] min-h-0 shrink flex-row border-t border-border">
+        <View class="-m-4 h-[640px] min-h-0 shrink flex-row">
           {/* the versions */}
-          <Scroll class="w-48 border-r border-border" contentClass="gap-0.5 py-2 pr-2" scrollbar>
+          <Scroll class="w-48 border-r border-border" contentClass="gap-0.5 p-2" scrollbar>
             <Each of={notes() ?? []} key={(r) => r.title}>
               {(r) => (
                 <Row selected={release()?.title === r().title} choose onPress={() => chosen.set(r().title)} label={r().title} testID="release-version">
@@ -98,11 +97,11 @@ export function ReleaseNotesHost() {
             </Each>
           </Scroll>
           {/* the version chosen; its scrollbar at the dialog's edge */}
-          <Scroll class="flex-1" style={{ marginRight: -16 }} contentClass="gap-4 py-3 pl-5 pr-5" scrollbar>
+          <Scroll class="flex-1" contentClass="gap-4 px-5 py-4" scrollbar>
             <If when={release()}>
               {(r) => (
                 <View class="gap-4" testID="release">
-                  <Text role="header" class="font-display text-lg tracking-wide text-primary">
+                  <Text role="header" class="text-lg tracking-wide text-primary">
                     {r().title}
                   </Text>
                   <Each of={r().areas}>

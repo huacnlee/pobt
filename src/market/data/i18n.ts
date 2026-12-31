@@ -4,6 +4,8 @@
 // Chinese shows.
 import { effect, locale, signal } from "nsh";
 import { t } from "nsh/i18n";
+import { tencentLeagueIn } from "../../editor/leagues";
+import ninjaNames from "../../editor/ninja/data/names.zh-CN.json";
 import namesUrl from "./names.zh-CN.json?url";
 
 export { t };
@@ -27,6 +29,22 @@ export const influenceLabel = (influence: string): string => wordsOr(`influence.
 
 /** Whether the app shows simplified Chinese now: Tencent's names are the China realm's. */
 export const isChinese = () => /^zh(-cn|-hans|$)/.test(locale().toLowerCase());
+
+/** The leagues' names in English by Tencent's Chinese ones, both games' (a name both have is the same league). */
+const englishLeagues = new Map(Object.values(ninjaNames).flatMap((game) => Object.entries(game.leagues).map(([en, zh]) => [zh, en] as const)));
+
+/** A league's name to show: Tencent's leagues are named in Chinese, and show in the words of the app's language when
+ * that is not Chinese. What a site is asked with stays the name it gave. Reactive. */
+export function leagueText(name: string): string {
+  if (/^zh/.test(locale().toLowerCase())) return name;
+  return tencentLeagueIn(name, {
+    season: (n) => t("market.tencentSeason", { n }),
+    standard: t("market.tencentStandard"),
+    ruthless: t("market.tencentRuthless"),
+    hardcore: t("market.tencentHardcore"),
+    named: (chinese) => englishLeagues.get(chinese),
+  });
+}
 
 const zhNames = signal<Record<string, string> | null>(null);
 let loading = false;

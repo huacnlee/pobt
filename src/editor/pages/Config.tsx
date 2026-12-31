@@ -8,8 +8,10 @@ import { ColoredText, plain } from "../ColoredText";
 import { type TipLine, TipLines } from "../PobTip";
 import { page } from "../BuildEditor";
 import { language, t, tr } from "../i18n";
-import { beforeSwitch, build, change, type Control, pob } from "../session";
+import { beforeLeaving } from "../saving";
+import { build, change, type Control, pob } from "../session";
 import { buildOverlay } from "../../pro/registry";
+import { CustomMods } from "./config/CustomMods";
 import { Scenes } from "./config/Scenes";
 import { onTarget } from "../goto";
 
@@ -65,6 +67,8 @@ function configView(data: ConfigData, f: Filter) {
     let count = 0;
     let heading: HeadingView | undefined;
     s.rows.forEach((row, i) => {
+      // the custom modifiers have a card of their own (config/CustomMods.tsx)
+      if (row.var === "customMods") return;
       if (!row.var) {
         heading = (f.showAll ? row.shownAll : row.shown) ? { kind: "heading", key: `h${i}`, label: row.label } : undefined;
         return;
@@ -110,8 +114,8 @@ const tips = signal<Record<string, TipLine[] | null>>({});
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 /** The typed options waiting on their timers, sent now. */
 const waiting = new Map<string, () => Promise<void>>();
-// another build shown: what was typed here goes to this one first
-beforeSwitch(async () => {
+// another build shown, a save, POBT quitting: what was typed here goes to this build first
+beforeLeaving(async () => {
   for (const now of [...waiting.values()]) await now();
 });
 
@@ -223,6 +227,9 @@ export function ConfigPage() {
                     </Each>
                   </View>
                 </Card>
+              </If>
+              <If when={!modOnly() && !q().trim()}>
+                <CustomMods />
               </If>
               <If when={columns()[0].length || columns()[1].length} else={<Empty class="flex-1" title={s("noMatch")} />}>
                 <View class="flex-row items-start gap-3">

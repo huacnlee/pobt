@@ -34,7 +34,7 @@ function Label(props: { icon?: IconName; dot?: string; class: string; classList:
     <If when={props.icon} else={plain()}>
       {(icon) => (
         <View class="flex-row items-center gap-1">
-          <Icon name={icon()} size="xs" tone="primary" />
+          <Icon name={icon()} size="xs" tone="gold" />
           <Text class={props.class} classList={props.classList}>
             {props.children}
           </Text>
@@ -54,8 +54,8 @@ export function Segmented<T extends string>(props: { items: TabItem<T>[]; value:
       <BaseTabs
         orientation="horizontal"
         accessibilityLabel={props.label}
-        class="h-7 flex-row rounded-(--radius) border border-border bg-muted p-0.5"
-        indicatorClass="inset-y-0.5 rounded-(--radius) border border-border bg-background"
+        class="h-[26px] flex-row rounded border border-input bg-background p-0.5"
+        indicatorClass="inset-y-0.5 rounded-[3px] border border-input bg-accent"
       >
         <Each of={props.items} key={(i: TabItem<T>) => i.value}>
           {(item: () => TabItem<T>) => (
@@ -63,7 +63,7 @@ export function Segmented<T extends string>(props: { items: TabItem<T>[]; value:
               selected={props.value === item().value}
               onPress={() => props.onChange(item().value)}
               testID={item().testID}
-              class="select-none justify-center rounded-(--radius) px-2.5 focus-visible:ring-2 focus-visible:ring-ring"
+              class="select-none justify-center rounded-[3px] px-2 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Label
                 icon={item().icon}
@@ -87,8 +87,8 @@ export function Tabs<T extends string>(props: { items: TabItem<T>[]; value: T; o
     <BaseTabs
       orientation="horizontal"
       accessibilityLabel={props.label}
-      class={`flex-row items-stretch gap-1 ${props.class ?? "h-9 border-b border-border"}`}
-      indicatorClass="bottom-0 mx-2 h-0.5 rounded-full bg-primary"
+      class={`flex-row items-stretch gap-1 ${props.class ?? "h-[30px] border-b border-border"}`}
+      indicatorClass="bottom-0 mx-2 h-px bg-primary"
     >
       <Each of={props.items} key={(i: TabItem<T>) => i.value}>
         {(item: () => TabItem<T>) => (
@@ -96,12 +96,12 @@ export function Tabs<T extends string>(props: { items: TabItem<T>[]; value: T; o
             selected={props.value === item().value}
             onPress={() => props.onChange(item().value)}
             testID={item().testID}
-            class={`mt-1 select-none justify-center rounded-t-(--radius) px-3 ${WASH} hover:bg-accent/60 focus-visible:bg-accent`}
+            class={`mt-1 select-none justify-center rounded-t px-2.5 ${WASH} focus-visible:bg-secondary`}
           >
             <Label
               icon={item().icon}
-              class={`text-sm ${WASH}`}
-              classList={{ "font-semibold text-foreground": props.value === item().value, "text-muted-foreground": props.value !== item().value }}
+              class={`text-xs ${WASH}`}
+              classList={{ "font-medium text-foreground": props.value === item().value, "text-muted-foreground": props.value !== item().value }}
             >
               {item().label}
             </Label>

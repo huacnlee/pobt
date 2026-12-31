@@ -52,7 +52,7 @@ export function RouteCard(props: RouteProps) {
   // as the map has them
   const areas = () => props.plan?.route?.flatMap((s) => [s.id, ...s.sides.map((x) => x.id)]) ?? act()?.areas ?? [];
   return (
-    <View class="rounded-(--radius) border border-border bg-card p-3" testID="leveling-route">
+    <View class="rounded-(--radius) border border-border p-3" testID="leveling-route">
       <Fold title={t("leveling.route")} testID="route-open">
         <View class="flex-row items-center gap-3 px-2">
           <Text class="flex-1 text-sm text-muted-foreground">{props.plan && props.here && props.plan.at >= 0 && !props.plan.followed ? t("leveling.notFollowed") : ""}</Text>

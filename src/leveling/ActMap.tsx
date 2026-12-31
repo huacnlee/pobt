@@ -122,7 +122,7 @@ export function ActCard(props: MapProps) {
           <>
             <Image src={src()} class="absolute" style={{ top: 0, left: 0, width: 480, height: 176 }} onError={() => dropArt(src())} />
             <View class="absolute items-center justify-center" style={{ top: 57, left: 150, width: 180, height: 24 }}>
-              <Text class="font-display text-lg leading-6 text-gold">{actName(props.act)}</Text>
+              <Text class="text-lg leading-6 text-gold">{actName(props.act)}</Text>
             </View>
             <View class="absolute items-center justify-center" style={{ top: 85, left: 60, width: 360, height: 34 }}>
               <Text class="line-clamp-2 text-center text-xs leading-4 text-banner-foreground">{about()}</Text>
@@ -359,7 +359,7 @@ function AreaCard(props: { at: OnMap }) {
       <View class="flex-row items-center gap-3">
         <Medallion campaign={props.at.campaign} facts={props.at.facts} id={props.at.id} visited={props.at.visited} size={52} />
         <View class="flex-1 gap-1">
-          <Text class="font-display text-lg text-popover-foreground">{props.at.name}</Text>
+          <Text class="text-lg text-popover-foreground">{props.at.name}</Text>
           <View class="flex-row flex-wrap items-center gap-1.5">
             <If when={standingName[props.at.standing]()}>{(s) => <Badge label={s()} tone={props.at.standing === "missed" ? "warning" : "primary"} />}</If>
             <If when={!area().town}>

@@ -28,7 +28,13 @@ return function(s)
 			if entry ~= "No Loadouts" and not entry:find("^%^7%^7") then
 				local l = find(b, entry)
 				if l then
+					-- what tells them apart: whose tree it is, how far it goes and of which version
+					local spec = b.treeTab and b.treeTab.specList[l.specId]
 					out[#out + 1] = {
+						className = spec and spec.curClassName or nil,
+						ascendClassName = spec and spec.curAscendClassName or nil,
+						points = spec and spec:CountAllocNodes() or nil,
+						version = spec and spec.treeVersion and spec.treeVersion:gsub("_ruthless.*", ""):gsub("_alternate.*", ""):gsub("_", ".") or nil,
 						name = entry,
 						title = (entry:gsub("%s*{[^}]*}$", "")),
 						specId = l.specId,

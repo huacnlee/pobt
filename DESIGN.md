@@ -1,19 +1,20 @@
 # POBT design
 
-POBT has two faces. The **launcher** (src/Launcher.tsx) is drawn in Path of Exile 2's own look — gold trim, plaques, the
-gate shader — with its art and colours inline, as it always was. The **build editor** (src/editor/) is POBT's own
-desktop interface over the official Path of Building, which runs with no window (ext/pobt-native/src/host/service.rs)
-and does every calculation: the editor shows POB's own numbers and text, never computes or formats a game number.
-Its look follows the launcher's (the gate behind its first screen, gold trim, Cinzel titles); its layout follows
-go-pob's screens; its detail, Path of Building's. The **market** (src/market/, a main tab) is POBT's own too: the
+POBT is a desktop interface of its own over the official Path of Building, which runs with no window
+(ext/pobt-native/src/host/service.rs) and does every calculation: POBT shows POB's own numbers and text, never computes or
+formats a game number. One look for every screen: one near-black ground, thin low lines, plain dark and compact controls,
+so that what is the game's own (a painting, a class's illustration, the gear on the game's equipment panel, the gems, the
+items and their tooltips) is what has colour and ornament. No ornament on panels: no gold frames, cut corners or lines down
+the left of a chosen row (the whole row lights). The game's pictures are read from the player's own client as POBT runs and
+drawn shapes stand in without one; none is shipped but the stash's (`assets/stash/`). The **market** (src/market/, a main tab) is POBT's own too: the
 market of each game and realm (poe.ninja's, Tencent's from poecurrency.top) and the trades worth making in it, drawn
 with the same controls as the build editor, under the same title bar.
 
-**The title bar** is every screen's: POBT, then the main tabs in the display face (Home, POB, Market,
-Price patch, Leveling, Atlas tree, POBT Pro's tools), the one shown lit with a gold rule under it; then the choices of the whole
+**The title bar** is every screen's: POBT, then the main tabs (Home, POB, Market,
+Price patch, Leveling, Atlas tree, POBT Pro's tools), the one shown lit with a rule under it; then the choices of the whole
 app as dropdowns (the game, the market's realm and league, the language) and Pro. A tab shown once stays made, hidden while
-another shows, so switching keeps where each was; nothing has a way back but the build editor's to its builds. The home
-and the build list draw the gate under the bar; the others start below it, on the solid bar.
+another shows, so switching keeps where each was; nothing has a way back but the build editor's to its builds. The home lies
+over one of the game's paintings, with the build used last to go on with.
 
 ## Targets
 
@@ -25,10 +26,13 @@ lists. Appearance is dark (`nsh.json`), the theme defines both.
 Colours live in `theme.json` (shadcn `cssVars`), never in screens:
 
 - Surfaces: `background`, `card`, `popover`, `sidebar`, `muted`, `accent`; lines `border`, `input`; focus `ring`.
-- Text: `foreground`, `muted-foreground`, `primary` (gold, for selection and emphasis).
+- Text: `foreground`, `muted-foreground`, `primary` (near-white: what is chosen, the main action); `gold` (the
+  brand, an ascendancy, keystones, Pro).
 - Meaning: `warning`, `positive`, `negative`, `destructive`.
 - Game roles: `gem-str|dex|int|white` (gem colours), `rarity-normal|magic|rare|unique`.
-- Fonts: `font-sans` (UI), `font-display` (Cinzel: titles), `font-mono` (numbers, codes).
+- Elements: `element-fire` red, `element-cold` a whitish ice, `element-lightning` blue, `element-chaos` violet.
+- Fonts: `font-sans` (UI), `font-display` (Alegreya, with Noto Serif SC for Chinese: the home, page titles and names alone),
+  `font-mono` (numbers, codes).
 - Radius: `--radius` 6pt; rounded-full for pills and switches.
 - The launcher's trim: `trim`, `trim-hi` (aged gold lines), `gold` and `jewel` (the rule's red jewel), for `src/ui/art.tsx`;
   `banner`, `banner-hi`, `banner-foreground`: the primary button's red banner; `chrome`: the solid title bar.
@@ -49,32 +53,32 @@ a dialog has a line under its title, fields share one frame.
 
 | Component | Look |
 | --- | --- |
-| `Button` | 28pt (`h-7`), `sm` with `text-xs`. `primary`: the red banner (`banner-hi → banner`), `trim-hi` edge brightening to `gold` on hover, label in Cinzel; `gold`: a `gold` edge on a faint `primary` wash, gold Cinzel label, for what must stand out but isn't the screen's action; `default` / `outline`: bordered `secondary`; `ghost`; `destructive`. An `icon` (and `trailingIcon`); `busy` turns a Spinner in its place; `selected` keeps a toggle lit; `tooltip` for one with only an icon |
+| `Button` | 26pt, `sm` with `text-xs`. `primary`: lit, for the screen's action; `default` / `outline`: bordered `secondary`; `ghost`; `destructive`. An `icon` (and `trailingIcon`); `busy` turns a Spinner in its place; `selected` keeps a toggle lit; `tooltip` for one with only an icon |
 | `ButtonGroup` | A few actions of one kind as icon buttons in one 28pt frame (`secondary`, a rule between them), each named by its hint; a toolbar for the keyboard (Tab enters, arrows move) |
 | `IconButton`, `Hint`, `TooltipBubble` | 28pt (`sm` 24pt) square ghost with a 14pt icon, its label its hint; hints are a popover box after 500 ms, POPUP |
-| `Tabs`, `Segmented` | Tabs: 36pt, each tab 4pt under the top (its hover wash never meets the bar above), a rule under them, a 2pt gold underline sliding to the chosen one. Segmented: 28pt, a `muted` groove, the chosen pill `background` with a border, sliding. An item's `icon` (12pt, gold) goes before its name: a crown marks a POBT Pro page the account does not open |
-| `Card`, `Section`, `Separator`, `Badge` | Card: rounded, bordered `card`; with a `title`, a 36pt title row with a rule; `bodyClass` pads it (`p-3`). Section: a small muted group label over its content. Badge: a 20pt pill, its tone at 15% fill and 40% edge (`neutral`, `primary`, `warning`, `destructive`, `up`, `down`), with an optional icon |
-| `Row` | `min-h-8`, `rounded-sm`, hover `accent/60`, pressed and selected `accent`; `choose` chooses as the pointer goes down (a list's selection) |
+| `Tabs`, `Segmented` | Tabs: 36pt, each tab 4pt under the top (its hover wash never meets the bar above), a rule under them, a 2pt `primary` underline sliding to the chosen one. Segmented: 28pt, a `muted` groove, the chosen pill `background` with a border, sliding. An item's `icon` (12pt, gold) goes before its name: a crown marks a POBT Pro page the account does not open |
+| `Card`, `Section`, `Separator`, `Badge` | Card: rounded, bordered `card`; with a `title`, a 36pt title row a shade lighter (`muted`) with a rule: the title left; `count`, the fold's chevron and `actions` right; no ornament. `bodyClass` pads it (`p-3`). Section: a small muted group label over its content. Badge: a 20pt pill, its tone at 15% fill and 40% edge (`neutral`, `primary`, `warning`, `destructive`, `up`, `down`), with an optional icon |
+| `Row` | `min-h-8`, `rounded-sm`, hover `accent/60`, pressed `accent`, selected a `primary` tint (10%); `choose` chooses as the pointer goes down (a list's selection) |
 | `Input`, `TextArea`, `NumberField`, `Field`, `FieldRow` | 28pt, `border-input` on `background`, the border `ring` while focused; an input may start with an icon; a number's steppers stacked at its right end. Field: label above, hint or error under; FieldRow: label left, control right |
-| `Select`, `Menu` | A 28pt field; its popup opens 4pt below, never over it, as wide, `rounded-sm` options, the chosen one gold; searchable, grouped, or drawn by the caller |
-| `Switch`, `Checkbox`, `Slider` | 20×36 track turning gold; a 16pt box with its label (`hideLabel` in a table's cell); a 6pt track with a 14pt thumb |
-| `Modal`, `confirm` | 480pt (`class` for wider), `popover` with a border, Cinzel title and an optional line under it, actions at the end, `overlay` behind; all of it fades in. `confirm` asks before what cannot be undone |
-| `CommandPalette` | 640pt, the popover box near the window's top over `overlay`, fading in; a search field with its icon and a rule under it, rows under small muted headings, the one highlighted `accent` with its label gold, a muted line and the keys beside it at the right; how to use it in the footer |
+| `Select`, `Menu` | A 28pt field; its popup opens 4pt below, never over it, as wide, `rounded-sm` options, the chosen one `primary`; searchable, grouped, or drawn by the caller |
+| `Switch`, `Checkbox`, `Slider` | 20×36 track turning `primary`; a 16pt box with its label (`hideLabel` in a table's cell); a 6pt track with a 14pt thumb |
+| `Modal`, `confirm` | 480pt (`class` for wider), `popover` with a border, a title and an optional line under it, actions at the end, `overlay` behind; all of it fades in. `confirm` asks before what cannot be undone |
+| `CommandPalette` | 640pt, the popover box near the window's top over `overlay`, fading in; a search field with its icon and a rule under it, rows under small muted headings, the one highlighted `accent` with its label `primary`, a muted line and the keys beside it at the right; how to use it in the footer |
 | `Toaster`, `toast` | Bottom right, at most 380pt, a `trim-hi` edge (red for an error), square, a ringed check / cross / i; 3.5 s, an error 6 s; there only while one shows, so it takes no presses meant for what is under it |
-| `Empty`, `ErrorState`, `Skeleton` | A Cinzel title, a muted line, the trim-coloured icon of what is missing above; an error with Retry; placeholders breathing slowly |
+| `Empty`, `ErrorState`, `Skeleton` | A title, a muted line, the trim-coloured icon of what is missing above; an error with Retry; placeholders breathing slowly |
 | `Accordion` | Cards whose header washes like a Row, the chevron turning, the body springing open (`reveal`) |
-| `ProgressBar`, `Spinner` | 6pt round track, gold fill; a ring turning once in 800 ms |
+| `ProgressBar`, `Spinner` | 6pt round track, `primary` fill; a ring turning once in 800 ms |
 | `Text` | display, title, heading, body, label, caption, mono × default, muted, primary, warning, positive, negative, up, down, destructive |
 | `Icon` | Lucide's (nsh-icon), by name, in a tone, 12 / 14 / 16 / 20 / 32pt |
 | `HoverCard`, `Popover`, `Peek` | Path of Building's tooltips beside the pointer; a panel opened by a press; a card lined up with a canvas's spot. HoverCard's and `Hint`'s `game` variant draw no box: their content is the game's (below) |
-| `GameTip`, `GameTipPanel` | The game's own tooltip: `game-tip` near-black with a `game-tip-edge` gold edge, under POB's header art of the item's rarity (Assets/itemsheader*: ends kept, middle stretched) with the name in Cinzel; a panel of the same box beside it (an item's stat comparison) |
+| `GameTip`, `GameTipPanel` | The game's own tooltip: `game-tip` near-black with a `game-tip-edge` gold edge, under POB's header art of the item's rarity (Assets/itemsheader*: ends kept, middle stretched) with the name in the display face; its lines centred in it (`TipLines game`), a `GameRule` (gold, fading to both ends) between its parts, an item's picture at its foot; a panel of the same box beside it (an item's stat comparison) |
 | `Backdrop`, `Rule`, `Framed`, `Jewel` | The launcher's art: the gate dimmed, the gold rule with its jewel, the double trim, the jewel alone |
 
 **A build guide** (`src/leveling/BuildGuide.tsx`, its parts in `build-parts.tsx`; not in the app yet, read on the website) reads as an article, not as cards: a
-`Framed` head (the ascendancy's art at 216pt, the name in Cinzel at `text-4xl`, the promise in gold, its skills at 56pt,
+`Framed` head (the ascendancy's art at 216pt, the name in the display face at `text-4xl`, the promise in gold, its skills at 56pt,
 three facts), then a Segmented of its stages with a pin on the player's, and the one thing to do next in a gold frame. A
 stage opens with its part of the passive tree (the way it adds in `primary`, what is had in `trim`, the rest `border`,
-the passives it names as pictures), then parts titled in gold Cinzel with no box around them, in two columns that wrap to
+the passives it names as pictures), then parts titled in the display face, gold with no box around them, in two columns that wrap to
 one: gems as sockets edged in their colour (a skill square, a support round) joined by a `trim-hi` bar, a gold dot on a
 new one; the gear on an equipment sheet of 92pt places, what the stage asks for edged gold and the rest dimmed; the keys
 to press as 56pt keys. Every thing a text names has its picture (22pt) in the line, its name in the game's colour, and
@@ -129,6 +133,17 @@ steps (the operation in a column, the result under a rule), then the modifiers g
 Calcs page keeps its sections to a width read at a glance (at most four columns), a navigator of POB's groups on the
 left, and a pressed cell's breakdown in a panel on the right.
 
+**The overview** (`pages/Overview.tsx`). Its head lies beside the illustration of the build's ascendancy, a circle fading
+into the ground: the name in the display face, the main skill, the resistances by the game's icons of them, then the numbers
+the user chose. Under it the skills, each with its supports as round sockets in a row (`SupportLine`), and the build's check;
+beside it, or below on a narrow window, the gear, the largest hit survived of each type and the passives.
+
+**The gear** (`pages/items/Equipment.tsx`) is the game's own equipment panel (`src/ui/game/GearBoard.tsx`), the items whole in
+their slots with their sockets and what is in them; jewels in a bag under it. Weapon sets are tabs I / II over the weapons.
+
+**The passive tree** is recorded once and drawn by the GPU (`tree_gpu.rs`), so a pan or a zoom draws nothing again. Its tools
+are small bars over its edges.
+
 **Selection.** Every text that is not a control is selected and copied as a web page's (a drag, a double click for a
 word, a triple click for a paragraph, Ctrl+C, the right-click menu): each page, the sidebar, the market's pages, the
 atlas's panels, the launcher's overlays, a dialog's body and a pinned hover card is a `selectable` view. The controls
@@ -145,13 +160,16 @@ The Leveling page's medallions, faces, land, plates and paintings are Path of Ex
 client into the cache (`Pob.levelingArt`, asked for through `campaign-art.ts`); none is shipped, and POBT's icons stand
 in where there is no client, or the client has no such picture (the land of Acts 5 and 6, the faces of the bosses of
 Acts 4 to 6: the game's helm of a boss there).
+The illustrations of classes and ascendancies are those in the player's own Path of Building (`overview.portrait`,
+`overview.lineup`); without one (Path of Exile's Scion before her ascendancy) the panel is plain.
+
 
 ## POBT Pro
 
 Pro is shown where it helps, never in the way: no pop-up on a page, no nag after one is closed.
 
 - **Its screen** (src/pro/Pro.tsx, words in src/pro/offer.ts): the launcher's look (the gate behind, `PANEL`s, gold
-  Cinzel). A product page: "POBT PRO" with a crown, the headline and the promise in a line, the realms; then Pro's
+  names in the display face). A product page: "POBT PRO" with a crown, the headline and the promise in a line, the realms; then Pro's
   features in four groups (an icon in a trimmed square, the group's name, what it gets you in a line, its features in
   two columns, each named as its page is); then the free POBT beside Pro (a check, a dash, or how much). At the side
   the offer (the price and its terms exactly as the Pro server's /buy charges them, **Buy Pro** in brass opening /buy in
@@ -199,7 +217,7 @@ Everything has `motion-reduce:` off.
 
 Under POBT's solid title bar (back to where it was opened from; the market's state at its end), its sections are the
 build editor's page tabs: Market (opened first, the dearest items first), Prices, Opportunities, Watchlist, Stash, Ledger, Sales, Settings. A page has the build
-editor's header (48pt, `card`, the title in gold Cinzel) and ends, where it shows prices, on the line saying they
+editor's header (48pt, `card`, the title semibold) and ends, where it shows prices, on the line saying they
 change and that POBT is not affiliated with Grinding Gear Games.
 
 **Numbers first**: prices, profits and changes in tabular figures, right-aligned, the currency's picture after them

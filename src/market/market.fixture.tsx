@@ -7,7 +7,7 @@ import { MarketStatus, MarketView } from "./Shell";
 mount(() => (
   <View class="flex-1 bg-background">
     <View class="h-11 flex-row items-center gap-2.5 border-b border-trim-hi/20 bg-chrome px-5">
-      <Text class="font-display text-sm font-semibold tracking-[4px] text-gold">POBT</Text>
+      <Text class="text-sm font-semibold tracking-[4px] text-gold">POBT</Text>
       <View class="flex-1" />
       <MarketStatus />
     </View>

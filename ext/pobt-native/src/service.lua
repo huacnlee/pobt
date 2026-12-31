@@ -146,6 +146,87 @@ local function quietTree()
 end
 quietTree()
 
+-- POB reads its item databases (every unique, the rares' templates) a slice of some 20 ms in each frame of its window,
+-- from the first. The frames here are those a request asks for, so opening a build and each change waited for a slice
+-- more. They are taken out of the frames: read while no request is waiting (`__pobt_idle`, host/service.rs), or up to
+-- the database wanted as soon as anything reads one. Until one is read its fields are left out of it, so whatever
+-- looks for them, now and in every update of POB's, has it read first.
+local loadItems = main and main.onFrameFuncs and main.onFrameFuncs.LoadItems
+-- each database not read yet: what was taken out of it
+local unread = { }
+
+local function showItems()
+	for db, fields in pairs(unread) do
+		setmetatable(db, nil)
+		for k, v in pairs(fields) do
+			db[k] = v
+		end
+		unread[db] = nil
+	end
+end
+
+local itemsSlice
+local function hideItems()
+	for _, name in ipairs({ "uniqueDB", "rareDB", "visceraDB" }) do
+		local db = main[name]
+		if type(db) == "table" and db.loading then
+			local fields = { }
+			for k, v in pairs(db) do
+				fields[k] = v
+			end
+			for k in pairs(fields) do
+				db[k] = nil
+			end
+			unread[db] = fields
+			setmetatable(db, { __index = function(self, k)
+				if fields[k] == nil then
+					return nil
+				end
+				while unread[self] do
+					itemsSlice()
+				end
+				return rawget(self, k)
+			end })
+		end
+	end
+end
+
+-- POB's next slice; whether there are more. POB takes it off its frames' functions at the end: off a list of its own
+-- here, as one of the frames' may be what asked.
+function itemsSlice()
+	showItems()
+	if not loadItems then
+		return false
+	end
+	local frames = main.onFrameFuncs
+	local own = { LoadItems = loadItems }
+	main.onFrameFuncs = own
+	local ok, err = pcall(loadItems)
+	main.onFrameFuncs = frames
+	loadItems = ok and own.LoadItems or nil
+	if not ok then
+		ConPrintf("%s", "reading the item databases: " .. tostring(err))
+	end
+	if loadItems then
+		hideItems()
+	end
+	return loadItems ~= nil
+end
+
+if loadItems then
+	main.onFrameFuncs.LoadItems = nil
+	-- the lists of them in the items tab, which would read them to draw what no one sees
+	if not common.classes.ItemDBControl then
+		pcall(LoadModule, "Classes/ItemDBControl")
+	end
+	if common.classes.ItemDBControl then
+		common.classes.ItemDBControl.Draw = function() end
+	end
+	hideItems()
+end
+
+__pobt_idle = itemsSlice
+
 -- The build's history, for Undo and Redo across the whole build. Here each request is one step: the parts whose undo
 -- state it added (UndoHandler:AddUndoState: the items, skills, configuration and calcs tabs, each passive tree spec),
 -- and what a module did that no part undoes (history.record: a tree spec added). A new change clears what Redo had.

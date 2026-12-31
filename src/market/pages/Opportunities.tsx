@@ -1,5 +1,5 @@
 // The opportunities: trades worth making now, ranked, each with its risk; the arbitrage cycles under them.
-import { t } from "../data/i18n";
+import { leagueText, t } from "../data/i18n";
 import { cyclePath, opportunityTitle, phrase } from "../data/phrase";
 import { ItemArt } from "../ui/ItemArt";
 import { createMotion, List, resource, signal, Text, View } from "nsh";
@@ -27,7 +27,7 @@ function OpportunityCard(props: { item: Opportunity; divine: number; index: numb
         onPress={() => openOpportunity(props.item.id)}
         label={opportunityTitle(props.item)}
         testID={`opportunity-${props.index}`}
-        class="items-stretch rounded-(--radius) border border-border bg-card p-3"
+        class="items-stretch rounded-(--radius) border border-border p-3"
       >
         <ItemArt icon={props.icon} name={props.item.itemName} size={40} class="self-center" />
         <View class="flex-1 gap-2">
@@ -73,12 +73,12 @@ function Cycles(props: { file: OpportunitiesFile; icons?: Map<string, string> })
       <Text role="header" class="text-sm font-semibold text-foreground">
         {t("opp.cycles")}
       </Text>
-      <Text class="text-xs text-muted-foreground">
-        {t("opp.cyclesHint")}
-      </Text>
+      <If when={props.file.cycles.length}>
+        <Text class="max-w-3xl text-xs text-muted-foreground">{t("opp.cyclesHint")}</Text>
+      </If>
       <If
         when={props.file.cycles.length}
-        else={<Empty icon="repeat" title={t("opp.noCycles")} description={t("opp.noCyclesHint")} />}
+        else={<Empty title={t("opp.noCycles")} description={t("opp.noCyclesHint")} />}
       >
         <Accordion value={open()} onChange={(v) => open.set(v)}>
           <Each of={props.file.cycles} key={(c: Cycle) => c.id}>
@@ -114,10 +114,13 @@ export function Opportunities() {
     const max = risk() === "low" ? 0 : risk() === "medium" ? 1 : 2;
     return file.opportunities.filter((o) => (show() === "all" || o.type === show()) && RISK_ORDER[o.risk] <= max);
   };
+  /** Nothing of either kind: one line says so, with nothing to filter. */
+  const nothing = () => !!data() && !data()!.opportunities.length && !data()!.cycles.length;
+  const noneHint = () => (marketSource().key === "poe1" ? t("opp.noneHint") : t("opp.noTrades"));
   const subtitle = () => {
     const file = data();
     if (!file) return t("common.loading");
-    return t("common.updated", { league: file.league, ago: ago(file.at), divine: price(file.divine) });
+    return t("common.updated", { league: leagueText(file.league), ago: ago(file.at), divine: price(file.divine) });
   };
   return (
     <Page
@@ -126,7 +129,7 @@ export function Opportunities() {
       scroll={false}
       testID="page-opportunities"
       actions={
-        <>
+        <If when={data() && !nothing()}>
           <Segmented
             label={t("opp.type")}
             value={show()}
@@ -137,6 +140,8 @@ export function Opportunities() {
               { value: "cycle", label: t("opp.cycle") },
             ]}
           />
+          {/* a cycle has no risk of its own */}
+          <If when={show() !== "cycle"}>
           <Segmented
             label={t("opp.risk")}
             value={risk()}
@@ -147,12 +152,14 @@ export function Opportunities() {
               { value: "low" as const, label: t("opp.lowOnly") },
             ]}
           />
-        </>
+          </If>
+        </If>
       }
     >
       <If when={!data.error()} else={<ErrorState message={errorText(data.error())} detail={errorDetail(data.error())} onRetry={() => retry(data)} />}>
         <If when={data()} else={<View class="p-4"><SkeletonList rows={5} rowClass="h-24 rounded-(--radius-lg)" /></View>}>
           {(file) => (
+            <If when={!nothing()} else={<Empty class="flex-1 pb-24" title={t("opp.none")} description={noneHint()} />}>
             <List
               each={shown()}
               keyExtractor={(o) => o.id}
@@ -161,17 +168,14 @@ export function Opportunities() {
               header={<View class="h-3" />}
               empty={
                 <If when={show() !== "cycle"}>
-                  <Empty
-                    icon="sparkles"
-                    title={t("opp.none")}
-                    description={marketSource().key === "poe1" ? t("opp.noneHint") : t("opp.noTrades")}
-                  />
+                  <Empty title={t("opp.none")} description={noneHint()} />
                 </If>
               }
-              footer={<If when={show() !== "dip"}><Cycles file={file()} icons={icons()} /></If>}
+              footer={<If when={show() === "cycle" || (show() === "all" && file().cycles.length > 0)}><Cycles file={file()} icons={icons()} /></If>}
             >
               {(o, i) => <OpportunityCard item={o()} divine={file().divine} index={i()} icon={icons()?.get(o().itemId)} />}
             </List>
+            </If>
           )}
         </If>
       </If>

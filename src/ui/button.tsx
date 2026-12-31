@@ -1,36 +1,31 @@
-// Buttons: one look per variant, 28pt tall, on nsh/base's Button. The primary is gold trim on a faint gold wash, its
-// label in the display face (the launcher's red plaque is its own, PrimaryButton: red here stood out too much beside
-// the pages' other controls); `default` (and `outline`, which draws as it) the bordered secondary.
+// Buttons: plain solid fills in greys, one look per variant, on nsh/base's Button. `primary` is the light one; `gold`
+// (Pro's) and `destructive` differ by their words' colour alone.
 import { type JSX, Text, View } from "nsh";
 import { Button as BaseButton, type Placement, Toolbar, Tooltip } from "nsh/base";
+import { DropdownMenu, type Item as MenuEntry } from "./context-menu";
 import { windowDrag } from "./drag";
 import { Icon, type IconName, type Tone } from "./icon";
-import { POPUP, POPUP_END, POPUP_START, PRESS, WASH } from "./motion";
+import { POPUP, POPUP_END, POPUP_START, PRESS, RAISED, WASH } from "./motion";
 import { Spinner } from "./spinner";
 
 export type ButtonVariant = "primary" | "gold" | "default" | "outline" | "ghost" | "destructive";
-export type ButtonSize = "sm" | "md";
+export type ButtonSize = "sm" | "md" | "lg";
 
-const SECONDARY = { box: "border border-border bg-secondary hover:bg-accent active:bg-accent/80", text: "text-secondary-foreground", tone: "foreground" as Tone };
-
-const GOLD = {
-  box: "border border-gold/70 bg-primary/10 hover:border-gold hover:bg-primary/20 active:bg-primary/25",
-  text: "font-display font-semibold tracking-wide text-primary",
-  tone: "primary" as Tone,
-};
+const PLAIN = { box: "border border-input bg-secondary hover:bg-accent/70", text: "text-secondary-foreground", tone: "foreground" as Tone };
 
 const VARIANT: Record<ButtonVariant, { box: string; text: string; tone: Tone }> = {
-  primary: GOLD,
-  gold: GOLD,
-  default: SECONDARY,
-  outline: SECONDARY,
-  ghost: { box: "hover:bg-accent active:bg-accent/80", text: "text-foreground", tone: "foreground" },
-  destructive: { box: "border border-destructive/40 hover:bg-destructive/15 active:bg-destructive/25", text: "text-destructive", tone: "destructive" },
+  primary: { box: "border border-primary bg-primary hover:bg-primary/95", text: "text-primary-foreground", tone: "on-primary" },
+  gold: { ...PLAIN, text: "text-gold", tone: "gold" },
+  default: PLAIN,
+  outline: PLAIN,
+  ghost: { box: "border border-transparent hover:bg-secondary", text: "text-muted-foreground", tone: "muted" },
+  destructive: { ...PLAIN, text: "text-destructive", tone: "destructive" },
 };
 
 const SIZE: Record<ButtonSize, { box: string; text: string }> = {
-  sm: { box: "h-7 gap-1.5 px-2.5", text: "text-xs" },
-  md: { box: "h-7 gap-1.5 px-3", text: "text-sm" },
+  sm: { box: "h-[22px] gap-1 px-2", text: "text-[11px]" },
+  md: { box: "h-[26px] gap-1.5 px-2.5", text: "text-xs" },
+  lg: { box: "h-9 gap-2 px-5", text: "text-sm" },
 };
 
 /** A button: an icon and a label (or only an icon, its `tooltip` then saying what it does); `busy` turns a spinner
@@ -65,14 +60,15 @@ export function Button(props: {
       accessibilityLabel={props.accessibilityLabel ?? props.label ?? props.tooltip}
       testID={props.testID}
       tooltip={props.tooltip ? <TooltipBubble text={props.tooltip} /> : undefined}
-      class={`flex-row items-center justify-center select-none rounded-(--radius) ${s().box} ${v().box} ${WASH} ${PRESS} selected:bg-accent disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring ${props.class ?? ""}`}
+      class={`flex-row items-center justify-center select-none rounded ${s().box} ${v().box} ${WASH} ${PRESS} selected:bg-accent disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring ${props.class ?? ""}`}
+      style={props.variant === "ghost" ? undefined : RAISED}
     >
       <If when={props.busy}>
         <Spinner size="sm" />
       </If>
       <If when={props.busy ? undefined : props.icon}>{(name) => <Icon name={name()} size="sm" tone={v().tone} />}</If>
       <If when={props.label}>
-        <Text class={`${s().text} truncate ${props.plain ? v().text.replace(/font-S+|tracking-S+/g, "") : `font-medium ${v().text}`}`}>{props.label}</Text>
+        <Text class={`${s().text} truncate ${props.plain ? v().text.replace(/font-\S+|tracking-\S+/g, "") : `font-medium ${v().text}`}`}>{props.label}</Text>
       </If>
       <If when={props.trailingIcon}>{(name) => <Icon name={name()} size="sm" tone={v().tone} />}</If>
     </BaseButton>
@@ -100,8 +96,8 @@ export function IconButton(props: {
       accessibilityLabel={props.label}
       testID={props.testID}
       tooltip={<TooltipBubble text={props.label} />}
-      class={`items-center justify-center rounded-(--radius) hover:bg-accent active:bg-accent/80 selected:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 ${WASH} ${PRESS} ${
-        props.size === "sm" ? "size-6" : "size-7"
+      class={`items-center justify-center rounded hover:bg-secondary selected:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 ${WASH} ${PRESS} ${
+        props.size === "sm" ? "size-[22px]" : "size-[26px]"
       }`}
     >
       <Icon name={props.icon} size="sm" tone={props.tone ?? "muted"} />
@@ -123,7 +119,7 @@ export function Hint(props: {
     <Tooltip
       delay={props.delay ?? 500}
       placement={props.placement ?? "top"}
-      class={`${props.variant === "game" ? "max-w-[440px]" : "max-w-96 gap-1 rounded-(--radius) border border-border bg-popover px-2.5 py-2 shadow-lg"} ${POPUP}`}
+      class={`${props.variant === "game" ? "max-w-[440px]" : "max-w-96 gap-1 rounded border border-trim bg-popover px-2.5 py-2 shadow-lg"} ${POPUP}`}
       startingClass={POPUP_START}
       endingClass={POPUP_END}
       onOpenChange={(e) => e.open && props.onOpen?.()}
@@ -148,27 +144,35 @@ export function ButtonRow(props: { children: JSX.Element; class?: string }) {
 }
 
 /** A few actions of one kind side by side (new folder, new build): icon buttons in one frame, a rule between them, each
- * saying what it does in its hint. A toolbar for the keyboard and screen readers: Tab enters it, the arrows move along. */
+ * saying what it does in its hint. A toolbar for the keyboard and screen readers: Tab enters it, the arrows move along. One with
+ * a `menu` opens it under itself. */
 export function ButtonGroup(props: {
   label: string;
-  items: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; testID?: string }[];
+  items: { icon: IconName; label: string; onPress?: () => void; menu?: () => readonly MenuEntry[]; disabled?: boolean; testID?: string }[];
 }) {
   return (
-    <Toolbar accessibilityLabel={props.label} class="h-7 flex-row items-stretch overflow-hidden rounded-(--radius) border border-border bg-secondary">
+    <Toolbar accessibilityLabel={props.label} class="h-[26px] flex-row items-stretch overflow-hidden rounded border border-input bg-secondary">
       <Each of={props.items} key={(i) => i.label}>
-        {(item, index) => (
+        {(item, index) => {
+          const button = () => (
           <BaseButton
-            onPress={item().onPress}
+            onPress={item().menu ? undefined : item().onPress}
             disabled={item().disabled}
             accessibilityLabel={item().label}
             testID={item().testID}
             tooltip={<TooltipBubble text={item().label} />}
-            class={`w-8 items-center justify-center hover:bg-accent active:bg-accent/80 focus-visible:bg-accent disabled:opacity-50 ${WASH} ${PRESS}`}
+            class={`w-8 items-center justify-center hover:bg-accent/70 focus-visible:bg-accent disabled:opacity-50 ${WASH} ${PRESS}`}
             classList={{ "border-l border-border": index() > 0 }}
           >
             <Icon name={item().icon} size="sm" tone="foreground" />
           </BaseButton>
-        )}
+          );
+          return (
+            <If when={item().menu} else={button()}>
+              {(menu) => <DropdownMenu align="start" trigger={button()} items={menu()} />}
+            </If>
+          );
+        }}
       </Each>
     </Toolbar>
   );

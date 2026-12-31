@@ -1,13 +1,13 @@
 // The Tree page of POBT's build editor: the active passive tree of the build Path of Building holds
-// (service/tree.lua), drawn on one canvas, with POB's tree list, points and search. A click does what a click on POB's
+// (service/tree.lua), drawn on one canvas that fills the page, its controls floating over the edges: the build's trees and
+// class at the top left, the search at the top right, node power and planning at the bottom. A click does what a click on POB's
 // tree does (allocate the path, deallocate with dependants, change ascendancy, choose a mastery effect); the tooltip is
 // POB's own, stat changes included.
-import { computed, resource, Scroll, signal, View } from "nsh";
-import { Button, Empty, Row, Modal, Segmented, Text, Input, Icon } from "../../ui";
-import { ColoredText, plain } from "../ColoredText";
+import { computed, effect, keymap, resource, signal, untracked, View } from "nsh";
+import { Button, Empty, Row, Modal, ModalScroll, Segmented, Text, Icon } from "../../ui";
+import { plain } from "../ColoredText";
 import { t, tr } from "../i18n";
-import { PobControl } from "../PobControl";
-import { build, type Control, pob, reload } from "../session";
+import { build, pob, reload } from "../session";
 import { loadArt } from "./tree/art";
 import { type AscShift, buildModel, type Extra, loadGeometry, type TreeModel } from "./tree/model";
 import { tt } from "./tree/strings";
@@ -15,7 +15,11 @@ import { Timeless } from "./tree/Timeless";
 import { createPower, PowerBar, PowerPanel, PowerTools } from "./tree/Power";
 import { createPlan, PlanPanel, PlanTools } from "./tree/Plan";
 import { createRespec, RespecPanel, RespecTools } from "./tree/Respec";
-import { type Jewel, type TipLine, TreeView } from "./tree/TreeView";
+import { Bar } from "./tree/controls";
+import { createNodeMenu, type NodeChoices } from "./tree/NodeMenu";
+import { type Match, SearchBar, SearchResults } from "./tree/SearchBar";
+import { type Classes, SpecTools, type TreeOf } from "./tree/Specs";
+import { type Jewel, type TipLine, type TreeControls, TreeView } from "./tree/TreeView";
 import { buildOverlay } from "../../pro/registry";
 import { onTarget } from "../goto";
 
@@ -32,9 +36,14 @@ type TreeState = {
   ascShift?: AscShift | null;
   ascendancyName: string;
   secondary: string;
-  points: string;
-  pointsDetail: string;
-  specs: Control;
+  /** The build's trees in order, the one in use (1-based), and the classes there are. */
+  trees: TreeOf[];
+  activeTree: number;
+  classes: Classes;
+  ascendId: number;
+  secondaryId: number;
+  /** How many tattoos the tree has; absent on a game without them. */
+  tattoos?: number;
   search: string;
   matches: number[];
   extra: Extra;
@@ -68,9 +77,6 @@ type ClickAnswer = {
    * multiple-choice passive's kinds. */
   kind?: "attribute" | "variant";
 };
-
-/** How many search results the list shows. */
-const RESULTS = 60;
 
 /** `shown`: whether the page shows; it stays made when another does. */
 export function TreePage(props: { shown?: boolean }) {
@@ -106,17 +112,11 @@ export function TreePage(props: { shown?: boolean }) {
   // another build shown on the tree (src/pro/registry.ts), while the heat map, the tree compared, a plan and a respec do not show
   const overlay = () => (power.on() || power.compare() || plan.lit() || respec.lit() ? undefined : buildOverlay()?.tree);
   const tint = computed(() => {
-    const own = overlay()?.tint() ?? power.tint(alloc());
+    const own = overlay()?.tint() ?? undefined;
     const refunded = respec.tint();
     return refunded ? new Map([...(own ?? []), ...refunded]) : own;
   });
-  const lit = computed(() => {
-    const own = overlay()?.lit();
-    if (own) return own;
-    const lit = power.lit();
-    const planned = plan.lit() ?? respec.lit();
-    return lit === "all" || !planned ? lit : new Set([...lit, ...planned]);
-  });
+  const lit = computed(() => overlay()?.lit() ?? plan.lit() ?? respec.lit() ?? undefined);
   // PoE2's weapon set passives, drawn in their set's colour
   const weaponSets = computed(() => {
     const w = state()?.weaponSets;
@@ -142,21 +142,47 @@ export function TreePage(props: { shown?: boolean }) {
   // the tree does not queue a tooltip per node on POB's thread
   const asked = signal<number | null>(null);
   let hoverTimer: ReturnType<typeof setTimeout> | undefined;
-  const hover = (id: number | null) => {
+  const hover = (id: number | null, shift = false) => {
+    if (shift && id !== null) trace(id);
     hovered.set(id);
     clearTimeout(hoverTimer);
     if (id === null) asked.set(null);
     else hoverTimer = setTimeout(() => asked.set(id), 80);
   };
+  // a path traced by hand (Shift held): the passives from the tree out, each node come to added as POB adds it, one
+  // request after another
+  const traced = signal<number[]>([]);
+  let tracing = 0;
+  let steps: Promise<unknown> = Promise.resolve();
+  const trace = (id: number) => {
+    const run = tracing;
+    steps = steps.then(async () => {
+      if (run !== tracing) return;
+      try {
+        const answer = await pob<{ path: number[] }>("tree.trace", { id, path: untracked(traced) });
+        if (run === tracing) traced.set(answer.path);
+      } catch (e) {
+        build.error.set(String((e as Error).message ?? e));
+      }
+    });
+  };
+  const endTrace = () => {
+    tracing++;
+    if (untracked(traced).length) traced.set([]);
+  };
+  /** The path traced to `id`, when it ends there. */
+  const tracedTo = (id: number) => (traced().at(-1) === id ? traced() : undefined);
+
   const info = resource(
     () => {
       const id = asked();
-      return id === null ? undefined : `${id}:${build.revision()}`;
+      return id === null ? undefined : `${id}:${build.revision()}:${(tracedTo(id) ?? []).join(",")}`;
     },
     // POB failing to say shows why in the tooltip (after its title line, which the tooltip skips), not "calculating"
     (key) => {
-      const id = Number(key.split(":")[0]);
-      return pob<NodeInfo>("tree.node", { id }).catch(
+      const [node, , way] = key.split(":");
+      const id = Number(node);
+      return pob<NodeInfo>("tree.node", { id, path: way ? way.split(",").map(Number) : undefined }).catch(
         (e): NodeInfo => ({
           id,
           alloc: false,
@@ -180,7 +206,7 @@ export function TreePage(props: { shown?: boolean }) {
     if (i.alloc) return tt("clickDeallocate");
     if (!i.reachable) return tt("noPath");
     if (n.kind === "mastery" && i.masteries.length) return tt("clickChoose");
-    return tt("clickAllocate");
+    return `${tt("clickAllocate")} · ${tt("traceHint")}`;
   };
 
   // search: what is typed, sent to POB's search box as typing stops
@@ -195,6 +221,7 @@ export function TreePage(props: { shown?: boolean }) {
   const matches = computed(() => new Set(matchIds()));
   const search = (text: string) => {
     draft.set(text);
+    chosen.set(null);
     clearTimeout(timer);
     timer = setTimeout(async () => {
       try {
@@ -204,13 +231,13 @@ export function TreePage(props: { shown?: boolean }) {
       }
     }, 300);
   };
-  const results = computed(() => {
+  const results = computed<Match[]>(() => {
     const m = model();
     if (!m) return [];
     return matchIds()
       .map((id) => m.byId.get(id))
       .filter((n) => !!n)
-      .map((n) => ({ id: n!.id, name: n!.name }));
+      .map((n) => ({ id: n!.id, name: n!.name, allocated: alloc().has(n!.id) }));
   });
   const focus = signal<{ id: number; seq: number } | undefined>(undefined);
   const chosen = signal<number | null>(null);
@@ -219,43 +246,87 @@ export function TreePage(props: { shown?: boolean }) {
     focus.set({ id, seq: (focus()?.seq ?? 0) + 1 });
     hover(id);
   };
+  /** Goes to the match `by` places on, round from the last to the first. */
+  const step = (by: 1 | -1) => {
+    const list = results();
+    if (!list.length) return;
+    const i = list.findIndex((x) => x.id === chosen());
+    show(list[i < 0 ? (by > 0 ? 0 : list.length - 1) : (i + by + list.length) % list.length]!.id);
+  };
   // a passive chosen in the command palette, once the tree is placed
   onTarget("tree", (t) => show(t.node), () => !!model());
 
   // a click, as PassiveTreeView takes it; a class change or a mastery asks first
-  const confirm = signal<{ id: number; ask: NonNullable<ClickAnswer["confirm"]> } | null>(null);
-  const mastery = signal<{ id: number; name: string; effects: Mastery[]; kind?: "attribute" | "variant" } | null>(null);
-  const run = async (op: string, args: unknown) => {
+  const confirm = signal<{ op: string; args: object; ask: NonNullable<ClickAnswer["confirm"]> } | null>(null);
+  const mastery = signal<(NodeChoices & { path?: number[] }) | null>(null);
+  /** Runs a change of the tree; whether it was done (not asked about first, nor refused). */
+  const run = async (op: string, args: unknown): Promise<boolean> => {
     build.busy.set(true);
+    build.error.set("");
     try {
       const answer = await pob<ClickAnswer>(op, args);
       if (answer.confirm) {
-        confirm.set({ id: (args as { id: number }).id, ask: answer.confirm });
-        return;
+        confirm.set({ op, args: args as object, ask: answer.confirm });
+        return false;
       }
       if (answer.masteries) {
-        const id = (args as { id: number }).id;
-        mastery.set({ id, name: model()?.byId.get(id)?.name ?? "", effects: answer.masteries, kind: answer.kind });
-        return;
+        const { id, path } = args as { id: number; path?: number[] };
+        mastery.set({ id, name: model()?.byId.get(id)?.name ?? "", effects: answer.masteries, kind: answer.kind, path });
+        return false;
       }
       if (answer.done === false && state()?.weaponSets) {
         build.error.set(tt("globalBlocked"));
-        return;
+        return false;
       }
       await pob("settle");
       await reload();
+      return answer.done !== false;
     } catch (e) {
       build.error.set(String((e as Error).message ?? e));
+      return false;
     } finally {
       build.busy.set(false);
     }
   };
-  const pick = (id: number) => {
-    if (build.busy()) return;
+  const fixed = (id: number) => {
     const n = model()?.byId.get(id);
-    if (!n || n.kind === "classStart" || n.kind === "ascStart") return;
-    void run("tree.click", { id });
+    return !n || n.kind === "classStart" || n.kind === "ascStart";
   };
+  const pick = (id: number) => {
+    if (build.busy() || fixed(id)) return;
+    const path = tracedTo(id);
+    endTrace();
+    void run("tree.click", { id, path });
+  };
+  const again = (choice: "connect" | "continue") => {
+    const c = confirm();
+    confirm.set(null);
+    if (c) void run(c.op, { ...c.args, choice });
+  };
+  const menu = createNodeMenu({ pick, choose: (c) => mastery.set(c), centre: show, run });
+
+  // the keys, while the page shows
+  let view: TreeControls | undefined;
+  let focusSearch = () => {};
+  const bringKind = (which: (n: { id: number; kind: string; ascendancy?: string }) => boolean) => view?.bring((model()?.nodes ?? []).filter(which).map((n) => n.id));
+  effect(() => {
+    if (props.shown === false || !build.open()) return;
+    const typing = keymap.bind({ "mod+f": () => focusSearch() });
+    const keys = keymap.bind(
+      {
+        "/": () => focusSearch(),
+        f: () => view?.fit(),
+        h: () => bringKind((n) => n.kind === "classStart" && alloc().has(n.id)),
+        a: () => bringKind((n) => !!n.ascendancy && ascendancies().includes(n.ascendancy)),
+        p: () => power.setOn(!power.on()),
+      },
+      { when: "notEditing" },
+    );
+    return () => {
+      typing();
+      keys();
+    };
+  });
 
   // TreeTab's "Convert to …" buttons, by POB's own onClick: POB's confirmation (convert all) and its message after
   const convertAsk = signal<PobPopup | null>(null);
@@ -282,20 +353,32 @@ export function TreePage(props: { shown?: boolean }) {
   return (
     <If when={build.open()} else={<Empty class="flex-1" title={t("noBuild")} />}>
       <View class="flex-1">
-        <View class="flex-row flex-wrap items-center gap-3 border-b border-border px-4 py-2">
-          <PobControl
-            control={state()?.specs}
-            path={["treeTab", "controls", "specSelect"]}
-            label={tt("spec")}
-            class="w-56"
-            onAct={(v) => void run("tree.spec", { index: v })}
+        {/* TreeTab's line for an older tree version, with its two convert buttons */}
+        <If when={state()?.convert}>
+          {(c) => (
+            <View selectable class="flex-row flex-wrap items-center gap-2 border-b border-border px-4 py-1.5" role="alert" accessibilityLiveRegion="polite">
+              <Icon name="triangle-alert" size="sm" tone="warning" />
+              <Text variant="caption" tone="warning" class="flex-1">
+                {tr(plain(c().text))}
+              </Text>
+              <Button size="sm" variant="default" label={tr(plain(c().allButton))} disabled={build.busy()} onPress={() => void convert({ all: true })} />
+              <Button size="sm" variant="primary" label={tr(plain(c().button))} disabled={build.busy()} onPress={() => void convert({})} />
+            </View>
+          )}
+        </If>
+        {/* the tree's one bar, under the pages' tabs: nothing but the zoom stands on the tree itself */}
+        <View class="min-h-10 flex-row flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-2 py-1">
+          <SpecTools
+            trees={state()?.trees ?? []}
+            active={state()?.activeTree ?? 1}
+            classes={state()?.classes}
+            classId={state()?.classId ?? 0}
+            ascendId={state()?.ascendId ?? 0}
+            secondaryId={state()?.secondaryId ?? 0}
+            tattoos={state()?.tattoos}
+            power={power}
+            run={run}
           />
-          <View class="flex-row items-center gap-2" accessible accessibilityLabel={`${tt("points")}: ${plain(state()?.points ?? "")}`} accessibilityHint={tt("pointsDetail")}>
-            <Text variant="label" tone="muted">
-              {tt("points")}
-            </Text>
-            <ColoredText raw text={state()?.points ?? ""} class="font-mono text-xs" />
-          </View>
           <If when={state()?.weaponSets}>
             {(w) => (
               <View class="flex-row items-center gap-2" accessibilityHint={tt("allocForHint")}>
@@ -314,118 +397,66 @@ export function TreePage(props: { shown?: boolean }) {
               </View>
             )}
           </If>
-          <PowerTools power={power} />
-          <PlanTools plan={plan} onPress={() => respec.setShown(false)} />
-          <RespecTools respec={respec} onPress={() => plan.setShown(false)} />
           <View class="flex-1" />
-          <Timeless onShow={show} />
-          <Input value={query()} onChange={search} placeholder={tt("searchPlaceholder")} accessibilityLabel={tt("searchLabel")} class="w-64" />
-          <If when={query().trim()}>
-            <Text variant="caption" tone="muted">
-              {matchIds().length ? `${matchIds().length} ${tt("matches")}` : tt("noMatches")}
-            </Text>
-          </If>
+          <Bar label={tt("tools")}>
+            <PowerTools power={power} />
+            <PlanTools plan={plan} onPress={() => respec.setShown(false)} />
+            <RespecTools respec={respec} onPress={() => plan.setShown(false)} />
+            <Timeless onShow={show} />
+          </Bar>
+          <SearchBar query={query()} onQuery={search} results={results()} at={chosen()} onShow={show} onStep={step} focus={(to) => (focusSearch = to)} />
         </View>
-
-        {/* TreeTab's line for an older tree version, with its two convert buttons */}
-        <If when={state()?.convert}>
-          {(c) => (
-            <View selectable class="flex-row flex-wrap items-center gap-2 border-b border-border px-4 py-1.5" role="alert" accessibilityLiveRegion="polite">
-              <Icon name="triangle-alert" size="sm" tone="warning" />
-              <Text variant="caption" tone="warning" class="flex-1">
-                {tr(plain(c().text))}
-              </Text>
-              <Button size="sm" variant="default" label={tr(plain(c().allButton))} disabled={build.busy()} onPress={() => void convert({ all: true })} />
-              <Button size="sm" variant="primary" label={tr(plain(c().button))} disabled={build.busy()} onPress={() => void convert({})} />
-            </View>
-          )}
-        </If>
         <PowerBar power={power} />
-
         <View class="flex-1 flex-row">
-          <If
-            when={model()}
-            else={
-              <Empty class="flex-1" title={state.error() || geometry.error() ? tt("failed") : tt("loading")} description={String(state.error() ?? geometry.error() ?? "") || undefined} />
-            }
-          >
-            <TreeView
-              model={model()}
-              alloc={alloc()}
-              className={state()?.className ?? ""}
-              classId={state()?.classId ?? 0}
-              art={art()}
-              shown={props.shown}
-              jewels={state()?.jewels ?? []}
-              ascShift={state()?.ascShift ?? undefined}
-              view={state()?.view}
-              ascendancies={ascendancies()}
-              hoverPath={current()?.path ?? []}
-              hoverDepends={current()?.alloc ? (current()?.depends ?? []) : []}
-              matches={matches()}
-              hovered={hovered()}
-              tip={current()?.lines}
-              onHover={hover}
-              onPick={pick}
-              action={action()}
-              focus={focus()}
-              tint={tint()}
-              lit={lit()}
-              weaponSets={weaponSets()}
-            />
-          </If>
+          <View class="relative min-w-0 flex-1">
+            <If
+              when={model()}
+              else={
+                <Empty class="flex-1" title={state.error() || geometry.error() ? tt("failed") : tt("loading")} description={String(state.error() ?? geometry.error() ?? "") || undefined} />
+              }
+            >
+              <TreeView
+                model={model()}
+                alloc={alloc()}
+                className={state()?.className ?? ""}
+                classId={state()?.classId ?? 0}
+                art={art()}
+                shown={props.shown}
+                jewels={state()?.jewels ?? []}
+                ascShift={state()?.ascShift ?? undefined}
+                view={state()?.view}
+                ascendancies={ascendancies()}
+                hoverPath={traced().length ? traced() : (current()?.path ?? [])}
+                hoverDepends={current()?.alloc && !traced().length ? (current()?.depends ?? []) : []}
+                matches={matches()}
+                match={chosen() !== null && matches().has(chosen()!) ? chosen()! : undefined}
+                power={power.embers()}
+                best={power.best()}
+                differences={power.differences()}
+                hovered={hovered()}
+                tip={current()?.lines}
+                onHover={hover}
+                onPick={pick}
+                onShiftUp={endTrace}
+                onMenu={(id, at) => void menu.show(id, model()?.byId.get(id)?.name ?? "", fixed(id), at)}
+                controls={(to) => (view = to)}
+                action={action()}
+                focus={focus()}
+                tint={tint()}
+                lit={lit()}
+                weaponSets={weaponSets()}
+              />
+            </If>
+            <SearchResults query={query()} results={results()} at={chosen()} onShow={show} />
+          </View>
           <PowerPanel power={power} onFocus={show} has={(id) => !!model()?.byId.has(id)} />
           <PlanPanel plan={plan} onFocus={show} has={(id) => !!model()?.byId.has(id)} />
           <RespecPanel respec={respec} onFocus={show} has={(id) => !!model()?.byId.has(id)} />
           <If when={overlay()?.panel}>{(panel) => panel()()}</If>
 
-          <If when={query().trim() && results().length}>
-            <View class="w-64 border-l border-border bg-card">
-              <View class="h-9 flex-row items-center border-b border-border px-3">
-                <Text variant="heading" class="flex-1 truncate">
-                  {tt("results")}
-                </Text>
-              </View>
-              <Scroll class="flex-1">
-                <View class="gap-0.5 p-1.5" role="list" accessibilityLabel={tt("results")}>
-                  <Each of={results().slice(0, RESULTS)} key={(r) => r.id}>
-                    {(r) => (
-                      <View class="flex-row items-center gap-1">
-                        <Row
-                          choose
-                          class="flex-1"
-                          selected={chosen() === r().id}
-                          onPress={() => show(r().id)}
-                          label={tr(r().name)}
-                          hint={alloc().has(r().id) ? tt("allocated") : undefined}
-                        >
-                          <Text tone={alloc().has(r().id) ? "primary" : "default"} class="flex-1 truncate">
-                            {tr(r().name)}
-                          </Text>
-                        </Row>
-                        <If when={chosen() === r().id}>
-                          <Button
-                            size="sm"
-                            variant={alloc().has(r().id) ? "default" : "primary"}
-                            label={alloc().has(r().id) ? tt("deallocate") : tt("allocate")}
-                            accessibilityLabel={`${alloc().has(r().id) ? tt("deallocate") : tt("allocate")} ${tr(r().name)}`}
-                            disabled={build.busy()}
-                            onPress={() => pick(r().id)}
-                          />
-                        </If>
-                      </View>
-                    )}
-                  </Each>
-                  <If when={results().length > RESULTS}>
-                    <Text variant="caption" tone="muted" class="px-2.5 py-1">
-                      {`+${results().length - RESULTS} ${tt("more")}`}
-                    </Text>
-                  </If>
-                </View>
-              </Scroll>
-            </View>
-          </If>
         </View>
+
+        <menu.Dialogs />
 
         {/* POB's "Convert all to Version …" popup: its text and buttons */}
         <Modal
@@ -470,20 +501,12 @@ export function TreePage(props: { shown?: boolean }) {
               <Button
                 variant="default"
                 label={tr(confirm()?.ask.connect ?? "")}
-                onPress={() => {
-                  const c = confirm();
-                  confirm.set(null);
-                  if (c) void run("tree.click", { id: c.id, choice: "connect" });
-                }}
+                onPress={() => again("connect")}
               />
               <Button
                 variant="destructive"
                 label={tr(confirm()?.ask.continue ?? "")}
-                onPress={() => {
-                  const c = confirm();
-                  confirm.set(null);
-                  if (c) void run("tree.click", { id: c.id, choice: "continue" });
-                }}
+                onPress={() => again("continue")}
               />
             </>
           }
@@ -495,10 +518,9 @@ export function TreePage(props: { shown?: boolean }) {
           open={!!mastery()}
           onOpenChange={(open) => open || (() => mastery.set(null))()}
           title={`${tr(mastery()?.name ?? "")} · ${tt(mastery()?.kind === "attribute" ? "chooseAttribute" : mastery()?.kind === "variant" ? "chooseVariant" : "chooseMastery")}`}
-          footer={<Button variant="ghost" label={tt("cancel")} onPress={() => mastery.set(null)} />}
         >
           <If when={mastery()?.effects.length} else={<Text tone="muted">{tt("noEffects")}</Text>}>
-            <Scroll class="max-h-96">
+            <ModalScroll class="max-h-96">
               <View class="gap-0.5" role="list" accessibilityLabel={tt("chooseMastery")}>
                 <Each of={mastery()?.effects ?? []} key={(e) => e.id}>
                   {(e) => (
@@ -507,7 +529,7 @@ export function TreePage(props: { shown?: boolean }) {
                       onPress={() => {
                         const m = mastery();
                         mastery.set(null);
-                        if (m) void run("tree.mastery", { id: m.id, effect: e().id, kind: m.kind });
+                        if (m) void run("tree.mastery", { id: m.id, effect: e().id, kind: m.kind, path: m.path });
                       }}
                     >
                       <View class="flex-1 gap-0.5 py-1">
@@ -517,7 +539,7 @@ export function TreePage(props: { shown?: boolean }) {
                   )}
                 </Each>
               </View>
-            </Scroll>
+            </ModalScroll>
           </If>
         </Modal>
       </View>

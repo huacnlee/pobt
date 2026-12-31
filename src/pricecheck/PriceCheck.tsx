@@ -17,7 +17,7 @@ import { displays, Window, type WindowRef } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { appGame } from "../app-settings";
 import { Badge, Button, Card, Checkbox, Empty, IconButton, Input, NumberField, Select, Spinner, Switch } from "../ui";
-import { t, tx } from "../market/data/i18n";
+import { leagueText, t, tx } from "../market/data/i18n";
 import { Page } from "../market/ui/Page";
 import { trim } from "../market/ui/format";
 import { Amount as Money } from "../market/ui/Price";
@@ -206,9 +206,9 @@ function marketOf(c: Checked): string {
   const list = (siteLeagues()[c.realm] ?? []).map((id) => ({ id, text: id }));
   const current = currentLeague(list);
   const follow = followState(c.realm, list);
-  if (follow?.character && follow.league === c.league) return [realmNameOf(c.realm || "pc"), c.league ?? follow.missing, t("price.following", { name: follow.character })].join(" · ");
+  if (follow?.character && follow.league === c.league) return [realmNameOf(c.realm || "pc"), leagueText(c.league ?? follow.missing ?? ""), t("price.following", { name: follow.character })].join(" · ");
   const mode = !c.league ? null : lock ? (lock === c.league ? "locked" : null) : current === c.league ? "auto" : null;
-  return [realmNameOf(c.realm || "pc"), c.league, mode && tx(`price.leagueMode.${mode}`)].filter(Boolean).join(" · ");
+  return [realmNameOf(c.realm || "pc"), c.league && leagueText(c.league), mode && tx(`price.leagueMode.${mode}`)].filter(Boolean).join(" · ");
 }
 
 /** The game of the site an item was checked on, by its realm's id ("poe2", "tencent-poe2"). */
@@ -469,7 +469,7 @@ function CheckedView(props: { c: Checked; onTrade?: () => void }) {
   const leagues = () => {
     const list = siteLeagues()[c().realm] ?? [];
     const now = league();
-    return (now && !list.includes(now) ? [now, ...list] : list).map((l) => ({ value: l, title: l }));
+    return (now && !list.includes(now) ? [now, ...list] : list).map((l) => ({ value: l, title: leagueText(l) }));
   };
   const options = priceOptions(appGame()).map((o) => ({ value: o || "any", title: tx(`price.priceOption.${o || "any"}`) }));
   const tradeUrl = () => siteSearchUrl(c(), draft(), league(), changed() || !c().asked);
@@ -732,7 +732,7 @@ export function PriceCheckPage() {
   void startPriceCheck();
   const s = () => priceSettings();
   return (
-    <Page title={t("price.title")} subtitle={t("price.subtitle")} testID="page-pricecheck">
+    <Page art="Hideout" title={t("price.title")} subtitle={t("price.subtitle")} testID="page-pricecheck">
       <Card title={t("price.how")} bodyClass="p-4 gap-4">
         <View class="flex-row flex-wrap items-center gap-4">
           <Switch label={t("price.hotkey")} checked={s().hotkey} onChange={(v: boolean) => changePriceSettings({ hotkey: v })} />

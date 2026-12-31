@@ -1,4 +1,4 @@
-// What a view shows when it has nothing, is loading, or failed. Empty: a title in the display face, a muted line
+// What a view shows when it has nothing, is loading, or failed. Empty: a title, a muted line
 // under it, and the well-known icon of what is missing above them.
 import { type JSX, Animated, createAnimatedValue, reduceMotion, Text, View } from "nsh";
 import { t } from "nsh/i18n";
@@ -10,9 +10,9 @@ export function Empty(props: { icon?: IconName; title: string; description?: str
   return (
     <View class={`items-center justify-center gap-2 p-8 ${props.class ?? ""}`}>
       <If when={props.icon}>{(name) => <Icon name={name()} size="lg" tone="trim" />}</If>
-      <Text class="font-display text-lg tracking-wide text-foreground">{props.title}</Text>
+      <Text class="text-sm font-medium text-foreground">{props.title}</Text>
       <If when={props.description}>
-        <Text class="max-w-md text-center text-sm text-muted-foreground">{props.description}</Text>
+        <Text class="max-w-md text-center text-xs text-muted-foreground">{props.description}</Text>
       </If>
       <If when={props.action}>
         <View class="pt-1">{props.action}</View>

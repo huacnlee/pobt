@@ -229,7 +229,7 @@ export function ItemPanel(props: { id: string; name: string; onClose: () => void
     <View class="flex-1 bg-background" testID="item-panel">
       <View class="min-h-12 flex-row items-center gap-2 border-b border-border bg-card py-1.5 pr-2 pl-4">
         <View class="min-w-0 flex-1">
-          <Text role="header" class="truncate font-display text-base tracking-wide text-primary">
+          <Text role="header" class="truncate text-base font-semibold text-foreground">
             {itemName(props.name)}
           </Text>
           <If when={shown()}>{(d) => <Text class="truncate text-xs text-muted-foreground">{subtitleOf(d())}</Text>}</If>

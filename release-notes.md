@@ -6,6 +6,29 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+## 0.17.0 — 2027-01-01
+
+- POBT has a new look, plain and dark, so that the game's own pictures stand out: the gear on the game's equipment panel, the
+  skill gems, the items as the game draws them. The home opens on one of the game's paintings, with the build you used last
+  to go on with; ‹ and › change the painting.
+- The passive tree is drawn by the graphics card: dragging and zooming are smooth, and it stays sharp at every zoom. It
+  keeps its middle as the window changes size.
+- Passive tree: search with a count and a list of the matches, Enter for the next; right-click a passive for all that can be
+  done with it; keep, name, copy and compare several trees.
+- Items: the gear, the build's items and the details of the one chosen are on one page. Look through Path of Building's
+  uniques and rare templates, ordered by what they do for your build; edit an item's modifiers, sockets and runes and see
+  the change before you save it; drag items onto their slots; keep several item sets.
+- Items (Path of Exile 2): what is in the sockets is drawn as it is, and each rune's own effect is listed under the item.
+- Skills: a new page. Choose a gem and see what each would change in your build; drag gems and groups to order them.
+- Party page: what other players' builds give yours (auras, curses, warcries, links), from their code or link.
+- Configuration: your own modifiers, in groups you can name and switch off, each line marked if Path of Building reads it.
+- Overview: resistances, the largest hit you survive of each damage type, the passives that make the build, and the numbers
+  you choose to see.
+- Keys for the build editor: save, undo, the open builds, the pages; Ctrl+/ lists them. POBT asks before it quits with
+  unsaved builds.
+- Builds open faster after the first time.
+- Tencent: leagues show their English names when POBT is not in Chinese.
+- Website: new pages for the features and the build guides, with pictures of the app. The wheel zooms a guide's passive tree.
 - Fixed (macOS): a POBT downloaded in a browser was called damaged and did not open. macOS now asks about it as
   about any app that is not notarized: allow it in System Settings, Privacy & Security.
 - Website: a Path of Exile 2 build guide is downloaded for the game's Build Planner chapter by chapter, by a larger button

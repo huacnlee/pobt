@@ -1,33 +1,23 @@
-// Making an item, as Path of Building's Items tab does: its "Craft item..." window (a rarity, a name, a type and a
-// base) and its "Create custom..." window (the item's text), drawn from POB's own window and its controls (so every
-// option is POB's, in POB's order), with POB's tooltip of the item it would make. What the window makes becomes POB's
-// display item, shown here with POB's "Add to build" / "Save", "Edit..." and "Cancel".
-import { resource, Scroll, signal, View } from "nsh";
-import { Button, Checkbox, Modal, Select, Text, TextArea, Input } from "../../../ui";
-import { plain } from "../../ColoredText";
+// Path of Building's windows on an item: "Craft item..." (a rarity, a type, a base), "Create custom..." and "Edit..."
+// (the item's text), and those the item editor opens (anoint, corrupt, enchant, add a modifier). Each is drawn from
+// POB's own window and its controls, so every option is POB's, in POB's order, with POB's tooltip of what is chosen.
+// What a window makes becomes POB's display item: `onDone` says it closed so, for the editor to show it.
+import { resource, Scroll, signal, Text as RawText, View } from "nsh";
+import { Button as BaseButton } from "nsh/base";
+import { Button, Checkbox, Input, Modal, ProgressBar, Select, Text, TextArea, WASH } from "../../../ui";
+import { ColoredText, plain } from "../../ColoredText";
 import { tr } from "../../i18n";
 import { build } from "../../session";
-import {
-  cancelPasted,
-  type Display,
-  openWindow,
-  type PopupControl,
-  popupClose,
-  popupPress,
-  popupSet,
-  popupTip,
-  rarityOf,
-  readDisplay,
-  saveDisplay,
-} from "./data";
+import { type Popup, type PopupControl, popupClose, popupPress, popupSet, popupTip, type PopupValue, readPopup } from "./data";
 import { ItemTip } from "./ItemTip";
+import { Chosen, TierSlider } from "./ornament";
 import { s } from "./strings";
 
-export type WindowKind = "craft" | "custom";
+/** What opens a window; `n` new for each opening. */
+export type WindowRequest = { open: () => Promise<Popup | null>; n: number };
 
-/** Open while `request` is set: `{ what, n }`, `n` new for each opening. */
-export function ItemWindow(props: { request: { what: WindowKind; n: number } | null; onClose: () => void; onSaved: (id: number) => void }) {
-  const display = signal<Display | null>(null);
+export function ItemWindow(props: { request: WindowRequest | null; onClose: () => void; onDone: () => void }) {
+  const popup = signal<Popup | null>(null);
   const busy = signal(false);
   const error = signal("");
 
@@ -36,19 +26,39 @@ export function ItemWindow(props: { request: { what: WindowKind; n: number } | n
     () => (props.request && build.open() ? props.request : null),
     async (req) => {
       error.set("");
-      display.set(null);
-      await openWindow(req.what);
-      display.set(await readDisplay());
+      popup.set(null);
+      try {
+        const p = await req.open();
+        popup.set(p);
+        // a button that did its work with no window
+        if (!p) finish();
+      } catch (e) {
+        error.set(String((e as Error).message ?? e));
+      }
       return true;
     },
   );
 
-  const popup = () => display()?.popup ?? null;
   const fields = () => (popup()?.controls ?? []).filter((c) => c.shown && c.kind !== "button");
   const buttons = () => (popup()?.controls ?? []).filter((c) => c.shown && c.kind === "button");
+  const leaves = (c: PopupControl) => c.name === "cancel" || c.name === "close";
 
-  // POB's tooltip of what the window would make: its list that has one (the base), else its button that has one
-  // ("Create": the item, or why the text is not one); asked again after every change
+  // a list POB is still ordering is asked for again until it is done
+  let asking = false;
+  const follow = async () => {
+    if (asking) return;
+    asking = true;
+    try {
+      while (popup()?.controls.some((c) => c.sorting !== undefined)) popup.set(await readPopup());
+    } catch (e) {
+      error.set(String((e as Error).message ?? e));
+    } finally {
+      asking = false;
+    }
+  };
+
+  // POB's tooltip of what the window would make: its list that has one (the base, the notable), else its button that
+  // has one ("Create": the item, or why the text is not one); asked again after every change
   const preview = resource(
     () => {
       const p = popup();
@@ -58,75 +68,72 @@ export function ItemWindow(props: { request: { what: WindowKind; n: number } | n
       const pick = list ?? button;
       return pick ? { name: pick.name, index: pick.kind === "list" ? pick.sel : undefined, key: JSON.stringify(p.controls) } : null;
     },
-    (src) => popupTip(src.name, src.index),
+    (src) => popupTip(src.name, src.index).catch(() => ({ lines: [] })),
   );
 
-  const run = async (work: () => Promise<unknown>) => {
-    busy.set(true);
-    error.set("");
-    try {
-      await work();
-      display.set(await readDisplay());
-    } catch (e) {
-      error.set(String((e as Error).message ?? e));
-    } finally {
-      busy.set(false);
-    }
+  const finish = () => {
+    popup.set(null);
+    props.onClose();
+    props.onDone();
   };
-
   const close = () => {
-    void popupClose().then(() => cancelPasted());
-    display.set(null);
+    void popupClose();
+    popup.set(null);
     props.onClose();
   };
 
-  const press = (c: PopupControl) => {
-    if (c.name === "cancel" && !display()?.item) return close();
-    void run(() => popupPress(c.name));
+  // what is typed or dragged while POB still answers the last change waits, only the latest of each control
+  const waiting = new Map<string, PopupValue>();
+  let sending = false;
+  const set = async (name: string, value: PopupValue) => {
+    waiting.set(name, value);
+    if (sending) return;
+    sending = true;
+    error.set("");
+    try {
+      while (waiting.size) {
+        const [next, v] = [...waiting][0]!;
+        waiting.delete(next);
+        popup.set(await popupSet(next, v));
+      }
+      void follow();
+    } catch (e) {
+      error.set(String((e as Error).message ?? e));
+    } finally {
+      sending = false;
+    }
   };
 
-  const save = async () => {
+  const press = async (c: PopupControl) => {
+    if (leaves(c)) return close();
     busy.set(true);
     error.set("");
     try {
-      const id = await saveDisplay();
-      display.set(null);
-      props.onSaved(id);
-      props.onClose();
+      const { popup: next } = await popupPress(c.name);
+      if (next) popup.set(next);
+      else finish();
     } catch (e) {
       error.set(String((e as Error).message ?? e));
     } finally {
       busy.set(false);
     }
   };
-
-  const title = () => (popup() ? tr(popup()!.title) : s("newItem"));
 
   return (
     <Modal
       open={!!props.request}
       onOpenChange={(open) => open || close()}
-      title={title()}
-      class="w-[620px]"
+      title={popup() ? tr(plain(popup()!.title)) : s("newItem")}
+      class="w-[640px]"
       footer={
-        <If
-          when={popup()}
-          else={
-            <>
-              <Button variant="ghost" label={tr("Cancel")} onPress={close} />
-              <Button variant="default" label={tr("Edit...")} disabled={busy() || !display()?.item} onPress={() => void run(() => openWindow("edit"))} />
-              <Button variant="primary" label={tr(display()?.inBuild ? "Save" : "Add to build")} disabled={!display()?.item} busy={busy()} onPress={() => void save()} />
-            </>
-          }
-        >
+        <If when={popup()} else={<Button variant="ghost" label={tr("Cancel")} onPress={close} />}>
           <Each of={buttons()} key={(c) => c.name}>
             {(c) => (
               <Button
-                variant={c().name === "cancel" ? "ghost" : "primary"}
-                label={tr(c().label ?? c().name)}
+                variant={leaves(c()) ? "ghost" : c().name === "save" || c().name === "create" ? "primary" : "default"}
+                label={tr(plain(c().label ?? c().name))}
                 disabled={!c().enabled || busy()}
-                busy={busy() && c().name !== "cancel"}
-                onPress={() => press(c())}
+                onPress={() => void press(c())}
               />
             )}
           </Each>
@@ -135,26 +142,17 @@ export function ItemWindow(props: { request: { what: WindowKind; n: number } | n
     >
       <If when={!opened.loading()} else={<Text tone="muted">{s("loading")}</Text>}>
         <If when={popup()}>
-          <View class="gap-2">
+          <Scroll class="max-h-[460px] shrink" contentClass="gap-2">
             <Each of={fields()} key={(c) => c.name}>
-              {(c) => <Field control={c()} onSet={(v) => void run(() => popupSet(c().name, v))} />}
+              {(c) => <Field control={c()} onSet={(value) => void set(c().name, { value })} onList={(v) => void set(c().name, v)} onShown={() => void follow()} />}
             </Each>
-          </View>
-        </If>
-        <Scroll class="max-h-[420px] shrink" contentClass="min-h-10">
-          <If
-            when={popup()}
-            else={
-              <If when={display()?.item && display()?.lines}>
-                <ItemTip lines={display()?.lines ?? []} rarity={rarityOf(display()?.item?.rarity)} class="w-[400px] self-center" />
-              </If>
-            }
-          >
-            <If when={preview()?.lines.length}>
+          </Scroll>
+          <If when={preview()?.lines.length}>
+            <Scroll class="max-h-[320px] shrink">
               <ItemTip lines={preview()?.lines ?? []} rarity="normal" class="w-[400px] self-center" />
-            </If>
+            </Scroll>
           </If>
-        </Scroll>
+        </If>
       </If>
       <If when={error()}>
         <Text tone="destructive">{tr(error())}</Text>
@@ -163,10 +161,20 @@ export function ItemWindow(props: { request: { what: WindowKind; n: number } | n
   );
 }
 
-/** One control of POB's window: a drop-down, a text box (the item's text is many lines), a check box. */
-function Field(props: { control: PopupControl; onSet: (v: number | string | boolean) => void }) {
+/** One control of POB's: a drop-down, a text box (the item's text is many lines), a check box, a slider, a list with a
+ * search. `label` in place of POB's own caption. */
+export function Field(props: { control: PopupControl; label?: string; onSet: (v: number | string | boolean) => void; onList?: (v: PopupValue) => void; onShown?: () => void }) {
   const c = () => props.control;
-  const caption = () => tr((c().caption ?? "").replace(/[:：]\s*$/, "")) || tr(c().placeholder ?? c().name);
+  const caption = () => props.label ?? (tr(plain(c().caption ?? c().label ?? "").replace(/[:：]\s*$/, "")) || tr(c().placeholder ?? c().name));
+  return (
+    <If when={c().kind === "rows"} else={<Plain control={c()} caption={caption()} onSet={props.onSet} />}>
+      <Rows control={c()} onSet={props.onList ?? (() => {})} onShown={props.onShown} />
+    </If>
+  );
+}
+
+function Plain(props: { control: PopupControl; caption: string; onSet: (v: number | string | boolean) => void }) {
+  const c = () => props.control;
   // a text box keeps what is typed and tells POB a moment after the typing stops
   const draft = signal(props.control.text ?? "");
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -175,32 +183,124 @@ function Field(props: { control: PopupControl; onSet: (v: number | string | bool
     if (timer !== undefined) clearTimeout(timer);
     timer = setTimeout(() => props.onSet(v), 250);
   };
+  const long = () => c().kind === "edit" && c().name === "edit";
   return (
-    <View class="flex-row items-center gap-3">
-      <If when={c().kind !== "edit" || c().name !== "edit"}>
-        <Text variant="label" tone="muted" class="w-16">
-          {caption()}
+    <View class="min-h-8 flex-row items-center gap-3">
+      <If when={!long()}>
+        <Text variant="label" tone="muted" class="w-28">
+          {props.caption}
         </Text>
       </If>
       <If when={c().kind === "list"}>
         <Select
           class="flex-1"
-          label={caption()}
+          label={props.caption}
           value={c().sel ? String(c().sel) : null}
           onChange={(v) => props.onSet(Number(v))}
           searchable={(c().items?.length ?? 0) > 12}
           options={(c().items ?? []).map((title, i) => ({ value: String(i + 1), title: tr(plain(title)) }))}
         />
       </If>
-      <If when={c().kind === "edit" && c().name === "edit"}>
+      <If when={long()}>
         <TextArea value={draft()} onChange={type} accessibilityLabel={s("itemText")} placeholder={s("itemText")} autoFocus class="h-56 flex-1 font-mono" />
       </If>
-      <If when={c().kind === "edit" && c().name !== "edit"}>
-        <Input value={draft()} onChange={type} accessibilityLabel={caption()} placeholder={tr(c().placeholder ?? "")} class="flex-1" />
+      <If when={c().kind === "edit" && !long()}>
+        <Input value={draft()} onChange={type} accessibilityLabel={props.caption} placeholder={tr(c().placeholder ?? "")} class="flex-1" />
       </If>
       <If when={c().kind === "check"}>
-        <Checkbox hideLabel checked={!!c().checked} onChange={(on) => props.onSet(on)} label={caption()} />
+        <Checkbox hideLabel checked={!!c().checked} onChange={(on) => props.onSet(on)} label={props.caption} />
       </If>
+      <If when={c().kind === "slider"}>
+        <Dragged value={c().value ?? 0} parts={c().parts} label={props.caption} onChange={props.onSet} />
+      </If>
+    </View>
+  );
+}
+
+/** A slider that follows the pointer at once, POB's answer coming after. */
+export function Dragged(props: { value: number; parts?: number; label: string; onChange: (value: number) => void; testID?: string }) {
+  const held = signal<number | null>(null);
+  return (
+    <View class="flex-1 px-1.5">
+      <TierSlider
+        value={held() ?? props.value}
+        parts={props.parts}
+        label={props.label}
+        testID={props.testID}
+        onChange={(v) => {
+          held.set(v);
+          props.onChange(v);
+        }}
+        onDone={(v) => {
+          props.onChange(v);
+          // POB may put it elsewhere (a tier's edge): its own place shows once it has answered
+          setTimeout(() => held.set(null), 400);
+        }}
+      />
+    </View>
+  );
+}
+
+function Rows(props: { control: PopupControl; onSet: (v: PopupValue) => void; onShown?: () => void }) {
+  const c = () => props.control;
+  const search = signal(props.control.search ?? "");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  props.onShown?.();
+  return (
+    <View class="gap-2">
+      <View class="flex-row items-center gap-2">
+        <Input
+          class="flex-1"
+          icon="search"
+          value={search()}
+          placeholder={s("searchDb")}
+          onChange={(v) => {
+            search.set(v);
+            if (timer !== undefined) clearTimeout(timer);
+            timer = setTimeout(() => props.onSet({ search: v }), 250);
+          }}
+        />
+        <If when={c().sorts?.length}>
+          <Select
+            class="w-56"
+            label={s("sortedBy")}
+            searchable
+            value={c().sort ? String(c().sort) : null}
+            onChange={(v) => props.onSet({ sort: Number(v) })}
+            options={(c().sorts ?? []).map((title, i) => ({ value: String(i + 1), title: tr(plain(title)) }))}
+          />
+        </If>
+      </View>
+      <If when={c().sorting !== undefined}>
+        <View class="gap-1">
+          <Text variant="caption" tone="muted">
+            {s("sorting", c().sorting ?? 0)}
+          </Text>
+          <ProgressBar value={(c().sorting ?? 0) / 100} />
+        </View>
+      </If>
+      <Scroll class="h-64 rounded-(--radius) border border-border bg-game-tip" contentClass="p-1">
+        <Each of={c().items ?? []}>
+          {(row, i) => (
+            <View class="relative">
+              <BaseButton
+                selected={c().sel === i() + 1}
+                onPress={() => props.onSet({ value: i() + 1 })}
+                accessibilityLabel={plain(row())}
+                class={`min-h-8 justify-center rounded-sm px-3 ${WASH} hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring`}
+              >
+                <ColoredText text={row()} class="text-sm" />
+              </BaseButton>
+              <If when={c().sel === i() + 1}>
+                <Chosen />
+              </If>
+            </View>
+          )}
+        </Each>
+        <If when={(c().total ?? 0) > (c().items?.length ?? 0)}>
+          <RawText class="p-2 text-xs text-muted-foreground">{`${c().items?.length} / ${c().total}`}</RawText>
+        </If>
+      </Scroll>
     </View>
   );
 }

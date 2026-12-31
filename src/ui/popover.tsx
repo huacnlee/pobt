@@ -4,7 +4,7 @@ import type { JSX } from "nsh";
 import { type Align, type Placement, Popover as BasePopover, Tooltip } from "nsh/base";
 import { POPUP, POPUP_END, POPUP_START } from "./motion";
 
-const BOX = "rounded-(--radius) border border-border bg-popover shadow-lg";
+const BOX = "rounded border border-trim bg-popover shadow-lg";
 
 /** A panel opened by pressing `trigger`, beside it; Escape and a press outside close it. */
 export function Popover(props: {

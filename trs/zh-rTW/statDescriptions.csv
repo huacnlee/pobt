@@ -41988,7 +41988,7 @@ Virtuous,美德的
 "Grants [UnravellingBuff|Unravelling]",賦予[UnravellingBuff|紛亂]
 "[Offering|Offerings] created by [CullingStrike|Culling] Enemies have {0}% increased [BuffEffect|Effect] per [Power] of [CullingStrike|Culled] Enemy","透過[CullingStrike|撲殺] 對敵人施放的[Offering|奉獻] 會根據有被[CullingStrike|撲殺]的敵人每一點[Power|強度]增加{0}%[BuffEffect|效果]"
 "When taking damage from [HitDamage|Hits], {0}% of Life Loss is prevented, then {1}% of Life Loss prevented this way is Lost over {2} seconds",當承受[HitDamage|擊中傷害]時，損失生命值的{0}%將會被減免，並在{2}秒內損失減免數值的{1}%
-"[Invoke|Invocation] Skills instead [Trigger] [Spell|Spells] every {0} seconds","[Invoke|祈願]技能改為每 {0} 秒[Trigger|觸發][Spell|法術"
+"[Invoke|Invocation] Skills instead [Trigger] [Spell|Spells] every {0} seconds","[Invoke|祈願]技能改為每 {0} 秒[Trigger|觸發][Spell|法術]"
 "[Invoke|Invocation] Skills cannot gain [Energy] while [Trigger|Triggering] [Spell|Spells]",[Invoke|祈願]技能在[Trigger|觸發][Spell|法術]期間無法獲得[Energy|能量]
 "[Invoke|Invoked] Spells consume {0}% less [Energy]","[Invoke|祈求]法術消耗 {0}% 更少[Energy|能量]"
 "[Fire] [Spell|Spells] [Conversion|Convert] {0}% of Fire Damage to [Chaos|Chaos Damage]","[Fire|火焰][Spell|法術]將 {0}% 的火焰傷害[Conversion|轉換]為[Chaos|混沌傷害]"
@@ -48932,7 +48932,7 @@ Oasis,幻景綠洲
 "There is no Limit on the number of Banners you can place",你可以放置的旗幟數量沒有上限
 "Grants Unravelling",賦予紛亂
 "When taking damage from Hits, {0}% of Life Loss is prevented, then {1}% of Life Loss prevented this way is Lost over {2} seconds",當承受擊中傷害時，損失生命值的{0}%將會被減免，並在{2}秒內損失減免數值的{1}%
-"Invocation Skills instead Trigger Spells every {0} seconds","祈願技能改為每 {0} 秒觸發[Spell|法術"
+"Invocation Skills instead Trigger Spells every {0} seconds","祈願技能改為每 {0} 秒觸發法術"
 "Invocation Skills cannot gain Energy while Triggering Spells",祈願技能在觸發法術期間無法獲得能量
 "Invoked Spells consume {0}% less Energy","祈求法術消耗 {0}% 更少能量"
 "Fire Spells Convert {0}% of Fire Damage to Chaos Damage","火焰法術將 {0}% 的火焰傷害轉換為混沌傷害"
@@ -50999,7 +50999,7 @@ Transcendence,超凡卓越
 "Overgrown Pustules grow as though dealt {0} Poison damage per second","膿包所承受的中毒傷害達每秒 {0} 點時將會過度生長"
 "Oil Slows enemy movement speed by {0}%","焦油 減緩 敵人{0}%移動速度"
 "Exposure lowers Total Elemental",焦油會施加曝曬，降低{0}%總
-"Resistances by an additional {0}%","ElementalDamage|元素] 抗性"
+"Resistances by an additional {0}%",元素抗性
 "Dashes and Strikes additional valid targets",位移並打擊額外的可打擊目標
 "Cannot gain Rage while using this Skill",使用此技能時無法獲得盛怒
 "Summons {0} Hyena",召喚{0}隻鬣狗
@@ -51895,8 +51895,8 @@ Tornado@{0}m,龍捲風@{0}公尺
 "Spear Skills inflict a Bloodstone Lance on Hit, up to a maximum of {0} on each target","長矛技能擊中時產生一支血石之槍，每個目標至多產生 {0} 支"
 "Non-Channelling Spells have {0}% increased Magnitude of Ailments per {1} maximum Life","每 {1} 最大生命，增加非引導法術的異常狀態幅度"
 "Non-Channelling Spells have {0}% reduced Magnitude of Ailments per {1} maximum Life","每 {1} 最大生命，減少非引導法術的異常狀態幅度"
-"Non-Channelling Spells have {0}% increased Critical Hit Chance per {1} maximum Mana","每 {1} 最大魔力，增加 {0}% 非引導法術的[Critical|暴擊率"
-"Non-Channelling Spells have {0}% reduced Critical Hit Chance per {1} maximum Mana","每 {1} 最大魔力，減少 {0}% 非引導法術的[Critical|暴擊率"
+"Non-Channelling Spells have {0}% increased Critical Hit Chance per {1} maximum Mana","每 {1} 最大魔力，增加 {0}% 非引導法術的暴擊率"
+"Non-Channelling Spells have {0}% reduced Critical Hit Chance per {1} maximum Mana","每 {1} 最大魔力，減少 {0}% 非引導法術的暴擊率"
 "{0}% increased Spell Damage for each different Non-Instant Attack you've used in the past {1} seconds","過去{1}秒內使用的每種非立即 [Attackl|攻擊]使你增加{0}%法術 傷害"
 "{0}% increased Spell Damage if you have Shapeshifted to Human form Recently","如果你 近期變形回人類，增加{0}%法術傷害"
 "{0}% reduced Spell Damage if you have Shapeshifted to Human form Recently","如果你 近期變形回人類，減少{0}%法術傷害"

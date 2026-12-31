@@ -2,11 +2,11 @@
 // mcp.nsh.dev's — the server's address, then each client's command or configuration (Claude Code and Codex added in one
 // press with their own CLI, `Pob.mcpInstall`), a test from a terminal, what the agent can do, and what to know. The
 // server listens from the start unless turned off here (`Settings::mcp`).
-import { Clipboard, type JSX, Scroll, signal, Text, View } from "nsh";
+import { Clipboard, type JSX, signal, Text, View } from "nsh";
 import { Pob } from "pobt/native";
 import { appSettings, saveSettings } from "./app-settings";
 import { language } from "./editor/i18n";
-import { Button, Icon, Modal, Switch, Tabs, toast } from "./ui";
+import { Button, Icon, Modal, ModalScroll, Switch, Tabs, toast } from "./ui";
 
 type Client = "claude" | "codex" | "other" | "desktop" | "curl";
 
@@ -332,10 +332,8 @@ export function McpDialogHost() {
       class="w-[680px]"
       title={`${strings().title} · ${strings().subtitle}`}
       description={strings().body}
-      footer={<Button variant="primary" label={strings().close} onPress={() => open(false)} />}
     >
-      {/* out to the dialog's edge (past its padding), so the scrollbar sits on the border; the content keeps the padding */}
-      <Scroll class="max-h-[440px] shrink" style={{ marginRight: -16 }} contentClass="gap-4 pr-4" scrollbar>
+      <ModalScroll class="max-h-[500px]" contentClass="gap-4 py-4">
         <Section title={strings().server}>
           <View class="flex-row items-center gap-3">
             <View class="flex-1">
@@ -391,7 +389,7 @@ export function McpDialogHost() {
         <Section title={strings().know}>
           <Bullets items={strings().knowList} />
         </Section>
-      </Scroll>
+      </ModalScroll>
     </Modal>
   );
 }

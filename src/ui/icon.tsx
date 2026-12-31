@@ -22,6 +22,7 @@ import {
   ExternalLink,
   FilePlus,
   FileText,
+  Pencil,
   Filter,
   Flag,
   FlaskConical,
@@ -63,6 +64,8 @@ import {
   ShoppingCart,
   Skull,
   Sparkles,
+  Ellipsis,
+  LayoutGrid,
   Star,
   Sword,
   Timer,
@@ -107,6 +110,7 @@ const ICONS = {
   "external-link": ExternalLink,
   "file-plus": FilePlus,
   "file-text": FileText,
+  pencil: Pencil,
   filter: Filter,
   flag: Flag,
   folder: Folder,
@@ -142,6 +146,8 @@ const ICONS = {
   "shopping-cart": ShoppingCart,
   skull: Skull,
   sparkles: Sparkles,
+  ellipsis: Ellipsis,
+  "layout-grid": LayoutGrid,
   star: Star,
   // Lucide's star, filled: a chosen star (the watchlist's)
   "star-filled": Star.replace("fill='none'", "fill='currentColor'"),
@@ -158,12 +164,13 @@ const ICONS = {
 };
 
 export type IconName = keyof typeof ICONS;
-export type Tone = "foreground" | "muted" | "primary" | "on-primary" | "banner" | "trim" | "up" | "down" | "warning" | "destructive";
+export type Tone = "foreground" | "muted" | "primary" | "gold" | "on-primary" | "banner" | "trim" | "up" | "down" | "warning" | "destructive";
 
 const TONE: Record<Tone, string> = {
   foreground: "text-foreground",
   muted: "text-muted-foreground",
   primary: "text-primary",
+  gold: "text-gold",
   "on-primary": "text-primary-foreground",
   banner: "text-banner-foreground",
   trim: "text-trim-hi",

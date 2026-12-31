@@ -9,7 +9,7 @@ import { appActions, onAccountsChanged } from "../../pro/registry";
 import { openSessionDialog } from "../../SessionDialog";
 import { byDay, type Rates, type Sale, type SaleDay, salesCsv, total, worth } from "../core/sales";
 import { engine } from "../data/engine";
-import { itemName, searchText, t } from "../data/i18n";
+import { itemName, leagueText, searchText, t } from "../data/i18n";
 import { currencyRates, loadSales, sales } from "../data/sales";
 import { ago, day, inUnit, trim } from "../ui/format";
 import { ItemArt } from "../ui/ItemArt";
@@ -121,7 +121,7 @@ function Trouble(props: { error: string }) {
     return t("sales.failed", { error: e.replace(/^network: /, "") });
   };
   return (
-    <View class="flex-row items-center gap-3 rounded-(--radius) border border-border bg-card px-4 py-2" testID="sales-trouble">
+    <View class="flex-row items-center gap-3 rounded-(--radius) border border-border px-4 py-2" testID="sales-trouble">
       <Icon name="triangle-alert" size="sm" tone="warning" />
       <Text class="flex-1 text-sm text-foreground">{text()}</Text>
       <If when={props.error === "needs-login"}>
@@ -162,7 +162,7 @@ export function Sales() {
   return (
     <Page
       title={t("sales.title")}
-      subtitle={sales.of() ? `${sales.of()!.league}${sales.kept() ? ` · ${ago(sales.kept()!.at)}` : ""}` : t("sales.subtitle")}
+      subtitle={sales.of() ? `${leagueText(sales.of()!.league)}${sales.kept() ? ` · ${ago(sales.kept()!.at)}` : ""}` : t("sales.subtitle")}
       actions={
         <>
           <IconButton icon="refresh-cw" size="sm" label={t("sales.refresh")} disabled={sales.busy()} onPress={() => load(true)} testID="sales-refresh" />
@@ -184,7 +184,8 @@ export function Sales() {
         </If>
       </Card>
       <View class="flex-row items-center gap-3">
-        <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("sales.search")} icon="search" class="min-w-0 flex-1" accessibilityLabel={t("sales.search")} testID="sales-search" />
+        <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("sales.search")} icon="search" class="w-72 shrink" accessibilityLabel={t("sales.search")} testID="sales-search" />
+        <View class="flex-1" />
         <Select label={t("sales.currency")} class="w-36" value={currency()} onChange={(v) => chosenCurrency.set(v)} options={COUNTED.filter((c) => known().has(c) || c === currency()).map((c) => ({ value: c, title: currencyLabel(c) }))} />
         <Select label={t("sales.span")} class="w-36" value={span()} onChange={(v) => span.set(v)} options={SPANS.map((v) => ({ value: v, title: spanTitle(v) }))} />
       </View>

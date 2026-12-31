@@ -5,10 +5,10 @@ import { Icon, type IconName, type Tone } from "./icon";
 /** Cards folded by their `collapse` key, for as long as POBT runs. */
 const folded = signal<Record<string, boolean>>({});
 
-/** A section of a page: a card; with a `title`, a 36pt title row (and `actions` at its end) over its
- * content; the content is padded by `bodyClass` (default `p-3`; a list's rows take `p-1`, a page's own layout `p-0`).
- * `collapse`: a key of its own; its title row then folds it away, to leave room for what is below it. */
-export function Card(props: { children: JSX.Element; title?: string; actions?: JSX.Element; class?: string; bodyClass?: string; testID?: string; collapse?: string }) {
+/** A section of a page: a card, one thin line around it; with a `title`, a 36pt title row (and `actions` at its end) over its
+ * content, the row a shade lighter; `count` stands muted at its end; the content is padded by `bodyClass` (default `p-3`; a list's rows take `p-1`, a page's own layout `p-0`).
+ * `collapse`: a key of its own; a press on its title row then folds it away (the chevron at its end), to leave room for what is below it. */
+export function Card(props: { children: JSX.Element; title?: string; count?: string; actions?: JSX.Element; class?: string; bodyClass?: string; testID?: string; collapse?: string }) {
   const isFolded = () => !!props.collapse && !!folded()[props.collapse];
   const toggle = () => {
     const k = props.collapse;
@@ -18,58 +18,65 @@ export function Card(props: { children: JSX.Element; title?: string; actions?: J
     <If
       when={props.title || props.actions}
       else={
-        <View testID={props.testID} class={`rounded-(--radius) border border-border bg-card ${props.bodyClass ?? "p-3"} ${props.class ?? ""}`}>
+        <View testID={props.testID} class={`rounded border border-border ${props.bodyClass ?? "p-3"} ${props.class ?? ""}`}>
           {props.children}
         </View>
       }
     >
-      <View testID={props.testID} class={`rounded-(--radius) border border-border bg-card ${props.class ?? ""}`}>
-        <View class={`h-9 flex-row items-center gap-2 px-3 ${isFolded() ? "" : "border-b border-border"}`}>
+      <View testID={props.testID} class={`rounded border border-border ${props.class ?? ""}`}>
+        <View class={`h-[30px] flex-row items-center gap-2 px-2.5 ${isFolded() ? "" : "border-b border-border"}`}>
           <If
             when={props.collapse}
             else={
-              <Text role="header" class="flex-1 truncate text-sm font-semibold text-card-foreground">
+              <Text role="header" class="flex-1 truncate text-xs font-semibold text-card-foreground">
                 {props.title ?? ""}
               </Text>
             }
           >
             <View role="button" aria-expanded={!isFolded()} onPress={toggle} class="flex-1 flex-row items-center gap-1.5 self-stretch cursor-pointer">
-              <Icon name={isFolded() ? "chevron-right" : "chevron-down"} size="sm" tone="muted" />
-              <Text role="header" class="flex-1 truncate text-sm font-semibold text-card-foreground">
+              <Text role="header" class="flex-1 truncate text-xs font-semibold text-card-foreground">
                 {props.title ?? ""}
               </Text>
+              <If when={props.count}>
+                <Text class="text-xs tabular-nums text-muted-foreground">{props.count}</Text>
+              </If>
+              <Icon name={isFolded() ? "chevron-down" : "chevron-up"} size="sm" tone="muted" />
             </View>
+          </If>
+          <If when={!props.collapse && props.count}>
+            <Text class="text-xs tabular-nums text-muted-foreground">{props.count}</Text>
           </If>
           {props.actions}
         </View>
         <If when={!isFolded()}>
-          <View class={props.bodyClass ?? "p-3"}>{props.children}</View>
+          <View class={props.bodyClass ?? "p-2.5"}>{props.children}</View>
         </If>
       </View>
     </If>
   );
 }
 
-export type BadgeTone = "neutral" | "up" | "down" | "warning" | "primary" | "destructive";
+export type BadgeTone = "neutral" | "up" | "down" | "warning" | "primary" | "destructive" | "gold";
 
 const BADGE: Record<BadgeTone, { box: string; text: string; icon: Tone }> = {
   neutral: { box: "border-border bg-muted", text: "text-muted-foreground", icon: "muted" },
-  up: { box: "border-up/40 bg-up/15", text: "text-up", icon: "up" },
-  down: { box: "border-down/40 bg-down/15", text: "text-down", icon: "down" },
-  warning: { box: "border-warning/40 bg-warning/15", text: "text-warning", icon: "warning" },
-  primary: { box: "border-primary/40 bg-primary/15", text: "text-primary", icon: "primary" },
-  destructive: { box: "border-destructive/40 bg-destructive/15", text: "text-destructive", icon: "destructive" },
+  up: { box: "border-up/30 bg-up/10", text: "text-up", icon: "up" },
+  down: { box: "border-down/30 bg-down/10", text: "text-down", icon: "down" },
+  warning: { box: "border-warning/30 bg-warning/10", text: "text-warning", icon: "warning" },
+  primary: { box: "border-primary/30 bg-primary/10", text: "text-primary", icon: "primary" },
+  destructive: { box: "border-destructive/30 bg-destructive/10", text: "text-destructive", icon: "destructive" },
+  gold: { box: "border-gold/30 bg-gold/10", text: "text-gold", icon: "gold" },
 };
 
-/** A small pill naming a state or kind (`plain`: its label in the body's weight). It keeps its own width at the start of a column and sits on a row's line
+/** A small tag naming a state or kind (`plain`: its label in the body's weight). It keeps its own width at the start of a column and sits on a row's line
  * (centred in a row whose items are): a row of its own around it, so no `align-self` of it pulls it to a row's top. */
 export function Badge(props: { label: string; tone?: BadgeTone; icon?: IconName; plain?: boolean }) {
   const b = () => BADGE[props.tone ?? "neutral"];
   return (
     <View class="flex-row">
-      <View class={`h-5 flex-row items-center gap-1 rounded-full border px-2 ${b().box}`}>
+      <View class={`h-[18px] flex-row items-center gap-1 rounded-[3px] border px-1.5 ${b().box}`}>
         <If when={props.icon}>{(name) => <Icon name={name()} size="xs" tone={b().icon} />}</If>
-        <Text class={`text-xs truncate ${props.plain ? "" : "font-medium"} ${b().text}`}>{props.label}</Text>
+        <Text class={`text-[11px] truncate ${props.plain ? "" : "font-medium"} ${b().text}`}>{props.label}</Text>
       </View>
     </View>
   );

@@ -11,6 +11,7 @@ import { ColoredText, plain } from "../../ColoredText";
 import { t, tr } from "../../i18n";
 import { marketRealm, realmName } from "../../market-realm";
 import { build, pob, reload, service } from "../../session";
+import { Tool } from "./controls";
 import {
   type Jewel,
   hostOf,
@@ -337,7 +338,7 @@ export function Timeless(props: { onShow: (id: number) => void }) {
 
   return (
     <If when={service.game() !== "poe2"}>
-      <Button icon="sparkles" label={t("tjTitle")} disabled={!build.open()} onPress={() => open.set(true)} />
+      <Tool icon="gem" label={t("tjTitle")} hint={t("tjHint")} disabled={!build.open()} selected={open()} onPress={() => open.set(true)} />
       <Modal open={open()} onOpenChange={(v) => open.set(v)} title={t("tjTitle")} description={t("tjHint")} class="w-[960px]">
         <If when={o()} else={<View class="h-40 items-center justify-center">{opts.error() ? <Text tone="destructive">{message(opts.error())}</Text> : <Spinner />}</View>}>
           {/* the jewel */}
@@ -431,7 +432,7 @@ export function Timeless(props: { onShow: (id: number) => void }) {
             <If when={preview()}>
               {(p) => (
                 <View class="h-[380px] flex-row gap-3">
-                  <View class="flex-1 rounded-(--radius) border border-border bg-card">
+                  <View class="flex-1 rounded-(--radius) border border-border bg-background">
                     <Scroll class="flex-1" contentClass="gap-2 p-3" scrollbar>
                       <Text variant="heading">{t("tjCounts")}</Text>
                       <Each of={p().counts.slice(0, 30)} key={(c) => c.line}>
@@ -473,7 +474,7 @@ export function Timeless(props: { onShow: (id: number) => void }) {
                       </Each>
                     </Scroll>
                   </View>
-                  <View class="w-[340px] rounded-(--radius) border border-border bg-card">
+                  <View class="w-[340px] rounded-(--radius) border border-border bg-background">
                     <Scroll class="flex-1" contentClass="gap-1 p-3" scrollbar>
                       <Text variant="heading">{t("tjGives")}</Text>
                       <If when={!p().socket.allocated}>
@@ -502,7 +503,7 @@ export function Timeless(props: { onShow: (id: number) => void }) {
                   onChange={addRow}
                   options={(o()?.mods ?? []).map((m) => ({ value: m.id, title: `${tr(m.name)}${m.lines.length && !m.total ? ` — ${m.lines.map((l) => tr(l)).join(" / ")}` : ""}` }))}
                 />
-                <View class="flex-1 rounded-(--radius) border border-border bg-card">
+                <View class="flex-1 rounded-(--radius) border border-border bg-background">
                   <Scroll class="flex-1" contentClass="gap-1 p-2" scrollbar>
                     <If when={rows().length} else={<Text tone="muted" class="p-2 text-sm">{t("tjNoNodes")}</Text>}>
                       <Each of={rows()} key={(r) => r.id}>
@@ -574,7 +575,7 @@ export function Timeless(props: { onShow: (id: number) => void }) {
                     )}
                   </If>
                 </View>
-                <View class="flex-1 rounded-(--radius) border border-border bg-card">
+                <View class="flex-1 rounded-(--radius) border border-border bg-background">
                   <Scroll class="flex-1" contentClass="gap-0.5 p-1.5" scrollbar>
                     <Each of={results()?.list ?? []} key={(r) => `${r.index}`}>
                       {(r) => (

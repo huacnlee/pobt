@@ -252,7 +252,7 @@ function PartView(props: { part: Part; first: boolean }) {
 function GameHeader(props: { title?: { section?: string; row: string }; pinned: boolean; onUnpin: () => void; closeLabel?: string }) {
   return (
     <View class="relative min-h-[42px] items-center justify-center border-b border-game-tip-edge bg-card px-20 py-1.5">
-      <Text role="header" accessibilityLevel={2} class="text-center font-display text-sm font-semibold text-foreground">
+      <Text role="header" accessibilityLevel={2} class="text-center text-sm font-semibold text-foreground">
         {props.title?.row ?? s("breakdown")}
       </Text>
       <If when={props.title?.section}>

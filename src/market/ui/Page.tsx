@@ -1,10 +1,11 @@
-// A page of the market, headed as the build editor is (its Header): a 48pt bar on the card colour with back, the title
-// in the display face in gold, its line beside it and the actions at the end; then its content, padded as the build
+// A page of the market, headed as the build editor is (its Header): a 48pt bar with back, the title, its line beside it and the actions at the end; then its content, padded as the build
 // editor's pages are.
 import { type JSX, Scroll, signal, Text, View } from "nsh";
 import { NavPage, ResizablePanel, ResizablePanelGroup } from "nsh/base";
 import { t } from "../data/i18n";
 import { Button, Icon, TooltipBubble } from "../../ui";
+import type { Painting } from "../../ui/game/art";
+import { Vignette } from "../../ui/game/Vignette";
 
 /** The aside's width, as the user dragged it (for as long as POBT runs). */
 const asideWidth = signal(560);
@@ -17,19 +18,24 @@ export function Page(props: {
   children: JSX.Element;
   /** False for a page that scrolls itself (a List). */
   scroll?: boolean;
+  /** The content fills the page and scrolls within itself, for as long as this is set (a page of several views). */
+  fill?: boolean;
   /** False for a page with a slider (a drag in a selectable view selects its text): it marks its texts itself. */
   selectable?: boolean;
   footer?: JSX.Element;
   /** A panel at the page's right, beside its content and under its bar (an item's detail, by the list it was chosen
    * in); none by default. */
   aside?: JSX.Element;
+  /** The painting at its head's end, behind all of it (`Vignette`); the market's by default. */
+  art?: Painting;
   testID?: string;
 }) {
   return (
     <NavPage testID={props.testID} header={<View />} class="flex-1 bg-background">
       {/* its text is selected and copied as a web page's */}
       <View selectable={props.selectable !== false} class="flex-1 bg-background">
-        <View class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-4">
+        <Vignette name={props.art ?? "Act4Trade"} width="58%" height={176} dim={0.62} />
+        <View class="h-12 flex-row items-center gap-3 px-4">
           <If when={props.onBack}>
             {(back) => (
               <>
@@ -38,7 +44,7 @@ export function Page(props: {
               </>
             )}
           </If>
-          <Text role="header" class="shrink truncate font-display text-lg tracking-widest text-primary">
+          <Text role="header" class="shrink truncate text-lg font-semibold text-foreground">
             {props.title}
           </Text>
           <Text class="flex-1 truncate text-sm text-muted-foreground">{props.subtitle ?? ""}</Text>
@@ -59,7 +65,7 @@ export function Page(props: {
           >
             <ResizablePanel minSize={360}>
               <If when={props.scroll !== false} else={<View class="flex-1">{props.children}</View>}>
-                <Scroll class="flex-1" contentClass="gap-4 p-4" scrollbar>
+                <Scroll class="flex-1" contentClass={props.fill ? "h-full gap-4 px-4 pt-1 pb-4" : "gap-4 px-4 pt-1 pb-4"} scrollbar={!props.fill}>
                   {props.children}
                 </Scroll>
               </If>

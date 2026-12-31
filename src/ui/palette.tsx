@@ -41,7 +41,7 @@ export function CommandPalette(props: {
       onOpenChange={(e) => props.onOpenChange(e.open)}
       backdropClass="bg-overlay"
       testID="command-palette"
-      class="mx-auto mt-[10%] mb-auto max-h-[70%] w-[640px] max-w-[90%] overflow-hidden rounded-(--radius) border border-border bg-popover shadow-lg"
+      class="mx-auto mt-[10%] mb-auto max-h-[70%] w-[640px] max-w-[90%] overflow-hidden rounded border border-input bg-background shadow-lg"
     >
       <If when={props.open}>
         <Command

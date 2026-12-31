@@ -19,6 +19,8 @@ export interface Paint {
   closePath(): void;
   clip(): void;
   drawImage(image: string, sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, dw: number, dh: number): void;
+  /** Repeats one tile over the whole view, where what is drawn on can. */
+  ground?(image: string, sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, dw: number, dh: number): void;
 }
 
 /** Two nodes' connection, whichever comes first. */
@@ -274,6 +276,8 @@ export interface Scene {
   at?: (ascendancy: string | undefined, draw: () => void) => void;
   /** A node's base art, when not as it is. */
   base?: (id: number, sprite: number, x: number, y: number) => boolean;
+  /** Draws under the connectors and the nodes, over the backgrounds. */
+  under?: () => void;
   /** Art over a socket: its jewel's. */
   over?: (id: number) => number | undefined;
   /** Only the nodes and connectors, over what is there. */
@@ -293,14 +297,19 @@ export function paintTree(cx: Paint, art: Art, scene: Scene): void {
     if (a !== alpha) cx.globalAlpha = alpha = a;
   };
   if (!scene.bare) {
-    // the background, tiled from the tree's origin (bg.width × 1.33 × 2.5 a tile), over the tree only
+    // the background, tiled from the tree's origin (bg.width × 1.33 × 2.5 a tile): over the whole view where what is
+    // drawn on can repeat it, else over `bounds`
     const bg = art.data.sprites[art.data.background - 1];
     if (bg) {
       const tile = bg[5] * (art.data.artScale ?? ART_SCALE) * 2.5;
-      const b = scene.bounds;
-      for (let tx = Math.floor(b.x0 / tile) * tile; tx < b.x1; tx += tile) {
-        for (let ty = Math.floor(b.y0 / tile) * tile; ty < b.y1; ty += tile) {
-          drawSized(cx, art, art.data.background, tx + tile / 2, ty + tile / 2, tile, tile);
+      const src = cx.ground && copy(art, art.data.background);
+      if (src) cx.ground!(src.url, src.sx, src.sy, src.sw, src.sh, 0, 0, tile, tile);
+      else {
+        const b = scene.bounds;
+        for (let tx = Math.floor(b.x0 / tile) * tile; tx < b.x1; tx += tile) {
+          for (let ty = Math.floor(b.y0 / tile) * tile; ty < b.y1; ty += tile) {
+            drawSized(cx, art, art.data.background, tx + tile / 2, ty + tile / 2, tile, tile);
+          }
         }
       }
     }
@@ -325,6 +334,7 @@ export function paintTree(cx: Paint, art: Art, scene: Scene): void {
     }
     setAlpha(1);
   }
+  scene.under?.();
 
   // layer 15: masteries, and effect art
   for (const { n, s } of nodes) {

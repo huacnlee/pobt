@@ -283,7 +283,7 @@ export function Section(props: {
   return (
     <View
       ref={props.ref}
-      class="overflow-hidden rounded-(--radius) border border-border bg-card"
+      class="overflow-hidden border border-trim bg-card"
       classList={{ "opacity-60": !props.section.enabled }}
     >
       <View

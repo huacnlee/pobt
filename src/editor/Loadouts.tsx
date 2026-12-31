@@ -7,12 +7,14 @@ import { resource, signal, View } from "nsh";
 import { linkOf, loadLinks, sameCharacter } from "../characters/links";
 import { charactersOf, importCharacter, keyOf, linkTo, loadAccounts, reading, updateOpenBuild } from "../characters/store";
 import { ch } from "../characters/strings";
-import { Button, confirm, IconButton, Input, Modal, Row, Segmented, Select, Switch, Text, TextArea, toast } from "../ui";
+import { Button, confirm, IconButton, Input, Modal, ModalScroll, Row, Segmented, Select, Switch, Text, TextArea, toast } from "../ui";
+import { ClassThumb } from "./ClassArt";
 import { language, t, tr } from "./i18n";
 import { build, change, importIntoBuild, openBuilds, pob, service } from "./session";
 
-/** A loadout as POB lists it: `name` POB's (what it is found by), `title` without POB's link in braces. */
-type Loadout = { name: string; title: string };
+/** A loadout as POB lists it: `name` POB's (what it is found by), `title` without POB's link in braces; then whose
+ * passive tree it has, the points spent on it and its version. */
+type Loadout = { name: string; title: string; className?: string; ascendClassName?: string; points?: number; version?: string };
 type Loadouts = { available: boolean; loadouts: Loadout[]; active: string | null };
 
 const changes = signal(0);
@@ -39,9 +41,6 @@ export function LoadoutSwitcher() {
   return (
     <If when={data()?.available}>
       <View class="min-w-0 shrink flex-row items-center gap-1">
-        <Text variant="caption" tone="muted" class="shrink-0">
-          {ls("version")}
-        </Text>
         <Select
           label={ls("version")}
           class="w-52 min-w-24 shrink"
@@ -65,7 +64,15 @@ export function LoadoutSwitcher() {
           <AddDialog current={data()?.active ?? null} taken={list().map((l) => l.title)} onClose={() => adding.set(false)} />
         </If>
         <If when={managing()}>
-          <ManageDialog list={list()} active={data()?.active ?? null} onClose={() => managing.set(false)} />
+          <ManageDialog
+            list={list()}
+            active={data()?.active ?? null}
+            onAdd={() => {
+              managing.set(false);
+              adding.set(true);
+            }}
+            onClose={() => managing.set(false)}
+          />
         </If>
       </View>
     </If>
@@ -113,8 +120,12 @@ function AddDialog(props: { current: string | null; taken: string[]; onClose: ()
   );
 }
 
-/** The loadouts: each renamed in place, deleted (the last one stays), or used. */
-function ManageDialog(props: { list: Loadout[]; active: string | null; onClose: () => void }) {
+/** Whose tree a loadout has: its ascendancy, or its class before it has one. */
+const whose = (l: Loadout) => (l.ascendClassName && l.ascendClassName !== "None" ? l.ascendClassName : (l.className ?? ""));
+
+/** The loadouts, each with the picture of its ascendancy, the points on its tree and the tree's version: one is used by
+ * a press, renamed in place, or deleted (the last one stays). */
+function ManageDialog(props: { list: Loadout[]; active: string | null; onAdd: () => void; onClose: () => void }) {
   const editing = signal<string | null>(null);
   const text = signal("");
   const rename = async (l: Loadout) => {
@@ -124,59 +135,71 @@ function ManageDialog(props: { list: Loadout[]; active: string | null; onClose: 
     await after(change("loadouts.rename", { name: l.name, to }));
   };
   const remove = async (l: Loadout) => {
-    const ok = await confirm({ title: ls("deleteTitle"), description: ls("deleteHint").replace("{0}", l.title), action: ls("delete") });
+    const ok = await confirm({ title: ls("deleteTitle"), description: ls("deleteHint").replace("{0}", l.title), action: ls("delete"), destructive: true });
     if (ok) await after(change("loadouts.delete", { name: l.name }));
   };
+  const about = (l: Loadout) => [whose(l) && tr(whose(l)), l.points !== undefined && ls("points").replace("{0}", String(l.points)), l.version].filter(Boolean).join(" · ");
   return (
     <Modal
       open
       onOpenChange={(o) => !o && props.onClose()}
       title={ls("manageTitle")}
-      description={ls("manageHint")}
-      class="w-[560px]"
+      class="w-[520px]"
       footer={
-        <View class="flex-row justify-end">
-          <Button label={ls("done")} variant="primary" onPress={props.onClose} />
+        <View class="flex-1 flex-row">
+          <Button label={ls("add")} icon="plus" onPress={props.onAdd} />
         </View>
       }
     >
-      <View class="gap-1">
-        <Each of={props.list} key={(l) => l.name}>
-          {(l) => (
-            <Row label={l().title} selected={l().name === props.active} onPress={() => void after(change("loadouts.switch", { name: l().name }))}>
-              <View class="flex-1 flex-row items-center gap-2 px-2">
-                <If
-                  when={editing() === l().name}
-                  else={
-                    <Text class="flex-1 truncate" tone={l().name === props.active ? "primary" : "default"}>
-                      {l().title}
-                    </Text>
-                  }
+      <ModalScroll contentClass="py-3">
+        <View class="gap-2" role="list" accessibilityLabel={ls("manageTitle")}>
+          <Each of={props.list} key={(l) => l.name}>
+            {(l) => {
+              const used = () => l().name === props.active;
+              const renaming = () => editing() === l().name;
+              return (
+                <Row
+                  label={l().title}
+                  selected={used()}
+                  class={`h-14 overflow-hidden rounded border p-0 ${used() ? "border-trim-hi" : "border-border"}`}
+                  onPress={() => !used() && !renaming() && void after(change("loadouts.switch", { name: l().name }))}
                 >
-                  <Input accessibilityLabel={ls("name")} autoFocus class="flex-1" value={text()} onChange={(v) => text.set(v)} onSubmit={() => void rename(l())} />
-                </If>
-                <If when={l().name === props.active}>
-                  <Text variant="caption" tone="primary">
-                    {ls("inUse")}
-                  </Text>
-                </If>
-                <IconButton
-                  icon={editing() === l().name ? "check" : "file-text"}
-                  label={ls("rename")}
-                  onPress={() => {
-                    if (editing() === l().name) void rename(l());
-                    else {
-                      text.set(l().title);
-                      editing.set(l().name);
-                    }
-                  }}
-                />
-                <IconButton icon="trash" label={ls("delete")} disabled={props.list.length < 2} onPress={() => void remove(l())} />
-              </View>
-            </Row>
-          )}
-        </Each>
-      </View>
+                  <ClassThumb name={whose(l())} width={40} height={40} lit={used()} class="ml-3" />
+                  <View class="min-w-0 flex-1 gap-1 pl-2">
+                    <If when={renaming()} else={<Text class={`truncate ${used() ? "font-semibold" : ""}`}>{l().title}</Text>}>
+                      <Input accessibilityLabel={ls("name")} autoFocus value={text()} onChange={(v) => text.set(v)} onSubmit={() => void rename(l())} />
+                    </If>
+                    <If when={!renaming()}>
+                      <Text variant="caption" tone="muted" class="truncate">
+                        {about(l())}
+                      </Text>
+                    </If>
+                  </View>
+                  <If when={used() && !renaming()}>
+                    <Text variant="caption" tone="muted" class="shrink-0">
+                      {ls("inUse")}
+                    </Text>
+                  </If>
+                  <View class="shrink-0 flex-row pr-2">
+                    <IconButton
+                      icon={renaming() ? "check" : "pencil"}
+                      label={ls("rename")}
+                      onPress={() => {
+                        if (renaming()) void rename(l());
+                        else {
+                          text.set(l().title);
+                          editing.set(l().name);
+                        }
+                      }}
+                    />
+                    <IconButton icon="trash" label={ls("delete")} disabled={props.list.length < 2} onPress={() => void remove(l())} />
+                  </View>
+                </Row>
+              );
+            }}
+          </Each>
+        </View>
+      </ModalScroll>
     </Modal>
   );
 }
@@ -293,13 +316,12 @@ const EN = {
   taken: "A loadout of that name is there already.",
   cancel: "Cancel",
   manageTitle: "Loadouts",
-  manageHint: "Press a loadout to use it.",
+  points: "{0} points",
   inUse: "In use",
   rename: "Rename",
   delete: "Delete",
   deleteTitle: "Delete this loadout?",
   deleteHint: "{0}: its passive tree, skills, items and configuration go with it.",
-  done: "Done",
   importTitle: "Import into this build",
   importHint: "A build code, a link, or a WeGame share link: as a new loadout of this build, or in place of the loadout in use (to update it).",
   importPlaceholder: "Paste a build code or a link",
@@ -328,13 +350,12 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
     taken: "已有同名方案。",
     cancel: "取消",
     manageTitle: "方案",
-    manageHint: "点按一个方案即可切换。",
+    points: "{0} 点天赋",
     inUse: "使用中",
     rename: "重命名",
     delete: "删除",
     deleteTitle: "删除这个方案？",
     deleteHint: "{0}：它的天赋树、技能、装备和配置会一起删除。",
-    done: "完成",
     importTitle: "导入到当前构筑",
     importHint: "构筑分享码、链接或 WeGame 分享链接：作为当前构筑的新方案，或替换正在使用的方案（用于更新）。",
     importPlaceholder: "粘贴构筑分享码或链接",
@@ -361,13 +382,12 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
     taken: "已有同名方案。",
     cancel: "取消",
     manageTitle: "方案",
-    manageHint: "點按一個方案即可切換。",
+    points: "{0} 點天賦",
     inUse: "使用中",
     rename: "重新命名",
     delete: "刪除",
     deleteTitle: "刪除這個方案？",
     deleteHint: "{0}：它的天賦樹、技能、裝備和設定會一起刪除。",
-    done: "完成",
     importTitle: "匯入到目前構築",
     importHint: "構築分享碼、連結或 WeGame 分享連結：作為目前構築的新方案，或取代正在使用的方案（用於更新）。",
     importPlaceholder: "貼上構築分享碼或連結",
@@ -394,13 +414,12 @@ const STRINGS: Record<string, Partial<Record<Key, string>>> = {
     taken: "같은 이름의 로드아웃이 이미 있습니다.",
     cancel: "취소",
     manageTitle: "로드아웃",
-    manageHint: "로드아웃을 누르면 그 로드아웃을 사용합니다.",
+    points: "{0}포인트",
     inUse: "사용 중",
     rename: "이름 바꾸기",
     delete: "삭제",
     deleteTitle: "이 로드아웃을 삭제할까요?",
     deleteHint: "{0}: 패시브 트리, 스킬, 아이템, 설정이 함께 삭제됩니다.",
-    done: "완료",
     importTitle: "이 빌드로 가져오기",
     importHint: "빌드 코드나 링크: 이 빌드의 새 로드아웃으로, 또는 사용 중인 로드아웃을 대신해(업데이트) 가져옵니다.",
     importPlaceholder: "빌드 코드나 링크를 붙여넣기",

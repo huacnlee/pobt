@@ -53,6 +53,31 @@ return function(s)
 		return slot
 	end
 
+	-- Whether POB lets gem `j` of the shown group be changed, taken out or (one past the last) added: its own "x" button
+	-- says so. PoE1's POB keeps every gem of a group an item or a passive grants; PoE2's only the granted skill, its
+	-- supports being the user's.
+	local function changeable(st, group, j)
+		st:UpdateGemSlots()
+		local slot = st.gemSlots[j]
+		if not slot or not slot.delete:IsShown() then
+			return false
+		end
+		return j > #group.gemList or slot.delete:IsEnabled() and true or false
+	end
+
+	-- After gems or groups moved: what POB works out again for the groups by itself in its own handlers (PoE1's sockets
+	-- matched by colour), one undo state, and a recalculation.
+	local function changed(st)
+		if st.UpdateSocketGroups then
+			st:UpdateSocketGroups()
+		end
+		if st.RebuildImbuedSupportBySlot then
+			st:RebuildImbuedSupportBySlot()
+		end
+		st:AddUndoState()
+		st.build.buildFlag = true
+	end
+
 	local function grantedEffect(gem)
 		return gem.grantedEffect or (gem.gemData and gem.gemData.grantedEffect)
 	end
@@ -72,6 +97,8 @@ return function(s)
 			quality = s.control(slot.quality),
 			enabled = s.control(slot.enabled),
 			count = s.control(slot.count),
+			-- PoE2's "Not Corrupted" / "Corrupted" / "Corrupted (+1)" list
+			corrupt = s.control(slot.corruptLevel),
 			enableGlobal1 = s.control(slot.enableGlobal1),
 			enableGlobal2 = s.control(slot.enableGlobal2),
 			delete = s.control(slot.delete),
@@ -91,6 +118,9 @@ return function(s)
 			known = gem.gemData ~= nil or gem.grantedEffect ~= nil,
 			enabled = gem.enabled and true or false,
 			support = effect and effect.support and true or false,
+			tags = gem.gemData and gem.gemData.tagString or nil,
+			-- the granted skill of an item's or a passive's group stays as it is
+			fixed = not changeable(st, st.displayGroup, j),
 			errMsg = gem.errMsg,
 			tip = gem.gemData and tooltipLines(function(tip)
 				gemTooltip.AddGemTooltip(tip, st.build, gem)
@@ -154,11 +184,17 @@ return function(s)
 		for i, group in ipairs(st.socketGroupList) do
 			-- the group's first active skill gem, whose picture the list shows
 			local active, activeArt
+			local activeAttr
+			-- its supports in use, listed under it
+			local supports = { }
 			for _, gem in ipairs(group.gemList) do
 				local effect = grantedEffect(gem)
 				if effect and not effect.support and not active then
 					active = (gem.gemData and gem.gemData.name) or effect.name
 					activeArt = gem.gemData and gem.gemData.gameId or nil
+					activeAttr = attrOf(effect)
+				elseif effect and effect.support and gem.enabled ~= false then
+					supports[#supports + 1] = { name = (gem.gemData and gem.gemData.name) or effect.name, art = gem.gemData and gem.gemData.gameId or nil, attr = attrOf(effect) }
 				end
 			end
 			groups[i] = {
@@ -171,9 +207,22 @@ return function(s)
 				source = group.source and sourceName(group) or nil,
 				activeGem = active,
 				activeArt = activeArt,
+				activeAttr = activeAttr,
+				supports = supports,
 				count = #group.gemList,
 				weaponSets = weaponSetsOf(group),
 			}
+		end
+		-- PoE1: the item each group is socketed in, with its sockets and what is in them
+		local worn = { }
+		if not setCount and b.itemsTab then
+			for _, group in ipairs(st.socketGroupList) do
+				local slot = group.slot and not group.source and b.itemsTab.slots[group.slot]
+				local item = slot and b.itemsTab.items[slot.selItemId or 0]
+				if item and not worn[group.slot] then
+					worn[group.slot] = { name = item.name or item.title or "", title = item.title, base = item.baseName, rarity = item.rarity, sockets = s.socketsOf(b, group.slot, item) }
+				end
+			end
 		end
 		local detail
 		if shown then
@@ -182,6 +231,13 @@ return function(s)
 			st:UpdateGemSlots()
 			for j, gem in ipairs(group.gemList) do
 				gems[j] = readGem(st, gem, j)
+			end
+			-- whether one of its skills raises minions (the minion library is of use to it)
+			local minion = false
+			for _, skill in ipairs(group.displaySkillList or { }) do
+				if skill.minion or s.skillFlags(skill).minion then
+					minion = true
+				end
 			end
 			local c = st.controls
 			-- a group with no label: POB's SetText(nil) writes "nil" in the box
@@ -207,6 +263,8 @@ return function(s)
 				set2 = s.control(c.set2Enabled),
 				set3 = s.control(c.set3Enabled),
 				gems = gems,
+				canAdd = changeable(st, group, #group.gemList + 1),
+				minion = minion,
 			}
 		end
 		-- The tab's "Gem Options", each with the text of the label POB draws beside it
@@ -232,6 +290,7 @@ return function(s)
 			main = b.mainSocketGroup,
 			weaponSetCount = setCount or s.json.null,
 			groups = groups,
+			worn = worn,
 			detail = detail or s.json.null,
 		}
 	end
@@ -244,8 +303,9 @@ return function(s)
 		if a.imbued then
 			sel = st.controls.imbuedSupport
 		else
-			assert(group.source == nil, "this group's gems cannot be changed")
-			sel = gemSlot(st, group, a.gem or #group.gemList + 1).nameSpec
+			local at = a.gem or #group.gemList + 1
+			assert(changeable(st, group, at), "this gem cannot be changed")
+			sel = gemSlot(st, group, at).nameSpec
 		end
 		sel.dropped = true
 		sel:UpdateSortCache()
@@ -255,7 +315,7 @@ return function(s)
 	end
 
 	-- The gems a gem selector offers (`{ group, imbued?, gem? }`), in its order (gems that can support the group's skills
-	-- first): `{ id, name, attr, support, canSupport }`. POB's own filters (support gem types, legacy gems, character
+	-- first): `{ id, name, attr, support, canSupport, tags, level }` (`level`: the character level it asks for). POB's own filters (support gem types, legacy gems, character
 	-- level) apply.
 	function ops.gems(a)
 		local sel = selector(a)
@@ -271,6 +331,8 @@ return function(s)
 					attr = attrOf(effect),
 					support = effect.support and true or false,
 					canSupport = sel.sortCache and sel.sortCache.canSupport[key] and true or false,
+					tags = gem.tagString or "",
+					level = effect.levels and effect.levels[1] and effect.levels[1].levelRequirement or 1,
 				}
 			end
 		end
@@ -294,6 +356,147 @@ return function(s)
 		sel:SetText(sel.gems[sel.list[found]].name)
 		sel:UpdateGem(false, true)
 		return { }
+	end
+
+	-- What a group's numbers are worked out from, kept while the build's calculation stays the same (each build POB opens
+	-- has its own Calcs tab, its revisions counted from 1 again).
+	local kept = { }
+	local function keptFor(key)
+		local b = s.build()
+		if kept.calcsTab ~= b.calcsTab or kept.revision ~= b.outputRevision then
+			kept = { calcsTab = b.calcsTab, revision = b.outputRevision, of = { } }
+		end
+		kept.of[key] = kept.of[key] or { }
+		return kept.of[key]
+	end
+
+	-- Runs `f` with group `i` as the main skill, whose numbers POB calculates; the build's own afterwards. In the Skills
+	-- view, as POB's gem selector calculates (service.lua awayFromTree).
+	local function asMain(i, f)
+		local b = s.build()
+		local own = b.mainSocketGroup
+		b.mainSocketGroup = i
+		local ok, res = pcall(s.awayFromTree, "SKILLS", f)
+		b.mainSocketGroup = own
+		if wipeTable and GlobalCache and GlobalCache.cachedData and GlobalCache.cachedData.CALCULATOR then
+			wipeTable(GlobalCache.cachedData.CALCULATOR)
+		end
+		if not ok then
+			error(res, 0)
+		end
+		return res
+	end
+
+	-- The stats of POB's sidebar a skill is read by: the first of HEAD it shows is the skill's own number, then SHOWN.
+	local HEAD = { "CombinedDPS", "WithImpaleDPS", "WithPoisonDPS", "WithIgniteDPS", "WithBleedDPS", "WithDotDPS", "TotalDPS", "TotalDot", "CombinedAvg", "AverageDamage", "AverageHit" }
+	local SHOWN = { "AverageDamage", "AverageHit", "Speed", "HitSpeed", "PreEffectiveCritChance", "CritChance", "CritMultiplier", "HitChance", "Cooldown",
+		"AreaOfEffectRadiusMetres", "ProjectileCount", "ManaCost", "SpiritReserved", "TotalDot" }
+
+	-- Stat `stat` of `output` as POB's sidebar line writes it, or nil where the sidebar has none for this skill.
+	local function statOf(list, flags, output, stat)
+		local v = output[stat]
+		if type(v) ~= "number" or v == 0 then
+			return nil
+		end
+		for _, d in ipairs(list or { }) do
+			if d.stat == stat and d.label and d.fmt and not d.childStat and not d.hideStat
+				and (not d.flag or flags[d.flag]) and not (d.notFlag and flags[d.notFlag]) then
+				local ok, shown = true, true
+				if d.condFunc then
+					ok, shown = pcall(d.condFunc, v, output)
+				end
+				if ok and shown then
+					return { stat = stat, label = d.label, value = s.build():FormatStat(d, v) }
+				end
+			end
+		end
+	end
+
+	-- A group's skill in numbers (`{ group }`), calculated as if it were the main skill: `{ head, stats }`, each
+	-- `{ stat, label, value }` as POB's sidebar writes them; its minion's where it raises one. Nothing of the build
+	-- changes.
+	function ops.numbers(a)
+		local b = s.build()
+		assert(tab().socketGroupList[a.group], "no such socket group")
+		local mine = keptFor("numbers|" .. a.group)
+		if not mine.answer then
+			local env = a.group == b.mainSocketGroup and b.calcsTab.mainEnv
+			if not env then
+				env = asMain(a.group, function()
+					local calcs = b.calcsTab.calcs
+					local e = calcs.initEnv(b, "CALCULATOR")
+					calcs.perform(e)
+					return e
+				end)
+			end
+			local flags = s.skillFlags(env.player.mainSkill)
+			local head
+			local stats = { }
+			local function read(list, output, withHead)
+				if withHead then
+					for _, stat in ipairs(HEAD) do
+						head = head or statOf(list, flags, output, stat)
+					end
+				end
+				for _, stat in ipairs(SHOWN) do
+					local v = #stats < 7 and not (head and head.stat == stat) and statOf(list, flags, output, stat)
+					if v then
+						stats[#stats + 1] = v
+					end
+				end
+			end
+			local minion = env.minion and env.minion.output or env.player.output.Minion
+			if minion then
+				read(b.minionDisplayStats, minion, true)
+			end
+			read(b.displayStats, env.player.output, not head)
+			mine.answer = { head = head or s.json.null, stats = stats }
+		end
+		return mine.answer
+	end
+
+	-- What each of gems `ids` would make of the group's skill (`{ group, gem?, ids }`), added to the group or in place of
+	-- gem `gem`, by the value the tab sorts gems by, as POB's gem selector works it out for its list
+	-- (GemSelectControl:CalcOutputWithThisGem). Answers `{ label, results = { { id, value, delta, deltaText, pct } } }`;
+	-- a few gems a request, so POB never stops for long.
+	function ops.tryGems(a)
+		local st, group = display(a.group)
+		local b = st.build
+		local at = a.gem or #group.gemList + 1
+		assert(changeable(st, group, at), "this gem cannot be changed")
+		local sel = gemSlot(st, group, at).nameSpec
+		local field = st.sortGemsByDPSField or "CombinedDPS"
+		local full = field == "FullDPS"
+		local function valueOf(out)
+			return (full and out[field]) or (out.Minion and out.Minion.CombinedDPS) or out[field] or 0
+		end
+		local fast = { nodeAlloc = true, requirementsItems = true, requirementsGems = true, skipEHP = field ~= "TotalEHP", fullDPSOnly = full }
+		local results = asMain(a.group, function()
+			local mine = keptFor("calculator|" .. a.group)
+			if not mine.calcFunc then
+				mine.calcFunc, mine.base = b.calcsTab.calcs.getMiscCalculator(b)
+			end
+			local base = valueOf(mine.base)
+			local out = { }
+			for _, id in ipairs(a.ids or { }) do
+				local gemData = b.data.gems[id]
+				if gemData then
+					local value = valueOf((sel:CalcOutputWithThisGem(mine.calcFunc, gemData, full, fast)))
+					local delta = value - base
+					out[#out + 1] = {
+						id = id,
+						value = value,
+						delta = delta,
+						deltaText = (delta >= 0 and "+" or "") .. formatNumSep(string.format("%.0f", delta)),
+						pct = base ~= 0 and string.format("%+.1f%%", delta / math.abs(base) * 100) or "",
+					}
+				end
+			end
+			return out
+		end)
+		local label = st.controls.sortGemsByDPSFieldControl
+		label = label and label.list and label.list[label.selIndex]
+		return { label = type(label) == "table" and label.label or label or "", results = results }
 	end
 
 	-- What hovering a gem in a selector's list shows (`{ group, id, imbued?, gem? }`): POB's gem tooltip and what
@@ -444,9 +647,51 @@ return function(s)
 	function ops.removeGem(a)
 		local st, group = display(a.group)
 		local slot = gemSlot(st, group, a.gem)
-		assert(a.gem <= #group.gemList and group.source == nil, "this gem cannot be removed")
+		assert(a.gem <= #group.gemList and changeable(st, group, a.gem), "this gem cannot be removed")
 		slot.delete.onClick()
 		return { }
+	end
+
+	-- PoE2's corruption of a gem (`{ group, gem, index }`, 1-based in POB's list).
+	function ops.setGemCorrupt(a)
+		local st, group = display(a.group)
+		s.act(assert(gemSlot(st, group, a.gem).corruptLevel, "Path of Building has no gem corruption"), a.index)
+		return { }
+	end
+
+	-- Moves gem `gem` of group `group` before gem `at` (none: after the last) of group `to`, its own or another; `to`
+	-- none: a new group. One undo state.
+	function ops.moveGem(a)
+		local st, group = display(a.group)
+		assert(a.gem <= #group.gemList and changeable(st, group, a.gem), "this gem cannot be moved")
+		local target = group
+		if a.new then
+			target = { label = "", enabled = true, gemList = { } }
+		elseif a.to and a.to ~= a.group then
+			_, target = display(a.to)
+			assert(changeable(st, target, #target.gemList + 1), "this group takes no gems")
+		end
+		local gem = group.gemList[a.gem]
+		local at = math.min(a.at or #target.gemList + 1, #target.gemList + 1)
+		if at <= #target.gemList then
+			-- (the granted skill of an item's group stays first)
+			display(a.to or a.group)
+			if not changeable(st, target, at) then
+				at = at + 1
+			end
+		end
+		table.remove(group.gemList, a.gem)
+		if target == group and at > a.gem then
+			at = at - 1
+		end
+		table.insert(target.gemList, math.min(at, #target.gemList + 1), gem)
+		if a.new then
+			table.insert(st.socketGroupList, target)
+		end
+		st:SetDisplayGroup(target)
+		st:SetDisplayGroup(group)
+		changed(st)
+		return { group = a.new and #st.socketGroupList or a.to or a.group }
 	end
 
 	-- Puts gem `{ group, id, gem? }` in the group: in the empty slot after its gems, or in place of gem `gem`.
@@ -512,6 +757,81 @@ return function(s)
 		return { }
 	end
 
+	-- Moves group `from` to place `to` of the list, as a drag in POB's list does: the main skill and the Calcs tab's stay
+	-- the groups they were (SkillListControl:OnOrderChange).
+	function ops.moveGroup(a)
+		local st = tab()
+		local list = st.socketGroupList
+		local group = assert(list[a.from], "no such socket group")
+		local to = math.max(1, math.min(a.to, #list))
+		if to ~= a.from then
+			table.remove(list, a.from)
+			table.insert(list, to, group)
+			st.controls.groupList:OnOrderChange(a.from, to)
+		end
+		return { group = to }
+	end
+
+	-- A copy of group `{ group }` after it, not counted in Full DPS (it would count twice).
+	function ops.duplicateGroup(a)
+		local st, group = display(a.group)
+		assert(group.source == nil, "this group is granted by an item or a passive")
+		local list = st.socketGroupList
+		local copy = copyTable(group, true)
+		copy.gemList = { }
+		for j, gem in ipairs(group.gemList) do
+			copy.gemList[j] = copyTable(gem, true)
+		end
+		copy.includeInFullDPS = false
+		local at = a.group + 1
+		table.insert(list, at, copy)
+		local b = st.build
+		if b.mainSocketGroup >= at then
+			b.mainSocketGroup = b.mainSocketGroup + 1
+		end
+		local calcs = b.calcsTab.input
+		if (calcs.skill_number or 1) >= at then
+			calcs.skill_number = calcs.skill_number + 1
+		end
+		st:SetDisplayGroup(copy)
+		changed(st)
+		return { group = at }
+	end
+
+	-- Group `{ group }` as the text POB's list copies (Ctrl+C there), which either program pastes: `{ text }`.
+	function ops.copyGroup(a)
+		local st = tab()
+		local group = assert(st.socketGroupList[a.group], "no such socket group")
+		local text
+		local copy = Copy
+		Copy = function(v)
+			text = v
+		end
+		local ok, err = pcall(st.CopySocketGroup, st, group)
+		Copy = copy
+		if not ok then
+			error(err, 0)
+		end
+		return { text = text or "" }
+	end
+
+	-- Adds the group written in `{ text }`, as POB's paste does.
+	function ops.pasteGroup(a)
+		local st = tab()
+		local before = #st.socketGroupList
+		local paste = Paste
+		Paste = function()
+			return a.text
+		end
+		local ok, err = pcall(st.PasteSocketGroup, st)
+		Paste = paste
+		if not ok then
+			error(err, 0)
+		end
+		assert(#st.socketGroupList > before, "no socket group in the text")
+		return { group = #st.socketGroupList }
+	end
+
 	-- One of the tab's "Gem Options" (`{ name, value }`).
 	local OPTIONS = {
 		sortGemsByDPS = true, sortGemsByDPSFieldControl = true, defaultLevel = true, defaultQuality = true,
@@ -533,6 +853,42 @@ return function(s)
 		end
 		st.controls.setSelect:SetList(list)
 		s.act(st.controls.setSelect, a.index)
+		return { }
+	end
+
+	-- The skill sets, as POB's "Manage Skill Sets" list does it (Classes/SkillsSetService.lua): a new, empty one named
+	-- `name`, a copy of set `index`, both then in use; a set's name; a set taken out (one stays). `index` is 1-based in
+	-- the sets' order.
+	local function sets()
+		return new("SkillsSetService"):SkillsSetService(tab())
+	end
+	local function setId(index)
+		return assert(tab().skillSetOrderList[index], "no such skill set")
+	end
+	local function named(name)
+		name = tostring(name or ""):gsub("^%s+", ""):gsub("%s+$", "")
+		assert(name ~= "", "a skill set needs a name")
+		return name
+	end
+
+	function ops.newSkillSet(a)
+		sets():NewSkillSet(named(a.name))
+		return { }
+	end
+
+	function ops.copySkillSet(a)
+		sets():CopySkillSet(setId(a.index), named(a.name))
+		return { }
+	end
+
+	function ops.renameSkillSet(a)
+		sets():RenameSkillSet(setId(a.index), named(a.name))
+		return { }
+	end
+
+	function ops.deleteSkillSet(a)
+		assert(#tab().skillSetOrderList > 1, "a build keeps one skill set")
+		sets():DeleteSkillSet(setId(a.index), a.index)
 		return { }
 	end
 

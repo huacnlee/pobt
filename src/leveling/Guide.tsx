@@ -233,7 +233,7 @@ function OverlayContent(props: {
       <View class="absolute inset-0 rounded-(--radius) bg-background" style={{ opacity: levelingSettings().overlayOpacity }} />
       <View class="gap-1.5" onLayout={(e) => (top = e.bounds.size.height)}>
       <View class="flex-row items-center gap-2">
-        <Text class="flex-1 truncate font-display text-sm text-primary">{area() ? nameIn(area()!.name, lang()) : ((props.here() && labAreaName(props.here()!.id, lang())) ?? t("leveling.noArea"))}</Text>
+        <Text class="flex-1 truncate text-sm text-gold">{area() ? nameIn(area()!.name, lang()) : ((props.here() && labAreaName(props.here()!.id, lang())) ?? t("leveling.noArea"))}</Text>
         <IconButton icon="minus" size="sm" label={t("leveling.overlaySmaller")} onPress={() => props.onScale(1 / SCALE_STEP)} />
         <IconButton icon="plus" size="sm" label={t("leveling.overlayLarger")} onPress={() => props.onScale(SCALE_STEP)} />
         <IconButton

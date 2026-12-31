@@ -3,7 +3,7 @@
 import { type JSX, Scroll, signal, Text, View, type ViewStyle } from "nsh";
 import { Pob } from "pobt/native";
 import { type AiProgress, AI_STEPS, aiErrorText, type AnalysisStrings, DIMENSIONS, type Dimension, type Report } from "./analysis";
-import { BODY, C, DISPLAY, textIn } from "./ui/launcher";
+import { BODY, C, textIn } from "./ui/launcher";
 import { Icon } from "nsh-icon";
 import { ChevronRight, Minus, Plus } from "nsh-icon-lucide";
 
@@ -79,7 +79,7 @@ function DimensionCard(props: { s: AnalysisStrings; d: Dimension }) {
   return (
     <View style={{ ...PANEL, padding: 16, gap: 10, width: "48.5%" }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <Text style={{ flex: 1, fontFamily: DISPLAY, fontSize: 15, fontWeight: "700", letterSpacing: 1, color: C.goldHi }}>{props.s.dimensions[props.d.key] ?? props.d.key}</Text>
+        <Text style={{ flex: 1, fontFamily: BODY, fontSize: 15, fontWeight: "700", color: C.goldHi }}>{props.s.dimensions[props.d.key] ?? props.d.key}</Text>
         <ScoreBar score={props.d.score} of={10} width={90} />
         <Text style={{ fontFamily: BODY, fontSize: 15, fontWeight: "700", color: scoreColor(props.d.score, 10) }}>{props.d.score}</Text>
         <Text style={{ fontFamily: BODY, fontSize: 11, color: C.dim }}>/10</Text>
@@ -110,7 +110,7 @@ export function AnalysisRunning(props: { s: AnalysisStrings; job: AiProgress; se
   const now = () => Math.max(0, AI_STEPS.indexOf(props.job.step));
   return (
     <View style={{ ...PANEL, flex: 1, alignItems: "center", justifyContent: "center", gap: 14 }}>
-      <Text style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: "700", color: C.goldHi }}>{props.s.steps[props.job.step] ?? "…"}</Text>
+      <Text style={{ fontFamily: BODY, fontSize: 16, fontWeight: "700", color: C.goldHi }}>{props.s.steps[props.job.step] ?? "…"}</Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         <Each of={AI_STEPS}>
           {(step, i) => (
@@ -146,7 +146,7 @@ export function AnalysisFailed(props: { s: AnalysisStrings; job: AiProgress; act
   const cancelled = () => props.job.state === "cancelled";
   return (
     <View style={{ ...PANEL, flex: 1, alignItems: "center", justifyContent: "center", gap: 12 }}>
-      <Text style={{ fontFamily: DISPLAY, fontSize: 15, fontWeight: "700", color: cancelled() ? C.gold : C.red }}>
+      <Text style={{ fontFamily: BODY, fontSize: 15, fontWeight: "700", color: cancelled() ? C.gold : C.red }}>
         {cancelled() ? props.s.cancelled : props.s.failedTitle}
       </Text>
       <If when={!cancelled()}>
@@ -185,13 +185,13 @@ export function AnalysisReport(props: { s: AnalysisStrings; job: AiProgress; met
             {/* Overall: the build, its score, the verdict and what to do first */}
             <View style={{ ...PANEL, flexDirection: "row", gap: 20 }}>
               <View style={{ width: 120, alignItems: "center", justifyContent: "center", gap: 6 }}>
-                <Text style={{ fontFamily: DISPLAY, fontSize: 46, fontWeight: "700", color: scoreColor(r().score ?? 0, 100), textShadow: "0 2px 8px #000" }}>{r().score ?? "–"}</Text>
+                <Text style={{ fontFamily: BODY, fontSize: 46, fontWeight: "700", color: scoreColor(r().score ?? 0, 100), textShadow: "0 2px 8px #000" }}>{r().score ?? "–"}</Text>
                 <ScoreBar score={r().score ?? 0} of={100} width={100} />
                 <Text style={{ fontFamily: BODY, fontSize: 11, color: C.muted }}>{props.s.overall}</Text>
               </View>
               <View style={{ flex: 1, gap: 10 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                  <Text style={{ flex: 1, fontFamily: DISPLAY, fontSize: 18, fontWeight: "700", color: C.goldHi, numberOfLines: 1 }}>{r().title ?? props.job.build}</Text>
+                  <Text style={{ flex: 1, fontFamily: BODY, fontSize: 18, fontWeight: "700", color: C.goldHi, numberOfLines: 1 }}>{r().title ?? props.job.build}</Text>
                   <Text style={{ fontFamily: BODY, fontSize: 11, color: C.dim }}>{props.meta}</Text>
                   {props.actions}
                   <SmallButton label={props.s.copy} onPress={props.onCopy} />

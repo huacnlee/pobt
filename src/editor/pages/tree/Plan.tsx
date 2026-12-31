@@ -8,6 +8,7 @@ import { ColoredText } from "../../ColoredText";
 import { t, tr } from "../../i18n";
 import { PassiveHover } from "../../PassiveHover";
 import { build, pob, reload } from "../../session";
+import { Tool } from "./controls";
 import type { Power } from "./Power";
 
 export type PlanStep = {
@@ -210,18 +211,15 @@ export function createPlan(power: Power) {
 
 export type Plan = ReturnType<typeof createPlan>;
 
-/** The Tree page's toolbar entry: "Plan points". */
+/** The tree's control: "Plan points". */
 export function PlanTools(props: { plan: Plan; onPress?: () => void }) {
   const p = props.plan;
   return (
-    <Button
-      size="sm"
-      variant="default"
+    <Tool
       icon="route"
       selected={p.shown()}
       label={t("planTitle")}
-      accessibilityLabel={t("planTitle")}
-      tooltip={t("planHint")}
+      hint={t("planHint")}
       onPress={() => {
         props.onPress?.();
         p.setShown(!p.shown());
@@ -244,7 +242,7 @@ export function PlanPanel(props: { plan: Plan; onFocus: (id: number) => void; ha
       .join(" → ");
   return (
     <If when={p.shown()}>
-      <View selectable class="w-[520px] border-l border-border bg-card">
+      <View selectable class="w-[520px] border-l border-border bg-background">
         <View class="h-9 flex-row items-center gap-2 border-b border-border px-3">
           <Text variant="heading" class="flex-1 truncate">
             {t("planTitle")}

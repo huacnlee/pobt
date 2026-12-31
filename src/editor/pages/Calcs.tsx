@@ -229,7 +229,7 @@ export function CalcsPage() {
         {/* the breakdown of the cell pressed, beside the sections */}
         <If when={pinned()}>
           {(k) => (
-            <View class="w-[460px] shrink-0 border-l border-border bg-card px-4 pb-3" onKeyDown={(e) => e.key === "Escape" && pinned.set(undefined)}>
+            <View class="w-[460px] shrink-0 border-l border-border bg-background px-4 pb-3" onKeyDown={(e) => e.key === "Escape" && pinned.set(undefined)}>
               {events.detail(k(), true)}
             </View>
           )}

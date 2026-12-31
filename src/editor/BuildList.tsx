@@ -4,12 +4,15 @@
 import { type ContextMenuEvent, effect, type PanEvent, resource, Scroll, signal, untracked, View } from "nsh";
 import { later } from "../ui/later";
 import { Tree, type TreeEntry, type TreeItem } from "nsh/base";
-import { Menu } from "nsh/desktop";
+import { ContextMenu } from "../ui/context-menu";
 import { Button, ButtonGroup, Empty, Icon, Modal, Segmented, Select, Text, Input } from "../ui";
-import { BODY, BrassButton, C, DISPLAY, Gate, GoldRule, Plaque, Subtitle, textIn, Title } from "../ui/launcher";
+import { Heading } from "../ui/heading";
+import { BODY, BrassButton, C, Gate } from "../ui/launcher";
+import { Vignette } from "../ui/game/Vignette";
 import { WASH } from "../ui/motion";
 import { adding, CharacterList } from "../characters/CharacterList";
 import { ch } from "../characters/strings";
+import { ClassThumb } from "./ClassArt";
 import { language, t, tr } from "./i18n";
 import { pobConfiguring } from "../app-settings";
 import { build, type BuildEntry, checkPobUpdate, deleteEntry, listBuilds, listFolders, moveEntry, newBuild, newFolder, openBuilds, openFile, pobUpdate, renameEntry, service, type SortMode } from "./session";
@@ -39,16 +42,13 @@ function ago(seconds?: number): string {
 /** A folder's id in the tree: its sub path ("Act/" for Builds/Act). */
 const folderId = (e: BuildEntry) => `${e.subPath}${e.folder}/`;
 
-/** A build's diamond: lit, and larger, while the build is open in the editor (switched to from its header). */
-function Bullet(props: { path: string }) {
-  const open = () => openBuilds().list.some((b) => b.summary.path === props.path);
-  const size = () => (open() ? 7 : 5);
-  return (
-    <View
-      accessibilityLabel={open() ? t("openBuilds") : undefined}
-      style={{ width: size(), height: size(), backgroundColor: open() ? C.gold : C.trim, transform: [{ rotate: "45deg" }] }}
-    />
-  );
+/** A build's ascendancy, or its class before it has one, in English; its frame is lit while the build is open. */
+function BuildThumb(props: { entry?: BuildEntry }) {
+  const name = () => {
+    const a = props.entry?.ascendClassName;
+    return a && a !== "None" ? a : props.entry?.className;
+  };
+  return <ClassThumb name={name()} width={26} height={26} lit={openBuilds().list.some((b) => b.summary.path === props.entry?.path)} />;
 }
 
 /** A build in Recent: its name, its folder after it (muted), class, level and when it was last written or opened. */
@@ -63,12 +63,10 @@ function RecentRow(props: { entry: BuildEntry; usedAt: number; opened?: boolean;
       onContextMenu={props.onMenu}
       onMouseEnter={() => hover.set(true)}
       onMouseLeave={() => hover.set(false)}
-      class={`h-10 flex-row items-center gap-3 pr-4 pl-3 ${WASH}`}
-      style={{ backgroundColor: hover() ? "rgba(177,141,78,0.10)" : undefined }}
+      class={`h-10 flex-row items-center gap-3 pr-4 pl-2 ${WASH}`}
+      style={{ backgroundColor: hover() ? "rgba(255,255,255,0.05)" : undefined }}
     >
-      <View class="w-4 items-center">
-        <Bullet path={e().path} />
-      </View>
+      <BuildThumb entry={e()} />
       <View class="flex-1 flex-row items-baseline gap-2">
         <Text class="shrink truncate" style={{ fontFamily: BODY, fontSize: 14, color: C.text }}>
           {e().name ?? ""}
@@ -107,7 +105,7 @@ function Row(props: { entry?: BuildEntry; tree: TreeEntry; onMenu?: (e: ContextM
     <View
       class="h-10 flex-1 flex-row items-center gap-3 pr-4"
       style={{
-        paddingLeft: 12 + props.tree.depth * 18,
+        paddingLeft: 8 + props.tree.depth * 18,
         opacity: props.drag.dragging ? 0.5 : 1,
         backgroundColor: props.drag.target ? "rgba(177,141,78,0.30)" : undefined,
         boxShadow: props.drag.target ? `inset 0 0 0 1px ${C.trimHi}` : undefined,
@@ -117,17 +115,17 @@ function Row(props: { entry?: BuildEntry; tree: TreeEntry; onMenu?: (e: ContextM
       onPanEnd={(ev) => props.drag.onEnd(ev)}
       onMouseMove={(ev) => props.drag.onHover(ev.position.y)}
     >
-      <View class="w-4 items-center">
-        <If when={props.tree.folder} else={<Bullet path={e()?.path ?? ""} />}>
+      <If when={props.tree.folder} else={<If when={e()}><BuildThumb entry={e()} /></If>}>
+        <View class="w-4 items-center">
           <View class="transition-transform duration-180 group-aria-expanded:rotate-90 motion-reduce:transition-none">
             <Icon name="chevron-right" size="sm" tone="trim" />
           </View>
-        </If>
-      </View>
+        </View>
+      </If>
       <Text
         class="flex-1 truncate"
         style={{
-          fontFamily: props.tree.folder ? DISPLAY : BODY,
+          fontFamily: BODY,
           fontSize: 14,
           fontWeight: props.tree.folder ? "700" : "400",
           letterSpacing: props.tree.folder ? 1 : 0,
@@ -405,7 +403,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
     if (e) selected.set(e.folder ? folderId(e) : e.path);
     const folders = e ? await listFolders().catch(() => []) : [];
     const newHere = { label: t("newFolder"), onSelect: () => dialog.set({ kind: "newFolder", parent: e ? (e.folder ? folderId(e) : e.subPath) : "" }) };
-    void Menu.popup(
+    void ContextMenu.popup(
       e
         ? [
             !e.folder && { label: t("openBuild"), onSelect: () => openEntry(e) },
@@ -436,12 +434,11 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
   return (
     <View class="flex-1 items-center" style={{ backgroundColor: C.bg }}>
       <Gate />
-      <View class="w-full max-w-5xl flex-1 gap-5 px-6 pt-4 pb-4">
-        {/* The launcher's title */}
-        <View class="items-center gap-1">
-          <Title width={560} />
-          <GoldRule width={460} />
-          <Subtitle>{t(ON_WEB ? "buildsHintWeb" : "buildsHint")}</Subtitle>
+      <Vignette name={mode() === "characters" ? "TrialOfSekhemas" : mode() === "popular" ? "AtlasLoadingScreen" : "Incursion"} width="62%" height={200} dim={0.55} />
+      <View class="w-full max-w-6xl flex-1 gap-4 px-8 pt-6 pb-4">
+        <View class="gap-1">
+          <Heading title={t("builds")} />
+          <Text style={{ fontFamily: BODY, fontSize: 13, color: C.muted }}>{t(ON_WEB ? "buildsHintWeb" : "buildsHint")}</Text>
         </View>
         <View class="flex-row items-center gap-3">
           <Segmented
@@ -501,21 +498,12 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
         <If when={error() || build.error() || top.error()}>
           <Text style={{ fontFamily: BODY, fontSize: 12, color: C.red }}>{error() || build.error() || String(top.error())}</Text>
         </If>
-        {/* The list, in a game card's double trim, its title plaque over the top edge */}
-        <View class="flex-1" style={{ paddingTop: 22 }}>
+        {/* The list, in POBT's cut frame */}
+        <View class="flex-1 rounded-md border border-border p-1">
           <View
             class="flex-1 overflow-hidden"
             onContextMenu={(ev) => void menu(undefined, ev)}
             onMouseMove={(ev) => dragged() && over.set(rowAt(ev.pagePosition.y - startY))}
-            style={{
-              borderWidth: 1,
-              borderColor: C.trimHi,
-              backgroundColor: C.panel,
-              boxShadow: "inset 0 0 0 3px rgba(0,0,0,0.7), inset 0 0 0 4px rgba(177,141,78,0.45), 0 0 36px rgba(140,170,220,0.12)",
-              paddingTop: 30,
-              paddingHorizontal: 4,
-              paddingBottom: 4,
-            }}
           >
             <If when={mode() !== "popular"} else={<PopularBuilds game={service.game() ?? "poe1"} />}>
             <If when={mode() !== "samples"} else={<SampleBuilds onOpened={props.onOpened} />}>
@@ -546,7 +534,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
               onSelectedChange={(e) => selected.set(e.selected)}
               accessibilityLabel={t("builds")}
               class="flex-1"
-              itemClass={`group ${WASH} hover:bg-[rgba(177,141,78,0.10)] selected:bg-[rgba(177,141,78,0.22)] focus-visible:bg-[rgba(177,141,78,0.16)] disabled:opacity-60`}
+              itemClass={`group ${WASH} hover:bg-[rgba(255,255,255,0.05)] selected:bg-[rgba(255,255,255,0.09)] focus-visible:bg-[rgba(255,255,255,0.07)] disabled:opacity-60`}
               renderItem={(e) => <Row entry={byId.get(e.id)} tree={e} onMenu={(ev) => void menu(byId.get(e.id), ev)} drag={drag(e.id)} />}
               empty={<Empty class="flex-1" title={top.loading() ? "" : t("emptyFolder")} description={top.loading() ? "" : t("emptyFolderHint")} />}
             />
@@ -554,15 +542,6 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
             </If>
             </If>
             </If>
-          </View>
-          <View style={{ position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", pointerEvents: "box-none" }}>
-            <View style={{ width: 260 }}>
-              <Plaque kind={() => "dark"} height={46}>
-                <Text style={{ fontFamily: DISPLAY, fontSize: 19, fontWeight: "700", letterSpacing: 3, color: C.goldHi }}>
-                  {t("builds")}
-                </Text>
-              </Plaque>
-            </View>
           </View>
         </View>
         <View class="flex-row items-center gap-3">

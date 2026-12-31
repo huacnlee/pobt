@@ -1982,7 +1982,7 @@ Rampage,暴走
 "{0}% More Damage with Arrow Hits at Close Range","近距离用弓击中后的伤害总增 {0}%"
 "Bow Knockback at Close Range",近距离时，弓类攻击会击退敌人
 "{0}% of Fire Damage from Hits taken as Physical Damage","受到击中火焰伤害的 {0}% 转为物理伤害"
-"{0}% of Physical Damage from Hits taken as Fire Damage","受到击中物理hysical|物理]伤害的 {0}% 转化为火焰伤害"
+"{0}% of Physical Damage from Hits taken as Fire Damage","受到击中物理伤害的 {0}% 转化为火焰伤害"
 "{0}% of Physical Damage from Hits taken as Cold Damage","受到击中物理伤害的 {0}% 转化为冰霜伤害"
 "{0}% of Physical Damage from Hits taken as Lightning Damage","受到击中物理伤害的 {0}% 视作闪电伤害"
 "You take Chaos Damage instead of Physical Damage from Bleeding",你受到的流血伤害改为混沌伤害
@@ -2540,7 +2540,7 @@ Phasing,【迷踪】状态
 "Minions have {0} to Armour","召唤生物有 {0} 点护甲"
 "Nearby allies gain {0}% increased Damage","周围友军的伤害提高 {0}%"
 "Minions have {0}% increased Attack Speed","召唤生物的攻击速度提高 {0}%"
-"Minions have {0}% reduced Attack Speed","召唤生物攻击Attack|攻击]速度降低 {0}%"
+"Minions have {0}% reduced Attack Speed","召唤生物攻击速度降低 {0}%"
 "Minions have {0}% increased Cast Speed","召唤生物的施法速度提高 {0}%"
 "Minions have {0}% reduced Cast Speed","召唤生物的施法速度降低 {0}%"
 "Minions Leech {0}% of Damage as Life","召唤生物获得 {0}% 生命偷取"
@@ -4579,7 +4579,7 @@ Hindered,被干扰
 "Regenerate {0}% of Life per second if you've Taunted an Enemy Recently","若你近期内有嘲讽敌人，则每秒再生 {0}% 生命"
 "Immune to Elemental Ailments during any Flask Effect",药剂持续期间，免疫元素异常状态
 "{0}% increased Elemental Damage during any Flask Effect","药剂持续期间，元素伤害提高 {0}%"
-"{0}% reduced Elemental Damage during any Flask Effect","[Fl[Flask|药剂]k|药剂]持续期间，元素伤害降低 {0}%"
+"{0}% reduced Elemental Damage during any Flask Effect","药剂持续期间，元素伤害降低 {0}%"
 "{0}% chance to Freeze, Shock and Ignite during any Flask Effect","药剂持续期间，有 {0}% 的几率冰冻，感电和点燃敌人"
 "Always Freeze, Shock and Ignite during any Flask Effect",药剂持续期间，必定冰冻，感电和点燃敌人
 "Regenerate {0}% of Mana and Energy Shield per second while on Consecrated Ground","在奉献地面上时，每秒再生 {0}% 魔力和能量护盾"
@@ -7554,7 +7554,7 @@ Hindered,被干扰
 "Each Mine applies {0}% increased Damage taken to Enemies near it, up to {1}%","每个地雷使它附近敌人承受的伤害提高 {0}%，最高 {1}%"
 "Each Mine applies {0}% reduced Damage taken to Enemies near it, up to {1}%","每个地雷使它附近敌人承受伤害降低 {0}%，最低 {1}%"
 "Sacrifice {0}% of your Life when you Use or Trigger a Spell Skill","当你使用或触发法术技能时，献祭 {0}% 的生命"
-"Sacrifice {0}% of Life to gain that much Energy Shield when you Cast a Spell","你施放法术时，献祭生命的 {0}% 来获得等量的[EnergyShield|能量护盾"
+"Sacrifice {0}% of Life to gain that much Energy Shield when you Cast a Spell","你施放法术时，献祭生命的 {0}% 来获得等量的能量护盾"
 "Purifying Flame has {0}% increased Area of Effect if targeting Consecrated Ground","若目标区域有奉献地面，则【净化烈焰】的范围提高 {0}%"
 "Purifying Flame has {0}% reduced Area of Effect if targeting Consecrated Ground","若目标区域有奉献地面，则【净化烈焰】的范围降低 {0}%"
 "Consecrated Ground from Purifying Flame applies {0}% increased Damage taken to Enemies","净化烈焰创造的【奉献地面】可以使敌人承受的伤害提高 {0}%"
@@ -23824,7 +23824,7 @@ Magebane,法师克星
 "Enemies in Chilling Areas from Supported Skills increase Cold Damage taken by Chill Effect",敌人在被辅助技能产生的冰缓区域里时，冰缓效果对它们的冰霜伤害提高
 "Hits from Supported Skills grant Cruelty",被辅助技能的击中提供凌厉效果
 "{0}% increased Area of Effect with Melee Skills while Totem is Active","图腾启用时近战技能的效果区域提高 {0}%"
-"Supported Skills have {0}% increased Attack Speed when on Low Life","被辅助技能低[LowLife|低血owLife|低血]状态下攻击速度提高 {0}%"
+"Supported Skills have {0}% increased Attack Speed when on Low Life","被辅助技能低血状态下攻击速度提高 {0}%"
 "Supported Skills have {0}% reduced Attack Speed when on Low Life","被辅助技能低血状态下攻击速度降低 {0}%"
 "Supported Skills have {0}% increased Life Reservation","被辅助技能的生命保留提高 {0}%"
 "Supported Skills have {0}% reduced Life Reservation","被辅助技能的生命保留降低 {0}%"
@@ -24254,7 +24254,7 @@ Magebane,法师克星
 "you Spend at least {0} Mana to Use a Skill, with a {1} second Cooldown","有 {0}% 几率触发插入的法术，它有 {1} 秒冷却时间"
 "{0}% chance to Trigger Socketed Spells when","当你使用技能消耗至少 {0} 点魔力后"
 "{0}% chance to Trigger a Socketed Bow Skill when you Attack with a Bow, with a {1} second Cooldown","你用弓类攻击时有 {0}% 的几率触发一个插入的弓类技能，它有{1} 秒冷却时间"
-"Trigger a Socketed Bow Skill when you Attack with a Bow, with a {0} second Cooldown","你用弓类[A[Attack|攻击]ack|攻击]时触发一个插入的弓类技能，它有{0} 秒冷却时间"
+"Trigger a Socketed Bow Skill when you Attack with a Bow, with a {0} second Cooldown","你用弓类攻击时触发一个插入的弓类技能，它有{0} 秒冷却时间"
 "Primal Aegis can take {0} Elemental Damage per Allocated Notable Passive Skill","每个配置的核心天赋都使原能护盾可以承受 {0} 点元素伤害"
 "Triggers Level {0} Summon Arbalists when Equipped","装备时触发 {0} 级召唤劲弩"
 "Cast Level {0} Fire Burst on Hit","击中施放 {0} 级火焰爆破"
@@ -26682,7 +26682,7 @@ Transcendence,超然飞升
 "Energy Blades grant {0}% chance to Shock","能量之刃有 {0}% 的几率造成感电状态"
 "Ensnared Enemies take {0}% reduced Projectile Damage from Attack Hits","被捕获的敌人从攻击击中承受的投射物伤害降低 {0}%"
 "Enemies in range are Hindered",射程内的敌人被缓速
-"Trigger this Skill when you Hit a Rare or Unique Enemy with an Attack",在你用[At[Attack|攻击]ck|攻击]击中稀有或传奇敌人时触发该技能
+"Trigger this Skill when you Hit a Rare or Unique Enemy with an Attack",在你用攻击击中稀有或传奇敌人时触发该技能
 "{0}% more Damage Taken while Channelling","引导时受到的伤害总增 {0}%"
 "{0}% less Damage Taken while Channelling","引导时受到的伤害总降 {0}%"
 "Base Circle Radius is {0}","基础圆圈范围为 {0}"
@@ -27136,7 +27136,7 @@ Transcendence,超然飞升
 "Area contains an additional Shrine guarded by a Pantheon Monster",该区域会额外出现一个由万神殿怪物守卫的神殿
 "Areas contain {0} additional Shrines guarded by Pantheon Monsters","该区域会额外出现 {0} 个由万神殿怪物守卫的神殿"
 "{0}% increased Effect of Shrine Buffs on Players","玩家受到灵殿增益状态的效果提高 {0}%"
-"{0}% reduced Effect of Shrine Buffs on Players","玩家受到神龛[Buff|增益状态的效果降低 {0}%"
+"{0}% reduced Effect of Shrine Buffs on Players","玩家受到神龛增益状态的效果降低 {0}%"
 "Incursion Monsters have {0}% more Maximum Life","穿越怪物的生命上限总增 {0}%"
 "Incursion Monsters have {0}% less Maximum Life","穿越怪物的生命上限总降 {0}%"
 "Incursion Monsters deal {0}% more Damage","穿越怪物造成的伤害总增 {0}%"
@@ -34675,10 +34675,10 @@ Bursts@{0},爆发次数@{0}
 "{0}% increased Critical Hit Chance with Cold Skills","冰霜技能暴击率提高 {0}%"
 "{0}% reduced Critical Hit Chance with Cold Skills","冰霜技能暴击率降低 {0}%"
 "{0}% increased Critical Hit Chance with Elemental Skills","元素技能的暴击率提高 {0}%"
-"{0}% reduced Critical Hit Chance with Elemental Skills","元素技能的暴击ritical|暴击]率降低 {0}%"
+"{0}% reduced Critical Hit Chance with Elemental Skills","元素技能的暴击率降低 {0}%"
 "{0}% increased Critical Hit Chance with Chaos Skills","混沌技能的暴击率提高 {0}%"
 "{0}% reduced Critical Hit Chance with Chaos Skills","混沌技能的暴击率降低 {0}%"
-"{0}% increased Critical Hit Chance with Totem Skills","图腾暴击的技能暴击ritical|暴击]率提高 {0}%"
+"{0}% increased Critical Hit Chance with Totem Skills","图腾技能的暴击率提高 {0}%"
 "{0}% reduced Critical Hit Chance with Totem Skills","图腾施放的技能暴击率降低 {0}%"
 "{0}% increased Global Critical Hit Chance if you've Summoned a Totem Recently","全局暴击率在你近期内召唤过图腾的情况下提高 {0}%"
 "{1}% increased Global Critical Hit Chance if you've Summoned a Totem in the past {0} seconds","全局暴击率在你过去 {0} 秒内召唤过图腾的情况下提高 {1}%"
@@ -36016,7 +36016,7 @@ Bursts@{0},爆发次数@{0}
 "Gain {0} random Charges on reaching Maximum Rage","达到怒火上限时随机获得 {0} 个能量球"
 "Gain Volatility when an Allied Persistent Reviving Minion is Killed",当友军永久性可复活的召唤生物被击败时，获得无常
 "Gain {0} Volatility when an Allied Persistent Reviving Minion is Killed","当友军永久性可复活的召唤生物被击败时，获得 {0} 无常"
-"Chance to Hit with Attacks can exceed {0}%","攻击时的击中几率能[[ExceedChance|溢出 {0}%]"
+"Chance to Hit with Attacks can exceed {0}%","攻击时的击中几率能溢出 {0}%"
 "Gain additional Critical Hit Chance equal to excess chance to Hit with Attacks",获得等同于攻击击中溢出几率的额外暴击几率
 "Gain additional Critical Hit Chance equal to {0}% of excess chance to Hit with Attacks","获得等同于攻击击中溢出几率 {0}% 的额外暴击几率"
 "{0}% chance to Gain Arcane Surge when you deal a Critical Hit","当你造成暴击时有 {0}% 的几率获得秘术增强"
@@ -37216,7 +37216,7 @@ Unblockable,无法被格挡
 "Inflict Elemental Exposure to Enemies {0} metres in front of you","举起时，每 0.25 秒对你前方 {0} 米内的敌人施加"
 "for {0} seconds, every 0.25 seconds while raised","元素曝露，持续 {0} 秒"
 "Skills reserve {0}% less Spirit","技能保留的精魂总降 {0}%"
-"You count as on Low Life while at {0}% of maximum Mana or below","达到或低于魔力上限的 {0}% ]时将你视作低血"
+"You count as on Low Life while at {0}% of maximum Mana or below","达到或低于魔力上限的 {0}% 时将你视作低血"
 "You count as on Low Mana while at {0}% of maximum Life or below","达到或低于生命上限的 {0}% 时将你视作低魔"
 "Buff granted by Volatility grants an additional {0}% of Damage Gained as extra Chaos","无常提供的增益状态使你额外获得 {0}% 伤害的混沌伤害"
 "{0}% chance to gain Volatility on Kill","击败敌人时有 {0}% 的几率获得无常"
@@ -37325,7 +37325,7 @@ Oasis,荒漠绿洲
 "Mana cannot be Leeched from Monsters",魔力不会被怪物偷取
 "Monsters have {0}% increased Critical Hit Chance against Enemies on Full Life","怪物对满血敌人的暴击率提高 {0}%"
 "Monsters have {0}% reduced Critical Hit Chance against Enemies on Full Life","怪物对满血敌人的暴击率降低 {0}%"
-"Every {1} seconds, Runic Monsters Regenerate {0}% of maximum Life over one second","每隔 {1} 秒，[Runic|符符纹怪物都会在一秒内再生 {0}% 生命"
+"Every {1} seconds, Runic Monsters Regenerate {0}% of maximum Life over one second","每隔 {1} 秒，符纹怪物都会在一秒内再生 {0}% 生命"
 "Monsters have {0}% reduced Freeze Buildup","怪物的冻结积蓄降低 {0}%"
 "Monsters have {0}% increased Flammability Magnitude","怪物的易燃强度提高 {0}%"
 "Monsters have {0}% reduced Flammability Magnitude","怪物的易燃强度降低 {0}%"
@@ -40602,7 +40602,7 @@ Passage,通途
 "{0}% increased Magnitudes of socketed Curses","镶嵌的诅咒[BuffMagnitudes|强度]提高 {0}%"
 "Totems reserve {0} Spirit each","每个图腾保留 {0} 精魂"
 "Create Lightning Infusion Remnants instead of Fire",生成闪电而非火焰灌注残片
-"Create Cold Infusion Remnants instead of Lightning",生成[[Cold|冰霜]而非闪电灌注残片
+"Create Cold Infusion Remnants instead of Lightning",生成冰霜而非闪电灌注残片
 "Create Fire Infusion Remnants instead of Cold",生成火焰而非冰霜灌注残片
 "Can Allocate Passives from the Warrior's starting point",可以从游侠的起点配置天赋
 "Can Allocate Passives from the Sorceress's starting point",可以从圣堂武僧的起点配置天赋
@@ -41601,7 +41601,7 @@ Passage,通途
 "Shockwave length@{0}m","震波长度@{0} 米"
 "Shockwave length is {0} metre","震波长度为 {0} 米"
 "Shockwave length is {0} metres","震波长度为 {0} 米"
-"Inflicts {0} additional Critical Weakness on Hit","击中时施加 {0} 层额外暴击弱点]"
+"Inflicts {0} additional Critical Weakness on Hit","击中时施加 {0} 层额外暴击弱点"
 "Triggers Navira's Calming when Commanded to use a",使用命令技能时，触发
 "Skill, granting nearby Allies increased Mana Regeneration",娜薇拉的平息并使附近友军的魔力再生提高
 "Triggers Navira's Calming when Commanded to",使用命令技能时触发

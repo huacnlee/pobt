@@ -1,8 +1,9 @@
-// A dialog over the window: the dialog and its backdrop fade in; a title in the display face (and a line under it),
-// its content, then its actions at the end. Escape and a press outside close it.
-import { type JSX, Text, View } from "nsh";
+// A dialog over the window, in three parts ruled apart: its title with the way out, its content (a line of what it is
+// for first), and its actions, if it has any but to close (the title's x does that). The dialog and its backdrop fade in; Escape and a press outside close it.
+import { type JSX, Scroll, Text, View } from "nsh";
 import { AlertDialog, Dialog } from "nsh/base";
 import { t } from "nsh/i18n";
+import { IconButton } from "./button";
 
 export function Modal(props: {
   open: boolean;
@@ -21,27 +22,38 @@ export function Modal(props: {
       accessibilityLabel={props.title}
       onOpenChange={(e) => props.onOpenChange(e.open)}
       backdropClass="bg-overlay"
-      class={`m-auto max-h-[85%] max-w-[90%] gap-3 rounded-(--radius) border border-border bg-popover p-4 shadow-lg ${props.class ?? "w-[480px]"}`}
+      class={`m-auto max-h-[85%] max-w-[90%] overflow-hidden rounded-md border border-input bg-background shadow-2xl ${props.class ?? "w-[480px]"}`}
     >
       {/* its content is made as it opens, so it starts fresh each time */}
       <If when={props.open}>
-        {/* its title and body are a page's: their text is selected and copied as a page's */}
-        <View selectable class="min-h-0 shrink gap-3">
-          <View class="gap-1">
-            <Text role="header" class="font-display text-lg tracking-wide text-popover-foreground">
-              {props.title}
-            </Text>
-            <If when={props.description}>
-              <Text class="text-sm text-muted-foreground">{props.description}</Text>
-            </If>
-          </View>
+        <View class="h-10 shrink-0 flex-row items-center gap-2 border-b border-border pr-2 pl-4">
+          <Text role="header" class="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+            {props.title}
+          </Text>
+          <IconButton icon="x" label={t("common.close")} onPress={() => props.onOpenChange(false)} />
+        </View>
+        {/* its body is a page's: its text is selected and copied as a page's */}
+        <View selectable class="min-h-0 shrink gap-3 p-4">
+          <If when={props.description}>
+            <Text class="text-xs leading-relaxed text-muted-foreground">{props.description}</Text>
+          </If>
           {props.children}
         </View>
         <If when={props.footer}>
-          <View class="flex-row items-center justify-end gap-2">{props.footer}</View>
+          <View class="shrink-0 flex-row items-center justify-end gap-2 border-t border-border px-4 py-2.5">{props.footer}</View>
         </If>
       </If>
     </Dialog>
+  );
+}
+
+/** A list that ends a dialog's body: from edge to edge, ruled from what is above it and cut by the dialog's own edge (or
+ * its actions' rule), its scrollbar on the border. `class`: its height. */
+export function ModalScroll(props: { class?: string; contentClass?: string; children?: JSX.Element }) {
+  return (
+    <Scroll class={`-mx-4 -mb-4 shrink border-t border-border ${props.class ?? "max-h-[420px]"}`} contentClass={`px-4 ${props.contentClass ?? "py-2"}`} scrollbar>
+      {props.children}
+    </Scroll>
   );
 }
 

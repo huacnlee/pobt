@@ -8,6 +8,8 @@ import { Pob, PobCanvas } from "pobt/native";
 import title from "../assets/ui/title.png";
 import { GATE } from "./gate";
 import { BODY, BrassButton as Button, C, DISPLAY, ENGRAVED, Field, Gate, GoldCheckbox, GoldRule as Rule, KeptScreen, Plaque, PressButton, PrimaryButton, say, Segmented, TextLink, TreeRow, textIn, treeRows } from "./ui/launcher";
+import { Home, HOME_SIDE, HOME_WIDTH, PictureTurner } from "./home/Home";
+import { quitApp } from "./editor/quit";
 import { BuildEditor, editorBack, editorBackLabel, editorScreen, lastPage, page, showEditorView } from "./editor/BuildEditor";
 import { showCharacters } from "./editor/BuildList";
 import { pobUpdate, resumeOpenBuild } from "./editor/session";
@@ -19,7 +21,8 @@ import { ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, Chevro
 import { Filters, filterLabel, startFilters } from "./Filters";
 import { appGame, appSettings, chooseAppGame, type MainTab, mainTab, openTab, pobConfiguring, saveSettings, translationCheck } from "./app-settings";
 import { chooseMarketRealm, followAccounts, followMarketLeague, followOf, followState, isTencent, lockMarketLeague, marketLeagueLock, marketLeagues, marketRealm, realmsOf } from "./editor/market-realm";
-import { currentLeague, tencentLeagueIn } from "./editor/leagues";
+import { currentLeague } from "./editor/leagues";
+import { leagueText } from "./market/data/i18n";
 import { PatchPage } from "./patch/PatchView";
 import { createNavStack, NavStack } from "nsh/base";
 import { t as editorT, language as editorLanguage, useLanguage } from "./editor/i18n";
@@ -32,6 +35,7 @@ import { startPriceCheck } from "./pricecheck/store";
 import { tellMissing } from "./missing-items";
 import { Button as UiButton, Card as UiCard, ProgressBar as UiProgressBar, Toaster, toast } from "./ui";
 import { TooltipBubble } from "./ui/button";
+import { ContextMenuHost, pointerAt } from "./ui/context-menu";
 import {
   accountLabel,
   accountStrings,
@@ -185,9 +189,9 @@ const UI: Record<string, Strings> = {
     start: "Start",
     home: "Home",
     entryHints: { characters: "Builds from an account's characters", market: "Prices, movers and trades", patch: "Prices in the game's item names", atlas: "Plan the Atlas passive tree", leveling: "Your way through the campaign, with maps" },
-    pob: "POB",
+    pob: "Build",
     tencentSession: "Sign in to Tencent…",
-    tencentSignedIn: "Tencent: signed in ✓",
+    tencentSignedIn: "Tencent: signed in",
     classicStart: "Start the classic Path of Building",
     classicQuit: "Quit the classic Path of Building",
     back: "Launcher",
@@ -228,9 +232,9 @@ const UI: Record<string, Strings> = {
     start: "启动",
     home: "首页",
     entryHints: { characters: "从账号角色导入构筑", market: "价格、涨跌与交易机会", patch: "把价格写进游戏物品名", atlas: "规划异界天赋树", leveling: "剧情进度、攻略与地图" },
-    pob: "POB",
+    pob: "构筑",
     tencentSession: "登录腾讯服…",
-    tencentSignedIn: "腾讯服已登录 ✓",
+    tencentSignedIn: "腾讯服已登录",
     classicStart: "启动经典版 PoB",
     classicQuit: "退出经典版 PoB",
     back: "返回主界面",
@@ -271,9 +275,9 @@ const UI: Record<string, Strings> = {
     start: "啟動",
     home: "首頁",
     entryHints: { characters: "從帳號角色匯入構築", market: "價格、漲跌與交易機會", patch: "把價格寫進遊戲物品名", atlas: "規劃異界天賦樹", leveling: "劇情進度、攻略與地圖" },
-    pob: "POB",
+    pob: "構築",
     tencentSession: "登入騰訊服…",
-    tencentSignedIn: "騰訊服已登入 ✓",
+    tencentSignedIn: "騰訊服已登入",
     classicStart: "啟動經典版 PoB",
     classicQuit: "退出經典版 PoB",
     back: "返回主介面",
@@ -314,9 +318,9 @@ const UI: Record<string, Strings> = {
     start: "시작",
     home: "홈",
     entryHints: { characters: "계정 캐릭터에서 빌드 가져오기", market: "시세, 등락과 거래 기회", patch: "게임 아이템 이름에 시세 표시", atlas: "아틀라스 패시브 트리 계획", leveling: "캠페인 진행, 공략과 지도" },
-    pob: "POB",
+    pob: "빌드",
     tencentSession: "텐센트 서버 로그인…",
-    tencentSignedIn: "텐센트 서버 로그인됨 ✓",
+    tencentSignedIn: "텐센트 서버 로그인됨",
     classicStart: "클래식 PoB 시작",
     classicQuit: "클래식 PoB 종료",
     back: "처음 화면",
@@ -377,7 +381,7 @@ function dirOf(s: Settings, game: Game): string | null {
   return game === "Poe1" ? s.poe1_dir : s.poe2_dir;
 }
 
-/** A footer link, set in the display face as the game's menus are. */
+/** A footer link. */
 function Link(props: { label: string; url: string }) {
   // Lights up under the pointer.
   const hover = signal(false);
@@ -391,22 +395,15 @@ function Link(props: { label: string; url: string }) {
     >
       <Text
         style={{
-          fontFamily: DISPLAY,
+          fontFamily: BODY,
           fontSize: 12,
-          fontWeight: "600",
-          letterSpacing: 2,
-          color: hover() ? "#fff3d0" : C.gold,
-          textShadow: hover() ? "0 0 10px rgba(240,220,170,0.8)" : "none",
+          color: hover() ? C.goldHi : C.muted,
         }}
       >
-        {props.label.toUpperCase()}
+        {props.label}
       </Text>
     </View>
   );
-}
-
-function Dot() {
-  return <View style={{ width: 5, height: 5, backgroundColor: C.trimHi, transform: [{ rotate: "45deg" }] }} />;
 }
 
 // POBT's own updates, one state for the whole app: checked at start, and again when the user asks. A newer version
@@ -534,7 +531,7 @@ function MenuGroupLabel(props: { label: string; first?: boolean }) {
         paddingHorizontal: 12,
         paddingTop: props.first ? 4 : 10,
         paddingBottom: 3,
-        fontFamily: DISPLAY,
+        fontFamily: BODY,
         fontSize: 10,
         fontWeight: "600",
         letterSpacing: 2,
@@ -767,7 +764,7 @@ function BarMenu(props: {
  * alone (`iconOnly`) on a narrow bar. */
 function ProButton(props: { iconOnly: boolean; onPress: () => void }) {
   const hover = signal(false);
-  const color = () => (hover() ? "#f08a74" : C.red);
+  const color = () => (hover() ? "#e6d3a6" : "#cdb687");
   return (
     <View
       role="button"
@@ -784,7 +781,7 @@ function ProButton(props: { iconOnly: boolean; onPress: () => void }) {
         height: 28,
         paddingHorizontal: props.iconOnly ? 7 : 9,
         borderRadius: 3,
-        backgroundColor: hover() ? "rgba(224,96,74,0.12)" : "transparent",
+        backgroundColor: hover() ? "rgba(255,255,255,0.05)" : "transparent",
       }}
     >
       <Icon icon={Crown} size={15} class={textIn(color())} />
@@ -866,7 +863,7 @@ function AppMenu(props: { t: () => Strings }) {
       </If>
       <CardMenuItem icon={Gauge} label="FPS" checked={fpsOn()} onSelect={toggleFps} testID="app-menu-fps" />
       <MenuRule />
-      <CardMenuItem icon={LogOut} label={props.t().quit} onSelect={() => Application.quit()} testID="app-menu-quit" />
+      <CardMenuItem icon={LogOut} label={props.t().quit} onSelect={() => void quitApp()} testID="app-menu-quit" />
     </Menu>
   );
 }
@@ -942,17 +939,6 @@ function TitleBar(props: {
       .map((r) => ({ value: r.id, label: (marketT as unknown as (key: string) => string)(`market.realms.${r.id.replace(/-poe2$/, "")}`) }));
   // The market's league: its site's current one (followed as leagues change), or one locked to (Standard, hardcore…);
   // a league locked to that the site no longer lists stays shown, said ended, until another is chosen.
-  // A Tencent league's name (its site's, in Chinese) in the words of the interface's language, when that is not Chinese
-  const leagueText = (name: string) => {
-    if (!isTencent(marketRealm(appGame())) || (appSettings().language ?? "").startsWith("zh")) return name;
-    const words = marketT as unknown as (key: string, options?: Record<string, unknown>) => string;
-    return tencentLeagueIn(name, {
-      season: (n) => words("market.tencentSeason", { n }),
-      standard: words("market.tencentStandard"),
-      ruthless: words("market.tencentRuthless"),
-      hardcore: words("market.tencentHardcore"),
-    });
-  };
   const leagueItems = () => {
     const words = marketT as unknown as (key: string, options?: Record<string, unknown>) => string;
     const list = marketLeagues(appGame()) ?? [];
@@ -1000,9 +986,9 @@ function TitleBar(props: {
         gap: 10,
         paddingLeft: win.titleBar().left + 20,
         paddingRight: win.titleBar().right + 12,
-        backgroundColor: props.solid ? "#07080a" : "transparent",
+        backgroundColor: props.solid ? C.bg : "transparent",
         borderBottomWidth: props.solid ? 1 : 0,
-        borderColor: "rgba(177,141,78,0.18)",
+        borderColor: "#1f2227",
       }}
     >
       {/* POBT's mark, not a link: pressed by mistake as the window is dragged by it */}
@@ -1036,7 +1022,7 @@ function TitleBar(props: {
             <Icon icon={ChevronLeft} size={14} strokeWidth={3} class={textIn(backHover() ? "#fff3d0" : C.gold)} />
             <Text
               style={{
-                fontFamily: DISPLAY,
+                fontFamily: BODY,
                 fontSize: 12,
                 fontWeight: "600",
                 letterSpacing: 2,
@@ -1123,48 +1109,6 @@ function TitleBar(props: {
 /** The icon of a feature's entry on the home. */
 const ENTRY_ICONS: Partial<Record<MainTab, string>> = { characters: Users, filters: Funnel, market: ChartCandlestick, patch: WandSparkles, leveling: Route, atlas: MapIcon };
 
-/** An entry of the home: a feature on a panel framed by the double trim line (the game cards' of old), its icon, its
- * name in the display face and a line of what it is; the trim lit and a cold glow on hover. Smaller than POB's. */
-function HomeEntry(props: { label: string; hint?: string; icon?: string; onPress: () => void; testID?: string }) {
-  const hover = signal(false);
-  return (
-    <View
-      role="button"
-      accessibilityLabel={props.label}
-      testID={props.testID}
-      onPress={props.onPress}
-      onMouseEnter={() => hover.set(true)}
-      onMouseLeave={() => hover.set(false)}
-      style={{
-        width: 236,
-        minHeight: 168,
-        alignItems: "center",
-        justifyContent: "flex-start",
-        gap: 12,
-        paddingHorizontal: 20,
-        paddingVertical: 22,
-        borderWidth: 1,
-        borderColor: hover() ? C.trimHi : C.trim,
-        backgroundColor: C.panel,
-        boxShadow: hover()
-          ? "inset 0 0 0 3px rgba(0,0,0,0.7), inset 0 0 0 4px rgba(177,141,78,0.45), 0 0 30px rgba(140,170,220,0.2)"
-          : "inset 0 0 0 3px rgba(0,0,0,0.7), inset 0 0 0 4px rgba(107,82,44,0.35), 0 12px 30px rgba(0,0,0,0.7)",
-        userSelect: "none",
-      }}
-    >
-      <If when={props.icon}>{(i) => <Icon icon={i()} size={26} class={textIn(hover() ? "#fff3d0" : C.gold)} />}</If>
-      {/* two lines' room, so the icons and the rules line up across the cards whatever the names' length */}
-      <View style={{ minHeight: 44, justifyContent: "center" }}>
-        <Text style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: "700", letterSpacing: 2, textAlign: "center", color: hover() ? "#fff3d0" : C.gold, textShadow: "0 1px 2px #000" }}>{props.label}</Text>
-      </View>
-      <Rule width={150} dim={!hover()} />
-      <If when={props.hint}>
-        <Text style={{ fontFamily: BODY, fontSize: 12, color: C.muted, textAlign: "center", numberOfLines: 2 }}>{props.hint}</Text>
-      </If>
-    </View>
-  );
-}
-
 /** The home's entries: the main tabs but itself, Path of Building (its own button) and Pro's tools; and the characters,
  * tab or not. Reactive. */
 function homeEntries(t: () => Strings): { id: MainTab; label: string }[] {
@@ -1172,68 +1116,25 @@ function homeEntries(t: () => Strings): { id: MainTab; label: string }[] {
   return [...list, { id: "characters", label: accountStrings(currentLanguage()).open }, ...mainTabs(t).filter((x) => x.id === "atlas")];
 }
 
-/** The home: POBT's title, its main features as large entries (the bar's tabs once one is open), then the links. The
- * choices of the whole app that are not the bar's are in the status bar under it (`AppOptions`), the FPS in the app
- * menu. */
+/** The home (home/Home.tsx) with the app's features. The choices of the whole app that are not the bar's, and the links,
+ * are in the status bar under it (`AppOptions`, `AppLinks`), the FPS in the app menu. */
 function Launcher() {
   const settings = appSettings as () => Settings;
   const t = () => strings(settings().language);
-  const update = (change: Partial<Settings>) => saveSettings(change);
+  const features = () =>
+    homeEntries(t).map((x) => ({
+      id: x.id,
+      label: x.label,
+      hint: x.id === "filters" ? "NeverSink · PoE 1 / 2" : (t().entryHints as Record<string, string>)[x.id],
+      icon: ENTRY_ICONS[x.id],
+      onPress: () => (x.id === "characters" ? openCharacters() : openTab(x.id)),
+    }));
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Gate />
-
-      <View style={{ flex: 1, paddingHorizontal: 72, paddingTop: TITLE_BAR + 40, paddingBottom: 16, gap: 32, justifyContent: "center" }}>
-        {/* Title */}
-        <View style={{ alignItems: "center", gap: 4 }}>
-          <Image src={title} style={{ width: 760, height: 104.5 }} accessibilityLabel="Path of Building" />
-          <Rule width={560} />
-          <View style={{ paddingHorizontal: 64, paddingVertical: 10, backgroundImage: "radial-gradient(ellipse closest-side, rgba(0,0,0,0.55), rgba(0,0,0,0.35) 45%, rgba(0,0,0,0.12) 75%, rgba(0,0,0,0))" }}>
-            <Text style={{ fontFamily: BODY, fontSize: 14, color: C.text, textShadow: "0 0 3px #000, 0 0 8px #000, 0 0 14px #000, 0 1px 2px #000" }}>{t().subtitle}</Text>
-          </View>
-        </View>
-
-        {/* Path of Building first, on the red plaque; the other features under it, each opening its tab */}
-        <View style={{ alignItems: "center", gap: 36 }}>
-          <PrimaryButton label={t().start} onPress={() => openTab("pob")} testID="home-pob" />
-          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 28 }}>
-            <Each of={homeEntries(t)} key={(x: { id: MainTab; label: string }) => x.id}>
-              {(x) => (
-                <HomeEntry
-                  label={x().label}
-                  hint={x().id === "filters" ? "NeverSink · PoE 1 / 2" : (t().entryHints as Record<string, string>)[x().id]}
-                  icon={ENTRY_ICONS[x().id]}
-                  onPress={() => (x().id === "characters" ? openCharacters() : openTab(x().id))}
-                  testID={`home-${x().id.replace(":", "-")}`}
-                />
-              )}
-            </Each>
-          </View>
-        </View>
-
-      </View>
-
-      {/* Footer */}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 32, paddingVertical: 14 }}>
-        <Link label={LINKS[0].label} url={LINKS[0].url} />
-        <Dot />
-        <Link label={LINKS[1].label} url={LINKS[1].url} />
-        <Dot />
-        <Link label={LINKS[2].label} url={LINKS[2].url} />
-        <View style={{ flex: 1 }} />
-        <Each of={launcherItems()}>
-          {(item) => (
-            <>
-              <TextLink label={item().label()} size={13} onPress={item().onPress} />
-              <Dot />
-            </>
-          )}
-        </Each>
-        <Link label="POBT" url={SITE} />
-        <Dot />
-        <Link label="GitHub" url={REPO} />
-      </View>
-    </View>
+    <Home
+      ready={!!dirOf(settings(), settings().game) && !settings().legacy}
+      top={TITLE_BAR}
+      features={features()}
+    />
   );
 }
 
@@ -1283,7 +1184,7 @@ function PobSetup(props: { t: () => Strings; onDone?: () => void }) {
           <UiButton label={launcherT("backToBuilds")} icon="chevron-left" variant="ghost" size="sm" onPress={() => props.onDone?.()} testID="config-back" />
           <View class="h-6 w-px bg-border" />
         </If>
-        <Text role="header" style={{ fontFamily: DISPLAY, fontSize: 18, letterSpacing: 3, color: C.gold }}>
+        <Text role="header" style={{ fontFamily: BODY, fontSize: 18, color: C.gold }}>
           {launcherT("pobConfigure")}
         </Text>
       </View>
@@ -1375,7 +1276,7 @@ function ProxyChoice(props: { settings: () => Settings; update: (change: Partial
             style={{
               fontFamily: BODY,
               fontSize: props.compact ? 12 : 14,
-              color: props.compact ? C.dim : C.text,
+              color: props.compact ? C.muted : C.text,
               textShadow: props.compact ? undefined : "0 0 3px #000, 0 1px 2px #000",
             }}
           >
@@ -1527,7 +1428,7 @@ function SaveTree(props: { s: AccountStrings; name: string; onClose: (saved: str
       style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" }}
     >
       <View onPress={() => {}} style={{ ...PANEL, width: 560, gap: 12 }}>
-        <Text style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: "700", color: C.goldHi }}>{props.s.save.title}</Text>
+        <Text style={{ fontFamily: BODY, fontSize: 18, fontWeight: "700", color: C.goldHi }}>{props.s.save.title}</Text>
         <Text style={{ fontFamily: BODY, fontSize: 12, color: C.muted }}>{props.s.save.hint}</Text>
         <View style={{ height: 300, borderWidth: 1, borderColor: C.trim, backgroundColor: "rgba(0,0,0,0.5)" }}>
           <Scroll style={{ flex: 1 }}>
@@ -1726,7 +1627,7 @@ function Characters(props: { t: () => Strings }) {
             when={game() === "Poe1"}
             else={
               <View style={PANEL}>
-                <Text style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: "700", letterSpacing: 3, color: C.goldHi }}>{a().poe2.title}</Text>
+                <Text style={{ fontFamily: BODY, fontSize: 16, fontWeight: "700", color: C.goldHi }}>{a().poe2.title}</Text>
                 <Rule width={300} />
                 <Segmented items={POE2_REALMS.map((r) => ({ value: r, label: a().realms[r] }))} value={poe2Realm()} onChange={(r) => poe2Realm.set(r as Realm)} />
                 {/* The official site's, signed in to in the browser; Tencent's, by a WeGame share link */}
@@ -1750,7 +1651,7 @@ function Characters(props: { t: () => Strings }) {
             }
           >
           <View style={PANEL}>
-            <Text style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: "700", letterSpacing: 3, color: C.goldHi }}>{a().title}</Text>
+            <Text style={{ fontFamily: BODY, fontSize: 16, fontWeight: "700", color: C.goldHi }}>{a().title}</Text>
             <Rule width={300} />
             <Segmented items={REALMS.map((r) => ({ value: r, label: a().realms[r] }))} value={realm()} onChange={(r) => realm.set(r as Realm)} />
             {/* Tencent knows the account by its POESESSID alone */}
@@ -1767,7 +1668,7 @@ function Characters(props: { t: () => Strings }) {
 
           {/* The accounts used before, the game's */}
           <View style={{ ...PANEL, flex: 1, gap: 8 }}>
-            <Text style={{ fontFamily: DISPLAY, fontSize: 12, fontWeight: "600", letterSpacing: 2, color: C.gold }}>{a().saved}</Text>
+            <Text style={{ fontFamily: BODY, fontSize: 12, fontWeight: "600", color: C.gold }}>{a().saved}</Text>
             <If when={accounts().some((acc) => ofGame(acc, game()))} else={<Text style={{ fontFamily: BODY, fontSize: 12, color: C.dim }}>{a().none}</Text>}>
               <Scroll style={{ flex: 1 }}>
                 <View style={{ gap: 4 }}>
@@ -1796,7 +1697,7 @@ function Characters(props: { t: () => Strings }) {
         {/* Its characters */}
         <View style={{ ...PANEL, flex: 1 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Text style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: "700", color: C.goldHi, flex: 1, numberOfLines: 1 }}>
+            <Text style={{ fontFamily: BODY, fontSize: 16, fontWeight: "700", color: C.goldHi, flex: 1, numberOfLines: 1 }}>
               {/* The realm, and the account by its name: Tencent's, known by its POESESSID, has none to show */}
               {shown() ? [a().realms[shown()!.realm], shown()!.name].filter(Boolean).join(" · ") : a().title}
             </Text>
@@ -1855,7 +1756,7 @@ function Characters(props: { t: () => Strings }) {
         >
           {/* Its presses are its own: only one outside it closes it */}
           <View onPress={() => {}} style={{ ...PANEL, width: 620, gap: 16 }}>
-            <Text style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: "700", color: C.goldHi }}>{a().guide.title}</Text>
+            <Text style={{ fontFamily: BODY, fontSize: 18, fontWeight: "700", color: C.goldHi }}>{a().guide.title}</Text>
             <Rule width={580} />
             <View style={{ gap: 12 }}>
               <Each of={a().guide.steps(realm())}>
@@ -2141,42 +2042,51 @@ export function App() {
     </If>
   );
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <View style={{ flex: 1, backgroundColor: C.bg }} onMouseMove={(e) => pointerAt(e.position)}>
       <Each of={made()}>
         {(tab) => (
           // its text is selected and copied as a web page's, but the classic Path of Building's canvas
-          <KeptScreen shown={mainTab() === tab()} top={underBar(tab()) ? 0 : TITLE_BAR} bottom={STATUS_BAR} selectable={tab() === "characters"}>
+          <KeptScreen shown={mainTab() === tab()} top={underBar(tab()) ? 0 : TITLE_BAR} bottom={footOf(tab())} selectable={tab() === "characters"}>
             {screen(tab())}
           </KeptScreen>
         )}
       </Each>
       <If when={translating() && mainTab() === "pob"}>
-        <View style={{ position: "absolute", top: TITLE_BAR, left: 0, right: 0, bottom: STATUS_BAR }}>
+        <View style={{ position: "absolute", top: TITLE_BAR, left: 0, right: 0, bottom: 0 }}>
           <TranslationCheck onBack={() => translating.set(false)} />
         </View>
       </If>
       <View style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
         <TitleBar t={t} tabs solid={!underBar(mainTab())} extra={pobExtra()} onPro={openPro} />
       </View>
-      <StatusBar
-        t={t}
-        start={
-          mainTab() === "market" ? (
-            <>
-              <MarketStatus />
-              <View style={{ flex: 1 }} />
-              <Disclaimer />
-            </>
-          ) : mainTab() === "patch" ? (
-            <>
-              <View style={{ flex: 1 }} />
-              <Disclaimer />
-            </>
-          ) : mainTab() === "home" ? (
-            <AppOptions />
-          ) : undefined
-        }
-      />
+      <If when={footOf(mainTab()) > 0}>
+        <StatusBar
+          t={t}
+          home={mainTab() === "home"}
+          start={
+            mainTab() === "market" ? (
+              <>
+                <MarketStatus />
+                <View style={{ flex: 1 }} />
+                <Disclaimer />
+              </>
+            ) : mainTab() === "patch" ? (
+              <>
+                <View style={{ flex: 1 }} />
+                <Disclaimer />
+              </>
+            ) : mainTab() === "home" ? (
+              <>
+                <AppOptions />
+                <View style={{ flex: 1 }} />
+                <PictureTurner />
+                <View style={{ flex: 1 }} />
+                <AppLinks />
+              </>
+            ) : undefined
+          }
+        />
+      </If>
       <If when={proOpen()}>
         <View selectable style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
           <ProScreen titleBar={(label) => <TitleBar t={t} onBack={() => proOpen.set(false)} backLabel={label} />} onClose={() => proOpen.set(false)} />
@@ -2188,12 +2098,17 @@ export function App() {
       <ReleaseNotesHost />
       <PriceWindow />
       <PaletteHost />
+      <ContextMenuHost />
       <Toaster />
     </View>
   );
 }
 
 const STATUS_BAR = 28;
+/** The same under the home, which stands off the window's foot. */
+const HOME_BAR = 48;
+/** What the bar takes under a screen: nothing under a build, whose tree and stats go down to the window's foot. */
+const footOf = (tab: MainTab) => (tab === "home" ? HOME_BAR : tab === "pob" ? 0 : STATUS_BAR);
 
 /** The choices of the whole app the title bar does not hold, in the status bar under the home: the classic Path of
  * Building, the GitHub mirror, the network proxy (a manual one's address beside it) and what it amounts to. */
@@ -2211,9 +2126,21 @@ function AppOptions() {
   );
 }
 
-/** The bar at the window's foot, under every screen: what the screen shown says of its state (`start`: the market's
+/** The links of the home, at the end of the same bar. */
+function AppLinks() {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 16, flexShrink: 0 }}>
+      <Each of={launcherItems()}>{(item) => <TextLink label={item().label()} size={12} onPress={item().onPress} />}</Each>
+      <Each of={LINKS}>{(l) => <Link label={l().label} url={l().url} />}</Each>
+      <Link label="POBT" url={SITE} />
+      <Link label="GitHub" url={REPO} />
+    </View>
+  );
+}
+
+/** The bar at the window's foot, under every screen but a build's: what the screen shown says of its state (`start`: the market's
  * league, how old its prices are and Refresh), then the update and the packaged version (a development run has none). */
-function StatusBar(props: { t: () => Strings; start?: JSX.Element }) {
+function StatusBar(props: { t: () => Strings; start?: JSX.Element; home?: boolean }) {
   return (
     <View
       testID="status-bar"
@@ -2222,19 +2149,18 @@ function StatusBar(props: { t: () => Strings; start?: JSX.Element }) {
         left: 0,
         right: 0,
         bottom: 0,
-        height: STATUS_BAR,
-        flexDirection: "row",
+        height: props.home ? HOME_BAR : STATUS_BAR,
+        paddingBottom: props.home ? HOME_BAR - STATUS_BAR : 0,
         alignItems: "center",
-        gap: 12,
-        paddingHorizontal: 12,
-        backgroundColor: "#07080a",
-        borderTopWidth: 1,
-        borderColor: "rgba(177,141,78,0.18)",
+        paddingHorizontal: props.home ? HOME_SIDE : 16,
+        backgroundColor: C.bg,
       }}
     >
+      <View style={{ width: "100%", height: "100%", maxWidth: props.home ? HOME_WIDTH - 2 * HOME_SIDE : undefined, flexDirection: "row", alignItems: "center", gap: 12 }}>
       <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 12 }}>{props.start}</View>
       <UpdateBadge t={props.t} />
       <If when={shellInfo().version}>{(v) => <Text style={{ fontFamily: BODY, fontSize: 11, color: C.dim }}>v{v()}</Text>}</If>
+      </View>
     </View>
   );
 }

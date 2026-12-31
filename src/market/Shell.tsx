@@ -5,7 +5,7 @@ import { signal, Text, View } from "nsh";
 import { NavStack } from "nsh/base";
 import { startAlerts } from "./data/alerts";
 import { checkedAt, engine, startEngine, updateNow } from "./data/engine";
-import { followLanguage, t, tx } from "./data/i18n";
+import { followLanguage, leagueText, t, tx } from "./data/i18n";
 import { ledger, settings, watchlist } from "./data/local";
 import { go, type Route, SECTIONS, type Section, section, stacks, visited } from "./nav";
 import { Item } from "./pages/Item";
@@ -76,7 +76,7 @@ export function MarketStatus() {
     // A failed update leaves the market kept on screen: it says so, and how old that market is.
     if (engine.failure() && m) return t(engine.offline() ? "update.offline" : "update.stale", { ago: ago(checkedAt(m)) });
     if (engine.failure()) return t(engine.offline() ? "update.offlineEmpty" : "update.failed");
-    return m ? t("update.status", { league: m.league, ago: ago(checkedAt(m)) }) : "";
+    return m ? t("update.status", { league: leagueText(m.league), ago: ago(checkedAt(m)) }) : "";
   };
   const refresh = async () => {
     const result = await updateNow();

@@ -1,6 +1,6 @@
 // The market's settings: how often alerts are checked, notifications, and the market's data kept on this device (how
 // old, updating it now, where it is, clearing it). Its language is POBT's, chosen on the launcher.
-import { t } from "../data/i18n";
+import { leagueText, t } from "../data/i18n";
 import { type JSX, resource, signal, Text, View } from "nsh";
 import { askNotifications, startAlerts } from "../data/alerts";
 import { cacheLocation, cacheSize, checkedAt, clearCache, clearData, dataLocation, engine, nextUpdateAt, REFRESH_MINUTES, updateNow } from "../data/engine";
@@ -65,14 +65,14 @@ function Data() {
     const m = engine.meta();
     if (!m) return t("settings.noData");
     if (engine.failure()) return t(engine.offline() ? "update.offline" : "update.stale", { ago: ago(checkedAt(m)) });
-    return t("settings.updatedAt", { league: m.league, ago: ago(checkedAt(m)) });
+    return t("settings.updatedAt", { league: leagueText(m.league), ago: ago(checkedAt(m)) });
   };
   const next = () => {
     const at = nextUpdateAt();
     return at <= Date.now() ? t("settings.nextNow") : t("settings.nextAt", { minutes: Math.max(1, Math.ceil((at - Date.now()) / 60_000)) });
   };
   const days = () =>
-    (kept() ?? []).map((l) => t("settings.historyLeague", { league: l.league, from: day(l.start), to: day(l.last) })).join(" · ") || t("settings.historyNone");
+    (kept() ?? []).map((l) => t("settings.historyLeague", { league: leagueText(l.league), from: day(l.start), to: day(l.last) })).join(" · ") || t("settings.historyNone");
   const update = async () => {
     busy.set(true);
     const result = await updateNow();

@@ -1,7 +1,7 @@
 // "Paste an item", as Path of Building's Items tab takes one (ItemsTab:CreateDisplayItemFromRaw, normalised): POB reads
 // the text as it is typed and shows its tooltip, with what equipping it would give; it is saved as POB's "Save" does
 // (AddDisplayItem, into a free slot it fits), or equipped in a chosen slot as dropping it there does.
-import { resource, Scroll, signal, View } from "nsh";
+import { effect, resource, Scroll, signal, untracked, View } from "nsh";
 import { Button, Modal, Select, Text, TextArea } from "../../../ui";
 import { tr } from "../../i18n";
 import { build } from "../../session";
@@ -11,11 +11,17 @@ import { s } from "./strings";
 
 const NO_SLOT = "";
 
-export function PasteItem(props: { open: boolean; onClose: () => void; onAdded: (id: number) => void }) {
+/** `text`: what is on the clipboard already, when it was pasted onto the page. */
+export function PasteItem(props: { open: boolean; text?: string; onClose: () => void; onAdded: (id: number) => void }) {
   const text = signal("");
   const slot = signal(NO_SLOT);
   const busy = signal(false);
   const error = signal("");
+
+  // opened with a text, it starts from that
+  effect(() => {
+    if (props.open) untracked(() => text.set(props.text ?? ""));
+  });
 
   // POB's reading of what is pasted, a moment after the typing stops; only the latest counts
   const parsed = resource(

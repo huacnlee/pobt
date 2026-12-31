@@ -57,9 +57,9 @@ export function AtlasCanvas(props: AtlasCanvasProps) {
   const canvasHeight = signal(0);
   let ticks = 0;
 
-  const fitScale = () => {
+  const fitScale = (of = size) => {
     const [x0, y0, x1, y1] = props.tree.raw.bounds;
-    return Math.min(size.width / (x1 - x0 + 600), size.height / (y1 - y0 + 600));
+    return Math.min(of.width / (x1 - x0 + 600), of.height / (y1 - y0 + 600));
   };
   const limits = () => ({ min: fitScale() * 0.8, max: 0.9 });
 
@@ -69,6 +69,20 @@ export function AtlasCanvas(props: AtlasCanvasProps) {
     panY.set(y);
     scale.set(s);
     viewTick.set(++ticks);
+  };
+
+  /** The size the view was last placed for (a hidden page's nothing is not one). */
+  let placed = { width: 0, height: 0 };
+  /** The canvas has another size: what was in its middle stays there, and the picture grows and
+   * shrinks with it, so as much of the tree shows. */
+  const resized = (to: { width: number; height: number }) => {
+    size = to;
+    if (!to.width || !to.height || (to.width === placed.width && to.height === placed.height)) return;
+    const was = placed;
+    placed = to;
+    if (!was.width || !moved) return;
+    const k = fitScale(to) / fitScale(was);
+    setView(to.width / 2 - (was.width / 2 - view.x) * k, to.height / 2 - (was.height / 2 - view.y) * k, view.s * k);
   };
 
   const fit = () => {
@@ -340,13 +354,14 @@ export function AtlasCanvas(props: AtlasCanvasProps) {
           if (n) props.onPick(n.id);
         }}
         onLayout={({ bounds }) => {
-          size = { width: bounds.size.width, height: bounds.size.height };
+          resized({ width: bounds.size.width, height: bounds.size.height });
           canvasHeight.set(size.height);
         }}
         style={{ cursor: grabbing() ? "grabbing" : props.hovered !== null ? "pointer" : "grab" }}
         class="absolute inset-0 focus-visible:border-2 focus-visible:border-ring"
         draw={(cx, area) => {
           size = { width: area.width, height: area.height };
+          if (size.width !== placed.width || size.height !== placed.height) later(() => resized(size));
           // the view fitted to a new size, a node chosen brought into view: after this drawing's run (the view's
           // ticks are signals, not written from inside it)
           if (!moved && fitted !== `${size.width}x${size.height}`) {
@@ -400,7 +415,7 @@ function NodeTip(props: { node: RawNode; allocated: boolean; choice: number | un
   return (
     <View role="none" class="overflow-hidden" style={{ maxHeight: props.maxHeight }}>
       <View class="gap-0.5 border-b border-border px-3 py-2">
-        <Text class={`font-display text-sm font-semibold ${props.allocated ? "text-primary" : "text-foreground"}`}>{trAtlas(n().name) || t(KIND_KEY[n().kind])}</Text>
+        <Text class={`text-sm font-semibold ${props.allocated ? "text-primary" : "text-foreground"}`}>{trAtlas(n().name) || t(KIND_KEY[n().kind])}</Text>
         <Text class="text-xs text-muted-foreground">
           {t(KIND_KEY[n().kind])}
           {props.allocated ? ` · ${t("atlas.allocated")}` : ""}

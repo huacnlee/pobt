@@ -1,5 +1,5 @@
 // The tree page's node power (service/power.lua): Path of Building's report as its PowerReportListControl lists and
-// sorts it, and the colours its PassiveTreeView draws the nodes in. No NSH here: `bun test src/editor/pages/tree/test`.
+// sorts it, and what the colours its PassiveTreeView draws the nodes in say. No NSH here: `bun test src/editor/pages/tree/test`.
 
 /** A row of TreeTab:BuildPowerReportList's report: POB's numbers and its formatting of them (colour codes kept). */
 export type ReportEntry = {
@@ -58,21 +58,35 @@ export function resort(list: ReportEntry[], column: ReportColumn, filter: Report
   return out;
 }
 
-/** `[id, 0xRRGGBB, …]` in pairs (power.lua's heat map and compare colours) as colours by node. */
-export function colours(pairs: number[] | undefined): Map<number, string> {
-  const out = new Map<number, string>();
+/** The heat map's colours (`[id, 0xRRGGBB, …]`) as how strong each node is, 0 to 1: POB's brightness of it, in whichever
+ * colours its theme has. */
+export function strengths(pairs: number[] | undefined): Map<number, number> {
+  const out = new Map<number, number>();
   if (!pairs) return out;
-  for (let i = 0; i + 1 < pairs.length; i += 2) out.set(pairs[i]!, `#${pairs[i + 1]!.toString(16).padStart(6, "0")}`);
+  for (let i = 0; i + 1 < pairs.length; i += 2) {
+    const c = pairs[i + 1]!;
+    out.set(pairs[i]!, Math.max((c >> 16) & 255, (c >> 8) & 255, c & 255) / 255);
+  }
   return out;
 }
 
-/** What PassiveTreeView:Draw tints each node's art with: with the heat map on, an unallocated node (allocated in
- * neither tree compared) its power's colour; any other its compare colour. `lit` are the nodes it draws allocated:
- * every one but class starts with the heat map on (`all`), else those allocated only in the tree compared. */
-export function tints(heat: Map<number, string> | null, compare: Map<number, string>, alloc: Set<number>, compareLit: Set<number>): Map<number, string> {
-  const out = new Map(compare);
-  if (heat) for (const [id, c] of heat) if (!alloc.has(id) && !compareLit.has(id)) out.set(id, c);
+/** PassiveTreeView:GetCompareNodeColor's colours told apart: green, only the tree compared has the node; red, only the
+ * build's; blue, both, with another effect or jewel. Any other colour is no difference. */
+export function compared(pairs: number[]): { theirs: Set<number>; ours: Set<number>; changed: Set<number> } {
+  const out = { theirs: new Set<number>(), ours: new Set<number>(), changed: new Set<number>() };
+  for (let i = 0; i + 1 < pairs.length; i += 2) {
+    const c = pairs[i + 1];
+    if (c === 0x00ff00) out.theirs.add(pairs[i]!);
+    else if (c === 0xff0000) out.ours.add(pairs[i]!);
+    else if (c === 0x0000ff) out.changed.add(pairs[i]!);
+  }
   return out;
+}
+
+/** The passives of the most power the build could take, the best first: the report's, one a node. */
+export function best(report: ReportEntry[] | null | undefined, count: number): number[] {
+  const rows = (report ?? []).filter((r) => !r.allocated && r.power > 0 && typeof r.pathDist === "number");
+  return [...new Set(rows.sort((a, b) => b.power - a.power).map((r) => r.id))].slice(0, count);
 }
 
 /** A depth of the heat map's drop-down ("All", 5, 10, 15, "Custom") as power.lua takes it: null for all. */

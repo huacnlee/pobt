@@ -1,7 +1,7 @@
 // The market at a glance: its prices first (the dearest, of a kind or of all, and a search of them), then the heat map
 // (size is what trades, color the day's change), the movers by period and kind, and the anomalies worth a look.
-import { categoryLabel, influenceLabel, itemName, t } from "../data/i18n";
-import { createMotion, type JSX, reduceMotion, resource, signal, Text, token, View, windowSize } from "nsh";
+import { categoryLabel, influenceLabel, itemName, leagueText, t } from "../data/i18n";
+import { createMotion, type JSX, reduceMotion, resource, Scroll, signal, Text, token, View, windowSize } from "nsh";
 import { Plot, Treemap } from "nsh/base/plot";
 import { errorDetail, errorText } from "../data/ninja";
 import { engine, marketSource } from "../data/engine";
@@ -16,7 +16,7 @@ import { Page } from "../ui/Page";
 import { isWatched, watchlist } from "../data/local";
 import { ItemPanel, WatchButton } from "./Item";
 import { Change } from "../ui/Stat";
-import { Button, Card, Empty, ErrorState, Icon, Input, Row, Skeleton, SkeletonList, Segmented, TooltipBubble } from "../../ui";
+import { Button, Card, Empty, ErrorState, Icon, type IconName, Input, Row, Skeleton, SkeletonList, Segmented, TooltipBubble } from "../../ui";
 
 type View_ = "ranking" | "heatmap" | "movers" | "anomalies";
 
@@ -32,18 +32,23 @@ const RANKED = 100;
  * own choice). */
 const RANKED_KINDS: Kind[] = ["currency", "card", "unique"];
 
+/** The table's columns, its header's and its rows' alike. */
+const LINE = "flex-row items-center gap-3 px-3";
+const RANK = "w-6 text-center";
+const COLUMN = { week: "w-20", price: "w-28", day: "w-20", volume: "w-20", sell: "w-24", watch: "w-7" };
+
 function PriceHeader() {
+  const title = (text: string, width: string) => <Text class={`${width} text-right text-xs text-muted-foreground`}>{text}</Text>;
   return (
-    <View class="h-8 flex-row items-center gap-3 border-b border-border px-2.5">
-      <Text class="w-8 text-right text-xs text-muted-foreground">#</Text>
-      <View class="w-8" />
+    <View class={`h-8 shrink-0 border-b border-border bg-card ${LINE}`}>
+      <Text class={`${RANK} text-xs text-muted-foreground`}>#</Text>
       <Text class="flex-1 text-xs text-muted-foreground">{t("search.item")}</Text>
-      <Text class="w-20 text-xs text-muted-foreground">{t("search.week")}</Text>
-      <Text class="w-28 text-right text-xs text-muted-foreground">{t("search.price")}</Text>
-      <Text class="w-20 text-right text-xs text-muted-foreground">{t("search.day")}</Text>
-      <Text class="w-20 text-right text-xs text-muted-foreground">{t("item.volume")}</Text>
-      <Text class="w-24 text-right text-xs text-muted-foreground">{t("search.sellTime")}</Text>
-      <View class="w-7" />
+      {title(t("search.week"), COLUMN.week)}
+      {title(t("search.price"), COLUMN.price)}
+      {title(t("search.day"), COLUMN.day)}
+      {title(t("item.volume"), COLUMN.volume)}
+      {title(t("search.sellTime"), COLUMN.sell)}
+      <View class={COLUMN.watch} />
     </View>
   );
 }
@@ -54,23 +59,27 @@ function PriceRow(props: { row: MarketRow; divine: number; rank: number; unit: P
       .filter(Boolean)
       .join(" · ");
   return (
-    <Row onPress={() => choose(props.row.id, props.row.name)} selected={isChosen(props.row.id)} label={itemName(props.row.name)} testID={`row-${props.rank}`}>
-      <Text class="w-8 text-right text-sm tabular-nums text-muted-foreground">{String(props.rank + 1)}</Text>
+    <Row onPress={() => choose(props.row.id, props.row.name)} selected={isChosen(props.row.id)} label={itemName(props.row.name)} testID={`row-${props.rank}`} class={`h-12 rounded-none border-b border-border/50 ${LINE}`}>
+      <Text class={`${RANK} text-xs tabular-nums text-muted-foreground`}>{String(props.rank + 1)}</Text>
       <ItemArt icon={props.row.icon} name={props.row.name} size={32} />
-      <View class="flex-1 gap-0.5">
+      <View class="min-w-0 flex-1 gap-0.5">
         <Text class="text-sm text-foreground line-clamp-1">{itemName(props.row.name)}</Text>
         <Text class="text-xs text-muted-foreground line-clamp-1">{detail()}</Text>
       </View>
-      <Sparkline values={props.row.spark} />
-      <View class="w-28 items-end">
+      <View class={`items-end ${COLUMN.week}`}>
+        <Sparkline values={props.row.spark} />
+      </View>
+      <View class={`items-end ${COLUMN.price}`}>
         <Price chaos={props.row.chaos} divine={props.divine} unit={props.unit} prefix={props.row.borrowed ? "~" : ""} swap />
       </View>
-      <View class="w-20">
+      <View class={`items-end ${COLUMN.day}`}>
         <Change value={props.row.change1d} />
       </View>
-      <Text class="w-20 text-right text-sm tabular-nums text-muted-foreground">{trim(props.row.depth)}</Text>
-      <Text class="w-24 text-right text-xs text-muted-foreground">{hours(props.row.sellHours)}</Text>
-      <WatchButton row={props.row} />
+      <Text class={`text-right text-sm tabular-nums text-muted-foreground ${COLUMN.volume}`}>{trim(props.row.depth)}</Text>
+      <Text class={`text-right text-xs text-muted-foreground ${COLUMN.sell}`}>{hours(props.row.sellHours)}</Text>
+      <View class={`items-center ${COLUMN.watch}`}>
+        <WatchButton row={props.row} />
+      </View>
     </Row>
   );
 }
@@ -89,11 +98,17 @@ function shelvesOf(rows: MarketRow[]): { kind: Kind; categories: { category: str
   return KINDS.map((kind) => ({ kind, categories: [...best.values()].filter((r) => r.kind === kind).map((r) => ({ category: r.category, icon: r.icon })) })).filter((k) => k.categories.length);
 }
 
-function ShelfRow(props: { label: string; icon?: string; on: boolean; onPress: () => void; testID?: string }) {
+/** A choice of the shelves: its picture (or `sign`), its name, how many items it has; the one shown is lit. */
+function ShelfRow(props: { label: string; icon?: string; sign?: IconName; count: number; on: boolean; onPress: () => void; testID?: string }) {
   return (
-    <Row onPress={props.onPress} selected={props.on} label={props.label} testID={props.testID}>
-      <ItemArt icon={props.icon} name={props.label} size={20} />
-      <Text class={`min-w-0 flex-1 truncate text-sm ${props.on ? "text-primary" : "text-foreground"}`}>{props.label}</Text>
+    <Row choose onPress={props.onPress} selected={props.on} label={props.label} testID={props.testID} class="h-8 cursor-pointer rounded-none pr-2.5 pl-3">
+      <View class="size-5 shrink-0 items-center justify-center">
+        <If when={props.sign} else={<ItemArt icon={props.icon} name={props.label} size={20} />}>
+          {(sign) => <Icon name={sign()} size="sm" tone={props.on ? "foreground" : "muted"} />}
+        </If>
+      </View>
+      <Text class={`min-w-0 flex-1 truncate text-xs ${props.on ? "font-medium text-foreground" : "text-secondary-foreground"}`}>{props.label}</Text>
+      <Text class="text-[11px] tabular-nums text-muted-foreground">{String(props.count)}</Text>
     </Row>
   );
 }
@@ -101,33 +116,40 @@ function ShelfRow(props: { label: string; icon?: string; on: boolean; onPress: (
 /** The kinds beside the prices, each a group of its categories; a kind with one category is that row alone. */
 function Shelves(props: { rows: MarketRow[]; shelf: Shelf; onChange: (s: Shelf) => void }) {
   const is = (kind: Shelf["kind"], category?: string) => props.shelf.kind === kind && props.shelf.category === category;
+  const count = (kind: Kind, category?: string) => props.rows.filter((r) => r.kind === kind && (!category || r.category === category)).length;
   return (
-    <View class="w-44 shrink-0 gap-3" testID="shelves">
-      <ShelfRow label={t("kind.all")} on={is("all")} onPress={() => props.onChange({ kind: "all" })} testID="shelf-all" />
-      <If when={watchlist().length}>
-        <ShelfRow label={t("watch.title")} icon={props.rows.find((r) => isWatched(r.id))?.icon} on={is("watched")} onPress={() => props.onChange({ kind: "watched" })} testID="shelf-watched" />
-      </If>
-      <Each of={shelvesOf(props.rows)} key={(k) => k.kind}>
-        {(k) => (
-          <View class="gap-0.5">
-            <If when={k().categories.length > 1}>
-              <Text class="border-b border-border px-2 pb-1 text-xs text-muted-foreground">{kindLabel(k().kind)}</Text>
-            </If>
-            <ShelfRow
-              label={k().categories.length > 1 ? t("search.allOf", { kind: kindLabel(k().kind) }) : kindLabel(k().kind)}
-              icon={k().categories[0]?.icon}
-              on={is(k().kind)}
-              onPress={() => props.onChange({ kind: k().kind })}
-              testID={`shelf-${k().kind}`}
-            />
-            <If when={k().categories.length > 1}>
-              <Each of={k().categories} key={(c) => c.category}>
-                {(c) => <ShelfRow label={categoryLabel(c().category)} icon={c().icon} on={is(k().kind, c().category)} onPress={() => props.onChange({ kind: k().kind, category: c().category })} />}
-              </Each>
-            </If>
-          </View>
-        )}
-      </Each>
+    <View class="w-52 shrink-0 self-stretch overflow-hidden rounded border border-border" testID="shelves">
+      {/* these stay as the kinds scroll */}
+      <View class="shrink-0 border-b border-border">
+        <ShelfRow label={t("kind.all")} sign="layout-grid" count={props.rows.filter((r) => RANKED_KINDS.includes(r.kind)).length} on={is("all")} onPress={() => props.onChange({ kind: "all" })} testID="shelf-all" />
+        <If when={watchlist().length}>
+          <ShelfRow label={t("watch.title")} sign="star" count={props.rows.filter((r) => isWatched(r.id)).length} on={is("watched")} onPress={() => props.onChange({ kind: "watched" })} testID="shelf-watched" />
+        </If>
+      </View>
+      <Scroll class="flex-1" contentClass="pb-1" scrollbar>
+        <Each of={shelvesOf(props.rows)} key={(k) => k.kind}>
+          {(k, n) => (
+            <View class={n() ? "mt-1 border-t border-border pt-1" : "pt-1"}>
+              <If when={k().categories.length > 1}>
+                <Text class="px-3 pt-1 pb-1 text-[11px] text-muted-foreground">{kindLabel(k().kind)}</Text>
+              </If>
+              <ShelfRow
+                label={k().categories.length > 1 ? t("search.allOf", { kind: kindLabel(k().kind) }) : kindLabel(k().kind)}
+                icon={k().categories[0]?.icon}
+                count={count(k().kind)}
+                on={is(k().kind)}
+                onPress={() => props.onChange({ kind: k().kind })}
+                testID={`shelf-${k().kind}`}
+              />
+              <If when={k().categories.length > 1}>
+                <Each of={k().categories} key={(c) => c.category}>
+                  {(c) => <ShelfRow label={categoryLabel(c().category)} icon={c().icon} count={count(k().kind, c().category)} on={is(k().kind, c().category)} onPress={() => props.onChange({ kind: k().kind, category: c().category })} />}
+                </Each>
+              </If>
+            </View>
+          )}
+        </Each>
+      </Scroll>
     </View>
   );
 }
@@ -173,11 +195,12 @@ function Prices(props: { summary: Summary }) {
     <If when={!rows.error()} else={<ErrorState message={errorText(rows.error())} detail={errorDetail(rows.error())} onRetry={() => retry(rows)} />}>
       <If when={rows()} else={<SkeletonList rows={8} rowClass="h-10" />}>
         {(all) => (
-          <View class="flex-row items-start gap-4">
+          <View class="min-h-0 flex-1 flex-row gap-3">
             <Shelves rows={all()} shelf={shelf()} onChange={(s) => shelf.set(s)} />
-            <View class="min-w-0 flex-1 gap-3">
+            <View class="min-h-0 min-w-0 flex-1 gap-3">
               <View class="flex-row items-center gap-3">
-                <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("search.placeholder")} icon="search" class="min-w-0 flex-1" accessibilityLabel={t("search.label")} testID="search" />
+                <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("search.placeholder")} icon="search" class="w-72 shrink" accessibilityLabel={t("search.label")} testID="search" />
+                <View class="flex-1" />
                 {/* Tencent's market: what it borrowed from the official realm's is a reference, not Tencent's price */}
                 <If when={marketSource().tencent}>
                   <View class="flex-row items-center gap-1.5" testID="borrowed-alert" tooltip={<TooltipBubble text={t("market.borrowedHint")} />}>
@@ -187,15 +210,18 @@ function Prices(props: { summary: Summary }) {
                 </If>
                 <UnitChoice />
               </View>
-              <Card bodyClass="p-1">
+              {/* the rows scroll under the table's own header */}
+              <View class="min-h-0 flex-1 overflow-hidden rounded border border-border bg-background">
                 <PriceHeader />
-                <Each of={shown().map((row, rank) => ({ row, rank }))} key={(r: { row: MarketRow; rank: number }) => r.row.id}>
-                  {(r) => <PriceRow row={r().row} rank={r().rank} divine={props.summary.divine} unit={priceUnit()} />}
-                </Each>
-                <If when={!shown().length}>
-                  <Empty icon="search" title={t("search.none")} description={t("search.noneHint")} />
-                </If>
-              </Card>
+                <Scroll class="flex-1" scrollbar>
+                  <Each of={shown().map((row, rank) => ({ row, rank }))} key={(r: { row: MarketRow; rank: number }) => r.row.id}>
+                    {(r) => <PriceRow row={r().row} rank={r().rank} divine={props.summary.divine} unit={priceUnit()} />}
+                  </Each>
+                  <If when={!shown().length}>
+                    <Empty icon="search" title={t("search.none")} description={t("search.noneHint")} />
+                  </If>
+                </Scroll>
+              </View>
             </View>
           </View>
         )}
@@ -373,7 +399,7 @@ export function Market() {
   return (
     <Page
       title={t("market.title")}
-      subtitle={summary() ? t("common.updated", { league: summary()!.league, ago: ago(summary()!.at), divine: price(summary()!.divine) }) : t("common.loading")}
+      subtitle={summary() ? t("common.updated", { league: leagueText(summary()!.league), ago: ago(summary()!.at), divine: price(summary()!.divine) }) : t("common.loading")}
       actions={
         <>
           <Segmented
@@ -390,6 +416,7 @@ export function Market() {
         </>
       }
       testID="page-market"
+      fill={tab() === "ranking"}
       aside={chosen() ? <ItemPanel id={chosen()!.id} name={chosen()!.name} onClose={() => chosen.set(null)} /> : undefined}
     >
       <If when={!summary.error()} else={<ErrorState message={errorText(summary.error())} detail={errorDetail(summary.error())} onRetry={() => retry(summary)} />}>
@@ -397,7 +424,7 @@ export function Market() {
           {(s) => (
             <>
               <If when={tab() === "ranking"}>
-                <Panel>
+                <Panel fill>
                   <Prices summary={s()} />
                 </Panel>
               </If>
@@ -425,7 +452,11 @@ export function Market() {
 }
 
 /** A tab's panel, fading in when it shows. */
-function Panel(props: { children: JSX.Element }) {
+function Panel(props: { fill?: boolean; children: JSX.Element }) {
   const fade = createMotion({ enter: "fadeIn", duration: 240 });
-  return <View style={fade.style}>{props.children}</View>;
+  return (
+    <View class={props.fill ? "min-h-0 flex-1" : ""} style={fade.style}>
+      {props.children}
+    </View>
+  );
 }

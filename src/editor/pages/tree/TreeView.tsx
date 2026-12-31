@@ -1,9 +1,12 @@
 // The passive tree drawn on one canvas from Path of Building's own layout: connections (lines and orbit arcs), nodes
 // by kind, the allocated ones lit; drag to pan, wheel / two-finger swipe / pinch / buttons to zoom (as the classic tree), hover for POB's node tooltip, click to
 // allocate or deallocate. Panning and zooming move animated values the drawing reads, so the tree is recorded again
-// only when what it shows changes; hover, path and search marks are a second, light canvas on top.
-import { type AnimatedNode, Canvas, type CanvasRenderingContext2D, createAnimatedValue, effect, OffscreenCanvas, cleanup, pixelRatio, resource, Scroll, signal, token, untracked, View } from "nsh";
-import { GameTip, later, Separator, Peek, Text, ZoomControls } from "../../../ui";
+// only when what it shows changes; hover, path and search marks are a second, light canvas on top. What is animated (the
+// tree dimmed round a search's matches, the light of what was just taken) is a number the drawing reads, never a
+// recording again.
+import { displays } from "nsh/desktop";
+import { type AnimatedNode, Canvas, computed, type CanvasRenderingContext2D, createAnimatedValue, effect, gpuView, OffscreenCanvas, cleanup, pixelRatio, platform, reduceMotion, resource, Scroll, signal, token, untracked, View } from "nsh";
+import { GameTip, later, Peek, Text, ZoomControls } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
 import { tr } from "../../i18n";
@@ -12,7 +15,9 @@ import { type Box, type Boxed, boxed, within } from "./cull";
 import { type Detail, detailOf, type ImageUse, imageUses, sameDetail } from "./detail";
 import { artNodes, type AscShift, connectorsOf, type Edge, edgeKey, nodeAt, type NodeKind, type PlacedNode, type TreeModel } from "./model";
 import { fitView, type Place, pobScale as scaleAt, shows, toTree as treePoint, zoomAbout as zoomed, zoomLimits } from "./view";
+import { brackets, type Differences, differences, embers, gems, light, reach } from "./glyphs";
 import { circles, drawWeaponSets, edgePath } from "./marks";
+import { Recorder, type Scene, type Width } from "./record";
 import { wheelAction } from "./wheel";
 import { tt } from "./strings";
 import { benchSeconds, DRAG_LAP, DRAG_RADIUS, MAX_LEVEL, runTreeBench, WHEEL_MS } from "./bench";
@@ -47,11 +52,26 @@ export type TreeViewProps = {
   /** The nodes a click on the hovered node would deallocate. */
   hoverDepends: number[];
   matches: Set<number>;
+  /** The match gone to: marked stronger, its mark lit once as it is reached. */
+  match?: number;
+  /** The node power of each node, 0 to 1: embers under its art. */
+  power?: Map<number, number>;
+  /** The nodes of the most power, the best first: a diamond over each. */
+  best?: number[];
+  /** What the tree compared takes differently. */
+  differences?: Differences;
   hovered: number | null;
   /** POB's tooltip of the hovered node, once read. */
   tip: TipLine[] | undefined;
-  onHover: (id: number | null) => void;
+  /** `shift`: Shift is held (a path traced by hand). */
+  onHover: (id: number | null, shift: boolean) => void;
   onPick: (id: number) => void;
+  /** Shift was let go. */
+  onShiftUp?: () => void;
+  /** The node's menu is asked for, at a place of the window. */
+  onMenu?: (id: number, at: { x: number; y: number }) => void;
+  /** Handed what moves the view: the whole tree, or some of its nodes brought into view. */
+  controls?: (to: TreeControls) => void;
   /** What the tooltip says a click does, for the hovered node. */
   action: string;
   /** Node power and trees compared (power.lua): the colour PassiveTreeView tints each node's art with. */
@@ -74,7 +94,35 @@ export type TreeViewProps = {
   };
 };
 
+/** What moves the tree's view from outside it. */
+export type TreeControls = { fit: () => void; bring: (ids: number[]) => void };
+
 const TAU = Math.PI * 2;
+
+/** How much of the tree's light goes while a search has matches, and how long that takes, in ms. */
+const DIMMED = 0.62;
+const DIM_MS = 180;
+
+/** How long what was just taken, or gone to, stays lit, in ms; and the most passives lit so (more is another tree). */
+const GLOW_MS = 700;
+const GLOW_MOST = 40;
+
+/** The tree drawn by the GPU (ext/pobt-native's tree_gpu.rs) from recordings of it, each frame where the view is. */
+const GpuTree = gpuView<{ scene: Scene; notes: Scene; marks: Scene; flare: Scene; x: number; y: number; scale: number; sum: number; dim: number; glow: number }, { ready: null }>("pobt/tree", {
+  props: ["scene", "notes", "marks", "flare", "x", "y", "scale", "sum", "dim", "glow"],
+  events: ["ready"],
+});
+
+/** Where the GPU draws it: Windows, whose canvas shows a zoom only once it rests. Elsewhere the canvas does. */
+const ON_GPU = !ON_WEB && platform.os === "windows";
+
+/** How long the GPU's first frame is waited for, in ms, before the canvas draws the tree instead; counted from when
+ * the page is idle, as opening a build may hold it for seconds. */
+const GPU_WAIT = 6000;
+
+/** The width of a line: `screen` points and `world` tree units, as what is drawn on takes it. */
+type Across = (screen: number, world?: number) => AnimatedNode;
+const recorded = ((screen: number, world = 0): Width => ({ screen, world })) as unknown as Across;
 
 /** Resolves once the images `urls` are decoded, in NSH's cache: a canvas drawing one then has it at once, where it shows
  * nothing of an image until it has loaded. */
@@ -89,6 +137,9 @@ async function decoded(urls: string[]): Promise<void> {
     // no offscreen canvas here (the tests' headless runs): the canvas loads them itself
   }
 }
+
+/** The embers of node power, from the least to the most. */
+const EMBERS = ["trim", "trim-hi", "gold"] as const;
 
 /** How long the view rests before the art is drawn again for it, in ms. */
 const REST = 120;
@@ -107,6 +158,11 @@ export function TreeView(props: TreeViewProps) {
   const panY = createAnimatedValue(0);
   const scale = createAnimatedValue(0.03);
   const inv: AnimatedNode = createAnimatedValue(1).div(scale);
+  /** Tells the GPU which x, y and scale are of one view (tree_gpu.rs `sum_of`). */
+  const sum: AnimatedNode = panX.add(panY.mul(3)).add(scale.mul(1e6));
+  /** How much the tree is dimmed under its marks, and how bright what was just taken is. */
+  const dim = createAnimatedValue(0);
+  const glow = createAnimatedValue(0);
   /** A width of `screen` points plus `world` tree units. */
   const width = (screen: number, world = 0) => inv.mul(screen).add(world);
   let view = { x: 0, y: 0, s: 0.03 };
@@ -133,6 +189,20 @@ export function TreeView(props: TreeViewProps) {
     viewTick.set(++ticks);
     if (ON_WEB && !covered()) lay();
     rested();
+  };
+
+  /** The size the view was last placed for (a hidden page's nothing is not one). */
+  let placed = { width: 0, height: 0 };
+  /** The canvas has another size: what was in its middle stays there, and the picture grows and
+   * shrinks with it, so as much of the tree shows. */
+  const resized = (to: { width: number; height: number }) => {
+    size = to;
+    if (!to.width || !to.height || (to.width === placed.width && to.height === placed.height)) return;
+    const was = placed;
+    placed = to;
+    if (!was.width || fitted === null) return;
+    const k = props.model ? scaleAt(props.model, to, 0) / scaleAt(props.model, was, 0) : 1;
+    setView(to.width / 2 - (was.width / 2 - view.x) * k, to.height / 2 - (was.height / 2 - view.y) * k, view.s * k);
   };
 
   // In a browser a canvas runs all its commands again at each change of a value they read, the whole tree's thousands at
@@ -174,6 +244,21 @@ export function TreeView(props: TreeViewProps) {
   // The copy of each image of the art the canvases draw (detail.ts): for the view it rests on, set once its images are
   // decoded, so the tree is drawn again only when the view needs others. Panning and zooming draw what there is.
   const detail = signal<{ data: Art["data"]; of: Detail } | undefined>(undefined);
+  /** Who draws the tree: the GPU, once its first frame is out, or the canvas (undefined: not known yet). */
+  const onGpu = signal<boolean | undefined>(ON_GPU && !props.probe ? undefined : false);
+  effect(() => {
+    // a hidden page has no frames to wait for
+    if (onGpu() !== undefined || props.shown === false || !canvasSize().width) return;
+    // in short steps: one long wait would be over at once after the page was held up, the first frame's word behind it
+    let left = GPU_WAIT / 250;
+    const late = setInterval(() => {
+      if (--left > 0) return;
+      clearInterval(late);
+      console.warn("The GPU drew no passive tree: the canvas does, less smoothly.");
+      onGpu.set(false);
+    }, 250);
+    cleanup(() => clearInterval(late));
+  });
   let uses: { data: Art["data"]; model: TreeModel; of: ImageUse[] } | undefined;
   /** The images the tree's drawing holds. */
   let drawn = new Set<number>();
@@ -200,7 +285,7 @@ export function TreeView(props: TreeViewProps) {
   const choose = async () => {
     const m = props.model;
     const art = props.art;
-    if (!m || !art) return;
+    if (!m || !art || onGpu() !== false) return;
     const now = [detail(), first].find((d) => d?.data === art.data);
     const of = wanted(m, art);
     // a choice still loading is of a view since left
@@ -227,7 +312,7 @@ export function TreeView(props: TreeViewProps) {
   });
   effect(() => {
     // another tree, size or screen, or the page shown or hidden
-    void [props.model, props.art, props.shown, canvasSize(), pixelRatio()];
+    void [props.model, props.art, props.shown, canvasSize(), pixelRatio(), onGpu()];
     rested();
   });
 
@@ -348,14 +433,77 @@ export function TreeView(props: TreeViewProps) {
     pointer.set({ x: size.width / 2, y: size.height / 2 });
   };
 
+  /** Brings `ids` into view together, no closer than a node is read at. */
+  const bring = (ids: number[]) => {
+    const m = props.model;
+    const nodes = ids.flatMap((id) => m?.byId.get(id) ?? []);
+    if (!nodes.length || !size.width || !size.height) return;
+    const room = 500;
+    const xs = nodes.map((n) => n.x);
+    const ys = nodes.map((n) => n.y);
+    const v = fitView({ x0: Math.min(...xs) - room, y0: Math.min(...ys) - room, x1: Math.max(...xs) + room, y1: Math.max(...ys) + room }, size);
+    const s = Math.min(v.s, limits().max, 0.3);
+    setView(size.width / 2 - (size.width / 2 - v.x) * (s / v.s), size.height / 2 - (size.height / 2 - v.y) * (s / v.s), s);
+    if (ON_WEB) lay();
+  };
+  props.controls?.({ fit, bring });
+
+  // a search with matches dims the rest of the tree
+  effect(() => {
+    const to = props.matches.size ? DIMMED : 0;
+    if (untracked(reduceMotion)) dim.set(to);
+    else void dim.timing(to, { duration: DIM_MS, easing: "easeOut" });
+  });
+
+  // what was just taken, or the match gone to, lights up once and fades
+  const flared = signal<{ nodes: PlacedNode[]; edges: Edge[]; match?: PlacedNode }>({ nodes: [], edges: [] });
+  const flash = (what: { nodes: PlacedNode[]; edges: Edge[]; match?: PlacedNode }) => {
+    if (untracked(reduceMotion)) return;
+    flared.set(what);
+    glow.set(1);
+    void glow.timing(0, { duration: GLOW_MS, easing: "easeOut" });
+  };
+  let had: { key: string; alloc: Set<number> } | undefined;
+  effect(() => {
+    const m = props.model;
+    const alloc = props.alloc;
+    if (!m) return;
+    const before = had;
+    had = { key: m.key.split(":")[0]!, alloc };
+    if (!before || before.key !== had.key || !before.alloc.size) return;
+    const taken = [...alloc].filter((id) => !before.alloc.has(id));
+    // many at once, or some gone as well, is another tree rather than a path taken
+    if (!taken.length || taken.length > GLOW_MOST || [...before.alloc].some((id) => !alloc.has(id))) return;
+    const of = new Set(taken);
+    later(() =>
+      flash({
+        nodes: taken.flatMap((id) => m.byId.get(id) ?? []),
+        edges: m.edges.filter((e) => (of.has(e.a) && alloc.has(e.b)) || (of.has(e.b) && alloc.has(e.a))),
+      }),
+    );
+  });
+  let reached: number | undefined;
+  effect(() => {
+    const id = props.match;
+    const n = id === undefined ? undefined : props.model?.byId.get(id);
+    if (id !== reached && n) later(() => flash({ nodes: [], edges: [], match: n }));
+    reached = id;
+  });
+
   const toTree = (p: { x: number; y: number }) => treePoint(view, p);
 
-  const hover = (p: { x: number; y: number }) => {
+  /** The node the pointer was last over, and whether Shift was held: told again only when either changes. */
+  let shifted = false;
+  const hover = (p: { x: number; y: number }, shift = shifted) => {
     const m = props.model;
     if (!m || dragging) return;
     const t = toTree(p);
     const id = nodeAt(m, t.x, t.y)?.id ?? null;
-    if (id !== props.hovered) props.onHover(id);
+    if (id !== props.hovered || shift !== shifted) {
+      if (shifted && !shift) props.onShiftUp?.();
+      shifted = shift;
+      props.onHover(id, shift);
+    }
     if (id !== null) pointer.set(p);
   };
 
@@ -368,6 +516,11 @@ export function TreeView(props: TreeViewProps) {
     else if (key === "+" || key === "=") zoomButtons("in");
     else if (key === "-") zoomButtons("out");
     else if (key === "0") fit();
+  };
+  const onKeyUp = (key: string) => {
+    if (key !== "Shift" || !shifted) return;
+    shifted = false;
+    props.onShiftUp?.();
   };
 
   // what the tree shows, in PassiveTreeView:Draw's order with POB's own art: the background, the class's art, group
@@ -383,7 +536,7 @@ export function TreeView(props: TreeViewProps) {
   const drawTree = (cx: CanvasRenderingContext2D, at?: Place & { width: number; height: number; mx: number; my: number }) => {
     const m = props.model;
     if (!m) return;
-    const across: typeof width = at ? ((screen: number, world = 0) => screen / at.s + world) as unknown as typeof width : width;
+    const across: Across = at ? ((screen: number, world = 0) => screen / at.s + world) as unknown as Across : width;
     cx.save();
     if (at) {
       cx.translate(at.x + at.mx, at.y + at.my);
@@ -396,7 +549,7 @@ export function TreeView(props: TreeViewProps) {
     const art = props.art;
     if (art) {
       drawn = new Set();
-      drawArt(cx, m, { ...detailed(m, art), drawn }, at && { x0: (-at.x - at.mx) / at.s, y0: (-at.y - at.my) / at.s, x1: (at.width + at.mx - at.x) / at.s, y1: (at.height + at.my - at.y) / at.s });
+      drawArt(cx, m, { ...detailed(m, art), drawn }, at && { x0: (-at.x - at.mx) / at.s, y0: (-at.y - at.my) / at.s, x1: (at.width + at.mx - at.x) / at.s, y1: (at.height + at.my - at.y) / at.s }, across);
     } else drawPlain(cx, m, across);
     if (props.weaponSets) drawWeaponSets(cx, m, props.alloc, props.weaponSets, across);
     cx.restore();
@@ -414,7 +567,7 @@ export function TreeView(props: TreeViewProps) {
   };
 
   /** `box`: draws only what is within it. */
-  const drawArt = (cx: CanvasRenderingContext2D, m: TreeModel, art: Art, box?: Box) => {
+  const drawArt = (cx: CanvasRenderingContext2D, m: TreeModel, art: Art, box: Box | undefined, across: Across) => {
     const part = box && within(boxesOf(m, art), art.data, box);
     const alloc = props.alloc;
     const tint = props.tint;
@@ -424,11 +577,16 @@ export function TreeView(props: TreeViewProps) {
     paintTree(cx, part ? { ...art, data: part.data } : art, {
       classId: props.classId,
       own,
-      bounds: m.bounds,
+      bounds: box ?? m.bounds,
       nodes: part?.nodes ?? artNodes(m, art),
       on: (id) => shownOn(m.byId.get(id)!),
       connector: connectorsOf(m, alloc),
       at: (asc, draw) => atAsc(cx, asc, draw),
+      under: () => {
+        const power = props.power;
+        if (power?.size) embers(cx, [...power].flatMap(([id, v]) => { const n = m.byId.get(id); return n && !alloc.has(id) ? [{ n, power: v }] : []; }), EMBERS.map((c) => token(c)));
+        light(cx, m.edges.filter((e) => alloc.has(e.a) && alloc.has(e.b)), token("gold"), across);
+      },
       // a node's base art, in its colour where POB tints it
       base: (id, sprite, x, y) => {
         const c = tint?.get(id);
@@ -478,7 +636,7 @@ export function TreeView(props: TreeViewProps) {
   const jewelsById = () => new Map(props.jewels.map((j) => [j[0], j] as const));
 
   // without POB's art (until it has loaded): lines, arcs and circles
-  const drawPlain = (cx: CanvasRenderingContext2D, m: TreeModel, across: typeof width) => {
+  const drawPlain = (cx: CanvasRenderingContext2D, m: TreeModel, across: Across) => {
     const alloc = props.alloc;
     const on: Edge[] = [];
     const off: Edge[] = [];
@@ -520,24 +678,34 @@ export function TreeView(props: TreeViewProps) {
 
   // what moves under the pointer, as POB shows it: the path a click would take (Intermediate connectors, the nodes in
   // their "can allocate" art), the hovered node drawn as allocated, the nodes a click would free in red, a hovered
-  // socket's radii; search matches ringed
+  // socket's radii
   const drawMarks = (cx: CanvasRenderingContext2D) => {
     const m = props.model;
-    if (!m) return;
-    const art = props.art && detailed(m, props.art);
-    const matches = props.matches;
-    const hovered = props.hovered;
-    const alloc = props.alloc;
+    if (!m || onGpu() !== false) return;
+    // the dimmed tree: the background's colour over it, below its marks
+    cx.globalAlpha = dim as unknown as number;
+    cx.fillStyle = token("background");
+    cx.fillRect(0, 0, canvasSize().width, canvasSize().height);
+    cx.globalAlpha = 1;
     cx.translate(panX, panY);
     cx.scale(scale, scale);
     cx.lineCap = "round";
+    const art = props.art && detailed(m, props.art);
+    paintNotes(cx, m, art, width);
+    paintMarks(cx, m, art, width);
+    paintFlare(cx, width, (alpha) => glow.mul(alpha) as unknown as number);
+  };
+  const paintMarks = (cx: CanvasRenderingContext2D, m: TreeModel, art: Art | undefined, width: Across) => {
+    const hovered = props.hovered;
+    const alloc = props.alloc;
 
     const path = new Set(props.hoverPath);
-    if (path.size && hovered !== null) {
-      // getState: Intermediate where both ends are allocated, hovered or on the path (and not both allocated)
-      const lit = (id: number) => alloc.has(id) || id === hovered || path.has(id);
+    if (path.size) {
+      // getState: Intermediate where both ends are allocated or on the path (and not both allocated); the path holds
+      // the hovered node, unless it is one traced by hand the pointer has left
+      const lit = (id: number) => alloc.has(id) || path.has(id);
       const plainEdges: Edge[] = [];
-      for (const id of [...path, hovered]) {
+      for (const id of path) {
         const n = m.byId.get(id);
         if (!n) continue;
         for (const e of m.edges) {
@@ -620,21 +788,79 @@ export function TreeView(props: TreeViewProps) {
         }
       }
     }
+  };
 
-    if (matches.size) {
-      // a ring that stays visible zoomed out
-      cx.beginPath();
-      for (const id of matches) {
-        const n = m.byId.get(id);
-        if (!n) continue;
-        const r = n.r * 1.6 + 30;
-        cx.moveTo(n.x + r, n.y);
-        cx.arc(n.x, n.y, r, 0, TAU);
+  // what is said of the tree besides the pointer's: a search's matches, bright over the dimmed tree and each in a diamond
+  // bracket; what the tree compared takes differently; the passives of the most power
+  const paintNotes = (cx: CanvasRenderingContext2D, m: TreeModel, art: Art | undefined, width: Across) => {
+    const alloc = props.alloc;
+    const found = [...props.matches].flatMap((id) => m.byId.get(id) ?? []);
+    if (art) {
+      for (const n of found) {
+        const s = art.byNode.get(n.id);
+        if (!s) continue;
+        drawSprite(cx, art, s.baseOn, n.x, n.y);
+        drawSprite(cx, art, alloc.has(n.id) ? s.frameOn : s.frameOff, n.x, n.y);
       }
-      cx.strokeStyle = token("warning");
-      cx.lineWidth = width(2.5, 10);
-      cx.stroke();
     }
+    brackets(cx, found.filter((n) => n.id !== props.match), token("gold"), width);
+    const at = props.match === undefined ? undefined : m.byId.get(props.match);
+    if (at) brackets(cx, [at], token("gold"), width, true);
+    if (props.differences) differences(cx, m.byId, props.differences, { theirs: token("gold"), ours: token("destructive"), changed: token("foreground") }, width);
+    const best = (props.best ?? []).flatMap((id) => m.byId.get(id) ?? []);
+    if (best.length) {
+      brackets(cx, best, token("trim-hi"), width);
+      gems(cx, best.map((n, i) => [n.x, n.y - reach(n) - 40, 62 - i * 8]), token("gold"), width);
+    }
+  };
+  /** What was just taken, or gone to; `strength`: an alpha of it as it fades. */
+  const paintFlare = (cx: CanvasRenderingContext2D, width: Across, strength: (alpha: number) => number) => {
+    const { nodes, edges, match } = flared();
+    light(cx, edges, token("gold"), width, strength);
+    if (nodes.length) {
+      cx.strokeStyle = token("gold");
+      for (const [grow, w, alpha] of [[26, 44, 0.25], [8, 14, 0.8]] as const) {
+        cx.globalAlpha = strength(alpha);
+        circles(cx, nodes, grow);
+        cx.lineWidth = width(0, w);
+        cx.stroke();
+      }
+    }
+    if (match) {
+      cx.globalAlpha = strength(0.55);
+      gems(cx, [[match.x, match.y, reach(match)]], token("gold"), width);
+    }
+    cx.globalAlpha = 1;
+  };
+
+  /** Apart from `onGpu`, so the GPU's first frame has nothing recorded again. */
+  const onCanvas = computed(() => onGpu() === false);
+  /** Recordings for the GPU. A hidden page's stays as it was. */
+  const record = (draw: (cx: CanvasRenderingContext2D, m: TreeModel, art: Art | undefined) => void) =>
+    computed<Scene>((before) => {
+      const m = props.model;
+      if (onCanvas() || !m || (props.shown === false && before)) return before ?? { images: [], items: [] };
+      const art = props.art;
+      const copies = new Map(art?.data.images.map((img, i) => [art.urls[i]!, img.smaller]));
+      const cx = new Recorder((url) => copies.get(url));
+      draw(cx as unknown as CanvasRenderingContext2D, m, art);
+      return cx.scene();
+    });
+  const scene = record((cx, m, art) => {
+    if (art) drawArt(cx, m, art, undefined, recorded);
+    else drawPlain(cx, m, recorded);
+    if (props.weaponSets) drawWeaponSets(cx, m, props.alloc, props.weaponSets, recorded);
+  });
+  const notes = record((cx, m, art) => paintNotes(cx, m, art, recorded));
+  const marks = record((cx, m, art) => paintMarks(cx, m, art, recorded));
+  const flare = record((cx) => paintFlare(cx, recorded, (alpha) => alpha));
+
+  /** The GPU's picture is as large as the largest screen, and the view shows its part of it. NSH stretches the last
+   * frame over a new size until the next is out, which would squash the tree at each step of a window being resized:
+   * this way its size stays. */
+  const sheetSize = () => {
+    const all = displays().map((d) => d.bounds.size);
+    return { width: Math.max(canvasSize().width, ...all.map((b) => b.width)), height: Math.max(canvasSize().height, ...all.map((b) => b.height)) };
   };
 
   const hoveredNode = () => (props.hovered !== null ? props.model?.byId.get(props.hovered) : undefined);
@@ -657,17 +883,36 @@ export function TreeView(props: TreeViewProps) {
           />
         )}
       </If>
+      <If when={ON_GPU && onGpu() !== false}>
+        <GpuTree
+          accessibilityElementsHidden
+          class="absolute left-0 top-0"
+          style={{ pointerEvents: "none", ...sheetSize() }}
+          scene={scene()}
+          notes={notes()}
+          marks={marks()}
+          flare={flare()}
+          x={panX}
+          y={panY}
+          scale={scale}
+          sum={sum}
+          dim={dim}
+          glow={glow}
+          onReady={() => onGpu.set(true)}
+        />
+      </If>
       <Canvas
         accessibilityLabel={tt("treeLabel")}
         accessibilityHint={tt("treeHint")}
         focusable
         captureKeys={["left", "right", "up", "down"]}
         onKeyDown={(e) => onKey(e.key)}
+        onKeyUp={(e) => onKeyUp(e.key)}
         pan={{ x: panX, y: panY }}
         onPanStart={() => {
           dragging = true;
           grabbing.set(true);
-          props.onHover(null);
+          props.onHover(null, shifted);
         }}
         onPanEnd={(e) => {
           dragging = false;
@@ -682,9 +927,17 @@ export function TreeView(props: TreeViewProps) {
         onPinch={(e) => zoomAbout(e.position.x, e.position.y, 1 + e.delta)}
         onMouseMove={(e) => {
           if (e.pressedButton) return;
-          hover(e.position);
+          hover(e.position, e.modifiers.shift);
         }}
-        onMouseLeave={() => props.onHover(null)}
+        onMouseLeave={() => props.onHover(null, shifted)}
+        onContextMenu={(e) => {
+          const m = props.model;
+          if (!m || dragging) return;
+          const t = toTree(e.position);
+          // from the keyboard: the node brought into view
+          const id = e.pointerType === null ? props.hovered : nodeAt(m, t.x, t.y)?.id;
+          if (id !== null && id !== undefined) props.onMenu?.(id, e.pagePosition);
+        }}
         onPress={(e) => {
           const m = props.model;
           if (!m || dragging) return;
@@ -693,13 +946,14 @@ export function TreeView(props: TreeViewProps) {
           if (n) props.onPick(n.id);
         }}
         onLayout={({ bounds }) => {
-          size = { width: bounds.size.width, height: bounds.size.height };
+          resized({ width: bounds.size.width, height: bounds.size.height });
           canvasSize.set(size);
         }}
         style={{ cursor: grabbing() ? "grabbing" : props.hovered !== null ? "pointer" : "grab" }}
         class="absolute inset-0 focus-visible:border-2 focus-visible:border-ring"
         draw={(cx, area) => {
           size = { width: area.width, height: area.height };
+          if (size.width !== placed.width || size.height !== placed.height) later(() => resized(size));
           // a newly loaded tree (not a change of the same tree) fits the view; a chosen search result comes into view:
           // after this drawing's run (the view's ticks are signals, not written from inside it)
           const m = props.model;
@@ -713,7 +967,7 @@ export function TreeView(props: TreeViewProps) {
             focused = f.seq;
             later(() => centre(f.id));
           }
-          if (!ON_WEB) drawTree(props.probe?.onDraw?.(cx) ?? cx);
+          if (!ON_WEB && onGpu() === false) drawTree(props.probe?.onDraw?.(cx) ?? cx);
         }}
       />
       <Canvas class="absolute inset-0" style={{ pointerEvents: "none" }} accessibilityElementsHidden draw={(cx) => drawMarks(cx)} />
@@ -786,7 +1040,7 @@ function NodeTip(props: {
       class="w-[420px]"
       title={
         <View class="items-center">
-          <Text class={`font-display text-sm font-semibold ${props.allocated ? "text-primary" : "text-foreground"}`}>{tr(props.node.name) || "N/A"}</Text>
+          <Text class={`text-sm font-semibold ${props.allocated ? "text-primary" : "text-foreground"}`}>{tr(props.node.name) || "N/A"}</Text>
           <Text variant="caption" tone="muted">
             {tr(KIND_LABEL[props.node.kind])}
             {props.allocated ? ` · ${tt("allocated")}` : ""}

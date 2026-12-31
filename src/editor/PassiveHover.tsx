@@ -49,8 +49,8 @@ export function PassiveHover(props: { id: number; name: string; class?: string; 
       variant="game"
       cardClass="w-[380px]"
       content={() => (
-        <GameTip maxBody={460} title={<ColoredText text={tr(props.name)} raw class="text-center font-display text-sm font-semibold" />}>
-          <TipLines lines={body(lines() ?? [])} center />
+        <GameTip maxBody={460} title={<ColoredText text={tr(props.name)} raw class="text-center text-sm font-semibold" />}>
+          <TipLines lines={body(lines() ?? [])} center game />
           {/* where it is on the tree */}
           <View class="mt-2 border-t border-game-tip-edge pt-2">
             <MiniTree id={props.id} />

@@ -6,7 +6,8 @@
 // build. A release ships the Pro package of its version beside the program (`Pob.proPreset`, preset.rs), installed at
 // its first start; each start then looks for a newer Pro package in the
 // background, signed in or not. Pro is bought on the Pro server's /buy page, in the browser.
-import { Scroll, Shader, signal, Storage, Text, View, type JSX } from "nsh";
+import { Ground } from "../ui/game/LivingScene";
+import { Scroll, signal, Storage, Text, View, type JSX } from "nsh";
 import { checkForPackage, downloadPackage, restartToPackage, runningPackage, shellInfo } from "nsh/updater";
 import { Pob } from "pobt/native";
 import { PANEL, SmallButton } from "../AnalysisView";
@@ -105,7 +106,7 @@ export function checkProInBackground() {
 
 /** A heading of the screen, in the display face. */
 function Heading(props: { children: string; size?: number }) {
-  return <Text style={{ fontFamily: DISPLAY, fontSize: props.size ?? 13, fontWeight: "700", letterSpacing: 2, color: C.goldHi }}>{props.children}</Text>;
+  return <Text style={{ fontFamily: BODY, fontSize: props.size ?? 13, fontWeight: "700", color: C.goldHi }}>{props.children}</Text>;
 }
 
 /** One kind of Pro's features: its icon and name, what it gets you, then its features in two columns. */
@@ -116,7 +117,7 @@ function Group(props: { group: FeatureGroup }) {
     <View style={{ ...PANEL, padding: 16, gap: 12 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ width: 34, height: 34, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.trimHi, backgroundColor: "rgba(216,189,133,0.08)" }}>
-          <Icon name={g().icon} size="lg" tone="primary" />
+          <Icon name={g().icon} size="lg" tone="gold" />
         </View>
         <View style={{ flex: 1, gap: 3 }}>
           <Heading size={15}>{g().title}</Heading>
@@ -172,8 +173,8 @@ function Comparison(props: { rows: Compared[] }) {
         </View>
         <Text style={{ width: 110, textAlign: "center", fontFamily: BODY, fontSize: 12, color: C.muted }}>{s().free}</Text>
         <View style={{ width: 110, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 }}>
-          <Icon name="crown" size="xs" tone="primary" />
-          <Text style={{ fontFamily: DISPLAY, fontSize: 12, fontWeight: "700", color: C.goldHi }}>{s().proColumn}</Text>
+          <Icon name="crown" size="xs" tone="gold" />
+          <Text style={{ fontFamily: BODY, fontSize: 12, fontWeight: "700", color: C.goldHi }}>{s().proColumn}</Text>
         </View>
       </View>
       <Each of={props.rows}>
@@ -195,7 +196,7 @@ function Offer() {
   return (
     <View style={{ ...PANEL, gap: 12, borderColor: C.trimHi }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Icon name="crown" size="md" tone="primary" />
+        <Icon name="crown" size="md" tone="gold" />
         <Heading>{s().title}</Heading>
       </View>
       <Text style={{ fontFamily: DISPLAY, fontSize: 34, fontWeight: "700", color: "#f6e6c2" }}>{PRO_PRICE}</Text>
@@ -256,8 +257,7 @@ export function ProScreen(props: { titleBar: (backLabel: string) => JSX.Element;
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Shader source={GATE} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.55)" }} />
+      <Ground name="TrialOfSekhemas" ember={[1, 0.62, 0.26]} mist={[0.24, 0.2, 0.34]} height={760} />
       {props.titleBar(s().back)}
       <Scroll style={{ flex: 1 }}>
         <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 24, paddingHorizontal: 40, paddingTop: 12, paddingBottom: 32 }}>
@@ -265,8 +265,8 @@ export function ProScreen(props: { titleBar: (backLabel: string) => JSX.Element;
           <View style={{ flex: 1, gap: 16 }}>
             <View style={{ gap: 10, paddingBottom: 4 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Icon name="crown" size="lg" tone="primary" />
-                <Text style={{ fontFamily: DISPLAY, fontSize: 14, fontWeight: "700", letterSpacing: 5, color: C.goldHi }}>POBT PRO</Text>
+                <Icon name="crown" size="lg" tone="gold" />
+                <Text style={{ fontFamily: BODY, fontSize: 14, fontWeight: "700", color: C.goldHi }}>POBT PRO</Text>
               </View>
               <Text style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: "700", color: "#f6e6c2", lineHeight: 36, textShadow: "0 1px 3px #000" }}>
                 {isPro() ? s().thanks : s().headline}
@@ -313,7 +313,7 @@ export function ProScreen(props: { titleBar: (backLabel: string) => JSX.Element;
                   <View style={{ gap: 10 }}>
                     <Text style={{ fontFamily: BODY, fontSize: 13, color: C.text }}>{s().signedInAs(who().email)}</Text>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                      <Icon name={isPro() ? "crown" : "info"} size="sm" tone={isPro() ? "primary" : "muted"} />
+                      <Icon name={isPro() ? "crown" : "info"} size="sm" tone={isPro() ? "gold" : "muted"} />
                       <Text style={{ flex: 1, fontFamily: BODY, fontSize: 13, fontWeight: "700", color: isPro() ? C.goldHi : C.muted }}>{isPro() ? s().pro(until()) : s().notPro}</Text>
                     </View>
                     <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8 }}>

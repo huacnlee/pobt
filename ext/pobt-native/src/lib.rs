@@ -22,6 +22,7 @@ pub mod install;
 pub mod leveling;
 pub mod loading;
 pub mod lua;
+mod lua_cache;
 pub mod mcp;
 #[cfg(not(windows))]
 pub mod modules;
@@ -43,6 +44,7 @@ pub mod tencent_query;
 pub mod text;
 pub mod trade_stats;
 pub mod translate;
+mod tree_gpu;
 pub mod tree_icons;
 pub mod tree_layer;
 pub mod trfill;
@@ -90,6 +92,7 @@ fn native(registry: &mut Registry) {
     // downloads or NSH makes its HTTP agents (on the first `fetch`, which reads the proxy then).
     proxy::apply(&settings::Settings::load());
     registry.register::<PobCanvas>().module::<Pob>();
+    nsh_gpu::GpuRegistry::gpu_renderer(registry, "pobt/tree", tree_gpu::Tree::default);
 }
 
 /// The dictionary of POBT's own build screens (`tr_load`), apart from the one the Lua Path of Building draws with.
@@ -901,7 +904,14 @@ impl Pob {
     /// it has not, a name left out when it could not be read now (no client found, or one being updated:
     /// `campaign_art.rs`).
     pub async fn leveling_art(wanted: String) -> String {
-        bridge::off_thread(move || campaign_art::art(&wanted)).await.unwrap_or_default()
+        bridge::off_thread(move || campaign_art::art(&wanted, true)).await.unwrap_or_default()
+    }
+
+    /// The game's own pictures of `wanted` (JSON `["scene/Act4", "ui/SkillPanel/SkillPanelExpandGem"]`: a loading
+    /// screen's painting, a piece of its windows by its path in the interface's folder), from the player's client of
+    /// `game` ("poe1", "poe2"), as `leveling_art` answers.
+    pub async fn game_art(wanted: String, game: String) -> String {
+        bridge::off_thread(move || campaign_art::art(&wanted, game == "poe2")).await.unwrap_or_default()
     }
 
     /// The Leveling tab: the whole lines of the game's log `path` from byte `from` (a number) with one of `marks` (JSON

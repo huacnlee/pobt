@@ -4,10 +4,10 @@ export type TextVariant = "display" | "title" | "heading" | "body" | "label" | "
 export type TextTone = "default" | "muted" | "primary" | "warning" | "positive" | "negative" | "up" | "down" | "destructive";
 
 const VARIANT: Record<TextVariant, string> = {
-  display: "font-display text-2xl tracking-wide",
-  title: "font-display text-lg tracking-wide",
+  display: "text-2xl font-semibold",
+  title: "text-base font-semibold",
   heading: "text-sm font-semibold",
-  body: "text-sm",
+  body: "text-xs",
   label: "text-xs font-medium",
   caption: "text-xs",
   mono: "font-mono text-xs",

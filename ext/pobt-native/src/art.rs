@@ -101,8 +101,9 @@ fn build(poe2: bool) -> Index {
 /// Loads the names of `game` (`poe2` or not), once; whether there are any (none offline with nothing cached).
 pub fn load(poe2: bool) -> bool {
     let slot = poe2 as usize;
-    if let Some(i) = &INDEX.read().unwrap()[slot] {
-        return !i.bases.is_empty();
+    // One read with nothing in it (offline, nothing cached) is read again.
+    if INDEX.read().unwrap()[slot].as_ref().is_some_and(|i| !i.bases.is_empty()) {
+        return true;
     }
     let index = Arc::new(build(poe2));
     let any = !index.bases.is_empty();

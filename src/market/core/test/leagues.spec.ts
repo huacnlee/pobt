@@ -60,4 +60,8 @@ test("Tencent's league names in another language's words", () => {
   expect(tencentLeagueIn("S31赛季（无情专家）", w)).toBe("S31 League (Ruthless Hardcore)");
   expect(tencentLeagueIn("永久（无情）", w)).toBe("Standard (Ruthless)");
   expect(tencentLeagueIn("Keepers", w)).toBe("Keepers");
+  const named = { ...w, named: (zh: string) => (zh === "瓦尔克拉斯征服者" ? "Conquerors of Wraeclast" : undefined) };
+  expect(tencentLeagueIn("瓦尔克拉斯征服者", named)).toBe("Conquerors of Wraeclast");
+  expect(tencentLeagueIn("瓦尔克拉斯征服者（专家）", named)).toBe("Conquerors of Wraeclast (Hardcore)");
+  expect(tencentLeagueIn("新赛季", named)).toBe("新赛季");
 });

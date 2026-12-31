@@ -17,7 +17,7 @@ export function Accordion(props: { value: string[]; onChange: (value: string[]) 
 /** One card: `header` is its summary row (the chevron is added at its end), `children` what opens under it. */
 export function AccordionItem(props: { value: string; header: JSX.Element; label?: string; children: JSX.Element; testID?: string }) {
   return (
-    <BaseItem value={props.value} class="overflow-hidden rounded-(--radius) border border-border bg-card">
+    <BaseItem value={props.value} class="overflow-hidden rounded-(--radius) border border-border">
       <AccordionHeader>
         <AccordionTrigger
           accessibilityLabel={props.label}

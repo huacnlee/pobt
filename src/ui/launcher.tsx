@@ -1,36 +1,38 @@
 // The launcher's own art (the first screen of POBT), shared with the screens that wear it (the Builds list, the
 // launcher's overlays): Path of Exile 2's palette and faces, plaques cut from the atlas, the jewelled rule, its buttons,
 // fields, segmented choices and build trees, and the gate behind.
-import { Animated, createAnimatedValue, Easing, effect, Image, reduceMotion, Shader, signal, Text, View, type ViewStyle } from "nsh";
+import { Image, Shader, signal, Text, View, type ViewStyle } from "nsh";
 import { Checkbox, Input } from "nsh/base";
 import { Icon } from "nsh-icon";
 import { Check } from "nsh-icon-lucide";
-import Cinzel from "../../assets/fonts/Cinzel-Bold.woff2";
-import "../../assets/fonts/Cinzel-SemiBold.woff2";
+import Alegreya from "../../assets/fonts/Alegreya-Bold.woff2";
+import "../../assets/fonts/Alegreya-Medium.woff2";
+import SerifSC from "../../assets/fonts/NotoSerifSC-Bold.woff2";
 import plaques from "../../assets/ui/plaques.png";
 import title from "../../assets/ui/title.png";
-import { GATE, GATE_MOTION } from "../gate";
+import { GATE } from "../gate";
 import { TooltipBubble } from "./button";
+import { Button } from "./button";
 import { toast } from "./toast";
 
-// Path of Exile 2's look: aged gold trim, plaques with pointed ends, cold light through a gothic door.
+// The colours of the screens drawn with plain styles: the theme's dark greys.
 export const C = {
-  bg: "#07080a",
-  panel: "rgba(5,6,9,0.9)",
-  trim: "#6b522c",
-  trimHi: "#b18d4e",
-  gold: "#d8bd85",
-  goldHi: "#dcc792",
-  text: "#cfc8bb",
-  muted: "#948b7b",
-  dim: "#655d50",
-  ink: "#140d05",
+  bg: "#080808",
+  panel: "rgba(11,11,11,0.95)",
+  trim: "#28282b",
+  trimHi: "#55555a",
+  gold: "#c4c4c8",
+  goldHi: "#ededee",
+  text: "#dcdcde",
+  muted: "#939398",
+  dim: "#66666b",
+  ink: "#060606",
   unique: "#e6894a",
   red: "#e0604a",
 };
 /** The class that draws text and icons (nsh-icon draws in the text colour) in one of the launcher's colours. */
 export const textIn = (color: string) => `text-[${color}]`;
-export const DISPLAY = `${Cinzel}, Microsoft YaHei, Malgun Gothic, serif`;
+export const DISPLAY = `${Alegreya}, ${SerifSC}, Malgun Gothic, Microsoft YaHei, serif`;
 export const BODY = "Microsoft YaHei, Malgun Gothic, Segoe UI, sans-serif";
 
 // Buttons light up under the pointer; pressed, their plaque is drawn sunk in (the atlas' pressed rows).
@@ -105,16 +107,9 @@ export function AtlasPart(props: { row: () => number; x: number; sx: () => numbe
   );
 }
 
-/** A tarnished gold rule with a jewelled diamond at its middle. */
+/** A hairline between two parts of a panel. */
 export function GoldRule(props: { width: number; dim?: boolean }) {
-  const line = (dir: string) => ({ flex: 1, height: 2, backgroundImage: `linear-gradient(${dir}, rgba(143,118,70,0), #b9a370)`, boxShadow: "0 1px 0 rgba(0,0,0,0.6)" });
-  return (
-    <View style={{ width: props.width, height: 18, flexDirection: "row", alignItems: "center", alignSelf: "center", opacity: props.dim ? 0.5 : 1 }}>
-      <View style={line("90deg")} />
-      <View style={{ width: 12, height: 12, marginHorizontal: 4, transform: [{ rotate: "45deg" }], borderWidth: 2, borderColor: "#a68d5a", backgroundColor: "#640d0e", boxShadow: "0 0 0 1px #000" }} />
-      <View style={line("270deg")} />
-    </View>
-  );
+  return <View style={{ width: props.width, height: 1, alignSelf: "center", marginVertical: 6, backgroundColor: C.trim, opacity: props.dim ? 0.5 : 1 }} />;
 }
 
 /** A plaque with pointed ends, `height` tall, its content centred over it. */
@@ -155,59 +150,19 @@ export function Plaque(props: { kind: () => PlaqueKind; height: number; pressed?
   );
 }
 
-/** The start button: the red banner with gold trim. */
+/** A screen's one action. */
 export function PrimaryButton(props: { label: string; onPress: () => void; testID?: string }) {
-  return (
-    <PressButton onPress={props.onPress} style={{ width: 360 }} testID={props.testID}>
-      {(down) => (
-        <Plaque kind={() => "red"} height={64} pressed={down}>
-        <Text style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: "700", letterSpacing: 6, color: "#f6e6c2" }}>{props.label}</Text>
-        </Plaque>
-      )}
-    </PressButton>
-  );
+  return <Button variant="primary" size="lg" label={props.label} onPress={props.onPress} testID={props.testID} />;
 }
 
-/** A small brass button, as the site's store buttons; `dark`: on the dark plaque, for a lesser action beside one. */
+/** A small button; `dark`: a lesser action beside one. */
 export function BrassButton(props: { label: string; onPress: () => void; dark?: boolean; testID?: string }) {
-  return (
-    <PressButton onPress={props.onPress} style={{ minWidth: 150 }} testID={props.testID}>
-      {(down) => (
-        <Plaque kind={() => (props.dark ? "dark" : "brass")} height={38} pressed={down}>
-        <Text style={{ fontFamily: BODY, fontSize: 13, fontWeight: "700", ...(props.dark ? { color: C.goldHi } : { color: C.ink, textShadow: ENGRAVED }) }}>{props.label}</Text>
-        </Plaque>
-      )}
-    </PressButton>
-  );
+  return <Button variant={props.dark ? "ghost" : "default"} label={props.label} onPress={props.onPress} testID={props.testID} />;
 }
 
-// The backdrop's motion runs on its own clock at 24 frames a second: the drift is slow, and the screen's full rate
-// would redraw the whole window for nothing. A loop of a day of seconds, not one long timing: it has no end, and says so
-// (a window test's step waits for the animations that end by themselves, so it waited its longest at every press).
-export const motionTime = createAnimatedValue(0);
-const drift = Animated.loop(Animated.timing(motionTime, { toValue: 86400, duration: 86400 * 1000, easing: Easing.linear, frameRate: 24 }));
-/** The moment it stays at while the user asks for less motion (mist in the beam, ash about it, crows in the sky). */
-const STILL = 40;
-// Asked for less motion, or no longer, while POBT runs: the backdrop stops or goes on at once.
-effect(() => {
-  if (reduceMotion()) {
-    drift.stop();
-    motionTime.set(STILL);
-  } else {
-    motionTime.set(0);
-    void drift.start();
-  }
-});
-
-
-/** The gate, lit and drifting, filling its parent behind what follows. */
+/** What the screens stand on (gate.ts), filling its parent behind what follows. */
 export function Gate() {
-  return (
-    <>
-      <Shader source={GATE} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-      <Shader source={GATE_MOTION} uniforms={{ time: motionTime }} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-    </>
-  );
+  return <Shader source={GATE} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />;
 }
 
 /** "Path of Building" in the game's lettering, `width` wide. */
@@ -251,7 +206,7 @@ export function GoldCheckbox(props: { checked: boolean; onChange: (on: boolean) 
         style={{
           fontFamily: BODY,
           fontSize: props.compact ? 12 : 14,
-          color: props.checked ? C.goldHi : props.compact ? C.dim : C.text,
+          color: props.compact ? C.muted : props.checked ? C.goldHi : C.text,
           textShadow: props.compact ? undefined : "0 0 3px #000, 0 1px 2px #000",
         }}
       >
@@ -273,7 +228,7 @@ export function TextLink(props: { label: string; onPress: () => void; size?: num
   const hover = signal(false);
   return (
     <View role="link" onPress={props.onPress} onMouseEnter={() => hover.set(true)} onMouseLeave={() => hover.set(false)}>
-      <Text style={{ fontFamily: BODY, fontSize: props.size ?? 12, color: hover() ? "#fff3d0" : C.unique, textDecorationLine: "underline" }}>
+      <Text style={{ fontFamily: BODY, fontSize: props.size ?? 12, color: hover() ? C.goldHi : C.gold, textDecorationLine: "underline" }}>
         {props.label}
       </Text>
     </View>
@@ -285,7 +240,7 @@ export function Segmented(props: { items: { value: string; label: string }[]; va
   return (
     <View
       role="tablist"
-      style={{ flexDirection: "row", borderWidth: 1, borderColor: C.trim, backgroundColor: "rgba(0,0,0,0.55)", padding: 2, gap: 2 }}
+      style={{ flexDirection: "row", borderRadius: 4, borderWidth: 1, borderColor: C.trim, backgroundColor: "#0f0f0f", padding: 2, gap: 2 }}
     >
       <Each of={props.items}>
         {(item) => {
@@ -300,12 +255,11 @@ export function Segmented(props: { items: { value: string; label: string }[]; va
               onMouseLeave={() => hover.set(false)}
               style={{
                 flex: 1,
-                height: 30,
+                height: 24,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundImage: selected() ? "linear-gradient(180deg, #d9b46c, #a57c3c 55%, #7a5826)" : "none",
-                backgroundColor: selected() ? "transparent" : hover() ? "rgba(177,141,78,0.14)" : "transparent",
-                boxShadow: selected() ? "inset 0 1px 0 rgba(255,236,190,0.45), 0 1px 3px rgba(0,0,0,0.6)" : "none",
+                borderRadius: 3,
+                backgroundColor: selected() ? "#1b1b1b" : "transparent",
               }}
             >
               <Text
@@ -313,8 +267,7 @@ export function Segmented(props: { items: { value: string; label: string }[]; va
                   fontFamily: BODY,
                   fontSize: 12,
                   fontWeight: selected() ? "700" : "400",
-                  color: selected() ? C.ink : hover() ? "#fff3d0" : C.muted,
-                  textShadow: selected() ? ENGRAVED : "none",
+                  color: selected() || hover() ? C.goldHi : C.muted,
                 }}
               >
                 {item().label}
@@ -346,7 +299,7 @@ export function Field(props: {
         <Text style={{ fontFamily: BODY, fontSize: 12, color: C.gold }}>{props.label}</Text>
         <If when={props.link}>{(link) => <TextLink label={link().label} onPress={link().onPress} />}</If>
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "rgba(0,0,0,0.6)", borderWidth: 1, borderColor: C.trim }}>
+      <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "#0f0f0f", borderWidth: 1, borderColor: C.trim, borderRadius: 4 }}>
         <Input
           value={props.value()}
           onChange={(e) => props.onChange(e.value)}
@@ -357,7 +310,7 @@ export function Field(props: {
           autoCorrect={false}
           style={{
             flex: 1,
-            height: 30,
+            height: 24,
             paddingHorizontal: 10,
             fontFamily: BODY,
             fontSize: 13,
@@ -375,7 +328,7 @@ export function Field(props: {
               onMouseEnter={() => toggleHover.set(true)}
               onMouseLeave={() => toggleHover.set(false)}
               style={{
-                height: 30,
+                height: 24,
                 paddingHorizontal: 12,
                 justifyContent: "center",
                 borderLeftWidth: 1,

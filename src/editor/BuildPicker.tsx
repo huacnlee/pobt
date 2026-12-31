@@ -6,6 +6,7 @@ import { type JSX, Scroll, signal, Storage, View } from "nsh";
 import { Badge, FIELD, Icon, Input, Popover, Row, Segmented, Spinner, Text } from "../ui";
 import { t, tr } from "./i18n";
 import { ago, byRecent, date, matches } from "./recent/core";
+import { keepLast } from "./recent/library";
 import { loadOpened, noteOpen, opened } from "./recent/opened";
 import { type BuildEntry, type Game, listBuilds, listFolders, service, startService } from "./session";
 
@@ -31,6 +32,9 @@ export function loadEveryBuild(): Promise<void> {
         for (const e of list) if (!e.folder && e.name) found.push(e);
       }
       everyBuild.set(found);
+      await loadOpened();
+      const game = service.game();
+      if (game) keepLast(game, byRecent(found, opened()));
     } catch (e) {
       console.warn(`builds: listing every folder: ${String((e as Error).message ?? e)}`);
     } finally {

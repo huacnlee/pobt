@@ -561,7 +561,7 @@ Gain additional Critical Hit Chance equal to 25% of excess chance to Hit with At
 "Companions have 20% increased Movement Speed","增加20%盟友移动速度"
 "Companions have 50% chance to gain Onslaught on Kill","盟友有50%机率在击杀时获得猛攻"
 "Companions have 8% increased Movement Speed","增加8%盟友移动速度"
-"Companions have a 10% chance to Poison on Hit","盟友有10%机率击中时造成[Poison|中毒"
+"Companions have a 10% chance to Poison on Hit","盟友有10%机率击中时造成中毒"
 "Conall the Hunted","受猎者康纳尔"
 "Congelation","冰凝"
 "Conjurer's Catalyst","巫术师催化剂"
@@ -987,7 +987,7 @@ apply to amount of Mana Recovered by Flasks","对魔力回复的增减同时
 "Invocation Skills instead Trigger Spells every 2 seconds
 Invocation Skills cannot gain Energy while Triggering Spells
 Invoked Spells consume 50% less Energy","祈愿技能改为每2秒触发法术
-[Invoke|祈愿技能在触发法术期间无法获得能量
+祈愿技能在触发法术期间无法获得能量
 祈求法术消耗50%更少能量"
 "Invoker","祈灵者"
 "Izaro's Prototype","伊泽洛的原型"

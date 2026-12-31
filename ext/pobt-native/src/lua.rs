@@ -21,6 +21,8 @@ pub type lua_CFunction = unsafe extern "C" fn(*mut lua_State) -> c_int;
 
 pub type lua_Reader = unsafe extern "C" fn(*mut lua_State, *mut c_void, *mut usize) -> *const c_char;
 
+pub type lua_Writer = unsafe extern "C" fn(*mut lua_State, *const c_void, usize, *mut c_void) -> c_int;
+
 pub const LUA_REGISTRYINDEX: c_int = -10000;
 pub const LUA_GLOBALSINDEX: c_int = -10002;
 pub const LUA_MULTRET: c_int = -1;
@@ -83,6 +85,7 @@ lua_api! {
     luaL_loadbuffer: fn(*mut lua_State, *const c_char, usize, *const c_char) -> c_int;
     luaL_loadfile: fn(*mut lua_State, *const c_char) -> c_int;
     lua_load: fn(*mut lua_State, lua_Reader, *mut c_void, *const c_char) -> c_int;
+    lua_dump: fn(*mut lua_State, lua_Writer, *mut c_void) -> c_int;
     lua_pcall: fn(*mut lua_State, c_int, c_int, c_int) -> c_int;
     lua_gettop: fn(*mut lua_State) -> c_int;
     lua_settop: fn(*mut lua_State, c_int);
@@ -338,8 +341,14 @@ impl Lua {
     /// `load` for the file at `path`, a piece at a time as Lua's own `loadfile` reads it: POB's data files are many
     /// megabytes.
     pub fn load_file(self, path: &Path, name: &str) -> Result<(), String> {
+        self.load_file_heard(path, name, &mut |_| {})
+    }
+
+    /// `load_file`, `hear` given each piece of the file as it is read.
+    pub fn load_file_heard(self, path: &Path, name: &str, hear: &mut dyn FnMut(&[u8])) -> Result<(), String> {
         use std::io::Read;
-        struct Pieces {
+        struct Pieces<'a> {
+            hear: &'a mut dyn FnMut(&[u8]),
             file: std::fs::File,
             piece: Box<[u8]>,
             begun: bool,
@@ -352,6 +361,7 @@ impl Lua {
                 p.failed = Some(e);
                 0
             });
+            (p.hear)(&p.piece[2..2 + n]);
             let from = if !p.begun && n > 0 && p.piece[2] == b'#' { 0 } else { 2 };
             p.begun = true;
             unsafe { *size = if n == 0 { 0 } else { n + 2 - from } };
@@ -359,7 +369,7 @@ impl Lua {
         }
         let cannot = |e: std::io::Error| format!("cannot open {name}: {e}");
         let file = std::fs::File::open(path).map_err(cannot)?;
-        let mut pieces = Pieces { file, piece: vec![b'-'; 64 << 10].into(), begun: false, failed: None };
+        let mut pieces = Pieces { hear, file, piece: vec![b'-'; 64 << 10].into(), begun: false, failed: None };
         let chunk = CString::new(format!("@{name}")).unwrap();
         let rc = unsafe { (api().lua_load)(self.0, next, &raw mut pieces as *mut c_void, chunk.as_ptr()) };
         let failed = pieces.failed.map(cannot);
@@ -369,6 +379,20 @@ impl Lua {
         let msg = failed.or_else(|| self.string(-1)).unwrap_or_default();
         self.pop(1);
         Err(msg)
+    }
+
+    /// The bytecode of the Lua function on the top of the stack, its names and lines in it; none of a native one.
+    pub fn dump(self) -> Option<Vec<u8>> {
+        unsafe extern "C" fn put(_: *mut lua_State, data: *const c_void, size: usize, out: *mut c_void) -> c_int {
+            if size > 0 {
+                let out = unsafe { &mut *(out as *mut Vec<u8>) };
+                out.extend_from_slice(unsafe { std::slice::from_raw_parts(data as *const u8, size) });
+            }
+            0
+        }
+        let mut out = Vec::new();
+        let rc = unsafe { (api().lua_dump)(self.0, put, &raw mut out as *mut c_void) };
+        (rc == 0 && !out.is_empty()).then_some(out)
     }
 
     /// Calls the function below `nargs` arguments with a traceback handler.

@@ -2,6 +2,7 @@
 // says in each language. Names, labels and slots stay as POB writes them (English) and are translated with tr().
 import { language, t, tr } from "../../i18n";
 import { pob, type Control } from "../../session";
+import type { ItemSocket } from "../items/data";
 
 /** A line of a tooltip POB filled (GemTooltip.AddGemTooltip, SkillsTab:AddSocketGroupTooltip). */
 export type TipLine = { text?: string; size?: number; sep?: boolean };
@@ -15,6 +16,8 @@ export type GemControls = {
   quality: Control;
   enabled: Control;
   count: Control;
+  /** PoE2's corruption list ("Not Corrupted", "Corrupted (+1)"); missing on PoE1's POB. */
+  corrupt?: Control;
   enableGlobal1: Control;
   enableGlobal2: Control;
   delete: Control;
@@ -30,6 +33,10 @@ export type Gem = {
   known: boolean;
   enabled: boolean;
   support: boolean;
+  /** Its tags as the game writes them ("Attack, Melee, AoE"). */
+  tags?: string;
+  /** POB keeps it as it is: the skill an item or a passive grants. */
+  fixed?: boolean;
   errMsg?: string;
   tip?: TipLine[];
   controls: GemControls;
@@ -48,6 +55,10 @@ export type Group = {
   activeGem?: string;
   /** That gem's base item's id, for its picture (see `Gem.art`). */
   activeArt?: string;
+  /** That gem's attribute. */
+  activeAttr?: Attr;
+  /** Its supports in use, for the rail under it. */
+  supports?: { name: string; art?: string; attr?: Attr }[];
   count: number;
   /** PoE2: the weapon sets (1 to 3) the group is used in, of those the build has; missing on POB without them. */
   weaponSets?: number[];
@@ -75,6 +86,10 @@ export type Detail = {
   set2?: Control;
   set3?: Control;
   gems: Gem[];
+  /** Whether POB lets a gem be added. */
+  canAdd?: boolean;
+  /** One of its skills raises minions. */
+  minion?: boolean;
 };
 
 /** The tab's "Gem Options", each with the label POB draws beside it. */
@@ -87,6 +102,8 @@ export type Options = {
   showLegacyGems: Control;
 };
 
+export type Worn = { name: string; title?: string; base?: string; rarity: string; sockets?: ItemSocket[] };
+
 export type SkillsView = {
   options: Options;
   sets: string[];
@@ -97,14 +114,53 @@ export type SkillsView = {
   /** PoE2: how many weapon sets the build has (2, or 3); null without weapon sets per group. */
   weaponSetCount: number | null;
   groups: Group[];
+  /** PoE1: by slot, the item a group is socketed in, with what is in its sockets. */
+  worn?: Record<string, Worn>;
   detail: Detail | null;
 };
 
 /** A gem POB's gem selector offers for the group. */
-export type GemChoice = { id: string; art?: string; name: string; attr: Attr; support: boolean; canSupport: boolean };
+export type GemChoice = {
+  id: string;
+  art?: string;
+  name: string;
+  attr: Attr;
+  support: boolean;
+  canSupport: boolean;
+  /** Its tags as the game writes them ("Attack, Melee, AoE"). */
+  tags: string;
+  /** The character level it asks for. */
+  level: number;
+};
+
+/** What a gem would make of the group's skill (skills.tryGems), by the value POB's gem list sorts by. */
+export type Tried = { id: string; value: number; delta: number; deltaText: string; pct: string };
+
+/** A group's skill in numbers, as POB's sidebar writes them (skills.numbers): its own first, then the others. */
+export type Stat = { stat: string; label: string; value: string };
+export type Numbers = { head: Stat | null; stats: Stat[] };
 
 export const readSkills = (group: number) => pob<SkillsView>("skills.read", { group });
-export const gemChoices = (group: number, imbued = false) => pob<GemChoice[]>("skills.gems", { group, imbued });
+export const gemChoices = (group: number, imbued = false, gem?: number) => pob<GemChoice[]>("skills.gems", { group, imbued, gem });
+export const readNumbers = async (group: number): Promise<Numbers> => {
+  const n = await pob<Numbers>("skills.numbers", { group });
+  return { head: n.head ?? null, stats: arr(n.stats) };
+};
+
+/** A list of POB's: an empty Lua table comes as an object. */
+export const arr = <T>(v: T[] | null | undefined): T[] => (Array.isArray(v) ? v : []);
+
+/** A gem's tags one by one, in English. */
+export const tagsOf = (tags: string | undefined) =>
+  (tags ?? "")
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+export const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ""));
+
+/** What is dragged on the page: a gem of a group, or a whole group (both 1-based). */
+export type Dragged = { gem: number; group: number } | { group: number; gem?: undefined };
 
 /** What POB's tooltip says (skills.tip): `what` is "group", "choice", or a gem's "quality", "enabled", "count",
  * "delete", or a group's "optimiseSockets", "imbuedClear". */
@@ -191,22 +247,63 @@ export function slotTitle(slot: string): string {
 
 const STRINGS = {
   en: {
+    supports: "Supports",
+    allGems: "Gems",
+    changeGem: "Change gem",
+    chooseSkill: "Choose a skill gem",
+    addGem: "Add a gem",
+    pickSkill: "Choose a skill gem",
+    pickSupport: "Choose a support gem",
+    pickSearch: "Search by name or tag",
+    pickAll: "All",
+    pickFits: "Only what fits",
+    pickSkills: "Skills",
+    pickSupports: "Supports",
+    sortBy: "Sort by",
+    sortChange: "Change",
+    sortName: "Name",
+    sortLevel: "Level",
+    tagAny: "Any tag",
+    pickNone: "No gem matches",
+    pickKeys: "Up and Down to move, Enter to socket, Esc to close",
+    noEffect: "no change",
+    needs: "Level {n}",
+    duplicate: "Duplicate",
+    copyGroup: "Copy group",
+    pasteGroup: "Paste group",
+    copied: "Group copied",
+    pasteNone: "No socket group on the clipboard",
+    moveUp: "Move up",
+    moveDown: "Move down",
+    moveLeft: "Move left",
+    moveRight: "Move right",
+    moveTo: "Move to",
+    aNewGroup: "A new group",
+    enable: "Enable",
+    disable: "Disable",
+    addFullDps: "Count in Full DPS",
+    dropFullDps: "Leave out of Full DPS",
+    deleted: "Group deleted. Undo puts it back.",
+    newSet: "New skill set",
+    copySet: "Copy skill set",
+    renameSet: "Rename skill set",
+    deleteSet: "Delete skill set",
+    deleteSetAsk: "Delete the skill set “{name}”?",
+    deleteSetNote: "Its socket groups go with it. Undo puts them back.",
+    setName: "Skill set name",
+    save: "Save",
+    dropNew: "Drop a gem here for a new group",
     settings: "Group settings",
+    perSecond: "{0} per second",
     groups: "Socket groups",
     newGroup: "New group",
     setMain: "Set as main skill",
     isMain: "Main skill",
-    addGem: "Add a gem",
-    active: "Active gems",
     support: "Support gems",
-    supportsThis: "Supports this group",
     imbuedNone: "No imbued support",
     deleteGroup: "Delete group",
-    confirmDelete: "Delete this group?",
     removeGem: "Remove gem",
     unknownGem: "Not a gem Path of Building knows",
-    granted: "Granted by",
-    grantedHint: "Gems granted by an item or a passive cannot be changed here.",
     noGroup: "No socket group selected",
     noGroups: "This skill set has no socket groups.",
     disabled: "Disabled",
@@ -214,22 +311,63 @@ const STRINGS = {
     weaponSet: "Weapon set",
   },
   "zh-rCN": {
+    supports: "辅助宝石",
+    allGems: "宝石",
+    changeGem: "更换宝石",
+    chooseSkill: "选择技能宝石",
+    addGem: "添加宝石",
+    pickSkill: "选择技能宝石",
+    pickSupport: "选择辅助宝石",
+    pickSearch: "按名称或标签搜索",
+    pickAll: "全部",
+    pickFits: "只看可用的",
+    pickSkills: "技能",
+    pickSupports: "辅助",
+    sortBy: "排序",
+    sortChange: "提升",
+    sortName: "名称",
+    sortLevel: "等级",
+    tagAny: "任意标签",
+    pickNone: "没有符合的宝石",
+    pickKeys: "上下键移动，回车镶嵌，Esc 关闭",
+    noEffect: "无变化",
+    needs: "等级 {n}",
+    duplicate: "复制一份",
+    copyGroup: "复制插槽组",
+    pasteGroup: "粘贴插槽组",
+    copied: "已复制插槽组",
+    pasteNone: "剪贴板里没有插槽组",
+    moveUp: "上移",
+    moveDown: "下移",
+    moveLeft: "左移",
+    moveRight: "右移",
+    moveTo: "移到",
+    aNewGroup: "新的插槽组",
+    enable: "启用",
+    disable: "禁用",
+    addFullDps: "计入最终总和DPS",
+    dropFullDps: "不计入最终总和DPS",
+    deleted: "已删除插槽组，可撤销恢复。",
+    newSet: "新建技能集",
+    copySet: "复制技能集",
+    renameSet: "重命名技能集",
+    deleteSet: "删除技能集",
+    deleteSetAsk: "删除技能集“{name}”？",
+    deleteSetNote: "其中的插槽组会一起删除，可撤销恢复。",
+    setName: "技能集名称",
+    save: "保存",
+    dropNew: "把宝石拖到这里新建插槽组",
     settings: "插槽组设置",
+    perSecond: "每秒{0}",
     groups: "插槽组",
     newGroup: "新建插槽组",
     setMain: "设为主技能",
     isMain: "主技能",
-    addGem: "添加宝石",
-    active: "主动宝石",
     support: "辅助宝石",
-    supportsThis: "可辅助本组",
     imbuedNone: "无灌注辅助",
     deleteGroup: "删除插槽组",
-    confirmDelete: "确定删除该插槽组？",
     removeGem: "移除宝石",
     unknownGem: "Path of Building 不认识这颗宝石",
-    granted: "来自",
-    grantedHint: "物品或天赋给予的宝石不能在这里修改。",
     noGroup: "未选择插槽组",
     noGroups: "这个技能集没有插槽组。",
     disabled: "已禁用",
@@ -237,22 +375,63 @@ const STRINGS = {
     weaponSet: "武器组",
   },
   "zh-rTW": {
+    supports: "輔助寶石",
+    allGems: "寶石",
+    changeGem: "更換寶石",
+    chooseSkill: "選擇技能寶石",
+    addGem: "新增寶石",
+    pickSkill: "選擇技能寶石",
+    pickSupport: "選擇輔助寶石",
+    pickSearch: "以名稱或標籤搜尋",
+    pickAll: "全部",
+    pickFits: "只看可用的",
+    pickSkills: "技能",
+    pickSupports: "輔助",
+    sortBy: "排序",
+    sortChange: "提升",
+    sortName: "名稱",
+    sortLevel: "等級",
+    tagAny: "任意標籤",
+    pickNone: "沒有符合的寶石",
+    pickKeys: "上下鍵移動，Enter 鑲嵌，Esc 關閉",
+    noEffect: "無變化",
+    needs: "等級 {n}",
+    duplicate: "複製一份",
+    copyGroup: "複製插槽組",
+    pasteGroup: "貼上插槽組",
+    copied: "已複製插槽組",
+    pasteNone: "剪貼簿裡沒有插槽組",
+    moveUp: "上移",
+    moveDown: "下移",
+    moveLeft: "左移",
+    moveRight: "右移",
+    moveTo: "移到",
+    aNewGroup: "新的插槽組",
+    enable: "啟用",
+    disable: "停用",
+    addFullDps: "計入最終總和DPS",
+    dropFullDps: "不計入最終總和DPS",
+    deleted: "已刪除插槽組，可復原。",
+    newSet: "新增技能集",
+    copySet: "複製技能集",
+    renameSet: "重新命名技能集",
+    deleteSet: "刪除技能集",
+    deleteSetAsk: "刪除技能集「{name}」？",
+    deleteSetNote: "其中的插槽組會一起刪除，可復原。",
+    setName: "技能集名稱",
+    save: "儲存",
+    dropNew: "把寶石拖到這裡新增插槽組",
     settings: "插槽組設定",
+    perSecond: "每秒{0}",
     groups: "插槽組",
     newGroup: "新增插槽組",
     setMain: "設為主技能",
     isMain: "主技能",
-    addGem: "新增寶石",
-    active: "主動寶石",
     support: "輔助寶石",
-    supportsThis: "可輔助本組",
     imbuedNone: "無灌注輔助",
     deleteGroup: "刪除插槽組",
-    confirmDelete: "確定刪除此插槽組？",
     removeGem: "移除寶石",
     unknownGem: "Path of Building 不認識這顆寶石",
-    granted: "來自",
-    grantedHint: "物品或天賦給予的寶石無法在此修改。",
     noGroup: "未選擇插槽組",
     noGroups: "此技能集沒有插槽組。",
     disabled: "已停用",
@@ -260,22 +439,63 @@ const STRINGS = {
     weaponSet: "武器組",
   },
   "ko-KR": {
+    supports: "보조 젬",
+    allGems: "젬",
+    changeGem: "젬 변경",
+    chooseSkill: "스킬 젬 선택",
+    addGem: "젬 추가",
+    pickSkill: "스킬 젬 선택",
+    pickSupport: "보조 젬 선택",
+    pickSearch: "이름이나 태그로 검색",
+    pickAll: "전체",
+    pickFits: "맞는 젬만",
+    pickSkills: "스킬",
+    pickSupports: "보조",
+    sortBy: "정렬",
+    sortChange: "변화",
+    sortName: "이름",
+    sortLevel: "레벨",
+    tagAny: "모든 태그",
+    pickNone: "맞는 젬이 없습니다",
+    pickKeys: "위아래로 이동, Enter로 장착, Esc로 닫기",
+    noEffect: "변화 없음",
+    needs: "레벨 {n}",
+    duplicate: "복제",
+    copyGroup: "그룹 복사",
+    pasteGroup: "그룹 붙여넣기",
+    copied: "그룹을 복사했습니다",
+    pasteNone: "클립보드에 소켓 그룹이 없습니다",
+    moveUp: "위로",
+    moveDown: "아래로",
+    moveLeft: "왼쪽으로",
+    moveRight: "오른쪽으로",
+    moveTo: "이동",
+    aNewGroup: "새 그룹",
+    enable: "활성화",
+    disable: "비활성화",
+    addFullDps: "전체 DPS에 포함",
+    dropFullDps: "전체 DPS에서 제외",
+    deleted: "그룹을 삭제했습니다. 실행 취소로 되돌릴 수 있습니다.",
+    newSet: "새 스킬 세트",
+    copySet: "스킬 세트 복사",
+    renameSet: "스킬 세트 이름 변경",
+    deleteSet: "스킬 세트 삭제",
+    deleteSetAsk: "스킬 세트 “{name}”을(를) 삭제할까요?",
+    deleteSetNote: "소켓 그룹도 함께 삭제됩니다. 실행 취소로 되돌릴 수 있습니다.",
+    setName: "스킬 세트 이름",
+    save: "저장",
+    dropNew: "젬을 여기에 놓으면 새 그룹이 됩니다",
     settings: "그룹 설정",
+    perSecond: "초당 {0}",
     groups: "소켓 그룹",
     newGroup: "새 그룹",
     setMain: "주 스킬로 설정",
     isMain: "주 스킬",
-    addGem: "젬 추가",
-    active: "액티브 젬",
     support: "보조 젬",
-    supportsThis: "이 그룹 보조 가능",
     imbuedNone: "주입된 보조 없음",
     deleteGroup: "그룹 삭제",
-    confirmDelete: "이 그룹을 삭제할까요?",
     removeGem: "젬 제거",
     unknownGem: "Path of Building이 모르는 젬",
-    granted: "부여:",
-    grantedHint: "아이템이나 패시브가 부여한 젬은 여기서 바꿀 수 없습니다.",
     noGroup: "선택한 소켓 그룹 없음",
     noGroups: "이 스킬 세트에는 소켓 그룹이 없습니다.",
     disabled: "비활성",
@@ -288,4 +508,11 @@ const STRINGS = {
 export function s(key: keyof (typeof STRINGS)["en"]): string {
   const lang = language();
   return (lang && STRINGS[lang as keyof typeof STRINGS]?.[key]) || STRINGS.en[key];
+}
+
+/** A cost's name: POB's of the resource, "PerSecond" and "Percent" (as its outputs are named) in words. */
+export function resourceName(resource: string): string {
+  const base = resource.replace(/PerSecond$/, "").replace(/Percent$/, "");
+  const name = `${tr(base === "ES" ? "Energy Shield" : base)}${/Percent/.test(resource) ? " %" : ""}`;
+  return /PerSecond$/.test(resource) ? s("perSecond").replace("{0}", name) : name;
 }

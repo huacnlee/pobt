@@ -10,14 +10,14 @@
 // - Mode and value: Segmented slides (built in); the list is calculated again.
 // - Rows: POB's tooltip beside the pointer (HoverCard, opacity 120).
 // All transitions carry `motion-reduce:` through the ui layer.
-import { computed, effect, Scroll, signal, View } from "nsh";
+import { computed, effect, signal, View } from "nsh";
 import { later } from "../../../ui/later";
-import { Badge, Button, Empty, Input, Modal, ProgressBar, Segmented, Select, Text, toast } from "../../../ui";
-import { GameArt } from "../../art";
+import { Badge, Button, Empty, Icon, Input, Modal, ModalScroll, ProgressBar, Segmented, Select, Text, toast } from "../../../ui";
 import { language, t, tr } from "../../i18n";
 import { change, pob } from "../../session";
-import { askWaits, type Attr, GEM_TEXT, type TipLine, type Waits, waitsText } from "./data";
+import { arr, askWaits, type Attr, fill, resourceName, type TipLine, type Waits, waitsText } from "./data";
 import { LinkSearch } from "./Link";
+import { GemSocket, SocketName, SupportLine } from "./SupportLine";
 import { PobHover } from "./Tip";
 
 type Candidate = { id: string; art?: string; name: string; attr: Attr; variant?: "awakened" | "transfigured" | "exceptional"; level: number; tags: string };
@@ -59,8 +59,6 @@ const VARIANT: Record<NonNullable<Candidate["variant"]>, "gemOptAwakened" | "gem
   transfigured: "gemOptTransfigured",
   exceptional: "gemOptExceptional",
 };
-
-const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ""));
 
 export function GemOptimiser(props: { group: number | null; onClose: () => void; onApplied: () => void }) {
   const data = signal<Candidates | null>(null);
@@ -177,7 +175,6 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
       title={t("gemOptTitle")}
       description={t("gemOptNote")}
       class="w-[760px]"
-      footer={<Button variant="ghost" label={tr("Close")} onPress={close} />}
     >
       <View class="gap-2">
         <View class="flex-row flex-wrap items-center gap-2">
@@ -194,23 +191,17 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
           <Text variant="caption" tone="muted">
             {t("gemOptRankBy")}
           </Text>
-          <Select class="h-7 w-40" options={fieldItems()} value={field() || data()?.field || null} label={t("gemOptRankBy")} onChange={(v) => field.set(v)} />
+          <Select class="w-40" options={fieldItems()} value={field() || data()?.field || null} label={t("gemOptRankBy")} onChange={(v) => field.set(v)} />
           <If when={mode() !== "link"}>
-            <Input class="h-7 flex-1" icon="search" value={filter()} onChange={(v) => filter.set(v)} placeholder={t("gemOptFilter")} accessibilityLabel={t("gemOptFilter")} />
+            <Input class="flex-1" icon="search" value={filter()} onChange={(v) => filter.set(v)} placeholder={t("gemOptFilter")} accessibilityLabel={t("gemOptFilter")} />
           </If>
         </View>
 
         {/* the group as it is: its skill, its supports, the value now */}
         <If when={data()}>
           <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1">
-            <Each of={data()?.skills ?? []}>{(g) => <GemName name={g().name} attr={g().attr} />}</Each>
-            <Each of={data()?.supports ?? []}>
-              {(g) => (
-                <View classList={{ "opacity-50": !g().enabled }}>
-                  <GemName name={g().name} attr={g().attr} small />
-                </View>
-              )}
-            </Each>
+            <Each of={arr(data()?.skills)}>{(g) => <SocketName name={g().name} attr={g().attr} />}</Each>
+            <SupportLine supports={arr(data()?.supports).map((g) => ({ name: g.name, attr: g.attr, off: !g.enabled }))} />
             <View class="flex-1" />
             <Text variant="caption" tone="muted">
               {`${fieldLabel()} ${t("gemOptNow")}`}
@@ -258,14 +249,15 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
             </If>
           }
         >
-          <Scroll class="h-[420px]">
-            <View class="gap-0.5">
+          <ModalScroll class="h-[460px]" contentClass="pb-1">
+            <View>
               <Each of={rows()}>
                 {(id) => (
                   <ResultRow
                     rank={rows().indexOf(id()) + 1}
                     candidate={byId().get(id())!}
                     result={results().get(id())!}
+                    old={mode() === "replace" ? arr(data()?.supports).find((g) => g.slot === results().get(id())?.slot) : undefined}
                     waits={waits().get(id())}
                     group={props.group ?? 0}
                     mode={mode()}
@@ -276,23 +268,10 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
                 )}
               </Each>
             </View>
-          </Scroll>
+          </ModalScroll>
         </If>
       </View>
     </Modal>
-  );
-}
-
-function GemName(props: { name: string; attr: Attr; small?: boolean }) {
-  return (
-    <View class="flex-row items-center gap-1">
-      <View class="shrink-0 items-center justify-center" style={{ width: props.small ? 16 : 20, height: props.small ? 16 : 20 }}>
-        <If when={props.name}>
-          <GameArt name={props.name} size={props.small ? 16 : 20} />
-        </If>
-      </View>
-      <Text class={`${props.small ? "text-xs" : "text-sm"} ${GEM_TEXT[props.attr]}`}>{tr(props.name)}</Text>
-    </View>
   );
 }
 
@@ -302,6 +281,8 @@ function ResultRow(props: {
   rank: number;
   candidate: Candidate;
   result: Result;
+  /** The support it would take the place of. */
+  old?: Slot;
   waits?: Waits;
   group: number;
   mode: Mode;
@@ -316,23 +297,30 @@ function ResultRow(props: {
     pob<{ lines: TipLine[] }>("gems.compare", { group: props.group, id: c().id, slot: props.mode === "replace" ? r().slot : undefined }).then((x) => x.lines);
   return (
     <PobHover id={() => `gemopt|${props.group}|${props.mode}|${c().id}|${r().slot ?? ""}`} load={load}>
-      <View class="min-h-8 flex-row items-center gap-2 rounded-sm border-b border-border px-2 py-1">
+      <View class="min-h-12 flex-row items-center gap-3 border-b border-border/60 px-2 py-1.5">
         <Text variant="mono" tone="muted" class="w-6 text-right text-xs">
           {String(props.rank)}
         </Text>
-        <View class="shrink-0 items-center justify-center" style={{ width: 24, height: 24 }}>
-          <GameArt name={c().name} id={c().art} size={24} />
-        </View>
+        {/* the gem that goes, the gem that comes */}
+        <If when={props.old}>
+          {(o) => (
+            <>
+              <GemSocket name={o().name} attr={o().attr} size={28} off />
+              <Icon name="arrow-right" size="xs" tone="muted" />
+            </>
+          )}
+        </If>
+        <GemSocket name={c().name} art={c().art} attr={c().attr} size={36} />
         <View class="flex-1 gap-0.5">
           <View class="flex-row items-center gap-1.5">
-            <Text class={`truncate text-sm ${GEM_TEXT[c().attr]}`}>{tr(c().name)}</Text>
+            <Text class="truncate">{tr(c().name)}</Text>
             <If when={c().variant}>{(v) => <Badge label={t(VARIANT[v()])} tone="primary" />}</If>
           </View>
           <Text variant="caption" tone="muted" class="truncate">
             {[
               fill(t("gemOptLevel"), { level: r().level, quality: r().quality }),
               r().replaces ? fill(t("gemOptFor"), { name: tr(r().replaces) }) : "",
-              ...r().costs.map((x) => `${tr(x.resource)} ${x.text}`),
+              ...r().costs.map((x) => `${resourceName(x.resource)} ${x.text}`),
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -345,15 +333,15 @@ function ResultRow(props: {
             )}
           </If>
         </View>
-        <View class="w-28 items-end">
-          <Text variant="mono" class="text-sm">
-            {r().text}
+        <View class="w-40 items-end">
+          <Text variant="mono" tone={tone()} class="text-base">
+            {r().pct}
           </Text>
-          <Text variant="mono" tone={tone()} class="text-xs">
-            {`${r().deltaText} (${r().pct})`}
+          <Text variant="mono" tone="muted">
+            {`${r().deltaText} · ${r().text}`}
           </Text>
         </View>
-        <Button size="sm" variant="default" label={t("gemOptApply")} busy={props.busy} disabled={props.disabled} onPress={props.onApply} />
+        <Button variant="default" label={t("gemOptApply")} busy={props.busy} disabled={props.disabled} onPress={props.onApply} />
       </View>
     </PobHover>
   );

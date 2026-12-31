@@ -4,8 +4,8 @@
 //
 // Motion inventory:
 // - Searching: the progress bar grows with the runes tried (GROW, 360 ms).
-import { cleanup, Scroll, signal, View } from "nsh";
-import { Badge, Button, Card, Checkbox, Empty, Icon, Modal, ProgressBar, Segmented, Text, toast } from "../../../ui";
+import { cleanup, signal, View } from "nsh";
+import { Badge, Button, Card, Checkbox, Empty, Icon, Modal, ModalScroll, ProgressBar, Segmented, Text, toast } from "../../../ui";
 import { GameArt } from "../../art";
 import { tr } from "../../i18n";
 import { build, change, pob } from "../../session";
@@ -135,7 +135,6 @@ export function Runes(props: { open: boolean; onClose: () => void }) {
       title={us("title")}
       description={us("description")}
       class="w-[860px]"
-      footer={<Button label={us("close")} onPress={close} />}
     >
       <View class="flex-row flex-wrap items-center gap-3">
         <Text variant="label" tone="muted">
@@ -194,11 +193,11 @@ export function Runes(props: { open: boolean; onClose: () => void }) {
                 {us("noDamage")}
               </Text>
             </If>
-            <Scroll class="h-[460px] shrink" contentClass="gap-3">
+            <ModalScroll class="h-[480px]" contentClass="gap-3 py-3">
               <Each of={r().items!} key={(i) => i.slot}>
                 {(item) => <ItemRunes item={item()} busy={applying()} onApply={(runes) => void apply(item(), runes)} />}
               </Each>
-            </Scroll>
+            </ModalScroll>
           </If>
         )}
       </If>

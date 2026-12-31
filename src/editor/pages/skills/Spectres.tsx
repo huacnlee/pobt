@@ -9,12 +9,13 @@
 // - Which minions (recommended, all, in the build): Segmented slides (built in); the list is replaced.
 // - Rows: POB's tooltip beside the pointer (HoverCard, opacity 120).
 // All transitions carry `motion-reduce:` through the ui layer.
-import { computed, effect, Scroll, signal, untracked, View } from "nsh";
+import { computed, effect, signal, untracked, View } from "nsh";
 import { later } from "../../../ui/later";
-import { Badge, Button, Empty, IconButton, Input, Modal, ProgressBar, Segmented, Select, Text, toast } from "../../../ui";
+import { Badge, Button, Empty, IconButton, Input, Modal, ModalScroll, ProgressBar, Segmented, Select, Text, toast } from "../../../ui";
+import { Diamond } from "../../../ui/motif";
 import { language, t, tr } from "../../i18n";
 import { change, pob } from "../../session";
-import type { TipLine } from "./data";
+import { fill, type TipLine } from "./data";
 import { PobHover } from "./Tip";
 
 type MinionSkill = { group: number; skill: number; name: string; label: string; library: "spectre" | "beast" | null; minion: string | null; main?: boolean };
@@ -44,7 +45,6 @@ type Show = "recommended" | "all" | "build";
 /** Minions asked for in one request: each is a calculation of the build. */
 const CHUNK = 4;
 
-const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ""));
 const keyOf = (s: { group: number; skill: number }) => `${s.group}:${s.skill}`;
 
 /** `group`: the socket group shown on the Skills page, whose minion skill is chosen first; null while closed. */
@@ -205,7 +205,6 @@ export function MinionLibrary(props: { open: boolean; group: number; onClose: ()
       title={t("spectreTitle")}
       description={t("spectreNote")}
       class="w-[760px]"
-      footer={<Button variant="ghost" label={tr("Close")} onPress={close} />}
     >
       <If
         when={lib() === null || (lib()?.skills.length ?? 0) > 0}
@@ -213,11 +212,11 @@ export function MinionLibrary(props: { open: boolean; group: number; onClose: ()
       >
         <View class="gap-2">
           <View class="flex-row flex-wrap items-center gap-2">
-            <Select class="h-7 w-72" options={skillItems()} value={chosen() || null} label={t("spectreSkill")} onChange={(v) => chosen.set(v)} />
+            <Select class="w-72" options={skillItems()} value={chosen() || null} label={t("spectreSkill")} onChange={(v) => chosen.set(v)} />
             <Text variant="caption" tone="muted">
               {t("gemOptRankBy")}
             </Text>
-            <Select class="h-7 w-40" options={fieldItems()} value={field() || lib()?.field || null} label={t("gemOptRankBy")} onChange={(v) => field.set(v)} />
+            <Select class="w-40" options={fieldItems()} value={field() || lib()?.field || null} label={t("gemOptRankBy")} onChange={(v) => field.set(v)} />
           </View>
           <View class="flex-row flex-wrap items-center gap-2">
             <If when={lib()?.library}>
@@ -232,10 +231,9 @@ export function MinionLibrary(props: { open: boolean; group: number; onClose: ()
                 onChange={(v) => show.set(v)}
               />
             </If>
-            <Input class="h-7 flex-1" icon="search" value={filter()} onChange={(v) => filter.set(v)} placeholder={t("spectreSearch")} accessibilityLabel={t("spectreSearch")} />
+            <Input class="flex-1" icon="search" value={filter()} onChange={(v) => filter.set(v)} placeholder={t("spectreSearch")} accessibilityLabel={t("spectreSearch")} />
             <Button
               variant="primary"
-              size="sm"
               label={fill(t("spectreRank"), { n: unranked() })}
               busy={!!progress()}
               disabled={!skill() || unranked() === 0}
@@ -269,7 +267,7 @@ export function MinionLibrary(props: { open: boolean; group: number; onClose: ()
             <Text tone="destructive">{failed()}</Text>
           </If>
 
-          <Scroll class="h-[400px]">
+          <ModalScroll class="h-[440px]">
             <View class="gap-0.5">
               <Each of={rows()} key={(m) => m.id}>
                 {(m) => (
@@ -287,7 +285,7 @@ export function MinionLibrary(props: { open: boolean; group: number; onClose: ()
                 )}
               </Each>
             </View>
-          </Scroll>
+          </ModalScroll>
         </View>
       </If>
     </Modal>
@@ -314,12 +312,13 @@ function MinionRow(props: {
     pob<{ lines: TipLine[] }>("minions.compare", { id: m().id, group: props.skill?.group, skill: props.skill?.skill }).then((x) => x.lines);
   return (
     <PobHover id={() => `minion|${props.skill ? keyOf(props.skill) : ""}|${m().id}`} load={load}>
-      <View class="min-h-8 flex-row items-center gap-2 rounded-sm border-b border-border px-2 py-1">
+      <View class="min-h-10 flex-row items-center gap-2 border-b border-border/60 px-2 py-1">
         <View class="flex-1 gap-0.5">
           <View class="flex-row items-center gap-1.5">
-            <Text class="truncate text-sm" tone={props.current ? "primary" : "default"}>
-              {tr(m().name)}
-            </Text>
+            <If when={props.current}>
+              <Diamond filled size={7} class="mx-0.5" />
+            </If>
+            <Text class="truncate">{tr(m().name)}</Text>
             <If when={props.current}>
               <Badge label={t("spectreCurrent")} tone="primary" />
             </If>
@@ -351,10 +350,10 @@ function MinionRow(props: {
             </Text>
           </If>
         </View>
-        <Button size="sm" variant="default" label={t("spectreApply")} busy={props.busy} disabled={props.disabled || props.current || !props.skill} onPress={props.onApply} />
-        <View class="w-7">
+        <Button variant="default" label={t("spectreApply")} busy={props.busy} disabled={props.disabled || props.current || !props.skill} onPress={props.onApply} />
+        <View class="w-8">
           <If when={props.library && m().inBuild}>
-            <IconButton icon="x" size="sm" label={t("spectreRemove")} disabled={props.disabled} onPress={props.onRemove} />
+            <IconButton icon="x" label={t("spectreRemove")} disabled={props.disabled} onPress={props.onRemove} />
           </If>
         </View>
       </View>

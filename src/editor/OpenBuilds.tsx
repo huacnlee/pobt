@@ -2,11 +2,13 @@
 // it was left, unsaved changes and all: session.ts `switchTo`), closed one by one; and every build of the builds
 // folder, recent or by folder and searched, in the same list the Compare picker shows (BuildPickerPanel): one picked
 // is switched to when it is open, else opened beside them.
-import { signal, View } from "nsh";
-import { confirm, IconButton, Popover, Row, Separator, Text } from "../ui";
+import { keymap, signal, View } from "nsh";
+import { confirm, IconButton, Popover, Row, Separator, Text, TooltipBubble } from "../ui";
 import { Button } from "nsh/base";
 import { Icon } from "../ui/icon";
 import { WASH } from "../ui/motion";
+import { Diamond } from "../ui/ornament";
+import { choosingBuild, KEYS } from "./Shortcuts";
 import { t, tr } from "./i18n";
 import { build, closeOpen, openBuilds, openFile, type OpenBuild, switchTo } from "./session";
 import { BuildPickerPanel } from "./BuildPicker";
@@ -21,7 +23,7 @@ const who = (b: OpenBuild) => {
 
 /** The build's name as its header shows it, opening the open builds. `onOpenAnother`: to the builds, to open one. */
 export function OpenBuilds(props: { name: string; onOpenAnother: () => void }) {
-  const open = signal(false);
+  const open = choosingBuild;
   const query = signal("");
   // the build shown: in the list, not picked again
   const current = () => openBuilds().list.find((b) => b.id === openBuilds().active)?.summary.path;
@@ -51,20 +53,22 @@ export function OpenBuilds(props: { name: string; onOpenAnother: () => void }) {
         <Button
           accessibilityLabel={t("openBuilds")}
           testID="open-builds"
-          class={`min-w-0 shrink flex-row items-center gap-2 rounded-(--radius) border border-border bg-background/40 py-1 pr-2 pl-2.5 hover:border-primary/60 hover:bg-accent active:bg-accent/80 ${WASH}`}
+          tooltip={open() ? undefined : <TooltipBubble text={`${t("openBuilds")} (${keymap.label(KEYS.open)})`} />}
+          class={`h-8 min-w-0 shrink flex-row items-center gap-2 px-2 hover:bg-accent focus-visible:bg-accent active:bg-accent/80 ${WASH}`}
         >
-          <Text variant="title" tone="primary" class="truncate tracking-widest">
+          <Diamond size={8} jewel />
+          <Text variant="heading" class="truncate">
             {props.name}
           </Text>
           {/* how many builds are open: the others are a press away */}
           <If when={openBuilds().list.length > 1}>
-            <View class="min-w-5 items-center rounded-full bg-primary/20 px-1.5">
+            <View class="min-w-5 items-center rounded-[3px] border border-trim px-1">
               <Text variant="caption" tone="primary">
                 {String(openBuilds().list.length)}
               </Text>
             </View>
           </If>
-          <Icon name="chevron-down" size="sm" tone="primary" />
+          <Icon name="chevron-down" size="sm" tone="muted" />
         </Button>
       }
     >
@@ -89,7 +93,9 @@ export function OpenBuilds(props: { name: string; onOpenAnother: () => void }) {
                           {b().summary.name}
                         </Text>
                         <If when={b().summary.unsaved}>
-                          <View class="size-1.5 rounded-full bg-primary" accessibilityLabel={t("unsavedMark")} />
+                          <View accessibilityLabel={t("unsavedMark")}>
+                            <Diamond size={6} jewel />
+                          </View>
                         </If>
                       </View>
                       <Text variant="caption" tone="muted" class="truncate">

@@ -184,5 +184,96 @@ return function(s)
 		return { }
 	end
 
+	-- Custom modifiers: lines of modifier text of the user's own, that the calculation takes as the item's or passive's.
+	-- POB keeps them in groups, each with a title and a switch (ConfigTab's customModsList), an older one in one option.
+
+	-- Each line of `text` as POB reads it (CustomModBlockControl's own test): `{ text, state, rest }`, `state` "" (nothing
+	-- on it), "ok", or "no" (POB leaves the line out), `rest` what it could not read of a line it read in part.
+	local function linesOf(text)
+		local out = { }
+		for line in ((text or "") .. "\n"):gmatch("([^\n]*)\n") do
+			local clean = StripEscapes(line):match("^%s*(.-)%s*$")
+			if clean == "" then
+				out[#out + 1] = { text = "", state = "" }
+			else
+				local ok, mods, extra = pcall(modLib.parseMod, clean)
+				local read = ok and mods and not extra
+				out[#out + 1] = { text = clean, state = read and "ok" or "no", rest = not read and ok and mods and type(extra) == "string" and extra:match("^%s*(.-)%s*$") or nil }
+			end
+		end
+		return out
+	end
+
+	-- The groups of the config set in use, or nil on a POB without them.
+	local function groups()
+		local t = tab()
+		local set = t.configSets and t.configSets[t.activeConfigSetId]
+		return t.customModsBlockControls and t.UpdateCustomModsControls and set and set.customModsList, t
+	end
+
+	-- A group's block of controls: made again when they are not of the group (another config set shown since).
+	local function block(index)
+		local list, t = groups()
+		assert(list and list[index], "no such group")
+		local c = t.customModsBlockControls[index]
+		if not c or c.blockData ~= list[index] then
+			t:UpdateCustomModsControls()
+			c = t.customModsBlockControls[index]
+		end
+		return assert(c, "no such group").controls
+	end
+
+	-- `{ groups, many }`: each `{ title, enabled, text, lines }`; `many`: this POB has groups to add and switch.
+	function ops.mods()
+		local list, t = groups()
+		if list then
+			local out = { }
+			for i, g in ipairs(list) do
+				out[i] = { title = g.title or "", enabled = g.enabled ~= false, text = g.text or "", lines = linesOf(g.text) }
+			end
+			return { groups = out, many = true }
+		end
+		local text = t.varControls.customMods and t.varControls.customMods.buf or ""
+		return { groups = { { title = "", enabled = true, text = text, lines = linesOf(text) } }, many = false }
+	end
+
+	-- How POB would read `text`, changing nothing: as the user types.
+	function ops.modsCheck(a)
+		return { lines = linesOf(tostring(a.text or "")) }
+	end
+
+	-- Changes group `index` through its own controls: `text`, `title`, `enabled`, those given.
+	function ops.modsSet(a)
+		local index = tonumber(a.index) or 1
+		if not groups() then
+			if a.text ~= nil then
+				s.act(assert(tab().varControls.customMods, "this Path of Building has no custom modifiers"), a.text)
+			end
+			return { }
+		end
+		if a.title ~= nil then
+			s.act(block(index).titleEdit, a.title)
+		end
+		if a.text ~= nil then
+			s.act(block(index).textEdit, a.text)
+		end
+		if a.enabled ~= nil then
+			s.act(block(index).enableCheck, a.enabled and true or false)
+		end
+		return { }
+	end
+
+	-- A new group, by POB's "Add Mod Group"; and one taken away, by its own button.
+	function ops.modsAdd()
+		local _, t = groups()
+		assert(t.controls.customModsAddBlock, "this Path of Building has no groups of modifiers").onClick()
+		return { }
+	end
+
+	function ops.modsRemove(a)
+		block(tonumber(a.index)).deleteBtn.onClick()
+		return { }
+	end
+
 	return ops
 end

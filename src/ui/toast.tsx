@@ -57,7 +57,7 @@ export function Toaster() {
                     manager.dismiss(t().id);
                     sync();
                   }}
-                  class={`flex-row items-center gap-2.5 border bg-popover px-4 py-3 shadow-lg transition duration-240 ease-out motion-reduce:transition-none ${
+                  class={`flex-row items-center gap-2.5 rounded border bg-popover px-4 py-3 shadow-lg transition duration-240 ease-out motion-reduce:transition-none ${
                     error() ? "border-destructive" : "border-trim-hi"
                   }`}
                   startingClass="opacity-0 translate-x-10"

@@ -6017,7 +6017,7 @@ Battlemage,战斗法师
 "7% chance to Avoid Death from [HitDamage|Hits]","7% 几率避免被[HitDamage|击中]击败"
 "[Minion|Minions] have 25% increased [CooldownRecovery|Cooldown Recovery Rate] for [Command] Skills","[Minion|召唤生物]的[Command|命令]技能的[CooldownRecovery|冷却回复速度]提高 25%"
 "Minions have 15% reduced Cast Speed","召唤生物的施法速度降低 15%"
-"Minions have 15% reduced [Attack] Speed","召唤生物[Attack|攻击]Attack|攻击]速度降低 15%"
+"Minions have 15% reduced [Attack] Speed","召唤生物[Attack|攻击]速度降低 15%"
 "[Minion|Minions] deal 100% increased Damage with [Command] Skills","[Minion|召唤生物]使用[Command|命令]技能造成的伤害提高 100%"
 "10% reduced Damage","伤害降低 10%"
 "[Allies|Allies] in your [Presence|Presence] deal 20% increased Damage","[Presence|在场]的[Allies|友军]造成的伤害提高 20%"
@@ -6045,7 +6045,7 @@ Battlemage,战斗法师
 "+15 to Maximum [Rage]","+15 最大[Rage|怒火]"
 "If you would gain a [Charges|Charge], [Allies] in your [Presence] gain that [Charges|Charge] instead",若你可以获得[Charges|能量球]，则[Presence|在场]的[Allies|友军]直接获得相应的[Charges|能量球]
 "100% more Maximum [Rage]\nRegenerate 1 [Rage] per second per 4 [Rage] spent [Recently]\nNo [Rage] effect","最大[Rage|怒火]总增 100%\n[Recently|近期]每消耗 4 点[Rage|怒火]，则每秒再生 1 点[Rage|怒火]\n无[Rage|怒火]效果"
-"Create [Lightning] [ElementalInfusion|Infusion] [Remnant|Remnants] instead of [Fire]\nCreate [Cold] [ElementalInfusion|Infusion] [Remnant|Remnants] instead of [Lightning]\nCreate [Fire] [ElementalInfusion|Infusion] [Remnant|Remnants] instead of [Cold]","生成[Lightning|闪电]而非[Fire|火焰][ElementalInfusion|灌注][Remnant|残片]\n生成[[Cold|冰霜]而非[Lightning|闪电][ElementalInfusion|灌注][Remnant|残片]\n生成[Fire|火焰]而非[Cold|冰霜][ElementalInfusion|灌注][Remnant|残片]"
+"Create [Lightning] [ElementalInfusion|Infusion] [Remnant|Remnants] instead of [Fire]\nCreate [Cold] [ElementalInfusion|Infusion] [Remnant|Remnants] instead of [Lightning]\nCreate [Fire] [ElementalInfusion|Infusion] [Remnant|Remnants] instead of [Cold]","生成[Lightning|闪电]而非[Fire|火焰][ElementalInfusion|灌注][Remnant|残片]\n生成[Cold|冰霜]而非[Lightning|闪电][ElementalInfusion|灌注][Remnant|残片]\n生成[Fire|火焰]而非[Cold|冰霜][ElementalInfusion|灌注][Remnant|残片]"
 "[Bleeding] you inflict is [Aggravate|Aggravated]\nBase [Bleeding] Duration is 1 second\n50% more [BuffMagnitude|Magnitude] of [Bleeding] you inflict","你造成的[Bleeding|流血]为[Aggravate|恶性]\n基础[Bleeding|流血]持续时间为 1 秒\n你造成的[Bleeding|流血][BuffMagnitude|强度]总增 50%"
 "Can [Attack] as though using a [Quarterstaff] while both of your hand slots are empty\nUnarmed [Attack|Attacks] that would use your [Quarterstaff]'s damage gain:\n• [Physical] damage based on their Skill Level\n• 1% more [Attack] Speed per 75 [ItemDefences|Item Evasion Rating] on [EquipArmour|Equipped Armour Items]\n• +0.1% to [Critical|Critical Hit Chance] per 10 [ItemDefences|Item Energy Shield] on [EquipArmour|Equipped Armour Items]","当你的双手栏位都为空时，可以视作使用[Quarterstaff|节杖]进行[Attack|攻击]\n使用你[Quarterstaff|节杖]伤害的徒手[Attack|攻击]获得：\n• 基于技能等级的[Physical|物理]伤害\n• [EquipArmour|已装备护甲物品]每有 75 点[ItemDefences|物品闪避值]，使[Attack|攻击]使速度总增 1 % \n• [EquipArmour|已装备护甲物品]每有 10 点[ItemDefences|物品能量护盾]，[Critical|暴击]几率 +0.1%"
 "25% chance for [Slam] Skills you use yourself to cause an additional [Aftershock]","你对自己使用的[Slam|猛击]技能有 25% 的几率造成一次额外[Aftershock|余震]"
@@ -6110,7 +6110,7 @@ Battlemage,战斗法师
 "Apply 10 [CriticalWeakness|Critical Weakness] to Enemies when [Consume|Consuming] a [Mark] on them","[Consume|消耗]敌人身上的[Mark|印记]时，对其施加 10 层[CriticalWeakness|暴击弱点]"
 "Can Allocate Passives from the Sorceress's starting point",可以从圣堂武僧的起点配置天赋
 "Can Allocate Passives from the Warrior's starting point",可以从游侠的起点配置天赋
-"Chance to [HitDamage|Hit] with [Attack|Attacks] can [ExceedChance|exceed 100%]\nGain additional [Critical|Critical Hit] Chance equal to 25% of excess chance to [HitDamage|Hit] with [Attack|Attacks]","[Attack|攻击]时的[HitDamage|击中]几率能[[ExceedChance|溢出 100%]\n获得等同于[Attack|攻击][HitDamage|击中]溢出几率 25% 的额外[Critical|暴击]几率"
+"Chance to [HitDamage|Hit] with [Attack|Attacks] can [ExceedChance|exceed 100%]\nGain additional [Critical|Critical Hit] Chance equal to 25% of excess chance to [HitDamage|Hit] with [Attack|Attacks]","[Attack|攻击]时的[HitDamage|击中]几率能[ExceedChance|溢出 100%]\n获得等同于[Attack|攻击][HitDamage|击中]溢出几率 25% 的额外[Critical|暴击]几率"
 "25% reduced [Defences]","[Defences|防御]降低 25%"
 "10% increased [Defences]","[Defences|防御]提高 10%"
 "Gain 1 [Rage] when your [HitDamage|Hit] [Ignite|Ignites] a target","[HitDamage|击中][Ignite|点燃]敌人时，获得 1 点[Rage|怒火]"

@@ -9,7 +9,8 @@ import { t, tr } from "../../i18n";
 import { PassiveHover } from "../../PassiveHover";
 import { TipLines, type TipLine } from "../../PobTip";
 import { build, pob } from "../../session";
-import { colours, depthOf, relist, type ReportColumn, type ReportEntry, type ReportFilter, resort, tints } from "./nodePower";
+import { Bar, Tool } from "./controls";
+import { best, compared as told, depthOf, relist, type ReportColumn, type ReportEntry, type ReportFilter, resort, strengths } from "./nodePower";
 import { tt } from "./strings";
 
 type PowerRead = {
@@ -38,10 +39,13 @@ type Compared = { compare: number; tint: number[]; lit: number[]; lines: TipLine
 /** How many report rows the panel shows. */
 const ROWS = 200;
 
+/** How many of the best passives have a diamond on the tree. */
+const BEST = 5;
+
 /** POB's label without the colon it ends with ("Show Node Power:"), translated as POB writes it. */
 const label = (text: string) => tr(text).replace(/[:：]\s*$/, "");
 
-/** The node power of the open build: what is chosen, what POB has calculated, and the colours the tree is drawn in. */
+/** The node power of the open build: what is chosen, what POB has calculated, and what the tree shows of it. */
 export function createPower() {
   const read = resource(
     () => build.open() && build.revision() + 1,
@@ -140,9 +144,12 @@ export function createPower() {
   );
   const compare = () => (compareIndex() > 0 && compared()?.compare ? compared() : undefined);
 
-  const heat = computed(() => (on() && result()?.heat ? colours(result()!.heat) : null));
-  const compareTint = computed(() => colours(compare()?.tint));
-  const compareLit = computed(() => new Set(compare()?.lit ?? []));
+  const embers = computed(() => (on() && result()?.heat ? strengths(result()!.heat) : undefined));
+  const strongest = computed(() => (on() ? best(result()?.report, BEST) : []));
+  const differences = computed(() => {
+    const c = compare();
+    return c && told(c.tint);
+  });
   const rows = computed(() => {
     const r = result()?.report;
     return r ? resort(relist(r, filter(), masteries()), column(), filter()) : [];
@@ -167,47 +174,34 @@ export function createPower() {
     rows,
     compareIndex,
     compare,
-    /** The colour of each node's art, for the tree (`alloc`: the build's allocated and granted nodes). */
-    tint: (alloc: Set<number>) => tints(heat(), compareTint(), alloc, compareLit()),
-    /** The nodes drawn allocated besides the build's. */
-    lit: (): Set<number> | "all" => (heat() ? "all" : compareLit()),
+    /** How strong each node is, 0 to 1, with the heat map on. */
+    embers,
+    /** The passives of the most power not taken, the best first. */
+    best: strongest,
+    /** What the tree compared takes differently. */
+    differences,
   };
 }
 
 export type Power = ReturnType<typeof createPower>;
 
-/** The Tree page's toolbar entries: "Show Node Power" and "Compare:". */
+/** The tree's control of the heat map: "Show Node Power". */
 export function PowerTools(props: { power: Power }) {
   const p = props.power;
-  const specOptions = () => [
-    { value: "0", title: t("powerCompareNone") },
-    ...(p.read()?.specs ?? []).map((name, i) => ({ value: String(i + 1), title: tr(name) })),
-  ];
   return (
-    <View class="flex-row items-center gap-2">
-      <Button
-        size="sm"
-        variant="default"
-        icon="sparkles"
-        selected={p.on()}
-        label={label("Show Node Power:")}
-        accessibilityLabel={label("Show Node Power:")}
-        onPress={() => p.setOn(!p.on())}
-      />
-      <If when={(p.read()?.specs.length ?? 0) > 1}>
-        <Select
-          class="w-44"
-          label={label("Compare:")}
-          value={String(p.compareIndex())}
-          onChange={(v) => p.compareIndex.set(Number(v))}
-          options={specOptions()}
-        />
-      </If>
-    </View>
+    <Tool
+      icon="sparkles"
+      selected={p.on()}
+      label={tt("power")}
+      accessibilityLabel={label("Show Node Power:")}
+      hint={tt("powerHint")}
+      shortcut="P"
+      onPress={() => p.setOn(!p.on())}
+    />
   );
 }
 
-/** The heat map's choices under the toolbar, as TreeTab puts them beside its check box: the stat, the depth, the
+/** The heat map's choices over the toolbar, as TreeTab puts them beside its check box: the stat, the depth, the
  * progress of POB's calculation and the report's button. */
 export function PowerBar(props: { power: Power }) {
   const p = props.power;
@@ -216,7 +210,7 @@ export function PowerBar(props: { power: Power }) {
   const depthLabel = () => tr(p.read()?.depthHint || "Limit of Node distance to search (lower = faster)");
   return (
     <If when={p.on()}>
-      <View selectable class="flex-row flex-wrap items-center gap-2 border-b border-border px-4 py-1.5">
+      <Bar label={label("Show Node Power:")} class="h-10 gap-2 border-b border-border px-3">
         <Select class="w-52" searchable label={t("powerStat")} value={String(p.stat())} onChange={(v) => p.setStat(Number(v))} options={statOptions()} />
         <View accessible accessibilityHint={depthLabel()} tooltip={<Text variant="caption">{depthLabel()}</Text>}>
           <Select class="w-24" label={depthLabel()} value={p.depthChoice()} onChange={p.setDepthChoice} options={depthOptions()} />
@@ -234,17 +228,15 @@ export function PowerBar(props: { power: Power }) {
         </If>
         <If when={p.failed()}>
           <Icon name="triangle-alert" size="sm" tone="destructive" />
-          <Text variant="caption" tone="destructive" class="flex-1 truncate">{`${t("powerFailed")}: ${p.failed()}`}</Text>
+          <Text variant="caption" tone="destructive" class="max-w-80 truncate">{`${t("powerFailed")}: ${p.failed()}`}</Text>
         </If>
-        <View class="flex-1" />
-        <Button
-          size="sm"
-          variant="default"
+        <Tool
           selected={p.reportShown()}
           label={tr(p.reportShown() ? "Hide Power Report" : "Show Power Report")}
+          hint={tt("reportHint")}
           onPress={() => p.reportShown.set(!p.reportShown())}
         />
-      </View>
+      </Bar>
     </If>
   );
 }
@@ -262,7 +254,7 @@ export function PowerPanel(props: { power: Power; onFocus: (id: number) => void;
   const report = () => p.on() && p.reportShown();
   return (
     <If when={report() || p.compare()}>
-      <View selectable class="w-[460px] border-l border-border bg-card">
+      <View selectable class="w-[460px] border-l border-border bg-background">
         <If when={report()}>
           <PowerReport power={p} onFocus={props.onFocus} has={props.has} />
         </If>
@@ -277,9 +269,7 @@ export function PowerPanel(props: { power: Power; onFocus: (id: number) => void;
               </View>
               <Scroll class="flex-1">
                 <View class="gap-2 px-3 py-2">
-                  <Text variant="caption" tone="muted">
-                    {t("powerCompareLegend")}
-                  </Text>
+                  <CompareLegend power={p} />
                   <TipLines lines={c().lines} />
                 </View>
               </Scroll>
@@ -288,6 +278,37 @@ export function PowerPanel(props: { power: Power; onFocus: (id: number) => void;
         </If>
       </View>
     </If>
+  );
+}
+
+/** The signs the tree marks the differences with (glyphs.ts), and how many there are of each. */
+function CompareLegend(props: { power: Power }) {
+  const count = (which: "theirs" | "ours" | "changed") => String(props.power.differences()?.[which].size ?? 0);
+  return (
+    <View class="gap-1">
+      <View class="flex-row items-center gap-2">
+        <View class="size-5 items-center justify-center">
+          <View class="size-2.5 rotate-45 border border-gold" />
+        </View>
+        <Text class="flex-1">{tt("compareTheirs")}</Text>
+        <Text variant="mono">{count("theirs")}</Text>
+      </View>
+      <View class="flex-row items-center gap-2">
+        <View class="size-5 items-center justify-center">
+          <View class="h-0.5 w-3.5 -rotate-45 bg-destructive" />
+        </View>
+        <Text class="flex-1">{tt("compareOurs")}</Text>
+        <Text variant="mono">{count("ours")}</Text>
+      </View>
+      <View class="flex-row items-center gap-2">
+        <View class="size-5 flex-row items-center justify-center">
+          <Icon name="chevron-left" size="xs" />
+          <Icon name="chevron-right" size="xs" />
+        </View>
+        <Text class="flex-1">{tt("compareChanged")}</Text>
+        <Text variant="mono">{count("changed")}</Text>
+      </View>
+    </View>
   );
 }
 

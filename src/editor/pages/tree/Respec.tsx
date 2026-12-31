@@ -7,6 +7,7 @@ import { ColoredText } from "../../ColoredText";
 import { t, tr } from "../../i18n";
 import { PassiveHover } from "../../PassiveHover";
 import { build, pob, reload } from "../../session";
+import { Tool } from "./controls";
 
 type Goal = "no_loss" | "dps" | "ehp";
 
@@ -202,18 +203,15 @@ export function createRespec() {
 
 export type Respec = ReturnType<typeof createRespec>;
 
-/** The Tree page's toolbar entry: "Respec". */
+/** The tree's control: "Respec". */
 export function RespecTools(props: { respec: Respec; onPress?: () => void }) {
   const r = props.respec;
   return (
-    <Button
-      size="sm"
-      variant="default"
+    <Tool
       icon="repeat"
       selected={r.shown()}
       label={t("respecTitle")}
-      accessibilityLabel={t("respecTitle")}
-      tooltip={t("respecHint")}
+      hint={t("respecHint")}
       onPress={() => {
         props.onPress?.();
         r.setShown(!r.shown());
@@ -299,7 +297,7 @@ export function RespecPanel(props: { respec: Respec; onFocus: (id: number) => vo
   );
   return (
     <If when={r.shown()}>
-      <View selectable class="w-[460px] border-l border-border bg-card">
+      <View selectable class="w-[460px] border-l border-border bg-background">
         <View class="h-9 flex-row items-center gap-2 border-b border-border px-3">
           <Text variant="heading" class="flex-1 truncate">
             {t("respecTitle")}

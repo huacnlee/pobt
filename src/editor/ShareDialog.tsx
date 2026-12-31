@@ -61,11 +61,6 @@ export function ShareDialog(props: { onClose: () => void }) {
       onOpenChange={(o) => !o && props.onClose()}
       title={t("ovShare")}
       class="w-[560px]"
-      footer={
-        <View class="flex-row justify-end">
-          <Button label={tr("Close")} variant="primary" onPress={props.onClose} />
-        </View>
-      }
     >
       <View class="gap-4">
         {/* the build code, for Path of Building or another POBT */}

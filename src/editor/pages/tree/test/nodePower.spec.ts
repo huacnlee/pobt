@@ -1,6 +1,6 @@
 // The node power report as Path of Building's PowerReportListControl lists it: run with `bun test src/editor/pages/tree/test`.
 import { describe, expect, test } from "bun:test";
-import { colours, depthOf, relist, type ReportEntry, resort, tints } from "../nodePower";
+import { best, compared, depthOf, relist, type ReportEntry, resort, strengths } from "../nodePower";
 
 const row = (id: number, power: number, more: Partial<ReportEntry> = {}): ReportEntry => ({
   id,
@@ -70,22 +70,20 @@ describe("resort", () => {
   });
 });
 
-describe("colours", () => {
-  test("pairs to hex", () => {
-    const m = colours([10, 0xff0000, 11, 0x00ff00, 12, 0x000033]);
-    expect(m.get(10)).toBe("#ff0000");
-    expect(m.get(11)).toBe("#00ff00");
-    expect(m.get(12)).toBe("#000033");
+describe("the tree's marks", () => {
+  test("a heat map's colours as strengths", () => {
+    const m = strengths([10, 0xff0000, 11, 0x003300, 12, 0]);
+    expect(m.get(10)).toBe(1);
+    expect(m.get(11)).toBeCloseTo(0.2);
+    expect(m.get(12)).toBe(0);
   });
-  test("heat over unallocated nodes only, compare colours elsewhere", () => {
-    const heat = colours([1, 0x110000, 2, 0x220000, 3, 0x330000]);
-    const compare = colours([2, 0x00ff00, 4, 0xff0000]);
-    const t = tints(heat, compare, new Set([4]), new Set([2]));
-    expect(t.get(1)).toBe("#110000");
-    expect(t.get(2)).toBe("#00ff00");
-    expect(t.get(3)).toBe("#330000");
-    expect(t.get(4)).toBe("#ff0000");
-    expect(tints(null, compare, new Set(), new Set()).size).toBe(2);
+  test("compare colours told apart, white no difference", () => {
+    const d = compared([1, 0x00ff00, 2, 0xff0000, 3, 0x0000ff, 4, 0xffffff]);
+    expect([[...d.theirs], [...d.ours], [...d.changed]]).toEqual([[1], [2], [3]]);
+  });
+  test("the best passives not taken, one a node", () => {
+    const report = [row(1, 5), row(2, 9, { allocated: true }), row(3, 7), row(3, 6), row(4, 8, { pathDist: "Cluster" }), row(5, 0)];
+    expect(best(report, 5)).toEqual([3, 1]);
   });
 });
 

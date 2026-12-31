@@ -23,7 +23,7 @@ function Part(props: { title: string; hint?: string; testID?: string; children: 
   return (
     <View class="gap-3" testID={props.testID}>
       <View class="flex-row flex-wrap items-baseline gap-x-3">
-        <Text class="font-display text-lg text-primary">{props.title}</Text>
+        <Text class="text-lg text-gold">{props.title}</Text>
         <If when={props.hint}>
           <Text class="text-sm text-muted-foreground">{props.hint}</Text>
         </If>
@@ -213,7 +213,7 @@ function StageBody(props: { c: Context; stage: Stage; width: number }) {
       <If when={saysPassives(props.c.build)}>
         <TreePicture c={props.c} stage={s()} width={Math.max(320, props.width)} tall={340} />
       </If>
-      <View class="flex-row items-center gap-3 border-l-2 border-primary pl-4">
+      <View class="flex-row items-center gap-3">
         <Icon name="trending-up" tone="primary" />
         <View class="flex-1 gap-0.5">
           <Text class="text-xs text-muted-foreground">{t("leveling.build.spike")}</Text>
@@ -499,7 +499,7 @@ function About(props: { c: Context }) {
             <Each of={shownIn(b().first, props.c.variant)}>
               {(f, i) => (
                 <View class="flex-row items-start gap-3">
-                  <Text class="w-6 text-right font-display text-lg text-primary">{String(i() + 1)}</Text>
+                  <Text class="w-6 text-right text-lg text-gold">{String(i() + 1)}</Text>
                   <View class="flex-1 pt-1">
                     <Rich c={props.c} text={f().text} />
                   </View>
@@ -544,7 +544,7 @@ function BuildPicker(props: { game: GameId }) {
               <GameArt game={b().game} name={b().icon} id={refs()![b().game].gems[b().icon]!.id} size={64} />
               <View class="flex-1 gap-1">
                 <View class="flex-row flex-wrap items-center gap-2">
-                  <Text class="font-display text-lg text-foreground">{words(b().name)}</Text>
+                  <Text class="text-lg text-foreground">{words(b().name)}</Text>
                   <Badge label={props.game === "poe1" ? "POE1" : "POE2"} tone="primary" />
                   <Badge label={tr(b().ascendancy)} />
                   <Badge label={b().patch} />
@@ -661,7 +661,7 @@ function Next(props: { c: Context; stage: Stage; onStage: (id: string) => void }
   const step = () => shownIn(props.stage.steps, props.c.variant).find((s) => !kept().done.includes(stepKey(props.c.build, props.stage.id, s.id)));
   const after = () => props.c.build.stages[props.c.build.stages.indexOf(props.stage) + 1];
   return (
-    <View class="flex-row items-center gap-4 rounded-(--radius) border border-primary bg-card p-4" testID="build-next">
+    <View class="flex-row items-center gap-4 rounded-(--radius) border border-primary p-4" testID="build-next">
       <GameArt game={props.c.build.game} name={mainLink(props.stage, props.c.variant).gems[0]!} id={props.c.data.gems[mainLink(props.stage, props.c.variant).gems[0]!]!.id} size={48} />
       <View class="flex-1 gap-1">
         <Text class="text-xs font-semibold text-primary">{t("leveling.build.next")}</Text>
@@ -738,7 +738,7 @@ function Shown(props: { build: Build; w: Watched | undefined; campaign: Campaign
         onChange={pick}
       />
       <View class="flex-row flex-wrap items-center gap-2">
-        <Text class="font-display text-2xl text-foreground">{words(stage().name)}</Text>
+        <Text class="text-2xl text-foreground">{words(stage().name)}</Text>
         <If when={saysLevels(stage()) || stage().when}>
           <Badge label={stage().when ? words(stage().when!) : t("leveling.build.levels", { from: stage().from, to: stage().to })} />
         </If>
@@ -752,7 +752,7 @@ function Shown(props: { build: Build; w: Watched | undefined; campaign: Campaign
       </If>
       <StageBody c={c()} stage={stage()} width={width()} />
       <Rule />
-      <Text class="font-display text-2xl text-foreground">{t("leveling.build.about")}</Text>
+      <Text class="text-2xl text-foreground">{t("leveling.build.about")}</Text>
       <About c={c()} />
     </View>
   );

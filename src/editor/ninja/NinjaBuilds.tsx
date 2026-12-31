@@ -1,7 +1,7 @@
 // The build list's Popular: what a league plays most, from poe.ninja (core.ts), each a press away from its
 // characters on poe.ninja's own pages, shown in a window of POBT's as poelab's lab layout is (Lab.tsx); the character
 // the page shows is opened in the build editor from there.
-import { Clipboard, effect, openUrl, Scroll, signal, Text, View, WebView, type WebViewRef } from "nsh";
+import { Clipboard, effect, openUrl, resource, Scroll, signal, Text, View, WebView, type WebViewRef } from "nsh";
 import { later } from "../../ui/later";
 import { isAvailable as desktop, Window, type WindowRef } from "nsh/desktop";
 import { Button, Empty, ErrorState, Icon, IconButton, Select, SkeletonList, toast } from "../../ui";
@@ -10,7 +10,8 @@ import { WASH } from "../../ui/motion";
 import { openTab } from "../../app-settings";
 import { nsmetry } from "../../analytics";
 import { language, t, tr } from "../i18n";
-import { openBuild, service, startService } from "../session";
+import { ClassCard, type ClassPicture } from "../ClassArt";
+import { openBuild, pob, service, startService } from "../session";
 import { buildsPage, CHARACTER_SCRIPT, characterOf, leagueName, NINJA_HOSTS, type NinjaCharacter, type NinjaGame, type NinjaStat, type NinjaWords, readNinjaMessage } from "./core";
 import names from "./data/names.zh-CN.json";
 import { loadNinjaLeagues, ninjaError, ninjaLeagues, ninjaLoading } from "./store";
@@ -26,44 +27,42 @@ const words = (game: NinjaGame): NinjaWords | undefined => (language() === "zh-r
 /** A class or ascendancy in the language in use: the game's own word, else the dictionary's. */
 const classIn = (game: NinjaGame, en: string) => words(game)?.classes[en] ?? tr(en);
 
-/** A class and skill of the league: its rank, class (in gold), skill, its share as a bar and a number, its trend. */
-function StatRow(props: { game: NinjaGame; rank: number; stat: NinjaStat; top: number; onOpen: () => void }) {
+/** How many cards are side by side, and how high one is. */
+const COLUMNS = 5;
+const CARD = 176;
+const GAP = 8;
+
+/** A class and skill of the league: the class's picture, its rank, name and skill on it, its share as a number and a
+ * bar along the foot, its trend. */
+function StatCard(props: { game: NinjaGame; rank: number; stat: NinjaStat; top: number; art?: ClassPicture; width: number; onOpen: () => void }) {
   const s = () => props.stat;
-  const hover = signal(false);
+  const lit = signal(false);
   const trend = () => (s().trend > 0 ? "popularRising" : s().trend < 0 ? "popularFalling" : "popularSteady");
   return (
     <View
       role="button"
       accessibilityLabel={[classIn(props.game, s().cls), s().skill ? tr(s().skill) : "", percent(s().percentage)].filter(Boolean).join(" · ")}
       onPress={props.onOpen}
-      onMouseEnter={() => hover.set(true)}
-      onMouseLeave={() => hover.set(false)}
-      class={`h-11 flex-row items-center gap-3 pr-4 pl-3 ${WASH}`}
-      style={{ backgroundColor: hover() ? "rgba(177,141,78,0.10)" : undefined }}
+      onMouseEnter={() => lit.set(true)}
+      onMouseLeave={() => lit.set(false)}
+      class={`relative cursor-pointer select-none justify-end overflow-hidden rounded border bg-background ${WASH} ${lit() ? "border-trim-hi" : "border-border"}`}
+      style={{ width: props.width, height: CARD }}
     >
-      <Text class="w-6 text-right" style={{ fontFamily: BODY, fontSize: 13, color: C.dim }}>
+      <If when={props.art}>{(art) => <ClassCard art={art()} width={props.width} height={CARD} lit={lit()} />}</If>
+      <Text class="absolute top-2 left-2.5 text-xs font-semibold tabular-nums text-foreground" style={{ textShadow: "0 1px 3px #000" }}>
         {String(props.rank)}
       </Text>
-      <Text class="w-44 truncate" style={{ fontFamily: BODY, fontSize: 14, color: C.gold }}>
-        {classIn(props.game, s().cls)}
-      </Text>
-      <Text class="flex-1 truncate" style={{ fontFamily: BODY, fontSize: 14, color: C.text }}>
-        {s().skill ? tr(s().skill) : ""}
-      </Text>
-      <View class="w-40 flex-row items-center gap-2">
-        <View class="h-1.5 flex-1 overflow-hidden rounded-full" style={{ backgroundColor: "rgba(177,141,78,0.15)" }}>
-          <View class="h-full rounded-full" style={{ width: `${Math.max(2, (s().percentage / props.top) * 100)}%`, backgroundColor: C.trimHi }} />
+      <View class="gap-1 px-2.5 pb-2.5">
+        <Text class="truncate text-[13px] font-semibold text-accent-foreground">{classIn(props.game, s().cls)}</Text>
+        <If when={s().skill}>{(skill) => <Text class="truncate text-xs text-muted-foreground">{tr(skill())}</Text>}</If>
+        <View class="flex-row items-center gap-1.5">
+          <Text class="flex-1 text-xs tabular-nums text-foreground">{percent(s().percentage)}</Text>
+          <Icon name={s().trend > 0 ? "trending-up" : s().trend < 0 ? "trending-down" : "minus"} size="sm" tone={s().trend > 0 ? "up" : s().trend < 0 ? "down" : "muted"} label={t(trend())} />
         </View>
-        <Text class="w-14 text-right" style={{ fontFamily: BODY, fontSize: 13, color: C.muted }}>
-          {percent(s().percentage)}
-        </Text>
+        <View class="h-1 bg-input/60">
+          <View class="h-full bg-primary" style={{ width: `${Math.max(2, (s().percentage / props.top) * 100)}%` }} />
+        </View>
       </View>
-      <View class="w-5 items-center">
-        <If when={s().trend !== 0} else={<Icon name="minus" size="sm" tone="muted" label={t(trend())} />}>
-          <Icon name={s().trend > 0 ? "trending-up" : "trending-down"} size="sm" tone={s().trend > 0 ? "up" : "down"} label={t(trend())} />
-        </If>
-      </View>
-      <Icon name="external-link" size="sm" tone="trim" />
     </View>
   );
 }
@@ -85,9 +84,15 @@ export function PopularBuilds(props: { game: NinjaGame }) {
     nsmetry.track("ninja_builds", { game: props.game, filtered: filter ? "1" : "0" });
     void openNinja(props.game, buildsPage(props.game, l.url, filter));
   };
+  const width = signal(0);
+  const card = () => Math.floor((width() - GAP * (COLUMNS - 1)) / COLUMNS);
+  const pictures = resource(
+    () => (service.state() === "ready" && service.game() === props.game && league() ? JSON.stringify([...new Set(league()!.stats.map((s) => s.cls))]) : false),
+    (names) => pob<{ art: Record<string, ClassPicture> }>("overview.classArt", { names: JSON.parse(names) }).then((r) => r.art, () => ({}) as Record<string, ClassPicture>),
+  );
   return (
-    <View class="flex-1 gap-2">
-      <View class="flex-row items-center gap-3 px-3">
+    <View class="flex-1 gap-3 p-3">
+      <View class="flex-row items-center gap-3">
         <Select
           label={t("popularLeague")}
           options={ninjaLeagues().map((l) => ({ value: l.url, title: leagueName(l.name, words(props.game)) }))}
@@ -106,7 +111,7 @@ export function PopularBuilds(props: { game: NinjaGame }) {
         <IconButton icon="refresh-cw" label={t("popularRetry")} onPress={() => void loadNinjaLeagues(props.game, true)} />
         <Button label={t("popularAll")} icon="globe" disabled={!league()} onPress={() => open()} />
       </View>
-      <Text class="px-3" style={{ fontFamily: BODY, fontSize: 12, color: C.dim }}>
+      <Text class="text-xs text-muted-foreground">
         {t("popularHint")}
       </Text>
       <If
@@ -121,7 +126,7 @@ export function PopularBuilds(props: { game: NinjaGame }) {
               )}
             </If>
           }>
-            <View class="px-3">
+            <View>
               <SkeletonList rows={8} rowClass="h-9" />
             </View>
           </If>
@@ -129,9 +134,11 @@ export function PopularBuilds(props: { game: NinjaGame }) {
       >
         {(l) => (
           <Scroll class="flex-1" scrollbar>
+            <View class="flex-row flex-wrap" style={{ gap: GAP }} onLayout={(e) => width.set(e.bounds.size.width)}>
             <Each of={l().stats} key={(s: NinjaStat) => `${s.cls}|${s.skill ?? ""}`}>
-              {(s, i) => <StatRow game={props.game} rank={i() + 1} stat={s()} top={l().stats[0]?.percentage || 1} onOpen={() => open({ cls: s().cls, skill: s().skill })} />}
+              {(s, i) => <StatCard game={props.game} rank={i() + 1} stat={s()} art={pictures()?.[s().cls]} width={card()} top={l().stats[0]?.percentage || 1} onOpen={() => open({ cls: s().cls, skill: s().skill })} />}
             </Each>
+            </View>
           </Scroll>
         )}
       </If>

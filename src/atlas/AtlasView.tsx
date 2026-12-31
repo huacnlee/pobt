@@ -4,6 +4,7 @@
 // language in use, by the official sites' own words (trs/<lang>/atlas).
 import { Clipboard, computed, openUrl, Scroll, signal, Text, View } from "nsh";
 import { Badge, Button, confirm, Empty, ErrorState, Field, IconButton, Input, Modal, ProgressBar, Row, Select, Separator, TextArea, toast } from "../ui";
+import { Vignette } from "../ui/game/Vignette";
 import { language, trAtlas } from "../editor/i18n";
 import { t } from "./i18n";
 import { AtlasCanvas } from "./AtlasCanvas";
@@ -102,7 +103,7 @@ function Planner(props: { tree: Tree }) {
       <PopularList tree={props.tree} shown={shown()} onShow={showPopular} />
       <View class="flex-1">
       <View selectable class="h-12 flex-row items-center gap-3 border-b border-border bg-card px-3">
-        <Text role="header" class="shrink truncate font-display text-lg tracking-widest text-primary">
+        <Text role="header" class="shrink truncate text-lg text-primary">
           {t("atlas.tool")}
         </Text>
         <View class="flex-row items-center gap-1.5" accessibilityLabel={`${t("atlas.pointsLabel")} ${t("atlas.points", { used: used(), total })}`}>
@@ -174,7 +175,7 @@ function PopularList(props: { tree: Tree; shown: number | null; onShow: (p: Ninj
   return (
     <View selectable class="w-72 border-r border-border bg-sidebar">
       <View class="h-12 flex-row items-center gap-1 border-b border-border px-3">
-        <Text class="flex-1 truncate font-display text-sm tracking-widest text-primary">{t("atlas.popular")}</Text>
+        <Text class="flex-1 truncate text-sm text-primary">{t("atlas.popular")}</Text>
         <IconButton icon="refresh-cw" label={t("atlas.refresh")} disabled={loadingPopular() || !league()} onPress={() => void choose(league()!, true)} />
         <IconButton icon="external-link" label={t("atlas.openNinja")} disabled={!league()} onPress={() => openUrl(ninjaPage(league()!))} />
       </View>
@@ -232,9 +233,10 @@ function Summary(props: { tree: Tree; onFocus: (id: number) => void }) {
   const choosing = () => placed().filter((n) => n.variants?.length);
   const lines = () => summarize(props.tree, nodes(), chosen());
   return (
-    <View selectable class="w-80 border-l border-border bg-card">
+    <View selectable class="w-80 border-l border-border bg-background">
+      <Vignette name="KiracMapping" at="bottom" width="100%" height={260} page="13,13,14" />
       <View class="h-9 flex-row items-center border-b border-border px-3">
-        <Text class="font-display text-sm tracking-widest text-primary">{t("atlas.summary")}</Text>
+        <Text class="text-sm text-primary">{t("atlas.summary")}</Text>
       </View>
       <If when={nodes().length} else={<Empty icon="map" title={t("atlas.nothing")} description={t("atlas.nothingHint")} class="flex-1 px-4" />}>
         <Scroll class="flex-1" contentClass="gap-4 p-3" scrollbar>

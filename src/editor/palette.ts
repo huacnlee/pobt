@@ -9,7 +9,7 @@ import { openTab, pobConfiguring, translationCheck } from "../app-settings";
 import { registerPaletteSource, type PaletteEntry } from "../palette/registry";
 import { groupPages, type GroupKey } from "../pro/registry";
 import { trCheckStrings } from "../trcheck";
-import { openGroupPage, page, type PageKey, savingAs, showEditorView } from "./BuildEditor";
+import { openGroupPage, page, type PageKey, showEditorView } from "./BuildEditor";
 import { className, everyBuild, loadEveryBuild } from "./BuildPicker";
 import { plain } from "./ColoredText";
 import { showTarget } from "./goto";
@@ -20,7 +20,10 @@ import { groupTitle, readSkills, type SkillsView } from "./pages/skills/data";
 import { buildModel, type Extra, loadGeometry, type AscShift, type TreeModel } from "./pages/tree/model";
 import { byRecent } from "./recent/core";
 import { loadOpened, opened } from "./recent/opened";
-import { build, newBuild, openFile, pob, saveBuild, service } from "./session";
+import { partyTab } from "./pages/Party";
+import { saveNow, savingAs } from "./saving";
+import { build, newBuild, openFile, pob, service } from "./session";
+import { KEYS, pageKeys, shortcutsShown, shortcutsTitle } from "./Shortcuts";
 
 type Words = (key: string, options?: Record<string, unknown>) => string;
 const words = t as unknown as Words;
@@ -77,6 +80,7 @@ const EDITOR_PAGES: { key: PageKey; label: () => string; en: string }[] = [
   { key: "items", label: () => tr("Items"), en: "Items" },
   { key: "calcs", label: () => tr("Calcs"), en: "Calcs Calculations" },
   { key: "config", label: () => tr("Configuration"), en: "Configuration" },
+  { key: "party", label: partyTab, en: "Party auras curses support" },
   { key: "notes", label: () => tr("Notes"), en: "Notes" },
 ];
 
@@ -103,10 +107,13 @@ function commands(): PaletteEntry[] {
         group: g,
         label: et("save"),
         keywords: ["save build"],
-        run: () => (path ? saveBuild().catch((e) => build.error.set(String((e as Error).message ?? e))) : (showPage(page()), savingAs.set(true))),
+        shortcut: KEYS.save,
+        // one never saved is named in the bar's dialog, which the build must show for
+        run: () => (path || showPage(page()), saveNow()),
       },
-      { id: "editor:saveAs", group: g, label: et("saveAs"), keywords: ["save as copy"], run: () => (showPage(page()), savingAs.set(true)) },
+      { id: "editor:saveAs", group: g, label: et("saveAs"), keywords: ["save as copy"], shortcut: KEYS.saveAs, run: () => (showPage(page()), savingAs.set(true)) },
     );
+    list.push({ id: "editor:shortcuts", group: g, label: shortcutsTitle(), keywords: ["keyboard shortcuts keys hotkeys"], shortcut: KEYS.list, run: () => (showPage(page()), shortcutsShown.set(true)) });
     if (language()) list.push({ id: "editor:trcheck", group: g, label: trCheckStrings(language()).open, keywords: ["translation check"], run: () => (showPage(page()), translationCheck.set(true)) });
   }
   return list;
@@ -115,7 +122,7 @@ function commands(): PaletteEntry[] {
 function pages(): PaletteEntry[] {
   if (!build.open()) return [];
   const g = group("editor");
-  const list: PaletteEntry[] = EDITOR_PAGES.map((p) => ({ id: `page:${p.key}`, group: g, label: p.label(), keywords: [p.en], run: () => showPage(p.key) }));
+  const list: PaletteEntry[] = EDITOR_PAGES.map((p, i) => ({ id: `page:${p.key}`, group: g, label: p.label(), keywords: [p.en], shortcut: pageKeys(i), run: () => showPage(p.key) }));
   for (const x of GROUPS) {
     for (const p of groupPages(x.key)) {
       list.push({ id: `page:${x.key}:${p.key}`, group: g, label: `${x.label()} · ${p.label()}`, keywords: [x.en, p.key], run: () => (showPage(x.key), openGroupPage(x.key, p.key)) });
