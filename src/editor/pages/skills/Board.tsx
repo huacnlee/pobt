@@ -104,7 +104,7 @@ function GemFields(props: { gem: Gem; index: number; group: number; act: BoardAc
   const name = () => tr(props.gem.name);
   const set = (op: string, value: unknown) => props.act.edit(op, { gem: props.index, value });
   return (
-    <View class={`flex-row items-center ${props.named ? "gap-3" : "gap-2"}`}>
+    <View class={`flex-row items-center ${props.named ? "min-w-0 shrink flex-wrap gap-x-3 gap-y-2" : "gap-2"}`}>
       <GemNumber control={c().level} label={tr("Level")} name={name()} named={props.named} onAct={(v) => set("setGemLevel", v)} />
       <GemNumber control={c().quality} label={tr("Quality")} name={name()} named={props.named} onAct={(v) => set("setGemQuality", v)} />
       <If when={props.count}>
