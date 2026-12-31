@@ -25,7 +25,7 @@ export interface LiveTree {
 const FINGER = 22;
 const POINTER = 9;
 /** Round a chapter's passives, in the tree's units, and the least it shows across. */
-const ROOM = { poe1: [700, 6600], poe2: [500, 7000] } as const;
+const ROOM = { poe1: [500, 4400], poe2: [350, 5000] } as const;
 /** The bytes of decoded art kept: less where the pointer is a finger, on a phone. */
 const MOST = matchMedia("(pointer: coarse)").matches ? 96e6 : 224e6;
 /** A page being scrolled keeps the wheel until it has rested this long, in ms. */

@@ -23,7 +23,7 @@
 .tree-tools button + button { margin-top: -1px; }
 .live-tree .tree-done { position: absolute; top: 12px; right: 12px; }
 
-.tree-slot { height: clamp(460px, 62vh, 760px); }
+.tree-slot { height: clamp(500px, 70vh, 860px); }
 .num.own { border-color: #cfe3f2; color: #cfe3f2; }
 
 /* the whole screen: over the page, under a name's card */
