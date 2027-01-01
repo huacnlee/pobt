@@ -34,5 +34,5 @@ jobs:
           echo "POB2_DIR=$RUNNER_TEMP/pob2" >> "$GITHUB_ENV"
       # the first test of a file waits for nshs to compile it
       - if: matrix.flag != ''
-        run: git ls-files | grep -E '\.test\.tsx$' | xargs sed -i 's/^});$/}, 150000);/'
+        run: git ls-files | grep -E '\.test\.tsx$' | xargs node scripts/probe-limit.mjs
       - run: nsh --version && nsh test ${{ matrix.flag }} -j 2
