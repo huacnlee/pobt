@@ -28,7 +28,7 @@ if (process.argv[1]?.endsWith("pro-engine.mjs")) {
   const pro = file && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
   const why = mismatch(engine, nsh, pro);
   if (why) {
-    console.log(`The published POBT Pro package does not match: ${why}. Publish POBT Pro for this version again, as its next iteration, with NSH's nightly of today, then run this release again the same day (CONTRIBUTING.md, Releasing)`);
+    console.log(`The published POBT Pro package does not match: ${why}. Publish POBT Pro for this version again, as its next iteration, with NSH's nightly of today, then run all the jobs of this release again the same day (CONTRIBUTING.md, Releasing)`);
     process.exit(1);
   }
   console.log(`POBT Pro's package matches: ${engine}, ${nsh}`);

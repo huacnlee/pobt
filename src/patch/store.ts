@@ -162,6 +162,5 @@ export function resetModConfig(game: Game) {
   saveModConfig(game, defaultConfig(game, MOD_DEFAULTS));
 }
 
-/** The mods of the game in 
-oot the player may style, in the client's language. */
+/** The mods of the game in `root` the player may style, in the client's language. */
 export const listMods = async (root: string, language: string) => answer<{ game: Game; units: ModUnit[] }>(await Pob.pricePatchMods(root, language)).units;

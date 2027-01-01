@@ -55,7 +55,10 @@ jobs:
           [ "$GITHUB_REF_TYPE" != tag ] || version="${GITHUB_REF_NAME#v}"
           if gh release view "pro-v$version" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx latest.json.sig; then
             echo "POBT Pro $version is published (pro-v$version)"
-            gh release download "pro-v$version" --dir "$RUNNER_TEMP/engine" --pattern engine.json || true
+            assets="$(gh release view "pro-v$version" --json assets --jq '.assets[].name')"
+            if grep -qx engine.json <<< "$assets"; then
+              gh release download "pro-v$version" --dir "$RUNNER_TEMP/engine" --pattern engine.json
+            fi
             if ! said="$(node scripts/pro-engine.mjs nshs "$(nsh --version)" "$RUNNER_TEMP/engine/engine.json")"; then
               if [ "$GITHUB_REF_TYPE" = tag ]; then
                 echo "::error title=POBT Pro does not match::pro-v$version: $said"
@@ -154,7 +157,10 @@ jobs:
             exit 0
           fi
           # for the engine and by the NSH this job packages with (scripts/pro-engine.mjs), else the app could not run it
-          gh release download "pro-v$version" --dir "$RUNNER_TEMP/engine" --pattern engine.json || true
+          assets="$(gh release view "pro-v$version" --json assets --jq '.assets[].name')"
+          if grep -qx engine.json <<< "$assets"; then
+            gh release download "pro-v$version" --dir "$RUNNER_TEMP/engine" --pattern engine.json
+          fi
           if ! said="$(node scripts/pro-engine.mjs nshs "$(nsh --version)" "$RUNNER_TEMP/engine/engine.json")"; then
             if [ "$GITHUB_REF_TYPE" = tag ]; then
               echo "::error title=POBT Pro does not match::pro-v$version: $said"
@@ -278,6 +284,8 @@ jobs:
           test "${#archives[@]}" -eq 1
           test "${archives[0]##*-}" = "${ASSET##*-}"
           cp "${archives[0]}" "dist/$ASSET"
+          # what packaged it, for the publish job, which takes platforms of one NSH only and leaves this out
+          nsh --version > "dist/nsh-of-$ASSET.txt"
           ls -l dist
 
       # The installer, run against this package served locally.
@@ -334,6 +342,16 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
+      # Jobs run again by themselves take the nightly of the day, and POBT Pro's package is for one NSH only.
+      - name: One NSH for every platform
+        run: |
+          cat dist/nsh-of-*.txt
+          if [ "$(cat dist/nsh-of-*.txt | tr -d '\r' | sort -u | wc -l)" -ne 1 ]; then
+            echo "::error title=Packaged by different NSH nightlies::Run all the jobs of this release again, not only the failed ones (CONTRIBUTING.md, Releasing)"
+            exit 1
+          fi
+          rm dist/nsh-of-*.txt
 
       - uses: native-shell/setup-nsh@v1
         with:
