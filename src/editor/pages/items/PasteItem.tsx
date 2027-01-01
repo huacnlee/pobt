@@ -29,7 +29,7 @@ export function PasteItem(props: { open: boolean; text?: string; onClose: () => 
       const t = text().trim();
       return build.open() && t ? t : null;
     },
-    async (t, info) => {
+    async (t: string, info) => {
       await new Promise((r) => setTimeout(r, 250));
       if (info.signal.aborted) return undefined;
       return parsePasted(t).catch((e: Error): Parsed => ({ error: String(e.message ?? e) }));
