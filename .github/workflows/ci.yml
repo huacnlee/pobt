@@ -42,10 +42,10 @@ jobs:
           key: nsh-target-${{ steps.toolchain.outputs.cachekey }}-${{ hashFiles('ext/pobt-native/Cargo.lock') }}
           restore-keys: nsh-target-${{ steps.toolchain.outputs.cachekey }}-
 
-      # The CLI of the NSH release `ext/pobt-native/Cargo.lock` locks: nsh stops on an app of another one.
+      # The NSH nightly release.yml packages with.
       - uses: native-shell/setup-nsh@v1
         with:
-          version: v0.12.0
+          version: nightly
 
       - name: Check
         run: nsh check
