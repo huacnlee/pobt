@@ -98,7 +98,7 @@ export const COMPASS_SCRIPT = `(function () {
   var find = function () {
     var links = Array.prototype.slice.call(document.querySelectorAll("a[href]")).map(function (a) { return a.href; }).filter(isCompass);
     var files = links.filter(function (h) { return h.indexOf("/labfiles/") >= 0; });
-    return files[0] || links[0] || null;
+    return files.length ? files[0]! : links.length ? links[0]! : null;
   };
   var tries = 0;
   var look = function () {

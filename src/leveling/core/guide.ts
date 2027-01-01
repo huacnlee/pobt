@@ -172,7 +172,8 @@ export function laterGuides(file: GuideFile, id: string, act: string | undefined
     if (!isObject(e)) continue;
     const base = isObject(e.default) ? e.default : e;
     if (Number(visit) > 1) add(base, { visit: Number(visit), areas: [], speakers: [] });
-    for (const [flag, raw] of Object.entries(isObject(e.flags) ? e.flags : {})) {
+    const flags: Raw = isObject(e.flags) ? e.flags : {}; // named with its type: nshs takes `{}` for it otherwise, with no keys
+    for (const [flag, raw] of Object.entries(flags)) {
       if (!isObject(raw)) continue;
       const needs = flag.split("+").map((f) => f.trim());
       const areas = needs.flatMap((f) => (file.flags.enter[f] ?? file.flags.first[f] ?? []).slice(0, 1));
