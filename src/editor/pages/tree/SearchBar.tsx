@@ -1,6 +1,6 @@
 // The passive tree's search: what is typed, how many passives match, and going from one to the next (Enter, Shift+Enter);
 // under it the matches by name.
-import { effect, type InputRef, keymap, Scroll, signal, Text as Label, View } from "nsh";
+import { effect, type InputRef, Keyboard, keymap, Scroll, signal, Text as Label, View } from "nsh";
 import { Input as BaseInput } from "nsh/base";
 import { Icon, Row, Text } from "../../../ui";
 import { tr } from "../../i18n";
@@ -74,6 +74,10 @@ export function SearchBar(props: {
 
 /** The matches by name, over the tree under the field. */
 export function SearchResults(props: { query: string; results: Match[]; at: number | null; onShow: (id: number) => void }) {
+  const show = (id: number) => {
+    Keyboard.dismiss(); // the page's keys (f, h, a, p) follow the press, not the search
+    props.onShow(id);
+  };
   return (
       <If when={props.query.trim() && props.results.length}>
         <View class={`absolute top-2 right-3 max-h-80 w-64 ${FLOATING}`}>
@@ -81,7 +85,7 @@ export function SearchResults(props: { query: string; results: Match[]; at: numb
             <View class="p-1" role="list" accessibilityLabel={tt("results")}>
               <Each of={props.results.slice(0, RESULTS)} key={(r) => r.id}>
                 {(r) => (
-                  <Row choose class="relative" selected={props.at === r().id} onPress={() => props.onShow(r().id)} label={tr(r().name)} hint={r().allocated ? tt("allocated") : undefined}>
+                  <Row choose class="relative" selected={props.at === r().id} onPress={() => show(r().id)} label={tr(r().name)} hint={r().allocated ? tt("allocated") : undefined}>
                     <Text class="flex-1 truncate">{tr(r().name)}</Text>
                     <If when={r().allocated}>
                       <View class="size-1.5 rotate-45 bg-gold" />
