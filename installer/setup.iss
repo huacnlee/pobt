@@ -85,7 +85,8 @@ Type: files; Name: "{app}\WebView2Loader.LICENSE.txt"
 Type: filesandordirs; Name: "{app}\.nsh-updater-*"
 
 [Run]
-Filename: "{app}\POBT.exe"; Description: "{cm:LaunchProgram,POBT}"; Flags: nowait postinstall skipifsilent
+; Through the shell, which asks where Windows is set to run POBT as administrator.
+Filename: "{app}\POBT.exe"; Description: "{cm:LaunchProgram,POBT}"; Flags: nowait postinstall skipifsilent shellexec
 
 [CustomMessages]
 RunsAsAdministrator=POBT is running as administrator, so Setup cannot close it. Close POBT, then try again.
