@@ -183,7 +183,8 @@ The art in `assets/ui` and `icon.png` is drawn by scripts (`bun add @resvg/resvg
 2. Publish POBT Pro for that commit, from its private repository (its README's "Releasing"), with the same NSH
    nightly and `--nshs` as POBT's own release: the release `pro-vX.Y.Z`. Do both before the next nightly: a package
    made for another engine, or by another NSH commit (its `engine.json`), stops the release. Publish Pro again as its
-   next iteration then, and run the release again the same day.
+   next iteration then, and run all the jobs of the release again the same day (not only the failed ones: one
+   nightly must package every platform).
 3. Push a tag `vX.Y.Z` on that commit. The Release workflow's first job (`pro`) checks that `pro-vX.Y.Z` is there
    and matches (`scripts/pro-engine.mjs`);
    then it packages Windows, macOS and Linux, each with that Pro package, writes the updater's `latest.json` and its
