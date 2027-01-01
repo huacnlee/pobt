@@ -347,7 +347,7 @@ function Movers(props: { summary: Summary }) {
         <Segmented
           label={t("market.period")}
           value={period()}
-          onChange={(p) => period.set(p)}
+          onChange={(p) => period.set(p as Period)}
           items={[
             { value: "1h", label: t("market.hour") },
             { value: "1d", label: t("market.day") },
@@ -405,7 +405,7 @@ export function Market() {
           <Segmented
             label={t("market.view")}
             value={tab()}
-            onChange={(v) => tab.set(v)}
+            onChange={(v) => tab.set(v as View_)}
             items={[
               { value: "ranking", label: t("market.ranking") },
               { value: "heatmap", label: t("market.heatmap") },

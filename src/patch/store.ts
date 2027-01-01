@@ -56,9 +56,9 @@ function save(list: Kept[]) {
 }
 
 function answer<T>(json: string): T {
-  const value = JSON.parse(json || '{"error":"no answer"}') as T & { error?: string };
-  if (value.error) throw new Error(value.error);
-  return value;
+  const value = JSON.parse(json || '{"error":"no answer"}');
+  if (typeof value === "object" && value !== null && "error" in value && value.error) throw new Error(String(value.error));
+  return value as T;
 }
 
 /** The games kept; the first time, those found where games are often installed. */
@@ -162,5 +162,6 @@ export function resetModConfig(game: Game) {
   saveModConfig(game, defaultConfig(game, MOD_DEFAULTS));
 }
 
-/** The mods of the game in oot the player may style, in the client's language. */
+/** The mods of the game in 
+oot the player may style, in the client's language. */
 export const listMods = async (root: string, language: string) => answer<{ game: Game; units: ModUnit[] }>(await Pob.pricePatchMods(root, language)).units;

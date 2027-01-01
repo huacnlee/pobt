@@ -129,7 +129,7 @@ export function NotesPage() {
             value={mode()}
             onChange={(m) => {
               if (m === "view" && timer) void save();
-              mode.set(m);
+              mode.set(m as Mode);
             }}
             label={w("mode")}
           />

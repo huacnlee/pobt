@@ -221,7 +221,7 @@ export function StashRegex(props: { request: { base?: string; n: number } | null
             <Segmented
               label={rs("title")}
               value={mode()}
-              onChange={(v) => mode.set(v)}
+              onChange={(v) => mode.set(v as MatchMode)}
               items={[
                 { value: "all", label: rs("all") },
                 { value: "any", label: rs("any") },

@@ -186,7 +186,7 @@ export function GemOptimiser(props: { group: number | null; onClose: () => void;
               { value: "link", label: t("gemOptLink") },
             ]}
             value={mode()}
-            onChange={(v) => mode.set(v)}
+            onChange={(v) => mode.set(v as Mode)}
           />
           <Text variant="caption" tone="muted">
             {t("gemOptRankBy")}

@@ -21,10 +21,10 @@ export const pointerAt = (at: Point) => {
   pointer = { x: at.x, y: at.y };
 };
 
-const isRule = (i: MenuItem | undefined) => (i as { type?: string } | undefined)?.type === "separator";
+const isRule = (i: Item) => !!i && "type" in i;
 /** The items there are, with no rule at an end or beside another. */
 function tidy(items: readonly Item[]): MenuItem[] {
-  const there = items.filter((i): i is MenuItem => !!i);
+  const there = items.flatMap((i) => (i ? [i] : []));
   const kept = there.filter((i, n) => !isRule(i) || (n > 0 && !isRule(there[n - 1])));
   while (isRule(kept[kept.length - 1])) kept.pop();
   return isRule(kept[0]) ? kept.slice(1) : kept;
@@ -50,8 +50,8 @@ function Items(props: { items: MenuItem[] }) {
   return (
     <Each of={props.items}>
       {(entry) => {
-        const i = entry() as { label?: string; onSelect?: () => void; disabled?: boolean; checked?: boolean; submenu?: readonly Item[] };
-        if (isRule(entry())) return <MenuSeparator class="mx-1 my-1 h-px bg-border" />;
+        const i = entry();
+        if ("type" in i) return <MenuSeparator class="mx-1 my-1 h-px bg-border" />;
         const label = () => <Text class="flex-1 text-xs text-popover-foreground">{i.label ?? ""}</Text>;
         if (i.submenu) {
           const inner = tidy(i.submenu);

@@ -31,9 +31,9 @@ export const labKept = signal<Kept>({ compasses: {}, last: null, marks: null });
 export const labDay = (at: number) => new Date(at).toISOString().slice(0, 10);
 
 /** What Storage keeps of the compasses: their texts, never their reading. */
-const save = (kept: Kept) => {
+const save = (kept: Kept): void => {
   labKept.set(kept);
-  const compasses = Object.fromEntries(Object.entries(kept.compasses).map(([d, c]) => [d, { text: c.text, day: c.day }]));
+  const compasses = Object.fromEntries(Object.entries(kept.compasses).flatMap(([d, c]) => (c ? [[d, { text: c.text, day: c.day }]] : [])));
   void Storage.setItem(KEY, JSON.stringify({ ...kept, compasses })).catch(() => {});
 };
 
@@ -43,10 +43,12 @@ export function readKept(raw: string, today: string): Kept {
   const k = JSON.parse(raw) as { compasses?: Record<string, { text?: unknown; day?: unknown }>; last?: LabDifficulty | null; marks?: Kept["marks"] };
   const compasses: Kept["compasses"] = {};
   for (const c of Object.values(k.compasses ?? {})) {
-    if (typeof c?.text !== "string" || typeof c.day !== "string") continue;
+    const text = c?.text;
+    const day = c?.day;
+    if (typeof text !== "string" || typeof day !== "string") continue;
     try {
-      const compass = parseCompass(c.text);
-      if ((compass.date ?? c.day) === today) compasses[compass.difficulty] = { compass, text: c.text, day: c.day };
+      const compass = parseCompass(text);
+      if ((compass.date ?? day) === today) compasses[compass.difficulty] = { compass, text, day };
     } catch {
       // a text that does not read is no compass
     }

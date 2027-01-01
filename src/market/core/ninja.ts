@@ -221,7 +221,7 @@ export function detailsUrl(league: string, page: string, slug: string): string {
 /** The divine's chaos price each day, from its own details page. */
 export function divineDays(page: unknown): Map<string, number> {
   const chaos = (page as DetailsPage).pairs.find((p) => p.id === "chaos");
-  return new Map((chaos?.history ?? []).filter((h) => h.rate > 0).map((h) => [h.timestamp.slice(0, 10), h.rate]));
+  return new Map((chaos?.history ?? []).filter((h) => h.rate > 0).map((h): [string, number] => [h.timestamp.slice(0, 10), h.rate]));
 }
 
 /**

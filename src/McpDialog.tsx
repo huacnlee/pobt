@@ -6,7 +6,7 @@ import { Clipboard, type JSX, signal, Text, View } from "nsh";
 import { Pob } from "pobt/native";
 import { appSettings, saveSettings } from "./app-settings";
 import { language } from "./editor/i18n";
-import { Button, Icon, Modal, ModalScroll, Switch, Tabs, toast } from "./ui";
+import { Button, Icon, type IconName, Modal, ModalScroll, Switch, Tabs, toast, type Tone } from "./ui";
 
 type Client = "claude" | "codex" | "other" | "desktop" | "curl";
 
@@ -317,11 +317,11 @@ export function McpDialogHost() {
     if (why) toast(why, "error");
     else toast(strings().added.replace("{client}", name));
   };
-  const status = () => {
+  const status = (): { text: string; tone: Tone; icon: IconName } => {
     const i = info();
-    if (i.listening) return { text: strings().listening, tone: "primary" as const, icon: "circle-check" as const };
-    if (appSettings().mcp === false) return { text: strings().stopped, tone: "muted" as const, icon: "minus" as const };
-    return { text: strings().failed.replace("{error}", i.error), tone: "warning" as const, icon: "triangle-alert" as const };
+    if (i.listening) return { text: strings().listening, tone: "primary", icon: "circle-check" };
+    if (appSettings().mcp === false) return { text: strings().stopped, tone: "muted", icon: "minus" };
+    return { text: strings().failed.replace("{error}", i.error), tone: "warning", icon: "triangle-alert" };
   };
   const tabs = () => (Object.keys(strings().clients) as Client[]).map((value) => ({ value, label: strings().clients[value].label, testID: `mcp-${value}` }));
   const cmd = () => commands(info().url);

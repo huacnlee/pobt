@@ -190,7 +190,7 @@ export function defaultFilters(item: CopiedItem, mods: ModFilter[], o: StartOpti
     fractured: "any",
     split: "any",
     synthesised: "any",
-    influences: Object.fromEntries(item.influences.map((i) => [i, "yes" as Either])),
+    influences: Object.fromEntries(item.influences.map((i): [string, Either] => [i, "yes"])),
     itemLevel: range(base, base ? Math.min(item.itemLevel!, LAST_LEVEL[o.game ?? "poe1"]) : item.itemLevel),
     links: range((item.links ?? 0) >= 5, item.links),
     sockets: range(false, item.sockets),

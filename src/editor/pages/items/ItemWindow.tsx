@@ -68,7 +68,7 @@ export function ItemWindow(props: { request: WindowRequest | null; onClose: () =
       const pick = list ?? button;
       return pick ? { name: pick.name, index: pick.kind === "list" ? pick.sel : undefined, key: JSON.stringify(p.controls) } : null;
     },
-    (src) => popupTip(src.name, src.index).catch(() => ({ lines: [] })),
+    (src) => popupTip(src.name, src.index).catch((): Awaited<ReturnType<typeof popupTip>> => ({ lines: [] })),
   );
 
   const finish = () => {

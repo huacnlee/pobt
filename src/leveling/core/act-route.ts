@@ -142,7 +142,7 @@ export const nextOf = (stations: Station[], here: string | undefined, visited: R
   if (at < 0) return undefined;
   const open = (s: Station) => (s.story || s.gift) && !visited.has(s.id);
   const after = stations[at + 1];
-  if (after && open(after) && after.from === here) return after.id;
+  if (after && open(after) && here !== undefined && after.from === here) return after.id;
   if (!ordered) return stations.slice(at + 1).find(open)?.id;
   const far = Math.max(at, stations.findLastIndex((s) => visited.has(s.id)));
   const town = (s: Station) => s.from === null || stations.some((x) => x.id === s.from && x.town);

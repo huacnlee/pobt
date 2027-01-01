@@ -168,7 +168,8 @@ export const hasLast = (facts: Facts | undefined, id: string) => !!facts?.areas[
 /** What kind of place an area is: what its medallion shows. */
 export type AreaKind = "town" | "trial" | "boss" | "waypoint" | "plain";
 export function areaKind(campaign: Campaign, facts: Facts | undefined, id: string): AreaKind {
-  const [a, f] = [campaign.areas[id], facts?.areas[id]];
+  const a = campaign.areas[id];
+  const f = facts?.areas[id];
   return a.town ? "town" : f?.trial ? "trial" : f?.bosses?.length ? "boss" : a.wp ? "waypoint" : "plain";
 }
 

@@ -67,8 +67,8 @@ export function imageUses(data: ArtData, m: TreeModel, scale: number, shift?: As
     const { dx, dy } = shifted(m.byId.get(c[0]!)?.ascendancy);
     const line = c[2] === 0;
     const set = c[line ? 10 : 17] ?? 0;
-    const states = data.connArt[set * 10 + c[2]!] ?? [];
-    states.forEach((s, state) => {
+    const states = data.connArt[set * 10 + c[2]!];
+    states?.forEach((s, state) => {
       const p = s ? pixels(s) : undefined;
       if (!p) return;
       // its quad, as drawConnector lays it: a line repeats along U

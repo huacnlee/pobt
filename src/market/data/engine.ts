@@ -502,7 +502,7 @@ async function save(view: MarketView, snapshot: Snapshot, trades: Map<string, Tr
   const next: typeof memory = {
     summary: summarize(view),
     opportunities: { ...head, opportunities: view.opportunities, cycles: view.cycles },
-    rows: new Map(KINDS.map((kind) => [kind, { ...head, kind, rows: rowsFor(view, kind) }])),
+    rows: new Map(KINDS.map((kind): [Kind, RowsFile] => [kind, { ...head, kind, rows: rowsFor(view, kind) }])),
     trades: Object.fromEntries([...trades].map(([id, t]) => [id, t.days])),
   };
   await writeJson(file("summary.json"), next.summary);
@@ -540,7 +540,7 @@ export const rows = (kind: Kind) => kept(() => memory.rows.get(kind), `rows-${ki
 const trades = () => kept(() => memory.trades, "trades.json", (v: Record<string, TradeDay[]>) => (memory.trades = v));
 
 /** The kind a row id is of, from its poe.ninja page. */
-const KIND_OF = new Map(sources("").map((s) => [s.page, s.kind]));
+const KIND_OF = new Map(sources("").map((s): [string, Kind] => [s.page, s.kind]));
 
 /**
  * One item: its row, its days (the local history once it holds three; before that, the details page's days for an

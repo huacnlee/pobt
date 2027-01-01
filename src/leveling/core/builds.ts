@@ -140,7 +140,9 @@ export interface MainSkill extends Only {
 /** The passives a character has by a stage's end as the guide's author took them, every one by its id in the tree: those
  * the stage before had, then the stage's own in the order the author takes them. Not the class's start, nor the ascendancy's. The guide's way, what it refunds and its points are what differs from one stage to
  * the next. A list alone: `nodes` with none of the rest (the build-guide skill's tree-of.mjs makes it of the author's files). */
-export type StageTree = number[] | {
+export type StageTree = number[] | FullTree;
+/** `StageTree` with what its author says besides the passives. */
+export interface FullTree {
   /** Those of both weapon sets. */
   nodes: number[];
   /** Path of Exile 2: those each weapon set has alone. */
@@ -153,8 +155,10 @@ export type StageTree = number[] | {
   unordered?: true;
   /** Said with the stage's points: where they go, when the tree does not show it (a cluster jewel's passives). */
   note?: Words;
-};
-export const treeOf = (t: StageTree) => (Array.isArray(t) ? { nodes: t } : t);
+}
+export const treeOf = (t: StageTree): FullTree => (Array.isArray(t) ? { nodes: t } : t);
+/** What each weapon set has alone, where none is said. */
+const NO_SETS: [number[], number[]] = [[], []];
 /** From here on the ids are of the passives cluster jewels add, which the game's tree does not have. */
 export const CLUSTER = 65536;
 
@@ -624,7 +628,7 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
       }
       const same = (a: Iterable<number>, z: Iterable<number>) => [...a].sort().join() === [...z].sort().join();
       const spent = (route.masteries.start[s.id] ?? []).map((m) => m[0]);
-      if (!same([...had, ...spent], nodes.filter((id) => id < CLUSTER && !route.clusters?.[s.id]?.includes(id))) || !(route.sets?.start[s.id] ?? [[], []]).every((x, n) => same(x, sets?.[n] ?? []))) say(s.id, "another tree than builds-ref.json was made of (run scripts/leveling-builds.mjs)");
+      if (!same([...had, ...spent], nodes.filter((id) => id < CLUSTER && !route.clusters?.[s.id]?.includes(id))) || !(route.sets?.start[s.id] ?? NO_SETS).every((x, n) => same(x, sets?.[n] ?? []))) say(s.id, "another tree than builds-ref.json was made of (run scripts/leveling-builds.mjs)");
     }
     for (const v of variantsOf(b)) {
       const links = shownIn(s.links, v);
@@ -638,8 +642,8 @@ export function faultsOf(b: Build, refs: GameRef, campaign: Campaign, terms: Ter
       if (!theirs && !shownIn(s.ready?.have ?? [], v).length) say(s.id, `ready: none in the variant ${v}`);
       const turned = b.ascend.filter((a) => b.stages.findIndex((x) => x.id === a.stage) <= i).flatMap((a) => a.names.flatMap((n) => refs.passives[n]!.stats));
       const most = SET_POINTS + turned.reduce((n, l) => n + Number(/^(\d+) Passive Skill Points become Weapon Set Skill Points$/.exec(l)?.[1] ?? 0), 0);
-      const points = b.stages.slice(0, i + 1).reduce((n, x) => n + route.taken[v][x.id]!.length - (route.refunded[v][x.id]?.length ?? 0), route.masteries[v][s.id]?.length ?? 0) + Math.max(0, ...(route.sets?.[v][s.id] ?? []).map((x) => x.length)) + (route.clusters?.[s.id]?.length ?? 0);
-      for (const [n, x] of (route.sets?.[v][s.id] ?? []).entries()) if (x.length > most) say(s.id, `${v}: ${x.length} passives of weapon set ${n + 1}, a character has ${most} points for each`);
+      const points = b.stages.slice(0, i + 1).reduce((n, x) => n + route.taken[v][x.id]!.length - (route.refunded[v][x.id]?.length ?? 0), route.masteries[v][s.id]?.length ?? 0) + Math.max(0, ...(route.sets?.[v][s.id] ?? NO_SETS).map((x) => x.length)) + (route.clusters?.[s.id]?.length ?? 0);
+      for (const [n, x] of (route.sets?.[v][s.id] ?? NO_SETS).entries()) if (x.length > most) say(s.id, `${v}: ${x.length} passives of weapon set ${n + 1}, a character has ${most} points for each`);
       // some passives of the ascendancies give a point
       const given = route.ascended[s.id]!.flatMap((id) => route.way[id]?.stats ?? Object.values(refs.passives).find((p) => p.node === id)?.stats ?? []).reduce((n, l) => n + Number(/^Grants (\d+) Passive Skill Points?$/.exec(l)?.[1] ?? 0), 0);
       const all = s.to - 1 + QUEST_POINTS[b.game] + given;
@@ -703,7 +707,7 @@ export function notesOf(b: Build, refs: GameRef, campaign: Campaign): string[] {
   if (!route) return early;
   const named = new Set(b.stages.flatMap((s) => s.passives.flatMap((p) => p.names)));
   return [...early, ...b.stages.flatMap((s) => {
-    const taken = new Set([...route.taken.start[s.id]!, ...(route.sets?.start[s.id] ?? []).flat()]);
+    const taken = new Set([...route.taken.start[s.id]!, ...(route.sets?.start[s.id] ?? NO_SETS).flat()]);
     const passed = [...taken].flatMap((id) => route.way[id]?.name ?? []).filter((n) => !named.has(n));
     const said = s.passives.flatMap((p) => p.drop ?? []);
     const gone = (route.refunded.start[s.id] ?? []).flatMap((id) => route.way[id]?.name ?? Object.entries(refs.passives).find(([, p]) => p.node === id)?.[0] ?? []).filter((n) => !said.includes(n));

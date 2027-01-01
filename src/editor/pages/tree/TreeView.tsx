@@ -5,7 +5,7 @@
 // tree dimmed round a search's matches, the light of what was just taken) is a number the drawing reads, never a
 // recording again.
 import { displays } from "nsh/desktop";
-import { type AnimatedNode, Canvas, computed, type CanvasRenderingContext2D, createAnimatedValue, effect, gpuView, OffscreenCanvas, cleanup, pixelRatio, platform, reduceMotion, resource, Scroll, signal, token, untracked, View } from "nsh";
+import { type AnimatedNode, Canvas, computed, type CanvasRenderingContext2D, createAnimatedValue, effect, gpuView, OffscreenCanvas, cleanup, pixelRatio, platform, reduceMotion, resource, Scroll, signal, token, untracked, View, type ViewStyle } from "nsh";
 import { GameTip, later, Peek, Text, ZoomControls } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
@@ -17,7 +17,8 @@ import { artNodes, type AscShift, connectorsOf, type Edge, edgeKey, nodeAt, type
 import { fitView, type Place, pobScale as scaleAt, shows, toTree as treePoint, zoomAbout as zoomed, zoomLimits } from "./view";
 import { brackets, type Differences, differences, embers, gems, light, reach } from "./glyphs";
 import { circles, drawWeaponSets, edgePath } from "./marks";
-import { Recorder, type Scene, type Width } from "./record";
+import { CanvasPen, type Pen } from "./canvas-pen";
+import { Recorder, type Scene } from "./record";
 import { wheelAction } from "./wheel";
 import { tt } from "./strings";
 import { benchSeconds, DRAG_LAP, DRAG_RADIUS, MAX_LEVEL, runTreeBench, WHEEL_MS } from "./bench";
@@ -119,10 +120,6 @@ const ON_GPU = !ON_WEB && platform.os === "windows";
 /** How long the GPU's first frame is waited for, in ms, before the canvas draws the tree instead; counted from when
  * the page is idle, as opening a build may hold it for seconds. */
 const GPU_WAIT = 6000;
-
-/** The width of a line: `screen` points and `world` tree units, as what is drawn on takes it. */
-type Across = (screen: number, world?: number) => AnimatedNode;
-const recorded = ((screen: number, world = 0): Width => ({ screen, world })) as unknown as Across;
 
 /** Resolves once the images `urls` are decoded, in NSH's cache: a canvas drawing one then has it at once, where it shows
  * nothing of an image until it has loaded. */
@@ -236,7 +233,7 @@ export function TreeView(props: TreeViewProps) {
     if (Math.abs(view.s / at.s - 1) > 1e-6 || far || !covered()) lay();
   };
   /** The sheet as the view has it now: its corner, and how much it is stretched, following the animated values. */
-  const laid = (at: Place & { mx: number; my: number }) => {
+  const laid = (at: Place & { mx: number; my: number }): ViewStyle["transform"] => {
     const k = scale.div(at.s);
     return [{ translateX: panX.add(at.mx).sub(k.mul(at.x + at.mx)) }, { translateY: panY.add(at.my).sub(k.mul(at.y + at.my)) }, { scale: k }];
   };
@@ -269,18 +266,17 @@ export function TreeView(props: TreeViewProps) {
     const at = props.shown === false || !size.width ? undefined : { ...view, ...size, ratio: pixelRatio() };
     return detailOf(art.data, uses.of, at);
   };
-  /** `art` drawn with the copies chosen for it; before any are, the view's as it is. */
-  const detailed = (m: TreeModel, art: Art): Art => {
-    let kept = detail();
-    if (kept?.data !== art.data) {
-      // the first drawing's stays until another is chosen, whichever canvas draws meanwhile
-      if (first?.data !== art.data) first = { data: art.data, of: untracked(() => wanted(m, art)) };
-      kept = first;
-    }
-    return { ...art, detail: kept.of };
-  };
   /** The copies the first drawing of an art was made with. */
   let first: { data: Art["data"]; of: Detail } | undefined;
+  /** `art` drawn with the copies chosen for it; before any are, the view's as it is. */
+  const detailed = (m: TreeModel, art: Art): Art => {
+    const chosen = detail();
+    if (chosen && chosen.data === art.data) return { ...art, detail: chosen.of };
+    // the first drawing's stays until another is chosen, whichever canvas draws meanwhile
+    const kept = first && first.data === art.data ? first : { data: art.data, of: untracked(() => wanted(m, art)) };
+    first = kept;
+    return { ...art, detail: kept.of };
+  };
   let choosing = 0;
   const choose = async () => {
     const m = props.model;
@@ -530,13 +526,13 @@ export function TreeView(props: TreeViewProps) {
   // `save → translate(pan) → scale(zoom) → … → restore` reads, and NSH moves its tiles (line widths follow the zoom
   // through `inv`, shown once the zoom rests).
   /** Draws `draw` shifted where the build's ascendancy is shown, when `asc` is it. */
-  const atAsc = (cx: CanvasRenderingContext2D, asc: string | undefined, draw: () => void) => shiftedFor(cx, props.ascShift, asc, draw);
+  const atAsc = (cx: Pen, asc: string | undefined, draw: () => void) => shiftedFor(cx, props.ascShift, asc, draw);
 
   /** Draws the tree; `at`: for one place of the view, not following it, and only what is on the sheet there. */
   const drawTree = (cx: CanvasRenderingContext2D, at?: Place & { width: number; height: number; mx: number; my: number }) => {
     const m = props.model;
     if (!m) return;
-    const across: Across = at ? ((screen: number, world = 0) => screen / at.s + world) as unknown as Across : width;
+    const pen = new CanvasPen(cx, at ? (screen, world) => screen / at.s + world : width);
     cx.save();
     if (at) {
       cx.translate(at.x + at.mx, at.y + at.my);
@@ -549,9 +545,9 @@ export function TreeView(props: TreeViewProps) {
     const art = props.art;
     if (art) {
       drawn = new Set();
-      drawArt(cx, m, { ...detailed(m, art), drawn }, at && { x0: (-at.x - at.mx) / at.s, y0: (-at.y - at.my) / at.s, x1: (at.width + at.mx - at.x) / at.s, y1: (at.height + at.my - at.y) / at.s }, across);
-    } else drawPlain(cx, m, across);
-    if (props.weaponSets) drawWeaponSets(cx, m, props.alloc, props.weaponSets, across);
+      drawArt(pen, m, { ...detailed(m, art), drawn }, at && { x0: (-at.x - at.mx) / at.s, y0: (-at.y - at.my) / at.s, x1: (at.width + at.mx - at.x) / at.s, y1: (at.height + at.my - at.y) / at.s });
+    } else drawPlain(pen, m);
+    if (props.weaponSets) drawWeaponSets(pen, m, props.alloc, props.weaponSets);
     cx.restore();
   };
 
@@ -567,7 +563,7 @@ export function TreeView(props: TreeViewProps) {
   };
 
   /** `box`: draws only what is within it. */
-  const drawArt = (cx: CanvasRenderingContext2D, m: TreeModel, art: Art, box: Box | undefined, across: Across) => {
+  const drawArt = (cx: Pen, m: TreeModel, art: Art, box: Box | undefined) => {
     const part = box && within(boxesOf(m, art), art.data, box);
     const alloc = props.alloc;
     const tint = props.tint;
@@ -585,7 +581,7 @@ export function TreeView(props: TreeViewProps) {
       under: () => {
         const power = props.power;
         if (power?.size) embers(cx, [...power].flatMap(([id, v]) => { const n = m.byId.get(id); return n && !alloc.has(id) ? [{ n, power: v }] : []; }), EMBERS.map((c) => token(c)));
-        light(cx, m.edges.filter((e) => alloc.has(e.a) && alloc.has(e.b)), token("gold"), across);
+        light(cx, m.edges.filter((e) => alloc.has(e.a) && alloc.has(e.b)), token("gold"));
       },
       // a node's base art, in its colour where POB tints it
       base: (id, sprite, x, y) => {
@@ -599,7 +595,7 @@ export function TreeView(props: TreeViewProps) {
     });
 
     // jewel radius rings (drawJewelRadius), tinted 0.7, drawn still where POB turns them slowly
-    cx.globalAlpha = 0.7;
+    cx.setAlpha(0.7);
     for (const j of props.jewels) {
       const [, , ring, outer, inner, x, y] = j;
       if (!ring) continue;
@@ -630,26 +626,26 @@ export function TreeView(props: TreeViewProps) {
         turned(`${ring}2`, outer, 0.7);
       }
     }
-    cx.globalAlpha = 1;
+    cx.setAlpha(1);
   };
 
   const jewelsById = () => new Map(props.jewels.map((j) => [j[0], j] as const));
 
   // without POB's art (until it has loaded): lines, arcs and circles
-  const drawPlain = (cx: CanvasRenderingContext2D, m: TreeModel, across: Across) => {
+  const drawPlain = (cx: Pen, m: TreeModel) => {
     const alloc = props.alloc;
     const on: Edge[] = [];
     const off: Edge[] = [];
     for (const e of m.edges) (alloc.has(e.a) && alloc.has(e.b) ? on : off).push(e);
-    for (const [list, colour, w] of [
-      [off, token("muted-foreground"), across(1.5, 8)],
-      [on, token("primary"), across(2, 14)],
+    for (const [list, colour, screen, world] of [
+      [off, token("muted-foreground"), 1.5, 8],
+      [on, token("primary"), 2, 14],
     ] as const) {
       if (!list.length) continue;
       cx.beginPath();
       for (const e of list) edgePath(cx, e);
-      cx.strokeStyle = colour;
-      cx.lineWidth = w;
+      cx.setStroke(colour);
+      cx.setWidth(screen, world);
       cx.stroke();
     }
     const nodes = m.nodes.filter((n) => n.kind !== "classStart" && n.kind !== "ascStart");
@@ -657,10 +653,10 @@ export function TreeView(props: TreeViewProps) {
       const list = nodes.filter((n) => alloc.has(n.id) === lit);
       if (!list.length) continue;
       circles(cx, list);
-      cx.fillStyle = lit ? token("primary") : token("card");
+      cx.setFill(lit ? token("primary") : token("card"));
       cx.fill();
-      cx.strokeStyle = lit ? token("primary") : token("muted-foreground");
-      cx.lineWidth = across(1, 4);
+      cx.setStroke(lit ? token("primary") : token("muted-foreground"));
+      cx.setWidth(1, 4);
       cx.stroke();
     }
     // node power and trees compared: POB's colours filled in
@@ -670,7 +666,7 @@ export function TreeView(props: TreeViewProps) {
         const c = tint.get(n.id);
         if (!c) continue;
         circles(cx, [n], -2);
-        cx.fillStyle = c;
+        cx.setFill(c);
         cx.fill();
       }
     }
@@ -683,7 +679,7 @@ export function TreeView(props: TreeViewProps) {
     const m = props.model;
     if (!m || onGpu() !== false) return;
     // the dimmed tree: the background's colour over it, below its marks
-    cx.globalAlpha = dim as unknown as number;
+    cx.globalAlpha = dim;
     cx.fillStyle = token("background");
     cx.fillRect(0, 0, canvasSize().width, canvasSize().height);
     cx.globalAlpha = 1;
@@ -691,11 +687,12 @@ export function TreeView(props: TreeViewProps) {
     cx.scale(scale, scale);
     cx.lineCap = "round";
     const art = props.art && detailed(m, props.art);
-    paintNotes(cx, m, art, width);
-    paintMarks(cx, m, art, width);
-    paintFlare(cx, width, (alpha) => glow.mul(alpha) as unknown as number);
+    const pen = new CanvasPen(cx, width);
+    paintNotes(pen, m, art);
+    paintMarks(pen, m, art);
+    paintFlare(new CanvasPen(cx, width, glow));
   };
-  const paintMarks = (cx: CanvasRenderingContext2D, m: TreeModel, art: Art | undefined, width: Across) => {
+  const paintMarks = (cx: Pen, m: TreeModel, art: Art | undefined) => {
     const hovered = props.hovered;
     const alloc = props.alloc;
 
@@ -719,8 +716,8 @@ export function TreeView(props: TreeViewProps) {
       if (plainEdges.length) {
         cx.beginPath();
         for (const e of plainEdges) edgePath(cx, e);
-        cx.strokeStyle = token("primary");
-        cx.lineWidth = width(2, 14);
+        cx.setStroke(token("primary"));
+        cx.setWidth(2, 14);
         cx.stroke();
       }
       const plainNodes: PlacedNode[] = [];
@@ -737,8 +734,8 @@ export function TreeView(props: TreeViewProps) {
       }
       if (plainNodes.length) {
         circles(cx, plainNodes, 6);
-        cx.strokeStyle = token("primary");
-        cx.lineWidth = width(1.5, 6);
+        cx.setStroke(token("primary"));
+        cx.setWidth(1.5, 6);
         cx.stroke();
       }
     }
@@ -748,18 +745,18 @@ export function TreeView(props: TreeViewProps) {
       const set = new Set(props.hoverDepends);
       cx.beginPath();
       for (const e of m.edges) if (set.has(e.a) && set.has(e.b)) edgePath(cx, e);
-      cx.strokeStyle = token("destructive");
-      cx.globalAlpha = 0.7;
-      cx.lineWidth = width(2, 12);
+      cx.setStroke(token("destructive"));
+      cx.setAlpha(0.7);
+      cx.setWidth(2, 12);
       cx.stroke();
       circles(
         cx,
         props.hoverDepends.map((id) => m.byId.get(id)).filter((n): n is PlacedNode => !!n),
         4,
       );
-      cx.lineWidth = width(1.5, 8);
+      cx.setWidth(1.5, 8);
       cx.stroke();
-      cx.globalAlpha = 1;
+      cx.setAlpha(1);
     }
 
     const h = hovered !== null ? m.byId.get(hovered) : undefined;
@@ -772,8 +769,8 @@ export function TreeView(props: TreeViewProps) {
         if (overlay) drawSprite(cx, art, overlay, h.x, h.y);
       } else if (!art || !s) {
         circles(cx, [h], 14);
-        cx.strokeStyle = token("foreground");
-        cx.lineWidth = width(2, 4);
+        cx.setStroke(token("foreground"));
+        cx.setWidth(2, 4);
         cx.stroke();
       }
       // a hovered socket shows the jewel radii, in POB's colours (data, not the app's)
@@ -782,8 +779,8 @@ export function TreeView(props: TreeViewProps) {
           if (inner !== 0) continue;
           cx.beginPath();
           cx.arc(h.x, h.y, outer, 0, TAU);
-          cx.strokeStyle = colour.replace(/^\^x/, "#");
-          cx.lineWidth = width(1.5, 6);
+          cx.setStroke(colour.replace(/^\^x/, "#"));
+          cx.setWidth(1.5, 6);
           cx.stroke();
         }
       }
@@ -792,7 +789,7 @@ export function TreeView(props: TreeViewProps) {
 
   // what is said of the tree besides the pointer's: a search's matches, bright over the dimmed tree and each in a diamond
   // bracket; what the tree compared takes differently; the passives of the most power
-  const paintNotes = (cx: CanvasRenderingContext2D, m: TreeModel, art: Art | undefined, width: Across) => {
+  const paintNotes = (cx: Pen, m: TreeModel, art: Art | undefined) => {
     const alloc = props.alloc;
     const found = [...props.matches].flatMap((id) => m.byId.get(id) ?? []);
     if (art) {
@@ -803,57 +800,57 @@ export function TreeView(props: TreeViewProps) {
         drawSprite(cx, art, alloc.has(n.id) ? s.frameOn : s.frameOff, n.x, n.y);
       }
     }
-    brackets(cx, found.filter((n) => n.id !== props.match), token("gold"), width);
+    brackets(cx, found.filter((n) => n.id !== props.match), token("gold"));
     const at = props.match === undefined ? undefined : m.byId.get(props.match);
-    if (at) brackets(cx, [at], token("gold"), width, true);
-    if (props.differences) differences(cx, m.byId, props.differences, { theirs: token("gold"), ours: token("destructive"), changed: token("foreground") }, width);
+    if (at) brackets(cx, [at], token("gold"), true);
+    if (props.differences) differences(cx, m.byId, props.differences, { theirs: token("gold"), ours: token("destructive"), changed: token("foreground") });
     const best = (props.best ?? []).flatMap((id) => m.byId.get(id) ?? []);
     if (best.length) {
-      brackets(cx, best, token("trim-hi"), width);
-      gems(cx, best.map((n, i) => [n.x, n.y - reach(n) - 40, 62 - i * 8]), token("gold"), width);
+      brackets(cx, best, token("trim-hi"));
+      gems(cx, best.map((n, i) => [n.x, n.y - reach(n) - 40, 62 - i * 8]), token("gold"));
     }
   };
-  /** What was just taken, or gone to; `strength`: an alpha of it as it fades. */
-  const paintFlare = (cx: CanvasRenderingContext2D, width: Across, strength: (alpha: number) => number) => {
+  /** What was just taken, or gone to: `cx` fades it. */
+  const paintFlare = (cx: Pen) => {
     const { nodes, edges, match } = flared();
-    light(cx, edges, token("gold"), width, strength);
+    light(cx, edges, token("gold"));
     if (nodes.length) {
-      cx.strokeStyle = token("gold");
+      cx.setStroke(token("gold"));
       for (const [grow, w, alpha] of [[26, 44, 0.25], [8, 14, 0.8]] as const) {
-        cx.globalAlpha = strength(alpha);
+        cx.setAlpha(alpha);
         circles(cx, nodes, grow);
-        cx.lineWidth = width(0, w);
+        cx.setWidth(0, w);
         cx.stroke();
       }
     }
     if (match) {
-      cx.globalAlpha = strength(0.55);
-      gems(cx, [[match.x, match.y, reach(match)]], token("gold"), width);
+      cx.setAlpha(0.55);
+      gems(cx, [[match.x, match.y, reach(match)]], token("gold"));
     }
-    cx.globalAlpha = 1;
+    cx.setAlpha(1);
   };
 
   /** Apart from `onGpu`, so the GPU's first frame has nothing recorded again. */
   const onCanvas = computed(() => onGpu() === false);
   /** Recordings for the GPU. A hidden page's stays as it was. */
-  const record = (draw: (cx: CanvasRenderingContext2D, m: TreeModel, art: Art | undefined) => void) =>
+  const record = (draw: (cx: Pen, m: TreeModel, art: Art | undefined) => void) =>
     computed<Scene>((before) => {
       const m = props.model;
       if (onCanvas() || !m || (props.shown === false && before)) return before ?? { images: [], items: [] };
       const art = props.art;
       const copies = new Map(art?.data.images.map((img, i) => [art.urls[i]!, img.smaller]));
       const cx = new Recorder((url) => copies.get(url));
-      draw(cx as unknown as CanvasRenderingContext2D, m, art);
+      draw(cx, m, art);
       return cx.scene();
     });
   const scene = record((cx, m, art) => {
-    if (art) drawArt(cx, m, art, undefined, recorded);
-    else drawPlain(cx, m, recorded);
-    if (props.weaponSets) drawWeaponSets(cx, m, props.alloc, props.weaponSets, recorded);
+    if (art) drawArt(cx, m, art, undefined);
+    else drawPlain(cx, m);
+    if (props.weaponSets) drawWeaponSets(cx, m, props.alloc, props.weaponSets);
   });
-  const notes = record((cx, m, art) => paintNotes(cx, m, art, recorded));
-  const marks = record((cx, m, art) => paintMarks(cx, m, art, recorded));
-  const flare = record((cx) => paintFlare(cx, recorded, (alpha) => alpha));
+  const notes = record((cx, m, art) => paintNotes(cx, m, art));
+  const marks = record((cx, m, art) => paintMarks(cx, m, art));
+  const flare = record((cx) => paintFlare(cx));
 
   /** The GPU's picture is as large as the largest screen, and the view shows its part of it. NSH stretches the last
    * frame over a new size until the next is out, which would squash the tree at each step of a window being resized:
