@@ -1,0 +1,44 @@
+# Temporary: the headless tests on QuickJS and on nshs, with the CLI of an NSH commit built as a nightly. Lives on this
+# branch only.
+name: nshs e2e
+on:
+  push:
+    branches: ["agent/T-J1413-e2e"]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        flag: ["", "--nshs"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      REV: a05513ece731e85d7f22b6aec32a6bbcdb13f023
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get update
+          sudo apt-get install -y clang libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+          df -h /
+      - name: Build the CLI
+        run: |
+          git init -q ../nsh && cd ../nsh
+          git fetch -q --depth 1 https://github.com/longbridge/nsh "$REV" && git checkout -q FETCH_HEAD
+          NSH_CHANNEL=nightly CARGO_PROFILE_RELEASE_LTO=off cargo build --release --locked -p nsh-cli
+          mkdir -p ../dist/bin && cp target/release/nsh ../dist/bin/ && cd .. && rm -rf nsh
+          dist/bin/nsh --version
+          echo "$PWD/dist/bin" >> "$GITHUB_PATH"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/fetch-pob.mjs latest "$RUNNER_TEMP/pob" --builds
+          node scripts/fetch-pob.mjs latest "$RUNNER_TEMP/pob2" --builds --poe2
+          echo "POB_DIR=$RUNNER_TEMP/pob" >> "$GITHUB_ENV"
+          echo "POB2_DIR=$RUNNER_TEMP/pob2" >> "$GITHUB_ENV"
+      - run: nsh test ${{ matrix.flag }} -j 2
+      - if: always() && matrix.flag != ''
+        run: nsh package --nshs --target linux -o out && find out -maxdepth 3 | head
