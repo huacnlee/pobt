@@ -6,7 +6,7 @@ import { Clipboard, computed, resource, signal, View } from "nsh";
 import { Button, Card, confirm, Field, IconButton, Input, Modal, Select, Text, TextArea, toast } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { page } from "../../BuildEditor";
-import { t, tr } from "../../i18n";
+import { type StringKey, t, tr } from "../../i18n";
 import { build, change, pob } from "../../session";
 
 type SceneSet = { index: number; title: string; active: boolean; changed: number; level?: number };
@@ -20,7 +20,7 @@ type Applied = { applied: string[]; dropped: string[] };
 /** A scene as POBT exports it: POB's option ids and values only. */
 type SceneJson = { pobtConfigScene: 1; title: string; options: Record<string, unknown> };
 
-const PRESET_NAME: Record<string, Parameters<typeof t>[0]> = {
+const PRESET_NAME: Record<string, StringKey> = {
   dummy: "scenePresetDummy",
   mapping: "scenePresetMapping",
   boss: "scenePresetBoss",

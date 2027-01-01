@@ -80,7 +80,8 @@ export function trAtlas(text: string | undefined | null): string {
 /** The keys of words added at run time (`addStrings`): POBT Pro declares its own here, by augmenting this module. */
 export interface ExtraKeys {}
 
-type PobtKey = keyof (typeof POBT_STRINGS)["en"] | keyof ExtraKeys;
+/** What `t` takes. */
+export type StringKey = keyof (typeof POBT_STRINGS)["en"] | keyof ExtraKeys;
 
 /** Words added at run time (POBT Pro's pages), by language as POBT_STRINGS: `t` finds them after POBT's own. */
 const added: Record<string, Record<string, string>> = {};
@@ -91,7 +92,7 @@ export function addStrings(table: Record<string, Record<string, string>>) {
 }
 
 /** What POBT says itself, in the language in use; reactive. */
-export function t(key: PobtKey): string {
+export function t(key: StringKey): string {
   const lang = language();
   const own = POBT_STRINGS as Record<string, Record<string, string> | undefined>;
   return (lang && (own[lang]?.[key] || added[lang]?.[key])) || own.en?.[key] || added.en?.[key] || key;

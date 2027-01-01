@@ -181,14 +181,17 @@ The art in `assets/ui` and `icon.png` is drawn by scripts (`bun add @resvg/resvg
    "Unreleased" section to `## X.Y.Z — <date>` and start an empty one above it; push it to `main`. The release's
    notes on GitHub are that section of both files (the workflow stops without them).
 2. Publish POBT Pro for that commit, from its private repository (its README's "Releasing"), with the same NSH
-   nightly and `--nshs` as POBT's own release: the release `pro-vX.Y.Z`. Do both before the next nightly.
-3. Push a tag `vX.Y.Z` on that commit. The Release workflow's first job (`pro`) checks that `pro-vX.Y.Z` is there;
+   nightly and `--nshs` as POBT's own release: the release `pro-vX.Y.Z`. Do both before the next nightly: a package
+   made for another engine, or by another NSH commit (its `engine.json`), stops the release. Publish Pro again as its
+   next iteration then, and run the release again the same day.
+3. Push a tag `vX.Y.Z` on that commit. The Release workflow's first job (`pro`) checks that `pro-vX.Y.Z` is there
+   and matches (`scripts/pro-engine.mjs`);
    then it packages Windows, macOS and Linux, each with that Pro package, writes the updater's `latest.json` and its
    signature, and publishes the GitHub release; installed apps update from it. Each build's number is its version's
    times 1000 (0.8.1: 801000).
 
 A tagged release never ships without POBT Pro: if Pro is not published, the release stops; run it again once Pro is
-there. Run by hand, the workflow builds without Pro and says so.
+there. Run by hand, the workflow builds without Pro when there is none, or none that matches, and says so.
 
 The Release workflow never builds POBT Pro (its code is private): it downloads what POBT Pro's repository published on
 `pro-vX.Y.Z` (the package, its manifest and the manifest's signature), checks that the manifest names that package
