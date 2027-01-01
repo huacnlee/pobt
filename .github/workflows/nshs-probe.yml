@@ -17,3 +17,5 @@ jobs:
           version: nightly
       - working-directory: .
         run: nsh build --nshs
+      - run: nsh test
+        if: always()
