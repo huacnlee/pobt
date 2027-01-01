@@ -5,7 +5,7 @@
 import { effect, locale, signal } from "nsh";
 import { t } from "nsh/i18n";
 import { tencentLeagueIn } from "../../editor/leagues";
-import ninjaNames from "../../editor/ninja/data/names.zh-CN.json";
+import ninjaNames from "../../editor/ninja/data/names-zh-CN";
 import namesUrl from "./names.zh-CN.json?url";
 
 export { t };

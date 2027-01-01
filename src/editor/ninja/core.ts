@@ -167,7 +167,7 @@ export function readNinjaMessage(data: string): NinjaCharacter | null {
   };
 }
 
-/** A game's classes, ascendancies and leagues in a language (`data/names.zh-CN.json`, `scripts/ninja-names.mjs`). */
+/** A game's classes, ascendancies and leagues in a language (`data/names-zh-CN.ts`, `scripts/ninja-names.mjs`). */
 export type NinjaWords = { classes: Record<string, string>; leagues: Record<string, string> };
 
 /** The words of the ways a league is played, which poe.ninja puts before its name ("HC SSF Covens"). */

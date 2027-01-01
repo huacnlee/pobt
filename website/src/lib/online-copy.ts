@@ -1,5 +1,5 @@
 // The words of POBT in the browser on the site (lib/online.ts): how to begin, the samples.
-import names from "../../../src/editor/ninja/data/names.zh-CN.json";
+import names from "../../../src/editor/ninja/data/names-zh-CN";
 import list from "../../../web/samples.json";
 import type { Language } from "./copy";
 

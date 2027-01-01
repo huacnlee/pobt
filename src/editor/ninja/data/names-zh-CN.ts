@@ -1,4 +1,8 @@
-{
+// The classes, ascendancies and leagues of each game in Tencent's Simplified Chinese: made by scripts/ninja-names.mjs.
+// A module, not JSON: nshs 0.0.2 stops compiling at a JSON file whose text is not ASCII.
+type Words = { classes: Record<string, string>; leagues: Record<string, string> };
+
+const names: Record<"poe1" | "poe2", Words> = {
   "poe1": {
     "classes": {
       "Marauder": "野蛮人",
@@ -93,4 +97,6 @@
       "Conquerors of Wraeclast": "瓦尔克拉斯征服者"
     }
   }
-}
+};
+
+export default names;
