@@ -1,7 +1,7 @@
 // An item in a list of the Items page (the stash, the databases, a slot's choices): its picture whole on a dark
 // setting, its name in its rarity's colour, its base; pointed at, its card, with the item it would replace beside it;
 // dragged, its picture follows the pointer to a slot.
-import { type JSX, Text as RawText, View } from "nsh";
+import { type JSX, Keyboard, Text as RawText, View } from "nsh";
 import { Button } from "nsh/base";
 import { Text, WASH } from "../../../ui";
 import { GameArt } from "../../art";
@@ -34,7 +34,11 @@ export function ItemRow(props: {
   testID?: string;
 }) {
   const rarity = () => rarityOf(props.item.rarity);
-  const press = twice(() => props.onPress(), () => (props.onOpen ?? props.onPress)());
+  const choose = twice(() => props.onPress(), () => (props.onOpen ?? props.onPress)());
+  const press = () => {
+    Keyboard.dismiss(); // Mod+V then pastes an item, not text into the search
+    choose();
+  };
   return (
     <ItemHover id={props.still ? undefined : props.item.id} db={props.db} rarity={rarity()} slot={props.slot} against={props.against}>
       <View

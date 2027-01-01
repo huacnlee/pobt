@@ -274,3 +274,18 @@ test("opens a build's file dropped on the editor", async () => {
   await app.dropFiles("text:Total Life", [file]);
   await app.waitUntil(() => app.texts().some((t) => t.includes("107 / 123")), { timeout: 30000 });
 });
+
+test("a press on a match, an item or the tree ends typing, so the page's keys work", async () => {
+  const app = await open("./typing.fixture.tsx", { width: 700, height: 700 });
+  const pressed = async (field: string, target: string, keys: number) => {
+    await app.type(field, "no");
+    const typed = app.value(field);
+    await app.press(target);
+    await app.keyboard.press("f");
+    await app.waitFor(`text:/^keys ${keys} /`);
+    expect(app.value(field)).toBe(typed);
+  };
+  await pressed("label:Search passive nodes", "role:list >> Node 1", 1);
+  await pressed("label:Search items", "id:item", 2);
+  await pressed("label:Search items", "label:Passive tree", 3);
+});

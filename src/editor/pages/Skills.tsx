@@ -3,7 +3,7 @@
 // chosen, its skill's gem in its setting, its supports in a rail (skills/Board.tsx), then the group's settings. Every
 // value and number is POB's own (its controls' text, its labels, its tooltips; read by service/skills.lua), and every
 // change goes through the Skills tab, so POB's rules apply; each is one step of the build's history.
-import { Clipboard, type ContextMenuEvent, computed, effect, keymap, resource, Scroll, signal, untracked, View } from "nsh";
+import { Clipboard, type ContextMenuEvent, computed, effect, Keyboard, keymap, resource, Scroll, signal, untracked, View } from "nsh";
 import { ContextMenu } from "../../ui/context-menu";
 import { Button, Empty, later, toast } from "../../ui";
 import { buildOverlay } from "../../pro/registry";
@@ -38,6 +38,7 @@ export function SkillsPage() {
   // Delete must not take its group
   const onList = signal(false);
   const show = (i: number) => {
+    Keyboard.dismiss(); // the page's keys (copy, paste, delete) are then the group's, not a field's
     gem.set(0);
     onList.set(true);
     wanted.set(i);
@@ -125,6 +126,7 @@ export function SkillsPage() {
 
   // --- gems
   const choose = (j: number) => {
+    Keyboard.dismiss();
     onList.set(false);
     gem.set(j);
   };
