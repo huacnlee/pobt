@@ -1,4 +1,4 @@
-# Temporary: what nshs reports for the app. Lives on this branch only.
+# Temporary: the headless tests before and after the nshs changes. Lives on this branch only.
 name: nshs probe
 on:
   push:
@@ -6,16 +6,29 @@ on:
 permissions:
   contents: read
 jobs:
-  check:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [main, agent/T-18366-probe]
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
       - uses: dtolnay/rust-toolchain@stable
       - uses: native-shell/setup-nsh@v1
         with:
           version: nightly
-      - working-directory: .
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/fetch-pob.mjs latest "$RUNNER_TEMP/pob" --builds
+          node scripts/fetch-pob.mjs latest "$RUNNER_TEMP/pob2" --builds --poe2
+          echo "POB_DIR=$RUNNER_TEMP/pob" >> "$GITHUB_ENV"
+          echo "POB2_DIR=$RUNNER_TEMP/pob2" >> "$GITHUB_ENV"
+      - if: matrix.ref != 'main'
         run: nsh build --nshs
-      - run: nsh test
-        if: always()
+      - if: always()
+        run: nsh test -j 2
