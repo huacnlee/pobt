@@ -5,7 +5,7 @@
 // tree dimmed round a search's matches, the light of what was just taken) is a number the drawing reads, never a
 // recording again.
 import { displays } from "nsh/desktop";
-import { type AnimatedNode, Canvas, computed, type CanvasRenderingContext2D, createAnimatedValue, effect, gpuView, OffscreenCanvas, cleanup, pixelRatio, platform, reduceMotion, resource, Scroll, signal, token, untracked, View } from "nsh";
+import { type AnimatedNode, Canvas, computed, type CanvasRenderingContext2D, createAnimatedValue, effect, gpuView, Keyboard, OffscreenCanvas, cleanup, pixelRatio, platform, reduceMotion, resource, Scroll, signal, token, untracked, View } from "nsh";
 import { GameTip, later, Peek, Text, ZoomControls } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { TipLines } from "../../PobTip";
@@ -910,6 +910,7 @@ export function TreeView(props: TreeViewProps) {
         onKeyUp={(e) => onKeyUp(e.key)}
         pan={{ x: panX, y: panY }}
         onPanStart={() => {
+          Keyboard.dismiss();
           dragging = true;
           grabbing.set(true);
           props.onHover(null, shifted);
@@ -939,6 +940,8 @@ export function TreeView(props: TreeViewProps) {
           if (id !== null && id !== undefined) props.onMenu?.(id, e.pagePosition);
         }}
         onPress={(e) => {
+          // the page's keys (f, h, a, p) follow the press, not the search still being typed in
+          Keyboard.dismiss();
           const m = props.model;
           if (!m || dragging) return;
           const t = toTree(e.position);
