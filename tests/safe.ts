@@ -6,17 +6,16 @@ import type { open } from "nsh/test";
 type Options = NonNullable<Parameters<typeof open>[1]>;
 type Native = NonNullable<Options["modules"]>[string];
 
-const NONE: Native = {};
-
 const NO_FILTERS = {
   "Pob.lootFilter": (_game: string, _source: string, action: string) =>
     JSON.stringify(action === "sources" ? { sources: [] } : { names: [], count: 0, total: 0, path: "", shared: "", filters: [], updates: [] }),
   "Pob.lootFilterPick": () => JSON.stringify({ error: "test" }),
 };
 
-export function safe(options: Options): Options {
-  // Read with no `?.`: nshs's compiler stops at a module's answers that may be undefined (longbridge/nshs).
-  const own: Native = options.modules ? (options.modules["pobt/native"] ?? NONE) : NONE;
-  const native: Native = { ...NO_FILTERS, ...own };
-  return { ...options, modules: { ...options.modules, "pobt/native": native } };
+/**
+ * `native`: the native side's other answers. They are not read from `options.modules`: nshs's compiler stops where a
+ * module's answers are taken out of it.
+ */
+export function safe(options: Omit<Options, "modules">, native: Native = {}): Options {
+  return { ...options, modules: { "pobt/native": { ...NO_FILTERS, ...native } } };
 }
