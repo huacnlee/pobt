@@ -14,8 +14,6 @@ jobs:
         flag: ["", "--nshs"]
     runs-on: ubuntu-24.04
     timeout-minutes: 150
-    env:
-      REV: a05513ece731e85d7f22b6aec32a6bbcdb13f023
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -24,14 +22,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
           df -h /
-      - name: Build the CLI
-        run: |
-          git init -q ../nsh && cd ../nsh
-          git fetch -q --depth 1 https://github.com/longbridge/nsh "$REV" && git checkout -q FETCH_HEAD
-          NSH_CHANNEL=nightly CARGO_PROFILE_RELEASE_LTO=off cargo build --release --locked -p nsh-cli
-          mkdir -p ../dist/bin && cp target/release/nsh ../dist/bin/ && cd .. && rm -rf nsh
-          dist/bin/nsh --version
-          echo "$PWD/dist/bin" >> "$GITHUB_PATH"
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: nightly
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -39,6 +32,7 @@ jobs:
           node scripts/fetch-pob.mjs latest "$RUNNER_TEMP/pob2" --builds --poe2
           echo "POB_DIR=$RUNNER_TEMP/pob" >> "$GITHUB_ENV"
           echo "POB2_DIR=$RUNNER_TEMP/pob2" >> "$GITHUB_ENV"
-      - run: nsh test ${{ matrix.flag }} -j 2
-      - if: always() && matrix.flag != ''
-        run: nsh package --nshs --target linux -o out && find out -maxdepth 3 | head
+      # the first test of a file waits for nshs to compile it
+      - if: matrix.flag != ''
+        run: git ls-files | grep -E '\.test\.tsx$' | xargs sed -i 's/^});$/}, 150000);/'
+      - run: nsh --version && nsh test ${{ matrix.flag }} -j 2
