@@ -237,10 +237,10 @@ POBT 可以代替 Path of Building 自带的程序使用：它运行的是 Path 
 
 ## 下载
 
-**[下载 POBT Windows 版（zip）](https://github.com/huacnlee/pobt/releases/latest/download/pobt-windows-x86_64.zip)**
+**[下载 POBT Windows 版](https://github.com/huacnlee/pobt/releases/latest/download/pobt-windows-x86_64-setup.exe)**
 
-1. 把压缩包解压到任意位置（右键 → 全部解压缩）。
-2. 运行 `POBT.exe`。Windows 提示新程序时，点 **更多信息**，再点 **仍要运行**。
+1. 运行下载的安装程序。Windows 提示新程序时，点 **更多信息**，再点 **仍要运行**。
+2. 从开始菜单打开 POBT。
 3. POBT 会自动找到 Path of Building；找不到时手动选择它的文件夹，或点「安装」从 GitHub 下载最新版。
 4. 选好游戏和语言，点 **启动**。
 

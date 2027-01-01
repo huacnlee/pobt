@@ -9,7 +9,7 @@ import Points from '../components/Points.astro';
 import ShotOf from '../components/Shot.astro';
 import Words from '../components/Words.astro';
 import { firstAct } from '../lib/act';
-import { copy, MCP, RELEASES, SPONSOR, ZIP, type Language } from '../lib/copy';
+import { copy, MCP, RELEASES, SETUP, SPONSOR, type Language } from '../lib/copy';
 import { guideCopy } from '../lib/guide-copy';
 import { Guide, guidePath, guides, homePath, indexPath } from '../lib/guides';
 import { ONLINE } from '../lib/online';
@@ -112,7 +112,7 @@ const ld = {
             <h1>{t.headline}</h1>
             <p class="lead">{t.intro}</p>
             <div class="actions">
-              <a class="button primary big" href={ZIP}>{t.downloadWindows}</a>
+              <a class="button primary big" href={SETUP}>{t.downloadWindows}</a>
               <a class="button big glass" href="#unix">{t.otherSystems}</a>
               {ONLINE && <a class="button big glass" href={ONLINE}>{t.online}</a>}
             </div>
@@ -320,7 +320,7 @@ const ld = {
         <div class="downloads">
           <section class="panel" id="install">
             <h3>Windows</h3>
-            <a class="button primary big" href={ZIP}>{t.downloadWindows}</a>
+            <a class="button primary big" href={SETUP}>{t.downloadWindows}</a>
             <ol>{t.windowsSteps.map((s) => <li>{s}</li>)}</ol>
             <div id="script">
               <p>{t.orScript}</p>
