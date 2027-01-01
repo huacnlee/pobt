@@ -3,7 +3,7 @@ import poe2Pictures from "./testdata/layouts-poe2.json";
 
 // Exile UI's pictures of the areas' layouts, as its GitHub branches give them: their version, their list; each picture
 // not found (shown as it fails).
-const EXILE_UI = {
+const EXILE_UI: NonNullable<NonNullable<Parameters<typeof open>[1]>["network"]> = {
   "https://raw.githubusercontent.com/Lailloken/Exile-UI/layouts_2/version%202.json": { body: { version: 1 } },
   "https://raw.githubusercontent.com/Lailloken/Exile-UI/layouts_2/file-list%202.json": { body: poe2Pictures },
   "https://raw.githubusercontent.com/Lailloken/Exile-UI/layouts/version.json": { body: { version: 1 } },

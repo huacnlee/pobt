@@ -79,7 +79,7 @@ let read: Promise<void> | undefined;
 export function loadChosen(): Promise<void> {
   read ??= (async () => {
     const s = await Storage.getItem(KEY).catch(() => null);
-    if (s) kept.set({ ...kept(), ...(JSON.parse(s) as Kept) });
+    if (s) kept.set({ ...kept(), ...(JSON.parse(s) as Partial<Kept>) });
   })().catch((e) => console.error("leveling: the build kept could not be read", e));
   return read;
 }

@@ -47,7 +47,7 @@ export function loadLevelingSettings(): Promise<void> {
     const read = async <T>(key: string, fallback: T): Promise<T> => {
       try {
         const s = await Storage.getItem(key);
-        return s ? { ...fallback, ...(JSON.parse(s) as T) } : fallback;
+        return s ? { ...fallback, ...(JSON.parse(s) as Partial<T>) } : fallback;
       } catch {
         return fallback;
       }

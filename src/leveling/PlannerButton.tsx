@@ -37,7 +37,8 @@ export function PlannerButton(props: { c: Context }) {
   const of = () => `${props.c.build.id}/${props.c.variant}`;
   const writing = signal(false);
   const press = async () => {
-    const [key, c] = [of(), props.c];
+    const key = of();
+    const c = props.c;
     writing.set(true);
     last.set({ of: key, put: await putInGame(c) });
     writing.set(false);

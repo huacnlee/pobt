@@ -105,7 +105,9 @@ function entriesOf(b: Build, refs: GameRef, v: Variant, s: Stage, w: PlannerWord
     if (!k) throw new Error(`${b.id}: the game's id of passive ${id} is not known (run scripts/leveling-builds.mjs)`);
     return k;
   };
-  const chosen = new Map(Object.entries((s.tree && treeOf(s.tree).attributes) ?? {}).flatMap(([k, ids]) => ids.map((id) => [id, say[k as "str" | "dex" | "int"]] as const)));
+  const attributes = s.tree ? treeOf(s.tree).attributes : undefined;
+  const chosen = new Map<number, string>();
+  for (const k of ["str", "dex", "int"] as const) for (const id of attributes?.[k] ?? []) chosen.set(id, say[k]);
   const passive = (id: number, set?: number) => {
     const text = why.get(id) ?? chosen.get(id);
     return { id: key(id), ...(set ? { weapon_set: set } : {}), ...(text ? { additional_text: text } : {}) };
