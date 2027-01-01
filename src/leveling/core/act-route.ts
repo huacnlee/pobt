@@ -211,7 +211,7 @@ export function planAct(campaign: Campaign, facts: Facts, act: string, here: str
   // past the act's last area, the next act's first
   if (!next && at === (route?.length ?? 0) - 1 && at >= 0) {
     const after = campaign.acts[campaign.acts.findIndex((a) => a.act === act) + 1];
-    const first = after && actRoute(campaign, facts, after.act)?.[0]?.id;
+    const first = after ? actRoute(campaign, facts, after.act)?.[0]?.id : undefined;
     if (first && !visited.has(first)) next = first;
   }
   const to = stations.get(next ?? "");

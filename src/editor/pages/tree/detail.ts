@@ -29,7 +29,7 @@ export function imageUses(data: ArtData, m: TreeModel, scale: number, shift?: As
   /** The pixels sprite `s` is of its image. */
   const pixels = (s: number) => {
     const sp = data.sprites[s - 1];
-    const img = sp && data.images[sp[0] - 1];
+    const img = sp ? data.images[sp[0] - 1] : undefined;
     if (!sp || !img) return undefined;
     return { sp, w: Math.max(1, (sp[3] - sp[1]) * img.w), h: Math.max(1, (sp[4] - sp[2]) * img.h) };
   };

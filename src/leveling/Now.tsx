@@ -55,7 +55,7 @@ export function NowBar(props: { w: Watched; campaign: Campaign; run: Run | undef
     const art = painting();
     if (art) untracked(() => wantArt([art]));
   });
-  const line = () => [known() && !known()!.gone && actName(known()!.act), known()?.town ? t("leveling.town") : at() && t("leveling.areaLevel", { level: at()!.level })].filter(Boolean).join(" · ");
+  const line = () => [known() && !known()!.gone ? actName(known()!.act) : undefined, known()?.town ? t("leveling.town") : at() && t("leveling.areaLevel", { level: at()!.level })].filter(Boolean).join(" · ");
   return (
     <View class="overflow-hidden rounded-(--radius) border border-trim" testID="leveling-now">
       <If when={artOf(painting())}>

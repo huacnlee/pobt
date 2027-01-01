@@ -188,8 +188,8 @@ function copy(art: Art, s: number) {
 /** Sprite `s` in its image at full size. */
 export function source(art: Art, s: number) {
   const sp = art.data.sprites[s - 1];
-  const img = sp && art.data.images[sp[0] - 1];
-  const url = sp && art.urls[sp[0] - 1];
+  const img = sp ? art.data.images[sp[0] - 1] : undefined;
+  const url = sp ? art.urls[sp[0] - 1] : undefined;
   if (!sp || !img || !url) return undefined;
   return { url, sx: sp[1] * img.w, sy: sp[2] * img.h, sw: (sp[3] - sp[1]) * img.w, sh: (sp[4] - sp[2]) * img.h };
 }

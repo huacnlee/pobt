@@ -217,7 +217,7 @@ export function followState(id: string, list: League[]): ReturnType<typeof follo
   if (account === null) return null;
   void askActive(id, account, Infinity);
   const known = followed()[`${id}|${account}`];
-  return known && followedLeague(list, known);
+  return known ? followedLeague(list, known) : undefined;
 }
 
 /** Has the market of `game`'s realm follow the character played on `account`. */
