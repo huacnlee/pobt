@@ -5,6 +5,8 @@
 -- An operation returns its answer (a table), or `nil, frames` to have POB run that many frames first (opening a build,
 -- recalculating) and be called again as `__after`.
 local dkjson = require("dkjson")
+-- The metatable of a table that is an object in JSON even when it is empty
+local OBJECT = { __jsontype = "object" }
 
 local ops = { }
 local after
@@ -940,8 +942,9 @@ function ops.sidebar()
 	local lines = { }
 	for _, line in ipairs(c.statBox.list or { }) do
 		-- `detail`: POB breaks the stat down when the line is hovered (calcs.stat)
-		lines[#lines + 1] = { left = line[1], right = line[2], center = line.align == "CENTER_X" or nil,
-			detail = (b.GetSidebarBreakdown and (line.breakdown or line.modNames)) and true or nil }
+		-- a gap has none of them: an object still, where dkjson writes an empty table as `[]` (nshs reads no `[]` as one)
+		lines[#lines + 1] = setmetatable({ left = line[1], right = line[2], center = line.align == "CENTER_X" or nil,
+			detail = (b.GetSidebarBreakdown and (line.breakdown or line.modNames)) and true or nil }, OBJECT)
 	end
 	local warnings = { }
 	for _, w in ipairs(c.warnings.lines or { }) do

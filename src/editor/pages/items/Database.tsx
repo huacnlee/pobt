@@ -113,7 +113,7 @@ export function Database(props: {
           icon="search"
           value={typed()}
           placeholder={s("searchDb")}
-          ref={props.searchRef}
+          ref={(r) => props.searchRef?.(r)}
           testID="db-search"
           onChange={(v) => {
             typed.set(v);

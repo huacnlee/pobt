@@ -519,7 +519,7 @@ export function Timeless(props: { onShow: (id: number) => void }) {
                                 <NumberField class="w-20" label={t("tjWeight2")} value={r().w2} onChange={(v) => setRow(r().id, { w2: v ?? 0 })} min={0} max={10} step={0.1} />
                               </If>
                               <If when={r().min !== "required"}>
-                                <NumberField class="w-20" label={t("tjMin")} value={r().min as number} onChange={(v) => setRow(r().id, { min: v ?? 0 })} min={0} max={500} step={1} />
+                                <NumberField class="w-20" label={t("tjMin")} value={typeof r().min === "number" ? (r().min as number) : 0} onChange={(v) => setRow(r().id, { min: v ?? 0 })} min={0} max={500} step={1} />
                               </If>
                               <Checkbox label={t("tjRequired")} checked={r().min === "required"} onChange={(v) => setRow(r().id, { min: v ? "required" : 0 })} />
                             </View>

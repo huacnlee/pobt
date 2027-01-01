@@ -36,7 +36,7 @@ export function Finder(props: {
     >
       <If when={props.open}>
         <Command
-          ref={props.ref}
+          ref={(r) => props.ref?.(r)}
           items={props.items}
           filterable={false}
           query={props.query}

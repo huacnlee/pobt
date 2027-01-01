@@ -282,7 +282,7 @@ export function Section(props: {
   );
   return (
     <View
-      ref={props.ref}
+      ref={(r) => props.ref?.(r)}
       class="overflow-hidden border border-trim bg-card"
       classList={{ "opacity-60": !props.section.enabled }}
     >

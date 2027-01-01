@@ -2,7 +2,7 @@
 // the page's centre and takes all the room it is given; the build's items are its stash beside it, dragged onto the
 // slots; at the other side, what is chosen, the item being edited, or POB's databases of items. Everything goes
 // through POB's own item code (service/items.lua).
-import { Clipboard, effect, type InputRef, keymap, resource, Scroll, signal, untracked, View } from "nsh";
+import { Clipboard, effect, type InputRef, Keyboard, keymap, resource, Scroll, signal, untracked, View } from "nsh";
 import type { Item } from "../../ui/context-menu";
 import { Button, ButtonGroup, Empty, ProgressBar, Segmented, Text } from "../../ui";
 import { page } from "../BuildEditor";
@@ -237,6 +237,7 @@ export function ItemsPage() {
                       onWeaponSet={(set) => void setWeaponSet(set)}
                       selected={selected().slot?.name ?? (selected().item ? `${LOOSE}${selected().item!.id}` : undefined)}
                       onPress={(name) => {
+                        Keyboard.dismiss(); // Mod+V then pastes an item, not text into the search
                         if (looseId(name)) return choose({ item: looseId(name) });
                         const slot = slotOf(name);
                         if (!slot) return;
