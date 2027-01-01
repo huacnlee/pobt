@@ -4,6 +4,9 @@
     "theme": {
       "radius": "6px"
     },
+    "light": {
+      "menu-border": "#d1d2d5"
+    },
     "dark": {
       "background": "#080808",
       "foreground": "#d4d4d5",
