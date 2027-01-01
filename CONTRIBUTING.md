@@ -172,7 +172,7 @@ the English, Traditional Chinese and Korean from the official client on Grinding
 `zh-rCN` the affixes the dictionary words and Tencent's format, from its Path of Exile 2 client (the official client
 has no Simplified Chinese).
 
-The art in `assets/ui` and `icon.png` is drawn by scripts (`bun add @resvg/resvg-js` first): `bun scripts/ui-art.mjs` (the plaques), `bun scripts/title-art.mjs <Cinzel.ttf>` (the title) and `bun scripts/icon-art.mjs <Cinzel.ttf>` (the icon), with [Cinzel](https://github.com/google/fonts/tree/main/ofl/cinzel).
+The art in `assets/ui` and `icon.png` is drawn by scripts (`bun add @resvg/resvg-js` first): `bun scripts/ui-art.mjs` (the plaques), `bun scripts/title-art.mjs <Cinzel.ttf>` (the title) and `bun scripts/icon-art.mjs <Cinzel.ttf>` (the icon), with [Cinzel](https://github.com/google/fonts/tree/main/ofl/cinzel). `assets/ui/home.webp` is not drawn: it is the game's own loading screen `TownFire`, the home's painting where no client is found (`src/ui/game/LivingScene.tsx`).
 
 ## Releasing
 

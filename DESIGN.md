@@ -6,7 +6,8 @@ formats a game number. One look for every screen: one near-black ground, thin lo
 so that what is the game's own (a painting, a class's illustration, the gear on the game's equipment panel, the gems, the
 items and their tooltips) is what has colour and ornament. No ornament on panels: no gold frames, cut corners or lines down
 the left of a chosen row (the whole row lights). The game's pictures are read from the player's own client as POBT runs and
-drawn shapes stand in without one; none is shipped but the stash's (`assets/stash/`). The **market** (src/market/, a main tab) is POBT's own too: the
+drawn shapes stand in without one; none is shipped but the stash's (`assets/stash/`) and the home's one painting for where
+there is no client, as on macOS (`assets/ui/home.webp`). The **market** (src/market/, a main tab) is POBT's own too: the
 market of each game and realm (poe.ninja's, Tencent's from poecurrency.top) and the trades worth making in it, drawn
 with the same controls as the build editor, under the same title bar.
 
