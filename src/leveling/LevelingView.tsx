@@ -48,7 +48,7 @@ function LogPanel(props: { w: Watched; campaign: Campaign; browsing?: boolean })
   // area shows that one
   const chosen = signal<string | null>(null);
   const picked = signal<string | null>(null);
-  const area = () => (chosen() === here() ? null : chosen());
+  const area = () => (chosen() === (here() ?? null) ? null : chosen());
   const act = () => picked() ?? (chosen() ? props.campaign.areas[chosen()!].act : currentAct());
   const go = (id: string | null) => {
     chosen.set(id);

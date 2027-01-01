@@ -212,7 +212,9 @@ function OverlayContent(props: {
   };
   // the act as it stands: the story's next area, what this one gives that stays with the character, what was passed by
   const plan = computed(() => {
-    const [h, c, run] = [props.here(), props.campaign(), props.w() && runOf(props.w()!.progress)];
+    const h = props.here();
+    const c = props.campaign();
+    const run = props.w() && runOf(props.w()!.progress);
     const f = c && facts()?.[c.game];
     const at = h && c && c.areas[h.id];
     if (!f || !at || at.gone) return undefined;

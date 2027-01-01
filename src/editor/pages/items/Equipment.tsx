@@ -5,7 +5,7 @@ import { Image, resource, View } from "nsh";
 import { Button } from "nsh/base";
 import { Pob } from "pobt/native";
 import { Icon, type IconName, WASH } from "../../../ui";
-import { Bag, type GemSocket, GearBoard, part, placeOf, Socket, SocketLayer } from "../../../ui/game";
+import { Bag, type GemSocket, GearBoard, type Part, part, placeOf, Socket, SocketLayer } from "../../../ui/game";
 import { type ArtQuery, artUrls, GameArt } from "../../art";
 import { tr } from "../../i18n";
 import { build, type Game, service } from "../../session";
@@ -87,11 +87,11 @@ function NicheArt(props: { art: ArtQuery; game: Game; w: number; h: number; acro
     () => artUrls([props.art])[0],
     (url) => (url ? Pob.artPicture(url) : Promise.resolve("")),
   );
-  const size = () => {
+  const size = (): { width: Part; height: Part } | undefined => {
     const uri = picture();
     if (!uri) return undefined;
     const [w, h] = pixelsOf(uri);
-    if (!w || !h) return { width: "100%" as const, height: "100%" as const };
+    if (!w || !h) return { width: "100%", height: "100%" };
     // the pixels of a cell in each game's pictures
     const cell = props.game === "poe2" ? 105 : 78;
     const across = Math.round(w / cell) || 1;

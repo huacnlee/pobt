@@ -5,7 +5,7 @@ import { copyFor, type Detail, detailOf, type ImageUse, imageUses } from "../../
 import { type Box, type Boxed, boxed, type BoxedNode, within } from "../../../src/editor/pages/tree/cull";
 import { type AscShift, connectorsOf, nodeAt, type PlacedNode, type TreeModel } from "../../../src/editor/pages/tree/layout";
 import { type Art, ART_SCALE, type Connector, drawHovered, type NodeSprites, type Paint, paintTree, shiftedFor, spriteExtent } from "../../../src/editor/pages/tree/paint";
-import { drawWeaponSets, edgePath, type WeaponSets } from "../../../src/editor/pages/tree/marks";
+import { drawWeaponSets, edgePath, type Strokes, type WeaponSets } from "../../../src/editor/pages/tree/marks";
 import { fitView, type Place, type Size, toTree, zoomAbout, zoomLimits } from "../../../src/editor/pages/tree/view";
 import type { Tree } from "../lib/tree-data";
 import type { TreeImages } from "./tree-images";
@@ -50,9 +50,9 @@ class Onto implements Paint {
     readonly cx: CanvasRenderingContext2D,
     private readonly get: TreeImages["get"],
   ) {}
-  set globalAlpha(a: number) {
+  setAlpha = (a: number) => {
     this.cx.globalAlpha = a;
-  }
+  };
   save = () => this.cx.save();
   restore = () => this.cx.restore();
   translate = (x: number, y: number) => this.cx.translate(x, y);
@@ -69,6 +69,24 @@ class Onto implements Paint {
     if (image) this.cx.drawImage(image, sx, sy, sw, sh, dx, dy, dw, dh);
   };
 }
+
+/** A canvas drawing the tree's marks; `width`: a line's, of so many points of the screen plus so many units of the tree. */
+const strokesOn = (cx: CanvasRenderingContext2D, width: (screen: number, world: number) => number): Strokes => ({
+  setAlpha: (a) => {
+    cx.globalAlpha = a;
+  },
+  setStroke: (colour) => {
+    cx.strokeStyle = colour;
+  },
+  setWidth: (screen, world = 0) => {
+    cx.lineWidth = width(screen, world);
+  },
+  beginPath: () => cx.beginPath(),
+  moveTo: (x, y) => cx.moveTo(x, y),
+  lineTo: (x, y) => cx.lineTo(x, y),
+  arc: (x, y, r, from, to, counterclockwise) => cx.arc(x, y, r, from, to, counterclockwise),
+  stroke: () => cx.stroke(),
+});
 
 const sheetOf = (width: number, height: number): Sheet => {
   const canvas = Object.assign(document.createElement("canvas"), { width, height });
@@ -401,7 +419,7 @@ export class TreeCanvas {
     this.taken(cx, at, nodes);
     if (this.lit.sets) {
       cx.setTransform(at.s, 0, 0, at.s, at.x, at.y);
-      drawWeaponSets(cx, this.model, both, this.lit.sets, (screen, world) => (screen * this.ratio) / at.s + world);
+      drawWeaponSets(strokesOn(cx, (screen, world) => (screen * this.ratio) / at.s + world), this.model, both, this.lit.sets);
     }
     cx.restore();
     this.images.need(data.images, wanted, detail, drawn);

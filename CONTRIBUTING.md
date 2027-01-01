@@ -67,7 +67,8 @@ POBT links its own LuaJIT and stands in for the modules POB uses (lcurl, lzip, l
 
 You need Windows, Rust and the [nsh CLI](https://nsh.dev/docs/installation), and Path of Building Community installed.
 The nsh CLI must be the version of `nsh-core` in `ext/pobt-native/Cargo.lock` (0.12.0, from crates.io);
-`scripts/setup-nsh.sh` installs it in `.nsh/cli`, as CI does. It also takes an `nsh-core` from NSH's `nightly` tag, and
+`scripts/setup-nsh.sh` installs it in `.nsh/cli`. CI and the releases use NSH's nightly instead, and the releases run on
+nshs (`nsh package --nshs`), until nshs is released. It also takes an `nsh-core` from NSH's `nightly` tag, and
 installs the CLI of the commit `Cargo.lock` locks it to.
 
 ```sh
@@ -179,8 +180,8 @@ The art in `assets/ui` and `icon.png` is drawn by scripts (`bun add @resvg/resvg
 1. Bump `version` in `nsh.json` and `Cargo.toml`; in release-notes.md and release-notes.zh-CN.md, rename the
    "Unreleased" section to `## X.Y.Z — <date>` and start an empty one above it; push it to `main`. The release's
    notes on GitHub are that section of both files (the workflow stops without them).
-2. Publish POBT Pro for that commit, from its private repository (its README's "Releasing"), with the NSH release
-   `ext/pobt-native/Cargo.lock` locks: the release `pro-vX.Y.Z`.
+2. Publish POBT Pro for that commit, from its private repository (its README's "Releasing"), with the same NSH
+   nightly and `--nshs` as POBT's own release: the release `pro-vX.Y.Z`. Do both before the next nightly.
 3. Push a tag `vX.Y.Z` on that commit. The Release workflow's first job (`pro`) checks that `pro-vX.Y.Z` is there;
    then it packages Windows, macOS and Linux, each with that Pro package, writes the updater's `latest.json` and its
    signature, and publishes the GitHub release; installed apps update from it. Each build's number is its version's

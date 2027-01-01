@@ -68,12 +68,14 @@ export function ItemsPage() {
   // what is chosen, while the build still has it; else the first slot with an item, else the first item
   const selected = (): { item?: ItemInfo; slot?: SlotInfo } => {
     const sel = selection();
-    if (sel && "slot" in sel) {
-      const slot = slotOf(sel.slot);
-      if (slot) return { slot, item: itemOf(slot.itemId) };
-    } else if (sel) {
-      const item = itemOf(sel.item);
-      if (item) return { item };
+    if (sel) {
+      if ("slot" in sel) {
+        const slot = slotOf(sel.slot);
+        if (slot) return { slot, item: itemOf(slot.itemId) };
+      } else {
+        const item = itemOf(sel.item);
+        if (item) return { item };
+      }
     }
     const slot = d()?.slots.find((x) => x.itemId > 0);
     return slot ? { slot, item: itemOf(slot.itemId) } : { item: d()?.items[0] };

@@ -435,9 +435,11 @@ const STRINGS = {
 
 type Key = keyof (typeof STRINGS)["en"];
 
+const WORDS: Record<string, Partial<Record<Key, string>>> = STRINGS;
+
 function s(key: Key): string {
   const lang = language();
-  return (lang && STRINGS[lang as keyof typeof STRINGS]?.[key]) || STRINGS.en[key];
+  return (lang && WORDS[lang]?.[key]) || STRINGS.en[key];
 }
 
 const fill = (text: string, vars: Record<string, number>) => text.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));

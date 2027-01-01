@@ -240,7 +240,9 @@ export function SpecTools(props: {
 
       <Modal
         open={!!asked()}
-        onOpenChange={(o) => o || (() => asked.set(null))()}
+        onOpenChange={(o) => {
+          if (!o) asked.set(null);
+        }}
         title={tt(({ new: "newTree", copy: "copyTree", rename: "rename", import: "importLink" } as const)[asked()?.kind ?? "new"])}
         description={asked()?.kind === "import" ? tt("importLinkHint") : asked()?.kind === "new" ? tt("newTreeHint") : undefined}
         footer={

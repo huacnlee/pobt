@@ -17,7 +17,7 @@ import { GlobalShortcut } from "nsh/desktop";
 import { Pob } from "pobt/native";
 import { appGame } from "../app-settings";
 import { t } from "../market/data/i18n";
-import { isTencent, leagueList, loadLeague, loadMarketRealm, type Realm } from "../editor/market-realm";
+import { isTencent, type League, leagueList, loadLeague, loadMarketRealm, type Realm } from "../editor/market-realm";
 import type { Game } from "../editor/session";
 import { type Clip, copiedSince } from "./core/clipboard";
 import { type CopiedItem, parseItem, SITE_WORDS, searchedNames, siteNamed } from "./core/item";
@@ -117,7 +117,7 @@ export const siteLeagues = signal<Record<string, string[]>>({});
 /** The league the title bar chose on a realm's site (the current one, or the one locked to; its leagues asked once a
  * run). A league locked to that has ended is said, not swapped for another. */
 async function leagueOf(realm: Realm): Promise<string | null> {
-  const list = await leagueList(realm).catch(() => []);
+  const list = await leagueList(realm).catch((): League[] => []);
   if (list.length) siteLeagues.update((all) => ({ ...all, [realm.id]: list.map((l) => l.id) }));
   const chosen = await loadLeague(realm);
   if (chosen.missing) throw new Error(chosen.character ? t("price.untradable", { name: chosen.character, league: chosen.missing }) : t("price.leagueGone", { league: chosen.missing }));
@@ -155,9 +155,9 @@ function failure(error: string, realm: Realm): string {
 
 /** What `json` from the native side is, or its `error` thrown. */
 function answer<T>(json: string): T {
-  const v = JSON.parse(json || "{}") as T & { error?: string };
-  if (v.error) throw new Error(v.error);
-  return v;
+  const v = JSON.parse(json || "{}");
+  if (typeof v === "object" && v !== null && "error" in v && v.error) throw new Error(String(v.error));
+  return v as T;
 }
 
 

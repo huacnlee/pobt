@@ -73,7 +73,7 @@ export function CalcsPage() {
 
   /** POB's breakdown of the cell the card shows, again after each recalculation. */
   const breakdown = resource(
-    () => visible() && active() && `${active()}#${build.revision()}#${bump()}`,
+    () => (visible() && active() ? `${active()}#${build.revision()}#${bump()}` : undefined),
     async (src) => {
       const k = src.split("#")[0]!;
       return { key: k, parts: (await pob<{ parts: Part[] }>("calcs.breakdown", parseKey(k))).parts };

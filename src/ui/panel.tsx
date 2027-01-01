@@ -33,7 +33,7 @@ export function Card(props: { children: JSX.Element; title?: string; count?: str
               </Text>
             }
           >
-            <View role="button" aria-expanded={!isFolded()} onPress={toggle} class="flex-1 flex-row items-center gap-1.5 self-stretch cursor-pointer">
+            <View role="button" accessibilityState={{ expanded: !isFolded() }} onPress={toggle} class="flex-1 flex-row items-center gap-1.5 self-stretch cursor-pointer">
               <Text role="header" class="flex-1 truncate text-xs font-semibold text-card-foreground">
                 {props.title ?? ""}
               </Text>

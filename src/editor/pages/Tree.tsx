@@ -461,7 +461,9 @@ export function TreePage(props: { shown?: boolean }) {
         {/* POB's "Convert all to Version …" popup: its text and buttons */}
         <Modal
           open={!!convertAsk()}
-          onOpenChange={(open) => open || (() => convertAsk.set(null))()}
+          onOpenChange={(open) => {
+            if (!open) convertAsk.set(null);
+          }}
           title={tr(convertAsk()?.title ?? "")}
           footer={
             <Each of={convertAsk()?.buttons ?? []} key={(b) => b.id}>
@@ -484,7 +486,9 @@ export function TreePage(props: { shown?: boolean }) {
         {/* POB's "Tree Converted" message */}
         <Modal
           open={!!convertDone()}
-          onOpenChange={(open) => open || (() => convertDone.set(null))()}
+          onOpenChange={(open) => {
+            if (!open) convertDone.set(null);
+          }}
           title={tr(convertDone()?.title ?? "")}
           footer={<Button variant="primary" label={tr(convertDone()?.buttons[0]?.label ?? "Ok")} onPress={() => convertDone.set(null)} />}
         >
@@ -493,7 +497,9 @@ export function TreePage(props: { shown?: boolean }) {
 
         <Modal
           open={!!confirm()}
-          onOpenChange={(open) => open || (() => confirm.set(null))()}
+          onOpenChange={(open) => {
+            if (!open) confirm.set(null);
+          }}
           title={tr(confirm()?.ask.title ?? "")}
           footer={
             <>
@@ -516,7 +522,9 @@ export function TreePage(props: { shown?: boolean }) {
 
         <Modal
           open={!!mastery()}
-          onOpenChange={(open) => open || (() => mastery.set(null))()}
+          onOpenChange={(open) => {
+            if (!open) mastery.set(null);
+          }}
           title={`${tr(mastery()?.name ?? "")} · ${tt(mastery()?.kind === "attribute" ? "chooseAttribute" : mastery()?.kind === "variant" ? "chooseVariant" : "chooseMastery")}`}
         >
           <If when={mastery()?.effects.length} else={<Text tone="muted">{tt("noEffects")}</Text>}>

@@ -228,7 +228,7 @@ export function MinionLibrary(props: { open: boolean; group: number; onClose: ()
                   { value: "build", label: t("spectreInBuild") },
                 ]}
                 value={show()}
-                onChange={(v) => show.set(v)}
+                onChange={(v) => show.set(v as Show)}
               />
             </If>
             <Input class="flex-1" icon="search" value={filter()} onChange={(v) => filter.set(v)} placeholder={t("spectreSearch")} accessibilityLabel={t("spectreSearch")} />

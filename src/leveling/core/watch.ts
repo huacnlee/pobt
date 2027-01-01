@@ -458,7 +458,10 @@ export function findingsOf(look: Look): Finding[] {
       return Math.max(asked ?? 0, done && act !== null && act >= done.from ? r.max : 0);
     };
     const low = s.resists.filter((r) => least(r) !== null && r.value < least(r)!);
-    const byGuide = low.some((r) => least(r) === targets.resist?.[r.type.toLowerCase() as "fire"]);
+    const byGuide = low.some((r) => {
+      const asked = targets.resist?.[r.type.toLowerCase() as "fire"];
+      return asked !== undefined && least(r) === asked;
+    });
     if (low.length) say("resist", { value: Math.min(...low.map((r) => r.value)), want: Math.max(...low.map((r) => least(r)!)), ...(byGuide && { asked: "guide" }) }, { types: low.map((r) => r.type) });
     // the penalty the end of this act brings
     const next = afterAct(s, act);

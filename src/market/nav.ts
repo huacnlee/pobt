@@ -28,7 +28,7 @@ export const stacks = Object.fromEntries(SECTIONS.map((s) => [s.value, createNav
 
 const current = signal<Section>("market");
 /** The sections shown once, whose pages stay (with their state) while another shows. */
-export const visited = signal<ReadonlySet<Section>>(new Set(["market"]));
+export const visited = signal<ReadonlySet<Section>>(new Set<Section>(["market"]));
 
 export function section(): Section {
   return current();

@@ -37,7 +37,8 @@ export function ItemActions(props: {
             ? s("notEquipped")
             : "";
   const more = (): Item[] => {
-    const [it, slot] = [props.item, props.slot];
+    const it = props.item;
+    const slot = props.slot;
     return [
       slot && { label: s("findFor"), onSelect: () => props.onFind(slot) },
       slot && itemSearchDialog() && { label: s("market"), onSelect: () => props.onMarket(slot) },

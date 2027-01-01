@@ -10,6 +10,9 @@ import { stripModPatch } from "../../patch/core";
 
 export type Rarity = "normal" | "magic" | "rare" | "unique" | "currency" | "gem" | "card" | "other";
 
+/** The languages a copied item can be in. */
+export type ItemLanguage = "en" | "zh-CN" | "zh-TW" | "ko";
+
 export interface CopiedItem {
   /** Its class as the client words it ("Currency", "通货"). */
   itemClass: string;
@@ -45,11 +48,11 @@ export interface CopiedItem {
   /** A weapon's damage per second (all, physical, elemental), attacks per second and critical strike chance (%). */
   weapon?: { dps: number; pdps: number; edps: number; aps: number; crit?: number };
   /** The language the text is in, by its words. */
-  language: "en" | "zh-CN" | "zh-TW" | "ko";
+  language: ItemLanguage;
   /** Its names as the trade site it is searched on names them when the site's words are not its client's (the
    * official site's English, for the official client's Traditional Chinese: `siteNamed`), and the names it is
    * searched by that the dictionary has none for. */
-  site?: { language: CopiedItem["language"]; name: string; base: string; missing: string[] };
+  site?: { language: ItemLanguage; name: string; base: string; missing: string[] };
 }
 
 /** The clients whose items are searched on a site in other words, and that site's language and the dictionary (a
@@ -78,7 +81,23 @@ export function siteNamed(item: CopiedItem, language: CopiedItem["language"], wo
   return { ...item, site: { language, name: of(item.name), base: of(item.base), missing } };
 }
 
-const LANGUAGES = [
+/** What a client words an item's lines with; `rarity` is a pattern. */
+interface Wording {
+  language: ItemLanguage;
+  itemClass: string;
+  rarity: string;
+  rarities: Record<string, Rarity>;
+  stack: string;
+  itemLevel: string;
+  level: string;
+  quality: string;
+  corrupted: string;
+  mirrored: string;
+  unidentified: string;
+  sockets: string;
+}
+
+const LANGUAGES: Wording[] = [
   {
     language: "en",
     itemClass: "Item Class",
@@ -135,7 +154,7 @@ const LANGUAGES = [
     unidentified: "미확인",
     sockets: "소켓",
   },
-] as const;
+];
 
 /** What English and Tencent's Chinese copies word an item's other properties with. */
 const MORE: Partial<Record<CopiedItem["language"], {
@@ -291,7 +310,7 @@ export function parseItem(text: string): CopiedItem | null {
     const itemClass = field(lines, L.itemClass);
     const rarityText = field(lines, L.rarity);
     if (itemClass === undefined || rarityText === undefined) continue;
-    const rarity: Rarity = (L.rarities as Record<string, Rarity>)[rarityText] ?? "other";
+    const rarity: Rarity = L.rarities[rarityText] ?? "other";
     // the name: the lines after the rarity's, up to the first separator
     const at = lines.findIndex((l) => new RegExp(`^${L.rarity}\\s*[:：]`).test(l));
     const head: string[] = [];

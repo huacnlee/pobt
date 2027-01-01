@@ -44,7 +44,10 @@ export function targetsOf(t: Targets | undefined): { key: TargetKey; value: stri
   if (!t) return [];
   const number = (n: number) => n.toLocaleString("en-US");
   const out: { key: TargetKey; value: string }[] = (["fire", "cold", "lightning", "chaos"] as const).flatMap((key) => (t.resist?.[key] === undefined ? [] : [{ key, value: `${t.resist[key]}%` }]));
-  for (const key of ["life", "energyShield"] as const) if (t[key] !== undefined) out.push({ key, value: number(t[key]) });
+  for (const key of ["life", "energyShield"] as const) {
+    const n = t[key];
+    if (n !== undefined) out.push({ key, value: number(n) });
+  }
   if (t.suppress !== undefined) out.push({ key: "suppress", value: `${t.suppress}%` });
   if (t.mana !== undefined) out.push({ key: "mana", value: number(t.mana) });
   if (t.manaUses !== undefined) out.push({ key: "manaUses", value: number(t.manaUses) });

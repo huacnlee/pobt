@@ -98,10 +98,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
 
-      # The CLI of the NSH release `ext/pobt-native/Cargo.lock` locks: nsh stops on an app of another one.
+      # Until nshs is released, packages are built with NSH's latest nightly and run on nshs (`--nshs`), not QuickJS.
+      # POBT Pro's package for this version must be published with `--nshs` too (its release does so when this file has it).
       - uses: native-shell/setup-nsh@v1
         with:
-          version: v0.12.0
+          version: nightly
 
       # The app trusts the keys `nsh.json` names (CONTRIBUTING.md "Releasing"): placeholders would ship an app that
       # takes no update.
@@ -195,7 +196,7 @@ jobs:
           browser="$RUNNER_TEMP/browser"
           case "${{ matrix.platform }}" in
             windows)
-              nsh package --target windows -o "$out" "${args[@]}"
+              nsh package --nshs --target windows -o "$out" "${args[@]}"
               cp -r trs "$out/POBT/trs"
               extra=(POBT/trs)
               if [ -d "$pro" ]; then
@@ -209,7 +210,7 @@ jobs:
               (cd "$out" && 7z a -tzip POBT-*.zip "${extra[@]}" > /dev/null)
               ;;
             macos)
-              nsh package --target macos --arch aarch64 -o "$out" "${args[@]}"
+              nsh package --nshs --target macos --arch aarch64 -o "$out" "${args[@]}"
               cp -r trs "$out/POBT.app/Contents/Resources/trs"
               [ ! -d "$pro" ] || cp -r "$pro" "$out/POBT.app/Contents/Resources/pro"
               [ ! -d "$browser" ] || cp -r "$browser" "$out/POBT.app/Contents/Resources/browser"
@@ -232,7 +233,7 @@ jobs:
               COPYFILE_DISABLE=1 tar -czf "$out/POBT-$version-macos-aarch64.tar.gz" -C "$out" POBT.app
               ;;
             linux)
-              nsh package --target linux -o "$out" "${args[@]}"
+              nsh package --nshs --target linux -o "$out" "${args[@]}"
               cp -r trs "$out/POBT/trs"
               [ ! -d "$pro" ] || cp -r "$pro" "$out/POBT/pro"
               [ ! -d "$browser" ] || cp -r "$browser" "$out/POBT/browser"
@@ -310,7 +311,7 @@ jobs:
 
       - uses: native-shell/setup-nsh@v1
         with:
-          version: v0.12.0
+          version: nightly
 
       - name: Write the update manifest
         env:

@@ -139,7 +139,7 @@ function LevelPanel(props: { onClose: () => void }) {
         {w("autoHint")}
       </Text>
       <View class="flex-row justify-end">
-        <Button label={tr("Set")} variant="primary" size="sm" disabled={typed() === null || typed() === state()?.level} onPress={commit} />
+        <Button label={tr("Set")} variant="primary" size="sm" disabled={typed() === null || typed() === (state()?.level ?? null)} onPress={commit} />
       </View>
     </View>
   );
