@@ -1,8 +1,10 @@
 // The home's ground: the game's paintings (loading screens of the player's client) one after another, each burning
 // through into the next, with embers and mist moving over them in the painting's own light.
-import { cleanup, effect, Image, reduceMotion, Shader, ShaderTransition, signal, untracked, View } from "nsh";
+import { cleanup, effect, Image, type ImageAsset, reduceMotion, Shader, ShaderTransition, signal, untracked, View } from "nsh";
 import { C, Gate } from "../launcher";
 import { type Painting, paintingArt, paintingMissing } from "./art";
+// the game's TownFire, the one painting POBT comes with: for where no client is found, as on macOS
+import own from "../../../assets/ui/home.webp";
 
 type Rgb = [number, number, number];
 /** A painting, and the colours of what glows in it and of its mist. */
@@ -124,14 +126,17 @@ const at = signal(Math.floor(Math.random() * PAINTINGS.length));
 const beside = (step: 1 | -1) => (at() + step + PAINTINGS.length) % PAINTINGS.length;
 /** Burns through into the next painting (`-1`: the one before) now; it then stays as long as any. */
 export const turnPainting = (step: 1 | -1 = 1) => at.set(beside(step));
-/** Whether no client here has any of them: the gate stays. Tracked. */
+/** Whether no client here has any of them: the one POBT comes with stays. Tracked. */
 export const noPaintings = () => PAINTINGS.every((x) => paintingMissing(x.name));
+
+type Scene = { of: Lit; file: string | ImageAsset };
+const OWN: Scene = { of: PAINTINGS[0]!, file: own };
 
 /** Fills its parent's width, `height` points high. */
 export function LivingScene(props: { height: number }) {
   const wanted = () => PAINTINGS[at()]!;
   // what is shown changes once the next is decoded, so that nothing burns into black
-  const shown = signal<{ of: Lit; file: string } | null>(null);
+  const shown = signal<Scene | null>(null);
   effect(() => {
     const of = wanted();
     const file = paintingArt(of.name);
@@ -150,21 +155,26 @@ export function LivingScene(props: { height: number }) {
       clearTimeout(next);
     });
   });
-  const light = () => (shown()?.of ?? PAINTINGS[0]!);
+  const scene = () => shown() ?? (noPaintings() ? OWN : null);
+  const light = () => (scene()?.of ?? PAINTINGS[0]!);
+  const key = () => {
+    const file = scene()?.file;
+    return typeof file === "object" ? file.url : (file ?? "");
+  };
   const width = signal(0);
   // no higher than half its width: a painting drawn larger than it is made is a blurred one
   const tall = () => (width() ? Math.min(props.height, Math.max(420, width() * 0.52)) : props.height);
   return (
     <View class="absolute inset-x-0 top-0 overflow-hidden" style={{ height: tall(), backgroundColor: C.bg }} onLayout={(e) => width.set(e.bounds.size.width)}>
-      <If when={!shown()}>
+      <If when={!scene()}>
         <Gate />
       </If>
-      <ShaderTransition source={BURNING} value={shown()?.file ?? ""} duration={BURN} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-        <If when={shown()?.file}>
-          {(file) => <Image src={file()} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, objectFit: "cover" }} />}
+      <ShaderTransition source={BURNING} value={key()} duration={BURN} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
+        <If when={scene()?.file}>
+          {(file) => <Image testID={file() === own ? "home-painting-own" : "home-painting"} src={file()} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, objectFit: "cover" }} />}
         </If>
       </ShaderTransition>
-      <If when={shown() && !reduceMotion()}>
+      <If when={scene() && !reduceMotion()}>
         <Shader
           renderScale={0.5}
           source={LIFE}
