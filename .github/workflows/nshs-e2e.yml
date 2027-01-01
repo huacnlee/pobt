@@ -1,38 +1,26 @@
-# Temporary: the headless tests on QuickJS and on nshs, with the CLI of an NSH commit built as a nightly. Lives on this
-# branch only.
+# Temporary: the Windows installer made from a package that runs on nshs. Lives on this branch only; publishes nothing.
 name: nshs e2e
 on:
   push:
     branches: ["agent/T-J1413-e2e"]
 permissions:
   contents: read
+  actions: read
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        flag: ["", "--nshs"]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 150
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-          sudo apt-get update
-          sudo apt-get install -y clang libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
-          df -h /
       - uses: native-shell/setup-nsh@v1
-        with:
-          version: nightly
-      - env:
-          GH_TOKEN: ${{ github.token }}
+      - shell: pwsh
         run: |
-          node scripts/fetch-pob.mjs latest "$RUNNER_TEMP/pob" --builds
-          node scripts/fetch-pob.mjs latest "$RUNNER_TEMP/pob2" --builds --poe2
-          echo "POB_DIR=$RUNNER_TEMP/pob" >> "$GITHUB_ENV"
-          echo "POB2_DIR=$RUNNER_TEMP/pob2" >> "$GITHUB_ENV"
-      # the first test of a file waits for nshs to compile it
-      - if: matrix.flag != ''
-        run: git ls-files | grep -E '\.test\.tsx$' | xargs node scripts/probe-limit.mjs
-      - run: nsh --version && nsh test ${{ matrix.flag }} -j 2
+          $ErrorActionPreference = 'Stop'
+          gh run download 53107628084 --name pobt-windows-x86_64.zip --dir package
+          if ($LASTEXITCODE -ne 0) { throw "no package" }
+          7z x "package/pobt-windows-x86_64.zip" -opackage/app | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "does not unpack" }
+          installer/build.ps1 -Version 0.17.0 -Folder package/app/POBT -Output "dist/pobt-windows-x86_64-setup.exe"
