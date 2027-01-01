@@ -1,4 +1,4 @@
-// Writes src/editor/ninja/data/names.zh-CN.json: the classes, ascendancies and leagues of each game in Tencent's
+// Writes src/editor/ninja/data/names-zh-CN.ts: the classes, ascendancies and leagues of each game in Tencent's
 // Simplified Chinese, for the build list's Popular (poe.ninja's statistics name them in English). One file per game,
 // not the dictionary: the games word some alike in English apart ("Assassin" 刺客大师 and 刺客, "Standard" 标准 and
 // 永久), and the dictionary is both games'. Read from Tencent's clients, which have both languages row for row:
@@ -12,7 +12,12 @@ import { join } from "path";
 import { FileLoader } from "pathofexile-dat/bundles.js";
 
 const SCHEMA = "https://github.com/poe-tool-dev/dat-schema/releases/download/latest/schema.min.json";
-const OUT = new URL("../src/editor/ninja/data/names.zh-CN.json", import.meta.url);
+const OUT = new URL("../src/editor/ninja/data/names-zh-CN.ts", import.meta.url);
+const HEAD = `// The classes, ascendancies and leagues of each game in Tencent's Simplified Chinese: made by scripts/ninja-names.mjs.
+// A module, not JSON: nshs 0.0.2 stops compiling at a JSON file whose text is not ASCII.
+type Words = { classes: Record<string, string>; leagues: Record<string, string> };
+
+const names: Record<"poe1" | "poe2", Words> = `;
 // A column's size in a row of a .datc64.
 const SIZE = { bool: 1, u16: 2, i16: 2, u32: 4, i32: 4, f32: 4, enumrow: 4, string: 8, row: 8, foreignrow: 16 };
 
@@ -76,5 +81,5 @@ async function names(dir, valid, data) {
 
 const out = { poe1: await names(poe1, 1, "Data"), poe2: await names(poe2, 2, "Data/Balance") };
 mkdirSync(new URL(".", OUT), { recursive: true });
-writeFileSync(OUT, `${JSON.stringify(out, null, 2)}\n`);
+writeFileSync(OUT, `${HEAD}${JSON.stringify(out, null, 2)};\n\nexport default names;\n`);
 for (const [game, n] of Object.entries(out)) console.log(`${game}: ${Object.keys(n.classes).length} classes, ${Object.keys(n.leagues).length} leagues`);
