@@ -6,6 +6,8 @@ release-notes.zh-CN.md, with the same items; a GitHub release's notes are its ve
 
 ## Unreleased
 
+- The home has a painting where the game is not installed too, as on macOS.
+
 ## 0.17.0 — 2027-01-01
 
 - POBT has a new look, plain and dark, so that the game's own pictures stand out: the gear on the game's equipment panel, the
