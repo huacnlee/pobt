@@ -212,6 +212,11 @@ POBT Pro's packages are published from its private repository as releases of thi
 never "latest", so POBT's own updates never take them, and their tags are not the Release workflow's (`v*`). Every
 installed POBT runs the Pro package, signed in or not: its pages show on a demo build until the account has Pro.
 
+`installer/` makes the installer for Windows, `pobt-windows-x86_64-setup.exe`, with the latest
+[NSH Setup](https://github.com/huacnlee/nsh-setup): `setup.iss` is its script, and `theme.json` and the icons its look.
+The workflow installs and removes it on Windows before it is published. It needs no administrator, and installs where
+`install.ps1` does, so either one updates the other.
+
 ## Commits and pull requests
 
 Submit **one pull request that does one thing**, and keep the diff as small as practical. Pull requests are squash
