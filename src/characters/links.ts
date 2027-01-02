@@ -53,8 +53,13 @@ export function linkSaved(id: number | null, before: string | null, path: string
 /** The build at `from`, or every one of the folder `from` (it ends with `/`), is at `to` now, or (null) deleted. */
 export function linkMoved(from: string, to: string | null): void {
   const all = Object.entries(byPath()).map(([path, link]) => [path.replaceAll("\\", "/"), path, link] as const);
-  const hit = ([path]: readonly [string, ...unknown[]]) => (from.endsWith("/") ? path.startsWith(from) : path === from);
-  if (!all.some(hit)) return;
-  byPath.set(Object.fromEntries(all.flatMap((e) => (!hit(e) ? [[e[1], e[2]]] : to === null ? [] : [[to + e[0].slice(from.length), e[2]]]))));
+  const hit = (at: string) => (from.endsWith("/") ? at.startsWith(from) : at === from);
+  if (!all.some(([at]) => hit(at))) return;
+  const next: Record<string, Link> = {};
+  for (const [at, path, link] of all) {
+    if (!hit(at)) next[path] = link;
+    else if (to !== null) next[to + at.slice(from.length)] = link;
+  }
+  byPath.set(next);
   write();
 }

@@ -48,7 +48,11 @@ function BuildThumb(props: { entry?: BuildEntry }) {
     const a = props.entry?.ascendClassName;
     return a && a !== "None" ? a : props.entry?.className;
   };
-  return <ClassThumb name={name()} width={26} height={26} lit={openBuilds().list.some((b) => b.summary.path === props.entry?.path)} />;
+  const lit = () => {
+    const path = props.entry?.path;
+    return path !== undefined && openBuilds().list.some((b) => b.summary.path === path);
+  };
+  return <ClassThumb name={name()} width={26} height={26} lit={lit()} />;
 }
 
 /** A build in Recent: its name, its folder after it (muted), class, level and when it was last written or opened. */
@@ -401,7 +405,7 @@ export function BuildList(props: { onImport: () => void; onOpened: () => void; o
   // The right-click menu of a build, of a folder, or (no entry) of the list's empty space: POB's build list's actions.
   const menu = async (e: BuildEntry | undefined, ev: ContextMenuEvent) => {
     if (e) selected.set(e.folder ? folderId(e) : e.path);
-    const folders = e ? await listFolders().catch(() => []) : [];
+    const folders = e ? await listFolders().catch((): string[] => []) : [];
     const newHere = { label: t("newFolder"), onSelect: () => dialog.set({ kind: "newFolder", parent: e ? (e.folder ? folderId(e) : e.subPath) : "" }) };
     void ContextMenu.popup(
       e

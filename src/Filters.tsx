@@ -137,14 +137,14 @@ const sourceLabels = {
     } as Record<string, string>,
   },
 };
-const words = () => sourceLabels[appSettings().language as keyof typeof sourceLabels] ?? sourceLabels.en;
+const words = () => sourceLabels[(appSettings().language ?? "en") as keyof typeof sourceLabels] ?? sourceLabels.en;
 /** The site that makes filters in its page, for each game: opened in the browser, its files imported. Nothing is
  * downloaded from it: its filters are its author's, all rights reserved. */
 const SITES = {
   poe1: { name: "poe1filter.com", url: "https://poe1filter.com/presets" },
   poe2: { name: "poe2filter.com", url: "https://poe2filter.com/presets" },
 };
-const updateText = () => updateLabels[appSettings().language as keyof typeof updateLabels] ?? updateLabels.en;
+const updateText = () => updateLabels[(appSettings().language ?? "en") as keyof typeof updateLabels] ?? updateLabels.en;
 const guides = {
   "zh-rCN": {
     title: "按游戏阶段选档",
@@ -199,8 +199,8 @@ const guides = {
     },
   },
 };
-const guide = () => guides[appSettings().language as keyof typeof guides] ?? guides.en;
-const t = () => labels[appSettings().language as keyof typeof labels] ?? labels.en;
+const guide = () => guides[(appSettings().language ?? "en") as keyof typeof guides] ?? guides.en;
+const t = () => labels[(appSettings().language ?? "en") as keyof typeof labels] ?? labels.en;
 export const filterLabel = () => t()[0];
 type Game = "poe1" | "poe2";
 type Options = { custom: boolean; auto: boolean; style?: string };

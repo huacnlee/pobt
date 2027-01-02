@@ -109,7 +109,9 @@ export function createNodeMenu(on: {
     <>
       <Modal
         open={!!tattooing()}
-        onOpenChange={(o) => o || (() => tattooing.set(null))()}
+        onOpenChange={(o) => {
+          if (!o) tattooing.set(null);
+        }}
         title={`${tr(tattooing()?.name ?? "")} · ${tt("chooseTattoo")}`}
         class="w-[560px]"
       >
@@ -142,7 +144,9 @@ export function createNodeMenu(on: {
       </Modal>
       <Modal
         open={!!socketing()}
-        onOpenChange={(o) => o || (() => socketing.set(null))()}
+        onOpenChange={(o) => {
+          if (!o) socketing.set(null);
+        }}
         title={tt("chooseJewel")}
         description={tt("chooseJewelHint")}
       >

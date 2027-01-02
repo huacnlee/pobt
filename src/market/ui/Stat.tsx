@@ -7,11 +7,19 @@ import { percent as fmtPercent } from "./format";
  * class). */
 export function Stat(props: { label: string; value: string | ((cls: string) => JSX.Element); tone?: "up" | "down" | "foreground"; hint?: string }) {
   const color = () => (props.tone === "up" ? "text-up" : props.tone === "down" ? "text-down" : "text-foreground");
+  const text = () => {
+    const value = props.value;
+    return typeof value === "string" ? value : undefined;
+  };
+  const drawn = () => {
+    const value = props.value;
+    return typeof value === "string" ? null : value(`text-xl font-semibold ${color()}`);
+  };
   return (
     <View class="gap-1">
       <Text class="text-xs font-medium text-muted-foreground">{props.label}</Text>
-      <If when={typeof props.value === "string"} else={(props.value as (cls: string) => JSX.Element)(`text-xl font-semibold ${color()}`)}>
-        <Text class={`text-xl font-semibold tabular-nums ${color()}`}>{props.value as string}</Text>
+      <If when={text() !== undefined} else={drawn()}>
+        <Text class={`text-xl font-semibold tabular-nums ${color()}`}>{text() ?? ""}</Text>
       </If>
       <If when={props.hint}>
         <Text class="text-xs text-muted-foreground">{props.hint}</Text>

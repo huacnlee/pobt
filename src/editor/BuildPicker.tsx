@@ -227,9 +227,9 @@ export function BuildPickerPanel(props: {
             { value: "folders", label: t("pickerFolders") },
           ]}
           value={mode()}
-          onChange={set}
+          onChange={(v) => set(v as PickMode)}
         />
-        <Input value={props.query} onChange={props.onQuery} onSubmit={() => list()[0] && !props.exclude?.includes(list()[0]!.path) && props.onPick(list()[0]!)} icon="search" placeholder={t("searchBuilds")} accessibilityLabel={t("searchBuilds")} autoFocus class="flex-1" />
+        <Input value={props.query} onChange={props.onQuery} onSubmit={() => { if (list()[0] && !props.exclude?.includes(list()[0]!.path)) props.onPick(list()[0]!); }} icon="search" placeholder={t("searchBuilds")} accessibilityLabel={t("searchBuilds")} autoFocus class="flex-1" />
       </View>
       <If when={props.top}>{(top) => top()()}</If>
       <If

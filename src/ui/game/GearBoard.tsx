@@ -63,7 +63,7 @@ export function cellsOf(slot: string): [number, number] {
 
 const GLOW: Record<BoardRarity, string> = { normal: "rgba(200,200,200,0.05)", magic: "rgba(96,104,232,0.20)", rare: "rgba(230,214,90,0.13)", unique: "rgba(196,98,40,0.24)" };
 
-type Part = `${number}%`;
+export type Part = `${number}%`;
 /** `n` as a part of `whole`. */
 export const part = (n: number, whole: number): Part => `${(n / whole) * 100}%`;
 const spot = (at: Place, on: { w: number; h: number }) => ({ left: part(at.x, on.w), top: part(at.y, on.h), width: part(at.w, on.w), height: part(at.h, on.h) });

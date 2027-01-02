@@ -79,7 +79,7 @@ function displayable(g: Raw | null | undefined): g is Raw {
 function byFlags(entry: Raw, flags: Set<string>, flagOnly: boolean): Raw | null {
   let base = isObject(entry.default) ? entry.default : null;
   if (!base && hasPayload(entry)) base = Object.fromEntries(Object.entries(entry).filter(([k]) => k !== "flags"));
-  const own = isObject(entry.flags) ? entry.flags : {};
+  const own: Raw = isObject(entry.flags) ? entry.flags : {};
   if (flags.size) {
     const joined = Object.keys(own)
       .filter((k) => k.includes("+"))
@@ -120,7 +120,7 @@ export function guideFor(file: GuideFile, id: string, act: string | undefined, v
     const mini = isObject(g.mini_navi) ? { ...(zoneMini ?? {}), ...g.mini_navi } : zoneMini;
     return shape({ ...g, direction: g.direction ?? direction, mini_navi: mini }, file);
   };
-  const routes = isObject(entry.routes) ? entry.routes : {};
+  const routes: Raw = isObject(entry.routes) ? entry.routes : {};
   const routed = route && route !== "standard" && isObject(routes[route]) ? visitEntries(routes[route] as Raw, visit) : [];
   if (routed.length) {
     for (const flagOnly of [true, false]) {
@@ -159,7 +159,7 @@ export interface Later {
 export function laterGuides(file: GuideFile, id: string, act: string | undefined, route?: string): Later[] {
   const area = (act && file.byAct[act]?.[id]) || file.areas[id];
   if (!isObject(area)) return [];
-  const routes = isObject(area.routes) ? area.routes : {};
+  const routes: Raw = isObject(area.routes) ? area.routes : {};
   const entry = route && route !== "standard" && isObject(routes[route]) ? (routes[route] as Raw) : area;
   const visits: [string, unknown][] = isObject(entry.visits) ? Object.entries(entry.visits).sort((a, b) => Number(a[0]) - Number(b[0])) : [["1", entry]];
   const out: Later[] = [];
@@ -172,7 +172,8 @@ export function laterGuides(file: GuideFile, id: string, act: string | undefined
     if (!isObject(e)) continue;
     const base = isObject(e.default) ? e.default : e;
     if (Number(visit) > 1) add(base, { visit: Number(visit), areas: [], speakers: [] });
-    for (const [flag, raw] of Object.entries(isObject(e.flags) ? e.flags : {})) {
+    const flags: Raw = isObject(e.flags) ? e.flags : {}; // named with its type: nshs takes `{}` for it otherwise, with no keys
+    for (const [flag, raw] of Object.entries(flags)) {
       if (!isObject(raw)) continue;
       const needs = flag.split("+").map((f) => f.trim());
       const areas = needs.flatMap((f) => (file.flags.enter[f] ?? file.flags.first[f] ?? []).slice(0, 1));

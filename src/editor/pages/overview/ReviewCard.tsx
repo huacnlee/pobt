@@ -4,14 +4,12 @@ import { resource, signal, View } from "nsh";
 import { Badge, type BadgeTone, Button, Card, ErrorState, IconButton, Skeleton, Text } from "../../../ui";
 import { page } from "../../BuildEditor";
 import { plain } from "../../ColoredText";
-import { t, tr } from "../../i18n";
+import { type StringKey, t, tr } from "../../i18n";
 import { build, change } from "../../session";
 import { AREA_PAGE, buildKey, type Finding, ignored, readReview, setIgnored, type Severity } from "./review";
 
-type Key = Parameters<typeof t>[0];
-
 const TONE: Record<Severity, BadgeTone> = { high: "destructive", medium: "warning", low: "neutral" };
-const SEVERITY_KEY: Record<Severity, Key> = { high: "rvHigh", medium: "rvMedium", low: "rvLow" };
+const SEVERITY_KEY: Record<Severity, StringKey> = { high: "rvHigh", medium: "rvMedium", low: "rvLow" };
 const PAGE_LABEL = { tree: "Tree", skills: "Skills", items: "Items", config: "Configuration" } as Record<string, string>;
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -25,7 +23,7 @@ function arg(a: Finding["args"][number]): string {
 
 /** `key`'s words with the finding's arguments in, or `english` where POBT has no words for it. */
 function say(key: string, english: string, args: Finding["args"]): string {
-  const words = t(key as Key);
+  const words = t(key as StringKey);
   if (words === key) return english;
   return args.reduce<string>((s, a, i) => s.replace(`{${i}}`, arg(a)), words);
 }

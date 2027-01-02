@@ -28,9 +28,12 @@ export function realmsOf(game: Game): Realm[] {
   ];
 }
 
+/** The site each language plays on, by a part of its host. */
+const HOSTS: Record<string, string> = { "zh-rCN": "qq.com", "zh-rTW": "pathofexile.tw", "ko-KR": "kakaogames" };
+
 /** The realm a language plays on, of those the game has. */
 export function realmFor(realms: Realm[]): string {
-  const host = { "zh-rCN": "qq.com", "zh-rTW": "pathofexile.tw", "ko-KR": "kakaogames" }[language() ?? ""];
+  const host = HOSTS[language() ?? ""];
   return (host && realms.find((r) => r.host.includes(host))?.id) || realms[0]?.id || "pc";
 }
 
@@ -214,7 +217,7 @@ export function followState(id: string, list: League[]): ReturnType<typeof follo
   if (account === null) return null;
   void askActive(id, account, Infinity);
   const known = followed()[`${id}|${account}`];
-  return known && followedLeague(list, known);
+  return known ? followedLeague(list, known) : undefined;
 }
 
 /** Has the market of `game`'s realm follow the character played on `account`. */

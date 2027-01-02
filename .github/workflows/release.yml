@@ -13,7 +13,7 @@
 # Each build's number is its version's, times 1000 (0.8.1: 801000): POBT Pro's packages for that version take the
 # numbers after it (801001, ...), so they run on it, and a newer POBT, whose number is above them, replaces them.
 # The Pro package of the version, published on the release `pro-v<version>` from POBT Pro's own repository before the
-# tag (the `pro` job checks it is there), ships in each archive (`pro/`), for the app to put in place at its first start; POBT Pro's
+# tag (the `pro` job checks it is there, and made for the engine and by the NSH that package this POBT), ships in each archive (`pro/`), for the app to put in place at its first start; POBT Pro's
 # code is never built here, and a tagged release never ships without it.
 name: Release
 on:
@@ -36,13 +36,16 @@ defaults:
     shell: bash
 
 jobs:
-  # POBT Pro for this version, published already as the release `pro-v<version>` (from its private repository, by hand:
+  # POBT Pro for this version, published already, for the engine and by the NSH nightly this release packages with, as the release `pro-v<version>` (from its private repository, by hand:
   # CONTRIBUTING.md, Releasing): a tag without it stops here, before any platform is packaged. Run by hand, it only
   # says what is there.
   pro:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: nightly
       - name: POBT Pro for this version
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,6 +55,19 @@ jobs:
           [ "$GITHUB_REF_TYPE" != tag ] || version="${GITHUB_REF_NAME#v}"
           if gh release view "pro-v$version" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx latest.json.sig; then
             echo "POBT Pro $version is published (pro-v$version)"
+            assets="$(gh release view "pro-v$version" --json assets --jq '.assets[].name')"
+            if grep -qx engine.json <<< "$assets"; then
+              gh release download "pro-v$version" --dir "$RUNNER_TEMP/engine" --pattern engine.json
+            fi
+            if ! said="$(node scripts/pro-engine.mjs nshs "$(nsh --version)" "$RUNNER_TEMP/engine/engine.json")"; then
+              if [ "$GITHUB_REF_TYPE" = tag ]; then
+                echo "::error title=POBT Pro does not match::pro-v$version: $said"
+                exit 1
+              fi
+              echo "::warning title=POBT Pro does not match::pro-v$version: $said. This build (by hand) ships without POBT Pro"
+            else
+              echo "$said"
+            fi
           elif [ "$GITHUB_REF_TYPE" != tag ]; then
             echo "::warning title=No POBT Pro package::pro-v$version is not published: this build (by hand) ships without POBT Pro"
           else
@@ -98,10 +114,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
 
-      # The CLI of the NSH release `ext/pobt-native/Cargo.lock` locks: nsh stops on an app of another one.
+      # Until nshs is released, packages are built with NSH's latest nightly and run on nshs (`--nshs`), not QuickJS.
+      # POBT Pro's package for this version must be made for nshs by the same nightly (its release takes nshs when this
+      # file has `nsh package --nshs`): checked below, as the nightly may have changed since the `pro` job.
       - uses: native-shell/setup-nsh@v1
         with:
-          version: v0.12.0
+          version: nightly
 
       # The app trusts the keys `nsh.json` names (CONTRIBUTING.md "Releasing"): placeholders would ship an app that
       # takes no update.
@@ -138,6 +156,21 @@ jobs:
             rm -rf "$pro"
             exit 0
           fi
+          # for the engine and by the NSH this job packages with (scripts/pro-engine.mjs), else the app could not run it
+          assets="$(gh release view "pro-v$version" --json assets --jq '.assets[].name')"
+          if grep -qx engine.json <<< "$assets"; then
+            gh release download "pro-v$version" --dir "$RUNNER_TEMP/engine" --pattern engine.json
+          fi
+          if ! said="$(node scripts/pro-engine.mjs nshs "$(nsh --version)" "$RUNNER_TEMP/engine/engine.json")"; then
+            if [ "$GITHUB_REF_TYPE" = tag ]; then
+              echo "::error title=POBT Pro does not match::pro-v$version: $said"
+              exit 1
+            fi
+            echo "::warning title=POBT Pro does not match::pro-v$version: $said. This build ships without POBT Pro"
+            rm -rf "$pro"
+            exit 0
+          fi
+          echo "$said"
           # the package the manifest names beside it, as its hash says, and for this version: its build after POBT's
           pkg="$(jq -r '.package.url // ""' "$pro/latest.json")"
           if [ -z "$pkg" ] || [[ "$pkg" == */* ]]; then
@@ -195,7 +228,7 @@ jobs:
           browser="$RUNNER_TEMP/browser"
           case "${{ matrix.platform }}" in
             windows)
-              nsh package --target windows -o "$out" "${args[@]}"
+              nsh package --nshs --target windows -o "$out" "${args[@]}"
               cp -r trs "$out/POBT/trs"
               extra=(POBT/trs)
               if [ -d "$pro" ]; then
@@ -209,7 +242,7 @@ jobs:
               (cd "$out" && 7z a -tzip POBT-*.zip "${extra[@]}" > /dev/null)
               ;;
             macos)
-              nsh package --target macos --arch aarch64 -o "$out" "${args[@]}"
+              nsh package --nshs --target macos --arch aarch64 -o "$out" "${args[@]}"
               cp -r trs "$out/POBT.app/Contents/Resources/trs"
               [ ! -d "$pro" ] || cp -r "$pro" "$out/POBT.app/Contents/Resources/pro"
               [ ! -d "$browser" ] || cp -r "$browser" "$out/POBT.app/Contents/Resources/browser"
@@ -232,7 +265,7 @@ jobs:
               COPYFILE_DISABLE=1 tar -czf "$out/POBT-$version-macos-aarch64.tar.gz" -C "$out" POBT.app
               ;;
             linux)
-              nsh package --target linux -o "$out" "${args[@]}"
+              nsh package --nshs --target linux -o "$out" "${args[@]}"
               cp -r trs "$out/POBT/trs"
               [ ! -d "$pro" ] || cp -r "$pro" "$out/POBT/pro"
               [ ! -d "$browser" ] || cp -r "$browser" "$out/POBT/browser"
@@ -251,6 +284,8 @@ jobs:
           test "${#archives[@]}" -eq 1
           test "${archives[0]##*-}" = "${ASSET##*-}"
           cp "${archives[0]}" "dist/$ASSET"
+          # what packaged it, for the publish job, which takes platforms of one NSH only and leaves this out
+          nsh --version > "dist/nsh-of-$ASSET.txt"
           ls -l dist
 
       # The installer, run against this package served locally.
@@ -317,9 +352,19 @@ jobs:
           path: dist
           merge-multiple: true
 
+      # Jobs run again by themselves take the nightly of the day, and POBT Pro's package is for one NSH only.
+      - name: One NSH for every platform
+        run: |
+          cat dist/nsh-of-*.txt
+          if [ "$(cat dist/nsh-of-*.txt | tr -d '\r' | sort -u | wc -l)" -ne 1 ]; then
+            echo "::error title=Packaged by different NSH nightlies::Run all the jobs of this release again, not only the failed ones (CONTRIBUTING.md, Releasing)"
+            exit 1
+          fi
+          rm dist/nsh-of-*.txt
+
       - uses: native-shell/setup-nsh@v1
         with:
-          version: v0.12.0
+          version: nightly
 
       - name: Write the update manifest
         env:

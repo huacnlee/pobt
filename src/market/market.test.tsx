@@ -28,12 +28,13 @@ function isHeadless(): Promise<boolean> {
   return headlessRun;
 }
 
+const POE1 = { "Pob.settings": JSON.stringify({ game: "Poe1" }) };
+
 // Fixture pages are for PoE 1 unless the test supplies its own game. Never
 // let switching games in the running desktop app change the test data.
 async function openMarket(options: OpenOptions) {
-  if (await isHeadless()) {
-    options.modules = { "pobt/native": { "Pob.settings": JSON.stringify({ game: "Poe1" }) }, ...options.modules };
-  }
+  // (Whole modules, never spread into others: nshs's compiler stops there.)
+  if (!options.modules && (await isHeadless())) options.modules = { "pobt/native": POE1 };
   return open("./market.fixture.tsx", options);
 }
 
@@ -318,6 +319,7 @@ function withNotifications(storage: Record<string, string>, shown: { id: string;
   return start("en-US", {
     storage,
     modules: {
+      "pobt/native": POE1,
       nsh: {
         "Notifications.permission": () => "granted",
         "Notifications.show": (n: { id: string; title: string }) => {

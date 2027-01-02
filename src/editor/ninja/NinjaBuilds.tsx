@@ -13,7 +13,7 @@ import { language, t, tr } from "../i18n";
 import { ClassCard, type ClassPicture } from "../ClassArt";
 import { openBuild, pob, service, startService } from "../session";
 import { buildsPage, CHARACTER_SCRIPT, characterOf, leagueName, NINJA_HOSTS, type NinjaCharacter, type NinjaGame, type NinjaStat, type NinjaWords, readNinjaMessage } from "./core";
-import names from "./data/names.zh-CN.json";
+import names from "./data/names-zh-CN";
 import { loadNinjaLeagues, ninjaError, ninjaLeagues, ninjaLoading } from "./store";
 
 /** The league chosen in Popular, by game: the first poe.ninja lists until one is. */
@@ -22,7 +22,7 @@ const chosen = signal<Partial<Record<NinjaGame, string>>>({});
 const percent = (n: number) => `${n.toFixed(n < 10 ? 2 : 1)}%`;
 
 /** The game's classes and leagues in Tencent's words, in Simplified Chinese: each game's own, as they differ. */
-const words = (game: NinjaGame): NinjaWords | undefined => (language() === "zh-rCN" ? (names as Record<NinjaGame, NinjaWords>)[game] : undefined);
+const words = (game: NinjaGame): NinjaWords | undefined => (language() === "zh-rCN" ? names[game] : undefined);
 
 /** A class or ascendancy in the language in use: the game's own word, else the dictionary's. */
 const classIn = (game: NinjaGame, en: string) => words(game)?.classes[en] ?? tr(en);

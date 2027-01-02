@@ -258,7 +258,7 @@ export function ImportDialog(props: { onClose: () => void }) {
           <Segmented<"character" | "code">
             label={ls("importTitle")}
             value={from()}
-            onChange={(v) => from.set(v)}
+            onChange={(v) => from.set(v as "character" | "code")}
             items={[
               { value: "character", label: ch("fromCharacter"), testID: "import-from-character" },
               { value: "code", label: ch("fromCode"), testID: "import-from-code" },
@@ -280,7 +280,7 @@ export function ImportDialog(props: { onClose: () => void }) {
         <Segmented<"add" | "replace">
           label={ls("importAs")}
           value={mode()}
-          onChange={(m) => mode.set(m)}
+          onChange={(m) => mode.set(m as "add" | "replace")}
           items={[
             { value: "add", label: ls("asNew") },
             { value: "replace", label: ls("asReplace") },

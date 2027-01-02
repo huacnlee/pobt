@@ -52,7 +52,7 @@ POBT links its own LuaJIT and stands in for the modules POB uses (lcurl, lzip, l
 | `src/palette/` | The command palette (Ctrl+Shift+P, Ctrl+K; `Palette.tsx`): its search, with no NSH in it (`core.ts`, `bun test src/palette`), over the entries each part registers (`registry.ts`): the app's (`app.ts`: the main tabs, the bar's choices and menus, Ctrl+Shift+T), the build editor's (`src/editor/palette.ts`: its commands and pages, the builds, the build open's passives, items, skills, options and calculations, each shown on its page by `src/editor/goto.ts`) and POBT Pro's (`registerPaletteSource`, through `src/pro/registry.ts`) |
 | `src/editor/` | The build editor: `session.ts` holds the build in the service, the others open kept beside it (`open/core.ts`: each as service.lua `closed` gave it, its unsaved changes and all; `bun test src/editor/open`) and switched to from the header (`OpenBuilds.tsx`), `BuildEditor.tsx` and `pages/` draw it; Overview, the Tree's node power and timeless jewels (`pages/tree/`), the Skills' optimiser and minions (`pages/skills/`), Config's scenes (`pages/config/`), the groups of tools (`pages/Group.tsx`: Analysis, Trade, Compare, their pages registered, a group with none hidden); `BuildPicker.tsx` (Recent and Folders), `market-realm.ts` (the market the timeless jewels' trade links follow) |
 | `src/characters/` | The accounts' characters in the build editor: the build list's My characters (`CharacterList.tsx`, `AddCharacters.tsx`), what opens one as a build or updates a build from it (`store.ts`), and which character a build was made from (`links.ts`, kept by the build's file and following its renames and moves) |
-| `src/editor/ninja/` | The build list's Popular: poe.ninja's build index (`data/build-index-state`, the most played classes and skills of each league) read in `core.ts` with no NSH in it (`bun test src/editor/ninja`); its builds pages shown in a window of POBT's (`NinjaBuilds.tsx`), where `CHARACTER_SCRIPT`, run before the page's own scripts, finds the Path of Building code in the character the page fetched (or copies) and posts it, for Open in POBT. POBT never asks poe.ninja's protected builds search or characters itself. Its classes and leagues in Simplified Chinese are each game's own (`data/names.zh-CN.json`, from Tencent's clients by `bun scripts/ninja-names.mjs "<流放之路 folder>" "<流放之路：降临 folder>"` when a league comes out) |
+| `src/editor/ninja/` | The build list's Popular: poe.ninja's build index (`data/build-index-state`, the most played classes and skills of each league) read in `core.ts` with no NSH in it (`bun test src/editor/ninja`); its builds pages shown in a window of POBT's (`NinjaBuilds.tsx`), where `CHARACTER_SCRIPT`, run before the page's own scripts, finds the Path of Building code in the character the page fetched (or copies) and posts it, for Open in POBT. POBT never asks poe.ninja's protected builds search or characters itself. Its classes and leagues in Simplified Chinese are each game's own (`data/names-zh-CN.ts`, from Tencent's clients by `bun scripts/ninja-names.mjs "<流放之路 folder>" "<流放之路：降临 folder>"` when a league comes out) |
 | `src/pro/` | Where POBT Pro plugs in: `registry.ts` (the groups' pages, the tools shown as main tabs, the launcher's entries, the editor's header, the Items page's market search, another build shown inside the build's pages (`registerBuildOverlay`: the tree, items, calcs, sidebar, skills, configuration), hooks), `index.tsx` (`registerPro`, a no-op here: POBT Pro's private repository puts its own), `Pro.tsx`, `account.ts` and `config.ts` (the Tools menu's and launcher's POBT Pro: what it is, signing in to a Pro account (email and password) on the Pro server, and its install as a signed package from the `pro-v<version>` release of this repository) |
 | `src/atlas/`, `scripts/atlas-data.mjs` | The Atlas tree (its main tab, Path of Exile 1's): `core/` places the tree, finds the way to a node, reads and writes the official sites' links, adds up the stats, with no NSH in it (`bun test src/atlas/core`); `data/atlas.json` is the tree of Grinding Gear Games' export, and `trs/<language>/atlas/atlas.csv` its words on Tencent's, Taiwan's and Kakao's sites, both written by `node scripts/atlas-data.mjs` when a league changes the tree; `POBT_ATLAS=1 nsh run` opens it at once |
 | `ext/pobt-native/src/patch/`, `src/patch/` | The price patch (its main tab): the game's bundles (`bundle.rs`: read with `oozextract`, written in Oodle's uncompressed blocks), their index (`index.rs`), `Content.ggpk` (`ggpk.rs`) and tables (`dat.rs`); prices matched to `BaseItemTypes` and `Words` and written, the index kept to restore (`apply.rs`); `src/patch/core.ts` makes a market's prices labels (`bun test src/patch`), `store.ts` takes each client's own market's (`engine.ts` `marketPricesOf`), `PatchView.tsx` shows it |
@@ -67,7 +67,8 @@ POBT links its own LuaJIT and stands in for the modules POB uses (lcurl, lzip, l
 
 You need Windows, Rust and the [nsh CLI](https://nsh.dev/docs/installation), and Path of Building Community installed.
 The nsh CLI must be the version of `nsh-core` in `ext/pobt-native/Cargo.lock` (0.12.0, from crates.io);
-`scripts/setup-nsh.sh` installs it in `.nsh/cli`, as CI does. It also takes an `nsh-core` from NSH's `nightly` tag, and
+`scripts/setup-nsh.sh` installs it in `.nsh/cli`. CI and the releases use NSH's nightly instead, and the releases run on
+nshs (`nsh package --nshs`), until nshs is released. It also takes an `nsh-core` from NSH's `nightly` tag, and
 installs the CLI of the commit `Cargo.lock` locks it to.
 
 ```sh
@@ -179,15 +180,19 @@ The art in `assets/ui` and `icon.png` is drawn by scripts (`bun add @resvg/resvg
 1. Bump `version` in `nsh.json` and `Cargo.toml`; in release-notes.md and release-notes.zh-CN.md, rename the
    "Unreleased" section to `## X.Y.Z — <date>` and start an empty one above it; push it to `main`. The release's
    notes on GitHub are that section of both files (the workflow stops without them).
-2. Publish POBT Pro for that commit, from its private repository (its README's "Releasing"), with the NSH release
-   `ext/pobt-native/Cargo.lock` locks: the release `pro-vX.Y.Z`.
-3. Push a tag `vX.Y.Z` on that commit. The Release workflow's first job (`pro`) checks that `pro-vX.Y.Z` is there;
+2. Publish POBT Pro for that commit, from its private repository (its README's "Releasing"), with the same NSH
+   nightly and `--nshs` as POBT's own release: the release `pro-vX.Y.Z`. Do both before the next nightly: a package
+   made for another engine, or by another NSH commit (its `engine.json`), stops the release. Publish Pro again as its
+   next iteration then, and run all the jobs of the release again the same day (not only the failed ones: one
+   nightly must package every platform).
+3. Push a tag `vX.Y.Z` on that commit. The Release workflow's first job (`pro`) checks that `pro-vX.Y.Z` is there
+   and matches (`scripts/pro-engine.mjs`);
    then it packages Windows, macOS and Linux, each with that Pro package, writes the updater's `latest.json` and its
    signature, and publishes the GitHub release; installed apps update from it. Each build's number is its version's
    times 1000 (0.8.1: 801000).
 
 A tagged release never ships without POBT Pro: if Pro is not published, the release stops; run it again once Pro is
-there. Run by hand, the workflow builds without Pro and says so.
+there. Run by hand, the workflow builds without Pro when there is none, or none that matches, and says so.
 
 The Release workflow never builds POBT Pro (its code is private): it downloads what POBT Pro's repository published on
 `pro-vX.Y.Z` (the package, its manifest and the manifest's signature), checks that the manifest names that package

@@ -216,7 +216,7 @@ export function WatchPanel(props: { w: Watched; campaign: Campaign; onArea: (id:
     if (!c.snapshot()) return t("leveling.watch.outdated", { level: s.level });
     return isStale(s, props.w.progress) ? t("leveling.watch.stale", { level: s.level }) : null;
   };
-  const told = () => (levelingSettings().watch && notice()?.key === c.key() ? notice() : null);
+  const told = () => (levelingSettings().watch && isOf(notice(), c.key()) ? notice() : null);
   const check = () => {
     if (told()) agree();
     void askNow(props.w, props.campaign);
@@ -400,10 +400,13 @@ function OverlayNotice(props: { w: Watched }) {
   );
 }
 
+/** Whether `said` is of the character `key` (null: none is known). */
+const isOf = (said: { key: string } | null, key: string | null) => key !== null && said?.key === key;
+
 /** The overlay's line: the one thing said now, or before the first read, what is about to be read. */
 export function WatchLine(props: { w: () => Watched | undefined; campaign: () => Campaign | undefined }) {
   const c = watchOf(props.w, props.campaign);
-  const f = () => (saying()?.key === c.key() && now() - saying()!.at < SAY_FOR ? c.findings().find((x) => x.kind === saying()?.kind) : undefined);
+  const f = () => (isOf(saying(), c.key()) && now() - saying()!.at < SAY_FOR ? c.findings().find((x) => x.kind === saying()?.kind) : undefined);
   const waits = () => (levelingSettings().watch && notice() && notice()!.key === c.key() ? props.w() : undefined);
   return (
     <>

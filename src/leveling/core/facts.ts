@@ -106,7 +106,7 @@ export function areaLinks(campaign: Campaign, act: string | undefined): (text: s
   const order = campaign.acts.map((a) => a.act);
   const near = (id: string) => Math.abs(order.indexOf(campaign.areas[id].act) - order.indexOf(act ?? ""));
   const ids = new Map<string, string>();
-  for (const id of campaign.acts.flatMap((a) => a.areas)) for (const name of Object.values(campaign.areas[id].name)) if (!ids.has(name) || near(id) < near(ids.get(name)!)) ids.set(name, id);
+  for (const id of campaign.acts.flatMap((a) => a.areas)) for (const name of Object.values(campaign.areas[id].name)) if (name !== undefined && (!ids.has(name) || near(id) < near(ids.get(name)!))) ids.set(name, id);
   // the longest first: "The Crypt Level 1" before "The Crypt"
   const names = [...ids.keys()].sort((a, b) => b.length - a.length).map(escape).join("|");
   const coloured = new RegExp(`(?<![A-Za-z])(${names})(?![A-Za-z])`, "g");

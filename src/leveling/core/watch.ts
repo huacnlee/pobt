@@ -169,7 +169,7 @@ export function standing(campaign: Campaign, progress: Progress): Place {
   const act = actOf(campaign, progress);
   const at = acts.indexOf(act ?? "");
   // what it faces: the furthest it came in its act, not the town or the old area it stands in
-  const levels = (run?.visited ?? []).map((id) => campaign.areas[id]).filter((a) => a && a.act === act && !a.town && !a.mission && !a.gone).map((a) => a!.level);
+  const levels = (run?.visited ?? []).map((id) => campaign.areas[id]).filter((a) => a !== undefined && a.act === act && !a.town && !a.mission && !a.gone).map((a) => a!.level);
   return { act: at < 0 ? null : at + 1, areaLevel: levels.length ? Math.max(...levels) : area.level };
 }
 
@@ -458,7 +458,10 @@ export function findingsOf(look: Look): Finding[] {
       return Math.max(asked ?? 0, done && act !== null && act >= done.from ? r.max : 0);
     };
     const low = s.resists.filter((r) => least(r) !== null && r.value < least(r)!);
-    const byGuide = low.some((r) => least(r) === targets.resist?.[r.type.toLowerCase() as "fire"]);
+    const byGuide = low.some((r) => {
+      const asked = targets.resist?.[r.type.toLowerCase() as "fire"];
+      return asked !== undefined && least(r) === asked;
+    });
     if (low.length) say("resist", { value: Math.min(...low.map((r) => r.value)), want: Math.max(...low.map((r) => least(r)!)), ...(byGuide && { asked: "guide" }) }, { types: low.map((r) => r.type) });
     // the penalty the end of this act brings
     const next = afterAct(s, act);
@@ -506,7 +509,7 @@ export function findingsOf(look: Look): Finding[] {
       const links = linksOf(followed, stage);
       const before = followed.guide.stages[followed.guide.stages.indexOf(stage) - 1];
       const main = mainGems(stage, followed.variant)?.clear[0];
-      const mainBefore = before && mainGems(before, followed.variant)?.clear[0];
+      const mainBefore = before ? mainGems(before, followed.variant)?.clear[0] : undefined;
       if (main && mainBefore && main !== mainBefore && !has(main) && has(mainBefore) && usable(main)) {
         moved = true;
         say("stage", {}, { gems: [mainBefore, main] });

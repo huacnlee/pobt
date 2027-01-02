@@ -221,7 +221,8 @@ export class StatIndex {
         if (m) i += more;
       }
       if (m && head?.tier !== undefined) m.tier = head.tier;
-      if (m && !out.some((o) => o.id === m.id)) out.push(m);
+      const found = m;
+      if (found && !out.some((o) => o.id === found.id)) out.push(found);
     }
     return out;
   }

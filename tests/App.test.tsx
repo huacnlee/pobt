@@ -104,7 +104,7 @@ async function addCharacters(app: App, game: "POE1" | "POE2"): Promise<boolean> 
 }
 
 test("the home's characters are the build list's, with no tab of their own; Tencent's need its sign-in alone", async () => {
-  const app = await open("../App.tsx", safe({ width: 1280, height: 820, modules: { "pobt/native": { "Pob.accounts": "[]", "Pob.priceSession": false } } }));
+  const app = await open("../App.tsx", safe({ width: 1280, height: 820 }, { "Pob.accounts": "[]", "Pob.priceSession": false }));
   if (!(await addCharacters(app, "POE1"))) return;
   expect(app.shows("id:main-characters")).toBe(false);
   await app.press("id:characters-realm-tencent");
@@ -174,19 +174,16 @@ test("a filter of one's own: the site opened, a file imported, its missing sound
   let answer = JSON.stringify({ error: "exists" });
   const app = await open("../App.tsx", safe({
     width: 960, height: 640,
-    modules: {
-      "pobt/native": {
-        "Pob.openUrl": (url: string) => { urls.push(url); },
-        "Pob.lootFilter": (_game: string, source: string, action: string) => {
-          if (action === "sources") return JSON.stringify({ sources: [NEVERSINK] });
-          if (source !== "own") return JSON.stringify({ names: [], options: null, count: 0, total: 7, path: "test", shared: "" });
-          asked.push(action);
-          if (action.startsWith("remove:")) filters = [];
-          return JSON.stringify({ filters, path: "test" });
-        },
-        "Pob.lootFilterPick": () => answer,
-      },
+  }, {
+    "Pob.openUrl": (url: string) => { urls.push(url); },
+    "Pob.lootFilter": (_game: string, source: string, action: string) => {
+      if (action === "sources") return JSON.stringify({ sources: [NEVERSINK] });
+      if (source !== "own") return JSON.stringify({ names: [], options: null, count: 0, total: 7, path: "test", shared: "" });
+      asked.push(action);
+      if (action.startsWith("remove:")) filters = [];
+      return JSON.stringify({ filters, path: "test" });
     },
+    "Pob.lootFilterPick": () => answer,
   }));
   await home(app);
   await app.press("id:home-filters");
@@ -223,17 +220,14 @@ test("opens NeverSink filters from the launcher", async () => {
   let opened = "";
   const app = await open("../App.tsx", safe({
     width: 960, height: 640,
-    modules: {
-      "pobt/native": {
-        "Pob.openDir": (path: string) => { opened = path; },
-        "Pob.lootFilter": (_game: string, _source: string, action: string) => {
-          if (action === "sources") return JSON.stringify({ sources: [NEVERSINK] });
-          if (action === "check") return JSON.stringify({ updates: ["POBT-4-异界成型"] });
-          if (action.startsWith("{")) actions.push(action);
-          const options = actions.length ? JSON.parse(actions[0]) : null;
-          return JSON.stringify({ names, options, count: options ? 7 : 0, total: 7, path: "test", shared: "test/sounds" });
-        },
-      },
+  }, {
+    "Pob.openDir": (path: string) => { opened = path; },
+    "Pob.lootFilter": (_game: string, _source: string, action: string) => {
+      if (action === "sources") return JSON.stringify({ sources: [NEVERSINK] });
+      if (action === "check") return JSON.stringify({ updates: ["POBT-4-异界成型"] });
+      if (action.startsWith("{")) actions.push(action);
+      const options = actions.length ? JSON.parse(actions[0]) : null;
+      return JSON.stringify({ names, options, count: options ? 7 : 0, total: 7, path: "test", shared: "test/sounds" });
     },
   }));
   await home(app);
@@ -291,12 +285,9 @@ test("the price patch's mod patch: ticked with the prices, its page styles the g
     height: 820,
     storage: { "patch.games": JSON.stringify([{ root }]) },
     network: { "https://poe.ninja/*": () => ({ error: "offline" }), "https://poecurrency.top/*": () => ({ error: "offline" }) },
-    modules: {
-      "pobt/native": {
-        "Pob.pricePatchInspect": () => JSON.stringify(install),
-        "Pob.pricePatchMods": () => JSON.stringify({ game: "poe1", units }),
-      },
-    },
+  }, {
+    "Pob.pricePatchInspect": () => JSON.stringify(install),
+    "Pob.pricePatchMods": () => JSON.stringify({ game: "poe1", units }),
   }));
   await home(app);
   await chooseGame(app, "POE1");
@@ -330,7 +321,7 @@ test("the price patch's mod patch: ticked with the prices, its page styles the g
 });
 
 test("Path of Exile 2's characters: Tencent's by a WeGame share link, the official site's by leave given in the browser", async () => {
-  const app = await open("../App.tsx", safe({ width: 1280, height: 820, modules: { "pobt/native": { "Pob.accounts": "[]", "Pob.priceSession": false } } }));
+  const app = await open("../App.tsx", safe({ width: 1280, height: 820 }, { "Pob.accounts": "[]", "Pob.priceSession": false }));
   if (!(await addCharacters(app, "POE2"))) return;
   expect(app.texts()).not.toContain("异界天赋树");
   await app.press("id:characters-realm-wegame");

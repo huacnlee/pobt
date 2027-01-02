@@ -18,7 +18,7 @@ export function loadPresets(): Promise<void> {
     await loadLevelingSettings();
     const kept = await Storage.getItem(KEY).catch(() => null);
     if (kept) {
-      presets.set({ ...presets(), ...(JSON.parse(kept) as Record<GameId, Presets>) });
+      presets.set({ ...presets(), ...(JSON.parse(kept) as Partial<Record<GameId, Presets>>) });
       return;
     }
     const routes = (levelingSettings() as { routes?: Record<string, string> }).routes ?? {};

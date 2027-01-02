@@ -142,7 +142,7 @@ export const nextOf = (stations: Station[], here: string | undefined, visited: R
   if (at < 0) return undefined;
   const open = (s: Station) => (s.story || s.gift) && !visited.has(s.id);
   const after = stations[at + 1];
-  if (after && open(after) && after.from === here) return after.id;
+  if (after && open(after) && here !== undefined && after.from === here) return after.id;
   if (!ordered) return stations.slice(at + 1).find(open)?.id;
   const far = Math.max(at, stations.findLastIndex((s) => visited.has(s.id)));
   const town = (s: Station) => s.from === null || stations.some((x) => x.id === s.from && x.town);
@@ -211,7 +211,7 @@ export function planAct(campaign: Campaign, facts: Facts, act: string, here: str
   // past the act's last area, the next act's first
   if (!next && at === (route?.length ?? 0) - 1 && at >= 0) {
     const after = campaign.acts[campaign.acts.findIndex((a) => a.act === act) + 1];
-    const first = after && actRoute(campaign, facts, after.act)?.[0]?.id;
+    const first = after ? actRoute(campaign, facts, after.act)?.[0]?.id : undefined;
     if (first && !visited.has(first)) next = first;
   }
   const to = stations.get(next ?? "");

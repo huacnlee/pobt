@@ -20,7 +20,7 @@ export function summarize(tree: Tree, alloc: Iterable<number>, choices: Record<n
     if (!n) continue;
     for (const stat of statsOf(n, choices[id])) {
       for (const line of stat.split("\n")) {
-        const nums = line.match(NUMBER) ?? [];
+        const nums = Array.from(line.matchAll(NUMBER), (m) => m[0]);
         const first = nums[0];
         const parts = line.split(NUMBER);
         const key = first === undefined ? line : [parts[0], "#", ...parts.slice(1).flatMap((p, i) => (i ? [nums[i], p] : [p]))].join("\u0001");

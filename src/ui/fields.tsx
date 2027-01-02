@@ -185,15 +185,8 @@ export function Select(props: {
   compact?: boolean;
 }) {
   const chosen = () => {
-    const find = (list: SelectItem[]): string | undefined => {
-      for (const it of list) {
-        if ("items" in it && Array.isArray((it as { items?: SelectItem[] }).items)) {
-          const t = find((it as { items: SelectItem[] }).items);
-          if (t !== undefined) return t;
-        } else if ((it as { value?: string }).value === props.value) return (it as { title?: string }).title;
-      }
-    };
-    return props.value === null ? undefined : find(props.options);
+    const value = props.value;
+    return value === null ? undefined : props.options.find((it) => it.value === value)?.title;
   };
   return (
     <BaseSelect

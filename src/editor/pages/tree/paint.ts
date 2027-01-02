@@ -5,8 +5,7 @@ import type { Detail } from "./detail";
 
 /** What it draws on, of a 2D canvas: NSH's, or a browser's given images by their address. */
 export interface Paint {
-  /** Only set, with a number. */
-  globalAlpha: unknown;
+  setAlpha(alpha: number): void;
   save(): void;
   restore(): void;
   translate(x: number, y: number): void;
@@ -189,8 +188,8 @@ function copy(art: Art, s: number) {
 /** Sprite `s` in its image at full size. */
 export function source(art: Art, s: number) {
   const sp = art.data.sprites[s - 1];
-  const img = sp && art.data.images[sp[0] - 1];
-  const url = sp && art.urls[sp[0] - 1];
+  const img = sp ? art.data.images[sp[0] - 1] : undefined;
+  const url = sp ? art.urls[sp[0] - 1] : undefined;
   if (!sp || !img || !url) return undefined;
   return { url, sx: sp[1] * img.w, sy: sp[2] * img.h, sw: (sp[3] - sp[1]) * img.w, sh: (sp[4] - sp[2]) * img.h };
 }
@@ -294,7 +293,7 @@ export function paintTree(cx: Paint, art: Art, scene: Scene): void {
   // the alpha is set only where it changes: the whole tree is thousands of operations, recorded at once
   let alpha = 1;
   const setAlpha = (a: number) => {
-    if (a !== alpha) cx.globalAlpha = alpha = a;
+    if (a !== alpha) cx.setAlpha((alpha = a));
   };
   if (!scene.bare) {
     // the background, tiled from the tree's origin (bg.width × 1.33 × 2.5 a tile): over the whole view where what is

@@ -12,8 +12,8 @@ publish = false
 nsh-icon-lucide = "0.2.6"
 nsh-icon = "0.2.6"
 nsmetry = "0.1.1"
-# An NSH release from crates.io: its version in Cargo.lock is the one CI, the release and `scripts/setup-nsh.sh` install
-# the nsh CLI of. To build with NSH's nightly instead, declare it here from the `nightly` tag, not with a patch alone:
+# An NSH release from crates.io: its version in Cargo.lock is the one `scripts/setup-nsh.sh` installs the nsh CLI of. (CI
+# and the release use NSH's nightly, which builds these crates from its own commit.) To develop with the nightly too, declare it here from the `nightly` tag, not with a patch alone:
 # nsh reads where the app takes nsh from in its declared dependencies, and builds the release runner's other crates
 # (nsh-js, ...) from there.
 nsh-core = "0.12.0"

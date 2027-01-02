@@ -23,15 +23,13 @@ import { IconButton, ProgressBar, Spinner, Tabs, toast, TooltipBubble } from "..
 
 function Screen(props: { route: Route }) {
   const r = props.route;
+  if ("name" in r) return <Item id={r.id} name={r.name} />;
+  if ("id" in r) return <OpportunityDetail id={r.id} />;
   switch (r.page) {
     case "opportunities":
       return <Opportunities />;
-    case "opportunity":
-      return <OpportunityDetail id={r.id} />;
     case "market":
       return <Market />;
-    case "item":
-      return <Item id={r.id} name={r.name} />;
     case "watchlist":
       return <Watchlist />;
     case "stash":

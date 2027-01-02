@@ -144,7 +144,7 @@ export function GemPicker(props: { socket: Socket | null; onPick: (id: string) =
                 { value: "all", label: s("pickAll") },
               ]}
               value={kind()}
-              onChange={(v) => then(() => kind.set(v))}
+              onChange={(v) => then(() => kind.set(v as Kind))}
             />
             <View class="flex-row items-center gap-1">
               <Each of={ATTRS}>
@@ -170,7 +170,7 @@ export function GemPicker(props: { socket: Socket | null; onPick: (id: string) =
                 { value: "level", label: s("sortLevel") },
               ]}
               value={sort()}
-              onChange={(v) => then(() => sort.set(v))}
+              onChange={(v) => then(() => sort.set(v as Sort))}
             />
           </View>
         </View>

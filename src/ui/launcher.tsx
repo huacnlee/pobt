@@ -381,7 +381,7 @@ export function TreeRow(row: { label: string; kind: "open" | "closed" | "build";
 }
 
 /** The rows of a tree of builds shown: the folders' contents under those `opened`, indented by depth from `depth`. */
-export function treeRows<E extends { path: string; dir?: boolean; children?: E[] }>(tree: E[], opened: string[], depth: number): { entry: E; depth: number }[] {
+export function treeRows<E extends { path: string; dir: boolean; children?: E[] }>(tree: E[], opened: string[], depth: number): { entry: E; depth: number }[] {
   const out: { entry: E; depth: number }[] = [];
   const walk = (list: E[], depth: number) => {
     for (const entry of list) {

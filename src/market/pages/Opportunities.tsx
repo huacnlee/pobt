@@ -133,7 +133,7 @@ export function Opportunities() {
           <Segmented
             label={t("opp.type")}
             value={show()}
-            onChange={(v) => show.set(v)}
+            onChange={(v) => show.set(v as Show)}
             items={[
               { value: "all", label: t("opp.all") },
               { value: "dip", label: t("opp.dip") },

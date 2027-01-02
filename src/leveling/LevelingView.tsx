@@ -42,13 +42,13 @@ function LogPanel(props: { w: Watched; campaign: Campaign; browsing?: boolean })
   const visited = computed(() => placesOf(props.campaign, [...(runOf(props.w.progress)?.visited ?? []), ...(here() ? [here()!] : [])]));
   const currentAct = () => {
     const area = props.campaign.areas[here() ?? ""];
-    return (area && !area.gone && area.act) || run()?.splits.at(-1)?.act || props.campaign.acts[0].act;
+    return (area && !area.gone ? area.act : undefined) || run()?.splits.at(-1)?.act || props.campaign.acts[0].act;
   };
   // the area whose page shows and the act whose map does, where the player is until they choose; going into another
   // area shows that one
   const chosen = signal<string | null>(null);
   const picked = signal<string | null>(null);
-  const area = () => (chosen() === here() ? null : chosen());
+  const area = () => (chosen() === (here() ?? null) ? null : chosen());
   const act = () => picked() ?? (chosen() ? props.campaign.areas[chosen()!].act : currentAct());
   const go = (id: string | null) => {
     chosen.set(id);

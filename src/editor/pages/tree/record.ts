@@ -1,7 +1,7 @@
 // What is drawn on a canvas, kept as a list the GPU draws again at any place and scale (ext/pobt-native's tree_gpu.rs):
 // a `Recorder` stands in for the 2D canvas paint.ts and marks.ts draw on, so the tree is drawn by the same code in both.
 // It knows only what those use. No NSH in it.
-import type { Paint } from "./paint";
+import type { Pen } from "./canvas-pen";
 
 /** A line's width: so many points of the screen plus so many units of the tree. */
 export type Width = { screen: number; world: number };
@@ -33,12 +33,12 @@ function rgba(css: string): [number, number, number, number] {
 type Matrix = [number, number, number, number, number, number];
 type Shape = { x: number; y: number; r: number; a0: number; sweep: number } | { x1: number; y1: number; x2: number; y2: number };
 
-export class Recorder implements Paint {
-  globalAlpha = 1;
-  strokeStyle = "#000000";
-  fillStyle = "#000000";
-  lineWidth: number | Width = 1;
-  lineCap = "round";
+export class Recorder implements Pen {
+  private alpha = 1;
+  private strokeColour = "#000000";
+  private fillColour = "#000000";
+  private width: Width = { screen: 0, world: 1 };
+  private cap: "butt" | "round" = "round";
   private m: Matrix = [1, 0, 0, 1, 0, 0];
   /** How much of an arc's texture its kite shows (paint.ts `drawConnector`); 1: all of what is drawn. */
   private kite = 1;
@@ -56,12 +56,31 @@ export class Recorder implements Paint {
     return { images: this.images, items: this.items };
   }
 
+  setAlpha(alpha: number): void {
+    this.alpha = alpha;
+  }
+  setStroke(colour: string): void {
+    this.strokeColour = colour;
+  }
+  setFill(colour: string): void {
+    this.fillColour = colour;
+  }
+  setWidth(screen: number, world = 0): void {
+    this.width = { screen, world };
+  }
+  setCap(cap: "butt" | "round"): void {
+    this.cap = cap;
+  }
+
   save(): void {
-    this.kept.push({ m: this.m, kite: this.kite, alpha: this.globalAlpha });
+    this.kept.push({ m: this.m, kite: this.kite, alpha: this.alpha });
   }
   restore(): void {
     const k = this.kept.pop();
-    if (k) [this.m, this.kite, this.globalAlpha] = [k.m, k.kite, k.alpha];
+    if (!k) return;
+    this.m = k.m;
+    this.kite = k.kite;
+    this.alpha = k.alpha;
   }
   transform(a: number, b: number, c: number, d: number, e: number, f: number): void {
     const [A, B, C, D, E, F] = this.m;
@@ -116,7 +135,7 @@ export class Recorder implements Paint {
     const [a, b, c, d, e, f] = this.m;
     this.items.push(
       a * dx + c * dy + e, b * dx + d * dy + f, a * dw, b * dw,
-      c * dh, d * dh, this.globalAlpha, this.kite,
+      c * dh, d * dh, this.alpha, this.kite,
       sx, sy, sx + sw, sy + sh,
       IMAGE, image, 0, 0,
     );
@@ -129,10 +148,10 @@ export class Recorder implements Paint {
   }
 
   stroke(): void {
-    const w = typeof this.lineWidth === "number" ? { screen: 0, world: this.lineWidth } : this.lineWidth;
-    const colour = rgba(this.strokeStyle);
+    const w = this.width;
+    const colour = rgba(this.strokeColour);
     // Each part of a path is drawn by itself: translucent, round ends would show twice where parts meet.
-    const round = this.lineCap === "round" && this.globalAlpha * colour[3] >= 1 ? 1 : 0;
+    const round = this.cap === "round" && this.alpha * colour[3] >= 1 ? 1 : 0;
     for (const s of this.shapes) {
       if ("r" in s) this.shape(ARC, [s.x, s.y, s.r, 0], s.a0, Math.max(-TAU, Math.min(TAU, s.sweep)), colour, w, round);
       else this.shape(LINE, [s.x1, s.y1, s.x2, s.y2], 0, 0, colour, w, round);
@@ -140,12 +159,12 @@ export class Recorder implements Paint {
   }
   /** Fills the circles of the path. */
   fill(): void {
-    for (const s of this.shapes) if ("r" in s) this.shape(DISC, [s.x, s.y, s.r, 0], 0, TAU, rgba(this.fillStyle), { screen: 0, world: 0 }, 0);
+    for (const s of this.shapes) if ("r" in s) this.shape(DISC, [s.x, s.y, s.r, 0], 0, TAU, rgba(this.fillColour), { screen: 0, world: 0 }, 0);
   }
   /** Shapes are drawn moved only, never turned or scaled. */
   private shape(kind: number, at: [number, number, number, number], a: number, b: number, colour: [number, number, number, number], w: Width, round: number): void {
     const [, , , , e, f] = this.m;
     const to = kind === LINE ? [at[0] + e, at[1] + f, at[2] + e, at[3] + f] : [at[0] + e, at[1] + f, at[2], 0];
-    this.items.push(...to, a, b, this.globalAlpha, 1, ...colour, kind, w.screen, w.world, round);
+    this.items.push(...to, a, b, this.alpha, 1, ...colour, kind, w.screen, w.world, round);
   }
 }

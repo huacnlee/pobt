@@ -9,7 +9,7 @@ import { Pob } from "pobt/native";
 import { Badge, Button, Checkbox, Field, IconButton, Input, Modal, NumberField, Popover, ProgressBar, Row, Segmented, Select, Spinner, Text, toast, TooltipBubble, WASH } from "../../../ui";
 import { ColoredText, plain } from "../../ColoredText";
 import { t, tr } from "../../i18n";
-import { marketRealm, realmName } from "../../market-realm";
+import { type League, marketRealm, realmName } from "../../market-realm";
 import { build, pob, reload, service } from "../../session";
 import { Tool } from "./controls";
 import {
@@ -254,7 +254,7 @@ export function Timeless(props: { onShow: (id: number) => void }) {
   const leagueList = resource(
     () => (open() ? site() : undefined),
     async (s) => {
-      const list = await leagues(s).catch(() => []);
+      const list = await leagues(s).catch((): League[] => []);
       if (!list.some((l) => l.id === leagueBy()[s])) setLeague(list[0]?.id ?? leagueBy()[s], s);
       return list;
     },
@@ -267,7 +267,7 @@ export function Timeless(props: { onShow: (id: number) => void }) {
       let lg = leagueBy()[on];
       if (!lg) {
         // a site not chosen yet: its first league
-        lg = (await leagues(on).catch(() => []))[0]?.id ?? "";
+        lg = (await leagues(on).catch((): League[] => []))[0]?.id ?? "";
         if (!lg) throw new Error(t("tjLeague"));
         setLeague(lg, on);
       }
@@ -408,7 +408,7 @@ export function Timeless(props: { onShow: (id: number) => void }) {
             onChange={(v) => {
               // one jewel has a conqueror and a socket of its own; "any" and "all" are the search's
               if (v === "single" && conqueror() === 1) conqueror.set(2);
-              tab.set(v);
+              tab.set(v as "single" | "search");
             }}
             items={[
               { value: "single", label: t("tjSingle") },
@@ -519,7 +519,7 @@ export function Timeless(props: { onShow: (id: number) => void }) {
                                 <NumberField class="w-20" label={t("tjWeight2")} value={r().w2} onChange={(v) => setRow(r().id, { w2: v ?? 0 })} min={0} max={10} step={0.1} />
                               </If>
                               <If when={r().min !== "required"}>
-                                <NumberField class="w-20" label={t("tjMin")} value={r().min as number} onChange={(v) => setRow(r().id, { min: v ?? 0 })} min={0} max={500} step={1} />
+                                <NumberField class="w-20" label={t("tjMin")} value={typeof r().min === "number" ? (r().min as number) : 0} onChange={(v) => setRow(r().id, { min: v ?? 0 })} min={0} max={500} step={1} />
                               </If>
                               <Checkbox label={t("tjRequired")} checked={r().min === "required"} onChange={(v) => setRow(r().id, { min: v ? "required" : 0 })} />
                             </View>

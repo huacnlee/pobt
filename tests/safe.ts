@@ -4,6 +4,7 @@
 import type { open } from "nsh/test";
 
 type Options = NonNullable<Parameters<typeof open>[1]>;
+type Native = NonNullable<Options["modules"]>[string];
 
 const NO_FILTERS = {
   "Pob.lootFilter": (_game: string, _source: string, action: string) =>
@@ -11,6 +12,10 @@ const NO_FILTERS = {
   "Pob.lootFilterPick": () => JSON.stringify({ error: "test" }),
 };
 
-export function safe(options: Options): Options {
-  return { ...options, modules: { ...options.modules, "pobt/native": { ...NO_FILTERS, ...options.modules?.["pobt/native"] } } };
+/**
+ * `native`: the native side's other answers. They are not read from `options.modules`: nshs's compiler stops where a
+ * module's answers are taken out of it.
+ */
+export function safe(options: Omit<Options, "modules">, native: Native = {}): Options {
+  return { ...options, modules: { "pobt/native": { ...NO_FILTERS, ...native } } };
 }
