@@ -5,7 +5,7 @@ export type Language = "en" | "zh-CN";
 import type { ShotName } from "./shots";
 
 export const REPO = "https://github.com/huacnlee/pobt";
-export const SETUP = `${REPO}/releases/latest/download/pobt-windows-x86_64-setup.exe`;
+export const ZIP = `${REPO}/releases/latest/download/pobt-windows-x86_64.zip`;
 export const RELEASES = `${REPO}/releases`;
 export const POB = "https://pathofbuilding.community/";
 export const SPONSOR = "https://github.com/sponsors/huacnlee";
@@ -209,7 +209,7 @@ export const copy: Record<Language, Copy> = {
     treeAlt: (guide) => `The passive tree of the ${guide} guide, its whole path lit`,
     downloadTitle: "Get POBT",
     downloadIntro: "It needs Path of Building Community, for either game or both. If you have none, POBT installs it for you.",
-    windowsSteps: ["Run the installer. If Windows asks, choose More info, then Run anyway.", "Open POBT from the Start menu.", "Pick your game and language, then Start."],
+    windowsSteps: ["Unpack the zip to any folder.", "Run POBT.exe. If Windows asks, choose More info, then Run anyway.", "Pick your game and language, then Start."],
     orScript: "Or install and update it from PowerShell, with shortcuts:",
     unixText: "Run this in a terminal. Run it again to update.",
     macNote: "Apple silicon. Puts POBT.app in Applications.",
@@ -383,7 +383,7 @@ export const copy: Record<Language, Copy> = {
     treeAlt: (guide) => `攻略“${guide}”的天赋树，整条路线已点亮`,
     downloadTitle: "下载 POBT",
     downloadIntro: "需要 Path of Building Community，两代游戏任一或全部。没有的话，POBT 可以帮你安装。",
-    windowsSteps: ["运行下载的安装程序。Windows 提示时，点“更多信息”，再点“仍要运行”。", "从开始菜单打开 POBT。", "选好游戏和语言，点“启动”。"],
+    windowsSteps: ["把压缩包解压到任意文件夹。", "运行 POBT.exe。Windows 提示时，点“更多信息”，再点“仍要运行”。", "选好游戏和语言，点“启动”。"],
     orScript: "也可以在 PowerShell 里安装和更新，并创建快捷方式：",
     unixText: "在终端里运行这条命令，再次运行即可更新。",
     macNote: "Apple 芯片。POBT.app 会放进“应用程序”。",
