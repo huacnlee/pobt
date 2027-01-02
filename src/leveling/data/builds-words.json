@@ -3678,7 +3678,7 @@
       },
       "Armour Demolisher II": {
         "name": "护甲破坏者 II",
-        "text": null
+        "text": "辅助任何会击中的技能，使其施加的护甲粉碎效果更强。"
       },
       "Attrition": {
         "name": "持久鏖战",
@@ -3690,7 +3690,7 @@
       },
       "Berserk": {
         "name": "盛怒",
-        "text": null
+        "text": "激活时，强化你的怒火，但在你未损失怒火时使你损失生命。"
       },
       "Biting Frost I": {
         "name": "刺骨寒意 I",
@@ -3778,11 +3778,11 @@
       },
       "Close Combat I": {
         "name": "近战 I",
-        "text": null
+        "text": "辅助会击中的攻击技能，使其对距离你越近的目标造成越多伤害。"
       },
       "Close Combat II": {
         "name": "近战 II",
-        "text": null
+        "text": "辅助会击中的攻击技能，使其对距离你越近的目标造成越多伤害。"
       },
       "Cold Attunement": {
         "name": "冰霜协调",
@@ -3822,15 +3822,15 @@
       },
       "Cooldown Recovery I": {
         "name": "冷却回复 I",
-        "text": null
+        "text": "辅助有冷却时间的技能，使其冷却回复速度加快。无法辅助召唤生物的技能。"
       },
       "Cooldown Recovery II": {
         "name": "冷却回复 II",
-        "text": null
+        "text": "辅助有冷却时间的技能，使其冷却回复速度加快。无法辅助召唤生物的技能。"
       },
       "Crossbow Shot": {
         "name": "战弩射击",
-        "text": null
+        "text": "使用战弩发射一发弩箭。"
       },
       "Culling Strike II": {
         "name": "终结 II",
@@ -3874,11 +3874,11 @@
       },
       "Efficiency I": {
         "name": "效能 I",
-        "text": null
+        "text": "辅助任何有消耗的技能，使其使用时的消耗降低。无法辅助保留精魂的技能。"
       },
       "Efficiency II": {
         "name": "效能 II",
-        "text": null
+        "text": "辅助任何有消耗的技能，使其使用时的消耗降低。无法辅助保留精魂的技能。"
       },
       "Electrocuting Arrow": {
         "name": "电殛箭",
@@ -3886,11 +3886,11 @@
       },
       "Elemental Armament I": {
         "name": "元素军械 I",
-        "text": null
+        "text": "辅助会击中的攻击技能，使其造成更多元素伤害。"
       },
       "Elemental Armament II": {
         "name": "元素军械 II",
-        "text": null
+        "text": "辅助会击中的攻击技能，使其造成更多元素伤害。"
       },
       "Elemental Focus": {
         "name": "元素集中",
@@ -3902,7 +3902,7 @@
       },
       "Elemental Weakness": {
         "name": "元素要害",
-        "text": null
+        "text": "短暂延迟后诅咒一个区域内的所有目标，降低其元素抗性。"
       },
       "Ember Fusillade": {
         "name": "灰烬连射",
@@ -3910,7 +3910,7 @@
       },
       "Encroaching Ground": {
         "name": "侵蚀地面",
-        "text": null
+        "text": "辅助会创造地面效果的技能，使这些地面效果的范围随时间扩大。"
       },
       "Enduring Legacy": {
         "name": "不灭传承",
@@ -3946,7 +3946,7 @@
       },
       "Fire Attunement": {
         "name": "火焰协调",
-        "text": null
+        "text": "辅助任何会击中的技能，使其获得额外火焰伤害，但造成更少冰霜和闪电伤害。"
       },
       "Fire Trap": {
         "name": "火焰陷阱",
@@ -3990,7 +3990,7 @@
       },
       "Harmonic Remnants II": {
         "name": "和谐残迹 II",
-        "text": null
+        "text": "辅助会创造残片的技能，使这些残片可以从更远处收集。 "
       },
       "Heavy Swing": {
         "name": "沉重挥舞",
@@ -4050,11 +4050,11 @@
       },
       "Ignite II": {
         "name": "点燃 II",
-        "text": null
+        "text": "辅助任何会击中的技能，使其更容易造成点燃，并使其造成的点燃的伤害生效速度加快。"
       },
       "Ignite III": {
         "name": "点燃 III",
-        "text": null
+        "text": "辅助任何会击中的技能，使其更容易造成点燃，并使其造成的点燃的伤害生效速度加快。"
       },
       "Impaling Blade I": {
         "name": "穿刺之刃 I",
@@ -4062,7 +4062,7 @@
       },
       "Incendiary Shot": {
         "name": "燃烧射击",
-        "text": null
+        "text": "为你的战弩装填在飞行途中分裂的火焰弩箭，对击中的敌人和最终目标身后小范围锥形区域内的敌人造成伤害并将其点燃。这些碎片可以融合。"
       },
       "Infernal Cry": {
         "name": "炽焰战吼",
@@ -4146,7 +4146,7 @@
       },
       "Oil Grenade": {
         "name": "黏油榴弹",
-        "text": null
+        "text": "发射一枚会弹跳的榴弹，在引信燃尽或撞击敌人时爆开并喷洒黏油，造成极少量伤害，但会使地面和周围敌人沾满黏油。以此方式产生的黏油可被起爆技能或点燃地面点燃。"
       },
       "Open Wound II": {
         "name": "开放创口 II",
@@ -4238,7 +4238,7 @@
       },
       "Rapid Shot": {
         "name": "快速射击",
-        "text": null
+        "text": "为你的战弩装填一个装有大量炽热弩箭的弹匣。发射弩箭时，战弩会积累热度。其他技能可以消耗热度以获得额外效果。再次使用此技能会重新装填弹匣。"
       },
       "Rearm I": {
         "name": "重新武装 I",
@@ -4254,7 +4254,7 @@
       },
       "Ritualistic Curse": {
         "name": "仪祭诅咒",
-        "text": null
+        "text": "辅助诅咒技能，使其覆盖更大的区域，但需要更长时间才能诅咒目标。"
       },
       "Scavenged Plating": {
         "name": "装甲回收",
@@ -4262,19 +4262,19 @@
       },
       "Scrap Collector": {
         "name": "废料回收",
-        "text": null
+        "text": "在战场上搜集废旧零件用作炸药。激活时，你的陷阱和榴弹在引爆时会留下废料残片。收集废料可获得军械，使你的陷阱和榴弹获得额外的冷却使用次数。"
       },
       "Searing Flame I": {
         "name": "焚躯烈焰 I",
-        "text": null
+        "text": "辅助任何会击中的技能，使其造成的点燃造成更多伤害，但击中造成更少伤害。"
       },
       "Searing Flame II": {
         "name": "焚躯烈焰 II",
-        "text": null
+        "text": "辅助任何会击中的技能，使其造成的点燃造成更多伤害，但击中造成更少伤害。"
       },
       "Searing Flame III": {
         "name": "焚躯烈焰 III",
-        "text": null
+        "text": "辅助任何会击中的技能，使其造成的点燃造成更多伤害，但击中造成更少伤害。"
       },
       "Sevira's Devotion": {
         "name": "塞维拉的虔诚",
@@ -4290,7 +4290,7 @@
       },
       "Short Fuse II": {
         "name": "短暂引信 II",
-        "text": null
+        "text": "辅助延迟后引爆的技能，以降低伤害为代价，大幅缩短引爆前的时间。"
       },
       "Shrapnel Trap": {
         "name": "破片陷阱",
@@ -4366,7 +4366,7 @@
       },
       "Virtuous Barrier": {
         "name": "美德壁垒",
-        "text": null
+        "text": "激活时，召唤一道闪耀的屏障，随时间积累各种属性的防护宝石微粒，但你被击中时会随机失去一个微粒。"
       },
       "Vitality I": {
         "name": "活力 I",
@@ -4394,7 +4394,7 @@
       },
       "Wildfire": {
         "name": "野火",
-        "text": null
+        "text": "辅助任何会击中的技能，使其造成的点燃在延迟后扩散至周围目标。"
       },
       "Wind Blades": {
         "name": "疾风刃",
