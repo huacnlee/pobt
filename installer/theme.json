@@ -1,0 +1,39 @@
+{
+  "name": "pobt",
+  "cssVars": {
+    "theme": {
+      "radius": "6px"
+    },
+    "light": {
+      "menu-border": "#d1d2d5"
+    },
+    "dark": {
+      "background": "#080808",
+      "foreground": "#d4d4d5",
+      "card": "#101011",
+      "card-foreground": "#dcdcdd",
+      "popover": "#101011",
+      "popover-foreground": "#d4d4d5",
+      "primary": "#8c241b",
+      "primary-foreground": "#f6e6c2",
+      "secondary": "#1e1e20",
+      "secondary-foreground": "#d4d4d5",
+      "muted": "#101011",
+      "muted-foreground": "#85858a",
+      "accent": "#1c1c1e",
+      "accent-foreground": "#f2f2f2",
+      "destructive": "#cf6656",
+      "border": "#1e1e20",
+      "input": "#2a2a2d",
+      "ring": "#cdb687",
+      "field": "#0e0e0f",
+      "link": "#cdb687",
+      "fg-secondary": "#9d9da1",
+      "menu-border": "#2a2a2d",
+      "checkbox-checked": "#cdb687",
+      "checkbox-checked-foreground": "#0b0b0b",
+      "radio-group-item-checked-border": "#cdb687",
+      "radio-group-item-dot": "#cdb687"
+    }
+  }
+}

@@ -309,7 +309,7 @@ describe("POBT in the browser", () => {
       expect(links.filter((l) => l.includes("#")).sort()).toEqual(online ? opens.sort() : []);
       expect(links.filter((l) => l === `${base}/app/`)).toHaveLength(online ? 2 : 0);
       for (const id of ["download", "script"]) expect(html).toContain(` id="${id}"`);
-      expect(html).toContain("pobt-windows-x86_64.zip");
+      expect(html).toContain("pobt-windows-x86_64-setup.exe");
     });
   test("every page's bar has it", () => {
     for (const { path } of pages) expect(read(path).includes(`class="to-guides to-online" href="${base}/app/"`), path).toBe(online);

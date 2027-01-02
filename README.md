@@ -287,10 +287,10 @@ How it was measured:
 
 ## Download
 
-**[Download POBT for Windows (.zip)](https://github.com/huacnlee/pobt/releases/latest/download/pobt-windows-x86_64.zip)**
+**[Download POBT for Windows](https://github.com/huacnlee/pobt/releases/latest/download/pobt-windows-x86_64-setup.exe)**
 
-1. Unpack the zip anywhere (right-click → Extract All).
-2. Run `POBT.exe`. Windows may warn about a new program: choose **More info**, then **Run anyway**.
+1. Run the installer. Windows may warn about a new program: choose **More info**, then **Run anyway**.
+2. Open POBT from the Start menu.
 3. POBT finds Path of Building on its own; if it does not, choose its folder, or press **Install** to download it from its GitHub release.
 4. Pick the game and the language, then **Start**.
 
