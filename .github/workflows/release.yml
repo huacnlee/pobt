@@ -303,15 +303,6 @@ jobs:
           [ ! -d "$RUNNER_TEMP/pro" ] || test -f "$LOCALAPPDATA/Programs/POBT/pro/latest.json"
           rm dist/sha256sums
 
-      # The installer for Windows, made with the latest NSH Setup, and tried here.
-      - name: Build the installer
-        if: matrix.platform == 'windows'
-        shell: pwsh
-        run: |
-          $version = (Get-Content -Raw nsh.json | ConvertFrom-Json).version
-          if ($env:GITHUB_REF_TYPE -eq 'tag') { $version = $env:GITHUB_REF_NAME -replace '^v' }
-          installer/build.ps1 -Version $version -Folder "$env:RUNNER_TEMP/out/POBT" -Output "dist/$($env:ASSET -replace '\.zip$', '-setup.exe')"
-
       - name: Check the archive
         if: matrix.platform != 'windows'
         run: |
